@@ -34,6 +34,10 @@ import {
   SLOT_ICON_SIZE_CLASS,
 } from "@/components/_shared/form-size-tokens";
 import {
+  FLOATING_OUTLINE_PADDING_CLASS,
+  getFloatingLabelColor,
+} from "@/components/_shared/floating-label";
+import {
   getInputContainerClasses,
   getInputHelpClasses,
   getInputLabelClasses,
@@ -42,9 +46,11 @@ import {
 } from "@/components/input/utils";
 import { cn } from "@/lib/utils";
 
+import { SelectFloatingFrame, useFloatingLabelRestWidth } from "./floating-frame";
 import { LoadingDots } from "./loading-dots";
 import { computeSelectPanelMaxWidth } from "./panel-width";
 import type { SelectCommonProps, SelectOption } from "./types";
+import { FLOATING_LABEL_LEFT_CLASS, FLOATING_TRIGGER_CLASS } from "./utils";
 
 /**
  * MultiSelect의 search 관련 props discriminated union.
@@ -150,6 +156,8 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
       "aria-label": ariaLabel,
       "aria-labelledby": ariaLabelledBy,
       labelOption = "appear",
+      labelMode,
+      floatingLabelFilled = false,
       help,
       placeholder = "선택해주세요",
       hasError = false,
@@ -180,6 +188,8 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
     const [activeIndex, setActiveIndex] = useState<number | null>(null);
     const [searchQuery, setSearchQuery] = useState("");
     const [isCollapsed, setIsCollapsed] = useState(false);
+    // 플로팅 라벨 떠오름 판정용 — 트리거 버튼 자체의 포커스.
+    const [isTriggerFocused, setIsTriggerFocused] = useState(false);
     const listRef = useRef<Array<HTMLElement | null>>([]);
     const searchInputRef = useRef<HTMLInputElement | null>(null);
     const optionsScrollRef = useRef<HTMLDivElement | null>(null);
@@ -372,18 +382,26 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
     };
 
     const filled = selectedOptions.length > 0;
+    // 플로팅 라벨(노치)은 Select와 같은 계약 — box variant 전용, 다른 variant는 labelOption대로.
+    const isFloating =
+      labelMode === "floating" && variant === "box" && Boolean(label);
+    const isFloated = isFloating && (filled || isTriggerFocused || isOpen);
+    const restingLabelMaxWidth = useFloatingLabelRestWidth(
+      isFloating,
+      triggerTextRef,
+    );
     const showLabel =
-      // 'floating'은 Select 전용 — MultiSelect는 'sustain'으로 동작한다.
-      labelOption === "sustain" ||
-      labelOption === "floating" ||
-      (labelOption === "appear" && filled);
+      !isFloating &&
+      (labelOption === "sustain" || (labelOption === "appear" && filled));
     const fullText = filled ? formatTrigger(selectedOptions) : "";
     const collapsedText = filled ? formatCollapsed(selectedOptions) : "";
     const triggerText = filled
       ? isCollapsed
         ? collapsedText
         : fullText
-      : placeholder;
+      : isFloating && !isFloated
+        ? ""
+        : placeholder;
 
     const slotGap = SLOT_GAP_CLASS[selectSize];
     const slotIconSize = SLOT_CHILD_ICON_CLASS[selectSize];
@@ -411,6 +429,12 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
         : filled
           ? "text-fg-default"
           : "text-fg-subtle";
+    const floatingLabelColor = getFloatingLabelColor({
+      disabled,
+      hasError,
+      floated: isFloated,
+      focused: isTriggerFocused || isOpen,
+    });
 
     return (
       <div
@@ -441,89 +465,110 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
             {label}
           </label>
         )}
-        <button
-          ref={(node) => {
-            refs.setReference(node);
-            if (typeof ref === "function") ref(node);
-            else if (ref)
-              (ref as React.RefObject<HTMLButtonElement | null>).current = node;
-          }}
-          id={triggerId}
-          type="button"
+        <SelectFloatingFrame
+          enabled={isFloating}
+          label={label}
+          triggerId={triggerId}
+          floated={isFloated}
+          filledLabel={floatingLabelFilled}
           disabled={disabled}
-          aria-haspopup="listbox"
-          aria-expanded={isOpen}
-          aria-controls={isOpen ? listboxId : undefined}
-          aria-activedescendant={activeOptionId}
-          data-testid={testId}
-          {...getReferenceProps({ onKeyDown: handleTriggerKeyDown })}
-          aria-label={ariaLabel}
-          aria-labelledby={ariaLabelledBy}
-          className={cn(
-            variantClasses,
-            "flex w-full min-w-0 items-center",
-            slotGap,
-            disabled ? "cursor-not-allowed" : "cursor-pointer",
-            className,
-          )}
+          hasError={hasError}
+          variantClasses={variantClasses}
+          fontSize={fontSize}
+          labelLeftClass={FLOATING_LABEL_LEFT_CLASS[selectSize]}
+          outlinePaddingClass={FLOATING_OUTLINE_PADDING_CLASS[selectSize]}
+          labelColorClass={floatingLabelColor}
+          restingLabelMaxWidth={restingLabelMaxWidth}
+          className={className}
         >
-          <span
-            ref={triggerTextRef}
-            className={cn("min-w-0 flex-1 truncate text-left", fontSize, triggerTextColor)}
-          >
-            {triggerText}
-          </span>
-          {suffix && (
-            <span
-              className={cn("shrink-0 whitespace-nowrap", fontSize, trailingIconColor)}
-            >
-              {suffix}
-            </span>
-          )}
-          {trailingIcon && (
-            <span
-              className={cn("flex shrink-0 items-center", trailingIconColor, slotIconSize)}
-            >
-              {trailingIcon}
-            </span>
-          )}
-          {clearable && !disabled && filled && (
-            <span
-              role="button"
-              tabIndex={-1}
-              onClick={handleClear}
-              aria-label="선택 모두 지우기"
-              className={cn(
-                "flex shrink-0 cursor-pointer items-center",
-                trailingIconColor,
-                "hover:text-fg-default",
-              )}
-            >
-              <CircleX
-                className={builtinIconSize}
-                strokeWidth={1.5}
-                aria-hidden
-              />
-            </span>
-          )}
-          {badge && (
-            <span
-              className={cn("flex shrink-0 items-center", slotIconSize, slotBadgeText)}
-            >
-              {badge}
-            </span>
-          )}
-          <ChevronDown
+          <button
+            ref={(node) => {
+              refs.setReference(node);
+              if (typeof ref === "function") ref(node);
+              else if (ref)
+                (ref as React.RefObject<HTMLButtonElement | null>).current = node;
+            }}
+            id={triggerId}
+            type="button"
+            disabled={disabled}
+            aria-haspopup="listbox"
+            aria-expanded={isOpen}
+            aria-controls={isOpen ? listboxId : undefined}
+            aria-activedescendant={activeOptionId}
+            data-testid={testId}
+            {...getReferenceProps({
+              onKeyDown: handleTriggerKeyDown,
+              onFocus: () => setIsTriggerFocused(true),
+              onBlur: () => setIsTriggerFocused(false),
+            })}
+            aria-label={ariaLabel}
+            aria-labelledby={ariaLabelledBy}
             className={cn(
-              "shrink-0 transition-transform",
-              chevronSize,
-              trailingIconColor,
-              isOpen && "rotate-180",
+              isFloating ? FLOATING_TRIGGER_CLASS[selectSize] : variantClasses,
+              "flex w-full min-w-0 items-center",
+              slotGap,
+              disabled ? "cursor-not-allowed" : "cursor-pointer",
+              !isFloating && className,
             )}
-            strokeWidth={1.5}
-            aria-hidden
-          />
-        </button>
+          >
+            <span
+              ref={triggerTextRef}
+              className={cn("min-w-0 flex-1 truncate text-left", fontSize, triggerTextColor)}
+            >
+              {triggerText}
+            </span>
+            {suffix && (
+              <span
+                className={cn("shrink-0 whitespace-nowrap", fontSize, trailingIconColor)}
+              >
+                {suffix}
+              </span>
+            )}
+            {trailingIcon && (
+              <span
+                className={cn("flex shrink-0 items-center", trailingIconColor, slotIconSize)}
+              >
+                {trailingIcon}
+              </span>
+            )}
+            {clearable && !disabled && filled && (
+              <span
+                role="button"
+                tabIndex={-1}
+                onClick={handleClear}
+                aria-label="선택 모두 지우기"
+                className={cn(
+                  "flex shrink-0 cursor-pointer items-center",
+                  trailingIconColor,
+                  "hover:text-fg-default",
+                )}
+              >
+                <CircleX
+                  className={builtinIconSize}
+                  strokeWidth={1.5}
+                  aria-hidden
+                />
+              </span>
+            )}
+            {badge && (
+              <span
+                className={cn("flex shrink-0 items-center", slotIconSize, slotBadgeText)}
+              >
+                {badge}
+              </span>
+            )}
+            <ChevronDown
+              className={cn(
+                "shrink-0 transition-transform",
+                chevronSize,
+                trailingIconColor,
+                isOpen && "rotate-180",
+              )}
+              strokeWidth={1.5}
+              aria-hidden
+            />
+          </button>
+        </SelectFloatingFrame>
         {/* form 제출용 hidden input — CSV 직렬화. */}
         {name && <input type="hidden" name={name} value={value.join(",")} />}
         {isOpen && (

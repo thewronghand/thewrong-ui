@@ -235,16 +235,16 @@ export const 플로팅_라벨: Story = {
   name: "플로팅 라벨",
   parameters: story(
     [
-      '`labelOption="floating"` — 라벨이 필드 안(placeholder 자리)에 있다가 값이 있거나 포커스·열림이면 위 테두리로 작게 떠오른다. 필드 위 라벨 줄이 없어 세로 공간을 아낀다.',
+      '`labelMode="floating"` — 라벨이 필드 안(placeholder 자리)에 있다가 값이 있거나 포커스·열림이면 위 테두리의 노치(테두리가 끊긴 틈)로 작게 떠오른다. 필드 위 라벨 줄이 없어 세로 공간을 아낀다. `MultiSelect`·`Input`도 같은 계약이다.',
       "",
       "**제약**",
-      "- `Select`의 box variant 전용. 다른 variant와 `MultiSelect`는 `sustain`으로 동작한다 — line은 위 테두리가 없고, MultiSelect는 칩 트리거라 아직 맞추지 않았다.",
-      "- 라벨이 쉬는 동안 placeholder는 감춰지고, 떠오른 뒤 값이 없을 때만 보인다.",
-      "- 쉬는 라벨은 트리거 텍스트 영역 폭까지만 쓰고 넘치면 말줄임한다(suffix·아이콘·badge 슬롯과 겹치지 않게). 떠오르면 필드 폭 안에서 다시 넓어진다.",
-      "- 포커스로 떠오르는 판정은 래퍼의 이름 있는 그룹(`group/select-floating`) 기준이라 소비자 조상의 `.group`에는 반응하지 않는다.",
-      "- 떠오른 라벨 뒤에는 테두리를 가리는 띠가 깔리고 위쪽 절반은 `bg-bg-surface` 색이다. 필드가 `bg-bg-surface`가 아닌 배경 위에 있으면 띠가 보인다.",
+      "- box variant 전용. line/big/hero는 테두리 모양이 달라 `labelMode`를 무시하고 `labelOption`대로 그린다.",
+      "- 이 모드에서는 `labelOption`을 보지 않는다. 라벨이 쉬는 동안 placeholder는 그리지 않고, 떠오른 뒤 값이 없을 때만 보인다.",
+      "- 쉬는 라벨은 트리거 텍스트 영역 폭까지만 쓰고 넘치면 말줄임한다(suffix·아이콘·badge·clearable 슬롯과 겹치지 않게). 떠오르면 필드 폭 안에서 다시 넓어진다.",
+      "- 노치는 테두리를 끊어 만들므로 필드 바깥 배경색과 무관하다. 포커스 테두리색은 이름 있는 그룹(`group/floating`) 기준이라 소비자 조상의 `.group`에는 반응하지 않는다.",
+      "- 비활성 필드에서 라벨 뒤를 필드색으로 채우려면 `floatingLabelFilled`.",
       "",
-      '**권장** — 폼이 `bg-bg-surface` 카드·모달 위에 있을 때. **대안** — 다른 배경 위라면 `labelOption="sustain"`.',
+      "**권장** — 세로 공간이 빠듯한 모달·툴바의 폼. **대안** — 라벨을 늘 보여야 하면 `labelOption=\"sustain\"`.",
     ].join("\n"),
   ),
   render: () => {
@@ -259,7 +259,7 @@ export const 플로팅_라벨: Story = {
             variant="box"
             selectSize={size}
             label={`국가 (${size})`}
-            labelOption="floating"
+            labelMode="floating"
             placeholder="국가 선택"
             options={COUNTRIES}
             value={value}
@@ -269,7 +269,7 @@ export const 플로팅_라벨: Story = {
         <Select
           variant="box"
           label="값 있음"
-          labelOption="floating"
+          labelMode="floating"
           options={COUNTRIES}
           value={filled}
           onChange={setFilled}
@@ -278,7 +278,7 @@ export const 플로팅_라벨: Story = {
           variant="box"
           searchable
           label="검색형"
-          labelOption="floating"
+          labelMode="floating"
           placeholder="검색해서 선택"
           options={COUNTRIES}
           value={search}
@@ -287,7 +287,7 @@ export const 플로팅_라벨: Story = {
         <Select
           variant="box"
           label="오류"
-          labelOption="floating"
+          labelMode="floating"
           hasError
           help="필수 항목이에요"
           options={COUNTRIES}
@@ -297,10 +297,31 @@ export const 플로팅_라벨: Story = {
         <Select
           variant="box"
           label="비활성"
-          labelOption="floating"
+          labelMode="floating"
           disabled
           options={COUNTRIES}
           value="jp"
+          onChange={() => {}}
+        />
+        <Select
+          variant="box"
+          label="비활성(채움)"
+          labelMode="floating"
+          floatingLabelFilled
+          disabled
+          options={COUNTRIES}
+          value="jp"
+          onChange={() => {}}
+        />
+        <Select
+          variant="box"
+          label="슬롯과 함께 쓰는 아주 긴 플로팅 라벨"
+          labelMode="floating"
+          suffix="단위"
+          badge={<span>NEW</span>}
+          clearable
+          options={COUNTRIES}
+          value=""
           onChange={() => {}}
         />
       </div>

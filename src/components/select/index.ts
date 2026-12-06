@@ -8,4 +8,5 @@ export type {
   SelectVariant,
   SelectSize,
   SelectLabelOption,
+  SelectLabelMode,
 } from "./types";

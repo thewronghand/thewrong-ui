@@ -196,3 +196,39 @@ export const AccessibilityName: Story = {
     return <MultiSelect variant="box" options={FRUITS} value={value} onChange={setValue} label="시각 라벨" labelOption="sustain" aria-label="시각 라벨 좋아하는 과일" />;
   },
 };
+
+export const 플로팅_라벨: Story = {
+  name: "플로팅 라벨",
+  parameters: story(
+    [
+      '`labelMode="floating"` — `Select`와 같은 노치 계약. 선택이 없으면 라벨이 필드 안에 있고, 선택·포커스·열림이면 위 테두리로 떠오른다.',
+      "",
+      "**제약** — box variant 전용. 쉬는 동안 placeholder는 그리지 않는다. 쉬는 라벨은 트리거 텍스트 영역 폭까지만 쓴다.",
+    ].join("\n"),
+  ),
+  render: () => {
+    const [value, setValue] = useState<string[]>([]);
+    const [filled, setFilled] = useState<string[]>(["apple", "cherry"]);
+    return (
+      <div className="flex flex-col gap-5 pt-2">
+        <MultiSelect
+          variant="box"
+          label="과일"
+          labelMode="floating"
+          placeholder="과일 선택"
+          options={FRUITS}
+          value={value}
+          onChange={setValue}
+        />
+        <MultiSelect
+          variant="box"
+          label="값 있음"
+          labelMode="floating"
+          options={FRUITS}
+          value={filled}
+          onChange={setFilled}
+        />
+      </div>
+    );
+  },
+};

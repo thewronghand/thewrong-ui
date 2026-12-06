@@ -102,6 +102,11 @@ describe("h · w · px · gap · size", () => {
   it("left control 패딩 위치 ↔ 표준 left 양방향", () => {
     expect(cn("left-control-pad-medium", "left-4")).toBe("left-4");
     expect(cn("left-4", "left-control-pad-large")).toBe("left-control-pad-large");
+    // 플로팅 라벨: Input 라벨 -left-control-pad-mini, legend -ml-control-pad-mini(음수도 같은 그룹)
+    expect(cn("-left-control-pad-mini", "left-2")).toBe("left-2");
+    expect(cn("left-2", "-left-control-pad-mini")).toBe("-left-control-pad-mini");
+    expect(cn("-ml-control-pad-mini", "ml-2")).toBe("ml-2");
+    expect(cn("ml-2", "-ml-control-pad-mini")).toBe("-ml-control-pad-mini");
   });
 
   it("gap 커스텀 ↔ 표준 양방향", () => {
@@ -186,6 +191,8 @@ describe("모션 · opacity · font-size · shadow · z", () => {
   it("버튼 폰트 역할은 다른 폰트 계열과 충돌한다", () => {
     expect(cn("font-control-action", "font-sans")).toBe("font-sans");
     expect(cn("font-sans", "font-control-action")).toBe("font-control-action");
+    expect(cn("font-control-field", "font-sans")).toBe("font-sans");
+    expect(cn("font-sans", "font-control-field")).toBe("font-control-field");
   });
 
   it("font-size 커스텀 ↔ 표준 양방향", () => {

@@ -79,20 +79,26 @@ function ShrinkSelect() {
   );
 }
 
-// 플로팅 라벨 검증용.
+// 플로팅 라벨(labelMode="floating") 검증용.
 function FloatingLabelSelects() {
   const [value, setValue] = useState("");
   const [searchValue, setSearchValue] = useState("");
+  const [multi, setMulti] = useState<string[]>([]);
   return (
-    // 조상 .group: 소비자 레이아웃의 이름 없는 group이 라벨을 띄우지 않는지 확인용.
+    // 조상 .group: 소비자 레이아웃의 이름 없는 group이 라벨·테두리에 영향을 주지 않는지 확인용.
     <div data-testid="floating" className="group flex w-64 flex-col gap-6 p-4">
       <input aria-label="조상 그룹 입력" />
-      <Select variant="box" label="보컬 모델" labelOption="floating" placeholder="모델 선택" options={FRUITS} value={value} onChange={setValue} />
-      <Select variant="box" searchable label="검색 모델" labelOption="floating" placeholder="검색" options={FRUITS} value={searchValue} onChange={setSearchValue} />
-      <Select variant="box" disabled label="비활성 모델" labelOption="floating" options={FRUITS} value="apple" onChange={() => {}} />
-      <Select variant="line" label="라인 모델" labelOption="floating" options={FRUITS} value="" onChange={() => {}} />
-      <Select variant="box" label="슬롯과 함께 쓰는 아주 긴 플로팅 라벨 텍스트" labelOption="floating" suffix="단위" trailingIcon={<span>★</span>} badge={<span>NEW</span>} options={FRUITS} value="" onChange={() => {}} />
-      <Select variant="box" searchable label="검색 슬롯과 함께 쓰는 아주 긴 플로팅 라벨 텍스트" labelOption="floating" suffix="단위" badge={<span>NEW</span>} options={FRUITS} value="" onChange={() => {}} />
+      <Select variant="box" label="보컬 모델" labelMode="floating" placeholder="모델 선택" options={FRUITS} value={value} onChange={setValue} />
+      <Select variant="box" searchable label="검색 모델" labelMode="floating" placeholder="검색" options={FRUITS} value={searchValue} onChange={setSearchValue} />
+      <Select variant="box" disabled label="비활성 모델" labelMode="floating" options={FRUITS} value="apple" onChange={() => {}} />
+      <Select variant="box" disabled floatingLabelFilled label="채움 모델" labelMode="floating" options={FRUITS} value="apple" onChange={() => {}} />
+      <Select variant="line" label="라인 모델" labelMode="floating" labelOption="sustain" options={FRUITS} value="" onChange={() => {}} />
+      <Select variant="box" label="슬롯과 함께 쓰는 아주 긴 플로팅 라벨 텍스트" labelMode="floating" suffix="단위" trailingIcon={<span>★</span>} badge={<span>NEW</span>} options={FRUITS} value="" onChange={() => {}} />
+      <Select variant="box" searchable label="검색 슬롯과 함께 쓰는 아주 긴 플로팅 라벨 텍스트" labelMode="floating" suffix="단위" badge={<span>NEW</span>} options={FRUITS} value="" onChange={() => {}} />
+      <MultiSelect variant="box" label="다중 모델" labelMode="floating" placeholder="여러 개 선택" options={FRUITS} value={multi} onChange={setMulti} />
+      <Input variant="box" label="입력 모델" labelMode="floating" placeholder="이름 입력" />
+      <Input variant="box" label="금액" labelMode="floating" prefix="₩" />
+      <Input variant="box" label="슬롯과 함께 쓰는 아주 긴 입력 플로팅 라벨" labelMode="floating" prefix="₩" suffix="원" badge={<span>NEW</span>} />
       <output data-testid="floating-value">{value || "없음"}</output>
     </div>
   );
@@ -127,8 +133,14 @@ function App() {
         <Tooltip content="한 줄 툴팁 내용입니다">
           <button type="button">한 줄</button>
         </Tooltip>
-        <Tooltip multiline content={<ul className="list-disc pl-4"><li>보컬 제거 품질이 높다</li><li>약 900MB를 내려받는다</li><li>GPU가 없으면 느리다</li></ul>}>
+        <Tooltip content={<ul className="list-disc pl-4"><li>보컬 제거 품질이 높다</li><li>약 900MB를 내려받는다</li><li>GPU가 없으면 느리다</li></ul>}>
           <button type="button">여러 줄</button>
+        </Tooltip>
+        <Tooltip content="   ">
+          <button type="button">빈 툴팁</button>
+        </Tooltip>
+        <Tooltip content={null}>
+          <button type="button">없는 툴팁</button>
         </Tooltip>
       </section>
       <section aria-label="제어 정렬">

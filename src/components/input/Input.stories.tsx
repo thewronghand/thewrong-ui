@@ -9,7 +9,7 @@ import { inputFormats } from "./format";
  * Button/Select/Textarea와 정합한다.
  *
  * prefix/suffix 슬롯, clearable, 내장 format(전화번호·금액), PasswordInput(가시성 토글)을 갖춘다.
- * label은 appear(값 있을 때만) / sustain(항상) 중 고른다.
+ * label은 appear(값 있을 때만) / sustain(항상) 중 고르거나, labelMode="floating"으로 필드 안에 띄운다.
  */
 const meta = {
   title: "Components/Input",
@@ -36,6 +36,10 @@ const meta = {
     labelOption: {
       control: "radio",
       options: ["appear", "sustain"],
+    },
+    labelMode: {
+      control: "radio",
+      options: [undefined, "floating"],
     },
     hasError: { control: "boolean" },
     disabled: { control: "boolean" },
@@ -173,6 +177,45 @@ export const 실시간검증: Story = {
           help={touched && !valid ? "이메일 형식이 올바르지 않아요" : "예: you@example.com"}
           clearable
         />
+      </div>
+    );
+  },
+};
+
+/** 플로팅 라벨 — 라벨이 입력 칸 안에 있다가 포커스·값이 있으면 위 테두리 노치로 떠오른다. */
+export const 플로팅라벨: Story = {
+  args: { variant: "box" },
+  parameters: {
+    docs: {
+      description: {
+        story: [
+          '`labelMode="floating"` — 필드 위 라벨 줄 없이 라벨을 필드 안(placeholder 자리)에 두고, 포커스되거나 값이 있으면 위 테두리의 노치로 작게 띄운다. `Select`·`MultiSelect`와 같은 계약이다.',
+          "",
+          "**제약** — box variant 전용(다른 variant는 무시하고 `labelOption`대로). 이 모드에서는 `labelOption`을 보지 않는다. placeholder는 포커스됐고 값이 없을 때만 보인다. 쉬는 라벨은 입력 칸 안에 있어 prefix 뒤에서 시작하고 오른쪽 슬롯과 겹치지 않는다. `id`가 없으면 라벨 연결용 id를 만든다.",
+          "**권장** — 세로 공간이 빠듯한 폼. **대안** — 라벨을 늘 보여야 하면 `labelOption=\"sustain\"`.",
+        ].join("\n"),
+      },
+    },
+  },
+  render: () => {
+    const [name, setName] = useState("");
+    return (
+      <div className="flex w-80 flex-col gap-5 pt-2">
+        {(["mini", "small", "medium", "large"] as const).map((size) => (
+          <Input
+            key={size}
+            variant="box"
+            inputSize={size}
+            label={`이름 (${size})`}
+            labelMode="floating"
+            placeholder="이름을 입력하세요"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        ))}
+        <Input variant="box" label="금액" labelMode="floating" prefix="₩" suffix="원" placeholder="0" />
+        <Input variant="box" label="오류" labelMode="floating" hasError help="필수 항목이에요" />
+        <Input variant="box" label="비활성(채움)" labelMode="floating" floatingLabelFilled disabled defaultValue="값 있음" />
       </div>
     );
   },
