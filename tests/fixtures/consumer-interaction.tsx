@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { Table, type ColumnSort, type TableColumn } from "@/components/table";
 import { Tabs } from "@/components/tabs";
 import { Slider } from "@/components/slider";
-import { MultiSelect, Select } from "@/components/select";
+import { MultiSelect, Select, type SelectOption } from "@/components/select";
 import { Input } from "@/components/input";
 import { Button } from "@/components/button";
 import { Stepper } from "@/components/stepper";
@@ -29,6 +29,34 @@ const columns: TableColumn<Row>[] = [
   { key: "time", header: "날짜", sortable: true, accessor: () => "같은 날짜", sortValue: (row) => row.time },
 ];
 
+// 항목 액션 검증용 — 액션 실행 기록과 선택값을 output으로 노출한다.
+function OptionActionSelect({ searchable }: { searchable: boolean }) {
+  const [value, setValue] = useState("");
+  const [log, setLog] = useState<string[]>([]);
+  const [installing, setInstalling] = useState(false);
+  const run = (name: string) => () => setLog((prev) => [...prev, name]);
+  const options: SelectOption[] = [
+    { value: "a", label: "기본 항목" },
+    installing
+      ? { value: "b", label: "미설치 항목", disabled: true, trailing: "37%" }
+      : { value: "b", label: "미설치 항목", disabled: true, action: { label: "설치", icon: "+", onAction: () => { run("설치")(); setInstalling(true); } } },
+    { value: "c", label: "선택 가능 항목", action: { label: "갱신", icon: "↻", onAction: run("갱신") } },
+    { value: "d", label: "막힌 항목", disabled: true },
+    { value: "e", label: "잔고 항목", trailing: "₩ 1,000" },
+    { value: "f", label: "막힌 액션 항목", action: { label: "삭제", icon: "x", onAction: run("삭제"), disabled: true } },
+    { value: "g", label: "모두 막힌 항목", disabled: true, action: { label: "설치", icon: "+", onAction: run("모두"), disabled: true } },
+  ];
+  const label = searchable ? "검색 액션 선택" : "액션 선택";
+  const common = { variant: "box", options, value, onChange: setValue, "aria-label": label } as const;
+  return (
+    <div data-testid={searchable ? "action-search" : "action-plain"}>
+      {searchable ? <Select {...common} searchable /> : <Select {...common} />}
+      <output data-testid="value">{value || "없음"}</output>
+      <output data-testid="log">{log.join(",") || "없음"}</output>
+    </div>
+  );
+}
+
 function App() {
   const [sort, setSort] = useState<ColumnSort | null>({ key: "time", direction: "asc" });
   const [requested, setRequested] = useState<ColumnSort | null>(null);
@@ -43,6 +71,10 @@ function App() {
         <MultiSelect variant="box" options={[]} value={[]} onChange={() => {}} aria-label="다중" containerProps={{ id: "multi-width", className: "w-40" }} />
         <Input variant="box" aria-label="입력" containerProps={{ id: "input-width", className: "w-40 marker" }} />
         <Input variant="box" aria-label="기본 폭 입력" containerProps={{ id: "input-default", className: "marker" }} />
+      </section>
+      <section aria-label="항목 액션">
+        <OptionActionSelect searchable={false} />
+        <OptionActionSelect searchable />
       </section>
       <section aria-label="제어 정렬">
         <output>{requested?.direction ?? "없음"}</output>

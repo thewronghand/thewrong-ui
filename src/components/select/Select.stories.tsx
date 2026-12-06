@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { expect, within } from "storybook/test";
-import { useState } from "react";
+import { Plus } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Select } from "./Select";
 import type { SelectOption } from "./types";
 
@@ -144,6 +145,71 @@ export const Searchable_클라이언트필터: Story = {
         searchPlaceholder="도시 검색..."
         labelOption="sustain"
         label="지역"
+      />
+    );
+  },
+};
+
+const MODELS = [
+  { value: "htdemucs", label: "Demucs (기본)", description: "설치됨" },
+  { value: "roformer", label: "Mel-Band RoFormer", description: "고품질 · 약 900MB" },
+  { value: "karaoke", label: "RoFormer 가라오케", description: "백킹 보컬 유지 · 약 900MB" },
+];
+
+export const 항목_액션_설치_버튼: Story = {
+  name: "항목 액션(설치 버튼)",
+  parameters: story(
+    [
+      "옵션의 `action`으로 항목 우측에 아이콘 버튼을 둔다. 미설치 모델은 비활성(선택 불가) + `+` 설치 버튼 → 누르면 `trailing`에 진행률(예: \"37%\") → 완료 후 `disabled`·`action`을 빼서 선택 가능해진다.",
+      "",
+      "**동작 정책**",
+      "- 버튼을 눌러도 항목 선택·목록 닫힘·포커스 이동이 일어나지 않는다. 목록은 열린 채 남아 진행률을 볼 수 있다.",
+      "- 비활성 옵션에서도 액션은 동작하고, 그런 옵션은 키보드 탐색에서 건너뛰지 않는다.",
+      "- 키보드: 활성 옵션에서 `Shift+Enter`. 옵션에 `aria-keyshortcuts`와 \"설치: Shift+Enter\" 설명이 붙는다.",
+      "- 버튼은 포인터 전용(포커스 불가 요소 + `aria-hidden`) — listbox는 option만 담고 option 안의 포커스 가능 요소는 nested-interactive가 되므로, 보조기술에는 설명·단축키로 노출한다.",
+      "",
+      "**권장** — 진행 중에는 `action`을 빼고 `trailing`으로 상태를 보인다(같은 우측 자리).",
+      "**안티패턴** — `trailing`에 버튼·링크를 넣는 것. option 내부는 표현용이라 보조기술이 그 버튼에 닿지 못한다.",
+    ].join("\n"),
+  ),
+  render: () => {
+    const [value, setValue] = useState("htdemucs");
+    const [progress, setProgress] = useState<Record<string, number>>({ htdemucs: 100 });
+    // 진행 중인 모델을 0.15초마다 올린다(설치 시뮬레이션).
+    useEffect(() => {
+      const running = Object.entries(progress).some(([, p]) => p < 100);
+      if (!running) return;
+      const timer = window.setTimeout(() => {
+        setProgress((prev) =>
+          Object.fromEntries(
+            Object.entries(prev).map(([k, p]) => [k, p < 100 ? Math.min(100, p + 9) : p]),
+          ),
+        );
+      }, 150);
+      return () => window.clearTimeout(timer);
+    }, [progress]);
+    const options: SelectOption[] = MODELS.map((model) => {
+      const p = progress[model.value];
+      if (p === 100) return { ...model, description: "설치됨" };
+      if (p !== undefined) return { ...model, disabled: true, trailing: `${p}%` };
+      return {
+        ...model,
+        disabled: true,
+        action: {
+          label: "설치",
+          icon: <Plus aria-hidden />,
+          onAction: () => setProgress((prev) => ({ ...prev, [model.value]: 0 })),
+        },
+      };
+    });
+    return (
+      <Select
+        variant="box"
+        options={options}
+        value={value}
+        onChange={setValue}
+        labelOption="sustain"
+        label="보컬 분리 모델"
       />
     );
   },

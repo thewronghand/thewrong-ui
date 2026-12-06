@@ -207,3 +207,138 @@ describe("실제 컴포넌트 상태 전이", () => {
     } finally { await page.close(); }
   });
 });
+
+describe("Select 항목 액션", () => {
+  const AXE = resolve(process.cwd(), "node_modules/axe-core/axe.min.js");
+  const parts = (page, kind) => {
+    const root = page.getByTestId(kind === "search" ? "action-search" : "action-plain");
+    return {
+      trigger: root.getByRole("combobox"),
+      value: root.getByTestId("value"),
+      log: root.getByTestId("log"),
+      listbox: page.getByRole("listbox"),
+      actionOf: (name) => page.getByRole("option", { name, exact: true }).locator("[data-select-option-action]"),
+    };
+  };
+  const activeLabel = (page, kind) => page.evaluate((searchable) => {
+    const trigger = document.querySelector(`[data-testid="${searchable ? "action-search" : "action-plain"}"] [role=combobox]`);
+    const id = searchable ? trigger.getAttribute("aria-activedescendant") : document.activeElement?.id;
+    return document.getElementById(id ?? "")?.querySelector(".truncate")?.textContent ?? null;
+  }, kind === "search");
+
+  it("액션 버튼 클릭은 onAction만 부르고 선택·닫힘·포커스 이동을 일으키지 않는다", async () => {
+    const page = await open();
+    try {
+      const s = parts(page, "plain");
+      await s.trigger.click();
+      await s.listbox.waitFor();
+      // 행 위 마우스 이동은 기존 hover 활성화로 옵션에 포커스를 옮기므로, 버튼 위에 올린 뒤의 포커스를 기준으로 삼는다.
+      await s.actionOf("선택 가능 항목").hover();
+      const focusedBefore = await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 80));
+      await s.actionOf("선택 가능 항목").click();
+      expect(await s.log.textContent()).toBe("갱신");
+      expect(await s.value.textContent()).toBe("없음");
+      expect(await s.listbox.isVisible()).toBe(true);
+      expect(await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 80))).toBe(focusedBefore);
+      // 비활성 옵션의 액션도 동작하고, 진행 표시가 같은 행에 나타난다.
+      await s.actionOf("미설치 항목").click();
+      expect(await s.log.textContent()).toBe("갱신,설치");
+      expect(await s.listbox.isVisible()).toBe(true);
+      expect(await page.getByRole("option", { name: /미설치 항목/ }).textContent()).toContain("37%");
+      // 액션만 비활성이면 아무 일도 없다(선택도 일어나지 않는다).
+      await s.actionOf("막힌 액션 항목").click();
+      expect(await s.log.textContent()).toBe("갱신,설치");
+      expect(await s.value.textContent()).toBe("없음");
+      expect(await s.listbox.isVisible()).toBe(true);
+      // 행 클릭 선택은 그대로다.
+      await page.getByRole("option", { name: "선택 가능 항목", exact: true }).click();
+      expect(await s.value.textContent()).toBe("c");
+      expect(await s.listbox.count()).toBe(0);
+    } finally { await page.close(); }
+  });
+
+  it("비검색형 키보드: 액션 있는 비활성 옵션에 닿고 Shift+Enter로 실행, Enter 선택은 유지된다", async () => {
+    const page = await open();
+    try {
+      const s = parts(page, "plain");
+      await s.trigger.focus();
+      await page.keyboard.press("ArrowDown");
+      await s.listbox.waitFor();
+      const seen = [await activeLabel(page, "plain")];
+      for (let i = 0; i < 5; i += 1) {
+        await page.keyboard.press("ArrowDown");
+        seen.push(await activeLabel(page, "plain"));
+      }
+      // 막힌 항목(d)과 액션까지 막힌 항목(g)은 건너뛰고, 실행 가능한 액션이 있는 미설치 항목(b)은 탐색에 포함된다.
+      expect(seen).toEqual(["기본 항목", "미설치 항목", "선택 가능 항목", "잔고 항목", "막힌 액션 항목", "기본 항목"]);
+      await page.keyboard.press("ArrowDown");
+      expect(await activeLabel(page, "plain")).toBe("미설치 항목");
+      await page.keyboard.press("Enter");
+      expect(await s.value.textContent()).toBe("없음");
+      expect(await s.listbox.isVisible()).toBe(true);
+      await page.keyboard.press("Shift+Enter");
+      expect(await s.log.textContent()).toBe("설치");
+      expect(await s.listbox.isVisible()).toBe(true);
+      await page.keyboard.press("ArrowDown");
+      expect(await activeLabel(page, "plain")).toBe("선택 가능 항목");
+      await page.keyboard.press("Shift+Enter");
+      expect(await s.log.textContent()).toBe("설치,갱신");
+      expect(await s.value.textContent()).toBe("없음");
+      await page.keyboard.press("Enter");
+      expect(await s.value.textContent()).toBe("c");
+      expect(await s.listbox.count()).toBe(0);
+    } finally { await page.close(); }
+  });
+
+  it("검색형 키보드: 입력 포커스를 유지한 채 Shift+Enter로 실행하고 Enter로 선택한다", async () => {
+    const page = await open();
+    try {
+      const s = parts(page, "search");
+      await s.trigger.click();
+      await s.listbox.waitFor();
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowDown");
+      expect(await activeLabel(page, "search")).toBe("미설치 항목");
+      await page.keyboard.press("Shift+Enter");
+      expect(await s.log.textContent()).toBe("설치");
+      expect(await s.listbox.isVisible()).toBe(true);
+      expect(await s.trigger.evaluate((element) => element === document.activeElement)).toBe(true);
+      await page.keyboard.press("ArrowDown");
+      expect(await activeLabel(page, "search")).toBe("선택 가능 항목");
+      await page.keyboard.press("Shift+Enter");
+      expect(await s.log.textContent()).toBe("설치,갱신");
+      expect(await s.value.textContent()).toBe("없음");
+      await page.keyboard.press("Enter");
+      expect(await s.value.textContent()).toBe("c");
+      expect(await s.listbox.count()).toBe(0);
+      // 검색형 액션 버튼 클릭도 입력 포커스를 뺏지 않는다.
+      await s.trigger.click();
+      await s.listbox.waitFor();
+      await s.actionOf("선택 가능 항목").click();
+      expect(await s.log.textContent()).toBe("설치,갱신,갱신");
+      expect(await s.listbox.isVisible()).toBe(true);
+      expect(await s.trigger.evaluate((element) => element === document.activeElement)).toBe(true);
+    } finally { await page.close(); }
+  });
+
+  it("옵션 이름은 라벨·trailing 문자열만 담고 액션은 설명·단축키로 노출하며 axe 위반이 없다", async () => {
+    const page = await open();
+    try {
+      const s = parts(page, "plain");
+      await s.trigger.click();
+      await s.listbox.waitFor();
+      const option = page.getByRole("option", { name: "미설치 항목", exact: true });
+      expect(await option.getAttribute("aria-keyshortcuts")).toBe("Shift+Enter");
+      expect(await option.evaluate((element) => document.getElementById(element.getAttribute("aria-describedby"))?.textContent)).toBe("설치: Shift+Enter");
+      expect(await page.getByRole("option", { name: "막힌 액션 항목", exact: true }).evaluate((element) => document.getElementById(element.getAttribute("aria-describedby"))?.textContent)).toBe("삭제 사용할 수 없음");
+      expect(await page.getByRole("option", { name: "잔고 항목 ₩ 1,000", exact: true }).count()).toBe(1);
+      expect(await page.getByRole("option", { name: "기본 항목", exact: true }).getAttribute("aria-describedby")).toBeNull();
+      await page.addScriptTag({ path: AXE });
+      const violations = await page.evaluate(async () => {
+        const result = await window.axe.run(document.querySelector("[role=listbox]"));
+        return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`);
+      });
+      expect(violations).toEqual([]);
+    } finally { await page.close(); }
+  });
+});

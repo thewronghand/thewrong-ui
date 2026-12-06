@@ -134,8 +134,37 @@ export interface SelectOption {
   /**
    * 라벨 우측에 작게 표시되는 보조 정보. 잔고/금액 등 정렬해서 보여주고 싶을 때.
    * 트리거에는 노출되지 않고 드롭다운 옵션 리스트에서만 보인다.
+   *
+   * 문자열 외에 아이콘+텍스트 같은 ReactNode도 받는다(예: 설치 진행 "37%"). 옵션의 접근성 이름에
+   * 포함되므로 읽을 수 있는 텍스트를 담는다. 옵션 안은 표현용 영역이라 버튼·링크 같은 상호작용 요소는
+   * 넣지 않는다 — 항목 안 버튼이 필요하면 `action`을 쓴다.
    */
-  trailing?: string;
+  trailing?: ReactNode;
+  disabled?: boolean;
+  /**
+   * 항목 액션 — 옵션 우측 끝의 아이콘 버튼(예: 미설치 모델의 "설치"). **Select 전용**이며 MultiSelect는 무시한다.
+   *
+   * - 버튼을 눌러도 항목 선택·목록 닫힘·포커스 이동이 일어나지 않고 `onAction`만 실행된다. 목록은 열린 채 남는다.
+   * - `disabled` 옵션에서도 액션은 동작한다. 이런 옵션은 키보드 탐색에서도 건너뛰지 않는다(액션에 닿게 하기 위해).
+   * - 키보드: 활성 옵션에서 `Shift+Enter`로 실행한다. 옵션에 `aria-keyshortcuts`와 설명(라벨+단축키)이 붙는다.
+   * - 버튼 자체는 포인터 전용(포커스 불가 요소 + `aria-hidden`)이다 — listbox의 option 안팎에 상호작용 요소를 두면
+   *   option만 허용하는 listbox 구조와 충돌하므로, 보조기술에는 옵션 설명 + 단축키로 노출한다.
+   * - 진행 상태는 액션을 빼고 같은 자리 근처의 `trailing`(예: "37%")으로 보여준다.
+   */
+  action?: SelectOptionAction;
+}
+
+/**
+ * Select 옵션의 항목 액션. 자세한 동작 정책은 `SelectOption.action` 참고.
+ */
+export interface SelectOptionAction {
+  /** 액션 이름. 툴팁(title)과 옵션의 접근성 설명에 쓰인다. 예: "설치" */
+  label: string;
+  /** 버튼에 그릴 아이콘(lucide-react 등). 장식으로 취급한다. */
+  icon: ReactNode;
+  /** 버튼 클릭 또는 활성 옵션에서 Shift+Enter 시 호출된다. */
+  onAction: () => void;
+  /** 액션만 비활성화한다. 옵션 자체의 disabled와 독립이다. @default false */
   disabled?: boolean;
 }
 
