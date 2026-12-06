@@ -38,7 +38,7 @@ function OptionActionSelect({ searchable }: { searchable: boolean }) {
   const options: SelectOption[] = [
     { value: "a", label: "기본 항목" },
     installing
-      ? { value: "b", label: "미설치 항목", disabled: true, trailing: "37%" }
+      ? { value: "b", label: "미설치 항목", disabled: true, status: "37%" }
       : { value: "b", label: "미설치 항목", disabled: true, action: { label: "설치", icon: "+", onAction: () => { run("설치")(); setInstalling(true); } } },
     { value: "c", label: "선택 가능 항목", action: { label: "갱신", icon: "↻", onAction: run("갱신") } },
     { value: "d", label: "막힌 항목", disabled: true },
@@ -53,6 +53,10 @@ function OptionActionSelect({ searchable }: { searchable: boolean }) {
       {searchable ? <Select {...common} searchable /> : <Select {...common} />}
       <output data-testid="value">{value || "없음"}</output>
       <output data-testid="log">{log.join(",") || "없음"}</output>
+      {!searchable && (
+        // 다른 선택 컴포넌트는 action·status를 무시해야 한다.
+        <MultiSelect variant="box" options={options} value={[]} onChange={() => {}} aria-label="다중 액션 선택" />
+      )}
     </div>
   );
 }

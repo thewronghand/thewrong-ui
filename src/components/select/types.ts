@@ -134,22 +134,33 @@ export interface SelectOption {
   /**
    * 라벨 우측에 작게 표시되는 보조 정보. 잔고/금액 등 정렬해서 보여주고 싶을 때.
    * 트리거에는 노출되지 않고 드롭다운 옵션 리스트에서만 보인다.
-   *
-   * 문자열 외에 아이콘+텍스트 같은 ReactNode도 받는다(예: 설치 진행 "37%"). 옵션의 접근성 이름에
-   * 포함되므로 읽을 수 있는 텍스트를 담는다. 옵션 안은 표현용 영역이라 버튼·링크 같은 상호작용 요소는
-   * 넣지 않는다 — 항목 안 버튼이 필요하면 `action`을 쓴다.
    */
-  trailing?: ReactNode;
+  trailing?: string;
   disabled?: boolean;
   /**
-   * 항목 액션 — 옵션 우측 끝의 아이콘 버튼(예: 미설치 모델의 "설치"). **Select 전용**이며 MultiSelect는 무시한다.
+   * 항목 액션 자리의 상태 표시(예: 설치 진행 "37%", 스피너+텍스트). 옵션 우측 끝, `action` 버튼과 같은 자리에 그린다.
+   * **`Select`만 그린다** — `MultiSelect`·`SearchBoxFloatingSelect`·`SearchBoxMultiSelect`는 무시한다.
    *
-   * - 버튼을 눌러도 항목 선택·목록 닫힘·포커스 이동이 일어나지 않고 `onAction`만 실행된다. 목록은 열린 채 남는다.
-   * - `disabled` 옵션에서도 액션은 동작한다. 이런 옵션은 키보드 탐색에서도 건너뛰지 않는다(액션에 닿게 하기 위해).
-   * - 키보드: 활성 옵션에서 `Shift+Enter`로 실행한다. 옵션에 `aria-keyshortcuts`와 설명(라벨+단축키)이 붙는다.
-   * - 버튼 자체는 포인터 전용(포커스 불가 요소 + `aria-hidden`)이다 — listbox의 option 안팎에 상호작용 요소를 두면
-   *   option만 허용하는 listbox 구조와 충돌하므로, 보조기술에는 옵션 설명 + 단축키로 노출한다.
-   * - 진행 상태는 액션을 빼고 같은 자리 근처의 `trailing`(예: "37%")으로 보여준다.
+   * - 옵션의 접근성 이름에 포함되므로 읽을 수 있는 텍스트를 담는다(아이콘만 넣으면 이름에 안 들어간다).
+   * - 옵션 안은 표현용 영역이라 버튼·링크 같은 상호작용 요소는 넣지 않는다 — 항목 안 버튼은 `action`을 쓴다.
+   * - 진행 중에는 `action`을 빼고 `status`만 둔다(둘 다 주면 status 뒤에 버튼이 붙는다).
+   * - `trailing`(string)과 별도 필드인 이유: `trailing`을 ReactNode로 넓히면 그 값을 읽는 소비자
+   *   (예: MultiSelect `formatTrigger`에서 문자열로 쓰는 코드)에 타입 breaking이 되므로 새 필드로 둔다.
+   */
+  status?: ReactNode;
+  /**
+   * 항목 액션 — 옵션 우측 끝의 아이콘 버튼(예: 미설치 모델의 "설치").
+   * **`Select`만 그린다** — `MultiSelect`·`SearchBoxFloatingSelect`·`SearchBoxMultiSelect`는 무시한다.
+   *
+   * - 버튼을 눌러도(마우스·터치) 항목 선택·목록 닫힘·포커스 이동이 일어나지 않고 `onAction`만 실행된다. 목록은 열린 채 남는다.
+   * - `disabled` 옵션에서도 액션은 동작한다. 실행 가능한 액션이 있으면 키보드 탐색에서도 건너뛰지 않는다(액션에 닿게 하기 위해).
+   * - 키보드: 활성 옵션에서 `Shift+Enter`로 실행한다. 실행 가능할 때만 옵션에 `aria-keyshortcuts`가 붙고,
+   *   설명(라벨+단축키)이 `aria-describedby`로 연결된다. 시각적으로는 활성 행에만 `⇧↵` 힌트가 보인다.
+   * - 버튼 자체는 포인터 전용(포커스 불가 요소 + `aria-hidden`)이다 — listbox는 option만 담고, option 안의
+   *   포커스 가능 요소는 nested-interactive가 되므로 키보드·보조기술은 옵션 설명 + 단축키로 접근한다.
+   *   단축키 대신 버튼에 직접 포커스해야 한다면 listbox가 아니라 grid 패턴이 필요하다 — 이 Select의 범위 밖이므로
+   *   그런 화면은 목록 밖(예: 옵션 선택 후 별도 버튼)에 액션을 둔다.
+   * - 진행 상태는 `action`을 빼고 같은 자리의 `status`(예: "37%")로 보여준다.
    */
   action?: SelectOptionAction;
 }

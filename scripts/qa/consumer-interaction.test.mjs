@@ -213,7 +213,7 @@ describe("Select 항목 액션", () => {
   const parts = (page, kind) => {
     const root = page.getByTestId(kind === "search" ? "action-search" : "action-plain");
     return {
-      trigger: root.getByRole("combobox"),
+      trigger: root.getByRole("combobox", { name: kind === "search" ? "검색 액션 선택" : "액션 선택", exact: true }),
       value: root.getByTestId("value"),
       log: root.getByTestId("log"),
       listbox: page.getByRole("listbox"),
@@ -221,7 +221,7 @@ describe("Select 항목 액션", () => {
     };
   };
   const activeLabel = (page, kind) => page.evaluate((searchable) => {
-    const trigger = document.querySelector(`[data-testid="${searchable ? "action-search" : "action-plain"}"] [role=combobox]`);
+    const trigger = document.querySelector(`[data-testid="${searchable ? "action-search" : "action-plain"}"] [role=combobox][aria-label$="액션 선택"]`);
     const id = searchable ? trigger.getAttribute("aria-activedescendant") : document.activeElement?.id;
     return document.getElementById(id ?? "")?.querySelector(".truncate")?.textContent ?? null;
   }, kind === "search");
@@ -260,6 +260,7 @@ describe("Select 항목 액션", () => {
   it("비검색형 키보드: 액션 있는 비활성 옵션에 닿고 Shift+Enter로 실행, Enter 선택은 유지된다", async () => {
     const page = await open();
     try {
+      await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important }" });
       const s = parts(page, "plain");
       await s.trigger.focus();
       await page.keyboard.press("ArrowDown");
@@ -273,6 +274,11 @@ describe("Select 항목 액션", () => {
       expect(seen).toEqual(["기본 항목", "미설치 항목", "선택 가능 항목", "잔고 항목", "막힌 액션 항목", "기본 항목"]);
       await page.keyboard.press("ArrowDown");
       expect(await activeLabel(page, "plain")).toBe("미설치 항목");
+      // 비활성+액션 옵션도 활성 배경과 단축키 힌트가 보인다(힌트는 활성 행에만).
+      const installing = page.getByRole("option", { name: "미설치 항목", exact: true });
+      expect(await installing.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
+      expect(await installing.locator("[data-select-option-action-hint]").textContent()).toBe("⇧↵");
+      expect(await page.locator("[data-select-option-action-hint]").count()).toBe(1);
       await page.keyboard.press("Enter");
       expect(await s.value.textContent()).toBe("없음");
       expect(await s.listbox.isVisible()).toBe(true);
@@ -287,6 +293,12 @@ describe("Select 항목 액션", () => {
       await page.keyboard.press("Enter");
       expect(await s.value.textContent()).toBe("c");
       expect(await s.listbox.count()).toBe(0);
+      // 액션이 비활성인 옵션이 활성일 때는 힌트가 없다.
+      await s.trigger.focus();
+      await page.keyboard.press("ArrowDown");
+      await s.listbox.waitFor();
+      while (await activeLabel(page, "plain") !== "막힌 액션 항목") await page.keyboard.press("ArrowDown");
+      expect(await page.locator("[data-select-option-action-hint]").count()).toBe(0);
     } finally { await page.close(); }
   });
 
@@ -330,7 +342,9 @@ describe("Select 항목 액션", () => {
       const option = page.getByRole("option", { name: "미설치 항목", exact: true });
       expect(await option.getAttribute("aria-keyshortcuts")).toBe("Shift+Enter");
       expect(await option.evaluate((element) => document.getElementById(element.getAttribute("aria-describedby"))?.textContent)).toBe("설치: Shift+Enter");
-      expect(await page.getByRole("option", { name: "막힌 액션 항목", exact: true }).evaluate((element) => document.getElementById(element.getAttribute("aria-describedby"))?.textContent)).toBe("삭제 사용할 수 없음");
+      const blocked = page.getByRole("option", { name: "막힌 액션 항목", exact: true });
+      expect(await blocked.evaluate((element) => document.getElementById(element.getAttribute("aria-describedby"))?.textContent)).toBe("삭제 사용할 수 없음");
+      expect(await blocked.getAttribute("aria-keyshortcuts")).toBeNull();
       expect(await page.getByRole("option", { name: "잔고 항목 ₩ 1,000", exact: true }).count()).toBe(1);
       expect(await page.getByRole("option", { name: "기본 항목", exact: true }).getAttribute("aria-describedby")).toBeNull();
       await page.addScriptTag({ path: AXE });
@@ -339,6 +353,39 @@ describe("Select 항목 액션", () => {
         return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`);
       });
       expect(violations).toEqual([]);
+    } finally { await page.close(); }
+  });
+
+  it("터치 탭도 onAction만 부르고 선택·닫힘을 일으키지 않는다", async () => {
+    const context = await browser.newContext({ hasTouch: true });
+    const page = await context.newPage();
+    try {
+      await page.goto(`${base}tests/fixtures/consumer-interaction.html`);
+      const s = parts(page, "plain");
+      await s.trigger.tap();
+      await s.listbox.waitFor();
+      await s.actionOf("선택 가능 항목").tap();
+      expect(await s.log.textContent()).toBe("갱신");
+      expect(await s.value.textContent()).toBe("없음");
+      expect(await s.listbox.isVisible()).toBe(true);
+      await s.actionOf("미설치 항목").tap();
+      expect(await s.log.textContent()).toBe("갱신,설치");
+      expect(await page.getByRole("option", { name: /미설치 항목/ }).textContent()).toContain("37%");
+      expect(await s.listbox.isVisible()).toBe(true);
+      await page.getByRole("option", { name: "기본 항목", exact: true }).tap();
+      expect(await s.value.textContent()).toBe("a");
+      expect(await s.listbox.count()).toBe(0);
+    } finally { await context.close(); }
+  });
+
+  it("MultiSelect는 action·status를 그리지 않는다", async () => {
+    const page = await open();
+    try {
+      await page.getByRole("combobox", { name: "다중 액션 선택" }).click();
+      await page.getByRole("listbox").waitFor();
+      expect(await page.getByRole("option").count()).toBeGreaterThan(0);
+      expect(await page.locator("[data-select-option-action], [data-select-option-action-hint]").count()).toBe(0);
+      expect(await page.locator("[role=option][aria-keyshortcuts]").count()).toBe(0);
     } finally { await page.close(); }
   });
 });

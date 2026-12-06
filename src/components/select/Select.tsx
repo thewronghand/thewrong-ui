@@ -44,12 +44,9 @@ import {
 import { cn } from "@/lib/utils";
 
 import { LoadingDots } from "./loading-dots";
+import { getNavDisabledIndices, hasRunnableAction } from "./option-action";
 import { computeSelectPanelMaxWidth } from "./panel-width";
 import type { SelectCommonProps, SelectOption } from "./types";
-
-/** 옵션에 실행 가능한(비활성이 아닌) 항목 액션이 있는지. */
-const hasRunnableAction = (option: SelectOption | undefined): boolean =>
-  Boolean(option?.action && !option.action.disabled);
 
 /**
  * Select의 search 관련 props discriminated union.
@@ -132,8 +129,9 @@ type SelectProps = SelectBaseProps & SelectSearchProps;
  * - 트리거 외관(슬롯/사이즈/variant)은 Input과 동일 토큰을 공유 (`shared/ui/input/utils`).
  * - searchable: 옵션 안 검색 input. `onSearchChange` 제공 시 외부 검색(서버), 미제공 시 클라이언트 필터.
  * - description/trailing은 옵션 리스트에서만 노출 — 트리거에는 label만.
- * - 옵션의 `action`: 항목 우측 아이콘 버튼. 눌러도 선택·닫힘이 일어나지 않고, 키보드는 활성 옵션에서 Shift+Enter.
- *   버튼은 포인터 전용이고 보조기술에는 옵션 설명·`aria-keyshortcuts`로 노출한다(listbox는 option만 담는다).
+ * - 옵션의 `action`: 항목 우측 아이콘 버튼. 눌러도 선택·닫힘이 일어나지 않고, 키보드는 활성 옵션에서 Shift+Enter
+ *   (활성 행에 `⇧↵` 힌트). 버튼은 포인터 전용이고 보조기술에는 옵션 설명·`aria-keyshortcuts`로 노출한다(listbox는 option만 담는다).
+ * - 옵션의 `status`: 액션 자리의 상태 표시(예: 설치 진행 "37%").
  *
  * 자유 입력(옵션 외 값 허용)은 후속 `Autocomplete`로 분리.
  *
@@ -306,15 +304,15 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
   const click = useClick(context, { enabled: !disabled && !searchable });
   const dismiss = useDismiss(context);
   const role = useRole(context, { role: "listbox" });
+  // 비활성 옵션은 건너뛰되, 실행 가능한 액션이 있으면 키보드로 액션에 닿을 수 있게 탐색에 포함한다.
+  // 배열로 넘긴다 — 함수형 disabledIndices는 @floating-ui/react 0.27.9부터라 peer 범위(>=0.26)의
+  // 이전 버전에서는 화살표 탐색 시 TypeError가 난다.
+  const disabledIndices = useMemo(() => getNavDisabledIndices(filteredOptions), [filteredOptions]);
   const listNav = useListNavigation(context, {
     listRef,
     activeIndex,
     onNavigate: setActiveIndex,
-    // 비활성 옵션은 건너뛰되, 실행 가능한 액션이 있으면 키보드로 액션에 닿을 수 있게 탐색에 포함한다.
-    disabledIndices: (index) => {
-      const option = filteredOptions[index];
-      return Boolean(option?.disabled) && !hasRunnableAction(option);
-    },
+    disabledIndices,
     virtual: searchable, // 검색 input이 포커스 보유, 옵션은 가상 활성화로만
     loop: true,
   });
@@ -760,6 +758,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
                     const isSelected = String(option.value) === value;
                     const isActive = activeIndex === index;
                     const action = option.action;
+                    const runnable = hasRunnableAction(option);
                     const actionHintId = `${optionId(index)}-action`;
                     return (
                       <div
@@ -772,7 +771,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
                         aria-selected={isSelected}
                         aria-disabled={option.disabled || undefined}
                         aria-describedby={action ? actionHintId : undefined}
-                        aria-keyshortcuts={action ? "Shift+Enter" : undefined}
+                        aria-keyshortcuts={runnable ? "Shift+Enter" : undefined}
                         tabIndex={isActive ? 0 : -1}
                         {...getItemProps({
                           onClick: () => {
@@ -791,7 +790,11 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
                         className={cn(
                           "flex cursor-pointer items-start gap-3 px-3 py-2 text-sm transition-colors",
                           option.disabled
-                            ? "cursor-not-allowed text-fg-disabled"
+                            ? cn(
+                                "cursor-not-allowed text-fg-disabled",
+                                // 액션이 있는 비활성 옵션은 키보드로 도달하므로 활성 표시가 필요하다.
+                                isActive && "bg-bg-subtle",
+                              )
                             : isSelected
                               ? cn(
                                   "font-medium text-primary-fg",
@@ -817,6 +820,11 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
                             {option.trailing}
                           </span>
                         )}
+                        {option.status != null && (
+                          <span className="shrink-0 text-xs text-fg-subtle">
+                            {option.status}
+                          </span>
+                        )}
                         {action && (
                           <>
                             {/* 보조기술용 설명 — hidden이라 옵션 이름에는 섞이지 않고 aria-describedby로만 읽힌다. */}
@@ -825,6 +833,16 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
                                 ? `${action.label} 사용할 수 없음`
                                 : `${action.label}: Shift+Enter`}
                             </span>
+                            {/* 시각 키보드 사용자용 단축키 힌트 — 활성 행에만. 보조기술은 위 설명으로 듣는다. */}
+                            {isActive && runnable && (
+                              <span
+                                aria-hidden
+                                data-select-option-action-hint=""
+                                className="shrink-0 text-xs text-fg-subtle"
+                              >
+                                ⇧↵
+                              </span>
+                            )}
                             {/* 포인터 전용 버튼. 포커스를 받을 수 없는 span + aria-hidden — option 안에 포커스 가능한 요소를
                                 두면 nested-interactive가 되므로 button/tabIndex를 쓰지 않는다. 키보드·보조기술은 위 설명과 단축키로 접근한다.
                                 mousedown 기본 동작을 막아 포커스가 옵션/검색 입력에 남고, click 전파를 막아 선택·닫힘을 차단한다. */}
@@ -837,7 +855,6 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
                                 e.preventDefault();
                                 e.stopPropagation();
                               }}
-                              onPointerDown={(e) => e.stopPropagation()}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 if (!action.disabled) action.onAction();
