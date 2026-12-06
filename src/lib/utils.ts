@@ -63,6 +63,12 @@ const twMerge = extendTailwindMerge({
         "px-control-pad-large",
       ],
       pl: ["pl-control-pad-mini", "pl-control-pad-small"],
+      left: [
+        "left-control-pad-mini",
+        "left-control-pad-small",
+        "left-control-pad-medium",
+        "left-control-pad-large",
+      ],
       // --spacing-slot-* · --spacing-button-*
       gap: [
         "gap-slot-mini",

@@ -24,6 +24,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type ReactNode,
 } from "react";
 import { useDebouncedCallback } from "use-debounce";
 
@@ -45,7 +46,12 @@ import {
 import { cn } from "@/lib/utils";
 
 import { LoadingDots } from "./loading-dots";
-import { getNavDisabledIndices, hasRunnableAction } from "./option-action";
+import { getSelectFloatingLabelClasses } from "./utils";
+import {
+  getNavDisabledIndices,
+  hasRunnableAction,
+  hasStatus,
+} from "./option-action";
 import { computeSelectPanelMaxWidth } from "./panel-width";
 import type { SelectCommonProps, SelectOption } from "./types";
 
@@ -470,10 +476,19 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
     }
   };
 
-  const showLabel =
-    labelOption === "sustain" ||
-    (labelOption === "appear" && Boolean(selectedOption));
   const filled = Boolean(selectedOption);
+  // floating은 box variant 전용 — 다른 variant는 sustain으로 동작한다.
+  const isFloatingLabel =
+    labelOption === "floating" && variant === "box" && Boolean(label);
+  // 값이 있거나 열림이면 떠오른 상태. 포커스만 받은 경우는 CSS group-focus-within으로 처리한다.
+  const labelFloated = filled || isOpen;
+  // 쉬는 floating 라벨이 placeholder 자리를 대신하므로, 그동안 placeholder는 감추고 포커스 시에만 보인다.
+  const hidePlaceholderUntilFocus = isFloatingLabel && !labelFloated;
+  const showLabel =
+    !isFloatingLabel &&
+    (labelOption === "sustain" ||
+      labelOption === "floating" ||
+      (labelOption === "appear" && filled));
   // 비-searchable: button 트리거 라벨. searchable: input value(아래 inlineSearchValue)로 별도 처리.
   const triggerText = selectedOption ? selectedOption.label : placeholder;
 
@@ -513,6 +528,28 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
         ? "text-fg-default"
         : "text-fg-subtle";
 
+  // floating 라벨: 트리거를 relative 래퍼로 감싸 라벨을 그 위에 겹친다. 다른 모드는 DOM을 바꾸지 않는다.
+  const wrapFloatingLabel = (trigger: ReactNode) =>
+    isFloatingLabel ? (
+      <div className="group relative">
+        {trigger}
+        <label
+          htmlFor={triggerId}
+          data-floated={labelFloated || undefined}
+          className={getSelectFloatingLabelClasses({
+            size: selectSize,
+            floated: labelFloated,
+            hasError,
+            disabled,
+          })}
+        >
+          {label}
+        </label>
+      </div>
+    ) : (
+      trigger
+    );
+
   return (
     <div
       {...containerProps}
@@ -527,7 +564,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
           {label}
         </label>
       )}
-      {searchable ? (
+      {wrapFloatingLabel(searchable ? (
         // searchable 모드: 트리거 자체가 input. 포커스/입력 시 자동 open, 옵션 선택 시 close.
         // 닫힐 때 selected.label로 복원 — useEffect(isOpen)에서 setSearchQuery("") 처리.
         // wrapper의 빈 공간이나 아이콘을 눌러도 input을 포커스하고 패널을 연다.
@@ -591,6 +628,8 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
             }}
             className={cn(
               "min-w-0 flex-1 truncate bg-transparent text-left outline-hidden placeholder:text-fg-subtle",
+              hidePlaceholderUntilFocus &&
+                "placeholder:opacity-0 group-focus-within:placeholder:opacity-100",
               fontSize,
               triggerTextColor,
               disabled && "cursor-not-allowed",
@@ -680,7 +719,13 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
           )}
         >
           <span
-            className={cn("min-w-0 flex-1 truncate text-left", fontSize, triggerTextColor)}
+            className={cn(
+              "min-w-0 flex-1 truncate text-left",
+              fontSize,
+              triggerTextColor,
+              hidePlaceholderUntilFocus &&
+                "opacity-0 group-focus-within:opacity-100",
+            )}
           >
             {triggerText}
           </span>
@@ -735,7 +780,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
             aria-hidden
           />
         </button>
-      )}
+      ))}
       {/* form 제출용 hidden input — name 지정 시. */}
       {name && <input type="hidden" name={name} value={value} />}
       {isOpen && (
@@ -806,7 +851,10 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
                             ? cn(
                                 "cursor-not-allowed text-fg-disabled",
                                 // 액션이 있는 비활성 옵션은 키보드로 도달하므로 활성 표시가 필요하다.
-                                isActive && runnable && "bg-bg-subtle",
+                                // 액션 실행 후 status로 바뀐 옵션도(권장 흐름) 활성이 남아 있는 동안 표시를 유지한다.
+                                isActive &&
+                                  (runnable || hasStatus(option)) &&
+                                  "bg-bg-subtle",
                               )
                             : isSelected
                               ? cn(
@@ -833,7 +881,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
                             {option.trailing}
                           </span>
                         )}
-                        {option.status != null && (
+                        {hasStatus(option) && (
                           <span className="shrink-0 text-xs text-fg-subtle">
                             {option.status}
                           </span>

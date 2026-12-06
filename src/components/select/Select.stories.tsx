@@ -231,6 +231,81 @@ export const 항목_액션_설치_버튼: Story = {
   },
 };
 
+export const 플로팅_라벨: Story = {
+  name: "플로팅 라벨",
+  parameters: story(
+    [
+      '`labelOption="floating"` — 라벨이 필드 안(placeholder 자리)에 있다가 값이 있거나 포커스·열림이면 위 테두리로 작게 떠오른다. 필드 위 라벨 줄이 없어 세로 공간을 아낀다.',
+      "",
+      "**제약**",
+      "- `Select`의 box variant 전용. 다른 variant와 `MultiSelect`는 `sustain`으로 동작한다 — line은 위 테두리가 없고, MultiSelect는 칩 트리거라 아직 맞추지 않았다.",
+      "- 라벨이 쉬는 동안 placeholder는 감춰지고, 떠오른 뒤 값이 없을 때만 보인다.",
+      "- 떠오른 라벨 뒤에는 테두리를 가리는 띠가 깔리고 위쪽 절반은 `bg-bg-surface` 색이다. 필드가 `bg-bg-surface`가 아닌 배경 위에 있으면 띠가 보인다.",
+      "",
+      '**권장** — 폼이 `bg-bg-surface` 카드·모달 위에 있을 때. **대안** — 다른 배경 위라면 `labelOption="sustain"`.',
+    ].join("\n"),
+  ),
+  render: () => {
+    const [value, setValue] = useState("");
+    const [filled, setFilled] = useState("kr");
+    const [search, setSearch] = useState("");
+    return (
+      <div className="flex flex-col gap-5 pt-2">
+        {(["mini", "small", "medium", "large"] as const).map((size) => (
+          <Select
+            key={size}
+            variant="box"
+            selectSize={size}
+            label={`국가 (${size})`}
+            labelOption="floating"
+            placeholder="국가 선택"
+            options={COUNTRIES}
+            value={value}
+            onChange={setValue}
+          />
+        ))}
+        <Select
+          variant="box"
+          label="값 있음"
+          labelOption="floating"
+          options={COUNTRIES}
+          value={filled}
+          onChange={setFilled}
+        />
+        <Select
+          variant="box"
+          searchable
+          label="검색형"
+          labelOption="floating"
+          placeholder="검색해서 선택"
+          options={COUNTRIES}
+          value={search}
+          onChange={setSearch}
+        />
+        <Select
+          variant="box"
+          label="오류"
+          labelOption="floating"
+          hasError
+          help="필수 항목이에요"
+          options={COUNTRIES}
+          value=""
+          onChange={() => {}}
+        />
+        <Select
+          variant="box"
+          label="비활성"
+          labelOption="floating"
+          disabled
+          options={COUNTRIES}
+          value="jp"
+          onChange={() => {}}
+        />
+      </div>
+    );
+  },
+};
+
 export const 긴_라벨: Story = {
   name: "긴 라벨",
   parameters: story("200px 트리거의 긴 라벨 말줄임과 패널의 420px 폭 상한을 확인한다."),

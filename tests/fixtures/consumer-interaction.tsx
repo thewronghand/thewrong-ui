@@ -8,6 +8,7 @@ import { MultiSelect, Select, type SelectOption } from "@/components/select";
 import { Input } from "@/components/input";
 import { Button } from "@/components/button";
 import { Stepper } from "@/components/stepper";
+import { Tooltip } from "@/components/tooltip";
 import { SegmentedCodeInput } from "@/components/segmented-code-input";
 import { KeyboardNavButton } from "@/components/table/components/KeyboardNavButton";
 import { PageJumpInput } from "@/components/table/components/PageJumpInput";
@@ -36,7 +37,7 @@ function OptionActionSelect({ searchable }: { searchable: boolean }) {
   const [installing, setInstalling] = useState(false);
   const run = (name: string) => () => setLog((prev) => [...prev, name]);
   const options: SelectOption[] = [
-    { value: "a", label: "기본 항목" },
+    { value: "a", label: "기본 항목", status: false },
     installing
       ? { value: "b", label: "미설치 항목", disabled: true, status: "37%" }
       : { value: "b", label: "미설치 항목", disabled: true, action: { label: "설치", icon: "+", onAction: () => { run("설치")(); setInstalling(true); } } },
@@ -78,6 +79,21 @@ function ShrinkSelect() {
   );
 }
 
+// 플로팅 라벨 검증용.
+function FloatingLabelSelects() {
+  const [value, setValue] = useState("");
+  const [searchValue, setSearchValue] = useState("");
+  return (
+    <div data-testid="floating" className="flex w-64 flex-col gap-6 p-4">
+      <Select variant="box" label="보컬 모델" labelOption="floating" placeholder="모델 선택" options={FRUITS} value={value} onChange={setValue} />
+      <Select variant="box" searchable label="검색 모델" labelOption="floating" placeholder="검색" options={FRUITS} value={searchValue} onChange={setSearchValue} />
+      <Select variant="box" disabled label="비활성 모델" labelOption="floating" options={FRUITS} value="apple" onChange={() => {}} />
+      <Select variant="line" label="라인 모델" labelOption="floating" options={FRUITS} value="" onChange={() => {}} />
+      <output data-testid="floating-value">{value || "없음"}</output>
+    </div>
+  );
+}
+
 function App() {
   const [sort, setSort] = useState<ColumnSort | null>({ key: "time", direction: "asc" });
   const [requested, setRequested] = useState<ColumnSort | null>(null);
@@ -99,6 +115,17 @@ function App() {
       </section>
       <section aria-label="목록 축소">
         <ShrinkSelect />
+      </section>
+      <section aria-label="플로팅 라벨">
+        <FloatingLabelSelects />
+      </section>
+      <section aria-label="툴팁" className="p-8">
+        <Tooltip content="한 줄 툴팁 내용입니다">
+          <button type="button">한 줄</button>
+        </Tooltip>
+        <Tooltip multiline content={<ul className="list-disc pl-4"><li>보컬 제거 품질이 높다</li><li>약 900MB를 내려받는다</li><li>GPU가 없으면 느리다</li></ul>}>
+          <button type="button">여러 줄</button>
+        </Tooltip>
       </section>
       <section aria-label="제어 정렬">
         <output>{requested?.direction ?? "없음"}</output>

@@ -13,9 +13,22 @@ import {
 } from "@floating-ui/react";
 import { type ReactNode, useState } from "react";
 
+import { cn } from "@/lib/utils";
+
 export interface TooltipProps {
   children: ReactNode;
-  content: string;
+  /**
+   * 툴팁 내용. 문자열 외에 불릿 목록 같은 ReactNode도 받는다. 열린 동안 children을 감싼 span의
+   * `aria-describedby`로 연결되어 내용의 텍스트가 설명으로 계산되므로 읽을 수 있는 텍스트를 담는다.
+   * 툴팁은 포인터를 받지 않으므로 버튼·링크 같은 상호작용 요소는 넣지 않는다(필요하면 `Popover`).
+   */
+  content: ReactNode;
+  /**
+   * 여러 줄 허용. 기본(false)은 한 줄(`whitespace-nowrap`)이라 긴 내용이 줄바꿈되지 않는다.
+   * true면 최대 폭(20rem) 안에서 줄바꿈하고 문자열의 `\n`도 줄바꿈으로 그린다(불릿 목록 등).
+   * @default false
+   */
+  multiline?: boolean;
   position?: "top" | "bottom" | "left" | "right";
   /** hover/focus 후 노출까지 딜레이(ms). 기본 100. */
   delayMs?: number;
@@ -30,8 +43,9 @@ export interface TooltipProps {
  * - **Portal 렌더**: 부모 overflow:hidden에 잘리지 않음
  * - **focus/keyboard 접근성** 내장
  *
- * hover/focus로 뜨는 짧은 텍스트 힌트(`content`는 string)에 쓴다. 강조·줄바꿈이 필요한
- * 도움말은 `InfoTooltip`(ReactNode), 클릭으로 여는 자유 콘텐츠는 `Popover`를 쓸 것.
+ * hover/focus로 뜨는 짧은 힌트에 쓴다. 기본은 한 줄이고, 불릿 목록처럼 여러 줄이 필요하면 `multiline`을 켠다
+ * (최대 폭 20rem 안에서 줄바꿈). 툴팁은 포인터를 받지 않는 설명 전용이므로 안에서 클릭·선택이 필요한
+ * 콘텐츠는 `Popover`를 쓸 것. 물음표 아이콘 도움말은 `InfoTooltip`.
  *
  * @example
  * ```tsx
@@ -45,6 +59,7 @@ export function Tooltip({
   content,
   position = "top",
   delayMs = 100,
+  multiline = false,
 }: TooltipProps) {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -90,7 +105,12 @@ export function Tooltip({
             ref={refs.setFloating}
             style={floatingStyles}
             {...getFloatingProps()}
-            className="z-floating pointer-events-none rounded-tooltip bg-bg-tooltip px-2 py-1 text-xs whitespace-nowrap text-fg-tooltip"
+            className={cn(
+              "z-floating pointer-events-none rounded-tooltip bg-bg-tooltip px-2 py-1 text-xs text-fg-tooltip",
+              multiline
+                ? "max-w-xs text-left whitespace-pre-line wrap-break-word"
+                : "whitespace-nowrap",
+            )}
           >
             {content}
           </div>

@@ -1,5 +1,7 @@
 import { CONTROL_TEXT_CLASS } from "@/components/_shared/form-size-tokens";
 
+import { cn } from "@/lib/utils";
+
 import type { SelectSize, SelectVariant } from "./types";
 
 // size 토큰은 Button/Input/Textarea와 정렬: 같은 size에서 동일 height/rounded/horizontal padding.
@@ -117,4 +119,57 @@ export const getSelectHelpClasses = (hasError: boolean): string => {
     "mt-2 text-sm",
     hasError ? "text-fg-danger" : "text-fg-muted",
   ].join(" ");
+};
+
+const FLOATING_LABEL_LEFT: Record<SelectSize, string> = {
+  mini: "left-control-pad-mini",
+  small: "left-control-pad-small",
+  medium: "left-control-pad-medium",
+  large: "left-control-pad-large",
+};
+
+/**
+ * labelOption="floating"(box variant)의 라벨 클래스. 트리거를 감싼 `group relative` 래퍼 기준 절대 위치.
+ * - 쉬는 상태: 필드 세로 가운데, 필드 글자 크기(placeholder 자리).
+ * - 떠오른 상태: 위 테두리 위(top-0 -translate-y-1/2), text-xs, 테두리를 가리는 띠.
+ *   값이 있거나 열림이면 JS(`floated`)로, 포커스만이면 `group-focus-within:`으로 떠오른다.
+ * - 띠: 위쪽 절반은 bg-bg-surface(필드 바깥 배경 가정), 아래쪽 절반은 필드 배경(비활성이면 bg-disabled).
+ */
+export const getSelectFloatingLabelClasses = ({
+  size,
+  floated,
+  hasError,
+  disabled,
+}: {
+  size: SelectSize;
+  floated: boolean;
+  hasError: boolean;
+  disabled: boolean;
+}): string => {
+  const band = disabled
+    ? "bg-linear-to-b from-bg-surface from-50% to-bg-disabled to-50%"
+    : "bg-bg-surface";
+  const floatedColor = disabled
+    ? "text-fg-disabled"
+    : hasError
+      ? "text-fg-danger"
+      : "text-fg-muted";
+  return cn(
+    "pointer-events-none absolute -translate-y-1/2 -ml-1 max-w-[calc(100%-2.5rem)] truncate px-1 leading-none transition-[top,font-size,color] duration-control ease-control",
+    FLOATING_LABEL_LEFT[size],
+    floated
+      ? cn("top-0 text-xs", band, floatedColor)
+      : cn(
+          "top-1/2",
+          CONTROL_TEXT_CLASS[size],
+          disabled
+            ? "text-fg-disabled"
+            : hasError
+              ? "text-fg-danger"
+              : "text-fg-subtle",
+          // 포커스만 받아도 떠오른다(비활성은 포커스를 받지 않는다).
+          "group-focus-within:top-0 group-focus-within:text-xs group-focus-within:bg-bg-surface",
+          !hasError && "group-focus-within:text-fg-muted",
+        ),
+  );
 };

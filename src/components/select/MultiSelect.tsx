@@ -373,7 +373,10 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
 
     const filled = selectedOptions.length > 0;
     const showLabel =
-      labelOption === "sustain" || (labelOption === "appear" && filled);
+      // 'floating'은 Select 전용 — MultiSelect는 'sustain'으로 동작한다.
+      labelOption === "sustain" ||
+      labelOption === "floating" ||
+      (labelOption === "appear" && filled);
     const fullText = filled ? formatTrigger(selectedOptions) : "";
     const collapsedText = filled ? formatCollapsed(selectedOptions) : "";
     const triggerText = filled
