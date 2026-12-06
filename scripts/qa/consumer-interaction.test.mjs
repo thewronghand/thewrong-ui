@@ -265,6 +265,9 @@ describe("Select 항목 액션", () => {
       await s.trigger.focus();
       await page.keyboard.press("ArrowDown");
       await s.listbox.waitFor();
+      // 키보드로 열면 activeIndex는 즉시 정해지지만 첫 옵션으로의 DOM 포커스 이동은 다음 프레임에 일어난다
+      // (floating-ui, develop부터 같은 동작). 실제 포커스가 옮겨진 뒤에 다음 키를 누른다.
+      await expect.poll(() => activeLabel(page, "plain")).toBe("기본 항목");
       const seen = [await activeLabel(page, "plain")];
       for (let i = 0; i < 5; i += 1) {
         await page.keyboard.press("ArrowDown");
@@ -303,6 +306,7 @@ describe("Select 항목 액션", () => {
       await s.trigger.focus();
       await page.keyboard.press("ArrowDown");
       await s.listbox.waitFor();
+      await expect.poll(() => activeLabel(page, "plain")).toBe("기본 항목");
       while (await activeLabel(page, "plain") !== "막힌 액션 항목") await page.keyboard.press("ArrowDown");
       expect(await page.locator("[data-select-option-action-hint]").count()).toBe(0);
     } finally { await page.close(); }
