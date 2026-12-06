@@ -129,10 +129,14 @@ const FLOATING_LABEL_LEFT: Record<SelectSize, string> = {
 };
 
 /**
- * labelOption="floating"(box variant)의 라벨 클래스. 트리거를 감싼 `group relative` 래퍼 기준 절대 위치.
- * - 쉬는 상태: 필드 세로 가운데, 필드 글자 크기(placeholder 자리).
+ * labelOption="floating"(box variant)의 라벨 클래스. 트리거를 감싼 `group/select-floating relative` 래퍼 기준 절대 위치.
+ * - 쉬는 상태: 필드 세로 가운데, 필드 글자 크기(placeholder 자리). 폭 상한은 Select가 트리거 텍스트 영역을
+ *   재서 인라인 maxWidth로 준다(suffix·trailingIcon·badge 슬롯과 겹치지 않게).
  * - 떠오른 상태: 위 테두리 위(top-0 -translate-y-1/2), text-xs, 테두리를 가리는 띠.
- *   값이 있거나 열림이면 JS(`floated`)로, 포커스만이면 `group-focus-within:`으로 떠오른다.
+ *   값이 있거나 열림이면 JS(`floated`)로, 포커스만이면 이름 있는 그룹 `group-focus-within/select-floating:`으로
+ *   떠오른다 — 이름 없는 group은 소비자 조상의 `.group` 포커스에도 반응하므로 쓰지 않는다.
+ * - 폭 상한 클래스 `max-w-[calc(100%-2.5rem)]`은 측정 전(첫 페인트·SSR)과 떠오른 상태의 기본값이다.
+ *   2.5rem = 오른쪽 패딩(최대 20px, large) + chevron(최대 20px) 정도를 비우는 값.
  * - 띠: 위쪽 절반은 bg-bg-surface(필드 바깥 배경 가정), 아래쪽 절반은 필드 배경(비활성이면 bg-disabled).
  */
 export const getSelectFloatingLabelClasses = ({
@@ -155,7 +159,7 @@ export const getSelectFloatingLabelClasses = ({
       ? "text-fg-danger"
       : "text-fg-muted";
   return cn(
-    "pointer-events-none absolute -translate-y-1/2 -ml-1 max-w-[calc(100%-2.5rem)] truncate px-1 leading-none transition-[top,font-size,color] duration-control ease-control",
+    "pointer-events-none absolute -translate-y-1/2 -ml-1 max-w-[calc(100%-2.5rem)] truncate px-1 transition-[top,font-size,color] duration-control ease-control",
     FLOATING_LABEL_LEFT[size],
     floated
       ? cn("top-0 text-xs", band, floatedColor)
@@ -168,8 +172,10 @@ export const getSelectFloatingLabelClasses = ({
               ? "text-fg-danger"
               : "text-fg-subtle",
           // 포커스만 받아도 떠오른다(비활성은 포커스를 받지 않는다).
-          "group-focus-within:top-0 group-focus-within:text-xs group-focus-within:bg-bg-surface",
-          !hasError && "group-focus-within:text-fg-muted",
+          "group-focus-within/select-floating:top-0 group-focus-within/select-floating:text-xs group-focus-within/select-floating:bg-bg-surface",
+          !hasError && "group-focus-within/select-floating:text-fg-muted",
         ),
+    // 글자 크기 클래스(text-*)가 줄높이도 정하므로 tailwind-merge가 앞의 leading을 지운다. 마지막에 둔다.
+    "leading-none",
   );
 };

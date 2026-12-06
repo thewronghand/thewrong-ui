@@ -18,9 +18,13 @@ import { cn } from "@/lib/utils";
 export interface TooltipProps {
   children: ReactNode;
   /**
-   * 툴팁 내용. 문자열 외에 불릿 목록 같은 ReactNode도 받는다. 열린 동안 children을 감싼 span의
-   * `aria-describedby`로 연결되어 내용의 텍스트가 설명으로 계산되므로 읽을 수 있는 텍스트를 담는다.
+   * 툴팁 내용. 문자열 외에 불릿 목록 같은 ReactNode도 받는다. 읽을 수 있는 텍스트를 담는다.
    * 툴팁은 포인터를 받지 않으므로 버튼·링크 같은 상호작용 요소는 넣지 않는다(필요하면 `Popover`).
+   *
+   * 설명 연결 제약: 열린 동안 `aria-describedby`는 children을 감싼 span에 붙는다. 포커스를 받는 것은
+   * children(버튼 등)이라 스크린리더가 포커스 시 이 설명을 읽는다는 보장은 없다(문자열·ReactNode 동일).
+   * 꼭 읽혀야 하는 정보는 툴팁에만 두지 말고 화면 텍스트나 children의 접근성 이름에 넣는다.
+   * 후속 과제: reference props를 children 요소에 직접 붙여 포커스 대상에 설명을 연결.
    */
   content: ReactNode;
   /**

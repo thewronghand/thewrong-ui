@@ -607,6 +607,55 @@ describe("Select 플로팅 라벨", () => {
   });
 });
 
+describe("Select 플로팅 라벨 보강", () => {
+  const labelOf = (text) => `[data-testid=floating] label:text-is("${text}")`;
+
+  it("조상의 이름 없는 .group 안 다른 입력에 포커스해도 라벨은 쉬는 상태를 유지한다", async () => {
+    const page = await open();
+    try {
+      await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important }" });
+      const label = page.locator(labelOf("보컬 모델"));
+      const restingTop = await label.evaluate((element) => element.getBoundingClientRect().top);
+      await page.getByRole("textbox", { name: "조상 그룹 입력" }).focus();
+      expect(await label.evaluate((element) => element.getBoundingClientRect().top)).toBe(restingTop);
+      expect(await label.evaluate((element) => getComputedStyle(element).fontSize)).toBe("14px");
+      // 트리거 텍스트(placeholder)도 계속 감춰진 상태.
+      const trigger = page.getByTestId("floating").getByRole("combobox", { name: "보컬 모델" });
+      expect(await trigger.locator("span").first().evaluate((element) => getComputedStyle(element).opacity)).toBe("0");
+      // 자기 트리거 포커스에는 떠오른다.
+      await trigger.focus();
+      expect(await label.evaluate((element) => element.getBoundingClientRect().top)).toBeLessThan(restingTop);
+    } finally { await page.close(); }
+  });
+
+  it("쉬는 라벨은 트리거 텍스트 영역까지만 차지해 suffix·아이콘·badge 슬롯과 겹치지 않는다", async () => {
+    const page = await open();
+    try {
+      await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important }" });
+      for (const text of ["슬롯과 함께 쓰는 아주 긴 플로팅 라벨 텍스트", "검색 슬롯과 함께 쓰는 아주 긴 플로팅 라벨 텍스트"]) {
+        const result = await page.locator(labelOf(text)).evaluate((label) => {
+          const trigger = document.getElementById(label.htmlFor);
+          const textArea = trigger.tagName === "INPUT" ? trigger : trigger.querySelector("span");
+          const l = label.getBoundingClientRect();
+          const t = textArea.getBoundingClientRect();
+          return { overflowRight: l.right - t.right, truncated: label.scrollWidth > label.clientWidth };
+        });
+        // 라벨 상자는 -ml-1 px-1로 텍스트 영역보다 양쪽 4px 넓다.
+        expect(result.overflowRight).toBeLessThanOrEqual(4.5);
+        expect(result.truncated).toBe(true);
+      }
+    } finally { await page.close(); }
+  });
+
+  it("라벨 줄높이는 글자 크기와 같다(leading-none 유지)", async () => {
+    const page = await open();
+    try {
+      const style = await page.locator(labelOf("보컬 모델")).evaluate((element) => [getComputedStyle(element).fontSize, getComputedStyle(element).lineHeight]);
+      expect(style[1]).toBe(style[0]);
+    } finally { await page.close(); }
+  });
+});
+
 describe("Tooltip 여러 줄", () => {
   async function description(page, name) {
     const cdp = await page.context().newCDPSession(page);

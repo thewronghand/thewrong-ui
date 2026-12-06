@@ -50,6 +50,7 @@ export interface SelectCommonProps {
    * 'floating': 라벨이 필드 안에 있다가 값이 있거나 포커스·열림이면 필드 위 테두리로 작게 떠올라요.
    *   필드 위 라벨 줄이 없어 세로 공간을 아낀다. 라벨이 placeholder 자리를 대신하므로 placeholder는
    *   떠오른 뒤(포커스·열림이고 값이 없을 때)에만 보인다. `<label for>` 연결은 다른 모드와 같다.
+   *   쉬는 라벨은 트리거 텍스트 영역 폭까지만 쓰고 넘치면 말줄임한다 — 긴 라벨은 떠오른 뒤 온전히 보인다.
    *   - **`Select`의 box variant 전용** — 다른 variant와 `MultiSelect`는 'sustain'으로 동작한다
    *     (line은 위 테두리가 없고, MultiSelect는 칩 트리거라 아직 맞추지 않았다).
    *   - 떠오른 라벨 뒤에는 테두리를 가리는 띠가 깔리고, 띠의 위쪽 절반은 `bg-bg-surface` 색이다. 필드가

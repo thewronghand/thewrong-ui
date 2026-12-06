@@ -84,11 +84,15 @@ function FloatingLabelSelects() {
   const [value, setValue] = useState("");
   const [searchValue, setSearchValue] = useState("");
   return (
-    <div data-testid="floating" className="flex w-64 flex-col gap-6 p-4">
+    // 조상 .group: 소비자 레이아웃의 이름 없는 group이 라벨을 띄우지 않는지 확인용.
+    <div data-testid="floating" className="group flex w-64 flex-col gap-6 p-4">
+      <input aria-label="조상 그룹 입력" />
       <Select variant="box" label="보컬 모델" labelOption="floating" placeholder="모델 선택" options={FRUITS} value={value} onChange={setValue} />
       <Select variant="box" searchable label="검색 모델" labelOption="floating" placeholder="검색" options={FRUITS} value={searchValue} onChange={setSearchValue} />
       <Select variant="box" disabled label="비활성 모델" labelOption="floating" options={FRUITS} value="apple" onChange={() => {}} />
       <Select variant="line" label="라인 모델" labelOption="floating" options={FRUITS} value="" onChange={() => {}} />
+      <Select variant="box" label="슬롯과 함께 쓰는 아주 긴 플로팅 라벨 텍스트" labelOption="floating" suffix="단위" trailingIcon={<span>★</span>} badge={<span>NEW</span>} options={FRUITS} value="" onChange={() => {}} />
+      <Select variant="box" searchable label="검색 슬롯과 함께 쓰는 아주 긴 플로팅 라벨 텍스트" labelOption="floating" suffix="단위" badge={<span>NEW</span>} options={FRUITS} value="" onChange={() => {}} />
       <output data-testid="floating-value">{value || "없음"}</output>
     </div>
   );

@@ -51,7 +51,7 @@ export const 여러_줄: Story = {
         story: [
           "`multiline`을 켜면 최대 폭 20rem 안에서 줄바꿈하고, `content`에 불릿 목록 같은 ReactNode를 넣을 수 있다. 문자열의 `\\n`도 줄바꿈된다.",
           "",
-          "**제약** — 툴팁은 포인터를 받지 않는 설명 전용이다. 안에 버튼·링크를 넣지 않는다. 내용 텍스트는 children을 감싼 요소의 설명(aria-describedby)으로 계산된다.",
+          "**제약** — 툴팁은 포인터를 받지 않는 설명 전용이다. 안에 버튼·링크를 넣지 않는다. 내용 텍스트는 children을 감싼 span의 설명(aria-describedby)으로 연결되며, 포커스를 받는 children(버튼)에서 낭독된다는 보장은 없다 — 꼭 읽혀야 하는 정보는 화면 텍스트에 둔다.",
           "**권장** — 서너 줄 이하의 보충 설명. **대안** — 클릭·선택이 필요하거나 긴 내용이면 `Popover`.",
           "**기본(multiline 없음)** — 기존처럼 한 줄(`whitespace-nowrap`).",
         ].join("\n"),

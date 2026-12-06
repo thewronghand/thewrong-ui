@@ -240,6 +240,8 @@ export const 플로팅_라벨: Story = {
       "**제약**",
       "- `Select`의 box variant 전용. 다른 variant와 `MultiSelect`는 `sustain`으로 동작한다 — line은 위 테두리가 없고, MultiSelect는 칩 트리거라 아직 맞추지 않았다.",
       "- 라벨이 쉬는 동안 placeholder는 감춰지고, 떠오른 뒤 값이 없을 때만 보인다.",
+      "- 쉬는 라벨은 트리거 텍스트 영역 폭까지만 쓰고 넘치면 말줄임한다(suffix·아이콘·badge 슬롯과 겹치지 않게). 떠오르면 필드 폭 안에서 다시 넓어진다.",
+      "- 포커스로 떠오르는 판정은 래퍼의 이름 있는 그룹(`group/select-floating`) 기준이라 소비자 조상의 `.group`에는 반응하지 않는다.",
       "- 떠오른 라벨 뒤에는 테두리를 가리는 띠가 깔리고 위쪽 절반은 `bg-bg-surface` 색이다. 필드가 `bg-bg-surface`가 아닌 배경 위에 있으면 띠가 보인다.",
       "",
       '**권장** — 폼이 `bg-bg-surface` 카드·모달 위에 있을 때. **대안** — 다른 배경 위라면 `labelOption="sustain"`.',

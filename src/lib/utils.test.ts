@@ -99,6 +99,11 @@ describe("h · w · px · gap · size", () => {
     expect(cn("px-4", "pl-control-pad-small")).toBe("px-4 pl-control-pad-small");
   });
 
+  it("left control 패딩 위치 ↔ 표준 left 양방향", () => {
+    expect(cn("left-control-pad-medium", "left-4")).toBe("left-4");
+    expect(cn("left-4", "left-control-pad-large")).toBe("left-control-pad-large");
+  });
+
   it("gap 커스텀 ↔ 표준 양방향", () => {
     expect(cn("gap-slot-medium", "gap-2")).toBe("gap-2");
     expect(cn("gap-2", "gap-slot-medium")).toBe("gap-slot-medium");
