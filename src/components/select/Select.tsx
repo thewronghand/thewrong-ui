@@ -19,6 +19,7 @@ import {
   forwardRef,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -307,7 +308,17 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
   // 비활성 옵션은 건너뛰되, 실행 가능한 액션이 있으면 키보드로 액션에 닿을 수 있게 탐색에 포함한다.
   // 배열로 넘긴다 — 함수형 disabledIndices는 @floating-ui/react 0.27.9부터라 peer 범위(>=0.26)의
   // 이전 버전에서는 화살표 탐색 시 TypeError가 난다.
-  const disabledIndices = useMemo(() => getNavDisabledIndices(filteredOptions), [filteredOptions]);
+  const disabledIndices = useMemo(
+    () => getNavDisabledIndices(filteredOptions),
+    [filteredOptions],
+  );
+  // disabledIndices를 넘기면 floating-ui는 listRef의 빈(null) 칸을 비활성으로 보지 않는다. 목록이 줄면
+  // (검색 필터·options 축소) 언마운트된 옵션 칸이 null로 남아 화살표가 DOM에 없는 옵션으로 가므로,
+  // 커밋마다 listRef를 현재 옵션 수로 자른다.
+  const optionCount = filteredOptions.length;
+  useLayoutEffect(() => {
+    listRef.current.length = optionCount;
+  });
   const listNav = useListNavigation(context, {
     listRef,
     activeIndex,
@@ -399,7 +410,8 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
   ) => {
     if (e.key !== "Enter" || !e.shiftKey || !option?.action) return false;
     e.preventDefault();
-    if (!option.action.disabled) option.action.onAction();
+    // 키를 누르고 있으면 반복 keydown이 오므로 첫 입력만 실행한다.
+    if (!e.repeat && !option.action.disabled) option.action.onAction();
     return true;
   };
 
@@ -438,7 +450,8 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
   // 처리하므로 여기선 Enter / Backspace / Delete만. IME 조합 중은 무시.
   const handleSearchKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.nativeEvent.isComposing) return;
-    if (activeIndex !== null && runActionByKey(e, filteredOptions[activeIndex])) return;
+    if (activeIndex !== null && runActionByKey(e, filteredOptions[activeIndex]))
+      return;
     if (e.key === "Enter" && activeIndex !== null) {
       e.preventDefault();
       const opt = filteredOptions[activeIndex];
@@ -793,7 +806,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
                             ? cn(
                                 "cursor-not-allowed text-fg-disabled",
                                 // 액션이 있는 비활성 옵션은 키보드로 도달하므로 활성 표시가 필요하다.
-                                isActive && "bg-bg-subtle",
+                                isActive && runnable && "bg-bg-subtle",
                               )
                             : isSelected
                               ? cn(

@@ -144,6 +144,7 @@ export interface SelectOption {
    * - 옵션의 접근성 이름에 포함되므로 읽을 수 있는 텍스트를 담는다(아이콘만 넣으면 이름에 안 들어간다).
    * - 옵션 안은 표현용 영역이라 버튼·링크 같은 상호작용 요소는 넣지 않는다 — 항목 안 버튼은 `action`을 쓴다.
    * - 진행 중에는 `action`을 빼고 `status`만 둔다(둘 다 주면 status 뒤에 버튼이 붙는다).
+   * - 값이 바뀌어도 스크린리더가 자동으로 읽지 않는다. 진행률 변화 낭독(live region)은 소비자 몫이다.
    * - `trailing`(string)과 별도 필드인 이유: `trailing`을 ReactNode로 넓히면 그 값을 읽는 소비자
    *   (예: MultiSelect `formatTrigger`에서 문자열로 쓰는 코드)에 타입 breaking이 되므로 새 필드로 둔다.
    */

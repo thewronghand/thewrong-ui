@@ -152,20 +152,28 @@ export const Searchable_클라이언트필터: Story = {
 
 const MODELS = [
   { value: "htdemucs", label: "Demucs (기본)", description: "설치됨" },
-  { value: "roformer", label: "Mel-Band RoFormer", description: "고품질 · 약 900MB" },
-  { value: "karaoke", label: "RoFormer 가라오케", description: "백킹 보컬 유지 · 약 900MB" },
+  {
+    value: "roformer",
+    label: "Mel-Band RoFormer",
+    description: "고품질 · 약 900MB",
+  },
+  {
+    value: "karaoke",
+    label: "RoFormer 가라오케",
+    description: "백킹 보컬 유지 · 약 900MB",
+  },
 ];
 
 export const 항목_액션_설치_버튼: Story = {
   name: "항목 액션(설치 버튼)",
   parameters: story(
     [
-      "옵션의 `action`으로 항목 우측에 아이콘 버튼을 둔다. 미설치 모델은 비활성(선택 불가) + `+` 설치 버튼 → 누르면 같은 자리에 `status`로 진행률(예: \"37%\") → 완료 후 `disabled`·`action`을 빼서 선택 가능해진다.",
+      '옵션의 `action`으로 항목 우측에 아이콘 버튼을 둔다. 미설치 모델은 비활성(선택 불가) + `+` 설치 버튼 → 누르면 같은 자리에 `status`로 진행률(예: "37%") → 완료 후 `disabled`·`action`을 빼서 선택 가능해진다.',
       "",
       "**동작 정책**",
       "- 버튼을 눌러도 항목 선택·목록 닫힘·포커스 이동이 일어나지 않는다. 목록은 열린 채 남아 진행률을 볼 수 있다.",
       "- 비활성 옵션에서도 액션은 동작하고, 그런 옵션은 키보드 탐색에서 건너뛰지 않는다.",
-      "- 키보드: 활성 옵션에서 `Shift+Enter`. 활성 행에만 `⇧↵` 힌트가 보이고, 옵션에 `aria-keyshortcuts`와 \"설치: Shift+Enter\" 설명이 붙는다(액션이 비활성이면 단축키는 붙지 않는다).",
+      '- 키보드: 활성 옵션에서 `Shift+Enter`. 활성 행에만 `⇧↵` 힌트가 보이고, 옵션에 `aria-keyshortcuts`와 "설치: Shift+Enter" 설명이 붙는다(액션이 비활성이면 단축키는 붙지 않는다).',
       "- `action`·`status`는 `Select`만 그린다. `MultiSelect`·`SearchBoxFloatingSelect`·`SearchBoxMultiSelect`는 무시한다.",
       "- 버튼은 포인터 전용(포커스 불가 요소 + `aria-hidden`) — listbox는 option만 담고 option 안의 포커스 가능 요소는 nested-interactive가 되므로, 보조기술에는 설명·단축키로 노출한다.",
       "",
@@ -176,7 +184,9 @@ export const 항목_액션_설치_버튼: Story = {
   ),
   render: () => {
     const [value, setValue] = useState("htdemucs");
-    const [progress, setProgress] = useState<Record<string, number>>({ htdemucs: 100 });
+    const [progress, setProgress] = useState<Record<string, number>>({
+      htdemucs: 100,
+    });
     // 진행 중인 모델을 0.15초마다 올린다(설치 시뮬레이션).
     useEffect(() => {
       const running = Object.entries(progress).some(([, p]) => p < 100);
@@ -184,7 +194,10 @@ export const 항목_액션_설치_버튼: Story = {
       const timer = window.setTimeout(() => {
         setProgress((prev) =>
           Object.fromEntries(
-            Object.entries(prev).map(([k, p]) => [k, p < 100 ? Math.min(100, p + 9) : p]),
+            Object.entries(prev).map(([k, p]) => [
+              k,
+              p < 100 ? Math.min(100, p + 9) : p,
+            ]),
           ),
         );
       }, 150);
@@ -200,7 +213,8 @@ export const 항목_액션_설치_버튼: Story = {
         action: {
           label: "설치",
           icon: <Plus aria-hidden />,
-          onAction: () => setProgress((prev) => ({ ...prev, [model.value]: 0 })),
+          onAction: () =>
+            setProgress((prev) => ({ ...prev, [model.value]: 0 })),
         },
       };
     });

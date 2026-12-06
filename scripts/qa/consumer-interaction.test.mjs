@@ -388,4 +388,122 @@ describe("Select 항목 액션", () => {
       expect(await page.locator("[role=option][aria-keyshortcuts]").count()).toBe(0);
     } finally { await page.close(); }
   });
+
+  it("액션 없는 비활성 옵션은 hover해도 활성 배경이 없다", async () => {
+    const page = await open();
+    try {
+      await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important }" });
+      const s = parts(page, "plain");
+      await s.trigger.click();
+      await s.listbox.waitFor();
+      const blocked = page.getByRole("option", { name: "막힌 항목", exact: true });
+      await blocked.hover();
+      expect(await blocked.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
+      // 실행 가능한 액션이 있는 비활성 옵션은 hover로 활성되면 배경이 생긴다.
+      const installing = page.getByRole("option", { name: "미설치 항목", exact: true });
+      await installing.hover();
+      expect(await installing.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
+    } finally { await page.close(); }
+  });
+
+  it("Shift+Enter를 누르고 있어도(키 반복) onAction은 한 번만 실행된다", async () => {
+    const page = await open();
+    try {
+      const s = parts(page, "search");
+      await s.trigger.click();
+      await s.listbox.waitFor();
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowDown");
+      expect(await activeLabel(page, "search")).toBe("선택 가능 항목");
+      await page.keyboard.down("Shift");
+      for (let i = 0; i < 4; i += 1) await page.keyboard.down("Enter");
+      await page.keyboard.up("Enter");
+      await page.keyboard.up("Shift");
+      expect(await s.log.textContent()).toBe("갱신");
+      expect(await s.listbox.isVisible()).toBe(true);
+    } finally { await page.close(); }
+  });
+});
+
+describe("Select 목록 축소 후 키보드 탐색", () => {
+  // aria-activedescendant(검색형) 또는 포커스(일반)가 가리키는 옵션이 DOM에 실제로 있는지.
+  const target = (page, name) => page.evaluate((label) => {
+    const trigger = document.querySelector(`[aria-label="${label}"]`);
+    const id = label === "축소 검색" ? trigger.getAttribute("aria-activedescendant") : document.activeElement?.id;
+    const element = id ? document.getElementById(id) : null;
+    return { exists: Boolean(element && element.getAttribute("role") === "option"), text: element?.textContent ?? null };
+  }, name);
+
+  it("검색 필터로 1개만 남아도 화살표가 실재 옵션에 머물고 Enter로 선택된다", async () => {
+    const page = await open();
+    try {
+      const root = page.getByTestId("shrink");
+      const input = root.getByRole("combobox", { name: "축소 검색" });
+      await input.click();
+      await page.getByRole("listbox").waitFor();
+      await input.fill("an");
+      expect(await page.getByRole("option").count()).toBe(1);
+      for (let i = 0; i < 4; i += 1) {
+        await page.keyboard.press("ArrowDown");
+        expect(await target(page, "축소 검색")).toEqual({ exists: true, text: "banana" });
+      }
+      for (let i = 0; i < 3; i += 1) {
+        await page.keyboard.press("ArrowUp");
+        expect(await target(page, "축소 검색")).toEqual({ exists: true, text: "banana" });
+      }
+      await page.keyboard.press("Enter");
+      expect(await root.getByTestId("value").textContent()).toBe("banana");
+    } finally { await page.close(); }
+  });
+
+  it("일반 Select도 options가 줄어든 뒤 다시 열면 화살표가 실재 옵션에 머물고 Enter로 선택된다", async () => {
+    const page = await open();
+    try {
+      const root = page.getByTestId("shrink");
+      const trigger = root.getByRole("combobox", { name: "축소 일반" });
+      await trigger.click();
+      await page.getByRole("listbox").waitFor();
+      expect(await page.getByRole("option").count()).toBe(6);
+      await page.keyboard.press("Escape");
+      await root.getByRole("button", { name: "목록 줄이기", exact: true }).click();
+      await trigger.focus();
+      await page.keyboard.press("ArrowDown");
+      await page.getByRole("listbox").waitFor();
+      expect(await page.getByRole("option").count()).toBe(1);
+      // 다시 열 때 첫 옵션으로 포커스가 간다(포커스 이동은 비동기라 기다린다).
+      await expect.poll(() => target(page, "축소 일반")).toEqual({ exists: true, text: "apple" });
+      for (let i = 0; i < 4; i += 1) {
+        await page.keyboard.press("ArrowDown");
+        expect(await target(page, "축소 일반")).toEqual({ exists: true, text: "apple" });
+      }
+      await page.keyboard.press("ArrowUp");
+      expect(await target(page, "축소 일반")).toEqual({ exists: true, text: "apple" });
+      await page.keyboard.press("Enter");
+      expect(await root.getByTestId("value").textContent()).toBe("apple");
+    } finally { await page.close(); }
+  });
+
+  it("일반 Select가 열린 채로 options가 줄어도 화살표가 실재 옵션에 머물고 Enter로 선택된다", async () => {
+    const page = await open();
+    try {
+      const root = page.getByTestId("shrink");
+      const trigger = root.getByRole("combobox", { name: "축소 일반" });
+      await root.getByRole("button", { name: "잠시 후 목록 줄이기" }).click();
+      await trigger.focus();
+      await page.keyboard.press("ArrowDown");
+      await page.getByRole("listbox").waitFor();
+      await expect.poll(() => target(page, "축소 일반")).toEqual({ exists: true, text: "apple" });
+      // 열린 상태에서 비동기로 options가 1개로 준다(활성 옵션 apple은 남는다).
+      await expect.poll(() => page.getByRole("option").count()).toBe(1);
+      for (let i = 0; i < 4; i += 1) {
+        await page.keyboard.press("ArrowDown");
+        expect(await target(page, "축소 일반")).toEqual({ exists: true, text: "apple" });
+      }
+      await page.keyboard.press("ArrowUp");
+      expect(await target(page, "축소 일반")).toEqual({ exists: true, text: "apple" });
+      await page.keyboard.press("Enter");
+      expect(await root.getByTestId("value").textContent()).toBe("apple");
+    } finally { await page.close(); }
+  });
 });

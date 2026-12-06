@@ -61,6 +61,23 @@ function OptionActionSelect({ searchable }: { searchable: boolean }) {
   );
 }
 
+// 목록 축소 검증용 — 검색 필터와 options 교체로 옵션 수가 줄어도 키보드 탐색이 실제 옵션에만 머무는지.
+const FRUITS: SelectOption[] = ["apple", "banana", "cherry", "grape", "kiwi"].map((name) => ({ value: name, label: name }));
+function ShrinkSelect() {
+  const [value, setValue] = useState("");
+  const [shrunk, setShrunk] = useState(false);
+  const plainOptions = shrunk ? FRUITS.slice(0, 1) : [...FRUITS, { value: "x", label: "dis", disabled: true }];
+  return (
+    <div data-testid="shrink">
+      <Select variant="box" searchable options={[...FRUITS, { value: "x", label: "dis", disabled: true }]} value={value} onChange={setValue} aria-label="축소 검색" />
+      <Select variant="box" options={plainOptions} value={value} onChange={setValue} aria-label="축소 일반" />
+      <button type="button" onClick={() => setShrunk(true)}>목록 줄이기</button>
+      <button type="button" onClick={() => window.setTimeout(() => setShrunk(true), 400)}>잠시 후 목록 줄이기</button>
+      <output data-testid="value">{value || "없음"}</output>
+    </div>
+  );
+}
+
 function App() {
   const [sort, setSort] = useState<ColumnSort | null>({ key: "time", direction: "asc" });
   const [requested, setRequested] = useState<ColumnSort | null>(null);
@@ -79,6 +96,9 @@ function App() {
       <section aria-label="항목 액션">
         <OptionActionSelect searchable={false} />
         <OptionActionSelect searchable />
+      </section>
+      <section aria-label="목록 축소">
+        <ShrinkSelect />
       </section>
       <section aria-label="제어 정렬">
         <output>{requested?.direction ?? "없음"}</output>
