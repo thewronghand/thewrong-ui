@@ -9,6 +9,7 @@ export type {
   InputVariant,
   InputSize,
   InputLabelOption,
+  InputLabelMode,
   InputValue,
   InputFormat,
   FormatTransform,

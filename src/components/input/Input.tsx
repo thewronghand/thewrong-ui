@@ -1,12 +1,17 @@
-import { forwardRef, useState } from "react";
+import { forwardRef, useId, useState } from "react";
 import { CircleX } from "lucide-react";
 
 import {
+  CONTROL_TEXT_CLASS,
   SLOT_BADGE_TEXT_CLASS,
   SLOT_CHILD_ICON_CLASS,
   SLOT_GAP_CLASS,
   SLOT_ICON_SIZE_CLASS,
 } from "@/components/_shared/form-size-tokens";
+import {
+  FLOATING_OUTLINE_PADDING_CLASS,
+  getFloatingLabelColor,
+} from "@/components/_shared/floating-label";
 import { cn } from "@/lib/utils";
 
 import type { InputProps } from "./types";
@@ -27,6 +32,7 @@ import {
  * <Input variant="box" label="이름" placeholder="이름을 입력하세요" />
  * <Input variant="box" hasError help="에러 메시지" />
  * <Input variant="box" disabled />
+ * <Input variant="box" label="이름" labelMode="floating" />
  */
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   (
@@ -35,6 +41,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       inputSize = "medium",
       label,
       labelOption = "appear",
+      labelMode,
+      floatingLabelFilled = false,
       help,
       hasError = false,
       disabled = false,
@@ -101,11 +109,24 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       filled || isFocused,
     );
 
-    const showLabel =
-      labelOption === "sustain" ||
-      (labelOption === "appear" && Boolean(displayValue));
-
     const isBox = variant === "box";
+    // 플로팅 라벨(노치)은 box variant 전용 — 다른 variant는 labelMode를 무시하고 labelOption대로 그린다.
+    const isFloating = labelMode === "floating" && isBox && Boolean(label);
+    const isFloated = isFloating && (isFocused || filled);
+    // 플로팅 라벨은 for 연결이 필수라 id가 없으면 만든다. 다른 모드는 기존처럼 전달받은 id만 쓴다.
+    const generatedId = useId();
+    const inputId = restProps.id ?? (isFloating ? generatedId : undefined);
+    // 쉬는 플로팅 라벨이 placeholder 자리를 대신하므로, 포커스됐고 값이 없을 때만 placeholder를 보인다.
+    const inputPlaceholder = isFloating
+      ? isFocused && !filled
+        ? placeholder
+        : undefined
+      : placeholder;
+
+    const showLabel =
+      !isFloating &&
+      (labelOption === "sustain" ||
+        (labelOption === "appear" && Boolean(displayValue)));
 
     // size 토큰은 form-size-tokens 단일 출처. 호출부가 inline className으로 h-*/w-*/text-*를
     // 명시하면 cascade에서 자식이 우선이라 자연스럽게 override 가능.
@@ -114,48 +135,49 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     const slotBadgeText = SLOT_BADGE_TEXT_CLASS[inputSize];
     const builtinIconSize = SLOT_ICON_SIZE_CLASS[inputSize];
 
-    const inputElement = (
-      <div
-        className={
-          isBox
-            ? cn(variantClasses, "flex items-center", slotGap, className)
-            : "relative flex items-center text-sm"
-        }
-      >
+    const prefixElement = (
+      <>
         {prefix && (
           <span className={cn("whitespace-nowrap text-sm", trailingIconColor)}>
             {prefix}
           </span>
         )}
-        <input
-          {...(restProps as Omit<typeof restProps, "ref">)}
-          ref={setMergedInputRef(ref, restRef)}
-          className={
-            isBox
-              ? inputClasses
-              : cn(
-                  inputClasses,
-                  variantClasses,
-                  hasError && "border-border-danger focus:border-border-danger focus:ring-focus-danger",
-                  disabled && "opacity-50",
-                  className,
-                )
-          }
-          value={displayValue}
-          onChange={handleChange}
-          onCompositionStart={(e) => {
-            handleCompositionStart(e);
-            restProps.onCompositionStart?.(e);
-          }}
-          onCompositionEnd={(e) => {
-            handleCompositionEnd(e);
-            restProps.onCompositionEnd?.(e);
-          }}
-          onFocus={handleFocus}
-          onBlur={handleBlur}
-          disabled={disabled}
-          placeholder={placeholder}
-        />
+      </>
+    );
+    const inputControl = (
+      <input
+        {...(restProps as Omit<typeof restProps, "ref">)}
+        ref={setMergedInputRef(ref, restRef)}
+        className={
+          isBox
+            ? inputClasses
+            : cn(
+                inputClasses,
+                variantClasses,
+                hasError && "border-border-danger focus:border-border-danger focus:ring-focus-danger",
+                disabled && "opacity-50",
+                className,
+              )
+        }
+        value={displayValue}
+        onChange={handleChange}
+        onCompositionStart={(e) => {
+          handleCompositionStart(e);
+          restProps.onCompositionStart?.(e);
+        }}
+        onCompositionEnd={(e) => {
+          handleCompositionEnd(e);
+          restProps.onCompositionEnd?.(e);
+        }}
+        onFocus={handleFocus}
+        onBlur={handleBlur}
+        disabled={disabled}
+        placeholder={inputPlaceholder}
+        id={inputId}
+      />
+    );
+    const trailingControls = (
+      <>
         {suffix && (
           <span className={cn("whitespace-nowrap text-sm", trailingIconColor)}>
             {suffix}
@@ -194,6 +216,96 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             {badge}
           </span>
         )}
+      </>
+    );
+    const floatingLabelColor = getFloatingLabelColor({
+      disabled,
+      hasError,
+      floated: isFloated,
+      focused: isFocused,
+    });
+
+    const inputElement = isFloating ? (
+      // 노치 프레임(avocado Input 이관). 프레임이 필드 외관을 갖고 자기 테두리는 투명 — 테두리는 aria-hidden
+      // fieldset이 그리고 legend가 떠오른 라벨 폭(prefix 포함)만큼 위 테두리를 끊는다.
+      // 포커스 테두리색은 이름 있는 그룹(group/floating)으로만 반응한다(소비자 조상 .group 무관).
+      <div
+        className={cn(
+          variantClasses,
+          "group/floating relative flex min-w-0 items-center border-transparent focus-within:border-transparent focus-within:outline-hidden",
+          slotGap,
+          className,
+        )}
+        data-floating-label="true"
+        data-floated={isFloated ? "true" : "false"}
+        data-disabled={disabled ? "true" : undefined}
+      >
+        <fieldset
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute -top-[5px] -right-px -bottom-px -left-px m-0 min-w-0 overflow-hidden rounded-[inherit] border-control bg-transparent transition-colors",
+            FLOATING_OUTLINE_PADDING_CLASS[inputSize],
+            hasError
+              ? "border-border-danger"
+              : cn(
+                  "border-border-subtle",
+                  !disabled && "group-focus-within/floating:border-border-primary",
+                ),
+          )}
+        >
+          <legend
+            aria-hidden="true"
+            className={cn(
+              "invisible float-none -ml-control-pad-mini block h-[11px] w-auto max-w-[0.01px] overflow-hidden whitespace-nowrap p-0 text-control-mini transition-[max-width] duration-control ease-control motion-reduce:transition-none",
+              isFloated && "max-w-full",
+            )}
+          >
+            <span
+              className={cn(
+                "visible inline-flex items-center px-control-pad-mini opacity-0",
+                slotGap,
+              )}
+            >
+              {prefix && <span className="text-sm">{prefix}</span>}
+              <span className="text-control-mini">{label}</span>
+            </span>
+          </legend>
+        </fieldset>
+        {prefixElement}
+        {/* 라벨을 입력 칸 안에 두어 쉬는 라벨이 prefix 뒤에서 시작하고 오른쪽 슬롯과 겹치지 않게 한다. */}
+        <span className="relative flex min-w-0 flex-1 items-center self-stretch">
+          <label
+            className={cn(
+              "pointer-events-none absolute -left-control-pad-mini z-10 max-w-full truncate px-control-pad-mini font-control-field",
+              "transition-[color,top,font-size,transform] duration-control ease-control motion-reduce:transition-none",
+              isFloated
+                ? "top-0 -translate-y-1/2 text-control-mini"
+                : cn("top-1/2 -translate-y-1/2", CONTROL_TEXT_CLASS[inputSize]),
+              floatingLabelFilled &&
+                isFloated &&
+                disabled &&
+                "rounded-t-control-mini bg-bg-disabled",
+              floatingLabelColor,
+            )}
+            htmlFor={inputId}
+          >
+            {label}
+          </label>
+          {inputControl}
+        </span>
+        {trailingControls}
+      </div>
+    ) : (
+      <div
+        className={
+          isBox
+            ? cn(variantClasses, "flex items-center", slotGap, className)
+            : "relative flex items-center text-sm"
+        }
+      >
+        {prefixElement}
+        {inputControl}
+        {trailingControls}
       </div>
     );
 
@@ -202,7 +314,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         {showLabel && label && (
           <label
             className={getInputLabelClasses(variant, hasError)}
-            htmlFor={restProps.id}
+            htmlFor={inputId}
           >
             {label}
           </label>

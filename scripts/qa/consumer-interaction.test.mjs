@@ -207,3 +207,625 @@ describe("실제 컴포넌트 상태 전이", () => {
     } finally { await page.close(); }
   });
 });
+
+describe("Select 항목 액션", () => {
+  const AXE = resolve(process.cwd(), "node_modules/axe-core/axe.min.js");
+  const parts = (page, kind) => {
+    const root = page.getByTestId(kind === "search" ? "action-search" : "action-plain");
+    return {
+      trigger: root.getByRole("combobox", { name: kind === "search" ? "검색 액션 선택" : "액션 선택", exact: true }),
+      value: root.getByTestId("value"),
+      log: root.getByTestId("log"),
+      listbox: page.getByRole("listbox"),
+      actionOf: (name) => page.getByRole("option", { name, exact: true }).locator("[data-select-option-action]"),
+    };
+  };
+  const activeLabel = (page, kind) => page.evaluate((searchable) => {
+    const trigger = document.querySelector(`[data-testid="${searchable ? "action-search" : "action-plain"}"] [role=combobox][aria-label$="액션 선택"]`);
+    const id = searchable ? trigger.getAttribute("aria-activedescendant") : document.activeElement?.id;
+    return document.getElementById(id ?? "")?.querySelector(".truncate")?.textContent ?? null;
+  }, kind === "search");
+
+  it("액션 버튼 클릭은 onAction만 부르고 선택·닫힘·포커스 이동을 일으키지 않는다", async () => {
+    const page = await open();
+    try {
+      const s = parts(page, "plain");
+      await s.trigger.click();
+      await s.listbox.waitFor();
+      // 행 위 마우스 이동은 기존 hover 활성화로 옵션에 포커스를 옮기므로, 버튼 위에 올린 뒤의 포커스를 기준으로 삼는다.
+      await s.actionOf("선택 가능 항목").hover();
+      const focusedBefore = await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 80));
+      await s.actionOf("선택 가능 항목").click();
+      expect(await s.log.textContent()).toBe("갱신");
+      expect(await s.value.textContent()).toBe("없음");
+      expect(await s.listbox.isVisible()).toBe(true);
+      expect(await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 80))).toBe(focusedBefore);
+      // 비활성 옵션의 액션도 동작하고, 진행 표시가 같은 행에 나타난다.
+      await s.actionOf("미설치 항목").click();
+      expect(await s.log.textContent()).toBe("갱신,설치");
+      expect(await s.listbox.isVisible()).toBe(true);
+      expect(await page.getByRole("option", { name: /미설치 항목/ }).textContent()).toContain("37%");
+      // 액션만 비활성이면 아무 일도 없다(선택도 일어나지 않는다).
+      await s.actionOf("막힌 액션 항목").click();
+      expect(await s.log.textContent()).toBe("갱신,설치");
+      expect(await s.value.textContent()).toBe("없음");
+      expect(await s.listbox.isVisible()).toBe(true);
+      // 행 클릭 선택은 그대로다.
+      await page.getByRole("option", { name: "선택 가능 항목", exact: true }).click();
+      expect(await s.value.textContent()).toBe("c");
+      expect(await s.listbox.count()).toBe(0);
+    } finally { await page.close(); }
+  });
+
+  it("비검색형 키보드: 액션 있는 비활성 옵션에 닿고 Shift+Enter로 실행, Enter 선택은 유지된다", async () => {
+    const page = await open();
+    try {
+      await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important }" });
+      const s = parts(page, "plain");
+      await s.trigger.focus();
+      await page.keyboard.press("ArrowDown");
+      await s.listbox.waitFor();
+      // 키보드로 열면 activeIndex는 즉시 정해지지만 첫 옵션으로의 DOM 포커스 이동은 다음 프레임에 일어난다
+      // (floating-ui, develop부터 같은 동작). 실제 포커스가 옮겨진 뒤에 다음 키를 누른다.
+      await expect.poll(() => activeLabel(page, "plain")).toBe("기본 항목");
+      const seen = [await activeLabel(page, "plain")];
+      for (let i = 0; i < 5; i += 1) {
+        await page.keyboard.press("ArrowDown");
+        seen.push(await activeLabel(page, "plain"));
+      }
+      // 막힌 항목(d)과 액션까지 막힌 항목(g)은 건너뛰고, 실행 가능한 액션이 있는 미설치 항목(b)은 탐색에 포함된다.
+      expect(seen).toEqual(["기본 항목", "미설치 항목", "선택 가능 항목", "잔고 항목", "막힌 액션 항목", "기본 항목"]);
+      await page.keyboard.press("ArrowDown");
+      expect(await activeLabel(page, "plain")).toBe("미설치 항목");
+      // 비활성+액션 옵션도 활성 배경과 단축키 힌트가 보인다(힌트는 활성 행에만).
+      const installing = page.getByRole("option", { name: "미설치 항목", exact: true });
+      expect(await installing.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
+      expect(await installing.locator("[data-select-option-action-hint]").textContent()).toBe("⇧↵");
+      expect(await page.locator("[data-select-option-action-hint]").count()).toBe(1);
+      await page.keyboard.press("Enter");
+      expect(await s.value.textContent()).toBe("없음");
+      expect(await s.listbox.isVisible()).toBe(true);
+      await page.keyboard.press("Shift+Enter");
+      expect(await s.log.textContent()).toBe("설치");
+      expect(await s.listbox.isVisible()).toBe(true);
+      // 권장 흐름: 액션이 빠지고 status("37%")로 바뀐 비활성 옵션도 활성인 동안 활성 배경을 유지한다.
+      const progressing = page.getByRole("option", { name: "미설치 항목 37%", exact: true });
+      expect(await activeLabel(page, "plain")).toBe("미설치 항목");
+      expect(await progressing.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
+      // status가 false인 옵션은 빈 상태 자리를 만들지 않는다.
+      expect(await page.getByRole("option", { name: "기본 항목", exact: true }).locator("span").count()).toBe(0);
+      await page.keyboard.press("ArrowDown");
+      expect(await activeLabel(page, "plain")).toBe("선택 가능 항목");
+      await page.keyboard.press("Shift+Enter");
+      expect(await s.log.textContent()).toBe("설치,갱신");
+      expect(await s.value.textContent()).toBe("없음");
+      await page.keyboard.press("Enter");
+      expect(await s.value.textContent()).toBe("c");
+      expect(await s.listbox.count()).toBe(0);
+      // 액션이 비활성인 옵션이 활성일 때는 힌트가 없다.
+      await s.trigger.focus();
+      await page.keyboard.press("ArrowDown");
+      await s.listbox.waitFor();
+      await expect.poll(() => activeLabel(page, "plain")).toBe("기본 항목");
+      while (await activeLabel(page, "plain") !== "막힌 액션 항목") await page.keyboard.press("ArrowDown");
+      expect(await page.locator("[data-select-option-action-hint]").count()).toBe(0);
+    } finally { await page.close(); }
+  });
+
+  it("검색형 키보드: 입력 포커스를 유지한 채 Shift+Enter로 실행하고 Enter로 선택한다", async () => {
+    const page = await open();
+    try {
+      const s = parts(page, "search");
+      await s.trigger.click();
+      await s.listbox.waitFor();
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowDown");
+      expect(await activeLabel(page, "search")).toBe("미설치 항목");
+      await page.keyboard.press("Shift+Enter");
+      expect(await s.log.textContent()).toBe("설치");
+      expect(await s.listbox.isVisible()).toBe(true);
+      expect(await s.trigger.evaluate((element) => element === document.activeElement)).toBe(true);
+      await page.keyboard.press("ArrowDown");
+      expect(await activeLabel(page, "search")).toBe("선택 가능 항목");
+      await page.keyboard.press("Shift+Enter");
+      expect(await s.log.textContent()).toBe("설치,갱신");
+      expect(await s.value.textContent()).toBe("없음");
+      await page.keyboard.press("Enter");
+      expect(await s.value.textContent()).toBe("c");
+      expect(await s.listbox.count()).toBe(0);
+      // 검색형 액션 버튼 클릭도 입력 포커스를 뺏지 않는다.
+      await s.trigger.click();
+      await s.listbox.waitFor();
+      await s.actionOf("선택 가능 항목").click();
+      expect(await s.log.textContent()).toBe("설치,갱신,갱신");
+      expect(await s.listbox.isVisible()).toBe(true);
+      expect(await s.trigger.evaluate((element) => element === document.activeElement)).toBe(true);
+    } finally { await page.close(); }
+  });
+
+  it("옵션 이름은 라벨·trailing 문자열만 담고 액션은 설명·단축키로 노출하며 axe 위반이 없다", async () => {
+    const page = await open();
+    try {
+      const s = parts(page, "plain");
+      await s.trigger.click();
+      await s.listbox.waitFor();
+      const option = page.getByRole("option", { name: "미설치 항목", exact: true });
+      expect(await option.getAttribute("aria-keyshortcuts")).toBe("Shift+Enter");
+      expect(await option.evaluate((element) => document.getElementById(element.getAttribute("aria-describedby"))?.textContent)).toBe("설치: Shift+Enter");
+      const blocked = page.getByRole("option", { name: "막힌 액션 항목", exact: true });
+      expect(await blocked.evaluate((element) => document.getElementById(element.getAttribute("aria-describedby"))?.textContent)).toBe("삭제 사용할 수 없음");
+      expect(await blocked.getAttribute("aria-keyshortcuts")).toBeNull();
+      expect(await page.getByRole("option", { name: "잔고 항목 ₩ 1,000", exact: true }).count()).toBe(1);
+      expect(await page.getByRole("option", { name: "기본 항목", exact: true }).getAttribute("aria-describedby")).toBeNull();
+      await page.addScriptTag({ path: AXE });
+      const violations = await page.evaluate(async () => {
+        const result = await window.axe.run(document.querySelector("[role=listbox]"));
+        return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`);
+      });
+      expect(violations).toEqual([]);
+    } finally { await page.close(); }
+  });
+
+  it("터치 탭도 onAction만 부르고 선택·닫힘을 일으키지 않는다", async () => {
+    const context = await browser.newContext({ hasTouch: true });
+    const page = await context.newPage();
+    try {
+      await page.goto(`${base}tests/fixtures/consumer-interaction.html`);
+      const s = parts(page, "plain");
+      await s.trigger.tap();
+      await s.listbox.waitFor();
+      await s.actionOf("선택 가능 항목").tap();
+      expect(await s.log.textContent()).toBe("갱신");
+      expect(await s.value.textContent()).toBe("없음");
+      expect(await s.listbox.isVisible()).toBe(true);
+      await s.actionOf("미설치 항목").tap();
+      expect(await s.log.textContent()).toBe("갱신,설치");
+      expect(await page.getByRole("option", { name: /미설치 항목/ }).textContent()).toContain("37%");
+      expect(await s.listbox.isVisible()).toBe(true);
+      await page.getByRole("option", { name: "기본 항목", exact: true }).tap();
+      expect(await s.value.textContent()).toBe("a");
+      expect(await s.listbox.count()).toBe(0);
+    } finally { await context.close(); }
+  });
+
+  it("MultiSelect는 action·status를 그리지 않는다", async () => {
+    const page = await open();
+    try {
+      await page.getByRole("combobox", { name: "다중 액션 선택" }).click();
+      await page.getByRole("listbox").waitFor();
+      expect(await page.getByRole("option").count()).toBeGreaterThan(0);
+      expect(await page.locator("[data-select-option-action], [data-select-option-action-hint]").count()).toBe(0);
+      expect(await page.locator("[role=option][aria-keyshortcuts]").count()).toBe(0);
+    } finally { await page.close(); }
+  });
+
+  it("액션 없는 비활성 옵션은 hover해도 활성 배경이 없다", async () => {
+    const page = await open();
+    try {
+      await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important }" });
+      const s = parts(page, "plain");
+      await s.trigger.click();
+      await s.listbox.waitFor();
+      const blocked = page.getByRole("option", { name: "막힌 항목", exact: true });
+      await blocked.hover();
+      expect(await blocked.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
+      // 실행 가능한 액션이 있는 비활성 옵션은 hover로 활성되면 배경이 생긴다.
+      const installing = page.getByRole("option", { name: "미설치 항목", exact: true });
+      await installing.hover();
+      expect(await installing.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
+    } finally { await page.close(); }
+  });
+
+  it("Shift+Enter를 누르고 있어도(키 반복) onAction은 한 번만 실행된다", async () => {
+    const page = await open();
+    try {
+      const s = parts(page, "search");
+      await s.trigger.click();
+      await s.listbox.waitFor();
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowDown");
+      expect(await activeLabel(page, "search")).toBe("선택 가능 항목");
+      await page.keyboard.down("Shift");
+      for (let i = 0; i < 4; i += 1) await page.keyboard.down("Enter");
+      await page.keyboard.up("Enter");
+      await page.keyboard.up("Shift");
+      expect(await s.log.textContent()).toBe("갱신");
+      expect(await s.listbox.isVisible()).toBe(true);
+    } finally { await page.close(); }
+  });
+});
+
+describe("Select 목록 축소 후 키보드 탐색", () => {
+  // 활성 옵션(activeIndex)이 DOM에 실제로 있는지. 검색형은 aria-activedescendant 대상,
+  // 일반은 activeIndex가 반영되는 tabindex="0" 옵션이 정확히 하나이고 그 옵션이 포커스를 가졌는지로 본다
+  // (포커스만 보면 activeIndex가 빈 칸으로 가도 이전 옵션에 포커스가 남아 통과할 수 있다).
+  const target = (page, name) => page.evaluate((label) => {
+    const trigger = document.querySelector(`[aria-label="${label}"]`);
+    let element = null;
+    if (label === "축소 검색") {
+      const id = trigger.getAttribute("aria-activedescendant");
+      element = id ? document.getElementById(id) : null;
+    } else {
+      const active = document.querySelectorAll('[role=listbox] [role=option][tabindex="0"]');
+      element = active.length === 1 && active[0] === document.activeElement ? active[0] : null;
+    }
+    return { exists: Boolean(element && element.getAttribute("role") === "option"), text: element?.textContent ?? null };
+  }, name);
+
+  it("검색 필터로 1개만 남아도 화살표가 실재 옵션에 머물고 Enter로 선택된다", async () => {
+    const page = await open();
+    try {
+      const root = page.getByTestId("shrink");
+      const input = root.getByRole("combobox", { name: "축소 검색" });
+      await input.click();
+      await page.getByRole("listbox").waitFor();
+      await input.fill("an");
+      expect(await page.getByRole("option").count()).toBe(1);
+      for (let i = 0; i < 4; i += 1) {
+        await page.keyboard.press("ArrowDown");
+        expect(await target(page, "축소 검색")).toEqual({ exists: true, text: "banana" });
+      }
+      for (let i = 0; i < 3; i += 1) {
+        await page.keyboard.press("ArrowUp");
+        expect(await target(page, "축소 검색")).toEqual({ exists: true, text: "banana" });
+      }
+      await page.keyboard.press("Enter");
+      expect(await root.getByTestId("value").textContent()).toBe("banana");
+    } finally { await page.close(); }
+  });
+
+  it("일반 Select도 options가 줄어든 뒤 다시 열면 화살표가 실재 옵션에 머물고 Enter로 선택된다", async () => {
+    const page = await open();
+    try {
+      const root = page.getByTestId("shrink");
+      const trigger = root.getByRole("combobox", { name: "축소 일반" });
+      await trigger.click();
+      await page.getByRole("listbox").waitFor();
+      expect(await page.getByRole("option").count()).toBe(6);
+      await page.keyboard.press("Escape");
+      await root.getByRole("button", { name: "목록 줄이기", exact: true }).click();
+      await trigger.focus();
+      await page.keyboard.press("ArrowDown");
+      await page.getByRole("listbox").waitFor();
+      expect(await page.getByRole("option").count()).toBe(1);
+      // 다시 열 때 첫 옵션으로 포커스가 간다(포커스 이동은 비동기라 기다린다).
+      await expect.poll(() => target(page, "축소 일반")).toEqual({ exists: true, text: "apple" });
+      for (let i = 0; i < 4; i += 1) {
+        await page.keyboard.press("ArrowDown");
+        expect(await target(page, "축소 일반")).toEqual({ exists: true, text: "apple" });
+      }
+      await page.keyboard.press("ArrowUp");
+      expect(await target(page, "축소 일반")).toEqual({ exists: true, text: "apple" });
+      await page.keyboard.press("Enter");
+      expect(await root.getByTestId("value").textContent()).toBe("apple");
+    } finally { await page.close(); }
+  });
+
+  it("일반 Select가 열린 채로 options가 줄어도 화살표가 실재 옵션에 머물고 Enter로 선택된다", async () => {
+    const page = await open();
+    try {
+      const root = page.getByTestId("shrink");
+      const trigger = root.getByRole("combobox", { name: "축소 일반" });
+      await root.getByRole("button", { name: "잠시 후 목록 줄이기" }).click();
+      await trigger.focus();
+      await page.keyboard.press("ArrowDown");
+      await page.getByRole("listbox").waitFor();
+      await expect.poll(() => target(page, "축소 일반")).toEqual({ exists: true, text: "apple" });
+      // 열린 상태에서 비동기로 options가 1개로 준다(활성 옵션 apple은 남는다).
+      await expect.poll(() => page.getByRole("option").count()).toBe(1);
+      for (let i = 0; i < 4; i += 1) {
+        await page.keyboard.press("ArrowDown");
+        expect(await target(page, "축소 일반")).toEqual({ exists: true, text: "apple" });
+      }
+      await page.keyboard.press("ArrowUp");
+      expect(await target(page, "축소 일반")).toEqual({ exists: true, text: "apple" });
+      await page.keyboard.press("Enter");
+      expect(await root.getByTestId("value").textContent()).toBe("apple");
+    } finally { await page.close(); }
+  });
+});
+
+describe("플로팅 라벨(labelMode)", () => {
+  // 라벨 세로 중심이 프레임 위 테두리에 있으면 떠오른 상태, 프레임 세로 가운데면 쉬는 상태.
+  // 노치: legend 안 사본(span)의 오른쪽 끝이 떠오른 라벨 오른쪽 끝과 맞고, 쉬는 동안은 폭이 0에 가깝다.
+  const geometry = (page, name) => page.evaluate((labelText) => {
+    const label = [...document.querySelectorAll("[data-testid=floating] label")].find((element) => element.textContent === labelText);
+    const frame = label.closest("[data-floating-label]");
+    const legend = frame.querySelector("legend");
+    const copy = legend.firstElementChild;
+    const l = label.getBoundingClientRect();
+    const f = frame.getBoundingClientRect();
+    const g = legend.getBoundingClientRect();
+    const c = copy.getBoundingClientRect();
+    const center = l.top + l.height / 2;
+    return {
+      state: Math.abs(center - f.top) < 2 ? "floated" : Math.abs(center - (f.top + f.height / 2)) < 2 ? "resting" : `other:${center - f.top}/${f.height}`,
+      fontSize: getComputedStyle(label).fontSize,
+      insideField: l.left >= f.left && l.right <= f.right,
+      notchOpen: g.width > 1,
+      notchMatchesLabel: Math.abs(Math.min(c.right, g.right) - l.right) < 2,
+      outline: getComputedStyle(frame.querySelector("fieldset")).borderTopColor,
+      frameFloated: frame.dataset.floated,
+    };
+  }, name);
+  // 시맨틱 색 변수를 실제 계산값(rgb)으로 — 유틸 클래스 생성 여부와 무관하게 비교한다.
+  const colorOf = (page, variable) => page.evaluate((name) => {
+    const probe = document.createElement("div");
+    probe.style.color = `var(${name})`;
+    document.body.append(probe);
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  }, variable);
+  const noTransition = (page) => page.addStyleTag({ content: "*, *::before, *::after { transition: none !important }" });
+
+  it("Select: 값이 없으면 필드 안에서 쉬고, 포커스·열림·값이 있으면 위 테두리 노치로 떠오른다", async () => {
+    const page = await open();
+    try {
+      await noTransition(page);
+      const root = page.getByTestId("floating");
+      // label for 연결로 접근성 이름이 유지된다(getByRole이 이름으로 찾음).
+      const trigger = root.getByRole("combobox", { name: "보컬 모델" });
+      const resting = await geometry(page, "보컬 모델");
+      expect(resting).toMatchObject({ state: "resting", fontSize: "14px", insideField: true, notchOpen: false, frameFloated: "false" });
+      expect(resting.outline).toBe(await colorOf(page, "--color-border-subtle"));
+      // 쉬는 동안 placeholder는 그리지 않는다(라벨이 그 자리를 대신).
+      expect(await trigger.locator("span").first().textContent()).toBe("");
+      await trigger.focus();
+      const focused = await geometry(page, "보컬 모델");
+      expect(focused).toMatchObject({ state: "floated", fontSize: "12px", notchOpen: true, notchMatchesLabel: true, frameFloated: "true" });
+      expect(focused.outline).toBe(await colorOf(page, "--color-border-primary"));
+      expect(await trigger.locator("span").first().textContent()).toBe("모델 선택");
+      await trigger.click();
+      await page.getByRole("listbox").waitFor();
+      expect((await geometry(page, "보컬 모델")).state).toBe("floated");
+      await page.getByRole("option", { name: "banana" }).click();
+      expect(await root.getByTestId("floating-value").textContent()).toBe("banana");
+      await page.locator("body").click({ position: { x: 1, y: 1 } });
+      expect(await trigger.evaluate((element) => element === document.activeElement)).toBe(false);
+      expect(await geometry(page, "보컬 모델")).toMatchObject({ state: "floated", notchOpen: true, notchMatchesLabel: true });
+      // 배경 띠 없이 노치로 테두리를 끊는다 — 라벨 배경은 투명.
+      expect(await page.locator('[data-testid=floating] label:text-is("보컬 모델")').evaluate((element) => getComputedStyle(element).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
+    } finally { await page.close(); }
+  });
+
+  it("Select·MultiSelect는 필드 가장자리 패딩을 눌러도 트리거가 받는다(일반은 열리고 검색형은 입력에 포커스)", async () => {
+    const page = await open();
+    try {
+      await noTransition(page);
+      const edge = (text) => page.locator(`[data-testid=floating] label:text-is("${text}")`).evaluate((label) => {
+        const frame = label.closest("[data-floating-label]");
+        frame.scrollIntoView({ block: "center" });
+        const box = frame.getBoundingClientRect();
+        return { x: box.left + 3, y: box.top + box.height / 2 };
+      });
+      for (const text of ["보컬 모델", "다중 모델"]) {
+        const point = await edge(text);
+        await page.mouse.click(point.x, point.y);
+        await page.getByRole("listbox").waitFor();
+        await page.keyboard.press("Escape");
+        await page.getByRole("listbox").waitFor({ state: "detached" });
+      }
+      const point = await edge("검색 모델");
+      await page.mouse.click(point.x, point.y);
+      expect(await page.getByTestId("floating").getByRole("combobox", { name: "검색 모델" }).evaluate((element) => element === document.activeElement)).toBe(true);
+    } finally { await page.close(); }
+  });
+
+  it("Select 검색형도 같은 규칙으로 떠오르고 입력 placeholder는 쉬는 동안 없다", async () => {
+    const page = await open();
+    try {
+      await noTransition(page);
+      const input = page.getByTestId("floating").getByRole("combobox", { name: "검색 모델" });
+      expect((await geometry(page, "검색 모델")).state).toBe("resting");
+      expect(await input.getAttribute("placeholder")).toBeNull();
+      await input.click();
+      expect((await geometry(page, "검색 모델")).state).toBe("floated");
+      expect(await input.getAttribute("placeholder")).toBe("검색");
+      await input.fill("ki");
+      await page.getByRole("option", { name: "kiwi" }).click();
+      await page.locator("body").click({ position: { x: 1, y: 1 } });
+      expect((await geometry(page, "검색 모델")).state).toBe("floated");
+      expect(await input.inputValue()).toBe("kiwi");
+    } finally { await page.close(); }
+  });
+
+  it("값이 있는 비활성은 떠오른 상태로 그리고 floatingLabelFilled면 라벨 뒤를 필드색으로 채우며, box 외 variant는 labelOption대로 그린다", async () => {
+    const page = await open();
+    try {
+      await noTransition(page);
+      expect(await geometry(page, "비활성 모델")).toMatchObject({ state: "floated", notchOpen: true });
+      const bg = (text) => page.locator(`[data-testid=floating] label:text-is("${text}")`).evaluate((element) => getComputedStyle(element).backgroundColor);
+      expect(await bg("비활성 모델")).toBe("rgba(0, 0, 0, 0)");
+      expect(await bg("채움 모델")).toBe(await colorOf(page, "--color-bg-disabled"));
+      const line = await page.evaluate(() => {
+        const label = [...document.querySelectorAll("[data-testid=floating] label")].find((element) => element.textContent === "라인 모델");
+        const trigger = document.getElementById(label.htmlFor);
+        return { above: label.getBoundingClientRect().bottom <= trigger.getBoundingClientRect().top, framed: Boolean(trigger.closest("[data-floating-label]")) };
+      });
+      expect(line).toEqual({ above: true, framed: false });
+    } finally { await page.close(); }
+  });
+
+  it("조상의 이름 없는 .group 안 다른 입력에 포커스해도 라벨·테두리는 쉬는 상태를 유지한다", async () => {
+    const page = await open();
+    try {
+      await noTransition(page);
+      const before = await geometry(page, "보컬 모델");
+      await page.getByRole("textbox", { name: "조상 그룹 입력" }).focus();
+      const after = await geometry(page, "보컬 모델");
+      expect(after).toEqual(before);
+      expect(after.state).toBe("resting");
+      const trigger = page.getByTestId("floating").getByRole("combobox", { name: "보컬 모델" });
+      expect(await trigger.locator("span").first().textContent()).toBe("");
+      await trigger.focus();
+      expect((await geometry(page, "보컬 모델")).state).toBe("floated");
+    } finally { await page.close(); }
+  });
+
+  it("쉬는 라벨 글자는 트리거 텍스트 영역 안에서 말줄임해 suffix·아이콘·badge 슬롯과 겹치지 않는다", async () => {
+    const page = await open();
+    try {
+      await noTransition(page);
+      // measured: Select·MultiSelect는 텍스트 영역 실측 폭 + 라벨 여백으로 상한을 정하므로 말줄임 중 글자 영역 오른쪽 끝이
+      // 텍스트 영역 끝과 맞아야 한다(넘치면 슬롯과 겹침, 모자라면 상한 계산이 라벨 여백과 어긋남).
+      // Input은 측정 없이 입력 칸 폭(max-w-full)이 상한이라 겹치지 않기만 보면 된다.
+      // "여백 토큰" 두 개는 조상에서 --spacing-control-pad-mini를 4px로 바꾼 필드 — 라벨 여백과 상한이 같은 변수를 따라야 한다.
+      const cases = [
+        ["슬롯과 함께 쓰는 아주 긴 플로팅 라벨 텍스트", true],
+        ["검색 슬롯과 함께 쓰는 아주 긴 플로팅 라벨 텍스트", true],
+        ["슬롯과 함께 쓰는 아주 긴 입력 플로팅 라벨", false],
+        ["여백 토큰을 바꾼 아주 긴 플로팅 라벨 텍스트", true],
+        ["여백 토큰을 바꾼 검색 아주 긴 플로팅 라벨 텍스트", true],
+      ];
+      for (const [text, measured] of cases) {
+        const result = await page.locator(`[data-testid=floating] label:text-is("${text}")`).evaluate((label) => {
+          const target = document.getElementById(label.htmlFor);
+          const textArea = target.tagName === "INPUT" ? target : target.querySelector("span");
+          const style = getComputedStyle(label);
+          const l = label.getBoundingClientRect();
+          const t = textArea.getBoundingClientRect();
+          return {
+            // 라벨 상자의 좌우 여백(px-control-pad-mini)을 뺀 글자 영역 기준.
+            contentLeft: l.left + parseFloat(style.paddingLeft) - t.left,
+            contentRight: l.right - parseFloat(style.paddingRight) - t.right,
+            truncated: label.scrollWidth > label.clientWidth,
+            padding: style.paddingLeft,
+          };
+        });
+        if (measured) expect(Math.abs(result.contentRight)).toBeLessThanOrEqual(0.5);
+        else expect(result.contentRight).toBeLessThanOrEqual(0.5);
+        expect(result.padding).toBe(text.startsWith("여백 토큰") ? "4px" : "8px");
+        expect(Math.abs(result.contentLeft)).toBeLessThanOrEqual(0.5);
+        expect(result.truncated).toBe(true);
+      }
+    } finally { await page.close(); }
+  });
+
+  it("MultiSelect도 같은 노치 계약으로 떠오른다", async () => {
+    const page = await open();
+    try {
+      await noTransition(page);
+      const trigger = page.getByTestId("floating").getByRole("combobox", { name: "다중 모델" });
+      expect(await geometry(page, "다중 모델")).toMatchObject({ state: "resting", notchOpen: false });
+      expect(await trigger.locator("span").first().textContent()).toBe("");
+      await trigger.focus();
+      expect(await geometry(page, "다중 모델")).toMatchObject({ state: "floated", notchOpen: true, notchMatchesLabel: true });
+      expect(await trigger.locator("span").first().textContent()).toBe("여러 개 선택");
+      await trigger.click();
+      await page.getByRole("option", { name: "cherry" }).click();
+      await page.keyboard.press("Escape");
+      await page.locator("body").click({ position: { x: 1, y: 1 } });
+      expect((await geometry(page, "다중 모델")).state).toBe("floated");
+    } finally { await page.close(); }
+  });
+
+  it("Input: 포커스·값이 있으면 떠오르고 placeholder는 포커스됐고 값이 없을 때만 보이며, prefix가 있으면 노치가 prefix까지 덮는다", async () => {
+    const page = await open();
+    try {
+      await noTransition(page);
+      const input = page.getByTestId("floating").getByRole("textbox", { name: "입력 모델" });
+      expect(await geometry(page, "입력 모델")).toMatchObject({ state: "resting", fontSize: "14px", notchOpen: false });
+      expect(await input.getAttribute("placeholder")).toBeNull();
+      await input.focus();
+      expect(await geometry(page, "입력 모델")).toMatchObject({ state: "floated", fontSize: "12px", notchOpen: true, notchMatchesLabel: true });
+      expect(await input.getAttribute("placeholder")).toBe("이름 입력");
+      await input.fill("홍길동");
+      expect(await input.getAttribute("placeholder")).toBeNull();
+      await page.locator("body").click({ position: { x: 1, y: 1 } });
+      expect((await geometry(page, "입력 모델")).state).toBe("floated");
+      // prefix 있는 필드: 떠오른 라벨은 prefix 뒤(입력 칸 시작)에 있고, 노치는 prefix부터 라벨 끝까지 열린다.
+      await page.getByTestId("floating").getByRole("textbox", { name: "금액" }).focus();
+      expect(await geometry(page, "금액")).toMatchObject({ state: "floated", notchOpen: true, notchMatchesLabel: true });
+      const notch = await page.locator('[data-testid=floating] label:text-is("금액")').evaluate((label) => {
+        const frame = label.closest("[data-floating-label]");
+        const prefix = frame.querySelector(":scope > span").getBoundingClientRect();
+        const legend = frame.querySelector("legend").getBoundingClientRect();
+        return { prefixCovered: legend.left <= prefix.left, labelAfterPrefix: label.getBoundingClientRect().left + parseFloat(getComputedStyle(label).paddingLeft) >= prefix.right };
+      });
+      expect(notch).toEqual({ prefixCovered: true, labelAfterPrefix: true });
+    } finally { await page.close(); }
+  });
+});
+
+describe("Tooltip 여러 줄·빈 내용", () => {
+  async function description(page, name) {
+    const cdp = await page.context().newCDPSession(page);
+    const { root } = await cdp.send("DOM.getDocument", { depth: -1 });
+    const { nodeId } = await cdp.send("DOM.querySelector", { nodeId: root.nodeId, selector: `[data-tooltip-probe="${name}"]` });
+    const { node } = await cdp.send("DOM.describeNode", { nodeId });
+    await cdp.send("Accessibility.enable");
+    const { nodes } = await cdp.send("Accessibility.getFullAXTree");
+    await cdp.detach();
+    return nodes.find((item) => item.backendDOMNodeId === node.backendNodeId)?.description?.value ?? null;
+  }
+
+  it("문자열은 한 줄 모양을 유지하고 ReactNode는 최대 폭 안에서 여러 줄로 그리며 그 내용이 설명으로 낭독된다", async () => {
+    const page = await open();
+    try {
+      const section = page.getByRole("region", { name: "툴팁" });
+      for (const name of ["한 줄", "여러 줄"]) {
+        await section.getByRole("button", { name }).evaluate((element, probe) => element.setAttribute("data-tooltip-probe", probe), name);
+      }
+      await section.getByRole("button", { name: "한 줄" }).hover();
+      const single = page.getByRole("tooltip");
+      await single.waitFor();
+      const singleStyle = await single.evaluate((element) => ({ whiteSpace: getComputedStyle(element).whiteSpace, fontSize: getComputedStyle(element).fontSize, height: element.getBoundingClientRect().height }));
+      expect(singleStyle.whiteSpace).toBe("nowrap");
+      expect(singleStyle.fontSize).toBe("12px");
+      // 한 줄 툴팁의 트리거는 aria-describedby로 툴팁을 가리킨다(기존과 같음).
+      expect(await single.textContent()).toBe("한 줄 툴팁 내용입니다");
+      await page.mouse.move(0, 0);
+      await single.waitFor({ state: "detached" });
+
+      // 키보드 포커스로도 열린다. 내용(ul/li)의 텍스트가 설명으로 계산된다.
+      await section.getByRole("button", { name: "여러 줄" }).focus();
+      const multi = page.getByRole("tooltip");
+      await multi.waitFor();
+      const box = await multi.evaluate((element) => ({ whiteSpace: getComputedStyle(element).whiteSpace, width: element.getBoundingClientRect().width, height: element.getBoundingClientRect().height, items: element.querySelectorAll("li").length }));
+      expect(box.whiteSpace).toBe("normal");
+      expect(box.width).toBeLessThanOrEqual(320);
+      expect(await multi.evaluate((element) => getComputedStyle(element).maxWidth)).toBe("320px");
+      expect(box.items).toBe(3);
+      expect(box.height).toBeGreaterThan(singleStyle.height * 2);
+      // 설명 연결은 트리거를 감싼 span(aria-describedby 보유)에 있다 — ReactNode 내용의 텍스트가 설명으로 계산된다.
+      // (포커스를 받는 버튼 자체에는 설명이 없다 — 기존 구조, 보고서 빈틈 참고)
+      await section.getByRole("button", { name: "여러 줄" }).evaluate((element) => element.parentElement.setAttribute("data-tooltip-probe", "여러 줄 래퍼"));
+      const described = await description(page, "여러 줄 래퍼");
+      for (const text of ["보컬 제거 품질이 높다", "약 900MB를 내려받는다", "GPU가 없으면 느리다"]) expect(described).toContain(text);
+    } finally { await page.close(); }
+  });
+
+  it("빈 내용(공백 문자열·null)은 hover·포커스에도 열리지 않고 트리거에 설명 연결을 붙이지 않는다", async () => {
+    const page = await open();
+    try {
+      const section = page.getByRole("region", { name: "툴팁" });
+      for (const name of ["빈 툴팁", "없는 툴팁"]) {
+        const button = section.getByRole("button", { name });
+        await button.hover();
+        await button.focus();
+        await page.waitForTimeout(300);
+        expect(await page.getByRole("tooltip").count()).toBe(0);
+        expect(await button.evaluate((element) => element.parentElement.getAttribute("aria-describedby"))).toBeNull();
+        await page.mouse.move(0, 0);
+      }
+      // 대조: 내용이 있는 툴팁은 같은 조작으로 열린다.
+      await section.getByRole("button", { name: "한 줄" }).hover();
+      await page.getByRole("tooltip").waitFor();
+    } finally { await page.close(); }
+  });
+
+  it("숫자 0은 React가 그리는 값이라 빈 내용이 아니다 — 열리고 0을 보여 주며 설명이 연결된다", async () => {
+    const page = await open();
+    try {
+      const button = page.getByRole("region", { name: "툴팁" }).getByRole("button", { name: "영 툴팁" });
+      await button.hover();
+      const tooltip = page.getByRole("tooltip");
+      await tooltip.waitFor();
+      expect(await tooltip.textContent()).toBe("0");
+      const describedBy = await button.evaluate((element) => element.parentElement.getAttribute("aria-describedby"));
+      expect(describedBy).toBe(await tooltip.getAttribute("id"));
+    } finally { await page.close(); }
+  });
+});

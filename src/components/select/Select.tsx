@@ -19,6 +19,7 @@ import {
   forwardRef,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -35,6 +36,10 @@ import {
   SLOT_ICON_SIZE_CLASS,
 } from "@/components/_shared/form-size-tokens";
 import {
+  FLOATING_OUTLINE_PADDING_CLASS,
+  getFloatingLabelColor,
+} from "@/components/_shared/floating-label";
+import {
   getInputContainerClasses,
   getInputHelpClasses,
   getInputLabelClasses,
@@ -44,6 +49,16 @@ import {
 import { cn } from "@/lib/utils";
 
 import { LoadingDots } from "./loading-dots";
+import {
+  SelectFloatingFrame,
+  useFloatingLabelRestWidth,
+} from "./floating-frame";
+import { FLOATING_LABEL_LEFT_CLASS, FLOATING_TRIGGER_CLASS } from "./utils";
+import {
+  getNavDisabledIndices,
+  hasRunnableAction,
+  hasStatus,
+} from "./option-action";
 import { computeSelectPanelMaxWidth } from "./panel-width";
 import type { SelectCommonProps, SelectOption } from "./types";
 
@@ -108,7 +123,15 @@ type SelectBaseProps = Omit<
    * 이 범위를 넘길 수 없다. 범위 안에서는 `w-*`로 지정하고, 더 큰 폭이 필요하면 트리거 폭을 조정한다.
    */
   panelClassName?: string;
-  /** 트리거 추가 className. */
+  /**
+   * 트리거 추가 className.
+   *
+   * `labelMode="floating"`(box variant)이면 트리거가 아니라 노치 프레임(필드 외관·테두리를 그리는 바깥 요소)에 붙는다 —
+   * 이 모드에서는 필드 외관(높이·배경·테두리)을 프레임이 갖고 트리거는 그 안을 채우는 영역이기 때문이다.
+   * 제약: 좌우 안쪽 여백은 트리거가 갖고 프레임은 `px-0`이라, 여기에 `px-*`를 주면 트리거 글자만 밀리고 절대 위치인
+   * 쉬는 라벨은 그대로여서 라벨과 값 위치가 어긋난다. `w-*`·`m*-*`는 프레임에만 걸려 라벨·help를 담은 컨테이너와 폭이 갈린다.
+   * 대안: 폭·바깥 여백 조정은 `containerProps.className`을 쓴다.
+   */
   className?: string;
   /** id (label htmlFor 연결용). */
   id?: string;
@@ -128,6 +151,9 @@ type SelectProps = SelectBaseProps & SelectSearchProps;
  * - 트리거 외관(슬롯/사이즈/variant)은 Input과 동일 토큰을 공유 (`shared/ui/input/utils`).
  * - searchable: 옵션 안 검색 input. `onSearchChange` 제공 시 외부 검색(서버), 미제공 시 클라이언트 필터.
  * - description/trailing은 옵션 리스트에서만 노출 — 트리거에는 label만.
+ * - 옵션의 `action`: 항목 우측 아이콘 버튼. 눌러도 선택·닫힘이 일어나지 않고, 키보드는 활성 옵션에서 Shift+Enter
+ *   (활성 행에 `⇧↵` 힌트). 버튼은 포인터 전용이고 보조기술에는 옵션 설명·`aria-keyshortcuts`로 노출한다(listbox는 option만 담는다).
+ * - 옵션의 `status`: 액션 자리의 상태 표시(예: 설치 진행 "37%").
  *
  * 자유 입력(옵션 외 값 허용)은 후속 `Autocomplete`로 분리.
  *
@@ -159,6 +185,8 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
     "aria-label": ariaLabel,
     "aria-labelledby": ariaLabelledBy,
     labelOption = "appear",
+    labelMode,
+    floatingLabelFilled = false,
     help,
     placeholder = "선택해주세요",
     hasError = false,
@@ -195,6 +223,8 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
     onOpenChange?.(next);
   };
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  // 플로팅 라벨 떠오름 판정용 — 트리거(버튼·검색 input) 자체의 포커스.
+  const [isTriggerFocused, setIsTriggerFocused] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const listRef = useRef<Array<HTMLElement | null>>([]);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -300,10 +330,25 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
   const click = useClick(context, { enabled: !disabled && !searchable });
   const dismiss = useDismiss(context);
   const role = useRole(context, { role: "listbox" });
+  // 비활성 옵션은 건너뛰되, 실행 가능한 액션이 있으면 키보드로 액션에 닿을 수 있게 탐색에 포함한다.
+  // 배열로 넘긴다 — 함수형 disabledIndices는 @floating-ui/react 0.27.9부터라 peer 범위(>=0.26)의
+  // 이전 버전에서는 화살표 탐색 시 TypeError가 난다.
+  const disabledIndices = useMemo(
+    () => getNavDisabledIndices(filteredOptions),
+    [filteredOptions],
+  );
+  // disabledIndices를 넘기면 floating-ui는 listRef의 빈(null) 칸을 비활성으로 보지 않는다. 목록이 줄면
+  // (검색 필터·options 축소) 언마운트된 옵션 칸이 null로 남아 화살표가 DOM에 없는 옵션으로 가므로,
+  // 커밋마다 listRef를 현재 옵션 수로 자른다.
+  const optionCount = filteredOptions.length;
+  useLayoutEffect(() => {
+    listRef.current.length = optionCount;
+  });
   const listNav = useListNavigation(context, {
     listRef,
     activeIndex,
     onNavigate: setActiveIndex,
+    disabledIndices,
     virtual: searchable, // 검색 input이 포커스 보유, 옵션은 가상 활성화로만
     loop: true,
   });
@@ -383,6 +428,18 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
     setIsOpen(false);
   };
 
+  // 항목 액션 단축키. 선택·닫힘 없이 액션만 실행한다. 처리했으면 true.
+  const runActionByKey = (
+    e: KeyboardEvent<HTMLElement>,
+    option: SelectOption | undefined,
+  ) => {
+    if (e.key !== "Enter" || !e.shiftKey || !option?.action) return false;
+    e.preventDefault();
+    // 키를 누르고 있으면 반복 keydown이 오므로 첫 입력만 실행한다.
+    if (!e.repeat && !option.action.disabled) option.action.onAction();
+    return true;
+  };
+
   const handleClear = (e: React.MouseEvent) => {
     e.stopPropagation();
     onChange("");
@@ -418,6 +475,8 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
   // 처리하므로 여기선 Enter / Backspace / Delete만. IME 조합 중은 무시.
   const handleSearchKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.nativeEvent.isComposing) return;
+    if (activeIndex !== null && runActionByKey(e, filteredOptions[activeIndex]))
+      return;
     if (e.key === "Enter" && activeIndex !== null) {
       e.preventDefault();
       const opt = filteredOptions[activeIndex];
@@ -436,12 +495,28 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
     }
   };
 
-  const showLabel =
-    labelOption === "sustain" ||
-    (labelOption === "appear" && Boolean(selectedOption));
   const filled = Boolean(selectedOption);
+  // 플로팅 라벨(노치)은 box variant 전용 — 다른 variant는 labelMode를 무시하고 labelOption대로 그린다.
+  const isFloating =
+    labelMode === "floating" && variant === "box" && Boolean(label);
+  const isFloated = isFloating && (filled || isTriggerFocused || isOpen);
+  // 쉬는 라벨 폭 상한 — 트리거 텍스트 영역(버튼 span·검색 input) 폭을 잰다.
+  const triggerTextRef = useRef<HTMLSpanElement | null>(null);
+  const restingLabelMaxWidth = useFloatingLabelRestWidth(
+    isFloating,
+    searchable ? searchInputRef : triggerTextRef,
+    searchable,
+  );
+  const showLabel =
+    !isFloating &&
+    (labelOption === "sustain" || (labelOption === "appear" && filled));
   // 비-searchable: button 트리거 라벨. searchable: input value(아래 inlineSearchValue)로 별도 처리.
-  const triggerText = selectedOption ? selectedOption.label : placeholder;
+  // 쉬는 플로팅 라벨이 placeholder 자리를 대신하므로 그동안 placeholder는 그리지 않는다.
+  const triggerText = selectedOption
+    ? selectedOption.label
+    : isFloating && !isFloated
+      ? ""
+      : placeholder;
 
   // searchable 트리거 input의 표시값. 열린 상태에선 searchQuery(사용자 편집 + selected.label 초기값),
   // 닫힌 상태에선 selectedOption.label 직접 표시. useEffect(isOpen)이 open 시 searchQuery를
@@ -479,11 +554,22 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
         ? "text-fg-default"
         : "text-fg-subtle";
 
+  const floatingLabelColor = getFloatingLabelColor({
+    disabled,
+    hasError,
+    floated: isFloated,
+    focused: isTriggerFocused || isOpen,
+  });
+
   return (
     <div
       {...containerProps}
       ref={containerRef}
-      className={cn(getInputContainerClasses(), "min-w-0", containerProps?.className)}
+      className={cn(
+        getInputContainerClasses(),
+        "min-w-0",
+        containerProps?.className,
+      )}
     >
       {showLabel && label && (
         <label
@@ -493,215 +579,276 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
           {label}
         </label>
       )}
-      {searchable ? (
-        // searchable 모드: 트리거 자체가 input. 포커스/입력 시 자동 open, 옵션 선택 시 close.
-        // 닫힐 때 selected.label로 복원 — useEffect(isOpen)에서 setSearchQuery("") 처리.
-        // wrapper의 빈 공간이나 아이콘을 눌러도 input을 포커스하고 패널을 연다.
-        <div
-          ref={(node) => {
-            refs.setReference(node);
-          }}
-          {...getReferenceProps({
-            onClick: () => {
-              if (disabled) return;
-              searchInputRef.current?.focus();
-              if (!isOpen) setIsOpen(true);
-            },
-          })}
-          role="presentation"
-          aria-expanded={undefined}
-          aria-controls={undefined}
-          aria-haspopup={undefined}
-          className={cn(
-            variantClasses,
-            "flex w-full min-w-0 items-center",
-            slotGap,
-            variant !== "box" && "focus-within:border-primary",
-            variant !== "box" && variant !== "line" && "focus-within:ring-control focus-within:ring-primary",
-            disabled ? "cursor-not-allowed" : "cursor-text",
-            className,
-          )}
-        >
-          <input
+      <SelectFloatingFrame
+        enabled={isFloating}
+        label={label}
+        triggerId={triggerId}
+        floated={isFloated}
+        filledLabel={floatingLabelFilled}
+        disabled={disabled}
+        hasError={hasError}
+        variantClasses={variantClasses}
+        fontSize={fontSize}
+        labelLeftClass={FLOATING_LABEL_LEFT_CLASS[selectSize]}
+        outlinePaddingClass={FLOATING_OUTLINE_PADDING_CLASS[selectSize]}
+        labelColorClass={floatingLabelColor}
+        restingLabelMaxWidth={restingLabelMaxWidth}
+        className={className}
+      >
+        {searchable ? (
+          // searchable 모드: 트리거 자체가 input. 포커스/입력 시 자동 open, 옵션 선택 시 close.
+          // 닫힐 때 selected.label로 복원 — useEffect(isOpen)에서 setSearchQuery("") 처리.
+          // wrapper의 빈 공간이나 아이콘을 눌러도 input을 포커스하고 패널을 연다.
+          <div
             ref={(node) => {
-              searchInputRef.current = node;
+              refs.setReference(node);
+            }}
+            {...getReferenceProps({
+              onClick: () => {
+                if (disabled) return;
+                searchInputRef.current?.focus();
+                if (!isOpen) setIsOpen(true);
+              },
+            })}
+            role="presentation"
+            aria-expanded={undefined}
+            aria-controls={undefined}
+            aria-haspopup={undefined}
+            className={cn(
+              isFloating ? FLOATING_TRIGGER_CLASS[selectSize] : variantClasses,
+              "flex w-full min-w-0 items-center",
+              slotGap,
+              variant !== "box" && "focus-within:border-primary",
+              variant !== "box" &&
+                variant !== "line" &&
+                "focus-within:ring-control focus-within:ring-primary",
+              disabled ? "cursor-not-allowed" : "cursor-text",
+              !isFloating && className,
+            )}
+          >
+            <input
+              ref={(node) => {
+                searchInputRef.current = node;
+                if (typeof ref === "function") ref(node);
+                else if (ref)
+                  (ref as React.RefObject<SelectTriggerRef | null>).current =
+                    node;
+              }}
+              id={triggerId}
+              type="text"
+              role="combobox"
+              aria-label={ariaLabel}
+              aria-labelledby={ariaLabelledBy}
+              // 닫힌 상태에선 input이 selected.label만 보여주는 "chip" 역할.
+              // 사용자가 native로 글자 지우는 게 아니라, Backspace/Delete로 selected 통째 클리어해야 자연스러움.
+              // 열린 상태에선 readonly 해제해 자유 검색.
+              readOnly={!isOpen}
+              disabled={disabled}
+              aria-haspopup="listbox"
+              aria-expanded={isOpen}
+              aria-controls={isOpen ? listboxId : undefined}
+              aria-activedescendant={activeOptionId}
+              aria-autocomplete="list"
+              data-testid={testId}
+              value={inlineSearchValue}
+              // selected가 있으면 input value에 selected.label이 차 있어 placeholder는 사실상 안 보이지만,
+              // 사용자가 검색어를 다 지웠을 때(searchQuery="") 잠깐 노출되는 fallback. selected 없을 땐 외부 placeholder.
+              placeholder={
+                isFloating && !isFloated
+                  ? undefined
+                  : selectedOption
+                    ? searchPlaceholder
+                    : placeholder
+              }
+              onChange={handleSearchChange}
+              onKeyDown={handleSearchKeyDown}
+              onFocus={() => {
+                setIsTriggerFocused(true);
+                if (openOnFocus && !disabled && !isOpen) setIsOpen(true);
+              }}
+              onBlur={() => setIsTriggerFocused(false)}
+              className={cn(
+                "min-w-0 flex-1 truncate bg-transparent text-left outline-hidden placeholder:text-fg-subtle",
+                fontSize,
+                triggerTextColor,
+                disabled && "cursor-not-allowed",
+              )}
+            />
+            {suffix && (
+              <span
+                className={cn(
+                  "shrink-0 whitespace-nowrap",
+                  fontSize,
+                  trailingIconColor,
+                )}
+              >
+                {suffix}
+              </span>
+            )}
+            {trailingIcon && (
+              <span
+                className={cn(
+                  "flex shrink-0 items-center",
+                  trailingIconColor,
+                  slotIconSize,
+                )}
+              >
+                {trailingIcon}
+              </span>
+            )}
+            {isSearchLoading && (
+              <LoadingDots
+                className={cn("shrink-0 text-fg-subtle", builtinIconSize)}
+              />
+            )}
+            {clearable && !disabled && filled && (
+              <button
+                type="button"
+                tabIndex={-1}
+                onClick={handleClear}
+                aria-label="선택 지우기"
+                className={cn(
+                  "flex shrink-0 cursor-pointer items-center rounded",
+                  trailingIconColor,
+                  "hover:text-fg-default focus:outline-hidden focus-visible:ring-input-clear focus-visible:ring-input-clear-ring",
+                )}
+              >
+                <CircleX
+                  className={builtinIconSize}
+                  strokeWidth={1.5}
+                  aria-hidden
+                />
+              </button>
+            )}
+            {badge && (
+              <span
+                className={cn(
+                  "flex shrink-0 items-center",
+                  slotIconSize,
+                  slotBadgeText,
+                )}
+              >
+                {badge}
+              </span>
+            )}
+            <ChevronDown
+              className={cn(
+                "shrink-0 transition-transform",
+                chevronSize,
+                trailingIconColor,
+                isOpen && "rotate-180",
+              )}
+              strokeWidth={1.5}
+              aria-hidden
+            />
+          </div>
+        ) : (
+          <button
+            ref={(node) => {
+              refs.setReference(node);
               if (typeof ref === "function") ref(node);
               else if (ref)
                 (ref as React.RefObject<SelectTriggerRef | null>).current =
                   node;
             }}
             id={triggerId}
-            type="text"
-            role="combobox"
-            aria-label={ariaLabel}
-            aria-labelledby={ariaLabelledBy}
-            // 닫힌 상태에선 input이 selected.label만 보여주는 "chip" 역할.
-            // 사용자가 native로 글자 지우는 게 아니라, Backspace/Delete로 selected 통째 클리어해야 자연스러움.
-            // 열린 상태에선 readonly 해제해 자유 검색.
-            readOnly={!isOpen}
+            type="button"
             disabled={disabled}
             aria-haspopup="listbox"
             aria-expanded={isOpen}
             aria-controls={isOpen ? listboxId : undefined}
             aria-activedescendant={activeOptionId}
-            aria-autocomplete="list"
             data-testid={testId}
-            value={inlineSearchValue}
-            // selected가 있으면 input value에 selected.label이 차 있어 placeholder는 사실상 안 보이지만,
-            // 사용자가 검색어를 다 지웠을 때(searchQuery="") 잠깐 노출되는 fallback. selected 없을 땐 외부 placeholder.
-            placeholder={selectedOption ? searchPlaceholder : placeholder}
-            onChange={handleSearchChange}
-            onKeyDown={handleSearchKeyDown}
-            onFocus={() => {
-              if (openOnFocus && !disabled && !isOpen) setIsOpen(true);
-            }}
+            {...getReferenceProps({
+              onKeyDown: handleTriggerKeyDown,
+              onFocus: () => setIsTriggerFocused(true),
+              onBlur: () => setIsTriggerFocused(false),
+            })}
+            aria-label={ariaLabel}
+            aria-labelledby={ariaLabelledBy}
             className={cn(
-              "min-w-0 flex-1 truncate bg-transparent text-left outline-hidden placeholder:text-fg-subtle",
-              fontSize,
-              triggerTextColor,
-              disabled && "cursor-not-allowed",
+              isFloating ? FLOATING_TRIGGER_CLASS[selectSize] : variantClasses,
+              "flex w-full min-w-0 items-center",
+              slotGap,
+              disabled ? "cursor-not-allowed" : "cursor-pointer",
+              !isFloating && className,
             )}
-          />
-          {suffix && (
-            <span
-              className={cn("shrink-0 whitespace-nowrap", fontSize, trailingIconColor)}
-            >
-              {suffix}
-            </span>
-          )}
-          {trailingIcon && (
-            <span
-              className={cn("flex shrink-0 items-center", trailingIconColor, slotIconSize)}
-            >
-              {trailingIcon}
-            </span>
-          )}
-          {isSearchLoading && (
-            <LoadingDots
-              className={cn("shrink-0 text-fg-subtle", builtinIconSize)}
-            />
-          )}
-          {clearable && !disabled && filled && (
-            <button
-              type="button"
-              tabIndex={-1}
-              onClick={handleClear}
-              aria-label="선택 지우기"
-              className={cn(
-                "flex shrink-0 cursor-pointer items-center rounded",
-                trailingIconColor,
-                "hover:text-fg-default focus:outline-hidden focus-visible:ring-input-clear focus-visible:ring-input-clear-ring",
-              )}
-            >
-              <CircleX
-                className={builtinIconSize}
-                strokeWidth={1.5}
-                aria-hidden
-              />
-            </button>
-          )}
-          {badge && (
-            <span
-              className={cn("flex shrink-0 items-center", slotIconSize, slotBadgeText)}
-            >
-              {badge}
-            </span>
-          )}
-          <ChevronDown
-            className={cn(
-              "shrink-0 transition-transform",
-              chevronSize,
-              trailingIconColor,
-              isOpen && "rotate-180",
-            )}
-            strokeWidth={1.5}
-            aria-hidden
-          />
-        </div>
-      ) : (
-        <button
-          ref={(node) => {
-            refs.setReference(node);
-            if (typeof ref === "function") ref(node);
-            else if (ref)
-              (ref as React.RefObject<SelectTriggerRef | null>).current = node;
-          }}
-          id={triggerId}
-          type="button"
-          disabled={disabled}
-          aria-haspopup="listbox"
-          aria-expanded={isOpen}
-          aria-controls={isOpen ? listboxId : undefined}
-          aria-activedescendant={activeOptionId}
-          data-testid={testId}
-          {...getReferenceProps({ onKeyDown: handleTriggerKeyDown })}
-          aria-label={ariaLabel}
-          aria-labelledby={ariaLabelledBy}
-          className={cn(
-            variantClasses,
-            "flex w-full min-w-0 items-center",
-            slotGap,
-            disabled ? "cursor-not-allowed" : "cursor-pointer",
-            className,
-          )}
-        >
-          <span
-            className={cn("min-w-0 flex-1 truncate text-left", fontSize, triggerTextColor)}
           >
-            {triggerText}
-          </span>
-          {suffix && (
             <span
-              className={cn("shrink-0 whitespace-nowrap", fontSize, trailingIconColor)}
-            >
-              {suffix}
-            </span>
-          )}
-          {trailingIcon && (
-            <span
-              className={cn("flex shrink-0 items-center", trailingIconColor, slotIconSize)}
-            >
-              {trailingIcon}
-            </span>
-          )}
-          {clearable && !disabled && filled && (
-            <span
-              role="button"
-              tabIndex={-1}
-              onClick={handleClear}
-              aria-label="선택 지우기"
               className={cn(
-                "flex shrink-0 cursor-pointer items-center",
-                trailingIconColor,
-                "hover:text-fg-default",
+                "min-w-0 flex-1 truncate text-left",
+                fontSize,
+                triggerTextColor,
               )}
+              ref={triggerTextRef}
             >
-              <CircleX
-                className={builtinIconSize}
-                strokeWidth={1.5}
-                aria-hidden
-              />
+              {triggerText}
             </span>
-          )}
-          {badge && (
-            <span
-              className={cn("flex shrink-0 items-center", slotIconSize, slotBadgeText)}
-            >
-              {badge}
-            </span>
-          )}
-          <ChevronDown
-            className={cn(
-              "shrink-0 transition-transform",
-              chevronSize,
-              trailingIconColor,
-              isOpen && "rotate-180",
+            {suffix && (
+              <span
+                className={cn(
+                  "shrink-0 whitespace-nowrap",
+                  fontSize,
+                  trailingIconColor,
+                )}
+              >
+                {suffix}
+              </span>
             )}
-            strokeWidth={1.5}
-            aria-hidden
-          />
-        </button>
-      )}
+            {trailingIcon && (
+              <span
+                className={cn(
+                  "flex shrink-0 items-center",
+                  trailingIconColor,
+                  slotIconSize,
+                )}
+              >
+                {trailingIcon}
+              </span>
+            )}
+            {clearable && !disabled && filled && (
+              <span
+                role="button"
+                tabIndex={-1}
+                onClick={handleClear}
+                aria-label="선택 지우기"
+                className={cn(
+                  "flex shrink-0 cursor-pointer items-center",
+                  trailingIconColor,
+                  "hover:text-fg-default",
+                )}
+              >
+                <CircleX
+                  className={builtinIconSize}
+                  strokeWidth={1.5}
+                  aria-hidden
+                />
+              </span>
+            )}
+            {badge && (
+              <span
+                className={cn(
+                  "flex shrink-0 items-center",
+                  slotIconSize,
+                  slotBadgeText,
+                )}
+              >
+                {badge}
+              </span>
+            )}
+            <ChevronDown
+              className={cn(
+                "shrink-0 transition-transform",
+                chevronSize,
+                trailingIconColor,
+                isOpen && "rotate-180",
+              )}
+              strokeWidth={1.5}
+              aria-hidden
+            />
+          </button>
+        )}
+      </SelectFloatingFrame>
       {/* form 제출용 hidden input — name 지정 시. */}
       {name && <input type="hidden" name={name} value={value} />}
       {isOpen && (
@@ -736,6 +883,9 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
                   filteredOptions.map((option, index) => {
                     const isSelected = String(option.value) === value;
                     const isActive = activeIndex === index;
+                    const action = option.action;
+                    const runnable = hasRunnableAction(option);
+                    const actionHintId = `${optionId(index)}-action`;
                     return (
                       <div
                         key={String(option.value)}
@@ -746,6 +896,8 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
                         role="option"
                         aria-selected={isSelected}
                         aria-disabled={option.disabled || undefined}
+                        aria-describedby={action ? actionHintId : undefined}
+                        aria-keyshortcuts={runnable ? "Shift+Enter" : undefined}
                         tabIndex={isActive ? 0 : -1}
                         {...getItemProps({
                           onClick: () => {
@@ -753,6 +905,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
                             handleSelect(String(option.value));
                           },
                           onKeyDown: (e) => {
+                            if (runActionByKey(e, option)) return;
                             if (option.disabled) return;
                             if (e.key === "Enter" || e.key === " ") {
                               e.preventDefault();
@@ -763,7 +916,14 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
                         className={cn(
                           "flex cursor-pointer items-start gap-3 px-3 py-2 text-sm transition-colors",
                           option.disabled
-                            ? "cursor-not-allowed text-fg-disabled"
+                            ? cn(
+                                "cursor-not-allowed text-fg-disabled",
+                                // 액션이 있는 비활성 옵션은 키보드로 도달하므로 활성 표시가 필요하다.
+                                // 액션 실행 후 status로 바뀐 옵션도(권장 흐름) 활성이 남아 있는 동안 표시를 유지한다.
+                                isActive &&
+                                  (runnable || hasStatus(option)) &&
+                                  "bg-bg-subtle",
+                              )
                             : isSelected
                               ? cn(
                                   "font-medium text-primary-fg",
@@ -788,6 +948,56 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
                           <span className="shrink-0 text-xs text-fg-subtle">
                             {option.trailing}
                           </span>
+                        )}
+                        {hasStatus(option) && (
+                          <span className="shrink-0 text-xs text-fg-subtle">
+                            {option.status}
+                          </span>
+                        )}
+                        {action && (
+                          <>
+                            {/* 보조기술용 설명 — hidden이라 옵션 이름에는 섞이지 않고 aria-describedby로만 읽힌다. */}
+                            <span id={actionHintId} hidden>
+                              {action.disabled
+                                ? `${action.label} 사용할 수 없음`
+                                : `${action.label}: Shift+Enter`}
+                            </span>
+                            {/* 시각 키보드 사용자용 단축키 힌트 — 활성 행에만. 보조기술은 위 설명으로 듣는다. */}
+                            {isActive && runnable && (
+                              <span
+                                aria-hidden
+                                data-select-option-action-hint=""
+                                className="shrink-0 text-xs text-fg-subtle"
+                              >
+                                ⇧↵
+                              </span>
+                            )}
+                            {/* 포인터 전용 버튼. 포커스를 받을 수 없는 span + aria-hidden — option 안에 포커스 가능한 요소를
+                                두면 nested-interactive가 되므로 button/tabIndex를 쓰지 않는다. 키보드·보조기술은 위 설명과 단축키로 접근한다.
+                                mousedown 기본 동작을 막아 포커스가 옵션/검색 입력에 남고, click 전파를 막아 선택·닫힘을 차단한다. */}
+                            <span
+                              aria-hidden
+                              title={action.label}
+                              data-select-option-action=""
+                              data-disabled={action.disabled || undefined}
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                              }}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (!action.disabled) action.onAction();
+                              }}
+                              className={cn(
+                                "-my-0.5 flex size-6 shrink-0 items-center justify-center rounded-control-mini transition-colors [&_svg]:size-4",
+                                action.disabled
+                                  ? "cursor-not-allowed text-fg-disabled"
+                                  : "cursor-pointer text-fg-muted hover:bg-bg-muted hover:text-fg-default",
+                              )}
+                            >
+                              {action.icon}
+                            </span>
+                          </>
                         )}
                       </div>
                     );

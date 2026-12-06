@@ -19,6 +19,9 @@ export type InputSize = "mini" | "small" | "medium" | "large";
  */
 export type InputLabelOption = "appear" | "sustain";
 
+/** 필드 라벨을 컨트롤 안쪽에 띄워 표시하는 모드(`labelMode`). */
+export type InputLabelMode = "floating";
+
 /**
  * Input 컴포넌트의 Value 타입
  */
@@ -70,6 +73,27 @@ export interface InputCommonProps {
    * @default 'appear'
    */
   labelOption?: InputLabelOption;
+  /**
+   * 라벨 모드. `"floating"`이면 라벨이 입력 칸 안(placeholder 자리)에 있다가 값이 있거나 포커스되면
+   * 위 테두리의 노치(테두리가 끊긴 틈)로 작게 떠오른다. 필드 위 라벨 줄이 없어 세로 공간을 아낀다.
+   *
+   * - 이 모드에서는 `labelOption`을 보지 않는다. 라벨은 `<label for>`로 input에 연결된다(`id`가 없으면 자동 생성).
+   * - 라벨이 placeholder 자리를 대신하므로 placeholder는 포커스됐고 값이 없을 때만 보인다.
+   * - 쉬는 라벨은 입력 칸 안에 놓여 prefix 뒤에서 시작하고 suffix·trailingIcon·clearable·badge와 겹치지 않는다(넘치면 말줄임).
+   * - 노치는 테두리를 끊어 만들므로 필드 바깥 배경색과 무관하다.
+   * - **box variant 전용** — line/big/hero는 테두리 모양이 달라 무시하고 `labelOption`대로 그린다.
+   * - 떠오른 라벨은 노치가 위 테두리에 걸치므로 필드 위로 약 7px(라벨 줄 상자 기준) 나온다. `overflow-hidden` 부모 안에
+   *   두면 잘리므로 필드 위에 그만큼 여백(예: 부모 `pt-2`)을 둔다.
+   * - readOnly 분기는 없다 — box variant에 readOnly 전용 스타일이 없어서 `readOnly` input도 일반 필드와 같은 규칙
+   *   (포커스·값이면 떠오름, 같은 라벨 색)으로 그린다.
+   */
+  labelMode?: InputLabelMode;
+  /**
+   * 플로팅 라벨이 떠올랐을 때 비활성 필드라면 라벨 뒤를 필드색(`bg-bg-disabled`)으로 채워 탭처럼 보이게 한다.
+   * 비활성일 때만 채운다 — readOnly 분기는 없다(box variant에 readOnly 스타일이 없어서).
+   * @default false
+   */
+  floatingLabelFilled?: boolean;
   /**
    * 텍스트 필드의 하단의 도움말
    */

@@ -19,6 +19,9 @@ export type SelectSize = "mini" | "small" | "medium" | "large";
  */
 export type SelectLabelOption = "appear" | "sustain";
 
+/** 필드 라벨을 컨트롤 안쪽에 띄워 표시하는 모드(`labelMode`). */
+export type SelectLabelMode = "floating";
+
 /**
  * Select 컴포넌트의 공통 Props
  */
@@ -47,9 +50,32 @@ export interface SelectCommonProps {
    * label 표시 방식
    * 'appear': value가 있을 때만 label이 보여요
    * 'sustain': 항상 label이 보여요
-   * @default 'sustain'
+   * @default 'appear'
    */
   labelOption?: SelectLabelOption;
+  /**
+   * 라벨 모드. `"floating"`이면 라벨이 필드 안(placeholder 자리)에 있다가 값이 있거나 포커스·열림이면
+   * 위 테두리의 노치(테두리가 끊긴 틈)로 작게 떠오른다. 필드 위 라벨 줄이 없어 세로 공간을 아낀다.
+   *
+   * - 이 모드에서는 `labelOption`을 보지 않는다(필드 위 라벨을 따로 그리지 않음). `<label for>` 연결은 같다.
+   * - 라벨이 placeholder 자리를 대신하므로 placeholder는 떠오른 뒤(포커스·열림이고 값이 없을 때)에만 보인다.
+   * - 노치는 테두리를 끊어 만들므로 필드 바깥 배경색과 무관하다(배경 띠를 깔지 않는다).
+   * - 쉬는 라벨은 트리거 텍스트 영역 폭까지만 쓰고 넘치면 말줄임한다(suffix·trailingIcon·badge·clearable과 겹치지
+   *   않게 폭을 잰다). 긴 라벨은 떠오른 뒤 온전히 보인다.
+   * - **box variant 전용** — line/big/hero는 테두리 모양이 달라 노치를 만들 수 없으므로 무시하고 `labelOption`대로 그린다.
+   * - 떠오른 라벨은 노치가 위 테두리에 걸치므로 필드 위로 약 7px(라벨 줄 상자 기준) 나온다. `overflow-hidden` 부모 안에
+   *   두면 잘리므로 필드 위에 그만큼 여백(예: 부모 `pt-2`)을 둔다.
+   * - readOnly 분기는 없다 — box variant에 readOnly 전용 스타일이 없어서(Select에는 readOnly prop도 없다).
+   * - 이 모드에서 `className`은 트리거가 아니라 노치 프레임에 붙는다(`className` 참고).
+   * - `Select`·`MultiSelect`가 같은 계약을 쓴다.
+   */
+  labelMode?: SelectLabelMode;
+  /**
+   * 플로팅 라벨이 떠올랐을 때 비활성 필드라면 라벨 뒤를 필드색(`bg-bg-disabled`)으로 채워 탭처럼 보이게 한다.
+   * 기본은 채우지 않는다(노치만). 비활성일 때만 채운다 — readOnly 분기는 없다(box variant에 readOnly 스타일이 없어서).
+   * @default false
+   */
+  floatingLabelFilled?: boolean;
   /**
    * Select 필드의 하단의 도움말
    */
@@ -136,6 +162,47 @@ export interface SelectOption {
    * 트리거에는 노출되지 않고 드롭다운 옵션 리스트에서만 보인다.
    */
   trailing?: string;
+  disabled?: boolean;
+  /**
+   * 항목 액션 자리의 상태 표시(예: 설치 진행 "37%", 스피너+텍스트). 옵션 우측 끝, `action` 버튼과 같은 자리에 그린다.
+   * **`Select`만 그린다** — `MultiSelect`·`SearchBoxFloatingSelect`·`SearchBoxMultiSelect`는 무시한다.
+   *
+   * - 옵션의 접근성 이름에 포함되므로 읽을 수 있는 텍스트를 담는다(아이콘만 넣으면 이름에 안 들어간다).
+   * - 옵션 안은 표현용 영역이라 버튼·링크 같은 상호작용 요소는 넣지 않는다 — 항목 안 버튼은 `action`을 쓴다.
+   * - 진행 중에는 `action`을 빼고 `status`만 둔다(둘 다 주면 status 뒤에 버튼이 붙는다).
+   * - 값이 바뀌어도 스크린리더가 자동으로 읽지 않는다. 진행률 변화 낭독(live region)은 소비자 몫이다.
+   * - `trailing`(string)과 별도 필드인 이유: `trailing`을 ReactNode로 넓히면 그 값을 읽는 소비자
+   *   (예: MultiSelect `formatTrigger`에서 문자열로 쓰는 코드)에 타입 breaking이 되므로 새 필드로 둔다.
+   */
+  status?: ReactNode;
+  /**
+   * 항목 액션 — 옵션 우측 끝의 아이콘 버튼(예: 미설치 모델의 "설치").
+   * **`Select`만 그린다** — `MultiSelect`·`SearchBoxFloatingSelect`·`SearchBoxMultiSelect`는 무시한다.
+   *
+   * - 버튼을 눌러도(마우스·터치) 항목 선택·목록 닫힘·포커스 이동이 일어나지 않고 `onAction`만 실행된다. 목록은 열린 채 남는다.
+   * - `disabled` 옵션에서도 액션은 동작한다. 실행 가능한 액션이 있으면 키보드 탐색에서도 건너뛰지 않는다(액션에 닿게 하기 위해).
+   * - 키보드: 활성 옵션에서 `Shift+Enter`로 실행한다. 실행 가능할 때만 옵션에 `aria-keyshortcuts`가 붙고,
+   *   설명(라벨+단축키)이 `aria-describedby`로 연결된다. 시각적으로는 활성 행에만 `⇧↵` 힌트가 보인다.
+   * - 버튼 자체는 포인터 전용(포커스 불가 요소 + `aria-hidden`)이다 — listbox는 option만 담고, option 안의
+   *   포커스 가능 요소는 nested-interactive가 되므로 키보드·보조기술은 옵션 설명 + 단축키로 접근한다.
+   *   단축키 대신 버튼에 직접 포커스해야 한다면 listbox가 아니라 grid 패턴이 필요하다 — 이 Select의 범위 밖이므로
+   *   그런 화면은 목록 밖(예: 옵션 선택 후 별도 버튼)에 액션을 둔다.
+   * - 진행 상태는 `action`을 빼고 같은 자리의 `status`(예: "37%")로 보여준다.
+   */
+  action?: SelectOptionAction;
+}
+
+/**
+ * Select 옵션의 항목 액션. 자세한 동작 정책은 `SelectOption.action` 참고.
+ */
+export interface SelectOptionAction {
+  /** 액션 이름. 툴팁(title)과 옵션의 접근성 설명에 쓰인다. 예: "설치" */
+  label: string;
+  /** 버튼에 그릴 아이콘(lucide-react 등). 장식으로 취급한다. */
+  icon: ReactNode;
+  /** 버튼 클릭 또는 활성 옵션에서 Shift+Enter 시 호출된다. */
+  onAction: () => void;
+  /** 액션만 비활성화한다. 옵션 자체의 disabled와 독립이다. @default false */
   disabled?: boolean;
 }
 

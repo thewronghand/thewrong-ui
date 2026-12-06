@@ -63,6 +63,14 @@ const twMerge = extendTailwindMerge({
         "px-control-pad-large",
       ],
       pl: ["pl-control-pad-mini", "pl-control-pad-small"],
+      left: [
+        "left-control-pad-mini",
+        "left-control-pad-small",
+        "left-control-pad-medium",
+        "left-control-pad-large",
+      ],
+      // 플로팅 라벨 legend의 -ml-control-pad-mini(음수는 같은 키로 판정된다)
+      ml: ["ml-control-pad-mini"],
       // --spacing-slot-* · --spacing-button-*
       gap: [
         "gap-slot-mini",
@@ -109,7 +117,7 @@ const twMerge = extendTailwindMerge({
         "text-slot-badge-large",
       ],
       // 폰트 역할은 family와 weight를 함께 지정하므로 family 그룹으로 병합한다.
-      "font-family": ["font-control-action"],
+      "font-family": ["font-control-action", "font-control-field"],
       shadow: [
         "shadow-control",
         "shadow-surface",
