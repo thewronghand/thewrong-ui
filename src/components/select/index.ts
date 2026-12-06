@@ -4,7 +4,9 @@ export { MultiSelect } from "./MultiSelect";
 export type {
   SelectProps,
   SelectOption,
+  SelectOptionAction,
   SelectVariant,
   SelectSize,
   SelectLabelOption,
+  SelectLabelMode,
 } from "./types";

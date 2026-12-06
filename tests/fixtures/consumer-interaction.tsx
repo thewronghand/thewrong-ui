@@ -4,10 +4,11 @@ import { createRoot } from "react-dom/client";
 import { Table, type ColumnSort, type TableColumn } from "@/components/table";
 import { Tabs } from "@/components/tabs";
 import { Slider } from "@/components/slider";
-import { MultiSelect, Select } from "@/components/select";
+import { MultiSelect, Select, type SelectOption } from "@/components/select";
 import { Input } from "@/components/input";
 import { Button } from "@/components/button";
 import { Stepper } from "@/components/stepper";
+import { Tooltip } from "@/components/tooltip";
 import { SegmentedCodeInput } from "@/components/segmented-code-input";
 import { KeyboardNavButton } from "@/components/table/components/KeyboardNavButton";
 import { PageJumpInput } from "@/components/table/components/PageJumpInput";
@@ -29,6 +30,85 @@ const columns: TableColumn<Row>[] = [
   { key: "time", header: "날짜", sortable: true, accessor: () => "같은 날짜", sortValue: (row) => row.time },
 ];
 
+// 항목 액션 검증용 — 액션 실행 기록과 선택값을 output으로 노출한다.
+function OptionActionSelect({ searchable }: { searchable: boolean }) {
+  const [value, setValue] = useState("");
+  const [log, setLog] = useState<string[]>([]);
+  const [installing, setInstalling] = useState(false);
+  const run = (name: string) => () => setLog((prev) => [...prev, name]);
+  const options: SelectOption[] = [
+    { value: "a", label: "기본 항목", status: false },
+    installing
+      ? { value: "b", label: "미설치 항목", disabled: true, status: "37%" }
+      : { value: "b", label: "미설치 항목", disabled: true, action: { label: "설치", icon: "+", onAction: () => { run("설치")(); setInstalling(true); } } },
+    { value: "c", label: "선택 가능 항목", action: { label: "갱신", icon: "↻", onAction: run("갱신") } },
+    { value: "d", label: "막힌 항목", disabled: true },
+    { value: "e", label: "잔고 항목", trailing: "₩ 1,000" },
+    { value: "f", label: "막힌 액션 항목", action: { label: "삭제", icon: "x", onAction: run("삭제"), disabled: true } },
+    { value: "g", label: "모두 막힌 항목", disabled: true, action: { label: "설치", icon: "+", onAction: run("모두"), disabled: true } },
+  ];
+  const label = searchable ? "검색 액션 선택" : "액션 선택";
+  const common = { variant: "box", options, value, onChange: setValue, "aria-label": label } as const;
+  return (
+    <div data-testid={searchable ? "action-search" : "action-plain"}>
+      {searchable ? <Select {...common} searchable /> : <Select {...common} />}
+      <output data-testid="value">{value || "없음"}</output>
+      <output data-testid="log">{log.join(",") || "없음"}</output>
+      {!searchable && (
+        // 다른 선택 컴포넌트는 action·status를 무시해야 한다.
+        <MultiSelect variant="box" options={options} value={[]} onChange={() => {}} aria-label="다중 액션 선택" />
+      )}
+    </div>
+  );
+}
+
+// 목록 축소 검증용 — 검색 필터와 options 교체로 옵션 수가 줄어도 키보드 탐색이 실제 옵션에만 머무는지.
+const FRUITS: SelectOption[] = ["apple", "banana", "cherry", "grape", "kiwi"].map((name) => ({ value: name, label: name }));
+function ShrinkSelect() {
+  const [value, setValue] = useState("");
+  const [shrunk, setShrunk] = useState(false);
+  const plainOptions = shrunk ? FRUITS.slice(0, 1) : [...FRUITS, { value: "x", label: "dis", disabled: true }];
+  return (
+    <div data-testid="shrink">
+      <Select variant="box" searchable options={[...FRUITS, { value: "x", label: "dis", disabled: true }]} value={value} onChange={setValue} aria-label="축소 검색" />
+      <Select variant="box" options={plainOptions} value={value} onChange={setValue} aria-label="축소 일반" />
+      <button type="button" onClick={() => setShrunk(true)}>목록 줄이기</button>
+      <button type="button" onClick={() => window.setTimeout(() => setShrunk(true), 400)}>잠시 후 목록 줄이기</button>
+      <output data-testid="value">{value || "없음"}</output>
+    </div>
+  );
+}
+
+// 플로팅 라벨(labelMode="floating") 검증용.
+function FloatingLabelSelects() {
+  const [value, setValue] = useState("");
+  const [searchValue, setSearchValue] = useState("");
+  const [multi, setMulti] = useState<string[]>([]);
+  return (
+    // 조상 .group: 소비자 레이아웃의 이름 없는 group이 라벨·테두리에 영향을 주지 않는지 확인용.
+    <div data-testid="floating" className="group flex w-64 flex-col gap-6 p-4">
+      <input aria-label="조상 그룹 입력" />
+      <Select variant="box" label="보컬 모델" labelMode="floating" placeholder="모델 선택" options={FRUITS} value={value} onChange={setValue} />
+      <Select variant="box" searchable label="검색 모델" labelMode="floating" placeholder="검색" options={FRUITS} value={searchValue} onChange={setSearchValue} />
+      <Select variant="box" disabled label="비활성 모델" labelMode="floating" options={FRUITS} value="apple" onChange={() => {}} />
+      <Select variant="box" disabled floatingLabelFilled label="채움 모델" labelMode="floating" options={FRUITS} value="apple" onChange={() => {}} />
+      <Select variant="line" label="라인 모델" labelMode="floating" labelOption="sustain" options={FRUITS} value="" onChange={() => {}} />
+      <Select variant="box" label="슬롯과 함께 쓰는 아주 긴 플로팅 라벨 텍스트" labelMode="floating" suffix="단위" trailingIcon={<span>★</span>} badge={<span>NEW</span>} options={FRUITS} value="" onChange={() => {}} />
+      <Select variant="box" searchable label="검색 슬롯과 함께 쓰는 아주 긴 플로팅 라벨 텍스트" labelMode="floating" suffix="단위" badge={<span>NEW</span>} options={FRUITS} value="" onChange={() => {}} />
+      <MultiSelect variant="box" label="다중 모델" labelMode="floating" placeholder="여러 개 선택" options={FRUITS} value={multi} onChange={setMulti} />
+      <Input variant="box" label="입력 모델" labelMode="floating" placeholder="이름 입력" />
+      <Input variant="box" label="금액" labelMode="floating" prefix="₩" />
+      <Input variant="box" label="슬롯과 함께 쓰는 아주 긴 입력 플로팅 라벨" labelMode="floating" prefix="₩" suffix="원" badge={<span>NEW</span>} />
+      {/* 소비자가 라벨 여백 토큰을 바꾼 상태 — 쉬는 라벨 상한도 같은 변수를 따라야 슬롯과 안 겹친다. */}
+      <div style={{ "--spacing-control-pad-mini": "4px" } as CSSProperties} className="flex flex-col gap-6">
+        <Select variant="box" label="여백 토큰을 바꾼 아주 긴 플로팅 라벨 텍스트" labelMode="floating" suffix="단위" trailingIcon={<span>★</span>} badge={<span>NEW</span>} options={FRUITS} value="" onChange={() => {}} />
+        <Select variant="box" searchable label="여백 토큰을 바꾼 검색 아주 긴 플로팅 라벨 텍스트" labelMode="floating" suffix="단위" badge={<span>NEW</span>} options={FRUITS} value="" onChange={() => {}} />
+      </div>
+      <output data-testid="floating-value">{value || "없음"}</output>
+    </div>
+  );
+}
+
 function App() {
   const [sort, setSort] = useState<ColumnSort | null>({ key: "time", direction: "asc" });
   const [requested, setRequested] = useState<ColumnSort | null>(null);
@@ -43,6 +123,33 @@ function App() {
         <MultiSelect variant="box" options={[]} value={[]} onChange={() => {}} aria-label="다중" containerProps={{ id: "multi-width", className: "w-40" }} />
         <Input variant="box" aria-label="입력" containerProps={{ id: "input-width", className: "w-40 marker" }} />
         <Input variant="box" aria-label="기본 폭 입력" containerProps={{ id: "input-default", className: "marker" }} />
+      </section>
+      <section aria-label="항목 액션">
+        <OptionActionSelect searchable={false} />
+        <OptionActionSelect searchable />
+      </section>
+      <section aria-label="목록 축소">
+        <ShrinkSelect />
+      </section>
+      <section aria-label="플로팅 라벨">
+        <FloatingLabelSelects />
+      </section>
+      <section aria-label="툴팁" className="p-8">
+        <Tooltip content="한 줄 툴팁 내용입니다">
+          <button type="button">한 줄</button>
+        </Tooltip>
+        <Tooltip content={<ul className="list-disc pl-4"><li>보컬 제거 품질이 높다</li><li>약 900MB를 내려받는다</li><li>GPU가 없으면 느리다</li></ul>}>
+          <button type="button">여러 줄</button>
+        </Tooltip>
+        <Tooltip content="   ">
+          <button type="button">빈 툴팁</button>
+        </Tooltip>
+        <Tooltip content={null}>
+          <button type="button">없는 툴팁</button>
+        </Tooltip>
+        <Tooltip content={0}>
+          <button type="button">영 툴팁</button>
+        </Tooltip>
       </section>
       <section aria-label="제어 정렬">
         <output>{requested?.direction ?? "없음"}</output>
