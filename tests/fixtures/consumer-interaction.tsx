@@ -99,6 +99,11 @@ function FloatingLabelSelects() {
       <Input variant="box" label="입력 모델" labelMode="floating" placeholder="이름 입력" />
       <Input variant="box" label="금액" labelMode="floating" prefix="₩" />
       <Input variant="box" label="슬롯과 함께 쓰는 아주 긴 입력 플로팅 라벨" labelMode="floating" prefix="₩" suffix="원" badge={<span>NEW</span>} />
+      {/* 소비자가 라벨 여백 토큰을 바꾼 상태 — 쉬는 라벨 상한도 같은 변수를 따라야 슬롯과 안 겹친다. */}
+      <div style={{ "--spacing-control-pad-mini": "4px" } as CSSProperties} className="flex flex-col gap-6">
+        <Select variant="box" label="여백 토큰을 바꾼 아주 긴 플로팅 라벨 텍스트" labelMode="floating" suffix="단위" trailingIcon={<span>★</span>} badge={<span>NEW</span>} options={FRUITS} value="" onChange={() => {}} />
+        <Select variant="box" searchable label="여백 토큰을 바꾼 검색 아주 긴 플로팅 라벨 텍스트" labelMode="floating" suffix="단위" badge={<span>NEW</span>} options={FRUITS} value="" onChange={() => {}} />
+      </div>
       <output data-testid="floating-value">{value || "없음"}</output>
     </div>
   );
@@ -141,6 +146,9 @@ function App() {
         </Tooltip>
         <Tooltip content={null}>
           <button type="button">없는 툴팁</button>
+        </Tooltip>
+        <Tooltip content={0}>
+          <button type="button">영 툴팁</button>
         </Tooltip>
       </section>
       <section aria-label="제어 정렬">

@@ -118,6 +118,20 @@ describe("플로팅 라벨(labelMode) 마크업", () => {
     noUnnamedGroup(markup);
   });
 
+  it("Input floating은 소비자가 넘긴 id를 그대로 쓰고 라벨 for가 그 id를 가리킨다", () => {
+    const markup = renderToStaticMarkup(
+      createElement(Input, {
+        variant: "box",
+        label: "이름",
+        labelMode: "floating",
+        id: "consumer-id",
+      }),
+    );
+    expect(markup).toMatch(/<label[^>]*for="consumer-id"[^>]*>이름<\/label>/);
+    expect(markup).toMatch(/<input[^>]*\bid="consumer-id"/);
+    expect(markup.match(/\bid="/g)).toHaveLength(1);
+  });
+
   it("Input은 labelMode가 없으면 DOM이 기존과 같다(프레임·자동 id 없음)", () => {
     const markup = renderToStaticMarkup(
       createElement(Input, {

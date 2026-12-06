@@ -22,7 +22,8 @@ export interface TooltipProps {
    * 최대 폭(20rem, `max-w-xs`) 안에서 여러 줄로 그린다 — 줄바꿈 여부는 별도 prop 없이 내용의 타입으로 정한다.
    * 문자열 안의 `\n`은 줄바꿈하지 않는다(여러 줄이 필요하면 ReactNode로 넘긴다).
    *
-   * 빈 내용: 공백뿐인 문자열·`""`·`null`·`undefined`·`false`면 툴팁을 열지 않고 트리거에 툴팁 연결(aria)도 붙이지 않는다.
+   * 빈 내용: `null`·`undefined`·`false`(`true` 포함, React가 그리지 않는 값)·`""`·공백뿐인 문자열이면 툴팁을 열지 않고
+   * 트리거에 툴팁 연결(aria)도 붙이지 않는다. `0` 같은 숫자는 React가 그리는 값이라 내용으로 보고 연다.
    * 툴팁은 포인터를 받지 않으므로 버튼·링크 같은 상호작용 요소는 넣지 않는다(필요하면 `Popover`).
    *
    * 설명 연결 제약: 열린 동안 `aria-describedby`는 children을 감싼 span에 붙는다. 포커스를 받는 것은
@@ -63,10 +64,12 @@ export function Tooltip({
   delayMs = 100,
 }: TooltipProps) {
   const [isOpen, setIsOpen] = useState(false);
-  // 문자열은 trim 검사(공백뿐이면 내용 없음). ReactNode는 null·undefined·false·""만 내용 없음으로 본다 —
-  // 조립한 JSX는 항상 유효한 내용이다.
+  // React가 그리지 않는 값(null·undefined·boolean)과 공백뿐인 문자열만 내용 없음으로 본다.
+  // 0 같은 숫자는 React가 그리는 값이라 내용이다(Boolean(0)으로 판정하면 빈 내용이 된다).
   const hasContent =
-    typeof content === "string" ? content.trim().length > 0 : Boolean(content);
+    content != null &&
+    typeof content !== "boolean" &&
+    (typeof content !== "string" || content.trim().length > 0);
 
   const { refs, floatingStyles, context } = useFloating({
     // 빈 내용은 열림 상태에 참여하지 않는다. open을 파생값으로 두면 열린 채 내용이 비워지는 렌더에서도 깜빡이지 않는다.

@@ -191,7 +191,7 @@ export const 플로팅라벨: Story = {
         story: [
           '`labelMode="floating"` — 필드 위 라벨 줄 없이 라벨을 필드 안(placeholder 자리)에 두고, 포커스되거나 값이 있으면 위 테두리의 노치로 작게 띄운다. `Select`·`MultiSelect`와 같은 계약이다.',
           "",
-          "**제약** — box variant 전용(다른 variant는 무시하고 `labelOption`대로). 이 모드에서는 `labelOption`을 보지 않는다. placeholder는 포커스됐고 값이 없을 때만 보인다. 쉬는 라벨은 입력 칸 안에 있어 prefix 뒤에서 시작하고 오른쪽 슬롯과 겹치지 않는다. `id`가 없으면 라벨 연결용 id를 만든다.",
+          "**제약** — box variant 전용(다른 variant는 무시하고 `labelOption`대로). 이 모드에서는 `labelOption`을 보지 않는다. placeholder는 포커스됐고 값이 없을 때만 보인다. 쉬는 라벨은 입력 칸 안에 있어 prefix 뒤에서 시작하고 오른쪽 슬롯과 겹치지 않는다. `id`가 없으면 라벨 연결용 id를 만든다. 떠오른 라벨은 노치가 위 테두리에 걸쳐 필드 위로 약 7px 나온다 — `overflow-hidden` 부모 안에서는 필드 위 여백(예: `pt-2`)을 둔다.",
           "**권장** — 세로 공간이 빠듯한 폼. **대안** — 라벨을 늘 보여야 하면 `labelOption=\"sustain\"`.",
         ].join("\n"),
       },

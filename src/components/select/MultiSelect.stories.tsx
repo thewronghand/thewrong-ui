@@ -203,7 +203,7 @@ export const 플로팅_라벨: Story = {
     [
       '`labelMode="floating"` — `Select`와 같은 노치 계약. 선택이 없으면 라벨이 필드 안에 있고, 선택·포커스·열림이면 위 테두리로 떠오른다.',
       "",
-      "**제약** — box variant 전용. 쉬는 동안 placeholder는 그리지 않는다. 쉬는 라벨은 트리거 텍스트 영역 폭까지만 쓴다.",
+      "**제약** — box variant 전용. 쉬는 동안 placeholder는 그리지 않는다. 쉬는 라벨은 트리거 텍스트 영역 폭까지만 쓴다. 떠오른 라벨은 노치가 위 테두리에 걸쳐 필드 위로 약 7px 나온다 — `overflow-hidden` 부모 안에서는 필드 위 여백(예: `pt-2`)을 둔다. 이 모드에서 `className`은 트리거가 아니라 노치 프레임에 붙는다. 폭·바깥 여백은 `containerProps.className`으로 조정한다.",
     ].join("\n"),
   ),
   render: () => {

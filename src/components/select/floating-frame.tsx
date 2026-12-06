@@ -39,8 +39,8 @@ export function useFloatingLabelRestWidth(
  *   배경 띠로 테두리를 가리지 않으므로 필드 바깥 배경색과 무관하다.
  * - 포커스 테두리색은 이름 있는 그룹(`group/floating`)으로만 반응한다 — 소비자 조상의 이름 없는 `.group`에 영향받지 않는다.
  *   떠오름 여부(`floated`)는 호출부가 JS 상태(값·포커스·열림)로 정한다.
- * - 쉬는 라벨 폭: `restingLabelMaxWidth`(트리거 텍스트 영역 실측 폭)가 있으면 그 폭 + 라벨 좌우 여백(px-control-pad-mini ×2)
- *   까지만 쓴다. 측정 전과 떠오른 상태는 `max-w-[calc(100%-1rem)]`.
+ * - 쉬는 라벨 폭: `restingLabelMaxWidth`(트리거 텍스트 영역 실측 폭)가 있으면 그 폭 + 라벨 좌우 여백
+ *   (`2 * var(--spacing-control-pad-mini)`, 라벨 패딩과 같은 변수)까지만 쓴다. 측정 전과 떠오른 상태는 `max-w-[calc(100%-1rem)]`.
  * - 비활성화되면(`enabled=false`) children을 그대로 돌려준다(DOM 불변).
  */
 export function SelectFloatingFrame({
@@ -131,10 +131,13 @@ export function SelectFloatingFrame({
             "rounded-t-control-mini bg-bg-disabled",
           labelColorClass,
         )}
-        // 쉬는 동안은 트리거 텍스트 영역 폭 + 좌우 여백(px-control-pad-mini 8px ×2)까지만 — 슬롯과 겹치지 않게.
+        // 쉬는 동안은 트리거 텍스트 영역 폭 + 좌우 여백(px-control-pad-mini ×2)까지만 — 슬롯과 겹치지 않게.
+        // 여백은 라벨 패딩과 같은 변수로 더한다 — 소비자가 --spacing-control-pad-mini를 바꿔도 상한이 함께 맞는다.
         style={
           !floated && restingLabelMaxWidth !== null
-            ? { maxWidth: `${restingLabelMaxWidth + 16}px` }
+            ? {
+                maxWidth: `calc(${restingLabelMaxWidth}px + 2 * var(--spacing-control-pad-mini))`,
+              }
             : undefined
         }
         htmlFor={triggerId}

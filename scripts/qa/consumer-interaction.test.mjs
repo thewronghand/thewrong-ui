@@ -668,7 +668,18 @@ describe("플로팅 라벨(labelMode)", () => {
     const page = await open();
     try {
       await noTransition(page);
-      for (const text of ["슬롯과 함께 쓰는 아주 긴 플로팅 라벨 텍스트", "검색 슬롯과 함께 쓰는 아주 긴 플로팅 라벨 텍스트", "슬롯과 함께 쓰는 아주 긴 입력 플로팅 라벨"]) {
+      // measured: Select·MultiSelect는 텍스트 영역 실측 폭 + 라벨 여백으로 상한을 정하므로 말줄임 중 글자 영역 오른쪽 끝이
+      // 텍스트 영역 끝과 맞아야 한다(넘치면 슬롯과 겹침, 모자라면 상한 계산이 라벨 여백과 어긋남).
+      // Input은 측정 없이 입력 칸 폭(max-w-full)이 상한이라 겹치지 않기만 보면 된다.
+      // "여백 토큰" 두 개는 조상에서 --spacing-control-pad-mini를 4px로 바꾼 필드 — 라벨 여백과 상한이 같은 변수를 따라야 한다.
+      const cases = [
+        ["슬롯과 함께 쓰는 아주 긴 플로팅 라벨 텍스트", true],
+        ["검색 슬롯과 함께 쓰는 아주 긴 플로팅 라벨 텍스트", true],
+        ["슬롯과 함께 쓰는 아주 긴 입력 플로팅 라벨", false],
+        ["여백 토큰을 바꾼 아주 긴 플로팅 라벨 텍스트", true],
+        ["여백 토큰을 바꾼 검색 아주 긴 플로팅 라벨 텍스트", true],
+      ];
+      for (const [text, measured] of cases) {
         const result = await page.locator(`[data-testid=floating] label:text-is("${text}")`).evaluate((label) => {
           const target = document.getElementById(label.htmlFor);
           const textArea = target.tagName === "INPUT" ? target : target.querySelector("span");
@@ -680,9 +691,12 @@ describe("플로팅 라벨(labelMode)", () => {
             contentLeft: l.left + parseFloat(style.paddingLeft) - t.left,
             contentRight: l.right - parseFloat(style.paddingRight) - t.right,
             truncated: label.scrollWidth > label.clientWidth,
+            padding: style.paddingLeft,
           };
         });
-        expect(result.contentRight).toBeLessThanOrEqual(0.5);
+        if (measured) expect(Math.abs(result.contentRight)).toBeLessThanOrEqual(0.5);
+        else expect(result.contentRight).toBeLessThanOrEqual(0.5);
+        expect(result.padding).toBe(text.startsWith("여백 토큰") ? "4px" : "8px");
         expect(Math.abs(result.contentLeft)).toBeLessThanOrEqual(0.5);
         expect(result.truncated).toBe(true);
       }
@@ -799,6 +813,19 @@ describe("Tooltip 여러 줄·빈 내용", () => {
       // 대조: 내용이 있는 툴팁은 같은 조작으로 열린다.
       await section.getByRole("button", { name: "한 줄" }).hover();
       await page.getByRole("tooltip").waitFor();
+    } finally { await page.close(); }
+  });
+
+  it("숫자 0은 React가 그리는 값이라 빈 내용이 아니다 — 열리고 0을 보여 주며 설명이 연결된다", async () => {
+    const page = await open();
+    try {
+      const button = page.getByRole("region", { name: "툴팁" }).getByRole("button", { name: "영 툴팁" });
+      await button.hover();
+      const tooltip = page.getByRole("tooltip");
+      await tooltip.waitFor();
+      expect(await tooltip.textContent()).toBe("0");
+      const describedBy = await button.evaluate((element) => element.parentElement.getAttribute("aria-describedby"));
+      expect(describedBy).toBe(await tooltip.getAttribute("id"));
     } finally { await page.close(); }
   });
 });

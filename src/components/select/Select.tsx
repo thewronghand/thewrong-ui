@@ -123,7 +123,15 @@ type SelectBaseProps = Omit<
    * 이 범위를 넘길 수 없다. 범위 안에서는 `w-*`로 지정하고, 더 큰 폭이 필요하면 트리거 폭을 조정한다.
    */
   panelClassName?: string;
-  /** 트리거 추가 className. */
+  /**
+   * 트리거 추가 className.
+   *
+   * `labelMode="floating"`(box variant)이면 트리거가 아니라 노치 프레임(필드 외관·테두리를 그리는 바깥 요소)에 붙는다 —
+   * 이 모드에서는 필드 외관(높이·배경·테두리)을 프레임이 갖고 트리거는 그 안을 채우는 영역이기 때문이다.
+   * 제약: 좌우 안쪽 여백은 트리거가 갖고 프레임은 `px-0`이라, 여기에 `px-*`를 주면 트리거 글자만 밀리고 절대 위치인
+   * 쉬는 라벨은 그대로여서 라벨과 값 위치가 어긋난다. `w-*`·`m*-*`는 프레임에만 걸려 라벨·help를 담은 컨테이너와 폭이 갈린다.
+   * 대안: 폭·바깥 여백 조정은 `containerProps.className`을 쓴다.
+   */
   className?: string;
   /** id (label htmlFor 연결용). */
   id?: string;
