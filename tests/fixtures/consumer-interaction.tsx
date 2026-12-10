@@ -130,6 +130,7 @@ function SliderExtras() {
       </fieldset>
       <Slider aria-label="꺼진 음량" disabled style={{ width: 240 }} min={-30} max={6} step={0.5} defaultValue={-10} valueTooltip formatValue={dB} />
       <Slider aria-label="상한 음량" style={{ width: 240 }} min={-30} max={6} step={0.5} value={capped} onValueChange={(value) => setCapped(Math.min(value, -10))} disabled={locked} onKeyDown={(event) => { if (event.key === "l") setLocked(true); }} valueTooltip formatValue={dB} />
+      <Slider aria-label="툴팁 없는 음량" style={{ width: 240 }} min={-30} max={6} step={0.5} defaultValue={-10} snapPoints={[0]} formatValue={dB} />
       <button type="button">슬라이더 밖</button>
     </div>
   );

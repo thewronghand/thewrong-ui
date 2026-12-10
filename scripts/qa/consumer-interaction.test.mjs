@@ -245,6 +245,21 @@ describe("실제 컴포넌트 상태 전이", () => {
       } finally { await page.close(); }
     });
 
+    it("valueTooltip을 켜지 않으면 올리거나 끌거나 키보드로 움직여도 툴팁이 없다", async () => {
+      const { page, at, y, value, tooltip } = await openSlider("툴팁 없는 음량");
+      try {
+        await page.mouse.move(at(-5), y);
+        expect(await tooltip()).toBeNull();
+        await page.mouse.down();
+        await page.mouse.move(at(-3), y, { steps: 3 });
+        expect(await value()).toBe(-3);
+        expect(await tooltip()).toBeNull();
+        await page.mouse.up();
+        await page.keyboard.press("ArrowRight");
+        expect(await tooltip()).toBeNull();
+      } finally { await page.close(); }
+    });
+
     it("키보드 포커스 중에는 현재 값을 보이고 포인터가 지나가도 남으며 Escape와 blur로 사라진다", async () => {
       const { page, slider, at, y, box, tooltip } = await openSlider("스냅 음량");
       try {
