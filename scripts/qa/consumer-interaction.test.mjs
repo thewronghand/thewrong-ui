@@ -329,6 +329,8 @@ describe("실제 컴포넌트 상태 전이", () => {
         await slider.focus();
         await page.keyboard.press("ArrowRight");
         expect((await tooltip()).text).toBe("-9.5 dB");
+        await page.keyboard.press("Shift");
+        expect((await tooltip()).text).toBe("-9.5 dB");
         await page.keyboard.press("a");
         expect(await tooltip()).toBeNull();
         await passOver();

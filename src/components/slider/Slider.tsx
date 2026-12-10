@@ -23,6 +23,9 @@ const VALUE_KEYS = new Set([
   "End",
 ]);
 
+/** Shift+방향키처럼 값 키와 함께 누르는 키. 이것만 눌렀을 때는 툴팁을 그대로 둔다. */
+const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta"]);
+
 /** 값 툴팁이 가리키는 것: 현재 값(끄는 중·키보드) 또는 포인터 아래의 값. */
 type TooltipTarget = "value" | { offset: number; width: number };
 
@@ -164,6 +167,7 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
         }}
         onKeyDown={(event) => {
           onKeyDown?.(event);
+          if (MODIFIER_KEYS.has(event.key)) return;
           if (!VALUE_KEYS.has(event.key)) {
             if (keyboard.current) show(null);
             keyboard.current = false;

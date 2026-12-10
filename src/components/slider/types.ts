@@ -26,7 +26,7 @@ export interface SliderProps extends Omit<
   snapPoints?: readonly number[];
   /**
    * 값 툴팁. 올려 두면 그 자리를 누를 때 고를 값을(thumb 위에서는 네이티브 동작상 끌기 시작할 때의 값), 끄는 동안과 키보드 포커스 중에는 현재 값을 그 위치 위에 보인다.
-   * Escape로 닫는다. 가로 방향 LTR에서만 쓴다(`Slider` 설명 참고).
+   * Escape나 값을 바꾸지 않는 다른 키를 누르면 닫힌다(Shift 같은 조합 키는 제외). 가로 방향 LTR에서만 쓴다(`Slider` 설명 참고).
    * 화면 전용이다(`aria-hidden`) — 스크린리더에는 `formatValue`의 값이 range 입력으로 전달된다.
    */
   valueTooltip?: boolean;
