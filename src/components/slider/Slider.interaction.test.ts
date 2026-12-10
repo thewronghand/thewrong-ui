@@ -19,7 +19,9 @@ type Input = ReactElement<{
   ref: (node: { form: EventTarget } | null) => void;
   onChange: (event: { currentTarget: { valueAsNumber: number } }) => void;
 }>;
-const render = (Slider as unknown as { render: (props: SliderProps, ref: null) => Input }).render;
+const render = (props: SliderProps, ref: null) =>
+  (Slider as unknown as { render: (props: SliderProps, ref: null) => ReactElement<{ children: [Input, unknown] }> })
+    .render(props, ref).props.children[0];
 
 describe("Slider 폼 초기화", () => {
   beforeEach(() => { mocks.effects.length = 0; mocks.setValue.mockReset(); });
