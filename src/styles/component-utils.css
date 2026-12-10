@@ -181,6 +181,7 @@
   height: 24px;
   background: transparent;
   cursor: pointer;
+  --slider-mark: var(--color-icon-secondary);
 }
 
 .ui-slider::-webkit-slider-runnable-track {
@@ -220,7 +221,7 @@
 .ui-slider:focus-visible::-moz-range-thumb {
   box-shadow: 0 0 0 2px var(--color-bg-surface), 0 0 0 4px var(--color-focus-primary);
 }
-.ui-slider:disabled { cursor: not-allowed; }
+.ui-slider:disabled { cursor: not-allowed; --slider-mark: var(--color-bg-disabled); }
 .ui-slider:disabled::-webkit-slider-runnable-track { background: var(--color-bg-disabled); }
 .ui-slider:disabled::-moz-range-track { background: var(--color-bg-disabled); }
 .ui-slider:disabled::-webkit-slider-thumb { border-color: var(--color-fg-disabled); background: var(--color-bg-disabled); }
