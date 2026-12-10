@@ -109,6 +109,32 @@ function FloatingLabelSelects() {
   );
 }
 
+function SliderExtras() {
+  const [volume, setVolume] = useState(-10);
+  const [events, setEvents] = useState("");
+  const [capped, setCapped] = useState(-20);
+  const [locked, setLocked] = useState(false);
+  const log = (name: string) => setEvents((old) => (old.endsWith(name) ? old : `${old} ${name}`));
+  const dB = (value: number) => `${value} dB`;
+  return (
+    <div className="flex flex-col gap-10 p-10">
+      <Slider aria-label="스냅 음량" style={{ width: 240 }} min={-30} max={6} step={0.5} value={volume} onValueChange={setVolume} snapPoints={[0]} valueTooltip formatValue={dB}
+        onPointerDown={() => log("down")} onPointerMove={() => log("move")} onPointerLeave={() => log("leave")} onKeyDown={() => log("key")} onFocus={() => log("focus")} onBlur={() => log("blur")} />
+      <output data-testid="slider-events">{events}</output>
+      <div onPointerUp={(event) => event.stopPropagation()}>
+        <Slider aria-label="전파 막힌 음량" style={{ width: 240 }} min={-30} max={6} step={0.5} defaultValue={-10} snapPoints={[0]} valueTooltip formatValue={dB} />
+      </div>
+      <Slider aria-label="여백 음량" className="px-6" style={{ width: 288 }} min={-30} max={6} step={0.5} defaultValue={-10} valueTooltip formatValue={dB} />
+      <fieldset disabled>
+        <Slider aria-label="꺼진 묶음 음량" style={{ width: 240 }} min={-30} max={6} step={0.5} defaultValue={-10} snapPoints={[0]} valueTooltip formatValue={dB} />
+      </fieldset>
+      <Slider aria-label="꺼진 음량" disabled style={{ width: 240 }} min={-30} max={6} step={0.5} defaultValue={-10} valueTooltip formatValue={dB} />
+      <Slider aria-label="상한 음량" style={{ width: 240 }} min={-30} max={6} step={0.5} value={capped} onValueChange={(value) => setCapped(Math.min(value, -10))} disabled={locked} onKeyDown={(event) => { if (event.key === "l") setLocked(true); }} valueTooltip formatValue={dB} />
+      <button type="button">슬라이더 밖</button>
+    </div>
+  );
+}
+
 function App() {
   const [sort, setSort] = useState<ColumnSort | null>({ key: "time", direction: "asc" });
   const [requested, setRequested] = useState<ColumnSort | null>(null);
@@ -124,6 +150,7 @@ function App() {
         <Input variant="box" aria-label="입력" containerProps={{ id: "input-width", className: "w-40 marker" }} />
         <Input variant="box" aria-label="기본 폭 입력" containerProps={{ id: "input-default", className: "marker" }} />
       </section>
+      <section aria-label="슬라이더 확장"><SliderExtras /></section>
       <section aria-label="항목 액션">
         <OptionActionSelect searchable={false} />
         <OptionActionSelect searchable />

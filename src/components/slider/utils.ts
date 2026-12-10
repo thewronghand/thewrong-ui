@@ -27,17 +27,30 @@ const THUMB_SIZE = 16;
 const SNAP_DISTANCE = 5;
 const MARK_WIDTH = 2;
 
+/** 트랙이 그려지는 상자. width는 확대(transform·zoom)와 무관한 CSS px, left·scale은 화면 px로 바꿀 때 쓴다. */
+export function sliderBox(input: HTMLInputElement): { left: number; width: number; scale: number } {
+  const rect = input.getBoundingClientRect();
+  const style = getComputedStyle(input);
+  const scale = rect.width / input.offsetWidth || 1;
+  const paddingLeft = parseFloat(style.paddingLeft);
+  return {
+    left: rect.left + (input.clientLeft + paddingLeft) * scale,
+    width: input.clientWidth - paddingLeft - parseFloat(style.paddingRight),
+    scale,
+  };
+}
+
 /** thumb 중심이 움직이는 구간의 폭. 네이티브 range는 양 끝에서 thumb 반지름만큼 안쪽으로 들어온다. */
 function travel(width: number): number {
   return Math.max(1, width - THUMB_SIZE);
 }
 
-/** 값에 해당하는 thumb 중심의 x 좌표(입력 왼쪽 끝 기준 px). */
+/** 값에 해당하는 thumb 중심의 x 좌표(트랙 상자 왼쪽 끝 기준 px). */
 export function sliderOffset(value: number, min: number, max: number, width: number): number {
   return THUMB_SIZE / 2 + (sliderPercent(value, min, max) / 100) * travel(width);
 }
 
-/** x 좌표(입력 왼쪽 끝 기준 px)에서 thumb가 가리킬 값. */
+/** x 좌표(트랙 상자 왼쪽 끝 기준 px)에서 thumb가 가리킬 값. */
 export function sliderValueAt(offset: number, min: number, max: number, step: number, width: number): number {
   const ratio = Math.min(1, Math.max(0, (offset - THUMB_SIZE / 2) / travel(width)));
   return normalizeSliderValue(min + ratio * (max - min), min, max, step);
@@ -59,12 +72,12 @@ export function snapSliderValue(value: number, points: readonly number[], min: n
   return nearest;
 }
 
-/** 스냅 지점마다 트랙 위아래로 보이는 눈금을 입력의 배경으로 그린다. */
+/** 스냅 지점마다 트랙 위아래로 보이는 눈금을 입력의 배경으로 그린다. 색은 `.ui-slider`의 `--slider-mark`다. */
 export function sliderMarks(points: readonly number[], min: number, max: number): CSSProperties {
   const visible = points.filter((point) => point >= min && point <= max);
   if (visible.length === 0) return {};
   return {
-    backgroundImage: visible.map(() => "linear-gradient(var(--color-icon-secondary), var(--color-icon-secondary))").join(", "),
+    backgroundImage: visible.map(() => "linear-gradient(var(--slider-mark), var(--slider-mark))").join(", "),
     backgroundPosition: visible
       .map((point) => {
         const ratio = sliderPercent(point, min, max) / 100;
@@ -75,5 +88,6 @@ export function sliderMarks(points: readonly number[], min: number, max: number)
       .join(", "),
     backgroundSize: `${MARK_WIDTH}px 12px`,
     backgroundRepeat: "no-repeat",
+    backgroundOrigin: "content-box",
   };
 }

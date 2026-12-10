@@ -156,6 +156,170 @@ describe("실제 컴포넌트 상태 전이", () => {
     } finally { await page.close(); }
   });
 
+  describe("Slider 스냅과 값 툴팁", () => {
+    async function openSlider(name) {
+      const page = await open();
+      const slider = page.getByRole("slider", { name, exact: true });
+      await slider.scrollIntoViewIfNeeded();
+      const box = await slider.boundingBox();
+      // 네이티브 thumb 중심은 양 끝에서 반지름(8px)만큼 안쪽에서 움직인다.
+      const at = (value, padding = 0) => box.x + padding + 8 + ((value + 30) / 36) * (box.width - padding * 2 - 16);
+      const y = box.y + box.height / 2;
+      const value = async () => Number(await slider.inputValue());
+      const tooltip = () => page.evaluate(async () => {
+        // React는 pointermove 갱신을 다음 프레임으로 미룬다.
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        const node = document.querySelector("[aria-hidden=true].z-floating");
+        if (!node) return null;
+        const rect = node.getBoundingClientRect();
+        return { text: node.textContent, center: rect.left + rect.width / 2, bottom: rect.bottom };
+      });
+      return { page, slider, box, at, y, value, tooltip };
+    }
+
+    it("끌어서 0에 붙인 뒤 손을 떼면 방향키로 한 칸씩 벗어난다", async () => {
+      for (const name of ["스냅 음량", "전파 막힌 음량"]) {
+        const { page, at, y, value } = await openSlider(name);
+        try {
+          await page.mouse.move(at(-10), y);
+          await page.mouse.down();
+          await page.mouse.move(at(-0.5), y, { steps: 4 });
+          expect(await value()).toBe(0);
+          await page.mouse.move(at(3), y, { steps: 4 });
+          expect(await value()).toBe(3);
+          await page.mouse.move(at(0.5), y, { steps: 4 });
+          expect(await value()).toBe(0);
+          await page.mouse.up();
+          await page.keyboard.press("ArrowRight");
+          expect(await value()).toBe(0.5);
+          await page.keyboard.press("ArrowLeft");
+          await page.keyboard.press("ArrowLeft");
+          expect(await value()).toBe(-0.5);
+        } finally { await page.close(); }
+      }
+    });
+
+    it("올려 둘 때 보인 값과 눌렀을 때 값이 같고 툴팁은 그 위치 위에 뜬다", async () => {
+      const { page, box, at, y, value, tooltip } = await openSlider("스냅 음량");
+      try {
+        for (const target of [-25, -3, -0.5, 0.5, 5]) {
+          await page.mouse.move(at(target), y);
+          const shown = await tooltip();
+          expect(Math.abs(shown.center - at(Math.abs(target) < 1 ? 0 : target))).toBeLessThan(1.5);
+          expect(shown.bottom).toBeLessThanOrEqual(box.y);
+          await page.mouse.down();
+          await page.mouse.up();
+          expect(shown.text).toBe(`${await value()} dB`);
+        }
+      } finally { await page.close(); }
+    });
+
+    it("끄는 동안에는 입력 밖에서도 현재 값을 보이고 밖에서 놓으면 사라진다", async () => {
+      for (const name of ["스냅 음량", "전파 막힌 음량"]) {
+        const { page, at, y, box, value, tooltip } = await openSlider(name);
+        try {
+          await page.mouse.move(at(-20), y);
+          await page.mouse.down();
+          await page.mouse.move(at(-5), box.y - 60, { steps: 4 });
+          expect(await value()).toBe(-5);
+          expect((await tooltip()).text).toBe("-5 dB");
+          await page.mouse.up();
+          expect(await tooltip()).toBeNull();
+        } finally { await page.close(); }
+      }
+    });
+
+    it("끄는 동안에는 포인터 자리가 아니라 소비자가 정한 현재 값을 보이고, 도중에 꺼지면 사라진다", async () => {
+      const { page, slider, at, y, value, tooltip } = await openSlider("상한 음량");
+      try {
+        await page.mouse.move(at(-20), y);
+        await page.mouse.down();
+        await page.mouse.move(at(0), y, { steps: 4 });
+        expect(await value()).toBe(-10);
+        expect((await tooltip()).text).toBe("-10 dB");
+        await page.mouse.up();
+        await page.keyboard.press("ArrowLeft");
+        expect((await tooltip()).text).toBe("-10.5 dB");
+        await slider.press("l");
+        expect(await tooltip()).toBeNull();
+      } finally { await page.close(); }
+    });
+
+    it("키보드 포커스 중에는 현재 값을 보이고 포인터가 지나가도 남으며 Escape와 blur로 사라진다", async () => {
+      const { page, slider, at, y, box, tooltip } = await openSlider("스냅 음량");
+      try {
+        await page.keyboard.press("Shift");
+        await slider.focus();
+        expect((await tooltip()).text).toBe("-10 dB");
+        await page.keyboard.press("ArrowRight");
+        expect((await tooltip()).text).toBe("-9.5 dB");
+        await page.mouse.move(at(-20), y);
+        expect((await tooltip()).text).toBe("-20 dB");
+        await page.mouse.move(at(-20), box.y - 60);
+        expect((await tooltip()).text).toBe("-9.5 dB");
+        await page.keyboard.press("Escape");
+        expect(await tooltip()).toBeNull();
+        await page.keyboard.press("ArrowRight");
+        expect((await tooltip()).text).toBe("-9 dB");
+        await page.getByRole("button", { name: "슬라이더 밖" }).focus();
+        expect(await tooltip()).toBeNull();
+      } finally { await page.close(); }
+    });
+
+    it("포인터가 떠나면 사라지고 꺼진 슬라이더에서는 뜨지 않는다", async () => {
+      const { page, at, y, box, tooltip } = await openSlider("스냅 음량");
+      try {
+        await page.mouse.move(at(-20), y);
+        expect(await tooltip()).not.toBeNull();
+        await page.mouse.move(at(-20), box.y - 60);
+        expect(await tooltip()).toBeNull();
+        for (const name of ["꺼진 음량", "꺼진 묶음 음량"]) {
+          const off = await page.getByRole("slider", { name, exact: true }).boundingBox();
+          await page.mouse.move(off.x + 100, off.y + off.height / 2);
+          await page.mouse.down();
+          expect(await tooltip()).toBeNull();
+          await page.mouse.up();
+        }
+      } finally { await page.close(); }
+    });
+
+    it("여백을 준 슬라이더도 올려 둔 위치와 눌렀을 때 값이 맞는다", async () => {
+      const { page, at, y, value, tooltip } = await openSlider("여백 음량");
+      try {
+        for (const target of [-29, 2]) {
+          await page.mouse.move(at(target, 24), y);
+          const shown = await tooltip();
+          expect(Math.abs(shown.center - at(target, 24))).toBeLessThan(1.5);
+          await page.mouse.down();
+          await page.mouse.up();
+          expect(await value()).toBe(target);
+          expect(shown.text).toBe(`${target} dB`);
+        }
+      } finally { await page.close(); }
+    });
+
+    it("눈금은 0의 thumb 중심에 있고 소비자 이벤트 핸들러도 불린다", async () => {
+      const { page, slider, at, y, box } = await openSlider("스냅 음량");
+      try {
+        await page.mouse.move(at(-20), y);
+        await page.mouse.down();
+        await page.mouse.up();
+        await page.keyboard.press("ArrowRight");
+        await page.mouse.move(at(-20), box.y - 60);
+        await page.getByRole("button", { name: "슬라이더 밖" }).focus();
+        expect((await page.getByTestId("slider-events").textContent()).trim().split(" ")).toEqual(["move", "down", "focus", "key", "leave", "blur"]);
+        const mark = await slider.evaluate((element) => {
+          const style = getComputedStyle(element);
+          const [, percent, px] = style.backgroundPosition.match(/calc\(([\d.]+)% ([+-] [\d.]+)px\)/);
+          const size = parseFloat(style.backgroundSize);
+          return { image: style.backgroundImage, center: (Number(percent) / 100) * (element.clientWidth - size) + Number(px.replace(" ", "")) + size / 2 };
+        });
+        expect(mark.image).toContain("linear-gradient");
+        expect(Math.abs(box.x + mark.center - at(0))).toBeLessThan(0.5);
+      } finally { await page.close(); }
+    });
+  });
+
   it("스타일 계층에서 폭 유틸이 슬라이더와 선택 컨테이너에 적용된다", async () => {
     const page = await open();
     try {

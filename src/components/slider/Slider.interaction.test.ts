@@ -17,8 +17,7 @@ vi.mock("react", async (importOriginal) => ({
 
 type Input = ReactElement<{
   ref: (node: { form: EventTarget } | null) => void;
-  onChange: (event: { currentTarget: { valueAsNumber: number; clientWidth?: number } }) => void;
-  onPointerDown: (event: { button: number }) => void;
+  onChange: (event: { currentTarget: { valueAsNumber: number } }) => void;
 }>;
 const render = (props: SliderProps, ref: null) =>
   (Slider as unknown as { render: (props: SliderProps, ref: null) => ReactElement<{ children: [Input, unknown] }> })
@@ -49,29 +48,5 @@ describe("Slider 폼 초기화", () => {
     mocks.effects[0]?.();
     form.dispatchEvent(new Event("reset"));
     expect(mocks.setValue).not.toHaveBeenCalled();
-  });
-});
-
-describe("Slider 스냅", () => {
-  const change = (input: Input, value: number) => input.props.onChange({ currentTarget: { valueAsNumber: value, clientWidth: 116 } });
-
-  it("포인터로 누른 동안에만 가까운 스냅 지점에 붙는다", () => {
-    const onValueChange = vi.fn();
-    const input = render({ min: -30, max: 6, step: 0.5, value: -6, snapPoints: [0], onValueChange }, null);
-    change(input, 0.5);
-    expect(onValueChange).toHaveBeenLastCalledWith(0.5);
-    input.props.onPointerDown({ button: 0 });
-    change(input, 1.5);
-    expect(onValueChange).toHaveBeenLastCalledWith(0);
-    change(input, 3);
-    expect(onValueChange).toHaveBeenLastCalledWith(3);
-  });
-
-  it("보조 버튼으로 누른 것은 끌기로 보지 않는다", () => {
-    const onValueChange = vi.fn();
-    const input = render({ min: -30, max: 6, step: 0.5, value: -6, snapPoints: [0], onValueChange }, null);
-    input.props.onPointerDown({ button: 2 });
-    change(input, 0.5);
-    expect(onValueChange).toHaveBeenLastCalledWith(0.5);
   });
 });

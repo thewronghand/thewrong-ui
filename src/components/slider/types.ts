@@ -21,11 +21,12 @@ export interface SliderProps extends Omit<
    *
    * 화면에서 5px 이내면 붙는다. 폭이 좁으면 그 안에 드는 값은 포인터로 고를 수 없으므로 정밀한 값은
    * 키보드나 숫자 입력으로 고른다 — 키보드는 붙지 않는다(붙으면 한 칸씩 벗어날 수 없다).
-   * min에서 step 간격에 놓이는 값을 준다. 범위 밖 값은 무시한다.
+   * min에서 step 간격에 놓이는 값을 준다. 범위 밖 값은 무시한다. 가로 방향 LTR에서만 쓴다(`Slider` 설명 참고).
    */
   snapPoints?: readonly number[];
   /**
-   * 값 툴팁. 올려 두면 포인터가 가리키는 값을, 끄는 동안과 키보드 포커스 중에는 현재 값을 그 위치 위에 보인다.
+   * 값 툴팁. 올려 두면 누를 때 고를 값을, 끄는 동안과 키보드 포커스 중에는 현재 값을 그 위치 위에 보인다.
+   * Escape로 닫는다. 가로 방향 LTR에서만 쓴다(`Slider` 설명 참고).
    * 화면 전용이다(`aria-hidden`) — 스크린리더에는 `formatValue`의 값이 range 입력으로 전달된다.
    */
   valueTooltip?: boolean;
