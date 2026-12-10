@@ -26,11 +26,6 @@ const VALUE_KEYS = new Set([
 /** 값 툴팁이 가리키는 것: 현재 값(끄는 중·키보드) 또는 포인터 아래의 값. */
 type TooltipTarget = "value" | { offset: number; width: number };
 
-/** 포인터가 떠난 뒤의 대상. 키보드 포커스가 남아 있으면 현재 값을 계속 보인다. */
-function restingTarget(input: HTMLInputElement | null): TooltipTarget | null {
-  return input?.matches(":focus-visible") ? "value" : null;
-}
-
 /**
  * 단일 thumb 네이티브 범위 입력. aria-label 또는 연결된 label을 제공한다.
  * 범위 밖 controlled 값은 화면에서만 범위 내로 보정하며 그 자체로 onValueChange를 호출하지 않는다.
@@ -71,6 +66,10 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
 ) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const pressedId = useRef<number | null>(null);
+  // 키보드로 값을 보는 중인지. 마우스로 초점을 준 뒤 Space 같은 키를 누르면 브라우저가 `:focus-visible`을 켜므로,
+  // 초점을 받을 때와 값 키를 누를 때만 켜고 그 뒤에는 `:focus-visible`을 다시 보지 않는다.
+  const keyboard = useRef(false);
+  const leftWithWindow = useRef(false);
   const initialValue = defaultValue ?? min + (max - min) / 2;
   const [internalValue, setInternalValue] = useState(initialValue);
   const [target, setTarget] = useState<TooltipTarget | null>(null);
@@ -90,7 +89,7 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
     const release = () => {
       if (pressedId.current === null) return;
       pressedId.current = null;
-      if (!inputRef.current?.matches(":hover")) setTarget(restingTarget(inputRef.current));
+      if (!inputRef.current?.matches(":hover")) setTarget(keyboard.current ? "value" : null);
     };
     const end = (event: PointerEvent) => {
       if (event.pointerId === pressedId.current) release();
@@ -145,6 +144,7 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
           onPointerDown?.(event);
           if (event.button !== 0 || event.currentTarget.matches(":disabled")) return;
           if (event.isPrimary || pressedId.current === null) pressedId.current = event.pointerId;
+          keyboard.current = false;
           show("value");
         }}
         onPointerMove={(event) => {
@@ -155,20 +155,25 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
         }}
         onPointerLeave={(event) => {
           onPointerLeave?.(event);
-          if (pressedId.current === null) show(restingTarget(event.currentTarget));
+          if (pressedId.current === null) show(keyboard.current ? "value" : null);
         }}
         onKeyDown={(event) => {
           onKeyDown?.(event);
           if (!VALUE_KEYS.has(event.key)) return;
           pressedId.current = null;
+          keyboard.current = true;
           show("value");
         }}
         onFocus={(event) => {
           onFocus?.(event);
-          if (event.currentTarget.matches(":focus-visible")) show("value");
+          // 창을 바꿨다가 돌아온 것이면 떠나기 전 상태를 그대로 잇는다.
+          if (!leftWithWindow.current) keyboard.current = event.currentTarget.matches(":focus-visible");
+          leftWithWindow.current = false;
+          if (keyboard.current) show("value");
         }}
         onBlur={(event) => {
           onBlur?.(event);
+          leftWithWindow.current = document.activeElement === event.currentTarget;
           show(null);
         }}
         className={cn("ui-slider", className)}
@@ -179,7 +184,7 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
         } as CSSProperties}
       />
       {tooltipValue !== null && (
-        <SliderValueTooltip anchor={inputRef} onDismiss={() => setTarget(null)} offsetAt={(width) => sliderOffset(tooltipValue, min, max, width)}>
+        <SliderValueTooltip anchor={inputRef} onDismiss={() => { keyboard.current = false; setTarget(null); }} offsetAt={(width) => sliderOffset(tooltipValue, min, max, width)}>
           {formatValue ? formatValue(tooltipValue) : String(tooltipValue)}
         </SliderValueTooltip>
       )}
