@@ -281,6 +281,69 @@ describe("실제 컴포넌트 상태 전이", () => {
       } finally { await page.close(); }
     });
 
+    it("마우스로 누른 뒤 값과 상관없는 키를 눌러도 포인터가 떠나면 사라지고 창을 바꿨다 돌아와도 뜨지 않는다", async () => {
+      const { page, slider, at, y, box, tooltip } = await openSlider("스냅 음량");
+      // 창이 포커스를 잃으면 activeElement는 그대로인 채 blur가 온다.
+      const switchWindow = () => slider.evaluate((node) => {
+        node.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+        node.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+      });
+      try {
+        await page.mouse.click(at(-20), y);
+        await page.keyboard.press("a");
+        expect(await slider.evaluate((node) => node.matches(":focus-visible"))).toBe(true);
+        await page.mouse.move(at(-20), box.y - 60);
+        expect(await tooltip()).toBeNull();
+        await switchWindow();
+        expect(await tooltip()).toBeNull();
+        await page.mouse.move(at(-20), y);
+        await page.mouse.down();
+        await page.mouse.move(at(-15), box.y - 60, { steps: 4 });
+        await page.keyboard.press("a");
+        await page.mouse.up();
+        expect(await tooltip()).toBeNull();
+        await page.keyboard.press("ArrowRight");
+        expect((await tooltip()).text).toBe("-14.5 dB");
+        await switchWindow();
+        expect((await tooltip()).text).toBe("-14.5 dB");
+        await page.mouse.click(at(-20), y);
+        await page.mouse.move(at(-20), box.y - 60);
+        expect(await tooltip()).toBeNull();
+        await page.keyboard.press("ArrowRight");
+        expect((await tooltip()).text).toBe("-19.5 dB");
+        await page.keyboard.press("Escape");
+        await page.mouse.move(at(-20), y);
+        await page.mouse.move(at(-20), box.y - 60);
+        expect(await tooltip()).toBeNull();
+      } finally { await page.close(); }
+    });
+
+    it("방향키로 띄운 툴팁은 다른 키를 누르거나 초점이 떠나면 사라지고 그 뒤 포인터가 지나가도 남지 않는다", async () => {
+      const { page, slider, at, y, box, tooltip } = await openSlider("스냅 음량");
+      const passOver = async () => {
+        await page.mouse.move(at(-20), y);
+        expect((await tooltip()).text).toBe("-20 dB");
+        await page.mouse.move(at(-20), box.y - 60);
+      };
+      try {
+        await slider.focus();
+        await page.keyboard.press("ArrowRight");
+        expect((await tooltip()).text).toBe("-9.5 dB");
+        await page.keyboard.press("Shift");
+        expect((await tooltip()).text).toBe("-9.5 dB");
+        await page.keyboard.press("a");
+        expect(await tooltip()).toBeNull();
+        await passOver();
+        expect(await tooltip()).toBeNull();
+        await page.keyboard.press("ArrowRight");
+        expect((await tooltip()).text).toBe("-9 dB");
+        await page.getByRole("button", { name: "슬라이더 밖" }).evaluate((node) => node.focus({ preventScroll: true }));
+        expect(await tooltip()).toBeNull();
+        await passOver();
+        expect(await tooltip()).toBeNull();
+      } finally { await page.close(); }
+    });
+
     it("포인터가 떠나면 사라지고 꺼진 슬라이더에서는 뜨지 않는다", async () => {
       const { page, at, y, box, tooltip } = await openSlider("스냅 음량");
       try {
