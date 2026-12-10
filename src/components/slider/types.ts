@@ -14,6 +14,19 @@ export interface SliderProps extends Omit<
   value?: number;
   defaultValue?: number;
   onValueChange?: (value: number) => void;
-  /** 현재 값을 스크린리더에 읽힐 단위 포함 텍스트로 변환한다. */
+  /** 값을 단위 포함 텍스트로 변환한다. 스크린리더와 valueTooltip이 같은 텍스트를 쓴다. */
   formatValue?: (value: number) => string;
+  /**
+   * 포인터로 끌거나 누를 때 달라붙는 값들(예: 음량의 0 dB). 트랙에 눈금으로도 보인다.
+   *
+   * 화면에서 5px 이내면 붙는다. 폭이 좁으면 그 안에 드는 값은 포인터로 고를 수 없으므로 정밀한 값은
+   * 키보드나 숫자 입력으로 고른다 — 키보드는 붙지 않는다(붙으면 한 칸씩 벗어날 수 없다).
+   * min에서 step 간격에 놓이는 값을 준다. 범위 밖 값은 무시한다.
+   */
+  snapPoints?: readonly number[];
+  /**
+   * 값 툴팁. 올려 두면 포인터가 가리키는 값을, 끄는 동안과 키보드 포커스 중에는 현재 값을 그 위치 위에 보인다.
+   * 화면 전용이다(`aria-hidden`) — 스크린리더에는 `formatValue`의 값이 range 입력으로 전달된다.
+   */
+  valueTooltip?: boolean;
 }

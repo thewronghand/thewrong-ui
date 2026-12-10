@@ -32,6 +32,42 @@ export const OpacityWithInput: Story = {
     );
   },
 };
+export const SnapPoint: Story = {
+  name: "스냅 지점 (권장: 기준값이 있는 조절)",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "포인터로 끌면 `snapPoints`의 값에 5px 이내에서 달라붙는다. 키보드는 붙지 않아 한 칸씩 정밀하게 조절할 수 있다. " +
+          "폭이 좁으면 기준값 바로 옆 값은 포인터로 고를 수 없으니, 세밀한 값이 자주 필요하면 폭을 넓히거나 숫자 입력을 함께 둔다.",
+      },
+    },
+  },
+  render: () => {
+    const [volume, setVolume] = useState(-6);
+    return (
+      <div className="flex w-72 items-center gap-3">
+        <Slider aria-label="음량" className="w-40" min={-30} max={6} step={0.5} value={volume} onValueChange={setVolume} snapPoints={[0]} formatValue={(value) => `${value} dB`} />
+        <output aria-label="음량 값">{volume} dB</output>
+      </div>
+    );
+  },
+};
+export const ValueTooltip: Story = {
+  name: "값 툴팁",
+  parameters: {
+    docs: {
+      description: {
+        story: "올려 두면 포인터가 가리키는 값을, 끄는 동안과 키보드 포커스 중에는 현재 값을 보인다. 긴 범위에서 누르기 전에 위치를 확인할 때 쓴다.",
+      },
+    },
+  },
+  render: () => {
+    const [time, setTime] = useState(42);
+    const clock = (value: number) => `${Math.floor(value / 60)}:${String(Math.floor(value % 60)).padStart(2, "0")}`;
+    return <Slider aria-label="재생 위치" className="mt-10 w-96" min={0} max={234} step={0.01} value={time} onValueChange={setTime} valueTooltip formatValue={clock} />;
+  },
+};
 export const VolumeWithDecimalInput: Story = {
   render: () => {
     const [volume, setVolume] = useState(-12);
