@@ -14,8 +14,11 @@ function formatScaled(scaled: bigint, places: number) {
   return `${scaled < 0n ? "-" : ""}${integer}${fraction && `.${fraction}`}`;
 }
 
+const DECIMAL_TEXT = /^-?\d*\.?\d*$/;
+
 /** 초안에 `step`을 `count`번(음수면 빼기) 더하고 범위로 자른 문자열. 빈 값과 "-"는 0에서 시작한다.
- * 소수 오차가 없도록 `decimalPlaces` 자릿수의 정수로 계산하며, 그보다 작은 단위는 버린다. */
+ * 소수 오차가 없도록 `decimalPlaces` 자릿수의 정수로 계산하며, 그보다 작은 단위는 버린다.
+ * 범위 밖 초안은 방향과 상관없이 가까운 경계가 되고, 숫자로 읽을 수 없으면 undefined다. */
 export function stepDecimal(
   draft: string,
   step: number,
@@ -31,13 +34,15 @@ export function stepDecimal(
     min?: number;
     max?: number;
   },
-): string {
+): string | undefined {
+  const base = expandScientific(draft);
+  const unit = expandScientific(String(step));
+  if (!DECIMAL_TEXT.test(base) || !DECIMAL_TEXT.test(unit)) return undefined;
   const places = Math.max(0, Math.floor(decimalPlaces));
   const lowest = scaledBound(min, places, "min");
   const highest = scaledBound(max, places, "max");
   let next =
-    scaledInput(draft, places) +
-    scaledInput(expandScientific(String(step)), places) * BigInt(count);
+    scaledInput(base, places) + scaledInput(unit, places) * BigInt(count);
   if (highest !== undefined && next > highest) next = highest;
   if (lowest !== undefined && next < lowest) next = lowest;
   if (!allowNegative && next < 0n) next = 0n;

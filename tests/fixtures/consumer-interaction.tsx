@@ -43,6 +43,8 @@ function DecimalSteps() {
         onChange={(next) => { setValue(next); setCalls((prev) => [...prev, next]); }} />
       <output>{calls.join(",") || "없음"}</output>
       <DecimalInput variant="box" aria-label="숫자 제어" value={Number(value)} onChange={setValue} />
+      <DecimalInput variant="box" aria-label="경계 표기" value="20.00" max={20} onChange={(next) => setCalls((prev) => [...prev, next])} />
+      <DecimalInput variant="box" aria-label="숫자 아님" value={NaN} onChange={(next) => setCalls((prev) => [...prev, next])} />
       <DecimalInput variant="box" aria-label="비제어" defaultValue="1" />
       <DecimalInput variant="box" aria-label="읽기 전용 단계" defaultValue="1" readOnly />
       <DecimalInput variant="box" aria-label="막은 단계" defaultValue="1" onKeyDown={(event) => event.preventDefault()} />

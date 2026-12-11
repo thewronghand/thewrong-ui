@@ -1748,4 +1748,27 @@ describe("DecimalInput 화살표 키", () => {
       expect(await input.inputValue()).toBe("1");
     } finally { await page.close(); }
   });
+
+  it("경계와 크기가 같은 표기나 숫자가 아닌 값에서는 알리지 않고 오류도 내지 않는다", async () => {
+    for (const [name, value] of [["경계 표기", "20.00"], ["숫자 아님", "NaN"]]) {
+      const { page, section, input } = await focusStep(name);
+      const errors = [];
+      page.on("pageerror", (error) => errors.push(String(error)));
+      try {
+        await page.keyboard.press("ArrowUp");
+        expect(await input.inputValue()).toBe(value);
+        expect(await section.locator("output").textContent()).toBe("없음");
+        expect(errors).toEqual([]);
+      } finally { await page.close(); }
+    }
+  });
+
+  it("빈 칸에서 최솟값으로 내려가도 알린다", async () => {
+    const { page, input } = await focusStep("비제어");
+    try {
+      await input.fill("");
+      await page.keyboard.press("ArrowDown");
+      expect(await input.inputValue()).toBe("0");
+    } finally { await page.close(); }
+  });
 });

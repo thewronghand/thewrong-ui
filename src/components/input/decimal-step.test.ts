@@ -38,4 +38,19 @@ describe("화살표 키 단계 계산", () => {
       "0.0000001",
     );
   });
+  it("지수로 표기된 초안은 실제 크기로 읽는다", () => {
+    expect(stepDecimal(String(0.1 + 0.2 - 0.3), 1, 1, defaults)).toBe("1");
+    expect(stepDecimal("1e-7", 1, 1, defaults)).toBe("1");
+    expect(stepDecimal("1e+21", 1, 1, defaults)).toBe("1000000000000000000001");
+  });
+  it("숫자로 읽을 수 없으면 계산하지 않는다", () => {
+    for (const draft of ["NaN", "Infinity", "1,000"])
+      expect(stepDecimal(draft, 1, 1, defaults)).toBeUndefined();
+    expect(stepDecimal("1", NaN, 1, defaults)).toBeUndefined();
+  });
+  it("범위 밖 초안은 누른 방향과 상관없이 가까운 경계가 된다", () => {
+    const options = { ...defaults, min: 10, max: 100 };
+    expect(stepDecimal("1", 1, -1, options)).toBe("10");
+    expect(stepDecimal("200", 1, 1, options)).toBe("100");
+  });
 });
