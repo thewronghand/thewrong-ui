@@ -548,7 +548,8 @@ describe("Select 항목 액션", () => {
       await s.trigger.focus();
       await page.keyboard.press("ArrowDown");
       await s.listbox.waitFor();
-      await expect.poll(() => activeLabel(page, "plain")).toBe("기본 항목");
+      // 방금 고른 항목에서 시작한다.
+      await expect.poll(() => activeLabel(page, "plain")).toBe("선택 가능 항목");
       while (await activeLabel(page, "plain") !== "막힌 액션 항목") await page.keyboard.press("ArrowDown");
       expect(await page.locator("[data-select-option-action-hint]").count()).toBe(0);
     } finally { await page.close(); }
@@ -1448,6 +1449,213 @@ describe("EditableText", () => {
       await page.waitForTimeout(500);
       expect(await dialog.count()).toBe(1);
       expect(await log()).toBe("");
+    } finally { await page.close(); }
+  });
+});
+
+describe("Select 키보드로 열 때 시작 위치", () => {
+  // 초점(활성) 옵션의 글자. 일반형은 DOM 포커스, 검색형은 aria-activedescendant 대상을 본다.
+  const activeLabel = (page, name) => page.evaluate((label) => {
+    const trigger = document.querySelector(`[role=combobox][aria-label="${label}"]`);
+    const focused = document.activeElement?.getAttribute("role") === "option" ? document.activeElement : null;
+    const id = trigger.getAttribute("aria-activedescendant");
+    return (focused ?? (id ? document.getElementById(id) : null))?.textContent ?? null;
+  }, name);
+  const openSection = async (name, region = "고른 값") => {
+    const page = await open();
+    const section = page.getByRole("region", { name: region });
+    const trigger = section.getByRole("combobox", { name, exact: true });
+    await trigger.scrollIntoViewIfNeeded();
+    await trigger.focus();
+    return {
+      page,
+      trigger,
+      value: (key) => section.getByTestId(`preselected-${key}`).textContent(),
+      text: (testId) => section.getByTestId(testId).textContent(),
+      // 열린 패널을 닫거나 포커스를 옮기지 않고 누른다.
+      press: (button) => section.getByRole("button", { name: button }).evaluate((element) => element.click()),
+    };
+  };
+  const expectActive = (page, name, label) => expect.poll(() => activeLabel(page, name)).toBe(label);
+
+  it.each([
+    ["고른 일반", "plain", "Enter"],
+    ["고른 일반", "plain", "Space"],
+    ["고른 일반", "plain", "ArrowDown"],
+    ["고른 일반", "plain", "ArrowUp"],
+    ["고른 검색", "search", "ArrowDown"],
+    ["고른 검색", "search", "ArrowUp"],
+  ])("%s(%s): %s로 열면 고른 항목에서 시작하고 바로 Enter를 눌러도 값이 그대로다", async (name, key, openKey) => {
+    const { page, value } = await openSection(name);
+    try {
+      await page.keyboard.press(openKey);
+      await expectActive(page, name, "cherry");
+      await page.keyboard.press("Enter");
+      await page.getByRole("listbox").waitFor({ state: "detached" });
+      expect(await value(key)).toBe("cherry");
+      // 다시 열어 움직이면 고른 항목의 다음 항목으로 간다.
+      await page.keyboard.press("ArrowDown");
+      await expectActive(page, name, "cherry");
+      await page.keyboard.press("ArrowDown");
+      await expectActive(page, name, "grape");
+      await page.keyboard.press("Enter");
+      await expect.poll(() => value(key)).toBe("grape");
+    } finally { await page.close(); }
+  });
+
+  it("검색어를 고치기 시작하면 고른 항목이 아니라 결과의 첫 항목에서 시작한다", async () => {
+    const { page, value } = await openSection("고른 검색");
+    try {
+      await page.keyboard.press("ArrowDown");
+      await expectActive(page, "고른 검색", "cherry");
+      // a가 든 apple·banana·grape만 남는다. 고치는 동안은 활성 항목이 없다.
+      await page.keyboard.type("a");
+      await expectActive(page, "고른 검색", null);
+      await page.keyboard.press("ArrowDown");
+      await expectActive(page, "고른 검색", "apple");
+      // 고른 항목이 결과에 남아 있어도(r → cherry·grape) 저절로 활성이 되지 않는다.
+      await page.keyboard.press("ControlOrMeta+A");
+      await page.keyboard.type("r");
+      await expect.poll(() => page.getByRole("option").count()).toBe(2);
+      expect(await activeLabel(page, "고른 검색")).toBe(null);
+      // 다 지우면 전체 목록의 첫 항목부터다.
+      await page.keyboard.press("Backspace");
+      await expect.poll(() => page.getByRole("option").count()).toBe(5);
+      expect(await activeLabel(page, "고른 검색")).toBe(null);
+      await page.keyboard.press("ArrowDown");
+      await expectActive(page, "고른 검색", "apple");
+      // 닫았다 열면 다시 고른 항목이다.
+      await page.keyboard.press("Escape");
+      await page.getByRole("listbox").waitFor({ state: "detached" });
+      await page.keyboard.press("ArrowDown");
+      await expectActive(page, "고른 검색", "cherry");
+      expect(await value("search")).toBe("cherry");
+    } finally { await page.close(); }
+  });
+
+  it("검색형을 연 채 값을 지우면 지운 항목이 활성으로 남지 않는다", async () => {
+    const { page, value } = await openSection("고른 검색");
+    try {
+      await page.keyboard.press("ArrowDown");
+      await expectActive(page, "고른 검색", "cherry");
+      await page.getByRole("region", { name: "고른 값" }).getByRole("button", { name: "선택 지우기" }).click();
+      await expect.poll(() => value("search")).toBe("");
+      await expectActive(page, "고른 검색", null);
+      await page.getByRole("combobox", { name: "고른 검색" }).focus();
+      await page.keyboard.press("ArrowDown");
+      await expectActive(page, "고른 검색", "apple");
+    } finally { await page.close(); }
+  });
+
+  it("닫힌 채 글자로 찾은 항목이 있으면 그 항목에서 시작한다", async () => {
+    const { page, value } = await openSection("고른 일반");
+    try {
+      await page.keyboard.press("g");
+      await page.keyboard.press("Enter");
+      await expectActive(page, "고른 일반", "grape");
+      await page.keyboard.press("Enter");
+      await expect.poll(() => value("plain")).toBe("grape");
+    } finally { await page.close(); }
+  });
+
+  it("마우스로 열어도 고른 항목에서 시작하고 긴 목록은 그 항목이 보이게 스크롤한다", async () => {
+    const { page, trigger } = await openSection("고른 긴 목록");
+    try {
+      await trigger.click();
+      await expectActive(page, "고른 긴 목록", "30번");
+      const visible = () => page.getByRole("option", { name: "30번", exact: true }).evaluate((element) => {
+        const item = element.getBoundingClientRect();
+        const list = element.parentElement.getBoundingClientRect();
+        return item.top >= list.top && item.bottom <= list.bottom;
+      });
+      await expect.poll(visible).toBe(true);
+    } finally { await page.close(); }
+  });
+
+  it("옮긴 뒤 옵션이 앞에 추가돼도 옮긴 항목에 머문다", async () => {
+    const { page, press, text } = await openSection("늘어나는 일반", "바뀌는 목록");
+    try {
+      await page.keyboard.press("Enter");
+      await expectActive(page, "늘어나는 일반", "cherry");
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowDown");
+      await expectActive(page, "늘어나는 일반", "kiwi");
+      await press("앞에 추가");
+      await page.getByRole("option", { name: "new" }).waitFor();
+      await page.waitForTimeout(200);
+      expect(await activeLabel(page, "늘어나는 일반")).toBe("kiwi");
+      await page.keyboard.press("Enter");
+      await expect.poll(() => text("changing-value")).toBe("kiwi");
+    } finally { await page.close(); }
+  });
+
+  it("이어 받은 쪽에 고른 항목이 들어와도 옮긴 위치와 스크롤을 유지한다", async () => {
+    const { page, text } = await openSection("이어 받는 목록", "바뀌는 목록");
+    try {
+      await page.keyboard.press("ArrowDown");
+      await expectActive(page, "이어 받는 목록", "0번");
+      for (let i = 0; i < 17; i++) await page.keyboard.press("ArrowDown");
+      await expectActive(page, "이어 받는 목록", "17번");
+      await expect.poll(() => text("paged-pages")).toBe("2");
+      await page.waitForTimeout(300);
+      expect(await activeLabel(page, "이어 받는 목록")).toBe("17번");
+      expect(await text("paged-pages")).toBe("2");
+    } finally { await page.close(); }
+  });
+
+  it("고른 항목을 맨 뒤에 보존해도 다음 쪽을 잇달아 요청하지 않는다", async () => {
+    const { page, text } = await openSection("뒤에 보존한 목록", "바뀌는 목록");
+    try {
+      await page.keyboard.press("ArrowDown");
+      await page.getByRole("listbox").waitFor();
+      await page.waitForTimeout(1000);
+      // 고른 항목이 끝에 있어 여는 순간 한 번은 요청한다.
+      expect(Number(await text("tail-pages"))).toBeLessThanOrEqual(2);
+    } finally { await page.close(); }
+  });
+
+  it("빈 목록으로 연 뒤 옵션이 늦게 와도 고른 항목에서 시작하고, 지우면 활성으로 남지 않는다", async () => {
+    const { page, press, text } = await openSection("늦게 오는 검색", "바뀌는 목록");
+    try {
+      await page.keyboard.press("ArrowDown");
+      await page.getByRole("listbox").waitFor();
+      await press("옵션 도착");
+      await expectActive(page, "늦게 오는 검색", "cherry");
+      await page.keyboard.press("Backspace");
+      await expect.poll(() => text("late-value")).toBe("");
+      await expectActive(page, "늦게 오는 검색", null);
+      await page.keyboard.press("ArrowDown");
+      await expectActive(page, "늦게 오는 검색", "apple");
+    } finally { await page.close(); }
+  });
+
+  it("화면이 낮아 패널이 줄어도 목록의 처음과 끝까지 스크롤된다", async () => {
+    const { page, trigger } = await openSection("고른 긴 목록");
+    try {
+      await page.setViewportSize({ width: 800, height: 320 });
+      await trigger.scrollIntoViewIfNeeded();
+      await trigger.click();
+      await expectActive(page, "고른 긴 목록", "30번");
+      const shown = (name) => page.getByRole("option", { name, exact: true }).evaluate((element) => {
+        const item = element.getBoundingClientRect();
+        const panel = element.closest("[role=listbox]").getBoundingClientRect();
+        return item.top >= panel.top && item.bottom <= panel.bottom;
+      });
+      await expect.poll(() => shown("30번")).toBe(true);
+      const box = await page.getByRole("listbox").boundingBox();
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.wheel(0, -5000);
+      await expect.poll(() => shown("0번")).toBe(true);
+      await page.mouse.wheel(0, 5000);
+      await expect.poll(() => shown("39번")).toBe(true);
+    } finally { await page.close(); }
+  });
+
+  it("고른 항목이 비활성이면 고를 수 있는 첫 항목에서 시작한다", async () => {
+    const { page } = await openSection("고른 비활성");
+    try {
+      await page.keyboard.press("Enter");
+      await expectActive(page, "고른 비활성", "apple");
     } finally { await page.close(); }
   });
 });

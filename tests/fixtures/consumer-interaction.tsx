@@ -214,6 +214,62 @@ function EditableTexts() {
   );
 }
 
+// 값이 이미 있는 Select를 키보드로 열 때 어디서 시작하는지 확인용. 고른 값은 목록 가운데다.
+function PreselectedSelects() {
+  const [plain, setPlain] = useState("cherry");
+  const [search, setSearch] = useState("cherry");
+  return (
+    <>
+      <Select variant="box" options={FRUITS} value={plain} onChange={setPlain} aria-label="고른 일반" />
+      <Select variant="box" searchable clearable options={FRUITS} value={search} onChange={setSearch} aria-label="고른 검색" />
+      <Select
+        variant="box"
+        options={FRUITS.map((option) => ({ ...option, disabled: option.value === "cherry" }))}
+        value="cherry"
+        onChange={() => {}}
+        aria-label="고른 비활성"
+      />
+      <Select
+        variant="box"
+        options={Array.from({ length: 40 }, (_, index) => ({ value: String(index), label: `${index}번` }))}
+        value="30"
+        onChange={() => {}}
+        aria-label="고른 긴 목록"
+      />
+      <output data-testid="preselected-plain">{plain}</output>
+      <output data-testid="preselected-search">{search}</output>
+    </>
+  );
+}
+
+// 패널이 열린 동안 옵션이 바뀌는 Select. 버튼은 테스트가 포커스를 옮기지 않고 누른다.
+const pagedOptions = (pages: number): SelectOption[] => Array.from({ length: pages * 20 }, (_, index) => ({ value: String(index), label: `${index}번` }));
+function ChangingSelects() {
+  const [options, setOptions] = useState(FRUITS);
+  const [value, setValue] = useState("cherry");
+  const [late, setLate] = useState<SelectOption[]>([]);
+  const [lateValue, setLateValue] = useState("cherry");
+  const [pages, setPages] = useState(1);
+  const [tailPages, setTailPages] = useState(1);
+  return (
+    <>
+      <Select variant="box" options={options} value={value} onChange={setValue} aria-label="늘어나는 일반" />
+      <button type="button" onClick={() => setOptions([{ value: "new", label: "new" }, ...FRUITS])}>앞에 추가</button>
+      <output data-testid="changing-value">{value}</output>
+      <Select variant="box" searchable options={late} value={lateValue} onChange={setLateValue} onSearchChange={() => {}} aria-label="늦게 오는 검색" />
+      <button type="button" onClick={() => setLate(FRUITS)}>옵션 도착</button>
+      <output data-testid="late-value">{lateValue}</output>
+      <Select variant="box" searchable options={pagedOptions(pages)} value="30" onChange={() => {}} onSearchChange={() => {}}
+        hasMore={pages < 5} onLoadMore={() => setPages((old) => old + 1)} aria-label="이어 받는 목록" />
+      <output data-testid="paged-pages">{pages}</output>
+      {/* 고른 값을 아직 못 받아 호출부가 목록 맨 뒤에 보존한다. */}
+      <Select variant="box" searchable options={[...pagedOptions(tailPages), { value: "150", label: "150번" }]} value="150" onChange={() => {}} onSearchChange={() => {}}
+        hasMore={tailPages < 6} onLoadMore={() => setTailPages((old) => old + 1)} aria-label="뒤에 보존한 목록" />
+      <output data-testid="tail-pages">{tailPages}</output>
+    </>
+  );
+}
+
 function App() {
   const [sort, setSort] = useState<ColumnSort | null>({ key: "time", direction: "asc" });
   const [requested, setRequested] = useState<ColumnSort | null>(null);
@@ -237,6 +293,8 @@ function App() {
       <section aria-label="목록 축소">
         <ShrinkSelect />
       </section>
+      <section aria-label="고른 값"><PreselectedSelects /></section>
+      <section aria-label="바뀌는 목록"><ChangingSelects /></section>
       <section aria-label="플로팅 라벨">
         <FloatingLabelSelects />
       </section>
