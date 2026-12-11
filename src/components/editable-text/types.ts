@@ -21,6 +21,7 @@ export interface EditableTextProps {
   /** 값이 비었을 때 보이는 글자(예: "가수 추가"). 편집 중 빈 입력칸에도 보인다. 값이 빌 수 있으면 꼭 준다 — 없으면 누를 글자가 없다. */
   placeholder?: string;
   maxLength?: number;
+  /** 저장하는 동안의 잠금은 컴포넌트가 하므로 저장 상태를 여기에 묶지 않는다. `onCommit`보다 늦게 풀리면 글자로 돌아올 포커스를 잃는다. */
   disabled?: boolean;
   /**
    * 편집 중 여부를 바깥에서 제어한다. 생략하면 스스로 관리한다. 편집 중 `false`로 바꾸면 고친 글자는 확정하지 않고 버린다.

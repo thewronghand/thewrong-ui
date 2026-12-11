@@ -174,6 +174,7 @@ function EditableTexts() {
   const [slowEditing, setSlowEditing] = useState(false);
   const [returning, setReturning] = useState(false);
   const returnRef = useRef<HTMLButtonElement>(null);
+  const [kept, setKept] = useState(false);
   const [locked, setLocked] = useState("잠글 제목");
   const [locking, setLocking] = useState(false);
   const note = (text: string) => setLog((old) => [...old, text]);
@@ -197,6 +198,8 @@ function EditableTexts() {
       <EditableText aria-label="돌려주는 곡" value="돌려줄 제목" editing={returning} onCommit={(next) => note(`확정:${next}`)}
         onEditingChange={(editing) => { note(editing ? "열림" : "닫힘"); setReturning(editing); if (!editing) returnRef.current?.focus(); }} />
       <button ref={returnRef} type="button" onClick={() => setReturning(true)}>돌려주는 곡 고치기</button>
+      {/* 닫아 달라는 알림을 호출부가 받아들이지 않는다(예: "버릴까요?"에서 계속 편집). */}
+      <EditableText aria-label="안 닫는 곡" value="남는 제목" editing={kept} onEditingChange={(editing) => { if (editing) setKept(true); }} onCommit={(next) => note(`안 닫힘:${next}`)} />
       <EditableText aria-label="잠그는 곡" value={locked} disabled={locking}
         onCommit={async (next) => { setLocking(true); await new Promise((resolve) => setTimeout(resolve, 200)); setLocked(next); setLocking(false); }} />
       <EditableText aria-label="오류 곡" value="오류 제목" onCommit={() => Promise.reject(new Error("저장 오류"))} />

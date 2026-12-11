@@ -1350,6 +1350,21 @@ describe("EditableText", () => {
     } finally { await page.close(); }
   });
 
+  it("호출부가 닫지 않으면 입력칸으로 돌아온 뒤의 포커스 이탈은 다시 확정한다", async () => {
+    const { page, section, log } = await openSection();
+    try {
+      await section.getByRole("button", { name: /^안 닫는 곡/ }).click();
+      const input = section.getByRole("textbox", { name: "안 닫는 곡" });
+      await input.fill("고친 글자");
+      await page.keyboard.press("Escape");
+      await input.blur();
+      expect(await log()).toBe("");
+      await input.focus();
+      await input.blur();
+      await expect.poll(log).toBe("안 닫힘:고친 글자");
+    } finally { await page.close(); }
+  });
+
   it("저장하는 사이 밖에서 닫고 새로 연 편집은 앞 저장이 끝나도 닫히지 않는다", async () => {
     const { page, section } = await openSection();
     try {

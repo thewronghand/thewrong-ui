@@ -32,7 +32,7 @@ function EditingInput({
   // onCommit이 실행 중에 포커스를 옮기면 blur가 렌더 전에 들어온다. 중복 확정은 state가 아니라 ref로 막는다.
   const committingRef = useRef(false);
   // 닫아 달라고 알린 뒤인지. 호출부가 `onEditingChange(false)` 안에서 다른 곳에 포커스를 주면 입력칸이 사라지기 전에 blur가
-  // 들어오므로, 취소한 글자를 확정하거나 두 번 확정하지 않게 막는다. 호출부가 닫지 않아 더 고치면 다시 푼다.
+  // 들어오므로, 취소한 글자를 확정하거나 두 번 확정하지 않게 막는다. 호출부가 닫지 않아 입력칸으로 돌아오거나 더 고치면 다시 푼다.
   const closingRef = useRef(false);
   const mountedRef = useRef(false);
 
@@ -103,6 +103,9 @@ function EditingInput({
         closingRef.current = false;
         setDraft(event.target.value);
         onDraftChange?.(event.target.value);
+      }}
+      onFocus={() => {
+        closingRef.current = false;
       }}
       onBlur={() => {
         if (!closingRef.current) void commit();
