@@ -1,12 +1,13 @@
-import { forwardRef, useEffect, useState } from "react";
+import { forwardRef, useEffect, useState, type KeyboardEvent } from "react";
 
 import { Input } from "./Input";
+import { stepDecimal } from "./decimal-step";
 import { validateDecimalDraft } from "./decimal-validation";
 import type { InputProps } from "./types";
 
 export interface DecimalInputProps extends Omit<
   InputProps,
-  "value" | "defaultValue" | "onChange" | "type"
+  "value" | "defaultValue" | "onChange" | "type" | "step"
 > {
   value?: string | number | null;
   defaultValue?: string | number | null;
@@ -19,7 +20,13 @@ export interface DecimalInputProps extends Omit<
   emitEmpty?: boolean;
   min?: number;
   max?: number;
+  /** ↑·↓ 키로 더하고 빼는 단위. Shift와 함께 누르면 10배. `decimalPlaces` 자릿수로 나타낼 수 있는
+   * 양수로 지정한다. 기본 1. */
+  step?: number;
 }
+
+/** Shift+↑·↓가 한 번에 움직이는 단계 수. */
+const LARGE_STEP_COUNT = 10;
 
 function asText(value: string | number | null | undefined): string {
   return value === null || value === undefined ? "" : String(value);
@@ -27,6 +34,7 @@ function asText(value: string | number | null | undefined): string {
 
 /** 소수 입력을 문자열로 전달한다. 범위 밖이지만 완성 가능한 접두사는 임시로 유지하고
  * 포커스를 잃으면 마지막 유효 값으로 복원한다. 빈 값도 전달하려면 emitEmpty를 켠다.
+ * ↑·↓ 키는 값을 step만큼 바꾸고 min·max에서 멈춘다. onKeyDown에서 preventDefault하면 바꾸지 않는다.
  * Input의 variant는 필수이며 소수점 자릿수와 범위는 호출부에서 지정한다. */
 export const DecimalInput = forwardRef<HTMLInputElement, DecimalInputProps>(
   (
@@ -39,7 +47,9 @@ export const DecimalInput = forwardRef<HTMLInputElement, DecimalInputProps>(
       emitEmpty = false,
       min,
       max,
+      step = 1,
       onBlur,
+      onKeyDown,
       ...inputProps
     },
     ref,
@@ -74,6 +84,23 @@ export const DecimalInput = forwardRef<HTMLInputElement, DecimalInputProps>(
       }
     };
 
+    const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+      onKeyDown?.(event);
+      if (event.defaultPrevented || inputProps.readOnly) return;
+      if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.nativeEvent.isComposing) return;
+      event.preventDefault();
+      const count = event.shiftKey ? LARGE_STEP_COUNT : 1;
+      const next = stepDecimal(
+        draft,
+        step,
+        event.key === "ArrowUp" ? count : -count,
+        { decimalPlaces, allowNegative, min, max },
+      );
+      if (next !== draft) accept(next);
+    };
+
     return (
       <Input
         {...inputProps}
@@ -86,6 +113,7 @@ export const DecimalInput = forwardRef<HTMLInputElement, DecimalInputProps>(
           if (draft !== lastValid) setDraft(lastValid);
           onBlur?.(event);
         }}
+        onKeyDown={handleKeyDown}
       />
     );
   },

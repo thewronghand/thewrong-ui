@@ -5,7 +5,7 @@ import { Table, type ColumnSort, type TableColumn } from "@/components/table";
 import { Tabs } from "@/components/tabs";
 import { Slider } from "@/components/slider";
 import { MultiSelect, Select, type SelectOption } from "@/components/select";
-import { Input } from "@/components/input";
+import { DecimalInput, Input } from "@/components/input";
 import { Button } from "@/components/button";
 import { Stepper } from "@/components/stepper";
 import { Tooltip } from "@/components/tooltip";
@@ -32,6 +32,23 @@ const columns: TableColumn<Row>[] = [
   { key: "name", header: "이름", accessor: (row) => row.name },
   { key: "time", header: "날짜", sortable: true, accessor: () => "같은 날짜", sortValue: (row) => row.time },
 ];
+
+// 화살표 키 단계 검증용 — onChange로 전달된 값을 output으로 노출한다.
+function DecimalSteps() {
+  const [value, setValue] = useState("5");
+  const [calls, setCalls] = useState<string[]>([]);
+  return (
+    <>
+      <DecimalInput variant="box" aria-label="단계" value={value} step={0.5} min={3} max={20}
+        onChange={(next) => { setValue(next); setCalls((prev) => [...prev, next]); }} />
+      <output>{calls.join(",") || "없음"}</output>
+      <DecimalInput variant="box" aria-label="숫자 제어" value={Number(value)} onChange={setValue} />
+      <DecimalInput variant="box" aria-label="비제어" defaultValue="1" />
+      <DecimalInput variant="box" aria-label="읽기 전용 단계" defaultValue="1" readOnly />
+      <DecimalInput variant="box" aria-label="막은 단계" defaultValue="1" onKeyDown={(event) => event.preventDefault()} />
+    </>
+  );
+}
 
 // 항목 액션 검증용 — 액션 실행 기록과 선택값을 output으로 노출한다.
 function OptionActionSelect({ searchable }: { searchable: boolean }) {
@@ -320,6 +337,7 @@ function App() {
       </section>
       <section aria-label="모양 없는 버튼"><UnstyledButtons /></section>
       <section aria-label="편집 글자"><EditableTexts /></section>
+      <section aria-label="숫자 단계"><DecimalSteps /></section>
       <section aria-label="제어 정렬">
         <output>{requested?.direction ?? "없음"}</output>
         <button type="button" onClick={() => setSort(requested)}>적용</button>

@@ -1686,3 +1686,66 @@ describe("Select 키보드로 열 때 시작 위치", () => {
     } finally { await page.close(); }
   });
 });
+
+describe("DecimalInput 화살표 키", () => {
+  async function focusStep(name) {
+    const page = await open();
+    const section = page.getByRole("region", { name: "숫자 단계" });
+    const input = section.getByRole("textbox", { name, exact: true });
+    await input.focus();
+    return { page, section, input };
+  }
+
+  it("step만큼, Shift는 10배만큼 바꾸고 경계에서는 알리지 않고 멈춘다", async () => {
+    const { page, section, input } = await focusStep("단계");
+    try {
+      for (const key of ["ArrowUp", "ArrowDown", "ArrowDown", "Shift+ArrowUp"]) await page.keyboard.press(key);
+      for (let count = 0; count < 4; count += 1) await page.keyboard.press("Shift+ArrowUp");
+      expect(await input.inputValue()).toBe("20");
+      for (let count = 0; count < 5; count += 1) await page.keyboard.press("Shift+ArrowDown");
+      expect(await input.inputValue()).toBe("3");
+      expect(await section.locator("output").textContent()).toBe("5.5,5,4.5,9.5,14.5,19.5,20,15,10,5,3");
+    } finally { await page.close(); }
+  });
+
+  it("지운 칸과 범위 밖 초안에서도 이어 가고, 누른 뒤 벗어나도 값이 남는다", async () => {
+    const { page, input } = await focusStep("단계");
+    try {
+      await input.fill("");
+      await page.keyboard.press("ArrowUp");
+      expect(await input.inputValue()).toBe("3");
+      await input.fill("1");
+      await page.keyboard.press("ArrowUp");
+      expect(await input.inputValue()).toBe("3");
+      await page.keyboard.press("ArrowUp");
+      await input.blur();
+      expect(await input.inputValue()).toBe("3.5");
+    } finally { await page.close(); }
+  });
+
+  it("숫자로 제어하거나 제어하지 않아도 바뀐다", async () => {
+    for (const [name, expected] of [["숫자 제어", "7"], ["비제어", "3"]]) {
+      const { page, input } = await focusStep(name);
+      try {
+        await page.keyboard.press("ArrowUp");
+        await page.keyboard.press("ArrowUp");
+        expect(await input.inputValue()).toBe(expected);
+      } finally { await page.close(); }
+    }
+  });
+
+  it("읽기 전용, 호출부가 막은 키, 다른 조합 키에서는 바꾸지 않는다", async () => {
+    for (const name of ["읽기 전용 단계", "막은 단계"]) {
+      const { page, input } = await focusStep(name);
+      try {
+        await page.keyboard.press("ArrowUp");
+        expect(await input.inputValue()).toBe("1");
+      } finally { await page.close(); }
+    }
+    const { page, input } = await focusStep("비제어");
+    try {
+      for (const key of ["Alt+ArrowUp", "Control+ArrowUp", "Meta+ArrowUp"]) await page.keyboard.press(key);
+      expect(await input.inputValue()).toBe("1");
+    } finally { await page.close(); }
+  });
+});
