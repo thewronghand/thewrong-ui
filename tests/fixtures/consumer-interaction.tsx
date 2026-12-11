@@ -9,6 +9,9 @@ import { Input } from "@/components/input";
 import { Button } from "@/components/button";
 import { Stepper } from "@/components/stepper";
 import { Tooltip } from "@/components/tooltip";
+import { UnstyledButton } from "@/components/unstyled-button";
+import { EditableText } from "@/components/editable-text";
+import { Modal } from "@/components/modal";
 import { SegmentedCodeInput } from "@/components/segmented-code-input";
 import { KeyboardNavButton } from "@/components/table/components/KeyboardNavButton";
 import { PageJumpInput } from "@/components/table/components/PageJumpInput";
@@ -136,6 +139,69 @@ function SliderExtras() {
   );
 }
 
+// 모양 없는 버튼 — 부모의 글꼴·색 상속, className 배치, 안쪽 링, 폼 안 기본 type, 포인터 전달 확인용.
+function UnstyledButtons() {
+  const [pressed, setPressed] = useState(false);
+  const [events, setEvents] = useState<string[]>([]);
+  const [submitted, setSubmitted] = useState(0);
+  const log = (name: string) => () => setEvents((old) => [...old, name]);
+  return (
+    <form onSubmit={(event) => { event.preventDefault(); setSubmitted((count) => count + 1); }} style={{ fontFamily: "Georgia", fontSize: 19, fontWeight: 700, color: "rgb(10, 120, 60)" }}>
+      <UnstyledButton aria-pressed={pressed} onClick={() => setPressed((old) => !old)}>기본 모양</UnstyledButton>
+      <div className="relative h-10 w-64 overflow-hidden">
+        <UnstyledButton aria-label="끌기 손잡이" focusRing="inset" className="absolute inset-y-0 left-2 w-3 cursor-col-resize"
+          onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); log("down")(); }} onPointerMove={(event) => { if (event.currentTarget.hasPointerCapture(event.pointerId)) log("move")(); }} onPointerUp={log("up")} onKeyDown={log("key")} onFocus={log("focus")} />
+      </div>
+      <UnstyledButton disabled className="cursor-grab" onClick={log("disabled")}>꺼진 모양</UnstyledButton>
+      <UnstyledButton type="submit">보내기</UnstyledButton>
+      <output data-testid="unstyled-events">{events.join(",")}</output>
+      <output data-testid="unstyled-submitted">{submitted}</output>
+    </form>
+  );
+}
+
+// 누르면 입력칸이 되는 글자 — 확정·취소·저장 실패·외부 제어·모달 안 Escape 확인용.
+type SaveResult = { accept: boolean };
+function EditableTexts() {
+  const [title, setTitle] = useState("원래 제목");
+  const [artist, setArtist] = useState("");
+  const [log, setLog] = useState<string[]>([]);
+  const [draft, setDraft] = useState("");
+  const [saving, setSaving] = useState<((result: SaveResult) => void) | null>(null);
+  const [slow, setSlow] = useState("느린 제목");
+  const [controlled, setControlled] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const note = (text: string) => setLog((old) => [...old, text]);
+  return (
+    <div className="flex flex-col items-start gap-4 p-4">
+      <EditableText aria-label="곡 제목" value={title} maxLength={10} className="max-w-11 font-bold" containerProps={{ className: "w-48" }}
+        onCommit={(next) => { note(`제목:${next}`); setTitle(next); }} onEditingChange={(editing) => note(editing ? "열림" : "닫힘")} onDraftChange={setDraft} />
+      <EditableText aria-label="가수" value={artist} placeholder="가수 추가" onCommit={setArtist} />
+      <EditableText aria-label="느린 곡" viewLabel={`느린 곡 이름 ${slow} 바꾸기`} value={slow}
+        onCommit={async (next) => {
+          note(`저장:${next}`);
+          const { accept } = await new Promise<SaveResult>((resolve) => setSaving(() => resolve));
+          setSaving(null);
+          if (accept) setSlow(next);
+          return accept;
+        }} />
+      <button type="button" onClick={() => saving?.({ accept: true })}>저장 끝내기</button>
+      <button type="button" onClick={() => saving?.({ accept: false })}>저장 실패</button>
+      <EditableText aria-label="오류 곡" value="오류 제목" onCommit={() => Promise.reject(new Error("저장 오류"))} />
+      <EditableText aria-label="꺼진 곡" value="꺼진 제목" disabled onCommit={() => note("꺼짐")} />
+      <EditableText aria-label="제어 곡" value="제어 제목" editing={controlled} onEditingChange={setControlled} onCommit={(next) => note(`제어:${next}`)} />
+      <button type="button" onClick={() => setControlled(true)}>밖에서 열기</button>
+      <button type="button" onFocus={() => note("닫기 초점")} onMouseDown={(event) => event.preventDefault()} onClick={() => setControlled(false)}>밖에서 닫기</button>
+      <button type="button" onClick={() => setModalOpen(true)}>편집 모달 열기</button>
+      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="편집 모달">
+        <EditableText aria-label="모달 곡" value="모달 제목" onCommit={() => note("모달")} />
+      </Modal>
+      <output data-testid="editable-log">{log.join(",")}</output>
+      <output data-testid="editable-draft">{draft}</output>
+    </div>
+  );
+}
+
 function App() {
   const [sort, setSort] = useState<ColumnSort | null>({ key: "time", direction: "asc" });
   const [requested, setRequested] = useState<ColumnSort | null>(null);
@@ -179,6 +245,8 @@ function App() {
           <button type="button">영 툴팁</button>
         </Tooltip>
       </section>
+      <section aria-label="모양 없는 버튼"><UnstyledButtons /></section>
+      <section aria-label="편집 글자"><EditableTexts /></section>
       <section aria-label="제어 정렬">
         <output>{requested?.direction ?? "없음"}</output>
         <button type="button" onClick={() => setSort(requested)}>적용</button>

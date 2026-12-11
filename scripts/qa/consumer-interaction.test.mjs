@@ -1071,3 +1071,299 @@ describe("Tooltip 여러 줄·빈 내용", () => {
     } finally { await page.close(); }
   });
 });
+
+describe("UnstyledButton", () => {
+  async function openSection() {
+    const page = await open();
+    const section = page.getByRole("region", { name: "모양 없는 버튼" });
+    return { page, section };
+  }
+
+  it("배경·테두리·여백을 입히지 않고 부모의 글꼴·크기·굵기·색을 상속한다", async () => {
+    const { page, section } = await openSection();
+    try {
+      const style = await section.getByRole("button", { name: "기본 모양" }).evaluate((element) => {
+        const s = getComputedStyle(element);
+        return [s.backgroundColor, s.borderTopWidth, s.padding, s.fontFamily, s.fontSize, s.fontWeight, s.color, s.boxShadow];
+      });
+      expect(style).toEqual(["rgba(0, 0, 0, 0)", "0px", "0px", "Georgia", "19px", "700", "rgb(10, 120, 60)", "none"]);
+    } finally { await page.close(); }
+  });
+
+  it("폼 안에서 기본은 제출하지 않고 type을 주면 제출한다", async () => {
+    const { page, section } = await openSection();
+    try {
+      const button = section.getByRole("button", { name: "기본 모양" });
+      await button.click();
+      expect(await button.getAttribute("aria-pressed")).toBe("true");
+      expect(await section.getByTestId("unstyled-submitted").textContent()).toBe("0");
+      await section.getByRole("button", { name: "보내기" }).click();
+      expect(await section.getByTestId("unstyled-submitted").textContent()).toBe("1");
+    } finally { await page.close(); }
+  });
+
+  it("키보드 포커스에만 토큰 색 링을 그리고 inset은 안쪽에 그린다", async () => {
+    const { page, section } = await openSection();
+    try {
+      const ring = (locator) => locator.evaluate((element) => {
+        const s = getComputedStyle(element);
+        return { shadow: s.boxShadow, color: s.getPropertyValue("--tw-ring-color").trim(), token: s.getPropertyValue("--color-focus-primary").trim(), outline: s.outlineStyle };
+      });
+      const outside = section.getByRole("button", { name: "기본 모양" });
+      await outside.click();
+      expect((await ring(outside)).shadow).toBe("none");
+      const handle = section.getByRole("button", { name: "끌기 손잡이" });
+      await page.keyboard.press("Tab");
+      expect(await handle.evaluate((element) => element === document.activeElement)).toBe(true);
+      const inset = await ring(handle);
+      expect(inset.shadow).toMatch(/0px 0px 0px 2px inset/);
+      await page.keyboard.press("Shift+Tab");
+      const focused = await ring(outside);
+      expect(focused.shadow).toMatch(/0px 0px 0px 2px/);
+      expect(focused.shadow).not.toMatch(/0px 0px 0px 2px inset/);
+      for (const result of [inset, focused]) {
+        expect(result.color).toBe(result.token);
+        expect(result.outline).toBe("none");
+      }
+    } finally { await page.close(); }
+  });
+
+  it("className으로 배치·크기·커서를 정하고 포인터·키·포커스 처리기를 그대로 전달한다", async () => {
+    const { page, section } = await openSection();
+    try {
+      const handle = section.getByRole("button", { name: "끌기 손잡이" });
+      await handle.scrollIntoViewIfNeeded();
+      const layout = await handle.evaluate((element) => {
+        const s = getComputedStyle(element);
+        return [s.position, element.offsetLeft, element.offsetWidth, element.offsetHeight, s.cursor];
+      });
+      expect(layout).toEqual(["absolute", 8, 12, 40, "col-resize"]);
+      const box = await handle.boundingBox();
+      await page.mouse.move(box.x + 6, box.y + 20);
+      await page.mouse.down();
+      // 손잡이 밖으로 나가도 포인터를 잡고 있어 move·up이 온다.
+      await page.mouse.move(box.x + 80, box.y + 20);
+      await page.mouse.up();
+      await page.keyboard.press("ArrowRight");
+      expect(await section.getByTestId("unstyled-events").textContent()).toBe("down,focus,move,up,key");
+    } finally { await page.close(); }
+  });
+
+  it("비활성이면 커서가 바뀌고 눌러도 실행하지 않는다", async () => {
+    const { page, section } = await openSection();
+    try {
+      const button = section.getByRole("button", { name: "꺼진 모양" });
+      expect(await button.evaluate((element) => getComputedStyle(element).cursor)).toBe("not-allowed");
+      await button.click({ force: true });
+      expect(await section.getByTestId("unstyled-events").textContent()).toBe("");
+    } finally { await page.close(); }
+  });
+});
+
+describe("EditableText", () => {
+  async function openSection() {
+    const page = await open();
+    const section = page.getByRole("region", { name: "편집 글자" });
+    const log = () => section.getByTestId("editable-log").textContent();
+    const focusedName = () => page.evaluate(() => document.activeElement.getAttribute("aria-label") ?? document.activeElement.textContent);
+    return { page, section, log, focusedName };
+  }
+
+  it("누르면 값이 든 입력칸이 자동 포커스로 열리고, Enter로 확정하면 새 글자로 포커스가 돌아온다", async () => {
+    const { page, section, log, focusedName } = await openSection();
+    try {
+      await section.getByRole("button", { name: "곡 제목: 원래 제목, 수정" }).click();
+      const input = section.getByRole("textbox", { name: "곡 제목" });
+      expect(await input.inputValue()).toBe("원래 제목");
+      expect(await focusedName()).toBe("곡 제목");
+      expect(await input.getAttribute("maxlength")).toBe("10");
+      await page.keyboard.press("End");
+      await page.keyboard.type("!");
+      expect(await section.getByTestId("editable-draft").textContent()).toBe("원래 제목!");
+      await page.keyboard.press("Enter");
+      await section.getByRole("button", { name: "곡 제목: 원래 제목!, 수정" }).waitFor();
+      expect(await input.count()).toBe(0);
+      expect(await focusedName()).toBe("곡 제목: 원래 제목!, 수정");
+      expect(await log()).toBe("열림,제목:원래 제목!,닫힘");
+    } finally { await page.close(); }
+  });
+
+  it("다른 곳을 누르면 한 번만 확정하고 누른 곳의 포커스를 빼앗지 않는다", async () => {
+    const { page, section, log, focusedName } = await openSection();
+    try {
+      await section.getByRole("button", { name: /^곡 제목/ }).click();
+      await section.getByRole("textbox", { name: "곡 제목" }).fill("새 제목");
+      await page.getByRole("region", { name: "모양 없는 버튼" }).getByRole("button", { name: "기본 모양" }).click();
+      await section.getByRole("button", { name: "곡 제목: 새 제목, 수정" }).waitFor();
+      expect(await focusedName()).toBe("기본 모양");
+      expect(await log()).toBe("열림,제목:새 제목,닫힘");
+    } finally { await page.close(); }
+  });
+
+  it("Escape는 확정하지 않고 원래 글자로 돌아가며 다시 열면 고치던 글자가 남지 않는다", async () => {
+    const { page, section, log, focusedName } = await openSection();
+    try {
+      await section.getByRole("button", { name: /^곡 제목/ }).click();
+      await section.getByRole("textbox", { name: "곡 제목" }).fill("버릴 제목");
+      await page.keyboard.press("Escape");
+      expect(await focusedName()).toBe("곡 제목: 원래 제목, 수정");
+      await page.keyboard.press("Enter");
+      expect(await section.getByRole("textbox", { name: "곡 제목" }).inputValue()).toBe("원래 제목");
+      expect(await log()).toBe("열림,닫힘,열림");
+    } finally { await page.close(); }
+  });
+
+  it("고치지 않고 확정하면 onCommit을 부르지 않는다", async () => {
+    const { page, section, log } = await openSection();
+    try {
+      await section.getByRole("button", { name: /^곡 제목/ }).click();
+      await page.keyboard.press("Enter");
+      expect(await log()).toBe("열림,닫힘");
+    } finally { await page.close(); }
+  });
+
+  it("한글 조합 중 Enter·Escape는 무시한다", async () => {
+    const { page, section, log } = await openSection();
+    try {
+      await section.getByRole("button", { name: /^곡 제목/ }).click();
+      const input = section.getByRole("textbox", { name: "곡 제목" });
+      await input.fill("조합 중");
+      for (const key of ["Enter", "Escape"]) {
+        await input.evaluate((element, pressed) => element.dispatchEvent(new KeyboardEvent("keydown", { key: pressed, bubbles: true, cancelable: true, isComposing: true })), key);
+      }
+      expect(await input.inputValue()).toBe("조합 중");
+      expect(await log()).toBe("열림");
+    } finally { await page.close(); }
+  });
+
+  it("Enter를 누른 채 있어도 편집이 다시 열리거나 닫히지 않는다", async () => {
+    const { page, section, log } = await openSection();
+    try {
+      await section.getByRole("button", { name: /^곡 제목/ }).focus();
+      for (let i = 0; i < 3; i++) await page.keyboard.down("Enter");
+      await page.keyboard.up("Enter");
+      expect(await log()).toBe("열림");
+      for (let i = 0; i < 3; i++) await page.keyboard.down("Enter");
+      await page.keyboard.up("Enter");
+      expect(await log()).toBe("열림,닫힘");
+    } finally { await page.close(); }
+  });
+
+  it("빈 값은 placeholder를 흐린 색으로 보이고 이름에 넣는다", async () => {
+    const { page, section } = await openSection();
+    try {
+      const view = section.getByRole("button", { name: "가수: 가수 추가, 수정" });
+      expect(await view.textContent()).toBe("가수 추가");
+      const color = await view.evaluate((element) => {
+        const probe = document.createElement("span");
+        probe.style.color = "var(--color-fg-subtle)";
+        document.body.append(probe);
+        const expected = getComputedStyle(probe).color;
+        probe.remove();
+        return [getComputedStyle(element).color, expected];
+      });
+      expect(color[0]).toBe(color[1]);
+      await view.click();
+      const input = section.getByRole("textbox", { name: "가수" });
+      expect(await input.getAttribute("placeholder")).toBe("가수 추가");
+      await input.fill("새 가수");
+      await page.keyboard.press("Enter");
+      expect(await section.getByRole("button", { name: "가수: 새 가수, 수정" }).textContent()).toBe("새 가수");
+    } finally { await page.close(); }
+  });
+
+  it("넘치는 글자는 최대 폭에서 말줄임하고 입력칸 폭은 containerProps를 따른다", async () => {
+    const { page, section } = await openSection();
+    try {
+      await section.getByRole("button", { name: /^곡 제목/ }).click();
+      const input = section.getByRole("textbox", { name: "곡 제목" });
+      expect(await input.evaluate((element) => element.parentElement.parentElement.getBoundingClientRect().width)).toBe(192);
+      await input.fill("아주아주아주긴제목이");
+      await page.keyboard.press("Enter");
+      const view = await section.getByRole("button", { name: /^곡 제목/ }).evaluate((element) => ({ width: element.getBoundingClientRect().width, clipped: element.scrollWidth > element.clientWidth, overflow: getComputedStyle(element).textOverflow }));
+      expect(view).toEqual({ width: 44, clipped: true, overflow: "ellipsis" });
+    } finally { await page.close(); }
+  });
+
+  it("저장하는 동안 읽기 전용으로 기다리고, 실패하면 고친 글자를 둔 채 편집을 유지하고, 성공하면 닫는다", async () => {
+    const { page, section, log, focusedName } = await openSection();
+    try {
+      await section.getByRole("button", { name: "느린 곡 이름 느린 제목 바꾸기" }).click();
+      const input = section.getByRole("textbox", { name: "느린 곡" });
+      await input.fill("고친 제목");
+      await page.keyboard.press("Enter");
+      expect(await input.getAttribute("aria-busy")).toBe("true");
+      expect(await input.evaluate((element) => element.readOnly)).toBe(true);
+      // 기다리는 동안의 Enter·Escape·포커스 이탈은 다시 저장하거나 취소하지 않는다.
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("Escape");
+      await section.getByRole("button", { name: "저장 실패" }).click();
+      await expect.poll(() => input.getAttribute("aria-busy")).toBeNull();
+      expect(await input.inputValue()).toBe("고친 제목");
+      expect(await log()).toBe("저장:고친 제목");
+      await input.focus();
+      await page.keyboard.press("Enter");
+      await section.getByRole("button", { name: "저장 끝내기" }).click();
+      await section.getByRole("button", { name: "느린 곡 이름 고친 제목 바꾸기" }).waitFor();
+      expect(await log()).toBe("저장:고친 제목,저장:고친 제목");
+      // 저장을 기다리는 사이 다른 곳으로 옮긴 포커스는 그대로 둔다.
+      expect(await focusedName()).toBe("저장 끝내기");
+    } finally { await page.close(); }
+  });
+
+  it("onCommit이 reject하면 편집을 유지하고 오류를 삼키지 않는다", async () => {
+    const { page, section } = await openSection();
+    try {
+      const errors = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      await section.getByRole("button", { name: /^오류 곡/ }).click();
+      const input = section.getByRole("textbox", { name: "오류 곡" });
+      await input.fill("고친 제목");
+      await page.keyboard.press("Enter");
+      await expect.poll(() => errors).toEqual(["저장 오류"]);
+      expect(await input.inputValue()).toBe("고친 제목");
+      expect(await input.getAttribute("aria-busy")).toBeNull();
+    } finally { await page.close(); }
+  });
+
+  it("비활성이면 열리지 않는다", async () => {
+    const { page, section } = await openSection();
+    try {
+      const view = section.getByRole("button", { name: /^꺼진 곡/ });
+      expect(await view.isDisabled()).toBe(true);
+      await view.click({ force: true });
+      expect(await section.getByRole("textbox", { name: "꺼진 곡" }).count()).toBe(0);
+    } finally { await page.close(); }
+  });
+
+  it("editing을 밖에서 열고 닫을 수 있고, 밖에서 닫으면 확정하지 않으며 포커스는 글자로 돌아온다", async () => {
+    const { page, section, log, focusedName } = await openSection();
+    try {
+      await section.getByRole("button", { name: "밖에서 열기" }).click();
+      expect(await focusedName()).toBe("제어 곡");
+      await section.getByRole("textbox", { name: "제어 곡" }).fill("버릴 글자");
+      await section.getByRole("button", { name: "밖에서 닫기" }).click();
+      expect(await focusedName()).toBe("제어 곡: 제어 제목, 수정");
+      expect(await log()).toBe("");
+      await page.keyboard.press("Enter");
+      expect(await section.getByRole("textbox", { name: "제어 곡" }).inputValue()).toBe("제어 제목");
+    } finally { await page.close(); }
+  });
+
+  it("모달 안에서 Escape는 편집만 취소하고 모달은 닫지 않는다", async () => {
+    const { page, section } = await openSection();
+    try {
+      await section.getByRole("button", { name: "편집 모달 열기" }).click();
+      const dialog = page.getByRole("dialog");
+      await dialog.getByRole("button", { name: /^모달 곡/ }).click();
+      await dialog.getByRole("textbox", { name: "모달 곡" }).fill("버릴 글자");
+      await page.keyboard.press("Escape");
+      await dialog.getByRole("button", { name: "모달 곡: 모달 제목, 수정" }).waitFor();
+      // 같은 Escape가 모달까지 갔다면 닫히는 애니메이션 뒤 사라진다.
+      await page.waitForTimeout(500);
+      expect(await dialog.count()).toBe(1);
+      await page.keyboard.press("Escape");
+      await dialog.waitFor({ state: "detached" });
+    } finally { await page.close(); }
+  });
+});
