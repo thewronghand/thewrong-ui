@@ -1326,6 +1326,70 @@ describe("EditableText", () => {
     } finally { await page.close(); }
   });
 
+  it("닫힐 때 호출부가 다른 곳에 포커스를 줘도 취소한 글자를 확정하거나 두 번 확정하지 않는다", async () => {
+    const { page, section, log, focusedName } = await openSection();
+    try {
+      const opener = section.getByRole("button", { name: "돌려주는 곡 고치기" });
+      const input = section.getByRole("textbox", { name: "돌려주는 곡" });
+      await opener.click();
+      await input.fill("버릴 글자");
+      await page.keyboard.press("Escape");
+      await input.waitFor({ state: "detached" });
+      expect(await focusedName()).toBe("돌려주는 곡 고치기");
+      expect(await log()).toBe("닫힘");
+      await opener.click();
+      await page.keyboard.press("Enter");
+      await input.waitFor({ state: "detached" });
+      expect(await log()).toBe("닫힘,닫힘");
+      await opener.click();
+      await input.fill("새 글자");
+      await page.keyboard.press("Enter");
+      await input.waitFor({ state: "detached" });
+      expect(await log()).toBe("닫힘,닫힘,확정:새 글자,닫힘");
+    } finally { await page.close(); }
+  });
+
+  it("저장하는 사이 밖에서 닫고 새로 연 편집은 앞 저장이 끝나도 닫히지 않는다", async () => {
+    const { page, section } = await openSection();
+    try {
+      const toggle = section.getByRole("button", { name: "느린 곡 여닫기" });
+      const input = section.getByRole("textbox", { name: "느린 곡" });
+      await toggle.click();
+      await input.fill("첫 저장");
+      await page.keyboard.press("Enter");
+      expect(await input.getAttribute("aria-busy")).toBe("true");
+      await toggle.click();
+      await input.waitFor({ state: "detached" });
+      await toggle.click();
+      await input.fill("둘째 편집");
+      // 포커스를 옮기지 않고 앞 저장을 끝낸다.
+      await section.getByRole("button", { name: "저장 끝내기" }).evaluate((element) => element.click());
+      await page.waitForTimeout(300);
+      expect(await input.inputValue()).toBe("둘째 편집");
+      expect(await input.getAttribute("aria-busy")).toBeNull();
+    } finally { await page.close(); }
+  });
+
+  it("저장하는 동안 disabled를 켜도 포커스를 잃지 않고 글자로 돌아온다", async () => {
+    const { page, section, focusedName } = await openSection();
+    try {
+      await section.getByRole("button", { name: /^잠그는 곡/ }).click();
+      await section.getByRole("textbox", { name: "잠그는 곡" }).fill("잠근 제목");
+      await page.keyboard.press("Enter");
+      await section.getByRole("button", { name: "잠그는 곡: 잠근 제목, 수정" }).waitFor();
+      expect(await focusedName()).toBe("잠그는 곡: 잠근 제목, 수정");
+    } finally { await page.close(); }
+  });
+
+  it("보기 글자는 누른 채인 Enter 말고 다른 키의 기본 동작을 막지 않는다", async () => {
+    const { page, section } = await openSection();
+    try {
+      const prevented = await section.getByRole("button", { name: /^곡 제목/ }).evaluate((element) =>
+        ["Enter", "Tab", "ArrowDown"].map((key) => !element.dispatchEvent(new KeyboardEvent("keydown", { key, repeat: true, bubbles: true, cancelable: true }))));
+      expect(prevented).toEqual([true, false, false]);
+    } finally { await page.close(); }
+  });
+
   it("비활성이면 열리지 않는다", async () => {
     const { page, section } = await openSection();
     try {
@@ -1364,6 +1428,26 @@ describe("EditableText", () => {
       expect(await dialog.count()).toBe(1);
       await page.keyboard.press("Escape");
       await dialog.waitFor({ state: "detached" });
+    } finally { await page.close(); }
+  });
+
+  it("모달 안에서 한글 조합 중 Escape나 누른 채인 Escape도 모달을 닫지 않는다", async () => {
+    const { page, section, log } = await openSection();
+    try {
+      await section.getByRole("button", { name: "편집 모달 열기" }).click();
+      const dialog = page.getByRole("dialog");
+      await dialog.getByRole("button", { name: /^모달 곡/ }).click();
+      const input = dialog.getByRole("textbox", { name: "모달 곡" });
+      await input.fill("조합 중");
+      await input.evaluate((element) => element.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true, isComposing: true })));
+      await page.waitForTimeout(500);
+      expect(await input.inputValue()).toBe("조합 중");
+      for (let i = 0; i < 3; i++) await page.keyboard.down("Escape");
+      await page.keyboard.up("Escape");
+      await dialog.getByRole("button", { name: "모달 곡: 모달 제목, 수정" }).waitFor();
+      await page.waitForTimeout(500);
+      expect(await dialog.count()).toBe(1);
+      expect(await log()).toBe("");
     } finally { await page.close(); }
   });
 });

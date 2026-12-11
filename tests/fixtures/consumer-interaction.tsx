@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
 
 import { Table, type ColumnSort, type TableColumn } from "@/components/table";
@@ -171,13 +171,18 @@ function EditableTexts() {
   const [slow, setSlow] = useState("느린 제목");
   const [controlled, setControlled] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+  const [slowEditing, setSlowEditing] = useState(false);
+  const [returning, setReturning] = useState(false);
+  const returnRef = useRef<HTMLButtonElement>(null);
+  const [locked, setLocked] = useState("잠글 제목");
+  const [locking, setLocking] = useState(false);
   const note = (text: string) => setLog((old) => [...old, text]);
   return (
     <div className="flex flex-col items-start gap-4 p-4">
       <EditableText aria-label="곡 제목" value={title} maxLength={10} className="max-w-11 font-bold" containerProps={{ className: "w-48" }}
         onCommit={(next) => { note(`제목:${next}`); setTitle(next); }} onEditingChange={(editing) => note(editing ? "열림" : "닫힘")} onDraftChange={setDraft} />
       <EditableText aria-label="가수" value={artist} placeholder="가수 추가" onCommit={setArtist} />
-      <EditableText aria-label="느린 곡" viewLabel={`느린 곡 이름 ${slow} 바꾸기`} value={slow}
+      <EditableText aria-label="느린 곡" viewLabel={`느린 곡 이름 ${slow} 바꾸기`} value={slow} editing={slowEditing} onEditingChange={setSlowEditing}
         onCommit={async (next) => {
           note(`저장:${next}`);
           const { accept } = await new Promise<SaveResult>((resolve) => setSaving(() => resolve));
@@ -187,6 +192,13 @@ function EditableTexts() {
         }} />
       <button type="button" onClick={() => saving?.({ accept: true })}>저장 끝내기</button>
       <button type="button" onClick={() => saving?.({ accept: false })}>저장 실패</button>
+      <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => setSlowEditing((old) => !old)}>느린 곡 여닫기</button>
+      {/* 닫힐 때 호출부가 자기 버튼으로 포커스를 돌려준다. 입력칸이 사라지기 전에 blur가 들어온다. */}
+      <EditableText aria-label="돌려주는 곡" value="돌려줄 제목" editing={returning} onCommit={(next) => note(`확정:${next}`)}
+        onEditingChange={(editing) => { note(editing ? "열림" : "닫힘"); setReturning(editing); if (!editing) returnRef.current?.focus(); }} />
+      <button ref={returnRef} type="button" onClick={() => setReturning(true)}>돌려주는 곡 고치기</button>
+      <EditableText aria-label="잠그는 곡" value={locked} disabled={locking}
+        onCommit={async (next) => { setLocking(true); await new Promise((resolve) => setTimeout(resolve, 200)); setLocked(next); setLocking(false); }} />
       <EditableText aria-label="오류 곡" value="오류 제목" onCommit={() => Promise.reject(new Error("저장 오류"))} />
       <EditableText aria-label="꺼진 곡" value="꺼진 제목" disabled onCommit={() => note("꺼짐")} />
       <EditableText aria-label="제어 곡" value="제어 제목" editing={controlled} onEditingChange={setControlled} onCommit={(next) => note(`제어:${next}`)} />

@@ -22,6 +22,7 @@ function EditingInput({
   onUnmount,
   hasError = false,
   inputSize = "small",
+  disabled,
   ...inputProps
 }: EditingInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -30,6 +31,9 @@ function EditingInput({
   const [pending, setPending] = useState(false);
   // onCommit이 실행 중에 포커스를 옮기면 blur가 렌더 전에 들어온다. 중복 확정은 state가 아니라 ref로 막는다.
   const committingRef = useRef(false);
+  // 닫아 달라고 알린 뒤인지. 호출부가 `onEditingChange(false)` 안에서 다른 곳에 포커스를 주면 입력칸이 사라지기 전에 blur가
+  // 들어오므로, 취소한 글자를 확정하거나 두 번 확정하지 않게 막는다. 호출부가 닫지 않아 더 고치면 다시 푼다.
+  const closingRef = useRef(false);
   const mountedRef = useRef(false);
 
   useLayoutEffect(() => {
@@ -41,10 +45,15 @@ function EditingInput({
     };
   }, [onUnmount]);
 
+  const close = () => {
+    closingRef.current = true;
+    onClose();
+  };
+
   const commit = async () => {
     if (committingRef.current) return;
     if (draft === initialValue) {
-      onClose();
+      close();
       return;
     }
     committingRef.current = true;
@@ -57,22 +66,22 @@ function EditingInput({
       // 기다리는 동안 바깥에서 닫았으면 그 뒤에 새로 연 편집을 건드리지 않는다.
       if (mountedRef.current) {
         setPending(false);
-        if (accepted) onClose();
+        if (accepted) close();
       }
     }
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    // 모달·드로어 안에서 편집(또는 한글 조합)만 취소하고 바깥은 닫지 않는다.
+    if (event.key === "Escape") event.stopPropagation();
     // 한글 조합 중 Enter·Escape는 글자를 확정하거나 지우는 키다.
     if (event.nativeEvent.isComposing) return;
     if (event.key === "Enter") {
       event.preventDefault();
       // 글자에서 Enter를 누른 채 있으면 열고 닫기가 되풀이되므로 반복 입력은 무시한다.
       if (!event.repeat) void commit();
-    } else if (event.key === "Escape") {
-      // 모달·드로어 안에서 편집만 취소하고 바깥은 닫지 않는다.
-      event.stopPropagation();
-      if (!committingRef.current) onClose();
+    } else if (event.key === "Escape" && !committingRef.current) {
+      close();
     }
   };
 
@@ -87,12 +96,17 @@ function EditingInput({
       aria-invalid={hasError || undefined}
       aria-busy={pending || undefined}
       readOnly={pending}
+      // 저장하는 동안 호출부가 `disabled={saving}`을 줘도 포커스를 잃지 않게, 그동안은 읽기 전용으로만 잠근다.
+      disabled={disabled && !pending}
       value={draft}
       onChange={(event) => {
+        closingRef.current = false;
         setDraft(event.target.value);
         onDraftChange?.(event.target.value);
       }}
-      onBlur={() => void commit()}
+      onBlur={() => {
+        if (!closingRef.current) void commit();
+      }}
       onKeyDown={handleKeyDown}
     />
   );
@@ -106,6 +120,9 @@ function EditingInput({
  * - 모달·드로어 안에서 Escape는 편집만 취소하고 바깥 오버레이는 닫지 않는다.
  * - 키보드로 확정하거나 취소하면 포커스가 글자로 돌아온다. 다른 곳을 눌러 확정하면 포커스를 옮기지 않는다.
  * - 저장이 실패하면(`onCommit`이 `false`를 반환하거나 reject) 고친 글자를 둔 채 편집 상태를 유지한다.
+ * - 저장을 기다리는 동안은 읽기 전용이고 Escape로 취소할 수 없다. 끝나지 않을 수 있는 요청에는 호출부가 시간 제한을 둔다.
+ * - 옆에 "취소" 버튼을 둘 때는 `onMouseDown={(event) => event.preventDefault()}`를 준다. 없으면 버튼을 누르는 순간 포커스가 떠나
+ *   click보다 먼저 확정된다.
  * - 글자는 넘치면 말줄임한다. 폭을 정하지 않으면 부모 폭까지 늘어나므로 `className="max-w-48"`처럼 상한을 준다.
  * - 입력칸은 부모 폭을 채운다(`Input`과 같다). 글자와 입력칸의 폭이 다르면 편집을 닫을 때 옆 요소가 움직여, 옆 버튼을 누른 클릭이
  *   빗나갈 수 있다. 옆에 누를 것이 있으면 고정 폭 부모로 감싼다.
@@ -180,8 +197,10 @@ export function EditableText({
       )}
       onClick={() => setEditing(true)}
       onKeyDown={(event) => {
-        // Enter로 확정하면 포커스가 여기로 돌아온다. 누른 채인 Enter가 편집을 다시 열지 않게 한다.
-        if (event.repeat) event.preventDefault();
+        // 확정·취소하면 포커스가 여기로 돌아온다. 누른 채인 Enter가 편집을 다시 열거나, 누른 채인 Escape가 바깥 모달을 닫지 않게 한다.
+        if (!event.repeat) return;
+        if (event.key === "Enter") event.preventDefault();
+        if (event.key === "Escape") event.stopPropagation();
       }}
     >
       {isEmpty ? placeholder : value}

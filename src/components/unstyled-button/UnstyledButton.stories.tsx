@@ -50,8 +50,11 @@ export const TimelineBlocks: Story = {
     const change = (id: number, edge: Edge, from: { start: number; end: number }, delta: number) =>
       setBlocks((old) => old.map((block) => block.id !== id ? block : {
         ...block,
-        start: edge === "end" ? from.start : Math.min(from.start + delta, from.end - 24),
-        end: edge === "start" ? from.end : Math.max(from.end + delta, from.start + 24),
+        ...(edge === "move"
+          ? { start: from.start + delta, end: from.end + delta }
+          : edge === "start"
+            ? { start: Math.min(from.start + delta, from.end - 24) }
+            : { end: Math.max(from.end + delta, from.start + 24) }),
       }));
     const handlers = (block: (typeof blocks)[number], edge: Edge) => ({
       onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
