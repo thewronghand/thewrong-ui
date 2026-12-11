@@ -44,3 +44,5 @@ export * from "./components/segmented-code-input";
 export * from "./components/copyable-text";
 export * from "./components/tabs";
 export * from "./components/slider";
+export * from "./components/unstyled-button";
+export * from "./components/editable-text";

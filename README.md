@@ -33,7 +33,7 @@ TypeScript 선언은 ESM용이다. `moduleResolution: "bundler"` 또는 `"nodene
 
 | 분류 | 컴포넌트 |
 |------|----------|
-| 폼 | Button · Input(+PasswordInput) · Textarea · Select · MultiSelect · Slider · Switch · Checkbox · Badge |
+| 폼 | Button · UnstyledButton · Input(+PasswordInput) · EditableText · Textarea · Select · MultiSelect · Slider · Switch · Checkbox · Badge |
 | 오버레이 | Modal(+SubView/Standard) · Drawer · Popover · Tooltip · InfoTooltip · Toast · ActionToast |
 | 날짜 | DatePicker · DateRangePicker · MonthPicker · DateInput |
 | 데이터 | Table · PaginatedTable · AccordionTable · MiniTable · Pagination · SearchBox |
@@ -45,6 +45,8 @@ Modal과 Drawer는 `initialFocus` ref로 열릴 때 포커스할 내부 요소�
 - `Tabs`는 기본적으로 선택된 패널만 마운트한다. 입력 상태를 유지하려면 `keepMounted`를 켜며 비선택 패널은 `hidden`으로 숨긴다. 숨긴 폼 필드는 여전히 제출·검증 대상이므로 제외하려면 해당 필드를 비활성화하거나 기본 언마운트를 사용한다.
 - `Table`, `PaginatedTable`, `AccordionTable`의 컬럼에 `sortValue: (row) => string | number | Date | null | undefined`를 지정하면 표시값 대신 정렬값으로 비교한다. null/undefined·NaN·유효하지 않은 Date는 양방향 모두 마지막이다. `sort={sort}`와 `onSortChange`로 정렬을 제어하며 `sort={null}`은 정렬 해제다. `sort`만 주고 `onSortChange`가 없으면 헤더를 눌러도 정렬이 바뀌지 않는다. 서버 페이지네이션에서는 `serverSideSorting`을 켜고 데이터와 페이지 초기화를 호출부에서 관리한다. `sort`를 생략하면 `initialSort`를 쓰는 기존 비제어 방식이다.
 - `Slider className="w-32"`로 폭을 지정할 수 있다. `Input`·`Select`·`MultiSelect`의 바깥 폭은 `containerProps={{ className: "w-40" }}`로 지정하며(기본 클래스와 병합된다) 트리거는 그 폭을 채운다.
+- `UnstyledButton`은 모양 없는 네이티브 버튼이다. 타임라인 블록·손잡이·목록 행처럼 `Button`의 모양이 맞지 않는 곳에 쓰며, 포커스 링과 비활성 커서만 정하고 나머지는 `className`으로 준다. 바깥 링이 잘리는 곳에는 `focusRing="inset"`을 쓴다.
+- `EditableText`는 누르면 입력칸이 되는 글자다. Enter·포커스 이탈로 확정하고 Escape로 취소한다. `onCommit`이 Promise를 반환하면 끝날 때까지 기다리고, `false`를 반환하거나 reject하면 고친 글자를 둔 채 편집을 유지한다.
 - `Button appearance="link" color="inherit"`는 부모 글자색을 상속한다. 부모 글자색이 배경과 충분히 대비되도록 소비자가 지정해야 하며, 그럴 수 없으면 기본 variant 색을 사용한다.
 
 ## 테마 · 토큰

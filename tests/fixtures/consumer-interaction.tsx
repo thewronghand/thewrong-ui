@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
 
 import { Table, type ColumnSort, type TableColumn } from "@/components/table";
@@ -9,6 +9,9 @@ import { Input } from "@/components/input";
 import { Button } from "@/components/button";
 import { Stepper } from "@/components/stepper";
 import { Tooltip } from "@/components/tooltip";
+import { UnstyledButton } from "@/components/unstyled-button";
+import { EditableText } from "@/components/editable-text";
+import { Modal } from "@/components/modal";
 import { SegmentedCodeInput } from "@/components/segmented-code-input";
 import { KeyboardNavButton } from "@/components/table/components/KeyboardNavButton";
 import { PageJumpInput } from "@/components/table/components/PageJumpInput";
@@ -136,6 +139,140 @@ function SliderExtras() {
   );
 }
 
+// 모양 없는 버튼 — 부모의 글꼴·색 상속, className 배치, 안쪽 링, 폼 안 기본 type, 포인터 전달 확인용.
+function UnstyledButtons() {
+  const [pressed, setPressed] = useState(false);
+  const [events, setEvents] = useState<string[]>([]);
+  const [submitted, setSubmitted] = useState(0);
+  const log = (name: string) => () => setEvents((old) => [...old, name]);
+  return (
+    <form onSubmit={(event) => { event.preventDefault(); setSubmitted((count) => count + 1); }} style={{ fontFamily: "Georgia", fontSize: 19, fontWeight: 700, color: "rgb(10, 120, 60)" }}>
+      <UnstyledButton aria-pressed={pressed} onClick={() => setPressed((old) => !old)}>기본 모양</UnstyledButton>
+      <div className="relative h-10 w-64 overflow-hidden">
+        <UnstyledButton aria-label="끌기 손잡이" focusRing="inset" className="absolute inset-y-0 left-2 w-3 cursor-col-resize"
+          onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); log("down")(); }} onPointerMove={(event) => { if (event.currentTarget.hasPointerCapture(event.pointerId)) log("move")(); }} onPointerUp={log("up")} onKeyDown={log("key")} onFocus={log("focus")} />
+      </div>
+      <UnstyledButton disabled className="cursor-grab" onClick={log("disabled")}>꺼진 모양</UnstyledButton>
+      <UnstyledButton type="submit">보내기</UnstyledButton>
+      <output data-testid="unstyled-events">{events.join(",")}</output>
+      <output data-testid="unstyled-submitted">{submitted}</output>
+    </form>
+  );
+}
+
+// 누르면 입력칸이 되는 글자 — 확정·취소·저장 실패·외부 제어·모달 안 Escape 확인용.
+type SaveResult = { accept: boolean };
+function EditableTexts() {
+  const [title, setTitle] = useState("원래 제목");
+  const [artist, setArtist] = useState("");
+  const [log, setLog] = useState<string[]>([]);
+  const [draft, setDraft] = useState("");
+  const [saving, setSaving] = useState<((result: SaveResult) => void) | null>(null);
+  const [slow, setSlow] = useState("느린 제목");
+  const [controlled, setControlled] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [slowEditing, setSlowEditing] = useState(false);
+  const [returning, setReturning] = useState(false);
+  const returnRef = useRef<HTMLButtonElement>(null);
+  const [kept, setKept] = useState(false);
+  const [locked, setLocked] = useState("잠글 제목");
+  const [locking, setLocking] = useState(false);
+  const note = (text: string) => setLog((old) => [...old, text]);
+  return (
+    <div className="flex flex-col items-start gap-4 p-4">
+      <EditableText aria-label="곡 제목" value={title} maxLength={10} className="max-w-11 font-bold" containerProps={{ className: "w-48" }}
+        onCommit={(next) => { note(`제목:${next}`); setTitle(next); }} onEditingChange={(editing) => note(editing ? "열림" : "닫힘")} onDraftChange={setDraft} />
+      <EditableText aria-label="가수" value={artist} placeholder="가수 추가" onCommit={setArtist} />
+      <EditableText aria-label="느린 곡" viewLabel={`느린 곡 이름 ${slow} 바꾸기`} value={slow} editing={slowEditing} onEditingChange={setSlowEditing}
+        onCommit={async (next) => {
+          note(`저장:${next}`);
+          const { accept } = await new Promise<SaveResult>((resolve) => setSaving(() => resolve));
+          setSaving(null);
+          if (accept) setSlow(next);
+          return accept;
+        }} />
+      <button type="button" onClick={() => saving?.({ accept: true })}>저장 끝내기</button>
+      <button type="button" onClick={() => saving?.({ accept: false })}>저장 실패</button>
+      <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => setSlowEditing((old) => !old)}>느린 곡 여닫기</button>
+      {/* 닫힐 때 호출부가 자기 버튼으로 포커스를 돌려준다. 입력칸이 사라지기 전에 blur가 들어온다. */}
+      <EditableText aria-label="돌려주는 곡" value="돌려줄 제목" editing={returning} onCommit={(next) => note(`확정:${next}`)}
+        onEditingChange={(editing) => { note(editing ? "열림" : "닫힘"); setReturning(editing); if (!editing) returnRef.current?.focus(); }} />
+      <button ref={returnRef} type="button" onClick={() => setReturning(true)}>돌려주는 곡 고치기</button>
+      {/* 닫아 달라는 알림을 호출부가 받아들이지 않는다(예: "버릴까요?"에서 계속 편집). */}
+      <EditableText aria-label="안 닫는 곡" value="남는 제목" editing={kept} onEditingChange={(editing) => { if (editing) setKept(true); }} onCommit={(next) => note(`안 닫힘:${next}`)} />
+      <EditableText aria-label="잠그는 곡" value={locked} disabled={locking}
+        onCommit={async (next) => { setLocking(true); await new Promise((resolve) => setTimeout(resolve, 200)); setLocked(next); setLocking(false); }} />
+      <EditableText aria-label="오류 곡" value="오류 제목" onCommit={() => Promise.reject(new Error("저장 오류"))} />
+      <EditableText aria-label="꺼진 곡" value="꺼진 제목" disabled onCommit={() => note("꺼짐")} />
+      <EditableText aria-label="제어 곡" value="제어 제목" editing={controlled} onEditingChange={setControlled} onCommit={(next) => note(`제어:${next}`)} />
+      <button type="button" onClick={() => setControlled(true)}>밖에서 열기</button>
+      <button type="button" onFocus={() => note("닫기 초점")} onMouseDown={(event) => event.preventDefault()} onClick={() => setControlled(false)}>밖에서 닫기</button>
+      <button type="button" onClick={() => setModalOpen(true)}>편집 모달 열기</button>
+      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="편집 모달">
+        <EditableText aria-label="모달 곡" value="모달 제목" onCommit={() => note("모달")} />
+      </Modal>
+      <output data-testid="editable-log">{log.join(",")}</output>
+      <output data-testid="editable-draft">{draft}</output>
+    </div>
+  );
+}
+
+// 값이 이미 있는 Select를 키보드로 열 때 어디서 시작하는지 확인용. 고른 값은 목록 가운데다.
+function PreselectedSelects() {
+  const [plain, setPlain] = useState("cherry");
+  const [search, setSearch] = useState("cherry");
+  return (
+    <>
+      <Select variant="box" clearable options={FRUITS} value={plain} onChange={setPlain} aria-label="고른 일반" />
+      <Select variant="box" searchable clearable options={FRUITS} value={search} onChange={setSearch} aria-label="고른 검색" />
+      <Select
+        variant="box"
+        options={FRUITS.map((option) => ({ ...option, disabled: option.value === "cherry" }))}
+        value="cherry"
+        onChange={() => {}}
+        aria-label="고른 비활성"
+      />
+      <Select
+        variant="box"
+        options={Array.from({ length: 40 }, (_, index) => ({ value: String(index), label: `${index}번` }))}
+        value="30"
+        onChange={() => {}}
+        aria-label="고른 긴 목록"
+      />
+      <output data-testid="preselected-plain">{plain}</output>
+      <output data-testid="preselected-search">{search}</output>
+    </>
+  );
+}
+
+// 패널이 열린 동안 옵션이 바뀌는 Select. 버튼은 테스트가 포커스를 옮기지 않고 누른다.
+const pagedOptions = (pages: number): SelectOption[] => Array.from({ length: pages * 20 }, (_, index) => ({ value: String(index), label: `${index}번` }));
+function ChangingSelects() {
+  const [options, setOptions] = useState(FRUITS);
+  const [value, setValue] = useState("cherry");
+  const [late, setLate] = useState<SelectOption[]>([]);
+  const [lateValue, setLateValue] = useState("cherry");
+  const [pages, setPages] = useState(1);
+  const [tailPages, setTailPages] = useState(1);
+  return (
+    <>
+      <Select variant="box" options={options} value={value} onChange={setValue} aria-label="늘어나는 일반" />
+      <button type="button" onClick={() => setOptions([{ value: "new", label: "new" }, ...FRUITS])}>앞에 추가</button>
+      <output data-testid="changing-value">{value}</output>
+      <Select variant="box" searchable options={late} value={lateValue} onChange={setLateValue} onSearchChange={() => {}} aria-label="늦게 오는 검색" />
+      <button type="button" onClick={() => setLate(FRUITS)}>옵션 도착</button>
+      <output data-testid="late-value">{lateValue}</output>
+      <Select variant="box" searchable options={pagedOptions(pages)} value="30" onChange={() => {}} onSearchChange={() => {}}
+        hasMore={pages < 5} onLoadMore={() => setPages((old) => old + 1)} aria-label="이어 받는 목록" />
+      <output data-testid="paged-pages">{pages}</output>
+      {/* 고른 값을 아직 못 받아 호출부가 목록 맨 뒤에 보존한다. */}
+      <Select variant="box" searchable options={[...pagedOptions(tailPages), { value: "150", label: "150번" }]} value="150" onChange={() => {}} onSearchChange={() => {}}
+        hasMore={tailPages < 6} onLoadMore={() => setTailPages((old) => old + 1)} aria-label="뒤에 보존한 목록" />
+      <output data-testid="tail-pages">{tailPages}</output>
+    </>
+  );
+}
+
 function App() {
   const [sort, setSort] = useState<ColumnSort | null>({ key: "time", direction: "asc" });
   const [requested, setRequested] = useState<ColumnSort | null>(null);
@@ -159,6 +296,8 @@ function App() {
       <section aria-label="목록 축소">
         <ShrinkSelect />
       </section>
+      <section aria-label="고른 값"><PreselectedSelects /></section>
+      <section aria-label="바뀌는 목록"><ChangingSelects /></section>
       <section aria-label="플로팅 라벨">
         <FloatingLabelSelects />
       </section>
@@ -179,6 +318,8 @@ function App() {
           <button type="button">영 툴팁</button>
         </Tooltip>
       </section>
+      <section aria-label="모양 없는 버튼"><UnstyledButtons /></section>
+      <section aria-label="편집 글자"><EditableTexts /></section>
       <section aria-label="제어 정렬">
         <output>{requested?.direction ?? "없음"}</output>
         <button type="button" onClick={() => setSort(requested)}>적용</button>
