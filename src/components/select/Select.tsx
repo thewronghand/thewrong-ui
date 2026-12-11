@@ -113,7 +113,14 @@ type SelectBaseProps = Omit<
 > & {
   /** 선택 옵션 목록. */
   options: SelectOption[];
-  /** 선택된 값. 제어 컴포넌트로 사용. 빈 문자열이면 placeholder 노출. */
+  /**
+   * 선택된 값. 제어 컴포넌트로 사용. 빈 문자열이면 placeholder 노출.
+   *
+   * 패널은 이 값의 옵션에서 시작한다. `options`에 이 값이 없으면(외부 검색·무한스크롤로 아직 못 받은 경우) 첫 옵션에서
+   * 시작해, 키보드로 열고 바로 Enter를 누르면 값이 바뀐다. 고른 옵션을 `options`에 보존하되 맨 앞에 둔다 — 맨 뒤에 두면
+   * 다음 쪽이 이어질 때 자리가 밀려 활성 위치가 다른 옵션을 가리킨다. 나중에 받은 쪽에 같은 옵션이 있으면 맨 앞 것을 두고
+   * 뒤쪽 것을 뺀다.
+   */
   value: string;
   /** 값 변경 콜백. clearable로 비울 때도 빈 문자열로 호출. */
   onChange: (value: string) => void;
@@ -150,6 +157,8 @@ type SelectProps = SelectBaseProps & SelectSearchProps;
  *
  * - 트리거 외관(슬롯/사이즈/variant)은 Input과 동일 토큰을 공유 (`shared/ui/input/utils`).
  * - searchable: 옵션 안 검색 input. `onSearchChange` 제공 시 외부 검색(서버), 미제공 시 클라이언트 필터.
+ * - 열면 고른 값에서 시작하고 그 옵션이 보이게 스크롤한다. 값이 없거나 비활성이면 고를 수 있는 첫 옵션에서 시작한다.
+ *   시작 위치는 열 때 한 번만 정하므로 열린 동안 옵션이 뒤에 추가돼도 옮긴 위치를 유지한다.
  * - description/trailing은 옵션 리스트에서만 노출 — 트리거에는 label만.
  * - 옵션의 `action`: 항목 우측 아이콘 버튼. 눌러도 선택·닫힘이 일어나지 않고, 키보드는 활성 옵션에서 Shift+Enter
  *   (활성 행에 `⇧↵` 힌트). 버튼은 포인터 전용이고 보조기술에는 옵션 설명·`aria-keyshortcuts`로 노출한다(listbox는 option만 담는다).
@@ -344,9 +353,29 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
   useLayoutEffect(() => {
     listRef.current.length = optionCount;
   });
+  // 열 때 시작할 옵션 — 고른 값에서 시작한다. 넘기지 않으면 키보드로 열 때 첫 옵션이 활성이 되어, 열고 바로
+  // Enter만 눌러도 값이 첫 옵션으로 바뀐다.
+  // - 한 번 열 때 한 번만 정한다(undefined = 아직). floating-ui는 selectedIndex가 바뀔 때마다 그 옵션을 활성으로
+  //   만들고 스크롤하므로, 렌더마다 다시 계산하면 옵션이 추가될 때 사용자가 옮긴 위치를 잃고 onLoadMore가 잇달아 불린다.
+  // - 빈 목록으로 열면 옵션이 처음 도착했을 때 정한다.
+  // - 닫힌 채 글자로 찾은 옵션(typeahead)이 있으면 그 옵션이 먼저다.
+  // - 고른 옵션이 없거나 비활성이면 null — 고를 수 있는 첫 옵션에서 시작한다.
+  const startIndexRef = useRef<number | null | undefined>(undefined);
+  if (!isOpen) {
+    startIndexRef.current = activeIndex ?? undefined;
+  } else if (startIndexRef.current === undefined && optionCount > 0) {
+    const valueIndex = filteredOptions.findIndex(
+      (o) => String(o.value) === value,
+    );
+    startIndexRef.current =
+      valueIndex === -1 || disabledIndices.includes(valueIndex)
+        ? null
+        : valueIndex;
+  }
   const listNav = useListNavigation(context, {
     listRef,
     activeIndex,
+    selectedIndex: startIndexRef.current ?? null,
     onNavigate: setActiveIndex,
     disabledIndices,
     virtual: searchable, // 검색 input이 포커스 보유, 옵션은 가상 활성화로만
@@ -423,6 +452,14 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
     optionsScrollNode,
   ]);
 
+  // 검색어를 고치거나 값을 지우면 활성 옵션을 비우고 처음부터 탐색한다. 고른 옵션이 활성으로 남으면 지운 값이
+  // Enter로 다시 선택된다.
+  const resetActive = () => {
+    // 닫힌 채 지웠으면 다음에 열 때 다시 정한다.
+    startIndexRef.current = isOpen ? null : undefined;
+    setActiveIndex(null);
+  };
+
   const handleSelect = (optionValue: string) => {
     onChange(optionValue);
     setIsOpen(false);
@@ -444,6 +481,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
     e.stopPropagation();
     onChange("");
     setSearchQuery("");
+    resetActive();
   };
 
   // 트리거가 닫혀 있고 값이 있을 때 Backspace/Delete로 clearable 발화. 키보드 사용자가
@@ -454,6 +492,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
     if (e.key === "Backspace" || e.key === "Delete") {
       e.preventDefault();
       onChange("");
+      resetActive();
     }
   };
 
@@ -462,7 +501,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
     if (validateSearchQuery && !validateSearchQuery(next)) return;
     if (next !== searchQuery) {
       if (optionsScrollNode) optionsScrollNode.scrollTop = 0;
-      setActiveIndex(null);
+      resetActive();
     }
     setSearchQuery(next);
     // 외부 검색은 디바운스 적용. 클라이언트 필터는 setSearchQuery로 즉시 반영.
@@ -492,6 +531,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
     ) {
       e.preventDefault();
       onChange("");
+      resetActive();
     }
   };
 
@@ -857,7 +897,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
             context={context}
             modal={false}
             // searchable 모드에서는 -1로 두어 트리거 input이 포커스를 유지(검색 입력 가능).
-            // 비-searchable에선 0으로 첫 옵션에 포커스(키보드 네비 즉시 가능).
+            // 비-searchable에선 0으로 패널 안에 포커스를 넣는다. 시작 옵션으로 옮기는 것은 useListNavigation이다.
             initialFocus={searchable ? -1 : 0}
           >
             <div
@@ -865,8 +905,10 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
               id={listboxId}
               style={floatingStyles}
               {...getFloatingProps()}
+              // flex flex-col — 화면이 낮아 패널이 줄면 안쪽 스크롤 영역도 함께 줄인다. 없으면 시작 옵션으로 스크롤할 때
+              // overflow-hidden인 패널이 대신 밀려 위쪽 옵션에 마우스로 닿을 수 없다.
               className={cn(
-                "z-floating overflow-hidden rounded-surface border border-border-subtle bg-bg-surface shadow-overlay",
+                "z-floating flex flex-col overflow-hidden rounded-surface border border-border-subtle bg-bg-surface shadow-overlay",
                 panelClassName,
               )}
             >
