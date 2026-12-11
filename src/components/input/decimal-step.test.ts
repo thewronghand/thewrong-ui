@@ -15,7 +15,6 @@ describe("화살표 키 단계 계산", () => {
   it("범위를 넘으면 경계에서 멈춘다", () => {
     const options = { ...defaults, min: 10, max: 100 };
     expect(stepDecimal("99.5", 1, 1, options)).toBe("100");
-    expect(stepDecimal("100", 1, 1, options)).toBe("100");
     expect(stepDecimal("12", 1, -10, options)).toBe("10");
     expect(stepDecimal("5", 1, 1, options)).toBe("10");
     expect(stepDecimal("1", 1, -1, { ...defaults, min: 0.005 })).toBe("0.01");
@@ -52,5 +51,18 @@ describe("화살표 키 단계 계산", () => {
     const options = { ...defaults, min: 10, max: 100 };
     expect(stepDecimal("1", 1, -1, options)).toBe("10");
     expect(stepDecimal("200", 1, 1, options)).toBe("100");
+  });
+  it("크기가 그대로면 완성되지 않은 초안만 완성한다", () => {
+    const options = { ...defaults, min: 3, max: 20 };
+    expect(stepDecimal("20", 1, 1, options)).toBeUndefined();
+    expect(stepDecimal("20.00", 1, 1, options)).toBeUndefined();
+    expect(stepDecimal("3.", 1, -1, options)).toBe("3");
+    expect(stepDecimal("0.", 1, -1, defaults)).toBe("0");
+    expect(stepDecimal("", 1, -1, defaults)).toBe("0");
+  });
+  it("Number로 구분되지 않는 큰 수도 한 단위씩 바꾼다", () => {
+    expect(stepDecimal("9007199254740992", 1, 1, defaults)).toBe(
+      "9007199254740993",
+    );
   });
 });

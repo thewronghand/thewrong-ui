@@ -18,7 +18,8 @@ const DECIMAL_TEXT = /^-?\d*\.?\d*$/;
 
 /** 초안에 `step`을 `count`번(음수면 빼기) 더하고 범위로 자른 문자열. 빈 값과 "-"는 0에서 시작한다.
  * 소수 오차가 없도록 `decimalPlaces` 자릿수의 정수로 계산하며, 그보다 작은 단위는 버린다.
- * 범위 밖 초안은 방향과 상관없이 가까운 경계가 되고, 숫자로 읽을 수 없으면 undefined다. */
+ * 범위 밖 초안은 방향과 상관없이 가까운 경계가 되고, 숫자로 읽을 수 없거나
+ * 이미 완성된 초안의 크기가 그대로면 undefined다. */
 export function stepDecimal(
   draft: string,
   step: number,
@@ -41,10 +42,11 @@ export function stepDecimal(
   const places = Math.max(0, Math.floor(decimalPlaces));
   const lowest = scaledBound(min, places, "min");
   const highest = scaledBound(max, places, "max");
-  let next =
-    scaledInput(base, places) + scaledInput(unit, places) * BigInt(count);
+  const start = scaledInput(base, places);
+  let next = start + scaledInput(unit, places) * BigInt(count);
   if (highest !== undefined && next > highest) next = highest;
   if (lowest !== undefined && next < lowest) next = lowest;
   if (!allowNegative && next < 0n) next = 0n;
+  if (next === start && /\d$/.test(draft)) return undefined;
   return formatScaled(next, places);
 }

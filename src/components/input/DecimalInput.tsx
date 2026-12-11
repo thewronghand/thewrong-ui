@@ -101,9 +101,7 @@ export const DecimalInput = forwardRef<HTMLInputElement, DecimalInputProps>(
         event.key === "ArrowUp" ? count : -count,
         { decimalPlaces, allowNegative, min, max },
       );
-      if (next === undefined) return;
-      if (draft !== "" && Number(next) === Number(draft)) return;
-      accept(next);
+      if (next !== undefined) accept(next);
     };
 
     return (

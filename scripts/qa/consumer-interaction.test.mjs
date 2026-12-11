@@ -1771,4 +1771,18 @@ describe("DecimalInput 화살표 키", () => {
       expect(await input.inputValue()).toBe("0");
     } finally { await page.close(); }
   });
+
+  it("소수점까지만 남은 초안에서 최솟값으로 내려가면 벗어나도 남는다", async () => {
+    for (const [name, typed, expected] of [["단계", "3.5", "3"], ["비제어", "0.5", "0"]]) {
+      const { page, input } = await focusStep(name);
+      try {
+        await input.fill(typed);
+        await page.keyboard.press("End");
+        await page.keyboard.press("Backspace");
+        await page.keyboard.press("ArrowDown");
+        await input.blur();
+        expect(await input.inputValue()).toBe(expected);
+      } finally { await page.close(); }
+    }
+  });
 });
