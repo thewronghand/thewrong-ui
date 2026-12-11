@@ -12,7 +12,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "범위에 도달할 수 있는 접두사는 임시 입력으로 보관하며 blur 시 마지막 유효 값으로 복원합니다. 빈 값을 전달하려면 emitEmpty를 켭니다.",
+          "범위에 도달할 수 있는 접두사는 임시 입력으로 보관하며 blur 시 마지막 유효 값으로 복원합니다. 빈 값을 전달하려면 emitEmpty를 켭니다. ↑·↓ 키는 값을 step(기본 1)만큼, Shift와 함께 누르면 그 10배만큼 바꾸고 min·max에서 멈춥니다.",
       },
     },
   },
@@ -37,6 +37,81 @@ export const Default: Story = {
           suffix="%"
         />
         <p className="text-sm text-fg-muted">전달 값: {value}</p>
+      </div>
+    );
+  },
+};
+/** 칸을 누르고 ↑·↓(Shift는 10배)를 눌러 본다. 경계에서는 멈추고, 읽기 전용과 비활성은 바뀌지 않는다. */
+export const ArrowKeyStep: Story = {
+  name: "화살표 키 조절",
+  render: () => {
+    const [integer, setInteger] = useState("60");
+    const [half, setHalf] = useState("5");
+    const [negative, setNegative] = useState("-0.5");
+    const [empty, setEmpty] = useState("");
+    return (
+      <div className="grid w-80 gap-4">
+        <DecimalInput
+          variant="box"
+          label="정수 (step 1, 10~100)"
+          labelOption="sustain"
+          aria-label="정수"
+          value={integer}
+          onChange={setInteger}
+          decimalPlaces={0}
+          min={10}
+          max={100}
+          suffix="%"
+        />
+        <DecimalInput
+          variant="box"
+          label="소수 (step 0.5, 3~60)"
+          labelOption="sustain"
+          aria-label="소수"
+          value={half}
+          onChange={setHalf}
+          step={0.5}
+          min={3}
+          max={60}
+          suffix="초"
+        />
+        <DecimalInput
+          variant="box"
+          label="음수 (step 0.5, -30~6)"
+          labelOption="sustain"
+          aria-label="음수"
+          value={negative}
+          onChange={setNegative}
+          allowNegative
+          decimalPlaces={1}
+          step={0.5}
+          min={-30}
+          max={6}
+          suffix="dB"
+        />
+        <DecimalInput
+          variant="box"
+          aria-label="빈 값"
+          placeholder="빈 값은 0에서 시작"
+          value={empty}
+          onChange={setEmpty}
+        />
+        <DecimalInput
+          variant="box"
+          label="읽기 전용"
+          labelOption="sustain"
+          aria-label="읽기 전용"
+          defaultValue="5"
+          readOnly
+        />
+        <DecimalInput
+          variant="box"
+          label="비활성"
+          labelOption="sustain"
+          aria-label="비활성"
+          defaultValue="5"
+          disabled
+        />
       </div>
     );
   },

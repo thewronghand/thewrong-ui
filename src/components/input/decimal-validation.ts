@@ -7,7 +7,7 @@ function decimalParts(value: string) {
   return { negative, integer: integerPart || "0", fraction };
 }
 
-function expandScientific(value: string) {
+export function expandScientific(value: string) {
   const [coefficient = "", exponentText] = value.toLowerCase().split("e");
   if (exponentText === undefined) return value;
   const exponent = Number(exponentText);
@@ -29,7 +29,7 @@ function powerOfTen(exponent: number) {
   return 10n ** BigInt(exponent);
 }
 
-function scaledInput(value: string, decimalPlaces: number) {
+export function scaledInput(value: string, decimalPlaces: number) {
   const { negative, integer, fraction } = decimalParts(value);
   const scale = powerOfTen(decimalPlaces);
   const fractional = BigInt(
@@ -39,7 +39,7 @@ function scaledInput(value: string, decimalPlaces: number) {
   return negative ? -magnitude : magnitude;
 }
 
-function scaledBound(
+export function scaledBound(
   value: number | undefined,
   decimalPlaces: number,
   direction: "min" | "max",
