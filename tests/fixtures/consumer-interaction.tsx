@@ -223,7 +223,7 @@ function PreselectedSelects() {
   const [search, setSearch] = useState("cherry");
   return (
     <>
-      <Select variant="box" options={FRUITS} value={plain} onChange={setPlain} aria-label="고른 일반" />
+      <Select variant="box" clearable options={FRUITS} value={plain} onChange={setPlain} aria-label="고른 일반" />
       <Select variant="box" searchable clearable options={FRUITS} value={search} onChange={setSearch} aria-label="고른 검색" />
       <Select
         variant="box"

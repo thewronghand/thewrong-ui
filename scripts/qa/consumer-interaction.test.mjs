@@ -1549,11 +1549,12 @@ describe("Select 키보드로 열 때 시작 위치", () => {
   });
 
   it("검색형을 연 채 값을 지우면 지운 항목이 활성으로 남지 않는다", async () => {
-    const { page, value } = await openSection("고른 검색");
+    const { page, trigger, value } = await openSection("고른 검색");
     try {
       await page.keyboard.press("ArrowDown");
       await expectActive(page, "고른 검색", "cherry");
-      await page.getByRole("region", { name: "고른 값" }).getByRole("button", { name: "선택 지우기" }).click();
+      // 트리거 안의 X를 누른다(같은 구역의 다른 Select에도 X가 있다).
+      await trigger.locator("xpath=..").getByRole("button", { name: "선택 지우기" }).click();
       await expect.poll(() => value("search")).toBe("");
       await expectActive(page, "고른 검색", null);
       await page.getByRole("combobox", { name: "고른 검색" }).focus();
@@ -1570,6 +1571,17 @@ describe("Select 키보드로 열 때 시작 위치", () => {
       await expectActive(page, "고른 일반", "grape");
       await page.keyboard.press("Enter");
       await expect.poll(() => value("plain")).toBe("grape");
+    } finally { await page.close(); }
+  });
+
+  it("글자로 찾은 뒤 Backspace로 값을 지우면 찾은 위치도 지운다", async () => {
+    const { page, value } = await openSection("고른 일반");
+    try {
+      await page.keyboard.press("g");
+      await page.keyboard.press("Backspace");
+      await expect.poll(() => value("plain")).toBe("");
+      await page.keyboard.press("Enter");
+      await expectActive(page, "고른 일반", "apple");
     } finally { await page.close(); }
   });
 

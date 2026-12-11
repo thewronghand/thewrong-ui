@@ -118,7 +118,8 @@ type SelectBaseProps = Omit<
    *
    * 패널은 이 값의 옵션에서 시작한다. `options`에 이 값이 없으면(외부 검색·무한스크롤로 아직 못 받은 경우) 첫 옵션에서
    * 시작해, 키보드로 열고 바로 Enter를 누르면 값이 바뀐다. 고른 옵션을 `options`에 보존하되 맨 앞에 둔다 — 맨 뒤에 두면
-   * 다음 쪽이 이어질 때 자리가 밀려 활성 위치가 다른 옵션을 가리킨다.
+   * 다음 쪽이 이어질 때 자리가 밀려 활성 위치가 다른 옵션을 가리킨다. 나중에 받은 쪽에 같은 옵션이 있으면 맨 앞 것을 두고
+   * 뒤쪽 것을 뺀다.
    */
   value: string;
   /** 값 변경 콜백. clearable로 비울 때도 빈 문자열로 호출. */
@@ -157,7 +158,7 @@ type SelectProps = SelectBaseProps & SelectSearchProps;
  * - 트리거 외관(슬롯/사이즈/variant)은 Input과 동일 토큰을 공유 (`shared/ui/input/utils`).
  * - searchable: 옵션 안 검색 input. `onSearchChange` 제공 시 외부 검색(서버), 미제공 시 클라이언트 필터.
  * - 열면 고른 값에서 시작하고 그 옵션이 보이게 스크롤한다. 값이 없거나 비활성이면 고를 수 있는 첫 옵션에서 시작한다.
- *   시작 위치는 열 때 한 번만 정하므로 열린 동안 옵션이 추가돼도 옮긴 위치를 유지한다.
+ *   시작 위치는 열 때 한 번만 정하므로 열린 동안 옵션이 뒤에 추가돼도 옮긴 위치를 유지한다.
  * - description/trailing은 옵션 리스트에서만 노출 — 트리거에는 label만.
  * - 옵션의 `action`: 항목 우측 아이콘 버튼. 눌러도 선택·닫힘이 일어나지 않고, 키보드는 활성 옵션에서 Shift+Enter
  *   (활성 행에 `⇧↵` 힌트). 버튼은 포인터 전용이고 보조기술에는 옵션 설명·`aria-keyshortcuts`로 노출한다(listbox는 option만 담는다).
@@ -491,6 +492,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
     if (e.key === "Backspace" || e.key === "Delete") {
       e.preventDefault();
       onChange("");
+      resetActive();
     }
   };
 
@@ -903,6 +905,8 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
               id={listboxId}
               style={floatingStyles}
               {...getFloatingProps()}
+              // flex flex-col — 화면이 낮아 패널이 줄면 안쪽 스크롤 영역도 함께 줄인다. 없으면 시작 옵션으로 스크롤할 때
+              // overflow-hidden인 패널이 대신 밀려 위쪽 옵션에 마우스로 닿을 수 없다.
               className={cn(
                 "z-floating flex flex-col overflow-hidden rounded-surface border border-border-subtle bg-bg-surface shadow-overlay",
                 panelClassName,
@@ -911,9 +915,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
               {/* searchable 모드는 트리거 input이 검색 역할을 하므로 패널 안 별도 검색창 없음. */}
               <div
                 ref={setOptionsScrollNode}
-                // min-h-0 — 화면이 낮아 패널이 줄면 함께 줄어야 한다. 없으면 시작 옵션으로 스크롤할 때 overflow-hidden인
-                // 패널이 대신 밀려 위쪽 옵션에 마우스로 닿을 수 없다.
-                className="max-h-72 min-h-0 overflow-y-auto py-1"
+                className="max-h-72 overflow-y-auto py-1"
               >
                 {filteredOptions.length === 0 ? (
                   <div className="px-3 py-4 text-center text-sm text-fg-subtle">
