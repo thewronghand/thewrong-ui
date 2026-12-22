@@ -5,46 +5,47 @@ import type {
   ButtonVariant,
 } from "./types";
 
+// data-pending:은 disabled:와 같은 모양을 쓴다 — 로딩·연타 방지 중에는 네이티브 disabled가 아니기 때문이다.
 export const getButtonColorClasses = (
   variant: ButtonVariant = "primary",
   appearance: ButtonAppearance = "filled",
 ): string => {
   const map: Record<ButtonVariant, Record<ButtonAppearance, string>> = {
     primary: {
-      link: "border-transparent bg-transparent text-primary-fg disabled:text-fg-disabled aria-disabled:text-fg-disabled",
+      link: "border-transparent bg-transparent text-primary-fg disabled:text-fg-disabled aria-disabled:text-fg-disabled data-pending:text-fg-disabled",
       filled:
-        "border-transparent bg-primary text-fg-inverse hover:bg-primary-hover active:bg-primary-active disabled:bg-bg-disabled disabled:text-fg-disabled",
+        "border-transparent bg-primary text-fg-inverse hover:bg-primary-hover active:bg-primary-active disabled:bg-bg-disabled disabled:text-fg-disabled data-pending:bg-bg-disabled data-pending:text-fg-disabled",
       outlined:
-        "bg-bg-surface text-fg-default border-border-default hover:bg-bg-subtle active:bg-bg-muted disabled:text-fg-disabled disabled:border-border-subtle disabled:bg-transparent",
+        "bg-bg-surface text-fg-default border-border-default hover:bg-bg-subtle active:bg-bg-muted disabled:text-fg-disabled disabled:border-border-subtle disabled:bg-transparent data-pending:text-fg-disabled data-pending:border-border-subtle data-pending:bg-transparent",
       transparent:
-        "border-transparent bg-transparent text-fg-default hover:bg-bg-subtle active:bg-bg-muted disabled:text-fg-disabled",
+        "border-transparent bg-transparent text-fg-default hover:bg-bg-subtle active:bg-bg-muted disabled:text-fg-disabled data-pending:text-fg-disabled",
     },
     secondary: {
-      link: "border-transparent bg-transparent text-fg-muted hover:text-fg-default active:text-fg-default disabled:text-fg-disabled aria-disabled:text-fg-disabled",
+      link: "border-transparent bg-transparent text-fg-muted hover:text-fg-default active:text-fg-default disabled:text-fg-disabled aria-disabled:text-fg-disabled data-pending:text-fg-disabled",
       filled:
-        "border-transparent bg-primary-subtle text-primary-fg hover:bg-button-secondary-hover active:bg-button-secondary-active disabled:bg-bg-disabled disabled:text-fg-disabled",
+        "border-transparent bg-primary-subtle text-primary-fg hover:bg-button-secondary-hover active:bg-button-secondary-active disabled:bg-bg-disabled disabled:text-fg-disabled data-pending:bg-bg-disabled data-pending:text-fg-disabled",
       outlined:
-        "bg-bg-surface text-fg-muted border-border-subtle hover:bg-bg-subtle active:bg-bg-muted disabled:text-fg-disabled disabled:border-border-faint disabled:bg-transparent",
+        "bg-bg-surface text-fg-muted border-border-subtle hover:bg-bg-subtle active:bg-bg-muted disabled:text-fg-disabled disabled:border-border-faint disabled:bg-transparent data-pending:text-fg-disabled data-pending:border-border-faint data-pending:bg-transparent",
       transparent:
-        "border-transparent bg-transparent text-fg-muted hover:bg-bg-subtle active:bg-bg-muted disabled:text-fg-disabled",
+        "border-transparent bg-transparent text-fg-muted hover:bg-bg-subtle active:bg-bg-muted disabled:text-fg-disabled data-pending:text-fg-disabled",
     },
     tertiary: {
-      link: "border-transparent bg-transparent text-fg-subtle hover:text-fg-default active:text-fg-default disabled:text-fg-disabled aria-disabled:text-fg-disabled",
+      link: "border-transparent bg-transparent text-fg-subtle hover:text-fg-default active:text-fg-default disabled:text-fg-disabled aria-disabled:text-fg-disabled data-pending:text-fg-disabled",
       filled:
-        "border-transparent bg-bg-subtle text-fg-muted hover:bg-bg-muted active:bg-bg-disabled disabled:bg-bg-page disabled:text-fg-disabled",
+        "border-transparent bg-bg-subtle text-fg-muted hover:bg-bg-muted active:bg-bg-disabled disabled:bg-bg-page disabled:text-fg-disabled data-pending:bg-bg-page data-pending:text-fg-disabled",
       outlined:
-        "bg-bg-surface text-fg-subtle border-border-subtle hover:bg-bg-page active:bg-bg-subtle disabled:text-fg-disabled disabled:border-border-faint disabled:bg-transparent",
+        "bg-bg-surface text-fg-subtle border-border-subtle hover:bg-bg-page active:bg-bg-subtle disabled:text-fg-disabled disabled:border-border-faint disabled:bg-transparent data-pending:text-fg-disabled data-pending:border-border-faint data-pending:bg-transparent",
       transparent:
-        "border-transparent bg-transparent text-fg-subtle hover:bg-bg-page active:bg-bg-subtle disabled:text-fg-disabled",
+        "border-transparent bg-transparent text-fg-subtle hover:bg-bg-page active:bg-bg-subtle disabled:text-fg-disabled data-pending:text-fg-disabled",
     },
     danger: {
-      link: "border-transparent bg-transparent text-error-fg disabled:text-fg-disabled aria-disabled:text-fg-disabled",
+      link: "border-transparent bg-transparent text-error-fg disabled:text-fg-disabled aria-disabled:text-fg-disabled data-pending:text-fg-disabled",
       filled:
-        "border-transparent bg-error text-fg-inverse hover:bg-error-hover active:bg-error-active disabled:bg-bg-disabled disabled:text-fg-disabled",
+        "border-transparent bg-error text-fg-inverse hover:bg-error-hover active:bg-error-active disabled:bg-bg-disabled disabled:text-fg-disabled data-pending:bg-bg-disabled data-pending:text-fg-disabled",
       outlined:
-        "bg-bg-surface text-error-fg border-border-danger hover:bg-error-subtle active:bg-error-muted disabled:text-error-border disabled:border-error-border disabled:bg-transparent",
+        "bg-bg-surface text-error-fg border-border-danger hover:bg-error-subtle active:bg-error-muted disabled:text-error-border disabled:border-error-border disabled:bg-transparent data-pending:text-error-border data-pending:border-error-border data-pending:bg-transparent",
       transparent:
-        "border-transparent bg-transparent text-error-fg hover:bg-error-subtle active:bg-error-muted disabled:text-error-border",
+        "border-transparent bg-transparent text-error-fg hover:bg-error-subtle active:bg-error-muted disabled:text-error-border data-pending:text-error-border",
     },
   };
   return map[variant][appearance];
@@ -80,7 +81,7 @@ export const getButtonBaseClasses = (
     : appearance === "filled" && variant === "primary"
       ? "focus-visible:ring-offset-2 focus-visible:ring-offset-bg-surface"
       : "focus-visible:ring-inset";
-  return `items-center justify-center ${appearance === "link" ? "" : "font-control-action "}border-button transition-colors duration-button ease-button outline-none focus-visible:ring-button ${focusPosition} disabled:cursor-not-allowed disabled:pointer-events-none`;
+  return `items-center justify-center ${appearance === "link" ? "" : "font-control-action "}border-button transition-colors duration-button ease-button outline-none focus-visible:ring-button ${focusPosition} disabled:cursor-not-allowed disabled:pointer-events-none data-pending:pointer-events-none`;
 };
 
 export const getButtonFocusRing = (
