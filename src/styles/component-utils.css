@@ -226,4 +226,41 @@
 .ui-slider:disabled::-moz-range-track { background: var(--color-bg-disabled); }
 .ui-slider:disabled::-webkit-slider-thumb { border-color: var(--color-fg-disabled); background: var(--color-bg-disabled); }
 .ui-slider:disabled::-moz-range-thumb { border-color: var(--color-fg-disabled); background: var(--color-bg-disabled); }
+
+/* 손잡이가 둘인 range. 트랙은 바깥 상자가 한 번만 그리고, 겹친 두 .ui-slider는 thumb만 보인다. */
+.ui-range-slider {
+  position: relative;
+  width: 100%;
+  height: 24px;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.ui-range-slider::before,
+.ui-range-slider::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  height: 4px;
+  border-radius: 9999px;
+}
+.ui-range-slider::before { left: 0; right: 0; background: var(--color-icon-secondary); }
+/* thumb 중심은 양 끝에서 반지름(8px)만큼 안쪽을 오간다. 채움도 같은 구간에 맞춘다. */
+.ui-range-slider::after {
+  left: calc(8px + (100% - 16px) * var(--range-start));
+  right: calc(8px + (100% - 16px) * (1 - var(--range-end)));
+  background: var(--color-primary-fg);
+}
+.ui-range-slider .ui-slider {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ui-range-slider .ui-slider::-webkit-slider-runnable-track { background: transparent; }
+.ui-range-slider .ui-slider::-moz-range-track { background: transparent; }
+/* 겹친 손잡이는 조작 중인 것이 위에 온다. */
+.ui-range-slider .ui-slider { z-index: 1; }
+.ui-range-slider .ui-slider:focus { z-index: 2; }
+.ui-range-slider[data-disabled] { cursor: not-allowed; }
+.ui-range-slider[data-disabled]::before,
+.ui-range-slider[data-disabled]::after { background: var(--color-bg-disabled); }
 }
