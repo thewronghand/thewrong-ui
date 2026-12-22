@@ -17,11 +17,13 @@ export const STYLE_STATES = [
   ":focus-within",
   ":checked",
   ":disabled",
+  "::before",
+  "::after",
 ] as const;
 export type StyleState = (typeof STYLE_STATES)[number];
 
 type StyleDeclarations = { [P in keyof CSSProperties | ThemeToken]?: ThemeValue };
-/** CSS 선언. `":hover"`처럼 상태를 넣으면 그 상태에만 적용한다. */
+/** CSS 선언. `":hover"`처럼 상태를 넣으면 그 상태에만 적용한다. `"::before"`와 `"::after"`는 앞뒤에 장식을 붙인다. */
 export type StyleRule = StyleDeclarations & { [S in StyleState]?: StyleDeclarations };
 
 /** 자리 하나의 모양. `base`는 항상, `"variant:primary"`나 `"variant:primary size:large"`는 맞을 때만 적용한다. */

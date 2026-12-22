@@ -1,6 +1,7 @@
 import {
   contrast,
   createPalette,
+  mix,
   normalizeHex,
   PALETTE_STEPS,
   shiftLightness,
@@ -28,7 +29,8 @@ function fillStates(fill: string) {
     // 거의 검정이면 조금 밝혀서는 차이가 보이지 않는다.
     [0.18, 0.26],
   ] as const;
-  for (const text of ["#ffffff", DARK_TEXT, "#000000"])
+  // 밝은 채움 위에서는 새까만 글자 대신 채움과 같은 색조의 짙은 글자를 먼저 쓴다.
+  for (const text of ["#ffffff", createPalette(fill)[950], DARK_TEXT, "#000000"])
     for (const [hoverShift, activeShift] of moves) {
       const hover = shiftLightness(fill, hoverShift);
       const active = shiftLightness(fill, activeShift);
@@ -62,14 +64,18 @@ const GRAYS: ReadonlySet<string> = new Set([
 
 /**
  * 중립색 하나로 배경, 테두리, 글자, 아이콘의 회색을 모두 물들인다.
- * 밝기는 그대로라 글자와 배경의 대비가 바뀌지 않는다. 받은 색이 선명할수록 더 진하게 물든다.
+ * 밝기를 지켜 글자와 배경의 대비를 유지한다. 받은 색이 선명할수록 더 진하게 물든다.
  */
 export function neutralColors(mode: ThemeMode, neutral: string): Colors {
   const { c: chroma, h: hue } = toOklch(normalizeHex(neutral));
+  // 어두운 면은 파랑 계열일 때만 깊어 보인다. 노랑이나 분홍으로 물들이면 흙빛이 되므로 훨씬 옅게 둔다.
+  const awayFromBlue = Math.min(1, Math.abs(((hue - 250 + 540) % 360) - 180) / 70);
   const tinted = (hex: string) => {
+    const { l: lightness } = toOklch(hex);
     // 아주 밝거나 어두운 면은 조금만, 중간 밝기는 더 물들인다.
-    const middle = Math.sin(Math.PI * toOklch(hex).l);
-    return tint(hex, hue, Math.min(chroma * (0.3 + 0.35 * middle), 0.018 + 0.03 * middle));
+    const middle = Math.sin(Math.PI * lightness);
+    const strength = lightness < 0.5 ? 1 - 0.7 * awayFromBlue : 1 - 0.35 * awayFromBlue;
+    return tint(hex, hue, Math.min(chroma * (0.3 + 0.35 * middle), 0.018 + 0.03 * middle) * strength);
   };
   const colors: Colors = {};
   for (const [name, value] of Object.entries(BASE_COLORS[mode]) as [ThemeToken, string][])
@@ -80,6 +86,10 @@ export function neutralColors(mode: ThemeMode, neutral: string): Colors {
     colors["--color-bg-faint"] = tinted("#f6f6f6");
     // 기본값은 옅은 면 위에서 4.5:1에 조금 못 미친다.
     colors["--color-fg-subtle"] = tinted("#656c79");
+  } else {
+    // 버튼과 비활성 칸의 면이 카드에서 덩어리처럼 떠 보이지 않게 한 단계 내린다.
+    for (const name of ["bg-subtle", "bg-faint", "bg-disabled", "bg-table-row-hover"] as const) colors[`--color-${name}`] = tinted("#2d3746");
+    colors["--color-bg-muted"] = tinted("#3b4656");
   }
   return colors;
 }
@@ -90,10 +100,12 @@ export function statusColors(mode: ThemeMode, status: StatusName, seed: string, 
   const isLight = mode === "light";
   const page = surfaces["--color-bg-page"];
   const surface = surfaces["--color-bg-surface"];
-  const subtle = isLight ? palette[50] : palette[950];
+  // 다크에서는 짙은 원색 대신 카드에 상태 색을 옅게 겹친 색을 쓴다. 배경의 색조와 이어져 튀지 않는다.
+  const subtle = isLight ? palette[50] : mix(surface, palette[600], 0.2);
+  const border = isLight ? palette[300] : mix(surface, palette[600], 0.5);
   const steps = isLight ? DARKER : LIGHTER;
   // 위험 버튼은 누르는 동안 한 단계 진한 배경 위에 글자를 둔다.
-  const muted = isLight ? palette[100] : palette[900];
+  const muted = isLight ? palette[100] : mix(surface, palette[600], 0.3);
   const backgrounds = [page, surface, subtle, ...(status === "error" ? [muted] : [])];
   const foreground = pick(palette, from(steps, isLight ? 600 : 400), backgrounds, 4.5);
   const fill = visibleFill(mode, normalizeHex(seed), palette, surfaces);
@@ -104,7 +116,7 @@ export function statusColors(mode: ThemeMode, status: StatusName, seed: string, 
       [`--color-${status}`]: fill,
       [`--color-fg-on-${status}`]: text,
       [`--color-${status}-subtle`]: subtle,
-      [`--color-${status}-border`]: isLight ? palette[300] : palette[700],
+      [`--color-${status}-border`]: border,
       [`--color-${status}-fg`]: foreground,
       [`--color-toast-tone-${status}`]: toast,
     };
@@ -116,7 +128,7 @@ export function statusColors(mode: ThemeMode, status: StatusName, seed: string, 
     "--color-error-subtle": subtle,
     "--color-error-surface": subtle,
     "--color-error-muted": muted,
-    "--color-error-border": isLight ? palette[300] : palette[700],
+    "--color-error-border": border,
     "--color-error-fg": foreground,
     "--color-fg-danger": foreground,
     "--color-fg-danger-placeholder": foreground,
@@ -141,8 +153,8 @@ export function accentColors(mode: ThemeMode, accent: string, surfaces: Surfaces
   const { text, hover, active } = fillStates(primary);
   // 물든 페이지 위에서는 가장 옅은 단계가 배경에 묻힌다.
   const isBlended = isLight && contrast(palette[50], surfaces["--color-bg-page"]) < 1.05 && surfaces["--color-bg-page"] !== "#ffffff";
-  const subtle = isLight ? palette[isBlended ? 100 : 50] : palette[950];
-  const selected = isLight ? [palette[50], palette[100]] as const : [palette[950], palette[900]] as const;
+  const subtle = isLight ? palette[isBlended ? 100 : 50] : mix(surfaces["--color-bg-surface"], palette[500], 0.18);
+  const selected = isLight ? [palette[50], palette[100]] as const : [mix(surfaces["--color-bg-page"], palette[500], 0.18), mix(surfaces["--color-bg-page"], palette[500], 0.28)] as const;
   const steps = isLight ? DARKER : LIGHTER;
   const foreground = pick(palette, from(steps, isLight ? 600 : 300), [...planes, subtle], 4.5);
   const focus = pick(palette, from(steps, isLight ? 800 : 300), [...neutrals, ...selected], 3);

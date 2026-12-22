@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { luminance, normalizeHex, shiftLightness } from "./color";
+import { contrast, luminance, normalizeHex, shiftLightness } from "./color";
 import { buildThemeCss, buildVariantTypes, createPalette, defineTheme, describeContrastProblem, PALETTE_STEPS } from "./index";
 import type { ThemeInput } from "./index";
 
@@ -66,7 +66,7 @@ describe("강조색으로 만든 테마", () => {
 
   it("밝은 강조색 위에는 어두운 글자를, 흰 표면 위의 선에는 진한 단계를 쓴다", () => {
     const light = tokenBlocks(css({ accent: "#ffd54a" }))[0];
-    expect(light).toContain("--color-fg-on-primary: #030712;");
+    expect(light).toMatch(/--color-fg-on-primary: #[0-5][\da-f]{5};/);
     expect(light).not.toContain("--color-primary-indicator: var(--color-primary);");
     expect(tokenBlocks(css({ accent: "#2563eb" }))[0]).toContain("--color-fg-on-primary: #ffffff;");
   });
@@ -130,6 +130,18 @@ describe("테마 CSS", () => {
     expect(output).toContain(':disabled ~ * [data-ui="radio-dot"] { opacity: 0; }');
   });
 
+  it("앞뒤 장식은 테마 범위 뒤에 붙고 스크린리더가 읽지 않는다", () => {
+    const output = css({ components: { badge: { base: { "::before": { content: '"["' } } }, card: { base: { "::after": { inset: "0" } } } } });
+    expect(output).toContain(`[data-ui="badge"]::before { content: "["; content: "[" / ""; }`);
+    expect(output).toContain(`[data-ui="card"]::after { content: ""; content: "" / ""; inset: 0; }`);
+    expect(css({ name: "acme", components: { badge: { base: { "::before": { content: '"["' } } } } })).toMatch(/\)::before \{/);
+  });
+
+  it("본문 글꼴을 정하면 테마를 켠 요소부터 물려주고, 제목 글꼴만 정하면 본문은 그대로다", () => {
+    expect(css({ font: "Test" })).toContain("{ font-family: var(--font-body); }");
+    expect(css({ font: { display: "Test" } })).not.toContain("{ font-family: var(--font-body); }");
+  });
+
   it("radius를 정하면 반경이 고정된 자리도 따르고, 알약 모양은 높이가 있는 자리에 쓰지 않는다", () => {
     expect(css({ accent: "#2563eb" })).not.toContain("border-radius");
     const none = css({ radius: "none" });
@@ -180,8 +192,19 @@ describe("기준 색", () => {
     }
   });
 
+  it("노랑이나 분홍 중립색은 다크 배경을 흙빛으로 물들이지 않고, 상태 배경은 카드 색에 이어진다", () => {
+    const spread = (hex: string) => {
+      const values = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
+      return Math.max(...values) - Math.min(...values);
+    };
+    const colorOf = (neutral: string, name: string) => tokenBlocks(css({ neutral }))[1].match(new RegExp(`--color-${name}: (#[\\da-f]{6});`))![1]!;
+    for (const neutral of ["#a58443", "#b0708c"]) expect(spread(colorOf(neutral, "bg-surface")), neutral).toBeLessThan(14);
+    expect(spread(colorOf("#54708f", "bg-surface"))).toBeGreaterThan(18);
+    for (const status of ["success", "error"]) expect(contrast(colorOf("#a58443", `${status}-subtle`), colorOf("#a58443", "bg-surface")), status).toBeLessThan(1.5);
+  });
+
   it("밝은 오류 색 위의 글자는 어둡게 바꾼다", () => {
-    expect(tokenBlocks(css({ error: "#ff9d9d" }))[0]).toContain("--color-fg-on-error: #030712;");
+    expect(tokenBlocks(css({ error: "#ff9d9d" }))[0]).toMatch(/--color-fg-on-error: #[0-5][\da-f]{5};/);
     expect(tokenBlocks(css({ error: "#c62828" }))[0]).toContain("--color-fg-on-error: #ffffff;");
   });
 

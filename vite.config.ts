@@ -98,6 +98,9 @@ function emitThemeCss() {
       const { buildThemeCss } = load("./theme.cjs");
       mkdirSync(join(outDir, "themes"), { recursive: true });
       for (const [name, theme] of Object.entries(load("./themes.cjs"))) writeFileSync(join(outDir, `themes/${name}.css`), buildThemeCss(theme).css);
+      // 글꼴 파일은 무거워 담지 않는다. 쓰는 앱이 글꼴 패키지를 설치하고 이 CSS를 불러온다.
+      const fonts = resolve(__dirname, "src/themes/fonts");
+      for (const file of readdirSync(fonts)) writeFileSync(join(outDir, `themes/${file.replace(".css", "-fonts.css")}`), readFileSync(join(fonts, file)));
     }
   };
 }

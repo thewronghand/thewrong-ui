@@ -4,6 +4,10 @@ import "@/styles/index.css";
 import "./preview.css";
 import { buildThemeCss } from "@/theme";
 import * as themes from "@/themes";
+import "@/themes/fonts/blossom.css";
+import "@/themes/fonts/honey.css";
+import "@/themes/fonts/moss.css";
+import "@/themes/fonts/terminal.css";
 
 const themeStyle = document.createElement("style");
 themeStyle.textContent = Object.values(themes).map((theme) => buildThemeCss(theme).css).join("\n");

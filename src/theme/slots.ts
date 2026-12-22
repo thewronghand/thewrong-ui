@@ -90,7 +90,7 @@ export const SLOTS = {
   },
   "card-media": { of: "card" },
   "card-header": { of: "card" },
-  "card-title": { of: "card" },
+  "card-title": { of: "card", values: { padding: ["none", "small", "medium", "large"] }, states: ["top"] },
   "card-description": { of: "card" },
   "card-body": { of: "card" },
   "card-footer": { of: "card" },

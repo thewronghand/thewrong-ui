@@ -131,7 +131,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
           {hasHeader && (
             <div {...slot("card-header")} className={cn("flex items-start justify-between gap-3", sectionPadding)}>
               <div className="min-w-0">
-                {title && createElement(titleAs, { ...slot("card-title"), className: "text-base font-semibold wrap-break-word" }, titleContent)}
+                {title && createElement(titleAs, { ...slot("card-title", { padding, top: !media }), className: "text-base font-semibold wrap-break-word" }, titleContent)}
                 {description && <div {...slot("card-description")} className="mt-0.5 text-sm text-fg-muted">{description}</div>}
               </div>
               {headerAction && <div className="relative z-1 flex shrink-0 items-center gap-1">{headerAction}</div>}

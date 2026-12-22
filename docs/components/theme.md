@@ -12,12 +12,28 @@ import { buildThemeCss, buildVariantTypes, describeContrastProblem, createPalett
 
 ## 언제 어떻게 쓰나
 
-완성된 테마를 그대로 쓰려면 CSS만 불러온다. `honey`, `moss`, `ink`, `blossom`, `harbor`, `terminal`이 있다.
+완성된 테마를 그대로 쓰려면 CSS만 불러온다. `honey`, `carrot`, `moss`, `ink`, `blossom`, `harbor`, `terminal`이 있다.
 
 ```ts
 import "@thewrong/ui/styles.css";
 import "@thewrong/ui/themes/honey.css"; // <html data-theme="honey">
 ```
+
+제목이나 본문에 전용 글꼴을 쓰는 테마는 글꼴 CSS가 따로 있다. 글꼴 패키지를 설치하고 함께 불러온다. 생략하면 기기의 글꼴로 보인다.
+
+| 테마 | 글꼴 CSS | 설치할 패키지 |
+|---|---|---|
+| `honey` | `themes/honey-fonts.css` | `@fontsource/jua` |
+| `moss` | `themes/moss-fonts.css` | `@fontsource-variable/hahmlet` |
+| `blossom` | `themes/blossom-fonts.css` | `@fontsource/gowun-batang` |
+| `terminal` | `themes/terminal-fonts.css` | `@fontsource/d2coding` |
+
+```ts
+import "@thewrong/ui/themes/terminal-fonts.css"; // npm i @fontsource/d2coding
+import "@thewrong/ui/themes/terminal.css";
+```
+
+`@fontsource/d2coding`은 글꼴 파일이 나뉘어 있지 않아 굵기마다 약 1.7MB를 받는다.
 
 직접 만들 때는 테마 파일을 CSS로 바꾼다.
 
@@ -73,6 +89,7 @@ npx @thewrong/ui theme --accent "#0f766e" --neutral "#64748b" --out theme.css   
 
 - `components`의 이름과 조건은 각 컴포넌트 문서의 "테마로 바꿀 수 있는 자리"에 있다. 조건 두 개를 함께 걸 때는 `"variant:primary size:large"`처럼 띄어 쓴다.
 - 상태는 `:hover`, `:active`, `:focus-visible`, `:focus-within`, `:checked`, `:disabled`를 쓴다. 비활성인 컨트롤에는 `:hover`와 `:active`를 적용하지 않는다.
+- 앞뒤에 장식을 붙일 때는 `"::before": { content: '"["' }`처럼 적는다. 글자 장식은 스크린리더가 읽지 않는다.
 - `components`에 적은 모양은 `className`의 Tailwind 유틸보다 우선한다. 화면 하나만 다르게 할 속성은 테마에 넣지 않는다.
 
 ## 다른 테마 이어받기
@@ -270,10 +287,10 @@ type SlotStyles = { base?: StyleRule; } & { [S in SlotSelector<N>]?: StyleRule |
 
 ### StyleRule
 
-CSS 선언. `":hover"`처럼 상태를 넣으면 그 상태에만 적용한다.
+CSS 선언. `":hover"`처럼 상태를 넣으면 그 상태에만 적용한다. `"::before"`와 `"::after"`는 앞뒤에 장식을 붙인다.
 
 ```ts
-type StyleRule = StyleDeclarations & { ":hover"?: StyleDeclarations | undefined; ":active"?: StyleDeclarations | undefined; ":focus-visible"?: StyleDeclarations | undefined; ":focus-within"?: StyleDeclarations | undefined; ":checked"?: StyleDeclarations | undefined; ":disabled"?: StyleDeclarations | undefined; }
+type StyleRule = StyleDeclarations & { ":hover"?: StyleDeclarations | undefined; ":active"?: StyleDeclarations | undefined; ":focus-visible"?: StyleDeclarations | undefined; ":focus-within"?: StyleDeclarations | undefined; ":checked"?: StyleDeclarations | undefined; ":disabled"?: StyleDeclarations | undefined; "::before"?: StyleDeclarations | undefined; "::after"?: StyleDeclarations | undefined; }
 ```
 
 ### Theme

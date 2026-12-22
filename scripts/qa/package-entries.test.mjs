@@ -1,4 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -47,11 +48,25 @@ describe("빌드한 진입점", () => {
   });
 
   it("완성된 테마를 CSS와 객체로 함께 낸다", () => {
-    const names = readdirSync(join(dist, "themes")).filter((file) => file.endsWith(".css")).map((file) => file.slice(0, -4));
+    const files = readdirSync(join(dist, "themes")).filter((file) => file.endsWith(".css")).map((file) => file.slice(0, -4));
+    const names = files.filter((file) => !file.endsWith("-fonts"));
     const declared = [...readFileSync(join(dist, "themes/index.d.ts"), "utf8").matchAll(/export declare const (\w+)/g)].map(([, name]) => name);
     expect(names.sort()).toEqual(declared.sort());
     expect(names.length).toBeGreaterThan(4);
     expect(readFileSync(join(dist, "themes/honey.css"), "utf8")).toContain('[data-theme="honey"][data-theme],');
+
+    // 글꼴 CSS가 가리키는 패키지와 파일이 실제로 있고, 테마가 그 글꼴 이름을 쓴다.
+    const require = createRequire(import.meta.url);
+    for (const file of files.filter((item) => item.endsWith("-fonts"))) {
+      const theme = file.replace("-fonts", "");
+      expect(names).toContain(theme);
+      const imports = [...readFileSync(join(dist, `themes/${file}.css`), "utf8").matchAll(/@import "([^"]+)"/g)].map(([, path]) => path);
+      expect(imports.length, file).toBeGreaterThan(0);
+      for (const path of imports) {
+        const family = readFileSync(require.resolve(path), "utf8").match(/font-family: '([^']+)'/)[1];
+        expect(readFileSync(join(dist, `themes/${theme}.css`), "utf8"), path).toContain(`"${family}"`);
+      }
+    }
   });
 
   it("훅을 쓰는 모듈에는 use client가 있고 진입점과 순수 함수에는 없다", () => {

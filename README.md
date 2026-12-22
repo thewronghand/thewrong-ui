@@ -61,7 +61,7 @@ npx @thewrong/ui theme --accent "#ffd54a"   # 강조색 하나로 테마 CSS 만
 npx @thewrong/ui theme --accent "#ffd54a" --out theme.css   # styles.css 다음에 불러온다
 ```
 
-완성된 테마 여섯 종(`honey`, `moss`, `ink`, `blossom`, `harbor`, `terminal`)은 CSS만 불러오면 된다.
+완성된 테마 일곱 종(`honey`, `carrot`, `moss`, `ink`, `blossom`, `harbor`, `terminal`)은 CSS만 불러오면 된다.
 
 ```ts
 import "@thewrong/ui/styles.css";

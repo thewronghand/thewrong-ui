@@ -86,6 +86,12 @@ export function shiftLightness(hex: string, amount: number): string {
   return toHex({ ...color, l: Math.min(1, Math.max(0, color.l + amount)) });
 }
 
+/** `over`를 비율만큼 겹쳐 칠한 색. 반투명 색을 불투명한 값 하나로 만든다. */
+export function mix(base: string, over: string, ratio: number): string {
+  const [from, to] = [channels(normalizeHex(base)), channels(normalizeHex(over))];
+  return `#${from.map((value, index) => Math.round((value + (to[index]! - value) * ratio) * 255).toString(16).padStart(2, "0")).join("")}`;
+}
+
 /** 밝기(WCAG 휘도)를 지키고 색상과 채도만 바꾼다. 무채색에 색을 입혀도 대비가 그대로다. */
 export function tint(hex: string, hue: number, chroma: number): string {
   const target = luminance(hex);

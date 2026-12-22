@@ -53,7 +53,7 @@ import { Card } from "@thewrong/ui/card";
 | `card` | `variant:outlined \| elevated \| filled`, `padding:none \| small \| medium \| large`, `interactive`, `selected` |
 | `card-media` |  |
 | `card-header` |  |
-| `card-title` |  |
+| `card-title` | `padding:none \| small \| medium \| large`, `top` |
 | `card-description` |  |
 | `card-body` |  |
 | `card-footer` |  |

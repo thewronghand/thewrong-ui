@@ -62,6 +62,8 @@ const FULL_RADIUS_EXCEPTIONS: ComponentStyles = {
 const MODES = ["light", "dark"] as const;
 
 function toDeclaration(property: string, value: string): string {
+  // 앞뒤에 붙인 장식은 스크린리더가 읽지 않게 빈 대체 텍스트를 준다. 모르는 브라우저는 앞의 선언을 쓴다.
+  if (property === "content" && /^"[^"]*"$/.test(value)) return `content: ${value}; content: ${value} / "";`;
   // 포커스 링도 box-shadow로 그린다. 그림자를 통째로 덮으면 링이 사라지므로 그림자 자리만 바꾼다.
   if (property === "boxShadow") {
     const layers = ["--tw-inset-shadow", "--tw-inset-ring-shadow", "--tw-ring-offset-shadow", "--tw-ring-shadow"];
@@ -84,6 +86,7 @@ function slotSelector(slot: SlotName, conditions: string, state: string | undefi
   const definition: SlotDefinition = SLOTS[slot];
   const target = `[data-ui="${slot}"]${conditions}`;
   if (state === undefined) return `${target}${scope}`;
+  if (state.startsWith("::")) return `${target}${scope}${state}`; // 가상 요소 뒤에는 조건을 둘 수 없다.
   const isPointerState = state === ":hover" || state === ":active";
   const guard = isPointerState ? NOT_OFF : "";
   if (definition.control === undefined) return `${target}${state}${guard}${scope}`;
@@ -119,8 +122,8 @@ function componentRules(components: ComponentStyles, scopes: ThemeScopes["rules"
         emit(slot, conditions, undefined, plain.filter(([property]) => !isPaint(property)));
         emit(slot, `${conditions}${NOT_OFF}`, undefined, plain.filter(([property]) => isPaint(property)));
       } else emit(slot, conditions, undefined, plain);
-      for (const [state, declarations] of all.filter(([key]) => key.startsWith(":")))
-        emit(slot, conditions, state, Object.entries(declarations) as Declaration[]);
+      for (const [state, declarations] of all.filter(([key]) => key.startsWith(":")) as [string, StyleRule][])
+        emit(slot, conditions, state, Object.entries(state.startsWith("::") ? { content: '""', ...declarations } : declarations) as Declaration[]);
     }
   }
   return rules;
@@ -211,7 +214,10 @@ export function buildThemeCss(theme: Theme): ThemeCss {
   }
   const added = variantComponents(theme.variants ?? {});
   problems.push(...findRuleProblems(added), ...findRuleProblems(theme.components ?? {}));
+  const body = typeof theme.font === "string" ? theme.font : theme.font?.body;
   const rules = [
+    // 글꼴은 물려받는 속성이라, 앱이 body의 글꼴을 따로 정했으면 그 값이 이긴다.
+    ...(body !== undefined ? [`${scopes.tokens.light} { font-family: var(--font-body); }`] : []),
     ...radiusRules(theme.radius, scopes.rules),
     ...componentRules(added, scopes.rules, theme.variants),
     ...componentRules(theme.components ?? {}, scopes.rules, theme.variants),
