@@ -1,6 +1,7 @@
-import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search } from "@/components/_shared/icons";
 import { forwardRef, useId, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { matchesQuery } from "@/components/_shared/text-match";
 import { useControllable } from "@/components/_shared/use-controllable";
 import { CheckboxGroup } from "@/components/checkbox-group";
@@ -53,7 +54,7 @@ function Pane({ label, options, checked, onCheckedChange, searchable, listHeight
   // 검색으로 가려진 항목의 체크는 건드리지 않는다.
   const hiddenChecked = checked.filter((value) => !visibleValues.includes(value));
   return (
-    <div className="flex min-w-0 flex-1 flex-col rounded-surface border border-border-subtle bg-bg-surface">
+    <div {...slot("transfer-list-pane")} className="flex min-w-0 flex-1 flex-col rounded-surface border border-border-subtle bg-bg-surface">
       <div className="flex items-center justify-between border-b border-border-subtle px-3 py-2 text-sm">
         <span id={labelId} className="font-medium text-fg-default">{label}</span>
         <span className="text-xs text-fg-subtle tabular-nums">
@@ -140,7 +141,7 @@ export const TransferList = forwardRef<HTMLDivElement, TransferListProps>(
     };
 
     return (
-      <div role="group" {...props} ref={ref} className={cn("flex min-w-0 flex-col items-stretch gap-3 sm:flex-row sm:items-center", className)}>
+      <div {...slot("transfer-list")} role="group" {...props} ref={ref} className={cn("flex min-w-0 flex-col items-stretch gap-3 sm:flex-row sm:items-center", className)}>
         <Pane
           label={sourceLabel}
           options={source}

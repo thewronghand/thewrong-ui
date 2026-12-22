@@ -45,3 +45,9 @@ Popover — `@floating-ui/react` 기반.
 | `defaultOpen` | `boolean` | `false` | 제어하지 않을 때의 처음 열림 상태. |
 | `onOpenChange` | `(open: boolean) => void` |  | 열림 상태가 바뀌어야 할 때 새 상태로 호출한다. |
 | `className` | `string` |  | 팝오버 카드(콘텐츠 박스)에 병합되는 클래스. 배경·패딩·폭 등을 덮을 때 쓴다. `cn`(tailwind-merge)으로 병합된다. 위치를 잡는 바깥 wrapper(floating-ui 제어)에는 적용 안 됨. |
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `popover` |  |

@@ -1,5 +1,6 @@
 import { forwardRef } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
 import type { SwitchProps } from "./types";
@@ -60,8 +61,8 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
           {/* peer-* utility는 input의 형제에만 적용된다. 트랙은 형제로 두고,
               thumb은 트랙 안에 있지만 형제가 아니므로 별도의 형제 span으로 분리해
               translate를 그쪽에 건다. 트랙은 색만 담당. */}
-          <span aria-hidden className={getSwitchTrackClasses(size, disabled)} />
-          <span aria-hidden className={getSwitchThumbClasses(size, disabled)} />
+          <span {...slot("switch", { size })} aria-hidden className={getSwitchTrackClasses(size, disabled)} />
+          <span {...slot("switch-thumb", { size })} aria-hidden className={getSwitchThumbClasses(size, disabled)} />
         </span>
         {label && (
           <span

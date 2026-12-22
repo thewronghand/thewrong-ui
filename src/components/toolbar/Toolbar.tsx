@@ -5,9 +5,10 @@ import {
   type ComponentType,
   type ReactNode,
 } from "react";
-import { ChevronDown, Wrench } from "lucide-react";
+import { ChevronDown, Wrench } from "@/components/_shared/icons";
 
 import { useIsMobile } from "@/hooks";
+import { slot } from "@/components/_shared/slot";
 import { Button } from "@/components/button";
 import { Popover } from "@/components/popover";
 import { cn } from "@/lib/utils";
@@ -121,7 +122,7 @@ function Toolbar({ children, className = "" }: ToolbarProps) {
   const hasBottomRow = leftNode || rightNode;
 
   return (
-    <div className={cn("flex flex-col", className)}>
+    <div {...slot("toolbar")} className={cn("flex flex-col", className)}>
       {/* Title ↔ 아래 영역: 14/24px (모바일/md+). 다른 자식 없으면 mb 없음. */}
       {titleNode ? (
         <div className={summaryNode || hasBottomRow ? "mb-3.5 md:mb-6" : ""}>
@@ -150,6 +151,7 @@ interface ToolbarTitleProps {
 function ToolbarTitle({ children, className = "" }: ToolbarTitleProps) {
   return (
     <h2
+      {...slot("toolbar-title")}
       className={cn("text-sm font-medium text-fg-muted md:text-base", className)}
     >
       {children}
@@ -179,10 +181,11 @@ function ToolbarSummary({
   const triggerLabel = `총 ${totalPrefix ? `${totalPrefix} ` : ""}${totalElements?.toLocaleString() ?? 0}${totalUnit}`;
   const triggerInteractive = collapsible && items.length > 0 && isMobile;
   const triggerClassName =
-    "inline-flex items-center gap-1 rounded-full border border-border-subtle px-2.5 py-1 text-sm font-medium text-fg-muted";
+    "inline-flex items-center gap-1 rounded-chip border border-border-subtle px-2.5 py-1 text-sm font-medium text-fg-muted";
   const triggerNode = hasTrigger ? (
     triggerInteractive ? (
       <button
+        {...slot("toolbar-summary-item", { variant: "neutral" })}
         type="button"
         onClick={() => setCollapsed((v) => !v)}
         aria-expanded={!collapsed}
@@ -196,7 +199,7 @@ function ToolbarSummary({
         />
       </button>
     ) : (
-      <span className={triggerClassName}>{triggerLabel}</span>
+      <span {...slot("toolbar-summary-item", { variant: "neutral" })} className={triggerClassName}>{triggerLabel}</span>
     )
   ) : null;
 
@@ -205,6 +208,7 @@ function ToolbarSummary({
   if (!collapsible) {
     return (
       <div
+        {...slot("toolbar-summary")}
         className={cn("flex flex-wrap items-center gap-x-2 gap-y-1.5", className)}
       >
         {triggerNode}
@@ -217,6 +221,7 @@ function ToolbarSummary({
   // 모바일에서 collapsed면 칩들을 max-height 트랜지션으로 접음.
   return (
     <div
+      {...slot("toolbar-summary")}
       className={cn("flex flex-wrap items-center gap-x-2 gap-y-1.5", className)}
     >
       {triggerNode}
@@ -230,7 +235,7 @@ function ToolbarSummary({
           <div
             key={key}
             className={cn(
-              "grid transition-[grid-template-rows,opacity,margin] duration-200 ease-out sm:grid-rows-[1fr]! sm:opacity-100!",
+              "grid transition-[grid-template-rows,opacity,margin] duration-control ease-out sm:grid-rows-[1fr]! sm:opacity-100!",
               collapsed ? "grid-rows-[0fr] opacity-0 -my-1" : "grid-rows-[1fr] opacity-100",
             )}
           >
@@ -339,7 +344,8 @@ function ToolbarSummaryItem({
   const key = variant === "danger" ? "error" : variant;
   return (
     <span
-      className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-medium", SUMMARY_ITEM_VARIANT_CLASSES[key], className)}
+      {...slot("toolbar-summary-item", { variant: key })}
+      className={cn("inline-flex items-center gap-1 rounded-chip px-2.5 py-1 text-sm font-medium", SUMMARY_ITEM_VARIANT_CLASSES[key], className)}
     >
       {children}
     </span>
@@ -373,6 +379,7 @@ function ToolbarMenuItem({
 }: ToolbarMenuItemProps) {
   return (
     <button
+      {...slot("toolbar-menu-item")}
       type="button"
       onClick={onClick}
       disabled={disabled}

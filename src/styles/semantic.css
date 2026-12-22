@@ -26,6 +26,10 @@
   --color-primary: var(--p-color-violet-600); /* 버튼·링크 메인 색 */
   --color-primary-hover: var(--p-color-violet-700);
   --color-primary-active: var(--p-color-violet-800);
+  /* primary 채움 위의 글자·아이콘·스위치 손잡이. 밝은 강조색을 쓰는 테마는 어두운 색으로 바꾼다. */
+  --color-fg-on-primary: var(--color-fg-inverse);
+  /* 표면 위에서 강조색만으로 상태를 알리는 선·점·링. 표면과 3:1이 안 되는 강조색이면 테마가 진한 단계로 바꾼다. */
+  --color-primary-indicator: var(--color-primary);
   /* 틴트 위 텍스트와 Slider 채움·thumb, Progress 채움, Tabs 선택 표시줄,
      링크 포커스 링에 기존 값을 함께 사용해 인접 배경과 3:1 대비를 확보한다. */
   --color-primary-fg: var(--p-color-violet-600);
@@ -113,6 +117,11 @@
   --color-error: var(--p-color-rose-danger);
   --color-warning: var(--p-color-yellow-primary);
   --color-info: var(--p-color-violet-600);
+  /* 상태 색 채움 위의 글자. 테마가 밝은 상태 색을 고르면 어두운 글자로 바뀐다. */
+  --color-fg-on-success: var(--color-fg-inverse);
+  --color-fg-on-error: var(--color-fg-inverse);
+  --color-fg-on-warning: var(--color-fg-inverse);
+  --color-fg-on-info: var(--color-fg-inverse);
 
   /* error 스케일 (danger 버튼 등) */
   --color-error-hover: var(--p-color-rose-600);
@@ -264,6 +273,8 @@
   --default-transition-duration: var(--p-duration-default);
   --duration-fast: var(--p-duration-fast);
   --duration-slow: var(--p-duration-slow);
+  /* 정해진 시간이 없는 움직임에 곱하는 배율. 0이면 움직이지 않는다. */
+  --motion-scale: 1;
 
   /* ── 컨트롤 상태 역할 ───────────────────────────────────────────────────── */
 
@@ -429,7 +440,7 @@
   • 프리미티브는 그대로 두고 시맨틱만 다른 프리미티브로 다시 가리킨다.
   • `.dark`는 임의 조상에 붙여도 동작한다. 여기서 재정의하는 변수는 그 요소에서 다시 계산되기
     때문이다. 다른 시맨틱을 var()로 참조하는 시맨틱(focus-primary-soft, focus-danger,
-    bg-faint)은 :root에서 계산된 값이 상속되므로 여기서 같이 다시 선언한다.
+    bg-faint, fg-on-*, primary-indicator)은 :root에서 계산된 값이 상속되므로 여기서 같이 다시 선언한다.
   • 컴포넌트에 dark: variant를 쓰지 않는다 — 토큰이 다크를 흡수한다.
   • 범위: 색·그림자. 반경·크기·타이포·z는 다크와 무관하다.
 
@@ -437,7 +448,7 @@
     bg-page(gray-900) ↔ fg-default(gray-100)
     bg-surface(gray-800) ↔ fg-muted(gray-400)
     bg-subtle(gray-700) ↔ fg-subtle(gray-300)
-    primary(violet-600) ↔ fg-inverse(white)
+    primary(violet-600) ↔ fg-on-primary(= fg-inverse, white)
     error-subtle(gray-700) ↔ error-fg(rose-300)
     success/warning/neutral-subtle(gray-700) ↔ *-fg(400/400/300), info-subtle(violet-950) ↔ info-fg(violet-400)
     border-default(gray-600) ↔ bg-page, border-subtle(gray-700) ↔ bg-surface, border-faint(gray-800) ↔ bg-subtle
@@ -451,6 +462,8 @@
   --color-primary: var(--p-color-violet-600);
   --color-primary-hover: var(--p-color-violet-700);
   --color-primary-active: var(--p-color-violet-800);
+  --color-fg-on-primary: var(--color-fg-inverse);
+  --color-primary-indicator: var(--color-primary);
   --color-primary-fg: var(--p-color-violet-300);
   --color-primary-subtle: var(--p-color-violet-950);
   --color-primary-border: var(--p-color-violet-300);
@@ -505,6 +518,10 @@
   --color-error: var(--p-color-rose-danger);
   --color-warning: var(--p-color-yellow-primary);
   --color-info: var(--p-color-violet-500);
+  --color-fg-on-success: var(--color-fg-inverse);
+  --color-fg-on-error: var(--color-fg-inverse);
+  --color-fg-on-warning: var(--color-fg-inverse);
+  --color-fg-on-info: var(--color-fg-inverse);
 
   --color-error-hover: var(--p-color-rose-600);
   --color-error-active: var(--p-color-rose-700);

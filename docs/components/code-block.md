@@ -35,3 +35,11 @@ import { CodeBlock } from "@thewrong/ui/code-block";
 | `renderLine` | `(line: string, lineNumber: number) => ReactNode` |  | 한 줄을 직접 그린다. 문법 강조 라이브러리를 연결할 때 쓴다. |
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `code-block` |  |
+| `code-block-title` |  |
+| `code-block-line` | `highlighted` |

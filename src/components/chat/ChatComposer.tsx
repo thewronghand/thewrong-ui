@@ -1,6 +1,7 @@
-import { ArrowUp, Square } from "lucide-react";
+import { ArrowUp, Square } from "@/components/_shared/icons";
 import { forwardRef, useLayoutEffect, useRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { useControllable } from "@/components/_shared/use-controllable";
 import { IconButton } from "@/components/icon-button";
 import { cn } from "@/lib/utils";
@@ -77,6 +78,7 @@ export const ChatComposer = forwardRef<HTMLTextAreaElement, ChatComposerProps>(
 
     return (
       <div
+        {...slot("chat-composer", { disabled })}
         className={cn(
           "flex w-full min-w-0 flex-col gap-2 rounded-2xl border border-border-subtle bg-bg-surface p-2 transition-colors focus-within:border-border-primary",
           disabled && "bg-bg-disabled",

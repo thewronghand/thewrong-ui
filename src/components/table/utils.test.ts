@@ -21,7 +21,7 @@ describe("테이블 토큰 클래스 합성", () => {
       );
       expect(classes).toContain("bg-bg-table-row-selected");
       expect(classes).toContain("hover:bg-bg-table-row-selected-hover");
-      expect(classes).toContain("shadow-[inset_4px_0_0_0_var(--color-primary)]");
+      expect(classes).toContain("shadow-[inset_4px_0_0_0_var(--color-primary-indicator)]");
       expect(classes).not.toContain("bg-bg-table-row-odd");
       expect(classes).not.toContain("bg-bg-table-row-even");
       expect(classes).not.toContain("hover:bg-bg-table-row-hover");

@@ -38,3 +38,10 @@ On/Off 토글 스위치.
 | `onCheckedChange` | `(checked: boolean) => void` |  | 체크 상태 변경 콜백. onChange와 함께 호출된다. |
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `switch` | `size:small \| medium` |
+| `switch-thumb` | `size:small \| medium` |

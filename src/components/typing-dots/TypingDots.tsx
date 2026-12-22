@@ -1,6 +1,8 @@
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 
+import { useStillMotion } from "@/components/_shared/themed-motion";
 import type { TypingDotsProps } from "./types";
+import { slot } from "@/components/_shared/slot";
 
 // 점 3개가 차례로 부풀었다 가라앉는다.
 const DOT_COUNT = 3;
@@ -19,10 +21,11 @@ const STAGGER_S = CYCLE_DURATION_S / DOT_COUNT;
  * 색을 바꾸려면 부모의 text 색을 바꿉니다.
  */
 export function TypingDots({ label }: TypingDotsProps) {
-  const prefersReducedMotion = useReducedMotion() ?? false;
+  const prefersReducedMotion = useStillMotion();
 
   return (
     <span
+      {...slot("typing-dots")}
       role="status"
       aria-label={label}
       // baseline 정렬 — 텍스트 자리를 대신 채우므로 옆 글자와 밑선을 맞춘다.

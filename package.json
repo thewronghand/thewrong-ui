@@ -22,11 +22,22 @@
       "import": "./dist/lib.esm.js",
       "require": "./dist/lib.cjs"
     },
+    "./theme": {
+      "types": "./dist/theme/index.d.ts",
+      "import": "./dist/theme.esm.js",
+      "require": "./dist/theme.cjs"
+    },
+    "./themes": {
+      "types": "./dist/themes/index.d.ts",
+      "import": "./dist/themes.esm.js",
+      "require": "./dist/themes.cjs"
+    },
     "./*": {
       "types": "./dist/components/*/index.d.ts",
       "import": "./dist/components/*/index.esm.js",
       "require": "./dist/components/*/index.cjs"
     },
+    "./themes/*.css": "./dist/themes/*.css",
     "./styles.css": "./dist/ui.css",
     "./tokens.css": "./dist/tokens.css"
   },
@@ -54,9 +65,12 @@
     "lint": "eslint src/ tests/fixtures/",
     "typecheck": "tsc --noEmit",
     "test:unit": "vitest run --project unit",
-    "check:tokens": "node scripts/check-tokens.mjs",
+    "check": "npm run typecheck && npm run lint && npm run check:tokens && npm run check:components && npm run check:docs && npm run test:unit",
+    "check:components": "node scripts/check-components.mjs",
+    "tokens": "node scripts/build-scopes.mjs",
+    "check:tokens": "node scripts/build-scopes.mjs --check && node scripts/check-tokens.mjs",
     "check:docs": "node scripts/docs/generate.mjs --check",
-    "prepublishOnly": "npm run build",
+    "prepublishOnly": "npm run check && npm run build",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },
@@ -117,6 +131,7 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@eslint/js": "^9.39.4",
     "@floating-ui/react": "^0.27.19",
+    "@fontsource/d2coding": "^5.2.1",
     "@storybook/addon-a11y": "^10.4.1",
     "@storybook/addon-docs": "^10.4.1",
     "@storybook/addon-mcp": "^0.6.0",

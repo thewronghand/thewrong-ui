@@ -10,7 +10,6 @@ import {
   type RefCallback,
 } from "react";
 import {
-  FloatingPortal,
   autoUpdate,
   flip,
   offset,
@@ -24,6 +23,9 @@ import {
 } from "@floating-ui/react";
 import { motion, AnimatePresence } from "motion/react";
 
+import { FloatingPortal } from "@/components/_shared/floating-portal";
+import { seconds } from "@/components/_shared/themed-motion";
+import { slot } from "@/components/_shared/slot";
 import { Button } from "@/components/button";
 import { UnstyledButton } from "@/components/unstyled-button";
 import { cn } from "@/lib/utils";
@@ -189,10 +191,11 @@ export function Popover({
               className="z-floating"
             >
               <motion.div
+                {...slot("popover")}
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.15 }}
+                transition={{ duration: seconds(0.15) }}
                 className={cn(
                   "bg-bg-surface text-fg-default rounded-surface shadow-tooltip border border-border-subtle p-4 min-w-60 max-w-[320px]",
                   className,

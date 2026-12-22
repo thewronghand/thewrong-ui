@@ -5,6 +5,7 @@ import {
   reloadOnceForChunkError,
 } from "./chunk-reload";
 import type { ErrorBoundaryProps } from "./types";
+import { slot } from "@/components/_shared/slot";
 
 interface ErrorBoundaryState {
   error: Error | null;
@@ -62,13 +63,15 @@ export class ErrorBoundary extends Component<
     }
     return (
       <div
+        {...slot("error-boundary")}
         role="alert"
         className="flex flex-col items-start gap-3 rounded-control-medium border-control border-border-subtle bg-bg-surface p-4 text-fg-default"
       >
         <p>{this.props.message ?? "문제가 발생했습니다."}</p>
         <button
+          {...slot("error-boundary-button")}
           type="button"
-          className="rounded-control-small bg-primary px-3 py-2 text-fg-inverse"
+          className="rounded-control-small bg-primary px-3 py-2 text-fg-on-primary"
           onClick={isChunkError ? this.reload : this.reset}
         >
           {isChunkError

@@ -1,6 +1,7 @@
 import { useMergeRefs } from "@floating-ui/react";
 import { forwardRef, useRef, useState, type ComponentPropsWithoutRef } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { useFieldControl } from "@/components/_shared/field-context";
 import { CONTROL_TEXT_CLASS, type FormFieldSize } from "@/components/_shared/form-size-tokens";
 import { matchesQuery } from "@/components/_shared/text-match";
@@ -124,6 +125,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
 
     return (
       <div
+        {...slot("tag-input", { size, invalid: hasError, disabled })}
         ref={mergedBoxRef}
         onMouseDown={(event) => {
           // 칩 사이 빈 곳을 눌러도 입력칸에 포커스한다.

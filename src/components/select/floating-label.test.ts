@@ -22,7 +22,7 @@ const single = (extra: Record<string, unknown> = {}) =>
   );
 
 // 클래스 문자열 전체가 아니라 구조(프레임 표식·노치·라벨 for·순서)만 본다.
-const FRAME = /<div class="[^"]*\bgroup\/floating\b[^"]*"[^>]*data-floating-label="true"/;
+const FRAME = /<div[^>]* class="[^"]*\bgroup\/floating\b[^"]*"[^>]*data-floating-label="true"/;
 const order = (markup: string) => ({
   label: markup.indexOf("<label"),
   trigger: markup.indexOf('id="t"'),

@@ -1,5 +1,6 @@
 import { forwardRef } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
 import type { CheckboxProps, CheckboxVariant } from "./types";
@@ -48,6 +49,7 @@ const CheckboxInternal = forwardRef<
           {...restProps}
         />
         <span
+          {...slot("checkbox", { variant })}
           className={cn(
             variantClasses,
             "peer-checked:[&_path]:scale-100 peer-disabled:cursor-not-allowed peer-focus-visible:ring-2 peer-focus-visible:ring-focus-primary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-bg-surface",
@@ -56,6 +58,7 @@ const CheckboxInternal = forwardRef<
           style={sizeStyle}
         >
           <svg
+            data-icon="check"
             className="absolute inset-0 w-full h-full pointer-events-none"
             viewBox="0 0 24 24"
             fill="none"
@@ -67,7 +70,7 @@ const CheckboxInternal = forwardRef<
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="origin-center scale-0 transition-transform duration-200 ease-out"
+              className="origin-center scale-0 transition-transform duration-control ease-out"
             />
           </svg>
         </span>
@@ -80,7 +83,7 @@ const CheckboxInternal = forwardRef<
           className={cn(getLabelClasses(), "has-[:disabled]:cursor-not-allowed")}
         >
           {checkboxElement}
-          <span className="text-base text-fg-default">
+          <span {...slot("checkbox-label")} className="text-base text-fg-default">
             {label}
           </span>
         </label>

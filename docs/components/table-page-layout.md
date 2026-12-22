@@ -47,6 +47,14 @@ displayName 문자열 캐스팅이 필요 없다.
 |---|---|---|---|
 | `children` (필수) | `ReactNode` |  |  |
 
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `table-page-layout` |  |
+| `table-page-layout-header` |  |
+| `table-page-layout-card` |  |
+
 ## 함수와 값
 
 ### useHeaderButtonSize

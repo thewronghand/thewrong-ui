@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useRef, useState, type CSSProperties } from "react";
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 import { SliderValueTooltip } from "./SliderValueTooltip";
 import type { SliderProps } from "./types";
@@ -128,6 +129,7 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
   return (
     <>
       <input
+        {...slot("slider")}
         {...rest}
         ref={(node) => {
           inputRef.current = node;

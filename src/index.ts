@@ -69,6 +69,7 @@ export * from "./components/card";
 export * from "./components/divider";
 export * from "./components/text";
 export * from "./components/visually-hidden";
+export * from "./components/theme-scope";
 export * from "./components/app-shell";
 export * from "./components/breadcrumbs";
 export * from "./components/side-nav";

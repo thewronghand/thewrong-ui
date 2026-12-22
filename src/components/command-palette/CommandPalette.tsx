@@ -1,6 +1,7 @@
-import { Search } from "lucide-react";
+import { Search } from "@/components/_shared/icons";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { matchesQuery } from "@/components/_shared/text-match";
 import { useDialogLayer } from "@/components/_shared/use-dialog-layer";
 import { usePresence } from "@/components/_shared/use-presence";
@@ -41,7 +42,7 @@ export interface CommandPaletteProps {
   /** 지정하면 직접 거르지 않고 검색어만 전달한다. 서버 검색에 쓴다. */
   onQueryChange?: (query: string) => void;
   /** 불러오는 중 표시. @default false */
-  isLoading?: boolean;
+  loading?: boolean;
 }
 
 /** 검색어에 맞는 항목만 남기고 빈 묶음은 뺀다. */
@@ -69,7 +70,7 @@ function Palette({
   placeholder = "명령이나 페이지 검색",
   emptyMessage = "검색 결과가 없습니다",
   onQueryChange,
-  isLoading = false,
+  loading = false,
   isOpen,
   presenceRef,
 }: Omit<CommandPaletteProps, "open" | "hotkey"> & { isOpen: boolean; presenceRef: (node: HTMLElement | null) => void }) {
@@ -124,8 +125,9 @@ function Palette({
 
   return (
     <Portal>
-      <div aria-hidden="true" onClick={() => onOpenChange(false)} data-closing={isOpen ? undefined : ""} className="ui-motion-fade fixed inset-0 z-overlay bg-bg-overlay" />
+      <div {...slot("command-palette-backdrop")} aria-hidden="true" onClick={() => onOpenChange(false)} data-closing={isOpen ? undefined : ""} className="ui-motion-fade fixed inset-0 z-overlay bg-bg-overlay" />
       <div
+        {...slot("command-palette")}
         ref={sheetRef}
         role="dialog"
         aria-modal="true"
@@ -136,6 +138,7 @@ function Palette({
         <div className="flex shrink-0 items-center gap-3 border-b border-border-subtle px-4">
           <Search aria-hidden="true" className="size-4 shrink-0 text-icon-secondary" />
           <input
+            {...slot("command-palette-input")}
             autoFocus
             type="text"
             role="combobox"
@@ -158,14 +161,14 @@ function Palette({
           />
           <Kbd keys="esc" className="hidden sm:inline-flex" />
         </div>
-        <div ref={listRef} id={listId} role="listbox" aria-label="결과" aria-busy={isLoading || undefined} className="min-h-0 flex-1 overflow-y-auto p-2">
+        <div ref={listRef} id={listId} role="listbox" aria-label="결과" aria-busy={loading || undefined} className="min-h-0 flex-1 overflow-y-auto p-2">
           {visibleGroups.map((group, groupIndex) => {
             const offset = visibleGroups.slice(0, groupIndex).reduce((sum, previous) => sum + previous.items.length, 0);
             const labelId = `${listId}-group-${groupIndex}`;
             return (
               <div key={group.label ?? groupIndex} role="group" aria-labelledby={group.label ? labelId : undefined}>
                 {group.label && (
-                  <div id={labelId} className="px-2.5 pt-2 pb-1 text-xs font-medium text-fg-subtle">{group.label}</div>
+                  <div {...slot("command-palette-label")} id={labelId} className="px-2.5 pt-2 pb-1 text-xs font-medium text-fg-subtle">{group.label}</div>
                 )}
                 {group.items.map((item, itemIndex) => {
                   const index = offset + itemIndex;
@@ -173,6 +176,7 @@ function Palette({
                   return (
                     <div
                       key={item.value}
+                      {...slot("command-palette-item", { active: isActive, disabled: item.disabled })}
                       id={`${listId}-${index}`}
                       role="option"
                       aria-selected={isActive}
@@ -204,7 +208,7 @@ function Palette({
         </div>
         {items.length === 0 && (
           <div role="status" className="px-4 pb-8 text-center text-sm text-fg-muted">
-            {isLoading ? "불러오는 중입니다" : emptyMessage}
+            {loading ? "불러오는 중입니다" : emptyMessage}
           </div>
         )}
       </div>

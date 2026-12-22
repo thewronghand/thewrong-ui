@@ -50,6 +50,14 @@ import { Stepper, StepperContent, useStepper } from "@thewrong/ui/stepper";
 | `slideDirection` | `"left" \| "right" \| "up" \| "down"` | `"left"` | `slide`일 때 움직이는 방향. |
 | `className` | `string` |  | 바깥 요소에 병합하는 클래스. |
 
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `stepper` | `orientation:horizontal \| vertical` |
+| `stepper-step` | `orientation:horizontal \| vertical`, `status:completed \| current \| pending \| skipped \| skipped-pending` |
+| `stepper-marker` | `status:completed \| current \| pending \| skipped \| skipped-pending` |
+
 ## 함수와 값
 
 ### useStepper

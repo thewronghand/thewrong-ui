@@ -9,7 +9,7 @@ export const getBadgeColorClasses = (
 ): string => {
   const colorMap: Record<BadgeColor, Record<BadgeVariant, string>> = {
     primary: {
-      fill: "bg-primary text-fg-inverse",
+      fill: "bg-primary text-fg-on-primary",
       weak: "bg-primary-subtle text-primary-fg border border-primary-border",
     },
     secondary: {
@@ -17,19 +17,19 @@ export const getBadgeColorClasses = (
       weak: "bg-neutral-subtle text-neutral-fg border border-neutral-border",
     },
     success: {
-      fill: "bg-success text-fg-inverse",
+      fill: "bg-success text-fg-on-success",
       weak: "bg-success-subtle text-success-fg border border-success-border",
     },
     error: {
-      fill: "bg-error text-fg-inverse",
+      fill: "bg-error text-fg-on-error",
       weak: "bg-error-subtle text-error-fg border border-error-border",
     },
     warning: {
-      fill: "bg-warning text-fg-inverse",
+      fill: "bg-warning text-fg-on-warning",
       weak: "bg-warning-subtle text-warning-fg border border-warning-border",
     },
     info: {
-      fill: "bg-info text-fg-inverse",
+      fill: "bg-info text-fg-on-info",
       weak: "bg-info-subtle text-info-fg border border-info-border",
     },
     neutral: {
@@ -38,7 +38,8 @@ export const getBadgeColorClasses = (
     },
   };
 
-  return colorMap[color][variant];
+  // 테마가 더한 색은 neutral 모양 위에 테마의 규칙을 얹는다.
+  return (colorMap[color] ?? colorMap.neutral)[variant];
 };
 
 /**

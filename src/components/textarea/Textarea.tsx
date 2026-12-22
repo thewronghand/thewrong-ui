@@ -1,5 +1,6 @@
 import { forwardRef, useState } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { useFieldControl } from "@/components/_shared/field-context";
 import { CONTROL_TEXT_CLASS } from "@/components/_shared/form-size-tokens";
 import { cn } from "@/lib/utils";
@@ -163,11 +164,11 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     return (
       <div className={cn("w-full", containerClassName)}>
         {label && (
-          <label className={getLabelClasses(hasError)} htmlFor={controlProps.id}>
+          <label {...slot("textarea-label")} className={getLabelClasses(hasError)} htmlFor={controlProps.id}>
             {label}
           </label>
         )}
-        <div className={wrapperClasses}>
+        <div {...slot("textarea", { size: textareaSize, invalid: hasError, disabled })} className={wrapperClasses}>
           <textarea
             {...rest}
             {...controlProps}
@@ -183,7 +184,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           />
           {counter && <div className="mt-1 flex justify-end">{counter}</div>}
         </div>
-        {help && <div id={helpId} className={getHelpClasses(hasError)}>{help}</div>}
+        {help && <div {...slot("textarea-help")} id={helpId} className={getHelpClasses(hasError)}>{help}</div>}
       </div>
     );
   },

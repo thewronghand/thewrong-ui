@@ -56,7 +56,7 @@ function suggest(query, { topics, entries }) {
 function pickSection(text, section) {
   const [head, ...rest] = text.split(/\n(?=## )/);
   const heading = (part) => part.slice(3, part.indexOf("\n"));
-  const isShared = (part) => ["언제 어떻게 쓰나", "함수와 값", "타입"].includes(heading(part));
+  const isShared = (part) => ["언제 어떻게 쓰나", "테마로 바꿀 수 있는 자리", "함수와 값", "타입"].includes(heading(part));
   const components = rest.filter((part) => !isShared(part));
   const picked = components.filter((part) => normalize(heading(part)).startsWith(section));
   if (picked.length === 0 || picked.length === components.length) return text;

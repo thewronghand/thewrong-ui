@@ -39,3 +39,11 @@ Textarea 컴포넌트. `label`과 `help`는 이름과 설명으로 자동 연결
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
 
 이전 이름(동작하지만 새 코드에는 쓰지 않는다): `textareaSize` — `size`를 쓴다. 둘 다 주면 `size`가 우선한다.
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `textarea` | `size:mini \| small \| medium \| large`, `invalid`, `disabled` |
+| `textarea-label` |  |
+| `textarea-help` |  |

@@ -79,3 +79,10 @@ Checkbox.LineTransparent 컴포넌트 — 투명한 라인 스타일의 체크�
 | `baseColor` | `"primary" \| "secondary" \| "neutral"` | `'primary'` | Checkbox의 기본 색상 |
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `checkbox` | `variant:circle \| line \| lineTransparent` |
+| `checkbox-label` |  |

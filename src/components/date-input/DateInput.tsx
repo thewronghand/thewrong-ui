@@ -1,5 +1,6 @@
-import { Calendar } from "lucide-react";
+import { Calendar } from "@/components/_shared/icons";
 
+import { slot } from "@/components/_shared/slot";
 import { useFieldControl } from "@/components/_shared/field-context";
 import { DatePicker } from "@/components/date-picker";
 import { cn } from "@/lib/utils";
@@ -80,7 +81,7 @@ export function DateInput({
   // focus-within으로 자식(input + 캘린더 트리거 버튼) 어느 쪽이 포커스 받든 보더 강조.
   // 라벨도 같은 group의 focus-within에 반응해 primary로 변색.
   const wrapperClass = cn(
-    "group relative flex items-center gap-1 rounded-lg border border-border-subtle bg-bg-surface transition-colors focus-within:border-primary",
+    "group relative flex items-center gap-1 rounded-lg border border-border-subtle bg-bg-surface transition-colors focus-within:border-primary-indicator",
     inputHeight,
     wrapperWidth,
     wrapperPad,
@@ -98,7 +99,7 @@ export function DateInput({
   const showFloatingLabel = !!label;
 
   return (
-    <div className={wrapperClass}>
+    <div {...slot("date-input", { size, invalid: hasError })} className={wrapperClass}>
       <input
         type="date"
         value={value}

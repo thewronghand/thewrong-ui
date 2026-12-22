@@ -1,6 +1,8 @@
-import { AnimatePresence, useReducedMotion, motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import type { ReactNode } from "react";
 
+import { seconds, useStillMotion } from "@/components/_shared/themed-motion";
+import { slot } from "@/components/_shared/slot";
 import { AnimatedHeight } from "@/components/animated-height";
 import { cn } from "@/lib/utils";
 
@@ -128,6 +130,7 @@ export function Stepper({
 }: StepperProps) {
   return (
     <ol
+      {...slot("stepper", { orientation })}
       className={cn(
         "flex",
         orientation === "horizontal" ? "w-full items-start" : "flex-col gap-5",
@@ -154,13 +157,14 @@ export function Stepper({
             : null;
         const marker = (
           <span
+            {...slot("stepper-marker", { status })}
             className={cn(
               "flex h-7 w-7 shrink-0 items-center justify-center rounded-chip border text-xs font-semibold transition-colors",
               "group-focus-visible/step:relative group-focus-visible/step:z-10 group-focus-visible/step:ring-2 group-focus-visible/step:ring-focus-primary group-focus-visible/step:ring-offset-2 group-focus-visible/step:ring-offset-bg-surface",
               status === "current" &&
-                "border-primary bg-primary text-fg-inverse",
+                "border-primary-indicator bg-primary text-fg-on-primary",
               status === "completed" &&
-                "border-primary bg-primary-subtle text-primary-fg",
+                "border-primary-indicator bg-primary-subtle text-primary-fg",
               status === "pending" &&
                 "border-border-subtle bg-bg-surface text-fg-subtle",
               status === "skipped" &&
@@ -177,6 +181,7 @@ export function Stepper({
         return (
           <li
             key={step.id}
+            {...slot("stepper-step", { orientation, status })}
             className={cn(
               "relative flex min-w-0",
               orientation === "horizontal"
@@ -312,7 +317,7 @@ export function StepperContent({
   children,
   className,
 }: StepperContentProps) {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useStillMotion();
   const custom: MotionCustom = {
     direction,
     transition,
@@ -348,7 +353,7 @@ function StepperMotionContent({
       exit="exit"
       transition={{
         duration:
-          custom.reducedMotion || custom.transition === "none" ? 0 : 0.18,
+          custom.reducedMotion || custom.transition === "none" ? 0 : seconds(0.18),
       }}
     >
       {children}

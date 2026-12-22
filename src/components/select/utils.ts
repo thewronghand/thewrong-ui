@@ -44,9 +44,9 @@ export const getSelectVariantClasses = (
   // 레거시 variant — 기존 로직 유지
   const variantMap: Record<SelectVariant, string> = {
     box: "",
-    line: "border-b-2 border-border-subtle px-0 py-2 pr-0 focus:border-primary focus:ring-0",
-    big: "border-2 border-border-subtle rounded pl-5 pr-5 py-0 text-lg focus:border-primary focus:ring-control focus:ring-primary focus:ring-offset-0 h-[52px] leading-[52px]",
-    hero: "border-2 border-border-subtle rounded pl-6 pr-6 py-0 text-xl font-semibold focus:border-primary focus:ring-control focus:ring-primary focus:ring-offset-0 h-[64px] leading-[64px]",
+    line: "border-b-2 border-border-subtle px-0 py-2 pr-0 focus:border-primary-indicator focus:ring-0",
+    big: "border-2 border-border-subtle rounded pl-5 pr-5 py-0 text-lg focus:border-primary-indicator focus:ring-control focus:ring-primary-indicator focus:ring-offset-0 h-[52px] leading-[52px]",
+    hero: "border-2 border-border-subtle rounded pl-6 pr-6 py-0 text-xl font-semibold focus:border-primary-indicator focus:ring-control focus:ring-primary-indicator focus:ring-offset-0 h-[64px] leading-[64px]",
   };
   return variantMap[variant];
 };
@@ -68,7 +68,7 @@ export const getSelectBaseClasses = (
 
   if (variant !== "box") {
     return [
-      "w-full bg-bg-surface text-sm text-fg-default transition-all duration-200 ease-out focus:outline-hidden disabled:bg-bg-disabled disabled:text-fg-disabled disabled:cursor-not-allowed disabled:border-border-subtle appearance-none",
+      "w-full bg-bg-surface text-sm text-fg-default transition-all duration-control ease-out focus:outline-hidden disabled:bg-bg-disabled disabled:text-fg-disabled disabled:cursor-not-allowed disabled:border-border-subtle appearance-none",
     ].join(" ");
   }
 

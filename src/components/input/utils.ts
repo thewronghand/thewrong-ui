@@ -44,9 +44,9 @@ export const getInputVariantClasses = (
   // 레거시 variant — 기존 로직 유지
   const variantMap: Record<InputVariant, string> = {
     box: "",
-    line: "border-b-2 border-border-subtle px-0 py-2 focus:border-primary focus:ring-0",
-    big: "border-2 border-border-subtle rounded px-5 py-4 text-lg focus:border-primary focus:ring-control focus:ring-primary focus:ring-offset-0 h-[52px]",
-    hero: "border-2 border-border-subtle rounded px-6 py-5 text-xl font-semibold focus:border-primary focus:ring-control focus:ring-primary focus:ring-offset-0 h-[64px]",
+    line: "border-b-2 border-border-subtle px-0 py-2 focus:border-primary-indicator focus:ring-0",
+    big: "border-2 border-border-subtle rounded px-5 py-4 text-lg focus:border-primary-indicator focus:ring-control focus:ring-primary-indicator focus:ring-offset-0 h-[52px]",
+    hero: "border-2 border-border-subtle rounded px-6 py-5 text-xl font-semibold focus:border-primary-indicator focus:ring-control focus:ring-primary-indicator focus:ring-offset-0 h-[64px]",
   };
   return variantMap[variant];
 };
@@ -66,7 +66,7 @@ export const getInputClasses = (
 
   if (variant !== "box") {
     return [
-      "w-full bg-bg-surface text-sm text-fg-default placeholder:text-fg-subtle transition-all duration-200 ease-out focus:outline-hidden disabled:bg-bg-disabled disabled:text-fg-disabled disabled:cursor-not-allowed disabled:border-border-subtle",
+      "w-full bg-bg-surface text-sm text-fg-default placeholder:text-fg-subtle transition-all duration-control ease-out focus:outline-hidden disabled:bg-bg-disabled disabled:text-fg-disabled disabled:cursor-not-allowed disabled:border-border-subtle",
     ].join(" ");
   }
 

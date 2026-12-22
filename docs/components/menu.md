@@ -49,6 +49,15 @@ import { Menu } from "@thewrong/ui/menu";
 | `renderLink` | `RenderLink` |  | `href` 항목을 라우터 링크로 그린다. |
 | `className` | `string` |  | 패널에 병합하는 클래스. |
 
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `menu` |  |
+| `menu-item` | `danger`, `checked`, `disabled` |
+| `menu-label` |  |
+| `menu-separator` |  |
+
 ## 타입
 
 ### MenuEntry

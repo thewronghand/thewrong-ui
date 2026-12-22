@@ -1,4 +1,5 @@
-import { Check, Copy } from "lucide-react";
+import { Check, Copy } from "@/components/_shared/icons";
+import { slot } from "@/components/_shared/slot";
 import { toast } from "@/components/toast";
 import { useEffect, useRef, useState } from "react";
 
@@ -103,6 +104,7 @@ export function CopyableText({
 
   return (
     <button
+      {...slot("copyable-text", { copied })}
       type="button"
       onClick={() => void handleCopy()}
       aria-label={label ? `${label} 복사` : "복사"}

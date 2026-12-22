@@ -48,6 +48,8 @@ export function Collapsible({
 }: CollapsibleProps) {
   if (unmountWhenClosed && !open) return null;
 
+  // 시간은 기본값이어도 테마의 배율을 따른다.
+  const duration = `calc(${durationMs}ms * var(--motion-scale, 1))`;
   return (
     <div
       className={cn("grid", className)}
@@ -55,8 +57,8 @@ export function Collapsible({
         gridTemplateRows: open ? "1fr" : "0fr",
         opacity: fade ? (open ? 1 : 0) : undefined,
         transition: [
-          `grid-template-rows ${durationMs}ms ${ease}`,
-          fade ? `opacity ${durationMs}ms ${ease}` : null,
+          `grid-template-rows ${duration} ${ease}`,
+          fade ? `opacity ${duration} ${ease}` : null,
         ]
           .filter(Boolean)
           .join(", "),

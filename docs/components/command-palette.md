@@ -38,7 +38,17 @@ import { CommandPalette } from "@thewrong/ui/command-palette";
 | `placeholder` | `string` | `"명령이나 페이지 검색"` |  |
 | `emptyMessage` | `ReactNode` | `"검색 결과가 없습니다"` |  |
 | `onQueryChange` | `(query: string) => void` |  | 지정하면 직접 거르지 않고 검색어만 전달한다. 서버 검색에 쓴다. |
-| `isLoading` | `boolean` | `false` | 불러오는 중 표시. |
+| `loading` | `boolean` | `false` | 불러오는 중 표시. |
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `command-palette` |  |
+| `command-palette-backdrop` |  |
+| `command-palette-input` |  |
+| `command-palette-label` |  |
+| `command-palette-item` | `active`, `disabled` |
 
 ## 타입
 

@@ -1,5 +1,5 @@
 import { existsSync, readdirSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import ts from "typescript";
 
 const PRINT_FLAGS =
@@ -10,7 +10,7 @@ const unquote = (text) => text.replace(/^["'`](.*)["'`]$/, "$1");
 const isExternal = (specifier) => !specifier.startsWith(".") && !specifier.startsWith("@/");
 
 /** `src/components` 밖의 공개 진입점. */
-export const SHARED_ENTRIES = ["hooks", "lib"];
+export const SHARED_ENTRIES = ["hooks", "lib", "theme"];
 
 /**
  * 진입점 폴더의 공개 API를 TypeScript 타입과 JSDoc에서 읽는다.
@@ -190,7 +190,7 @@ export function createApiReader(root, peerNames) {
         mismatches.push(`${name}.${member.name}: 코드 ${actual}, JSDoc ${member.default}`);
       member.default = actual;
     }
-    return { kind: "component", name, description: docOf(symbol), example: tagOf(symbol, "example"), members, extendsNative, mismatches };
+    return { kind: "component", name, description: docOf(symbol), example: tagOf(symbol, "example"), members, extendsNative, mismatches, source: relative(root, declaration.getSourceFile().fileName) };
   }
 
   /** `tagSlot(ToolbarLeft, "left")`처럼 감싼 식에서 원래 컴포넌트의 이름을 찾는다. */

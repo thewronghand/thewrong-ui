@@ -7,6 +7,7 @@ import {
   type KeyboardEvent,
 } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 import type { SegmentedControlProps } from "./types";
 
@@ -138,6 +139,7 @@ export function SegmentedControl<V extends string>({
 
   return (
     <div
+      {...slot("segmented-control")}
       role="radiogroup"
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}
@@ -147,10 +149,11 @@ export function SegmentedControl<V extends string>({
       )}
     >
       <span
+        {...slot("segmented-control-indicator")}
         aria-hidden="true"
         data-segmented-control-indicator
         className={cn(
-          "pointer-events-none absolute top-1 bottom-1 left-0 rounded-control-small bg-bg-subtle transition-[transform,width] duration-200 ease-out motion-reduce:transition-none",
+          "pointer-events-none absolute top-1 bottom-1 left-0 rounded-control-small bg-bg-subtle transition-[transform,width] duration-control ease-out motion-reduce:transition-none",
           !indicator?.animate && "transition-none",
           !indicator && "hidden",
         )}
@@ -190,6 +193,7 @@ export function SegmentedControl<V extends string>({
                 하나가 칸 사이를 미끄러지며 담당한다. 글자는 강조색 없이
                 기본색·세미볼드로만 구분한다. */}
             <span
+              {...slot("segmented-control-option")}
               className={cn(
                 "relative z-10 flex h-full w-full min-w-0 items-center justify-center gap-slot-small rounded-control-small px-2 py-1.5 text-control-small font-control-field font-medium text-fg-muted outline-none transition-colors duration-control ease-control",
                 !itemDisabled && "hover:text-fg-default",

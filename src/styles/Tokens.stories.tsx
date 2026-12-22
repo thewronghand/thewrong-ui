@@ -19,6 +19,7 @@ const COLOR_GROUPS: { title: string; items: Swatch[] }[] = [
       { name: "primary", className: "bg-primary" },
       { name: "primary-hover", className: "bg-primary-hover" },
       { name: "primary-active", className: "bg-primary-active" },
+      { name: "primary-indicator", className: "bg-primary-indicator" },
       { name: "primary-subtle", className: "bg-primary-subtle" },
       { name: "primary-border", className: "bg-primary-border" },
       { name: "focus-primary", className: "bg-focus-primary" },
@@ -42,6 +43,11 @@ const COLOR_GROUPS: { title: string; items: Swatch[] }[] = [
     title: "전경",
     items: [
       { name: "fg-default", className: "bg-fg-default" },
+      { name: "fg-on-primary", className: "bg-fg-on-primary" },
+      { name: "fg-on-success", className: "bg-fg-on-success" },
+      { name: "fg-on-warning", className: "bg-fg-on-warning" },
+      { name: "fg-on-error", className: "bg-fg-on-error" },
+      { name: "fg-on-info", className: "bg-fg-on-info" },
       { name: "fg-accent", className: "bg-fg-accent" },
       { name: "fg-muted", className: "bg-fg-muted" },
       { name: "fg-subtle", className: "bg-fg-subtle" },
@@ -235,7 +241,7 @@ const meta: Meta = {
     docs: {
       description: {
         component:
-          "시맨틱 토큰 이름과 스와치. 툴바에서 default·quiet·high-contrast 테마를 선택한다. 첫 번째 패널은 선택한 모드, 두 번째는 하위 요소에 `.dark`를 붙인 다크다.",
+          "시맨틱 토큰 이름과 스와치. 툴바의 Theme에서 고른 테마의 값을 보여 준다. 첫 번째 패널은 선택한 모드, 두 번째는 하위 요소에 `.dark`를 붙인 다크다.",
       },
     },
   },

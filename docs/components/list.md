@@ -56,3 +56,10 @@ import { List, ListItem } from "@thewrong/ui/list";
 | `renderLink` | `RenderLink` |  | 라우터 링크로 그린다. |
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `list` | `size:small \| medium`, `divided` |
+| `list-item` | `size:small \| medium`, `interactive`, `selected`, `disabled` |

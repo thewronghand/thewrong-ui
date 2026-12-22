@@ -1,6 +1,7 @@
-import { Star } from "lucide-react";
+import { Star } from "@/components/_shared/icons";
 import { forwardRef, useId, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { useControllable } from "@/components/_shared/use-controllable";
 import { cn } from "@/lib/utils";
 
@@ -67,7 +68,7 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(
 
     if (readOnly) {
       return (
-        <div role="img" aria-label={`${max}점 만점에 ${score}점`} {...props} ref={ref} className={cn(rootClass, "gap-0.5")}>
+        <div {...slot("rating", { size, readonly: true, disabled })} role="img" aria-label={`${max}점 만점에 ${score}점`} {...props} ref={ref} className={cn(rootClass, "gap-0.5")}>
           {positions.map((position) => <span key={position}>{renderStar(position)}</span>)}
           {name && <input type="hidden" name={name} value={score} />}
         </div>
@@ -75,7 +76,7 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(
     }
 
     return (
-      <div role="radiogroup" {...props} ref={ref} onPointerLeave={() => setHovered(null)} className={rootClass}>
+      <div {...slot("rating", { size, readonly: false, disabled })} role="radiogroup" {...props} ref={ref} onPointerLeave={() => setHovered(null)} className={rootClass}>
         {positions.map((position) => (
           <label
             key={position}

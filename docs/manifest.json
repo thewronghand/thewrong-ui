@@ -15,7 +15,7 @@
     {
       "name": "theming",
       "title": "스타일과 테마",
-      "summary": "토큰 덮어쓰기, 다크 모드, 내장 테마, 내 Tailwind에서 쓰기",
+      "summary": "테마 만들기, 토큰 덮어쓰기, 다크 모드, 내장 테마, 내 Tailwind에서 쓰기",
       "file": "docs/theming.md"
     }
   ],
@@ -997,6 +997,18 @@
       ]
     },
     {
+      "name": "theme-scope",
+      "title": "ThemeScope",
+      "category": "유틸",
+      "summary": "화면의 한 부분에만 다른 테마나 다크 모드 쓰기",
+      "specifier": "@thewrong/ui/theme-scope",
+      "file": "docs/components/theme-scope.md",
+      "peers": [],
+      "exports": [
+        "ThemeScope"
+      ]
+    },
+    {
       "name": "time-picker",
       "title": "TimePicker",
       "category": "날짜",
@@ -1197,6 +1209,26 @@
         "formatYearMonth",
         "Portal",
         "ColumnPresetStorage"
+      ]
+    },
+    {
+      "name": "theme",
+      "title": "테마 만들기",
+      "category": "유틸",
+      "summary": "기준 색 몇 개로 테마 CSS를 만들고 컴포넌트 모양, variant, 아이콘까지 바꾸기",
+      "specifier": "@thewrong/ui/theme",
+      "file": "docs/components/theme.md",
+      "peers": [],
+      "exports": [
+        "buildThemeCss",
+        "buildVariantTypes",
+        "describeContrastProblem",
+        "createPalette",
+        "PALETTE_STEPS",
+        "defineTheme",
+        "ICONS",
+        "MOTION_PRESETS",
+        "RADIUS_PRESETS"
       ]
     }
   ]

@@ -1,4 +1,4 @@
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "@/components/_shared/icons";
 import { forwardRef, useState } from "react";
 
 import { Input } from "./Input";

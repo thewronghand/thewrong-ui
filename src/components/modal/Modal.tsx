@@ -10,10 +10,11 @@ import {
   motion,
   AnimatePresence,
   useDragControls,
-  useReducedMotion,
   type PanInfo,
 } from "motion/react";
 
+import { seconds, spring, useStillMotion } from "@/components/_shared/themed-motion";
+import { slot } from "@/components/_shared/slot";
 import { overlayStack } from "@/lib/overlay-stack";
 import { Portal } from "@/lib/Portal";
 import { cn } from "@/lib/utils";
@@ -146,7 +147,7 @@ export function Modal({
   const overlayId = useId();
   const titleId = useId();
   const dragControls = useDragControls();
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useStillMotion();
   const [sheet, setSheet] = useState<HTMLDivElement | null>(null);
   const { context, isTop, hasOpenSubView } = useModalSubViews(
     isOpen,
@@ -200,10 +201,11 @@ export function Modal({
         {isOpen && (
           <motion.div
             key="modal-backdrop"
+            {...slot("modal-backdrop")}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
+            transition={{ duration: prefersReducedMotion ? 0 : seconds(0.2) }}
             onClick={() => {
               // 자신이 top일 때만 닫힘. ActionToast/SubView가 위에 있으면 그쪽이 백드롭을 받는다.
               if (!dismissible || !isTop()) return;
@@ -218,6 +220,7 @@ export function Modal({
         {isOpen && (
           <motion.div
             key="modal-sheet"
+            {...slot("modal")}
             ref={setSheet}
             role="dialog"
             aria-modal="true"
@@ -235,7 +238,7 @@ export function Modal({
                 ? {
                     y: "100%",
                     transition: {
-                      duration: prefersReducedMotion ? 0 : 0.2,
+                      duration: prefersReducedMotion ? 0 : seconds(0.2),
                       ease: [0.4, 0, 1, 1],
                     },
                   }
@@ -248,8 +251,8 @@ export function Modal({
                   ? // damping을 임계감쇠 이상(>= 2*sqrt(stiffness) ≈ 35.8)으로 올려 오버슈트 제거.
                     // 기존 damping 30은 과소감쇠라 진입 시 시트가 목표(y:0)를 지나쳐 위로 들렸다
                     // 돌아오며 하단에 백드롭이 비쳤다. 38이면 오버슈트 없이 부드럽게 정착.
-                    { type: "spring", damping: 38, stiffness: 320 }
-                  : { duration: 0.25, ease: [0.32, 0.72, 0, 1] }
+                    spring(38, 320)
+                  : { duration: seconds(0.25), ease: [0.32, 0.72, 0, 1] }
             }
             // 모바일 한정 스와이프-다운 닫기. 데스크탑에선 translate -50%/-50% 정렬과 충돌하므로 비활성.
             drag={isMobile && dismissible ? "y" : false}
@@ -288,18 +291,20 @@ export function Modal({
                 if (dismissible) dragControls.start(e);
               }}
             >
-              <div className="h-1 w-10 rounded-full bg-bg-handle" />
+              <div {...slot("modal-handle")} className="h-1 w-10 rounded-full bg-bg-handle" />
             </div>
 
             {title && (
-              <div className="flex items-center justify-between px-4 py-3">
+              <div {...slot("modal-header")} className="flex items-center justify-between px-4 py-3">
                 <h3
+                  {...slot("modal-title")}
                   id={titleId}
                   className="text-base font-semibold text-fg-default sm:text-lg"
                 >
                   {title}
                 </h3>
                 <button
+                  {...slot("modal-close")}
                   type="button"
                   onClick={close}
                   disabled={!dismissible}
@@ -310,6 +315,7 @@ export function Modal({
                   aria-label="닫기"
                 >
                   <svg
+                    data-icon="x"
                     className="h-5 w-5"
                     fill="none"
                     stroke="currentColor"
@@ -345,6 +351,7 @@ export function Modal({
                 body에 띄울 것(이 라이브러리 기본 패턴).
               */}
               <div
+                {...slot("modal-body")}
                 className={cn(
                   "transform-[translateZ(0)] flex-1 overflow-y-auto overflow-x-hidden",
                   bodyPadded && "mx-1 sm:mx-4",
@@ -354,7 +361,7 @@ export function Modal({
               </div>
               {subView}
             </div>
-            {footer && <div className="shrink-0">{footer}</div>}
+            {footer && <div {...slot("modal-footer")} className="shrink-0">{footer}</div>}
           </motion.div>
         )}
       </AnimatePresence>

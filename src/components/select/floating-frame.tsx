@@ -5,6 +5,7 @@ import {
   useState,
 } from "react";
 
+import type { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
 /**
@@ -47,6 +48,7 @@ export function SelectFloatingFrame({
   enabled,
   label,
   triggerId,
+  attributes,
   floated,
   filledLabel,
   disabled,
@@ -63,6 +65,8 @@ export function SelectFloatingFrame({
   enabled: boolean;
   label?: string;
   triggerId: string;
+  /** 바깥 상자에 붙일 테마 이름표. */
+  attributes: ReturnType<typeof slot>;
   floated: boolean;
   filledLabel: boolean;
   disabled: boolean;
@@ -87,6 +91,7 @@ export function SelectFloatingFrame({
 
   return (
     <div
+      {...attributes}
       className={cn(
         variantClasses,
         // 좌우 패딩은 트리거가 갖는다(px-0) — 필드 가장자리까지 눌러도 열리게. 라벨·노치는 절대 위치라 영향 없다.

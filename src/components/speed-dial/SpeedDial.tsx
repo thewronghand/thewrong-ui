@@ -1,6 +1,7 @@
-import { Plus } from "lucide-react";
+import { Plus } from "@/components/_shared/icons";
 import { forwardRef, useEffect, useId, useRef, type ComponentPropsWithoutRef, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { useControllable } from "@/components/_shared/use-controllable";
 import { usePresence } from "@/components/_shared/use-presence";
 import { cn } from "@/lib/utils";
@@ -95,6 +96,7 @@ export const SpeedDial = forwardRef<HTMLDivElement, SpeedDialProps>(
 
     return (
       <div
+        {...slot("speed-dial")}
         {...props}
         ref={(node) => {
           rootRef.current = node;
@@ -128,7 +130,7 @@ export const SpeedDial = forwardRef<HTMLDivElement, SpeedDialProps>(
                 className="ui-motion-rise group flex origin-right cursor-pointer items-center gap-3 whitespace-nowrap outline-none disabled:cursor-not-allowed"
               >
                 <span className="rounded-tooltip bg-bg-tooltip px-2 py-1 text-xs text-fg-tooltip shadow-tooltip">{action.label}</span>
-                <span className="flex size-12 items-center justify-center rounded-circle border border-border-subtle bg-bg-surface text-fg-default shadow-overlay transition-[background-color,scale] group-hover:bg-bg-subtle group-active:scale-95 motion-reduce:transition-none group-focus-visible:ring-button group-focus-visible:ring-focus-primary group-disabled:text-fg-disabled [&_svg]:size-5">
+                <span {...slot("speed-dial-action")} className="flex size-12 items-center justify-center rounded-circle border border-border-subtle bg-bg-surface text-fg-default shadow-overlay transition-[background-color,scale] group-hover:bg-bg-subtle group-active:scale-95 motion-reduce:transition-none group-focus-visible:ring-button group-focus-visible:ring-focus-primary group-disabled:text-fg-disabled [&_svg]:size-5">
                   {action.icon}
                 </span>
               </button>
@@ -136,6 +138,7 @@ export const SpeedDial = forwardRef<HTMLDivElement, SpeedDialProps>(
           </div>
         )}
         <button
+          {...slot("speed-dial-trigger", { open: isOpen })}
           ref={triggerRef}
           type="button"
           aria-label={ariaLabel}
@@ -147,7 +150,7 @@ export const SpeedDial = forwardRef<HTMLDivElement, SpeedDialProps>(
             openedByKeyboard.current = event.detail === 0;
             setIsOpen(!isOpen);
           }}
-          className="flex size-14 cursor-pointer items-center justify-center rounded-circle bg-primary text-fg-inverse shadow-overlay outline-none transition-[background-color,scale] hover:bg-primary-hover active:scale-95 motion-reduce:transition-none focus-visible:ring-button focus-visible:ring-focus-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-surface active:bg-primary-active [&_svg]:size-6"
+          className="flex size-14 cursor-pointer items-center justify-center rounded-circle bg-primary text-fg-on-primary shadow-overlay outline-none transition-[background-color,scale] hover:bg-primary-hover active:scale-95 motion-reduce:transition-none focus-visible:ring-button focus-visible:ring-focus-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-surface active:bg-primary-active [&_svg]:size-6"
         >
           {icon ?? (
             <Plus aria-hidden="true" className={cn("transition-transform motion-reduce:transition-none", isOpen && "rotate-45")} />

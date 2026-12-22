@@ -38,3 +38,10 @@ import { SegmentedCodeInput } from "@thewrong/ui/segmented-code-input";
 | `maskToggleLabels` | `{ show: string; hide: string; }` |  | 마스킹 해제 토글 버튼의 접근성 라벨. 기본값 "인증번호 표시"/"인증번호 숨기기". |
 
 이전 이름(동작하지만 새 코드에는 쓰지 않는다): `onChange` — `onValueChange`를 쓴다. 인자는 같다.
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `segmented-code-input` | `variant:box \| line` |
+| `segmented-code-input-cell` | `variant:box \| line`, `active`, `invalid` |

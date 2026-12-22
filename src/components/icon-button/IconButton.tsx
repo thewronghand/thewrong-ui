@@ -1,13 +1,15 @@
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/components/_shared/icons";
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
-import type { ButtonAppearance, ButtonSize, ButtonVariant } from "@/components/button";
+import { slot } from "@/components/_shared/slot";
+import type { ButtonAppearance, ButtonSize } from "@/components/button";
 import {
   getButtonBaseClasses,
   getButtonColorClasses,
   getButtonFocusRing,
 } from "@/components/button/utils";
 import { cn } from "@/lib/utils";
+import type { CustomVariant } from "@/theme";
 
 const SIZE_CLASS: Record<ButtonSize, string> = {
   mini: "h-control-mini w-control-mini rounded-control-mini [&_svg]:size-button-icon-mini",
@@ -23,7 +25,7 @@ export interface IconButtonProps
   /** 아이콘 하나. svg 크기는 `size`가 정한다. */
   children: ReactNode;
   /** @default "secondary" */
-  variant?: ButtonVariant;
+  variant?: "primary" | "secondary" | "tertiary" | "danger" | CustomVariant<"icon-button">;
   /** @default "transparent" */
   appearance?: Exclude<ButtonAppearance, "link">;
   /** 같은 size의 Button·Input과 높이가 같다. @default "medium" */
@@ -63,6 +65,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
     ref,
   ) => (
     <button
+      {...slot("icon-button", { variant, appearance, size, shape, loading })}
       {...props}
       ref={ref}
       type={type}

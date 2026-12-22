@@ -46,3 +46,10 @@ import { LoadingSpinner, InlineSpinner, Spinner } from "@thewrong/ui/loading-spi
 | 이름 | 타입 | 기본값 | 설명 |
 |---|---|---|---|
 | `size` | `"small" \| "medium" \| "large" \| "sm" \| "md" \| "lg"` | `"medium"` |  |
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `loading-spinner` |  |
+| `spinner` | `size:small \| medium \| large` |

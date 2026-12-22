@@ -1,5 +1,6 @@
-import { ArrowLeft } from "lucide-react";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { seconds, spring, useStillMotion } from "@/components/_shared/themed-motion";
+import { ArrowLeft } from "@/components/_shared/icons";
+import { motion, AnimatePresence } from "motion/react";
 import {
   useCallback,
   useContext,
@@ -10,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { useFocusTrap } from "@/hooks";
 import { overlayStack } from "@/lib/overlay-stack";
 import { cn } from "@/lib/utils";
@@ -100,7 +102,7 @@ export function ModalSubView({
     onOpenChange?.(false);
   }, [onBack, onOpenChange]);
   const overlayId = useId();
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useStillMotion();
   const [sheet, setSheet] = useState<HTMLDivElement | null>(null);
   const [drawerRoot, setDrawerRoot] = useState<HTMLDivElement | null>(null);
   const { isOpen: parentOpen, trapFocus, registerSubView, isTopSubView } =
@@ -139,7 +141,7 @@ export function ModalSubView({
   }, [enabled, goBack, overlayId, isTopSubView]);
 
   const header = (
-    <div className="flex items-center gap-2 border-b border-border-subtle px-4 py-3">
+    <div {...slot("modal-sub-view-header")} className="flex items-center gap-2 border-b border-border-subtle px-4 py-3">
       <button
         type="button"
         onClick={goBack}
@@ -185,10 +187,11 @@ export function ModalSubView({
           <div ref={setDrawerRoot} className="absolute inset-0 z-10">
             <motion.div
               key="subview-drawer-backdrop"
+              {...slot("modal-sub-view-backdrop")}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
+              transition={{ duration: prefersReducedMotion ? 0 : seconds(0.2) }}
               onClick={goBack}
               // 시트 내부 로컬 백드롭 — 전역 bg-overlay(다크 60%)보다 약한 모드 불변 40%.
               // 이미 스크림 위에 뜬 시트를 한 번 더 덮으므로 독자 축으로 둔다(avocado와 동일).
@@ -196,6 +199,7 @@ export function ModalSubView({
             />
             <motion.div
               key="subview-drawer-sheet"
+              {...slot("modal-sub-view", { variant })}
               ref={setSheet}
               tabIndex={-1}
               initial={{ x: "100%" }}
@@ -203,14 +207,14 @@ export function ModalSubView({
               exit={{
                 x: "100%",
                 transition: {
-                  duration: prefersReducedMotion ? 0 : 0.2,
+                  duration: prefersReducedMotion ? 0 : seconds(0.2),
                   ease: [0.4, 0, 1, 1],
                 },
               }}
               transition={
                 prefersReducedMotion
                   ? { duration: 0 }
-                  : { type: "spring", damping: 30, stiffness: 320 }
+                  : spring(30, 320)
               }
               className="absolute right-0 top-0 bottom-0 flex w-[85%] max-w-md flex-col bg-bg-surface text-fg-default shadow-overlay outline-none"
             >
@@ -227,13 +231,14 @@ export function ModalSubView({
     <AnimatePresence>
       {open && (
         <motion.div
+          {...slot("modal-sub-view", { variant })}
           ref={setSheet}
           tabIndex={-1}
           initial={{ x: "100%" }}
           animate={{ x: 0 }}
           exit={{ x: "100%" }}
           transition={{
-            duration: prefersReducedMotion ? 0 : 0.25,
+            duration: prefersReducedMotion ? 0 : seconds(0.25),
             ease: "easeOut",
           }}
           className="absolute inset-0 z-10 flex flex-col bg-bg-surface text-fg-default outline-none"

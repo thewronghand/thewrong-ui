@@ -2,6 +2,13 @@ import type { Decorator, Preview } from "@storybook/react";
 import { ToastProvider } from "@/components/toast";
 import "@/styles/index.css";
 import "./preview.css";
+import { buildThemeCss } from "@/theme";
+import * as themes from "@/themes";
+import "@/themes/fonts/terminal.css";
+
+const themeStyle = document.createElement("style");
+themeStyle.textContent = Object.values(themes).map((theme) => buildThemeCss(theme).css).join("\n");
+document.head.append(themeStyle);
 
 /**
  * 다크·테마 토글을 story 루트(iframe의 `<html>`)에 반영한다.
@@ -45,6 +52,7 @@ const preview: Preview = {
           { value: "default", title: "Default" },
           { value: "quiet", title: "Quiet" },
           { value: "high-contrast", title: "High contrast" },
+          ...Object.keys(themes).map((name) => ({ value: name, title: name[0]!.toUpperCase() + name.slice(1) })),
         ],
         dynamicTitle: true,
       },
@@ -58,7 +66,7 @@ const preview: Preview = {
     // "시작하기"(소개 MDX) 최상단 → Components → Layouts 순.
     options: {
       storySort: {
-        order: ["시작하기", "Components", "Layouts", "*"],
+        order: ["시작하기", ["*"], "Components", "Layouts", "*"],
       },
     },
     controls: {

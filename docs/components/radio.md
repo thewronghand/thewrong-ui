@@ -63,3 +63,12 @@ Playwright에서 항목 텍스트 클릭은 투명 input에 가로채이므로
 | `className` | `string` |  | 행 컨테이너에 추가할 클래스. |
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `radio-group` |  |
+| `radio` |  |
+| `radio-indicator` |  |
+| `radio-dot` |  |

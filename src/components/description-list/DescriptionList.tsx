@@ -1,5 +1,6 @@
 import { forwardRef, type ComponentPropsWithoutRef, type CSSProperties, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
 export interface DescriptionListItem {
@@ -41,6 +42,7 @@ export const DescriptionList = forwardRef<HTMLDListElement, DescriptionListProps
     ref,
   ) => (
     <dl
+      {...slot("description-list", { orientation, divided: isDivided })}
       {...props}
       ref={ref}
       className={cn("grid gap-x-6 text-sm", !isDivided && "gap-y-3", COLUMNS_CLASS[columns], className)}
@@ -57,12 +59,13 @@ export const DescriptionList = forwardRef<HTMLDListElement, DescriptionListProps
             )}
           >
             <dt
+              {...slot("description-list-term")}
               className="shrink-0 text-fg-muted"
               style={orientation === "horizontal" ? ({ width: labelWidth } satisfies CSSProperties) : undefined}
             >
               {item.label}
             </dt>
-            <dd className={cn("min-w-0 flex-1 wrap-break-word", isEmpty ? "text-fg-subtle" : "text-fg-default")}>
+            <dd {...slot("description-list-value")} className={cn("min-w-0 flex-1 wrap-break-word", isEmpty ? "text-fg-subtle" : "text-fg-default")}>
               {isEmpty ? emptyText : item.value}
             </dd>
           </div>

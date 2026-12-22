@@ -1,6 +1,7 @@
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/components/_shared/icons";
 import { createElement, forwardRef, useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { useControllable } from "@/components/_shared/use-controllable";
 import { cn } from "@/lib/utils";
 
@@ -49,17 +50,18 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
     const [expanded, setExpanded] = useControllable(value, defaultValue, onValueChange);
     const baseId = useId();
     return (
-      <div {...props} ref={ref} className={cn("flex flex-col border-t border-border-subtle", className)}>
+      <div {...slot("accordion")} {...props} ref={ref} className={cn("flex flex-col border-t border-border-subtle", className)}>
         {items.map((item, index) => {
           const isExpanded = expanded.includes(item.value);
           const buttonId = `${baseId}-button-${index}`;
           const panelId = `${baseId}-panel-${index}`;
           return (
-            <div key={item.value} className="border-b border-border-subtle">
+            <div key={item.value} {...slot("accordion-item", { expanded: isExpanded })} className="border-b border-border-subtle">
               {createElement(
                 `h${headingLevel}`,
                 { className: "text-sm font-medium" },
                 <button
+                  {...slot("accordion-trigger", { expanded: isExpanded })}
                   type="button"
                   id={buttonId}
                   aria-expanded={isExpanded}
@@ -85,12 +87,12 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
                 role="region"
                 aria-labelledby={buttonId}
                 className={cn(
-                  "grid transition-[grid-template-rows,visibility] duration-200 ease-out motion-reduce:transition-none",
+                  "grid transition-[grid-template-rows,visibility] duration-control ease-out motion-reduce:transition-none",
                   isExpanded ? "visible grid-rows-[1fr]" : "invisible grid-rows-[0fr]",
                 )}
               >
                 <div className="min-h-0 overflow-hidden">
-                  <div className="px-1 pb-4 text-sm text-fg-muted">{item.content}</div>
+                  <div {...slot("accordion-content")} className="px-1 pb-4 text-sm text-fg-muted">{item.content}</div>
                 </div>
               </div>
             </div>
