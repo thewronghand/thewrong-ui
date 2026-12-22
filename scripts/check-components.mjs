@@ -42,6 +42,11 @@ const THEMELESS_IMPORTS = [
   { name: /\buseReducedMotion\b/, wrapper: "_shared/themed-motion.ts", message: "useReducedMotion 대신 @/components/_shared/themed-motion의 useStillMotion을 쓰세요. 시간은 seconds(), 스프링은 spring()으로 감쌉니다" },
 ];
 
+/** 테마가 닿지 않게 만드는 코드가 있으면 고치는 방법을 돌려준다. `id`는 src/components 아래의 경로다. */
+export function findThemelessCode(id, text) {
+  return THEMELESS_IMPORTS.filter(({ name, wrapper }) => id !== wrapper && name.test(text)).map(({ message }) => message);
+}
+
 /** 시간을 숫자로 고정해도 되는 곳과 이유. */
 const FIXED_DURATION = { "level-meter/LevelMeter.tsx": "움직임이 아니라 들어오는 값을 바로 보여 주는 속도다" };
 
@@ -162,8 +167,7 @@ export async function findComponentProblems(root = ROOT) {
       const file = path.slice(root.length + 1);
       const id = path.slice(join(src, "components").length + 1);
       const text = readFileSync(path, "utf8");
-      for (const { name, wrapper, message } of THEMELESS_IMPORTS)
-        if (id !== wrapper && name.test(text)) problems.push(`${file}: ${message}.`);
+      for (const message of findThemelessCode(id, text)) problems.push(`${file}: ${message}.`);
       if (folder !== "_shared" && strings.some((item) => /(^|[\s:])duration-\d/.test(item)) && !isExcepted(FIXED_DURATION, id))
         problems.push(`${file}: duration-숫자 대신 duration-control이나 duration-(--duration-fast)를 쓰세요. 테마의 motion이 바꿀 수 있어야 합니다.`);
     }

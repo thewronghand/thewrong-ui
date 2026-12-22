@@ -167,7 +167,7 @@ export function DatePickerBody({ initialValue, onApply, onClose }: DatePickerBod
           {...slot("picker-cancel")}
           type="button"
           onClick={onClose}
-          className="cursor-pointer rounded-full bg-bg-subtle px-5 py-2 text-sm font-semibold text-fg-muted transition-colors hover:bg-bg-muted"
+          className="cursor-pointer rounded-chip bg-bg-subtle px-5 py-2 text-sm font-semibold text-fg-muted transition-colors hover:bg-bg-muted"
         >
           닫기
         </button>
@@ -175,7 +175,7 @@ export function DatePickerBody({ initialValue, onApply, onClose }: DatePickerBod
           {...slot("picker-apply")}
           type="button"
           onClick={handleApplyClick}
-          className="cursor-pointer rounded-full bg-primary px-5 py-2 text-sm font-semibold text-fg-on-primary transition-opacity hover:opacity-90"
+          className="cursor-pointer rounded-chip bg-primary px-5 py-2 text-sm font-semibold text-fg-on-primary transition-opacity hover:opacity-90"
         >
           적용
         </button>

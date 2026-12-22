@@ -10,9 +10,15 @@
 2. `src/theme/slots.ts`에 이름표를 등록하고 `{...slot("<이름>", { ... })}`을 `{...props}` 앞에 펼친다. 열림, 선택처럼 테마가 구분할 상태도 함께 넣는다.
 3. `npm run check:components -- --write`로 이름표를 기록한다. 기록한 이름은 공개 API라 지우거나 바꾸지 않는다.
 4. prop 이름은 `docs/conventions.md`를 따른다. `variant`와 `size`에는 기본값을 둔다.
-5. 색은 시맨틱 토큰만 쓴다. `bg-primary` 위의 글자는 `text-fg-on-primary`, 강조색 글자는 `text-primary-fg`다.
-6. `docs/choosing.md`에 비슷한 컴포넌트와 비교한 고르는 기준을 적는다.
-7. `npm run docs`로 문서를 만든다. `llms.txt`, `docs/components/`, `docs/manifest.json`은 직접 고치지 않는다.
+5. 테마가 닿도록 아래 것만 쓴다. 직접 쓰면 검사가 실패한다.
+   - 아이콘: `@/components/_shared/icons`. 새 아이콘은 `src/theme/icons.ts`에도 더한다.
+   - `document.body`에 그리기: `@/lib/Portal`의 `Portal`이나 `_shared/floating-portal`의 `FloatingPortal`.
+   - 움직임: CSS는 `duration-control`이나 `duration-(--duration-fast)`, motion은 `_shared/themed-motion`의 `seconds()`, `spring()`, `useStillMotion()`.
+6. 색은 시맨틱 토큰만 쓴다. `bg-primary` 위의 글자는 `text-fg-on-primary`, 강조색 글자는 `text-primary-fg`다.
+7. `docs/choosing.md`에 비슷한 컴포넌트와 비교한 고르는 기준을 적는다.
+8. `npm run docs`로 문서를 만든다. `llms.txt`, `docs/components/`, `docs/manifest.json`은 직접 고치지 않는다.
+
+`src/styles/semantic.css`나 `src/styles/themes/`를 고쳤으면 `npm run tokens`로 `scopes.css`를 다시 만든다.
 
 예외가 필요하면 `scripts/check-components.mjs`의 예외 목록에 이유와 함께 적는다.
 

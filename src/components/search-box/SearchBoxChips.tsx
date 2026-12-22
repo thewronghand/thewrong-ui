@@ -31,7 +31,7 @@ export function SearchBoxChips({ chips, onRemove }: Props) {
             onClick={() => onRemove(chip.key)}
             // 길어지면 max-w로 자르고 valueLabel에서 truncate. multi-select가 많이 선택될 때
             // 한 칩이 너비 독점하지 않게. 전체 텍스트는 Tooltip으로 hover 시 노출.
-            className="inline-flex max-w-65 items-center gap-1.5 rounded-full border border-primary-border bg-primary-subtle px-2 py-0.5 text-xs text-primary-fg transition-colors hover:bg-button-secondary-hover"
+            className="inline-flex max-w-65 items-center gap-1.5 rounded-chip border border-primary-border bg-primary-subtle px-2 py-0.5 text-xs text-primary-fg transition-colors hover:bg-button-secondary-hover"
             aria-label={`${chip.label} 필터 제거`}
           >
             <span className="shrink-0 text-fg-subtle">{chip.label}</span>

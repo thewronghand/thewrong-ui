@@ -210,7 +210,7 @@ export function ColumnPresetSelector<T>({
     <div className={cn("inline-flex", className)}>
       <div
         {...slot("table-column-settings")}
-        className="inline-flex h-7.5 items-center gap-0 rounded-full bg-bg-subtle p-0.75 sm:h-8.5"
+        className="inline-flex h-7.5 items-center gap-0 rounded-chip bg-bg-subtle p-0.75 sm:h-8.5"
         role="group"
         aria-label="컬럼 프리셋 선택"
       >
@@ -226,7 +226,7 @@ export function ColumnPresetSelector<T>({
                   ? "저장하지 않은 변경이 있어요"
                   : "테이블 프리셋 설정",
                 className:
-                  "relative ml-1 flex h-6 w-6 items-center justify-center rounded-full text-icon-secondary transition-colors hover:text-icon-primary sm:h-7 sm:w-7",
+                  "relative ml-1 flex h-6 w-6 items-center justify-center rounded-chip text-icon-secondary transition-colors hover:text-icon-primary sm:h-7 sm:w-7",
               }
             : getReferenceProps({
                 type: "button",
@@ -235,7 +235,7 @@ export function ColumnPresetSelector<T>({
                   ? "저장하지 않은 변경이 있어요"
                   : "테이블 프리셋 설정",
                 className:
-                  "relative ml-1 flex h-6 w-6 items-center justify-center rounded-full text-icon-secondary transition-colors hover:text-icon-primary sm:h-7 sm:w-7",
+                  "relative ml-1 flex h-6 w-6 items-center justify-center rounded-chip text-icon-secondary transition-colors hover:text-icon-primary sm:h-7 sm:w-7",
               }))}
         >
           <Settings className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
@@ -270,14 +270,14 @@ export function ColumnPresetSelector<T>({
                     : `프리셋 ${num} 기본값으로 초기화`
               }
               className={cn(
-                "relative inline-flex h-6 w-8 items-center justify-center rounded-full px-2.5 py-1 text-sm font-medium transition-colors sm:h-7 sm:w-20",
+                "relative inline-flex h-6 w-8 items-center justify-center rounded-chip px-2.5 py-1 text-sm font-medium transition-colors sm:h-7 sm:w-20",
                 isActive ? "text-fg-default" : "text-fg-muted",
               )}
             >
               {isActive && (
                 <motion.span
                   layoutId={`preset-active-${indicatorId}`}
-                  className="absolute inset-0 rounded-full bg-bg-surface shadow-control"
+                  className="absolute inset-0 rounded-chip bg-bg-surface shadow-control"
                   transition={spring(38, 500)}
                 />
               )}

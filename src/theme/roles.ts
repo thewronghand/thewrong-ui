@@ -139,7 +139,9 @@ export function accentColors(mode: ThemeMode, accent: string, surfaces: Surfaces
   const isLight = mode === "light";
   const primary = visibleFill(mode, normalizeHex(accent), palette, surfaces);
   const { text, hover, active } = fillStates(primary);
-  const subtle = isLight ? palette[50] : palette[950];
+  // 물든 페이지 위에서는 가장 옅은 단계가 배경에 묻힌다.
+  const isBlended = isLight && contrast(palette[50], surfaces["--color-bg-page"]) < 1.05 && surfaces["--color-bg-page"] !== "#ffffff";
+  const subtle = isLight ? palette[isBlended ? 100 : 50] : palette[950];
   const selected = isLight ? [palette[50], palette[100]] as const : [palette[950], palette[900]] as const;
   const steps = isLight ? DARKER : LIGHTER;
   const foreground = pick(palette, from(steps, isLight ? 600 : 300), [...planes, subtle], 4.5);

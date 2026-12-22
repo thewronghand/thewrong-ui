@@ -41,8 +41,8 @@ import { NumberInput } from "@thewrong/ui/number-input";
 | `min` | `number` |  | 허용할 최솟값. |
 | `step` | `number` | `1` | ↑·↓ 키로 더하고 빼는 단위. Shift와 함께 누르면 10배. `decimalPlaces` 자릿수로 나타낼 수 있는 양수로 지정한다. 더 작은 단위는 버려져 값이 바뀌지 않는다. 기본 1. |
 | `hasError` | `boolean` | `false` | 텍스트 필드의 에러 여부 |
-| `suffix` | `string` |  | 입력 필드 뒤에 표시될 텍스트 (예: "원", "%"). 우측 슬롯의 가장 좌측. |
 | `badge` | `ReactNode` |  | 우측 가장 끝에 표시할 뱃지/라벨 ReactNode. 단위 표시나 상태 라벨용. |
+| `suffix` | `string` |  | 입력 필드 뒤에 표시될 텍스트 (예: "원", "%"). 우측 슬롯의 가장 좌측. |
 | `allowNegative` | `boolean` | `false` | 음수 입력 허용. 기본 false. |
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.

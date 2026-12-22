@@ -15,18 +15,22 @@ export interface TextScale {
   ratio?: number;
 }
 
-const RADIUS_NAMES = ["control-mini", "control-small", "control-medium", "control-large", "surface", "badge", "checkbox", "toast", "sheet", "tooltip"];
+const RADIUS_NAMES = ["control-mini", "control-small", "control-medium", "control-large", "surface", "badge", "checkbox", "toast", "sheet", "tooltip", "chip"];
 const RADIUS_VALUES: Record<RadiusPreset, readonly number[]> = {
-  none: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  small: [2, 3, 4, 4, 4, 2, 2, 4, 6, 2],
-  medium: [5, 7, 9, 10, 12, 5, 4, 12, 16, 6],
-  large: [8, 11, 14, 16, 20, 8, 6, 18, 24, 10],
-  full: [9999, 9999, 9999, 9999, 24, 9999, 6, 24, 28, 12],
+  none: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  small: [2, 3, 4, 4, 4, 2, 2, 4, 6, 2, 6],
+  medium: [5, 7, 9, 10, 12, 5, 4, 12, 16, 6, 9999],
+  large: [8, 11, 14, 16, 20, 8, 6, 18, 24, 10, 9999],
+  full: [9999, 9999, 9999, 9999, 24, 9999, 6, 24, 28, 12, 9999],
 };
 
 /** 숫자는 중간 크기 컨트롤의 반경(px)이다. 나머지는 medium과 같은 비율로 맞춘다. */
 export function radiusTokens(radius: RadiusPreset | number): Shape {
-  const values = typeof radius === "number" ? RADIUS_VALUES.medium.map((value) => Math.round((value * radius) / 9)) : RADIUS_VALUES[radius];
+  const values =
+    typeof radius === "number"
+      ? // 칩은 각진 테마에서만 함께 각지고, 그 밖에는 알약 모양을 지킨다.
+        RADIUS_VALUES.medium.map((value) => (value === 9999 ? (radius <= 4 ? Math.round(radius * 1.5) : value) : Math.round((value * radius) / 9)))
+      : RADIUS_VALUES[radius];
   return Object.fromEntries(RADIUS_NAMES.map((name, index) => [`--radius-${name}`, `${values[index]}px`]));
 }
 

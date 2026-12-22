@@ -6,8 +6,8 @@ import { STATUS_TEXT_CLASS, STATUS_WEAK_CLASS, type StatusColor } from "@/compon
 import { cn } from "@/lib/utils";
 import type { CustomVariant } from "@/theme";
 
+export type AlertColor = "neutral" | "success" | "warning" | "error" | "info" | CustomVariant<"alert">;
 type BuiltInColor = Exclude<StatusColor, "primary">;
-export type AlertColor = BuiltInColor | CustomVariant<"alert">;
 
 const ICON: Record<BuiltInColor, typeof Info> = {
   neutral: Info,

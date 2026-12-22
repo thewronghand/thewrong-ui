@@ -181,7 +181,7 @@ function ToolbarSummary({
   const triggerLabel = `총 ${totalPrefix ? `${totalPrefix} ` : ""}${totalElements?.toLocaleString() ?? 0}${totalUnit}`;
   const triggerInteractive = collapsible && items.length > 0 && isMobile;
   const triggerClassName =
-    "inline-flex items-center gap-1 rounded-full border border-border-subtle px-2.5 py-1 text-sm font-medium text-fg-muted";
+    "inline-flex items-center gap-1 rounded-chip border border-border-subtle px-2.5 py-1 text-sm font-medium text-fg-muted";
   const triggerNode = hasTrigger ? (
     triggerInteractive ? (
       <button
@@ -345,7 +345,7 @@ function ToolbarSummaryItem({
   return (
     <span
       {...slot("toolbar-summary-item", { variant: key })}
-      className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-medium", SUMMARY_ITEM_VARIANT_CLASSES[key], className)}
+      className={cn("inline-flex items-center gap-1 rounded-chip px-2.5 py-1 text-sm font-medium", SUMMARY_ITEM_VARIANT_CLASSES[key], className)}
     >
       {children}
     </span>

@@ -997,6 +997,18 @@
       ]
     },
     {
+      "name": "theme-scope",
+      "title": "ThemeScope",
+      "category": "유틸",
+      "summary": "화면의 한 부분에만 다른 테마나 다크 모드 쓰기",
+      "specifier": "@thewrong/ui/theme-scope",
+      "file": "docs/components/theme-scope.md",
+      "peers": [],
+      "exports": [
+        "ThemeScope"
+      ]
+    },
+    {
       "name": "time-picker",
       "title": "TimePicker",
       "category": "날짜",
@@ -1203,16 +1215,20 @@
       "name": "theme",
       "title": "테마 만들기",
       "category": "유틸",
-      "summary": "강조색 하나나 컴포넌트별 모양으로 테마 CSS 만들기",
+      "summary": "기준 색 몇 개로 테마 CSS를 만들고 컴포넌트 모양, variant, 아이콘까지 바꾸기",
       "specifier": "@thewrong/ui/theme",
       "file": "docs/components/theme.md",
       "peers": [],
       "exports": [
         "buildThemeCss",
+        "buildVariantTypes",
         "describeContrastProblem",
         "createPalette",
         "PALETTE_STEPS",
-        "defineTheme"
+        "defineTheme",
+        "ICONS",
+        "MOTION_PRESETS",
+        "RADIUS_PRESETS"
       ]
     }
   ]

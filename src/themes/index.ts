@@ -42,7 +42,7 @@ export const honey = defineTheme({
 export const moss = defineTheme({
   name: "moss",
   accent: ["#3f6b3a", "#8fbf7f"],
-  neutral: "#7d8a5c",
+  neutral: "#86856a",
   success: "#4b8b3b",
   warning: "#c98a1b",
   error: "#b3402e",
@@ -63,6 +63,9 @@ export const ink = defineTheme({
   name: "ink",
   accent: ["#111111", "#f2f2f2"],
   neutral: "#808080",
+  success: "#1f8a4c",
+  warning: "#c77700",
+  error: "#c8281e",
   info: "#3a5ccc",
   radius: "none",
   motion: "fast",

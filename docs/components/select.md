@@ -57,13 +57,13 @@ import { Select, MultiSelect } from "@thewrong/ui/select";
 | `placeholder` | `string` | `"선택해주세요"` | placeholder 텍스트 (첫 번째 옵션의 라벨로 표시) |
 | `hasError` | `boolean` | `false` | Select 필드의 에러 여부 |
 | `clearable` | `boolean` | `false` | 값이 있을 때 우측에 X 버튼(CircleX)을 노출. 클릭 시 onValueChange로 빈 값을 emit. disabled에서는 노출하지 않는다. trailingIcon 다음, badge 앞. |
+| `badge` | `ReactNode` |  | chevron 바로 앞에 표시할 뱃지/라벨 ReactNode. |
 | `help` | `ReactNode` |  | Select 필드의 하단의 도움말 |
 | `containerProps` | `Omit<DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref">` |  | 컨테이너의 추가 props. className은 기본 클래스와 병합한다(예: { className: "w-40" }). |
 | `labelOption` | `"appear" \| "sustain"` | `"appear"` | label 표시 방식 'appear': value가 있을 때만 label이 보여요 'sustain': 항상 label이 보여요 |
 | `labelMode` | `"floating"` |  | 라벨 모드. `"floating"`이면 라벨이 필드 안(placeholder 자리)에 있다가 값이 있거나 포커스·열림이면 위 테두리의 노치(테두리가 끊긴 틈)로 작게 떠오른다. 필드 위 라벨 줄이 없어 세로 공간을 아낀다. - 이 모드에서는 `labelOption`을 보지 않는다(필드 위 라벨을 따로 그리지 않음). `<label for>` 연결은 같다. - 라벨이 placeholder 자리를 대신하므로 placeholder는 떠오른 뒤(포커스·열림이고 값이 없을 때)에만 보인다. - 노치는 테두리를 끊어 만들므로 필드 바깥 배경색과 무관하다(배경 띠를 깔지 않는다). - 쉬는 라벨은 트리거 텍스트 영역 폭까지만 쓰고 넘치면 말줄임한다(suffix·trailingIcon·badge·clearable과 겹치지 않게 폭을 잰다). 긴 라벨은 떠오른 뒤 온전히 보인다. - **box variant 전용** — line/big/hero는 테두리 모양이 달라 노치를 만들 수 없으므로 무시하고 `labelOption`대로 그린다. - 떠오른 라벨은 노치가 위 테두리에 걸치므로 필드 위로 약 7px(라벨 줄 상자 기준) 나온다. `overflow-hidden` 부모 안에 두면 잘리므로 필드 위에 그만큼 여백(예: 부모 `pt-2`)을 둔다. - readOnly 분기는 없다 — box variant에 readOnly 전용 스타일이 없어서(Select에는 readOnly prop도 없다). - 이 모드에서 `className`은 트리거가 아니라 노치 프레임에 붙는다(`className` 참고). - `Select`·`MultiSelect`가 같은 계약을 쓴다. |
 | `floatingLabelFilled` | `boolean` | `false` | 플로팅 라벨이 떠올랐을 때 비활성 필드라면 라벨 뒤를 필드색(`bg-bg-disabled`)으로 채워 탭처럼 보이게 한다. 기본은 채우지 않는다(노치만). 비활성일 때만 채운다 — readOnly 분기는 없다(box variant에 readOnly 스타일이 없어서). |
 | `suffix` | `string` |  | 트리거 텍스트 뒤에 붙는 단위 텍스트 (예: "원"). chevron 앞쪽 슬롯의 가장 좌측. |
-| `badge` | `ReactNode` |  | chevron 바로 앞에 표시할 뱃지/라벨 ReactNode. |
 | `containerRef` | `Ref<HTMLDivElement>` |  | 컨테이너의 ref |
 | `data-testid` | `string` |  | 테스트 ID (data-testid) |
 | `onValueChange` | `(value: string) => void` |  | 값 변경 콜백. clearable로 비울 때도 빈 문자열로 호출. |
@@ -111,13 +111,13 @@ import { Select, MultiSelect } from "@thewrong/ui/select";
 | `placeholder` | `string` | `"선택해주세요"` | placeholder 텍스트 (첫 번째 옵션의 라벨로 표시) |
 | `hasError` | `boolean` | `false` | Select 필드의 에러 여부 |
 | `clearable` | `boolean` | `false` | 값이 있을 때 우측에 X 버튼(CircleX)을 노출. 클릭 시 onValueChange로 빈 값을 emit. disabled에서는 노출하지 않는다. trailingIcon 다음, badge 앞. |
+| `badge` | `ReactNode` |  | chevron 바로 앞에 표시할 뱃지/라벨 ReactNode. |
 | `help` | `ReactNode` |  | Select 필드의 하단의 도움말 |
 | `containerProps` | `Omit<DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref">` |  | 컨테이너의 추가 props. className은 기본 클래스와 병합한다(예: { className: "w-40" }). |
 | `labelOption` | `"appear" \| "sustain"` | `"appear"` | label 표시 방식 'appear': value가 있을 때만 label이 보여요 'sustain': 항상 label이 보여요 |
 | `labelMode` | `"floating"` |  | 라벨 모드. `"floating"`이면 라벨이 필드 안(placeholder 자리)에 있다가 값이 있거나 포커스·열림이면 위 테두리의 노치(테두리가 끊긴 틈)로 작게 떠오른다. 필드 위 라벨 줄이 없어 세로 공간을 아낀다. - 이 모드에서는 `labelOption`을 보지 않는다(필드 위 라벨을 따로 그리지 않음). `<label for>` 연결은 같다. - 라벨이 placeholder 자리를 대신하므로 placeholder는 떠오른 뒤(포커스·열림이고 값이 없을 때)에만 보인다. - 노치는 테두리를 끊어 만들므로 필드 바깥 배경색과 무관하다(배경 띠를 깔지 않는다). - 쉬는 라벨은 트리거 텍스트 영역 폭까지만 쓰고 넘치면 말줄임한다(suffix·trailingIcon·badge·clearable과 겹치지 않게 폭을 잰다). 긴 라벨은 떠오른 뒤 온전히 보인다. - **box variant 전용** — line/big/hero는 테두리 모양이 달라 노치를 만들 수 없으므로 무시하고 `labelOption`대로 그린다. - 떠오른 라벨은 노치가 위 테두리에 걸치므로 필드 위로 약 7px(라벨 줄 상자 기준) 나온다. `overflow-hidden` 부모 안에 두면 잘리므로 필드 위에 그만큼 여백(예: 부모 `pt-2`)을 둔다. - readOnly 분기는 없다 — box variant에 readOnly 전용 스타일이 없어서(Select에는 readOnly prop도 없다). - 이 모드에서 `className`은 트리거가 아니라 노치 프레임에 붙는다(`className` 참고). - `Select`·`MultiSelect`가 같은 계약을 쓴다. |
 | `floatingLabelFilled` | `boolean` | `false` | 플로팅 라벨이 떠올랐을 때 비활성 필드라면 라벨 뒤를 필드색(`bg-bg-disabled`)으로 채워 탭처럼 보이게 한다. 기본은 채우지 않는다(노치만). 비활성일 때만 채운다 — readOnly 분기는 없다(box variant에 readOnly 스타일이 없어서). |
 | `suffix` | `string` |  | 트리거 텍스트 뒤에 붙는 단위 텍스트 (예: "원"). chevron 앞쪽 슬롯의 가장 좌측. |
-| `badge` | `ReactNode` |  | chevron 바로 앞에 표시할 뱃지/라벨 ReactNode. |
 | `containerRef` | `Ref<HTMLDivElement>` |  | 컨테이너의 ref |
 | `data-testid` | `string` |  | 테스트 ID (data-testid) |
 | `onValueChange` | `(values: string[]) => void` |  | 값 변경 콜백. options 순서를 보존한 배열로 전달. |

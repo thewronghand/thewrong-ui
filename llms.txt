@@ -142,7 +142,8 @@ import { Modal } from "@thewrong/ui/modal";
 
 ## 유틸
 
+- [ThemeScope](docs/components/theme-scope.md): 화면의 한 부분에만 다른 테마나 다크 모드 쓰기. `@thewrong/ui/theme-scope`
 - [VisuallyHidden](docs/components/visually-hidden.md): 화면에는 숨기고 스크린리더에만 읽히는 글자. `@thewrong/ui/visually-hidden`
 - [훅](docs/components/hooks.md): 화면 크기, 스크롤, 포커스, 무한 스크롤 등 화면 코드에서 쓰는 훅. `@thewrong/ui/hooks`
 - [유틸](docs/components/lib.md): 클래스 병합 cn, Portal, 오버레이 순서 관리. `@thewrong/ui/lib`
-- [테마 만들기](docs/components/theme.md): 강조색 하나나 컴포넌트별 모양으로 테마 CSS 만들기. `@thewrong/ui/theme`
+- [테마 만들기](docs/components/theme.md): 기준 색 몇 개로 테마 CSS를 만들고 컴포넌트 모양, variant, 아이콘까지 바꾸기. `@thewrong/ui/theme`
