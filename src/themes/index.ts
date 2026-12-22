@@ -52,7 +52,14 @@ export const harbor = defineTheme({
   conditions: [{ when: { pointer: "coarse" }, text: { base: 16 } }],
 });
 
-const INVERTED = { backgroundColor: "var(--color-primary)", color: "var(--color-fg-on-primary)" };
+/** 글자색과 배경색을 뒤집는다. 안에 있는 흐린 글자와 아이콘도 같은 색으로 맞춘다. */
+const INVERTED = {
+  backgroundColor: "var(--color-primary)",
+  color: "var(--color-fg-on-primary)",
+  "--color-fg-muted": "var(--color-fg-on-primary)",
+  "--color-fg-subtle": "var(--color-fg-on-primary)",
+  "--color-icon-secondary": "var(--color-fg-on-primary)",
+};
 /** 상자의 선과 제목. 라이트는 검정, 다크는 호박색이다. */
 const FRAME: [string, string] = ["#1c1b19", "#ffb000"];
 const frame = (line: string): [string, string] => [`${line} ${FRAME[0]}`, `${line} ${FRAME[1]}`];
