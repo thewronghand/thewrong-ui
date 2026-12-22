@@ -7,10 +7,15 @@ import type { InputProps } from "./types";
 
 export interface DecimalInputProps extends Omit<
   InputProps,
-  "value" | "defaultValue" | "onChange" | "type" | "step"
+  "value" | "defaultValue" | "onChange" | "onValueChange" | "type" | "step"
 > {
+  /** 제어 값. `null`과 `undefined`는 빈 칸이다. */
   value?: string | number | null;
+  /** 제어하지 않을 때의 처음 값. */
   defaultValue?: string | number | null;
+  /** 유효한 값이 되면 문자열로 전달한다. */
+  onValueChange?: (value: string) => void;
+  /** @deprecated `onValueChange`를 쓴다. 둘 다 주면 둘 다 불린다. */
   onChange?: (value: string) => void;
   /** 허용할 소수 자릿수. 0 이상의 유한한 정수로 지정한다. 기본 2. */
   decimalPlaces?: number;
@@ -18,7 +23,9 @@ export interface DecimalInputProps extends Omit<
   allowNegative?: boolean;
   /** 빈 값을 onChange로 전달할지 여부. 기본 false. */
   emitEmpty?: boolean;
+  /** 허용할 최솟값. */
   min?: number;
+  /** 허용할 최댓값. */
   max?: number;
   /** ↑·↓ 키로 더하고 빼는 단위. Shift와 함께 누르면 10배. `decimalPlaces` 자릿수로 나타낼 수 있는
    * 양수로 지정한다. 더 작은 단위는 버려져 값이 바뀌지 않는다. 기본 1. */
@@ -38,13 +45,14 @@ function asText(value: string | number | null | undefined): string {
  * Shift 선택은 하지 않으며, onKeyDown에서 preventDefault하면 값을 바꾸지 않는다.
  * decimalPlaces보다 긴 제어 값은 이때 그 자릿수로 잘린다.
  * 역할은 글자를 직접 치는 칸이라 textbox로 둔다. 단위나 범위를 보조기술에 알리려면 aria-describedby로 연결한다.
- * Input의 variant는 필수이며 소수점 자릿수와 범위는 호출부에서 지정한다. */
+ * 소수점 자릿수와 범위는 호출부에서 지정한다. */
 export const DecimalInput = forwardRef<HTMLInputElement, DecimalInputProps>(
   (
     {
       value,
       defaultValue,
       onChange,
+      onValueChange,
       decimalPlaces = 2,
       allowNegative = false,
       emitEmpty = false,
@@ -70,6 +78,11 @@ export const DecimalInput = forwardRef<HTMLInputElement, DecimalInputProps>(
       }
     }, [controlled, value]);
 
+    const emit = (next: string) => {
+      onChange?.(next);
+      onValueChange?.(next);
+    };
+
     const accept = (next: string) => {
       const outcome = validateDecimalDraft(next, {
         decimalPlaces,
@@ -80,10 +93,10 @@ export const DecimalInput = forwardRef<HTMLInputElement, DecimalInputProps>(
       if (outcome === "reject") return;
       setDraft(next);
       if (outcome === "empty") {
-        if (emitEmpty) onChange?.(next);
+        if (emitEmpty) emit(next);
       } else if (outcome === "value") {
         setLastValid(next);
-        onChange?.(next);
+        emit(next);
       }
     };
 

@@ -1,3 +1,6 @@
+import { useCallback, useMemo, useState } from "react";
+
+import { FieldContext } from "@/components/_shared/field-context";
 import { cn } from "@/lib/utils";
 import type { FieldProps } from "./types";
 
@@ -14,17 +17,21 @@ import type { FieldProps } from "./types";
  * 라벨 + 우측 보조 텍스트 + 컨트롤을 묶는 폼 필드 래퍼.
  * 모달 폼 및 일반 폼에서 공통 사용.
  *
+ * 안에 든 `Input`·`Textarea`·`Select`·`MultiSelect`·`DateInput`·`TimeInput`·`SegmentedCodeInput` 중 첫 컨트롤과
+ * 라벨을 자동으로 잇고, 안에 든 `FieldMessage`를 그 컨트롤의 설명으로 연결한다.
+ * 네이티브 `<input>`이나 직접 만든 컨트롤에는 `htmlFor`와 `id`를 준다.
+ *
  * @example
  * ```tsx
  * <Field label="이름" required>
- *   <Input variant="box" placeholder="이름을 입력하세요" />
+ *   <Input placeholder="이름을 입력하세요" />
  * </Field>
  * ```
  *
  * @example
  * ```tsx
  * <Field label="금액" rightLabel="최대 100만원">
- *   <Input variant="box" suffix="원" />
+ *   <Input suffix="원" />
  * </Field>
  * ```
  */
@@ -40,6 +47,21 @@ export function Field({
   // ReactNode rightLabel은 자체 사이즈를 가진 요소(버튼·뱃지 등)일 수 있어 행 높이를 강제하면 잘린다.
   // string rightLabel일 때만 행 높이를 h-4(16px)로 고정해 라벨 행 시프트를 막는다.
   // rightLabel 없을 때도 동일하게 고정해 일관된 라벨 행 높이를 보장.
+  const [controlIds, setControlIds] = useState<readonly string[]>([]);
+  const [messageIds, setMessageIds] = useState<readonly string[]>([]);
+  const registerControl = useCallback((id: string) => {
+    setControlIds((ids) => [...ids, id]);
+    return () => setControlIds((ids) => ids.filter((item) => item !== id));
+  }, []);
+  const registerMessage = useCallback((id: string) => {
+    setMessageIds((ids) => [...ids, id]);
+    return () => setMessageIds((ids) => ids.filter((item) => item !== id));
+  }, []);
+  const context = useMemo(
+    () => ({ registerControl, registerMessage, messageIds: messageIds.join(" ") || undefined }),
+    [registerControl, registerMessage, messageIds],
+  );
+
   const hasNodeRight = rightLabel != null && typeof rightLabel !== "string";
 
   return (
@@ -51,7 +73,7 @@ export function Field({
         )}
       >
         <label
-          htmlFor={htmlFor}
+          htmlFor={htmlFor ?? controlIds[0]}
           className="block text-xs leading-4 font-medium text-fg-muted"
         >
           {label}
@@ -80,7 +102,7 @@ export function Field({
           rightLabel
         )}
       </div>
-      {children}
+      <FieldContext.Provider value={context}>{children}</FieldContext.Provider>
     </div>
   );
 }

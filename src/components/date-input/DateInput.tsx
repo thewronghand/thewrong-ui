@@ -1,19 +1,32 @@
 import { Calendar } from "lucide-react";
 
+import { useFieldControl } from "@/components/_shared/field-context";
 import { DatePicker } from "@/components/date-picker";
 import { cn } from "@/lib/utils";
 
-interface Props {
+export interface DateInputProps {
   /** yyyy-MM-dd 또는 빈 문자열. */
   value: string;
-  onChange: (next: string) => void;
+  /** 직접 입력하거나 달력에서 고르면 새 날짜(yyyy-MM-dd, 지우면 빈 문자열)로 호출한다. */
+  onValueChange?: (value: string) => void;
+  /** @deprecated `onValueChange`를 쓴다. 인자는 같다. */
+  onChange?: (next: string) => void;
+  /** 입력 id. 생략하면 자동으로 만들고, `Field` 안에서는 라벨과 자동으로 연결된다. */
+  id?: string;
+  /** @default "small" */
   size?: "mini" | "small";
+  /** 보이는 라벨이 없을 때 쓰는 접근성 이름. `Field` 안에서는 생략한다. */
   ariaLabel?: string;
+  /** 오류 상태. 테두리를 오류 색으로 바꾸고 `aria-invalid`를 준다. @default false */
+  hasError?: boolean;
+  /** 추가로 연결할 설명 요소의 id. `FieldMessage`는 자동으로 연결된다. */
+  "aria-describedby"?: string;
   /**
    * SearchBox 플로팅 라벨 패턴을 적용한다. 지정하면 상단에 작은 라벨이 부유로 떠 다른 검색 필드와
    * 같은 톤. 값 없음 + 미포커스면 인풋 중앙 placeholder 위치, 포커스/값 있음이면 상단 보더 위.
    */
   label?: string;
+  /** 입력 상자에 병합하는 클래스. 폭은 `w-full`처럼 정한다. */
   className?: string;
   /**
    * true면 trailing 캘린더 버튼이 모바일에서도 popover로만 떠 자체 바텀시트를 만들지 않는다.
@@ -32,13 +45,29 @@ interface Props {
  */
 export function DateInput({
   value,
+  onValueChange,
   onChange,
+  id,
   size = "small",
   ariaLabel,
+  hasError = false,
+  "aria-describedby": ariaDescribedBy,
   label,
   className = "",
   disableMobileSheet,
-}: Props) {
+}: DateInputProps) {
+  const { controlProps } = useFieldControl({
+    id,
+    label,
+    isLabelVisible: false,
+    hasError,
+    "aria-label": ariaLabel,
+    "aria-describedby": ariaDescribedBy,
+  });
+  const emitChange = (next: string) => {
+    onValueChange?.(next);
+    onChange?.(next);
+  };
   // DateInput mini/small은 avocado의 다른 필드 small/medium 높이에 대응한다.
   const isMini = size === "mini";
   const inputHeight = isMini ? "h-control-small" : "h-control-medium";
@@ -55,6 +84,7 @@ export function DateInput({
     inputHeight,
     wrapperWidth,
     wrapperPad,
+    hasError && "border-border-danger focus-within:border-border-danger",
     className,
   );
   // value 비어있으면 placeholder만 보이는 상태 — placeholder 색을 fg-subtle로 강제.
@@ -72,10 +102,10 @@ export function DateInput({
       <input
         type="date"
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(e) => emitChange(e.target.value)}
         min="1900-01-01"
         max="9999-12-31"
-        aria-label={ariaLabel ?? label}
+        {...controlProps}
         className={cn(
           "search-box-date-input flex-1 bg-transparent outline-none",
           inputTextSize,
@@ -84,7 +114,7 @@ export function DateInput({
       />
       <DatePicker
         value={value || null}
-        onApply={(next) => onChange(next)}
+        onValueChange={emitChange}
         disableMobileSheet={disableMobileSheet}
       >
         <button

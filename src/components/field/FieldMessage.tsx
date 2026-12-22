@@ -1,5 +1,6 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import { useContext, useEffect, useId, type HTMLAttributes, type ReactNode } from "react";
 
+import { FieldContext } from "@/components/_shared/field-context";
 import { AnimatedHeight } from "@/components/animated-height";
 
 export interface FieldMessageProps extends Omit<
@@ -14,6 +15,7 @@ export interface FieldMessageProps extends Omit<
 /**
  * 폼 컨트롤 아래의 도움말·검증 메시지 영역.
  *
+ * `Field` 안에 두면 첫 컨트롤의 `aria-describedby`로 자동 연결된다.
  * 조건부 메시지를 애니메이션하려면 컴포넌트 자체는 유지하고 children만 바꾼다.
  *
  * @example
@@ -26,9 +28,19 @@ export interface FieldMessageProps extends Omit<
 export function FieldMessage({
   children,
   animated = false,
+  id,
   ...messageProps
 }: FieldMessageProps) {
-  const message = children ? <div {...messageProps}>{children}</div> : null;
+  const generatedId = useId();
+  const messageId = id ?? generatedId;
+  const hasMessage = Boolean(children);
+  const registerMessage = useContext(FieldContext)?.registerMessage;
+  useEffect(
+    () => (hasMessage ? registerMessage?.(messageId) : undefined),
+    [hasMessage, registerMessage, messageId],
+  );
+
+  const message = children ? <div {...messageProps} id={registerMessage ? messageId : id}>{children}</div> : null;
 
   if (!animated) return message;
 

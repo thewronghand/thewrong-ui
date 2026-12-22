@@ -3,7 +3,9 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export interface InfoTooltipProps {
+  /** 도움말 내용. */
   content: ReactNode;
+  /** 뜨는 방향. */
   position?: "top" | "bottom" | "left" | "right";
 }
 

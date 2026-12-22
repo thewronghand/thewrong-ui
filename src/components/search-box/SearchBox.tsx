@@ -107,7 +107,7 @@ export function SearchBox({
         )}
 
         <StandardModal
-          isOpen={isSheetOpen}
+          open={isSheetOpen}
           onClose={() => setIsSheetOpen(false)}
           title="필터"
           primaryAction={{

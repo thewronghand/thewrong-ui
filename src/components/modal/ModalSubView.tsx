@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import {
+  useCallback,
   useContext,
   useEffect,
   useId,
@@ -15,9 +16,13 @@ import { cn } from "@/lib/utils";
 import { ModalFocusTrapContext } from "./ModalFocusTrapContext";
 
 export interface ModalSubViewProps {
+  /** 열림 상태. */
   open: boolean;
-  /** 뒤로가기 버튼 / ESC 키로 트리거됨. */
-  onBack: () => void;
+  /** 뒤로가기 버튼이나 ESC로 닫아야 할 때 `false`로 호출한다. */
+  onOpenChange?: (open: boolean) => void;
+  /** 뒤로가기 버튼이나 ESC를 누르면 호출한다. `onOpenChange`와 함께 주면 둘 다 호출한다. */
+  onBack?: () => void;
+  /** 서브뷰 머리글 제목. */
   title?: ReactNode;
   /** 헤더 우측에 추가 액션. 예: 새로고침 버튼. */
   headerRight?: ReactNode;
@@ -64,16 +69,16 @@ export interface ModalSubViewProps {
  * 가지 않는다 — 화면에 보이고 마우스로 누를 수 있는 요소는 키보드로도 닿아야 하기 때문이다.
  * 부모와 서브뷰가 같은 커밋에서 함께 열리는 경우도 지원한다.
  *
- * **ESC 동작**: SubView가 열려있는 동안 ESC는 SubView의 `onBack`을 부르고 모달은 유지된다.
+ * **ESC 동작**: SubView가 열려있는 동안 ESC는 SubView의 `onOpenChange(false)`와 `onBack`을 부르고 모달은 유지된다.
  * 부모가 열린 서브뷰에 양보하므로 부모와 동시에 열려도 서브뷰부터 닫힌다.
  *
  * @example
  * ```tsx
  * const [subOpen, setSubOpen] = useState(false);
  *
- * <Modal isOpen={open} onClose={onClose} title="한도 수정">
+ * <Modal open={open} onOpenChange={setOpen} title="한도 수정">
  *   <button onClick={() => setSubOpen(true)}>변경 이력 보기</button>
- *   <ModalSubView open={subOpen} onBack={() => setSubOpen(false)} title="변경 이력">
+ *   <ModalSubView open={subOpen} onOpenChange={setSubOpen} title="변경 이력">
  *     <AuditLogList ... />
  *   </ModalSubView>
  * </Modal>
@@ -81,6 +86,7 @@ export interface ModalSubViewProps {
  */
 export function ModalSubView({
   open,
+  onOpenChange,
   onBack,
   title,
   headerRight,
@@ -89,6 +95,10 @@ export function ModalSubView({
   variant = "full",
   children,
 }: ModalSubViewProps) {
+  const goBack = useCallback(() => {
+    onBack?.();
+    onOpenChange?.(false);
+  }, [onBack, onOpenChange]);
   const overlayId = useId();
   const prefersReducedMotion = useReducedMotion();
   const [sheet, setSheet] = useState<HTMLDivElement | null>(null);
@@ -122,17 +132,17 @@ export function ModalSubView({
       if (e.key !== "Escape") return;
       // 부모와 동시에 열려 부모가 스택 top이 된 경우에도 등록된 서브뷰가 우선한다.
       if (!isTopSubView(overlayId)) return;
-      onBack();
+      goBack();
     };
     if (enabled) window.addEventListener("keydown", handleEsc);
     return () => window.removeEventListener("keydown", handleEsc);
-  }, [enabled, onBack, overlayId, isTopSubView]);
+  }, [enabled, goBack, overlayId, isTopSubView]);
 
   const header = (
     <div className="flex items-center gap-2 border-b border-border-subtle px-4 py-3">
       <button
         type="button"
-        onClick={onBack}
+        onClick={goBack}
         className="rounded-control-medium p-1 text-fg-muted transition-colors hover:bg-bg-subtle hover:text-fg-default"
         aria-label="뒤로 가기"
       >
@@ -179,7 +189,7 @@ export function ModalSubView({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
-              onClick={onBack}
+              onClick={goBack}
               // 시트 내부 로컬 백드롭 — 전역 bg-overlay(다크 60%)보다 약한 모드 불변 40%.
               // 이미 스크림 위에 뜬 시트를 한 번 더 덮으므로 독자 축으로 둔다(avocado와 동일).
               className="absolute inset-0 bg-black/40"

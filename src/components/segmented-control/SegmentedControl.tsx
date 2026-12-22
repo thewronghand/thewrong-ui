@@ -27,7 +27,7 @@ import type { SegmentedControlProps } from "./types";
  * <SegmentedControl
  *   aria-label="주기"
  *   value={period}
- *   onChange={setPeriod}
+ *   onValueChange={setPeriod}
  *   options={[
  *     { value: "month", label: "월간" },
  *     { value: "year", label: "연간" },
@@ -37,6 +37,7 @@ import type { SegmentedControlProps } from "./types";
  */
 export function SegmentedControl<V extends string>({
   value,
+  onValueChange,
   onChange,
   options,
   name,
@@ -177,7 +178,10 @@ export function SegmentedControl<V extends string>({
               value={option.value}
               checked={checked}
               disabled={itemDisabled}
-              onChange={() => onChange(option.value)}
+              onChange={() => {
+                onValueChange?.(option.value);
+                onChange?.(option.value);
+              }}
               onKeyDown={handleKeyDown}
             />
             {/* 세그먼트 칸 — 흰 바탕+테두리 컨테이너 안에서 칸이 폭을 균등

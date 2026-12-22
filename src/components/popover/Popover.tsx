@@ -1,4 +1,14 @@
-import { useState, type ReactNode } from "react";
+import {
+  cloneElement,
+  isValidElement,
+  version,
+  useState,
+  type HTMLProps,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
+  type RefCallback,
+} from "react";
 import {
   FloatingPortal,
   autoUpdate,
@@ -9,28 +19,60 @@ import {
   useDismiss,
   useFloating,
   useInteractions,
+  useMergeRefs,
   useRole,
 } from "@floating-ui/react";
 import { motion, AnimatePresence } from "motion/react";
 
+import { Button } from "@/components/button";
+import { UnstyledButton } from "@/components/unstyled-button";
 import { cn } from "@/lib/utils";
+
+/** `trigger` 함수가 받는 props. 실제 버튼 요소에 모두 펼친다. */
+export type PopoverTriggerProps = Record<string, unknown> & {
+  ref: RefCallback<HTMLElement>;
+};
+
+/** 스스로 포커스를 받는 요소인지. 감싸면 탭 정지가 두 번 생기므로 그 요소를 트리거로 쓴다. */
+function isInteractiveElement(
+  node: ReactNode,
+): node is ReactElement<HTMLProps<HTMLElement>> {
+  if (!isValidElement<HTMLProps<HTMLElement>>(node)) return false;
+  if (node.type === "a") return Boolean(node.props.href);
+  return (
+    node.type === "button" || node.type === Button || node.type === UnstyledButton
+  );
+}
+
+/** React 19는 ref가 props에, 18은 요소에 있다. */
+function getElementRef(node: ReactElement<HTMLProps<HTMLElement>>) {
+  return Number.parseInt(version, 10) >= 19
+    ? (node.props.ref as Ref<HTMLElement> | undefined)
+    : (node as unknown as { ref?: Ref<HTMLElement> }).ref;
+}
 
 export interface PopoverProps {
   /**
-   * 팝오버를 여는 트리거. **비대화형 노드(텍스트·아이콘·span 등)를 권장한다.**
-   * 래퍼 span이 `role="button"` + `tabIndex`로 버튼 시맨틱과 키보드 포커스를 부여하기 때문에,
-   * 이미 대화형인 요소(`<button>`/`<a>`)를 넘기면 포커스가 중첩되고 role이 겹친다.
-   * 대화형 트리거가 꼭 필요하면 그 요소를 직접 쓰지 말고 비대화형 콘텐츠로 감싸 전달할 것.
+   * 팝오버를 여는 트리거. 세 가지로 줄 수 있다.
+   *
+   * - `Button`·`UnstyledButton`·`<button>`·`<a href>`: 그 요소가 그대로 트리거가 된다. 감싸는 요소가 없다.
+   * - 글자·아이콘 같은 비대화형 노드: 키보드로 누를 수 있는 `role="button"` 요소로 감싼다.
+   * - 함수: 직접 만든 버튼 컴포넌트에 쓴다. 받은 props를 실제 버튼에 모두 펼치고 ref도 전달한다.
+   *   `trigger={(props) => <MyButton {...props}>메뉴</MyButton>}`
    */
-  trigger: ReactNode;
+  trigger: ReactNode | ((props: PopoverTriggerProps) => ReactNode);
   /**
    * 팝오버 내용. 함수로 주면 `close` 콜백을 주입받아 내부에서 팝오버를 닫을 수 있다
    * (예: 메뉴 항목 클릭 후 닫기). ReactNode를 그대로 줘도 된다.
    */
   content: ReactNode | ((close: () => void) => ReactNode);
-  /** 배치 방향. floating-ui 기반이라 공간 부족 시 자동 flip된다. 기본 bottom. */
+  /** 배치 방향. floating-ui 기반이라 공간 부족 시 자동 flip된다. @default "bottom" */
   placement?: "top" | "bottom" | "left" | "right";
-  /** 열림/닫힘 변화 콜백. 호출처가 open 상태에 따라 폴링 등을 제어할 때 사용. */
+  /** 지정하면 열림 상태를 제어한다. 생략하면 내부 상태를 사용한다. */
+  open?: boolean;
+  /** 제어하지 않을 때의 처음 열림 상태. @default false */
+  defaultOpen?: boolean;
+  /** 열림 상태가 바뀌어야 할 때 새 상태로 호출한다. */
   onOpenChange?: (open: boolean) => void;
   /**
    * 팝오버 카드(콘텐츠 박스)에 병합되는 클래스. 배경·패딩·폭 등을 덮을 때 쓴다.
@@ -53,7 +95,7 @@ export interface PopoverProps {
  * @example
  * ```tsx
  * <Popover
- *   trigger={<MoreIcon />}
+ *   trigger={<Button variant="secondary">더보기</Button>}
  *   content={(close) => (
  *     <button onClick={() => { edit(); close(); }}>수정</button>
  *   )}
@@ -64,14 +106,17 @@ export function Popover({
   trigger,
   content,
   placement = "bottom",
+  open,
+  defaultOpen = false,
   onOpenChange,
   className,
 }: PopoverProps) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(defaultOpen);
+  const isOpen = open ?? internalOpen;
 
-  const handleOpenChange = (open: boolean) => {
-    setIsOpen(open);
-    onOpenChange?.(open);
+  const handleOpenChange = (next: boolean) => {
+    if (open === undefined) setInternalOpen(next);
+    onOpenChange?.(next);
   };
 
   const { refs, floatingStyles, context } = useFloating({
@@ -98,11 +143,24 @@ export function Popover({
 
   const close = () => handleOpenChange(false);
 
-  return (
-    <>
-      {/* 트리거 래퍼 — 임의 ReactNode를 받으므로 span으로 감싼다.
-          키보드 사용자가 포커스/Enter/Space로 열 수 있도록 tabIndex+role 부여.
-          (useClick의 keyboardHandlers가 focusable한 reference에서 Enter/Space를 click으로 발화) */}
+  const triggerElement =
+    typeof trigger !== "function" && isInteractiveElement(trigger) ? trigger : null;
+  const triggerRef = useMergeRefs([
+    refs.setReference,
+    triggerElement && getElementRef(triggerElement),
+  ]);
+
+  const renderTrigger = () => {
+    if (typeof trigger === "function")
+      return trigger({ ...getReferenceProps(), ref: refs.setReference });
+    if (triggerElement)
+      return cloneElement(triggerElement, {
+        ...getReferenceProps(triggerElement.props),
+        ref: triggerRef,
+      });
+    // 비대화형 노드는 스스로 포커스를 받지 못하므로 버튼 역할의 span으로 감싼다.
+    // (useClick의 keyboardHandlers가 Enter/Space를 click으로 발화)
+    return (
       <span
         ref={refs.setReference}
         tabIndex={0}
@@ -112,6 +170,12 @@ export function Popover({
       >
         {trigger}
       </span>
+    );
+  };
+
+  return (
+    <>
+      {renderTrigger()}
       <FloatingPortal>
         <AnimatePresence>
           {isOpen && (
