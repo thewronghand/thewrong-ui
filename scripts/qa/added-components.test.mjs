@@ -14,6 +14,8 @@ afterAll(() => fixture?.close());
 async function withPage(name, run, options = {}) {
   const page = await fixture.browser.newPage(options);
   page.setDefaultTimeout(5000);
+  // 첫 화면은 vite가 소스를 변환하는 동안 기다린다. 전체 검사를 함께 돌리면 5초를 넘기기도 한다.
+  page.setDefaultNavigationTimeout(15000);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
@@ -53,6 +55,22 @@ describe("메뉴", () => {
       await expectLog("보관함");
       await expect.poll(() => page.getByRole("menu").count()).toBe(0);
       await expect.poll(() => focusedText(page)).toBe("동작");
+    }));
+
+  it("연 직후 한 프레임 안에 누른 화살표도 다음 항목으로 간다", () =>
+    withPage("menu", async (page) => {
+      await page.getByRole("button", { name: "동작", exact: true }).focus();
+      const texts = await page.evaluate(async () => {
+        for (let count = 0; count < 2; count += 1) {
+          document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
+          // React의 동기 갱신은 마이크로태스크에서 끝난다. 여기서는 프레임 콜백이 끼어들지 않는다.
+          for (let i = 0; i < 20; i += 1) await Promise.resolve();
+        }
+        const now = document.activeElement.textContent;
+        await new Promise((done) => setTimeout(done, 200));
+        return [now, document.activeElement.textContent];
+      });
+      expect(texts).toEqual(["이동", "이동"]);
     }));
 
   it("체크 항목은 열린 채 바뀌고 ESC와 바깥 클릭으로 닫힌다", () =>

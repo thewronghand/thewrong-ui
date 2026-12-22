@@ -36,6 +36,7 @@ import {
   SLOT_ICON_SIZE_CLASS,
 } from "@/components/_shared/form-size-tokens";
 import { slot } from "@/components/_shared/slot";
+import { useEarlyArrowFocus } from "@/components/_shared/use-early-arrow-focus";
 import { useFieldControl } from "@/components/_shared/field-context";
 import {
   FLOATING_OUTLINE_PADDING_CLASS,
@@ -385,6 +386,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
     virtual: searchable, // 검색 input이 포커스 보유, 옵션은 가상 활성화로만
     loop: true,
   });
+  const earlyArrow = useEarlyArrowFocus(context, { listRef, activeIndex, enabled: !searchable });
   // searchable이 아닐 때만 typeahead — 검색 input이 따로 있으면 typeahead와 충돌.
   const typeahead = useTypeahead(context, {
     listRef: { current: filteredOptions.map((o) => o.label) },
@@ -394,7 +396,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
   });
 
   const { getReferenceProps, getFloatingProps, getItemProps } = useInteractions(
-    [click, dismiss, role, listNav, typeahead],
+    [click, dismiss, role, earlyArrow, listNav, typeahead],
   );
 
   // 첫 마운트 시 useEffect(isOpen)이 isOpen=false 분기로 한 번 발화하면서 외부 검색 모드에 onSearchChange("")를
