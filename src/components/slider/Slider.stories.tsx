@@ -65,7 +65,7 @@ export const ValueTooltip: Story = {
   render: () => {
     const [time, setTime] = useState(42);
     const clock = (value: number) => `${Math.floor(value / 60)}:${String(Math.floor(value % 60)).padStart(2, "0")}`;
-    return <Slider aria-label="재생 위치" className="mt-10 w-96" min={0} max={234} step={0.01} value={time} onValueChange={setTime} valueTooltip formatValue={clock} />;
+    return <Slider aria-label="재생 위치" className="mt-10 w-96 max-w-full" min={0} max={234} step={0.01} value={time} onValueChange={setTime} valueTooltip formatValue={clock} />;
   },
 };
 export const VolumeWithDecimalInput: Story = {

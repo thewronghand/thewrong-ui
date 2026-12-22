@@ -1,8 +1,5 @@
 import {
   autoUpdate,
-  flip,
-  offset,
-  shift,
   useClick,
   useDismiss,
   useFloating,
@@ -31,6 +28,7 @@ import { useMemo, useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 import { PickerSheet, usePickerMobile } from "./PickerSheet";
+import { pickerMiddleware } from "./picker-middleware";
 
 export interface DateRange {
   from: string | null;
@@ -80,11 +78,7 @@ export function DateRangePicker({
     },
     placement: "bottom-start",
     whileElementsMounted: autoUpdate,
-    middleware: [
-      offset(8),
-      flip({ fallbackAxisSideDirection: "start" }),
-      shift({ padding: 8 }),
-    ],
+    middleware: pickerMiddleware,
   });
 
   const click = useClick(context, { enabled: !disabled });

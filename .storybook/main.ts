@@ -1,8 +1,8 @@
 import type { StorybookConfig } from '@storybook/react-vite';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import remarkGfm from 'remark-gfm';
 
-const storiesDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'src');
+// .storybook 기준 상대 경로여야 한다. 절대 경로면 addon-vitest가 스토리를 하나도 찾지 못한다.
+const storiesDirectory = '../src';
 
 const config: StorybookConfig = {
   // 소비자 검증 갤러리는 개발·테스트에서 유지하되 공개 정적 빌드에는 포함하지 않는다.
@@ -19,7 +19,11 @@ const config: StorybookConfig = {
     "@chromatic-com/storybook",
     "@storybook/addon-vitest",
     "@storybook/addon-a11y",
-    "@storybook/addon-docs",
+    {
+      name: "@storybook/addon-docs",
+      // MDX는 기본으로 GFM을 해석하지 않아 표가 "| 상황 | 선택 |" 글자 그대로 나온다.
+      options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } },
+    },
     "@storybook/addon-mcp"
   ],
   "framework": "@storybook/react-vite",

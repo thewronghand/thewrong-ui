@@ -33,9 +33,11 @@ import { Field, FieldMessage } from "@thewrong/ui/field";
 라벨을 자동으로 잇고, 안에 든 `FieldMessage`를 그 컨트롤의 설명으로 연결한다.
 네이티브 `<input>`이나 직접 만든 컨트롤에는 `htmlFor`와 `id`를 준다.
 
+```tsx
 <Field label="이름" required>
   <Input placeholder="이름을 입력하세요" />
 </Field>
+```
 
 | 이름 | 타입 | 기본값 | 설명 |
 |---|---|---|---|

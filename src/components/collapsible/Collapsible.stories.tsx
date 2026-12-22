@@ -63,7 +63,7 @@ export const FAQ: Story = {
       { q: "세금계산서는 어디서 받나요?", a: "월 단위로 마이페이지 > 세금계산서에서 발행됩니다." },
     ];
     return (
-      <div className="flex w-96 flex-col gap-2">
+      <div className="flex w-96 max-w-full flex-col gap-2">
         {items.map((item, i) => {
           const open = openId === i;
           return (

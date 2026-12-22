@@ -159,7 +159,11 @@ export function SearchBox({
         {fields
           .filter((field) => !field.hidden)
           .map((field) => (
-            <div key={field.key} className={field.className ?? "w-44"}>
+            // 날짜범위는 입력 2개라 w-44에 들어가지 않는다. 기본 폭을 내용에 맞춰 옆 필드·버튼과 겹치지 않게 한다.
+            <div
+              key={field.key}
+              className={field.className ?? (field.type === "dateRange" ? "w-fit" : "w-44")}
+            >
               <SearchBoxField
                 field={field}
                 value={draft[field.key] ?? ""}
