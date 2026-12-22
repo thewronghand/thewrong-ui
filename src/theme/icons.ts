@@ -49,3 +49,7 @@ export const ICONS = [
 ] as const;
 
 export type IconName = (typeof ICONS)[number];
+
+/** 앱이 더하는 아이콘의 이름. CSS 변수 이름에 그대로 들어간다. */
+export const ICON_NAME = /^[a-z][a-z\d]*(-[a-z\d]+)*$/;
+export const ICON_NAME_RULE = "이름은 skip-back처럼 영어 소문자, 숫자, -로 적습니다.";

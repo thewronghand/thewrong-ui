@@ -141,7 +141,7 @@ const variantComponents = (variants: VariantStyles): ComponentStyles =>
  * 아이콘의 선은 감추고, 새 그림 모양으로 글자색을 오려 낸다. 크기와 회전은 원래 아이콘의 것을 쓴다.
  * 그림은 변수에 담아, 길이가 긴 범위 선택자를 아이콘마다 되풀이하지 않는다.
  */
-function iconRules(icons: NonNullable<Theme["icons"]>, scopes: ThemeScopes): string[] {
+function iconRules(icons: Readonly<Record<string, string>>, scopes: ThemeScopes): string[] {
   const names = Object.keys(icons);
   if (names.length === 0) return [];
   const images = Object.entries(icons).map(([name, svg]) => {
@@ -221,7 +221,7 @@ export function buildThemeCss(theme: Theme): ThemeCss {
     ...radiusRules(theme.radius, scopes.rules),
     ...componentRules(added, scopes.rules, theme.variants),
     ...componentRules(theme.components ?? {}, scopes.rules, theme.variants),
-    ...iconRules(theme.icons ?? {}, scopes),
+    ...iconRules({ ...theme.icons, ...theme.appIcons }, scopes),
   ];
   if (rules.length > 0) parts.push(rules.join("\n"));
 

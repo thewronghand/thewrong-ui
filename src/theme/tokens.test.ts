@@ -15,7 +15,9 @@ const block = (selector: string) => {
     ),
   );
 };
-const light = block("@theme");
+// :root는 `initial`로 비워 둔 토큰이 사는 곳이다. 그림자의 원본도 여기 있다.
+const root = new Map([...semantic.matchAll(/\n:root \{([^}]*)\}/g)].flatMap(([, body]) => [...body!.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map(([, name, value]) => [name!, value!.trim()] as const)));
+const light = new Map([...block("@theme"), ...root]);
 const dark = block(".dark");
 
 // 겹치는 순서와 애니메이션 이름은 라이브러리 안의 약속이고, --shadow-*는 빌드할 때 --shadow-*-src로 굳는다.

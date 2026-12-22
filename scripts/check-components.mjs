@@ -23,6 +23,7 @@ const NO_SLOT = {
   "animated-height/AnimatedHeight": "높이만 움직이고 보이는 모양이 없다",
   "collapsible/Collapsible": "높이만 움직이고 보이는 모양이 없다",
   "context-menu/ContextMenu": "감싼 내용은 소비자 것이고 열리는 메뉴는 menu 이름표를 쓴다",
+  "icon/Icon": "그림은 `data-icon`으로 바꾸고 색과 크기는 놓인 자리를 따른다",
   "typewriter-text/TypewriterText": "글자만 그려 부모의 모양을 따른다",
   "unstyled-button/UnstyledButton": "모양을 소비자가 정하는 버튼이다",
   "visually-hidden/VisuallyHidden": "화면에 보이지 않는다",

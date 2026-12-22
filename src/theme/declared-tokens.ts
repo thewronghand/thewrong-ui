@@ -54,7 +54,8 @@ export function declaredTokens(theme: TokenInput, mode: ThemeMode): Map<string, 
   for (const [name, value] of Object.entries(theme.tokens ?? {}) as [string, ThemeValue | undefined][]) {
     if (value === undefined) continue;
     // 라이브러리의 다크 블록이 색과 그림자를 다시 선언하므로, 값이 하나여도 다크에 다시 적는다.
-    const isRedeclaredInDark = /^--(color|shadow)-/.test(name);
+    // 색 토큰을 가리키는 슬라이더 색도 다크에서 다시 계산해야 한다.
+    const isRedeclaredInDark = /^--(color|shadow|slider)-/.test(name);
     if (mode === "light" || isRedeclaredInDark || typeof value !== "string") declared.set(name, valueFor(mode, value));
   }
   reconnectAliases(mode, declared);

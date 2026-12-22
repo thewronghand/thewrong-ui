@@ -9,8 +9,8 @@ const VIEWPORT_PADDING = 8;
 
 interface SliderValueTooltipProps {
   anchor: RefObject<HTMLInputElement | null>;
-  /** 트랙 상자 왼쪽 끝에서 잰 가리킬 지점(px)을 상자 폭으로 구한다. */
-  offsetAt: (width: number) => number;
+  /** 트랙 상자 왼쪽 끝에서 잰 가리킬 지점(px)을 상자 폭과 손잡이 폭으로 구한다. */
+  offsetAt: (width: number, thumb: number) => number;
   /** Escape를 누르면 부른다. */
   onDismiss: () => void;
   children: ReactNode;
@@ -32,7 +32,7 @@ function SliderValueTooltipContent({ anchor, offsetAt, onDismiss, children }: Sl
       const rect = input.getBoundingClientRect();
       const { width, height } = tooltip.getBoundingClientRect();
       const box = sliderBox(input);
-      const center = box.left + offsetAt(box.width) * box.scale;
+      const center = box.left + offsetAt(box.width, box.thumb) * box.scale;
       const left = Math.max(VIEWPORT_PADDING, Math.min(center - width / 2, window.innerWidth - width - VIEWPORT_PADDING));
       const above = rect.top - height - GAP;
       tooltip.style.left = `${left}px`;

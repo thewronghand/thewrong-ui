@@ -25,6 +25,7 @@ export {
   type ThemeWhen,
 } from "./define-theme";
 export { ICONS, type IconName } from "./icons";
+export { pixelIcon } from "./pixel-icon";
 export { MOTION_PRESETS, RADIUS_PRESETS, type MotionPreset, type RadiusPreset, type TextScale } from "./shape";
 export type { OpenSlotName, SlotName, SlotSelector } from "./slots";
 export type { ThemeToken } from "./tokens";

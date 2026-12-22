@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { contrast, luminance, normalizeHex, shiftLightness } from "./color";
-import { buildThemeCss, buildVariantTypes, createPalette, defineTheme, describeContrastProblem, PALETTE_STEPS } from "./index";
+import { buildThemeCss, buildVariantTypes, createPalette, defineTheme, describeContrastProblem, PALETTE_STEPS, pixelIcon } from "./index";
 import type { ThemeInput } from "./index";
 
 const css = (input: ThemeInput) => buildThemeCss(defineTheme(input)).css;
@@ -303,6 +303,30 @@ describe("variant와 아이콘", () => {
   });
 });
 
+describe("앱의 아이콘", () => {
+  const appIcons = { "skip-back": pixelIcon("#.\n##") };
+
+  it("이름만 같은 테마로 아이콘만 더할 수 있다", () => {
+    const output = css({ name: "terminal", appIcons });
+    expect(output).toContain('[data-icon="skip-back"] { --icon: var(--icon-skip-back); }');
+    expect(output).not.toMatch(/--(color|radius|text|font)-|data-ui/);
+  });
+
+  it("이어받은 테마의 아이콘과 합친다", () => {
+    const output = css({ extends: defineTheme({ name: "butter", appIcons }), appIcons: { mic: pixelIcon("#") } });
+    expect(output).toContain("--icon-skip-back:");
+    expect(output).toContain("--icon-mic:");
+  });
+
+  it("도트 그림은 이어진 칸을 묶고, 줄 길이가 다르면 알려 준다", () => {
+    expect(pixelIcon(`
+      ##.#
+      .##.
+    `)).toBe('<svg viewBox="0 0 4 2"><path d="M0 0h2v1h-2zM3 0h1v1h-1zM1 1h2v1h-2z"/></svg>');
+    expect(() => pixelIcon("##\n#")).toThrow("같은 길이");
+  });
+});
+
 describe("defineTheme 검사", () => {
   // 타입 검사 없이 JS로 쓰는 사람도 같은 오류를 받아야 한다.
   const define = (input: object) => () => defineTheme(input as ThemeInput);
@@ -333,6 +357,9 @@ describe("defineTheme 검사", () => {
     [{ icons: { chek: "<svg viewBox=\"0 0 1 1\"></svg>" } }, '"check"를 쓰려던'],
     [{ icons: { check: "check.svg" } }, "<svg"],
     [{ icons: { check: "<svg></svg>" } }, "viewBox"],
+    [{ appIcons: { play: "<svg viewBox=\"0 0 1 1\"></svg>" } }, "라이브러리에 있는 이름"],
+    [{ appIcons: { "Skip Back": "<svg viewBox=\"0 0 1 1\"></svg>" } }, "소문자"],
+    [{ appIcons: { mic: "mic.svg" } }, "<svg"],
     [{ conditions: [{ when: {} }] }, "하나 이상"],
     [{ conditions: [{ when: { width: { from: 700, below: 600 } } }] }, "작아야"],
     [{ conditions: [{ when: { width: { below: 600 } }, accent: "#fff" }] }, "모르는 조건 항목"],

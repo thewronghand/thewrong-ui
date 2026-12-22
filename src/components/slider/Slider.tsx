@@ -28,7 +28,7 @@ const VALUE_KEYS = new Set([
 const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta"]);
 
 /** 값 툴팁이 가리키는 것: 현재 값(끄는 중·키보드) 또는 포인터 아래의 값. */
-type TooltipTarget = "value" | { offset: number; width: number };
+type TooltipTarget = "value" | { offset: number; width: number; thumb: number };
 
 /**
  * 단일 thumb 네이티브 범위 입력. aria-label 또는 연결된 label을 제공한다.
@@ -117,14 +117,14 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
     if (valueTooltip) setTarget(next);
   };
   /** 포인터로 고른 값. 올려 둘 때의 미리보기와 누를 때의 값이 같도록 둘 다 이 함수를 쓴다. */
-  const pointedValue = (raw: number, width: number) =>
-    snapPoints ? normalizeSliderValue(snapSliderValue(raw, snapPoints, min, max, width), min, max, step) : raw;
+  const pointedValue = (raw: number, { width, thumb }: { width: number; thumb: number }) =>
+    snapPoints ? normalizeSliderValue(snapSliderValue(raw, snapPoints, min, max, width, thumb), min, max, step) : raw;
 
   const tooltipValue = !valueTooltip || disabled || target === null
     ? null
     : target === "value"
       ? current
-      : pointedValue(sliderValueAt(target.offset, min, max, step, target.width), target.width);
+      : pointedValue(sliderValueAt(target.offset, min, max, step, target.width, target.thumb), target);
 
   return (
     <>
@@ -146,7 +146,7 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
         onChange={(event) => {
           const input = event.currentTarget;
           const raw = normalizeSliderValue(input.valueAsNumber, min, max, step);
-          const next = pressedId.current === null ? raw : pointedValue(raw, sliderBox(input).width);
+          const next = pressedId.current === null ? raw : pointedValue(raw, sliderBox(input));
           if (value === undefined) setInternalValue(next);
           onValueChange?.(next);
         }}
@@ -161,7 +161,7 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
           onPointerMove?.(event);
           if (!valueTooltip || pressedId.current !== null || event.currentTarget.matches(":disabled")) return;
           const box = sliderBox(event.currentTarget);
-          setTarget({ offset: (event.clientX - box.left) / box.scale, width: box.width });
+          setTarget({ offset: (event.clientX - box.left) / box.scale, width: box.width, thumb: box.thumb });
         }}
         onPointerLeave={(event) => {
           onPointerLeave?.(event);
@@ -199,7 +199,7 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
         } as CSSProperties}
       />
       {tooltipValue !== null && (
-        <SliderValueTooltip anchor={inputRef} onDismiss={() => setTarget(null)} offsetAt={(width) => sliderOffset(tooltipValue, min, max, width)}>
+        <SliderValueTooltip anchor={inputRef} onDismiss={() => setTarget(null)} offsetAt={(width, thumb) => sliderOffset(tooltipValue, min, max, width, thumb)}>
           {formatValue ? formatValue(tooltipValue) : String(tooltipValue)}
         </SliderValueTooltip>
       )}
