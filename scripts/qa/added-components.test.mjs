@@ -117,13 +117,16 @@ describe("메뉴", () => {
 });
 
 describe("CommandPalette", () => {
+  // 창은 클릭한 다음 작업에서 그려진다. 입력칸이 포커스를 받기 전에 누른 키는 여는 버튼으로 간다.
+  const waitForInput = (page) =>
+    expect.poll(() => page.getByRole("combobox").evaluateAll(([node]) => node !== undefined && node === document.activeElement)).toBe(true);
+
   it("단축키로 열고 검색해 실행한 뒤 포커스를 돌려준다", () =>
     withPage("palette", async (page, expectLog) => {
       const opener = page.getByRole("button", { name: "검색 열기" });
       await opener.focus();
       await press(page, "Control+k");
-      const input = page.getByRole("combobox");
-      await expect.poll(() => input.evaluate((node) => node === document.activeElement)).toBe(true);
+      await waitForInput(page);
       await page.keyboard.type("sett");
       expect(await page.getByRole("option").allTextContents()).toEqual(["설정"]);
       await press(page, "Enter");
@@ -134,9 +137,11 @@ describe("CommandPalette", () => {
   it("화살표는 끝에서 처음으로 돌고 ESC로 닫힌다", () =>
     withPage("palette", async (page, expectLog) => {
       await page.getByRole("button", { name: "검색 열기" }).click();
+      await waitForInput(page);
       await press(page, "ArrowDown", "ArrowDown", "ArrowDown", "Enter");
       await expectLog("홈");
       await page.getByRole("button", { name: "검색 열기" }).click();
+      await waitForInput(page);
       await press(page, "Escape");
       await expect.poll(() => page.getByRole("dialog").count()).toBe(0);
     }));
