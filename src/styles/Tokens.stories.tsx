@@ -102,6 +102,7 @@ const RADII: Swatch[] = [
   { name: "toast", className: "rounded-toast" },
   { name: "sheet", className: "rounded-sheet" },
   { name: "chip", className: "rounded-chip" },
+  { name: "level-meter", className: "rounded-level-meter" },
 ];
 
 const CONTROLS: Swatch[] = [
