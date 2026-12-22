@@ -1,6 +1,7 @@
 import { Minus, Plus } from "lucide-react";
 import { forwardRef, useEffect, useRef, useState } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { SLOT_ICON_SIZE_CLASS, type FormFieldSize } from "@/components/_shared/form-size-tokens";
 import { DecimalInput, type DecimalInputProps } from "@/components/input";
 import { stepDecimal } from "@/components/input/decimal-step";
@@ -119,6 +120,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
       const Icon = count > 0 ? Plus : Minus;
       return (
         <button
+          {...slot("number-input-button")}
           type="button"
           // 입력칸의 ↑·↓로 같은 일을 할 수 있어 Tab 순서에서 뺀다.
           tabIndex={-1}
@@ -149,6 +151,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
 
     return (
       <div
+        {...slot("number-input", { size, invalid: props.hasError, disabled })}
         className={cn(
           "inline-flex w-40 items-center overflow-hidden border-control bg-bg-surface transition-colors",
           RADIUS_CLASS[size],

@@ -28,3 +28,9 @@ import { CopyableText } from "@thewrong/ui/copyable-text";
 | `className` | `string` |  | 바깥 요소에 병합하는 클래스. |
 | `iconOnly` | `boolean` | `false` | 값 옆이 아닌 폼 컨트롤의 trailing slot에 놓을 때 아이콘만 표시한다. |
 | `feedbackDurationMs` | `number` |  | 복사 성공 상태(아이콘 전환)를 유지하는 시간(ms). 기본 1500. |
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `copyable-text` | `copied` |

@@ -34,6 +34,13 @@ chunkReloadPort가 없으면 반복 새로고침을 피하기 위해 폴백을 �
 | `reloadLabel` | `string` |  | 청크 오류에서 페이지를 새로고침할 버튼의 문구. |
 | `onError` | `(error: Error, errorInfo: ErrorInfo, isChunkError: boolean) => void` |  | 청크 오류를 포함한 렌더 오류마다 호출된다. |
 
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `error-boundary` |  |
+| `error-boundary-button` |  |
+
 ## 함수와 값
 
 ### CHUNK_RELOAD_TTL_MS

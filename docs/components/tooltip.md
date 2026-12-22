@@ -42,3 +42,9 @@ hover/focus로 뜨는 짧은 힌트에 쓴다. 문자열은 한 줄, 불릿 목�
 | `content` (필수) | `ReactNode` |  | 툴팁 내용. `string`이면 한 줄(`whitespace-nowrap`)로 그린다. 불릿 목록처럼 조립한 `ReactNode`를 넘기면 최대 폭(20rem, `max-w-xs`) 안에서 여러 줄로 그린다 — 줄바꿈 여부는 별도 prop 없이 내용의 타입으로 정한다. 문자열 안의 `\n`은 줄바꿈하지 않는다(여러 줄이 필요하면 ReactNode로 넘긴다). 빈 내용: `null`·`undefined`·`false`(`true` 포함, React가 그리지 않는 값)·`""`·공백뿐인 문자열이면 툴팁을 열지 않고 트리거에 툴팁 연결(aria)도 붙이지 않는다. `0` 같은 숫자는 React가 그리는 값이라 내용으로 보고 연다. 툴팁은 포인터를 받지 않으므로 버튼·링크 같은 상호작용 요소는 넣지 않는다(필요하면 `Popover`). 설명 연결 제약: 열린 동안 `aria-describedby`는 children을 감싼 span에 붙는다. 포커스를 받는 것은 children(버튼 등)이라 스크린리더가 포커스 시 이 설명을 읽는다는 보장은 없다(문자열·ReactNode 동일). 꼭 읽혀야 하는 정보는 툴팁에만 두지 말고 화면 텍스트나 children의 접근성 이름에 넣는다. 후속 과제: reference props를 children 요소에 직접 붙이는 방식(avocado의 `asChild`)으로 포커스 대상에 설명 연결. |
 | `position` | `"top" \| "bottom" \| "left" \| "right"` | `"top"` | 뜨는 방향. 공간이 부족하면 반대편으로 바뀐다. |
 | `delayMs` | `number` | `100` | hover/focus 후 노출까지 딜레이(ms). 기본 100. |
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `tooltip` |  |

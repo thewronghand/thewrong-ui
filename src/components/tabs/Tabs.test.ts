@@ -17,7 +17,7 @@ describe("Tabs 컴포넌트", () => {
     }));
     expect(markup).toMatch(/role="tablist"[^>]*aria-label="화면"/);
     const tabs = [...markup.matchAll(/<button\b([^>]*)>(.*?)<\/button>/g)];
-    const panels = [...markup.matchAll(/<div role="tabpanel"([^>]*)>(.*?)<\/div>/g)];
+    const panels = [...markup.matchAll(/<div[^>]* role="tabpanel"([^>]*)>(.*?)<\/div>/g)];
     expect(tabs).toHaveLength(3);
     expect(panels).toHaveLength(3);
     expect(tabs[1]![1]).toContain('aria-selected="true"');
@@ -47,7 +47,7 @@ describe("Tabs 컴포넌트", () => {
     for (const value of ["first", "second"]) {
       const markup = renderToStaticMarkup(createElement(Tabs, { items, value, keepMounted: true }));
       expect(markup).toContain('aria-label="입력"');
-      const firstPanel = markup.match(/<div role="tabpanel"([^>]*)>(.*?)<\/div>/);
+      const firstPanel = markup.match(/<div[^>]* role="tabpanel"([^>]*)>(.*?)<\/div>/);
       expect(firstPanel?.[1]?.includes("hidden")).toBe(value === "second");
     }
     const defaultMarkup = renderToStaticMarkup(createElement(Tabs, { items, value: "second" }));

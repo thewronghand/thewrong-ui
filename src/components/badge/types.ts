@@ -28,14 +28,17 @@ export type BadgeColor =
 export interface BadgeCommonProps {
   /**
    * Badge의 크기
+   * @default "medium"
    */
   size?: BadgeSize;
   /**
    * Badge의 스타일 (모양)
+   * @default "fill"
    */
   variant?: BadgeVariant;
   /**
    * Badge의 색상
+   * @default "neutral"
    */
   color?: BadgeColor;
   /**

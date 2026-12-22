@@ -19,6 +19,7 @@ import toast from "react-hot-toast";
 import { useIsMobile } from "@/hooks";
 import type { PresetNumber } from "@/lib/column-preset-storage";
 import { cn } from "@/lib/utils";
+import { slot } from "@/components/_shared/slot";
 import { Modal } from "@/components/modal";
 
 import type { TableColumn, TableColumnGroupMeta } from "../types";
@@ -207,6 +208,7 @@ export function ColumnPresetSelector<T>({
   return (
     <div className={cn("inline-flex", className)}>
       <div
+        {...slot("table-column-settings")}
         className="inline-flex h-7.5 items-center gap-0 rounded-full bg-bg-subtle p-0.75 sm:h-8.5"
         role="group"
         aria-label="컬럼 프리셋 선택"

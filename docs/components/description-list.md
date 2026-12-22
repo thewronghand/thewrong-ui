@@ -36,6 +36,14 @@ import { DescriptionList } from "@thewrong/ui/description-list";
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
 
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `description-list` | `orientation:horizontal \| vertical`, `divided` |
+| `description-list-term` |  |
+| `description-list-value` |  |
+
 ## 타입
 
 ### DescriptionListItem

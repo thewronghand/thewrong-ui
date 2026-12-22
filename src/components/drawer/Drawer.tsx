@@ -14,6 +14,7 @@ import {
   type PanInfo,
 } from "motion/react";
 
+import { slot } from "@/components/_shared/slot";
 import { overlayStack } from "@/lib/overlay-stack";
 import { Portal } from "@/lib/Portal";
 import { cn } from "@/lib/utils";
@@ -157,6 +158,7 @@ export function Drawer({
         {open && (
           <motion.div
             key="drawer-backdrop"
+            {...slot("drawer-backdrop")}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -174,6 +176,7 @@ export function Drawer({
         {open && (
           <motion.div
             key="drawer-sheet"
+            {...slot("drawer")}
             ref={setSheet}
             role="dialog"
             aria-modal="true"
@@ -226,18 +229,20 @@ export function Drawer({
                 if (dismissible) dragControls.start(e);
               }}
             >
-              <div className="h-1 w-10 rounded-full bg-bg-handle" />
+              <div {...slot("drawer-handle")} className="h-1 w-10 rounded-full bg-bg-handle" />
             </div>
 
             {title && (
-              <div className="flex items-center justify-between border-b border-border-subtle px-4 py-3">
+              <div {...slot("drawer-header")} className="flex items-center justify-between border-b border-border-subtle px-4 py-3">
                 <h3
+                  {...slot("drawer-title")}
                   id={titleId}
                   className="text-base font-semibold text-fg-default sm:text-lg"
                 >
                   {title}
                 </h3>
                 <button
+                  {...slot("drawer-close")}
                   type="button"
                   onClick={close}
                   disabled={!dismissible}
@@ -263,7 +268,7 @@ export function Drawer({
                 </button>
               </div>
             )}
-            <div className="flex-1 overflow-auto">{children}</div>
+            <div {...slot("drawer-body")} className="flex-1 overflow-auto">{children}</div>
           </motion.div>
         )}
       </AnimatePresence>

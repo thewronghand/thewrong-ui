@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from "lucide-react";
 import { useCallback, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { useControllable } from "@/components/_shared/use-controllable";
 import { useDialogLayer } from "@/components/_shared/use-dialog-layer";
 import { usePresence } from "@/components/_shared/use-presence";
@@ -118,6 +119,7 @@ function LightboxContent({ images, open, onOpenChange, value, defaultValue = 0, 
   return (
     <Portal>
       <div
+        {...slot("lightbox")}
         ref={sheetRef}
         role="dialog"
         aria-modal="true"
@@ -127,7 +129,7 @@ function LightboxContent({ images, open, onOpenChange, value, defaultValue = 0, 
         className="ui-motion-fade fixed inset-0 z-overlay flex flex-col text-fg-toast outline-none"
       >
         {/* 이미지에 집중하도록 모드와 상관없이 어두운 시트색을 쓴다. */}
-        <div aria-hidden="true" onClick={() => onOpenChange(false)} className="absolute inset-0 bg-bg-toast opacity-95" />
+        <div {...slot("lightbox-backdrop")} aria-hidden="true" onClick={() => onOpenChange(false)} className="absolute inset-0 bg-bg-toast opacity-95" />
         <div className="relative flex shrink-0 items-center justify-between gap-2 p-3">
           <span aria-live="polite" className="px-2 text-sm tabular-nums">
             {images.length > 1 && (
@@ -138,10 +140,10 @@ function LightboxContent({ images, open, onOpenChange, value, defaultValue = 0, 
             )}
           </span>
           <span className="flex gap-1">
-            <button type="button" aria-label={isZoomed ? "축소" : "확대"} onClick={toggleZoom} className={CONTROL_CLASS}>
+            <button {...slot("lightbox-control")} type="button" aria-label={isZoomed ? "축소" : "확대"} onClick={toggleZoom} className={CONTROL_CLASS}>
               {isZoomed ? <ZoomOut aria-hidden="true" /> : <ZoomIn aria-hidden="true" />}
             </button>
-            <button type="button" aria-label="닫기" onClick={() => onOpenChange(false)} className={CONTROL_CLASS}>
+            <button {...slot("lightbox-control")} type="button" aria-label="닫기" onClick={() => onOpenChange(false)} className={CONTROL_CLASS}>
               <X aria-hidden="true" />
             </button>
           </span>
@@ -176,15 +178,15 @@ function LightboxContent({ images, open, onOpenChange, value, defaultValue = 0, 
         </div>
         {images.length > 1 && (
           <div className="pointer-events-none absolute inset-x-3 top-1/2 flex -translate-y-1/2 justify-between">
-            <button type="button" aria-label="이전 이미지" disabled={index === 0} onClick={() => goTo(index - 1)} className={cn(CONTROL_CLASS, "pointer-events-auto")}>
+            <button {...slot("lightbox-control")} type="button" aria-label="이전 이미지" disabled={index === 0} onClick={() => goTo(index - 1)} className={cn(CONTROL_CLASS, "pointer-events-auto")}>
               <ChevronLeft aria-hidden="true" />
             </button>
-            <button type="button" aria-label="다음 이미지" disabled={index === images.length - 1} onClick={() => goTo(index + 1)} className={cn(CONTROL_CLASS, "pointer-events-auto")}>
+            <button {...slot("lightbox-control")} type="button" aria-label="다음 이미지" disabled={index === images.length - 1} onClick={() => goTo(index + 1)} className={cn(CONTROL_CLASS, "pointer-events-auto")}>
               <ChevronRight aria-hidden="true" />
             </button>
           </div>
         )}
-        <div className="pointer-events-none relative min-h-14 shrink-0 px-6 py-4 text-center text-sm">{image.caption}</div>
+        <div {...slot("lightbox-caption")} className="pointer-events-none relative min-h-14 shrink-0 px-6 py-4 text-center text-sm">{image.caption}</div>
       </div>
     </Portal>
   );

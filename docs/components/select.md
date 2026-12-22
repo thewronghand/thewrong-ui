@@ -138,6 +138,16 @@ import { Select, MultiSelect } from "@thewrong/ui/select";
 
 이전 이름(동작하지만 새 코드에는 쓰지 않는다): `selectSize` — `size`를 쓴다. 둘 다 주면 `size`가 우선한다. / `onChange` — `onValueChange`를 쓴다. 인자는 같다.
 
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `select` | `variant:box \| line \| big \| hero`, `size:mini \| small \| medium \| large`, `multiple`, `open`, `invalid`, `disabled` |
+| `select-label` |  |
+| `select-help` |  |
+| `select-panel` |  |
+| `select-option` | `active`, `selected`, `disabled` |
+
 ## 타입
 
 ### SelectTriggerRef

@@ -44,3 +44,15 @@ import { AppShell } from "@thewrong/ui/app-shell";
 | `navigationLabel` | `string` | `"메뉴"` | 모바일 메뉴 패널과 여는 버튼의 이름. |
 | `className` | `string` |  | 바깥 틀에 병합하는 클래스. |
 | `mainClassName` | `string` |  | 본문(`<main>`)에 병합하는 클래스. 기본 안쪽 여백을 바꿀 때 쓴다. |
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `app-shell` |  |
+| `app-shell-header` |  |
+| `app-shell-sidebar` |  |
+| `app-shell-main` |  |
+| `app-shell-footer` |  |
+| `app-shell-navigation` |  |
+| `app-shell-backdrop` |  |

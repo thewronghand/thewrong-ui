@@ -1,5 +1,6 @@
 import { forwardRef, type ComponentPropsWithoutRef } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
 export interface ButtonGroupProps extends ComponentPropsWithoutRef<"div"> {
@@ -28,6 +29,7 @@ export interface ButtonGroupProps extends ComponentPropsWithoutRef<"div"> {
 export const ButtonGroup = forwardRef<HTMLDivElement, ButtonGroupProps>(
   ({ orientation = "horizontal", isAttached = true, className, ...props }, ref) => (
     <div
+      {...slot("button-group", { orientation, attached: isAttached })}
       role="group"
       {...props}
       ref={ref}

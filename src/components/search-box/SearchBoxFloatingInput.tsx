@@ -1,5 +1,6 @@
 import { useState, useRef, type KeyboardEvent } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -54,11 +55,12 @@ export function SearchBoxFloatingInput({
 
   return (
     <div
+      {...slot("search-box-field", { active: isFocused })}
       className={cn(
         "relative w-full cursor-text border bg-bg-surface transition-colors",
         heightClass,
         radiusClass,
-        isFocused ? "border-primary" : "border-border-subtle",
+        isFocused ? "border-primary-indicator" : "border-border-subtle",
       )}
       onClick={() => inputRef.current?.focus()}
     >

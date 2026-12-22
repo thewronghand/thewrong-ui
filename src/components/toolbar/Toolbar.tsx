@@ -8,6 +8,7 @@ import {
 import { ChevronDown, Wrench } from "lucide-react";
 
 import { useIsMobile } from "@/hooks";
+import { slot } from "@/components/_shared/slot";
 import { Button } from "@/components/button";
 import { Popover } from "@/components/popover";
 import { cn } from "@/lib/utils";
@@ -121,7 +122,7 @@ function Toolbar({ children, className = "" }: ToolbarProps) {
   const hasBottomRow = leftNode || rightNode;
 
   return (
-    <div className={cn("flex flex-col", className)}>
+    <div {...slot("toolbar")} className={cn("flex flex-col", className)}>
       {/* Title ↔ 아래 영역: 14/24px (모바일/md+). 다른 자식 없으면 mb 없음. */}
       {titleNode ? (
         <div className={summaryNode || hasBottomRow ? "mb-3.5 md:mb-6" : ""}>
@@ -150,6 +151,7 @@ interface ToolbarTitleProps {
 function ToolbarTitle({ children, className = "" }: ToolbarTitleProps) {
   return (
     <h2
+      {...slot("toolbar-title")}
       className={cn("text-sm font-medium text-fg-muted md:text-base", className)}
     >
       {children}
@@ -183,6 +185,7 @@ function ToolbarSummary({
   const triggerNode = hasTrigger ? (
     triggerInteractive ? (
       <button
+        {...slot("toolbar-summary-item", { variant: "neutral" })}
         type="button"
         onClick={() => setCollapsed((v) => !v)}
         aria-expanded={!collapsed}
@@ -196,7 +199,7 @@ function ToolbarSummary({
         />
       </button>
     ) : (
-      <span className={triggerClassName}>{triggerLabel}</span>
+      <span {...slot("toolbar-summary-item", { variant: "neutral" })} className={triggerClassName}>{triggerLabel}</span>
     )
   ) : null;
 
@@ -205,6 +208,7 @@ function ToolbarSummary({
   if (!collapsible) {
     return (
       <div
+        {...slot("toolbar-summary")}
         className={cn("flex flex-wrap items-center gap-x-2 gap-y-1.5", className)}
       >
         {triggerNode}
@@ -217,6 +221,7 @@ function ToolbarSummary({
   // 모바일에서 collapsed면 칩들을 max-height 트랜지션으로 접음.
   return (
     <div
+      {...slot("toolbar-summary")}
       className={cn("flex flex-wrap items-center gap-x-2 gap-y-1.5", className)}
     >
       {triggerNode}
@@ -339,6 +344,7 @@ function ToolbarSummaryItem({
   const key = variant === "danger" ? "error" : variant;
   return (
     <span
+      {...slot("toolbar-summary-item", { variant: key })}
       className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-medium", SUMMARY_ITEM_VARIANT_CLASSES[key], className)}
     >
       {children}
@@ -373,6 +379,7 @@ function ToolbarMenuItem({
 }: ToolbarMenuItemProps) {
   return (
     <button
+      {...slot("toolbar-menu-item")}
       type="button"
       onClick={onClick}
       disabled={disabled}

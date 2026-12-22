@@ -33,7 +33,7 @@ export const Sizes: Story = {
 };
 export const OnPrimary: Story = {
   render: () => (
-    <div className="rounded-control-medium bg-primary p-5 text-xl text-fg-inverse">
+    <div className="rounded-control-medium bg-primary p-5 text-xl text-fg-on-primary">
       <TypingDots label="응답 중" />
     </div>
   ),

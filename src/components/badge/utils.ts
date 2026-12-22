@@ -9,7 +9,7 @@ export const getBadgeColorClasses = (
 ): string => {
   const colorMap: Record<BadgeColor, Record<BadgeVariant, string>> = {
     primary: {
-      fill: "bg-primary text-fg-inverse",
+      fill: "bg-primary text-fg-on-primary",
       weak: "bg-primary-subtle text-primary-fg border border-primary-border",
     },
     secondary: {

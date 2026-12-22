@@ -73,7 +73,7 @@ export const Message: Story = {
         </Field>
         <button
           type="button"
-          className="text-left text-sm text-primary"
+          className="text-left text-sm text-primary-fg"
           onClick={() => setShow(!show)}
         >
           메시지 전환

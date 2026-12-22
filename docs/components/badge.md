@@ -21,15 +21,21 @@ import { Badge } from "@thewrong/ui/badge";
 
 ```tsx
 <Badge color="success">지급 완료</Badge>
-<Badge color="warning" variant="line" size="small">검토 중</Badge>
+<Badge color="warning" variant="weak" size="small">검토 중</Badge>
 ```
 
 | 이름 | 타입 | 기본값 | 설명 |
 |---|---|---|---|
 | `children` (필수) | `ReactNode` |  | Badge의 내용 |
 | `as` (필수) | `"div"` |  | `as` prop을 통해 Badge의 태그를 변경할 수 있어요. |
-| `size` | `"xsmall" \| "small" \| "medium" \| "large"` |  | Badge의 크기 |
-| `variant` | `"fill" \| "weak"` |  | Badge의 스타일 (모양) |
-| `color` | `"primary" \| "secondary" \| "success" \| "error" \| "warning" \| "info" \| "neutral"` |  | Badge의 색상 |
+| `size` | `"xsmall" \| "small" \| "medium" \| "large"` | `"medium"` | Badge의 크기 |
+| `variant` | `"fill" \| "weak"` | `"fill"` | Badge의 스타일 (모양) |
+| `color` | `"primary" \| "secondary" \| "success" \| "error" \| "warning" \| "info" \| "neutral"` | `"neutral"` | Badge의 색상 |
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `badge` | `variant:fill \| weak`, `color:primary \| secondary \| success \| error \| warning \| info \| neutral`, `size:xsmall \| small \| medium \| large` |

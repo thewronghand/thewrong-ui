@@ -12,6 +12,7 @@ import {
   type RefObject,
 } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import {
   ModalFocusTrapContext,
   defaultModalFocusTrapContext,
@@ -70,6 +71,7 @@ export function PickerSheet({
             {isOpen && (
               <motion.div
                 key="picker-dimmer"
+                {...slot("picker-backdrop")}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -83,6 +85,7 @@ export function PickerSheet({
             {isOpen && (
               <motion.div
                 key="picker-sheet"
+                {...slot("picker-panel", { sheet: true })}
                 ref={setFloating}
                 {...getFloatingProps()}
                 initial={{ y: "100%" }}
@@ -124,6 +127,7 @@ export function PickerSheet({
             initialFocus={initialFocus}
           >
             <div
+              {...slot("picker-panel", { sheet: false })}
               ref={setFloating}
               style={floatingStyles}
               {...getFloatingProps()}

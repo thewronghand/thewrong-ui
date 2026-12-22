@@ -1,5 +1,6 @@
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
 export interface EmptyStateProps extends Omit<ComponentPropsWithoutRef<"div">, "title"> {
@@ -27,6 +28,7 @@ export interface EmptyStateProps extends Omit<ComponentPropsWithoutRef<"div">, "
 export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
   ({ title, description, icon, actions, size = "medium", className, ...props }, ref) => (
     <div
+      {...slot("empty-state", { size })}
       {...props}
       ref={ref}
       className={cn(
@@ -37,6 +39,7 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
     >
       {icon && (
         <div
+          {...slot("empty-state-icon")}
           aria-hidden="true"
           className={cn(
             "flex items-center justify-center rounded-circle bg-bg-subtle text-icon-secondary",
@@ -47,8 +50,8 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
         </div>
       )}
       <div className="flex max-w-md flex-col gap-1">
-        <div className={cn("font-semibold text-fg-default", size === "small" ? "text-sm" : "text-base")}>{title}</div>
-        {description && <div className="text-sm text-fg-muted">{description}</div>}
+        <div {...slot("empty-state-title")} className={cn("font-semibold text-fg-default", size === "small" ? "text-sm" : "text-base")}>{title}</div>
+        {description && <div {...slot("empty-state-description")} className="text-sm text-fg-muted">{description}</div>}
       </div>
       {actions && <div className="mt-1 flex flex-wrap justify-center gap-2">{actions}</div>}
     </div>

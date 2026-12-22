@@ -47,6 +47,38 @@
 | 하나만 접기, 여러 개 묶어 접기 | `Collapsible`, `Accordion` |
 | 화면 이동 메뉴, 같은 화면의 내용 전환 | `SideNav`, `Tabs` |
 | 앱 전체 틀 | `AppShell` |
+| 지금 화면까지의 경로 | `Breadcrumbs` |
+
+## 자리마다 쓰는 것
+
+| 자리 | 쓸 것 |
+|---|---|
+| 화면 제목, 표 화면의 틀과 제목줄 | `PageTitle`, `TablePageLayout` |
+| 표 위의 제목·요약·버튼 줄 | `Toolbar` |
+| 조건 여러 개로 찾는 검색 바 | `SearchBox` |
+| 본문 글자와 제목 | `Text`, `Heading` |
+| 한 방향으로 늘어놓기, 같은 폭으로 나누기 | `Stack`, `Grid` |
+| 묶음 하나를 담는 상자, 나란히 넘겨 보기 | `Card`, `Carousel` |
+| 묶음 사이의 선 | `Divider` |
+| 관련된 버튼을 한 덩어리로 | `ButtonGroup` |
+| 라벨과 도움말이 붙는 폼 한 칸 | `Field` |
+| 여러 줄 입력 | `Textarea` |
+| 동의처럼 하나만 켜고 끄기, 표의 행 선택 | `Checkbox.Line`, `TableCheckbox` |
+| 인증번호처럼 자릿수가 정해진 입력 | `SegmentedCodeInput` |
+| 별점 | `Rating` |
+| 날짜를 직접 치기, 달력으로 고르기, 기간 | `DateInput`, `DatePicker`, `DateRangePicker` |
+| 월 하나, 월 기간, 시각 | `MonthPicker`, `MonthRangePicker`, `TimeInput` |
+| 숫자 하나를 크게 | `Stat` |
+| 사람이나 조직, 접속 같은 상태 점 | `Avatar`, `StatusDot` |
+| 진행률을 알 때, 모를 때, 내용의 자리를 미리 보일 때 | `Progress`, `LoadingSpinner`, `Skeleton` |
+| 음량처럼 계속 변하는 세기 | `LevelMeter` |
+| 상대가 쓰는 중, 글자가 한 자씩 나타나기 | `TypingDots`, `TypewriterText` |
+| 대화 화면 | `ChatMessageList`, `ChatMessage`, `ChatComposer` |
+| 눌러서 복사하는 값, 단축키 표시 | `CopyableText`, `Kbd` |
+| 코드 보여 주기, 바뀐 곳 비교 | `CodeBlock`, `CodeDiff` |
+| 화면 일부가 깨졌을 때의 대체 화면 | `ErrorBoundary` |
+| 토스트를 띄우는 자리(앱에 한 번) | `ToastProvider` |
+| 스크린리더에만 읽히는 글자 | `VisuallyHidden` |
 
 ## 제약
 

@@ -1,5 +1,6 @@
 // ── 시맨틱 토큰 유틸리티만 사용. 프리미티브 직참조 금지. dark: variant 금지. ───
 
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 import type { ProgressProps, ProgressSize } from "./types";
 
@@ -30,6 +31,7 @@ export function Progress({
 
   return (
     <div
+      {...slot("progress", { size, indeterminate: clamped === undefined })}
       role="progressbar"
       aria-valuenow={clamped}
       aria-valuemin={clamped === undefined ? undefined : 0}
@@ -42,6 +44,7 @@ export function Progress({
       {...rest}
     >
       <div
+        {...slot("progress-bar")}
         className={cn(
           "h-full rounded-full bg-primary-fg",
           clamped === undefined

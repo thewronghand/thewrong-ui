@@ -1,3 +1,4 @@
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
 /** `sm`·`md`·`lg`는 이전 이름이다. 새 코드는 `small`·`medium`·`large`를 쓴다. */
@@ -21,10 +22,14 @@ const sizeClasses: Record<SpinnerSize, string> = {
   lg: "h-8 w-8",
 };
 
+/** 이전 줄임말을 지금 이름으로 맞춘다. */
+const SIZE_NAME = { small: "small", medium: "medium", large: "large", sm: "small", md: "medium", lg: "large" } as const;
+
 /** 스피너 아이콘만 그린다. */
 export function Spinner({ size = "medium" }: { size?: SpinnerSize }) {
   return (
     <svg
+      {...slot("spinner", { size: SIZE_NAME[size] })}
       className={cn("animate-spin text-primary-fg", sizeClasses[size])}
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
@@ -64,6 +69,7 @@ export function LoadingSpinner({
 }: LoadingSpinnerProps) {
   return (
     <div
+      {...slot("loading-spinner")}
       className={cn("flex items-center justify-center h-full min-h-[200px]", className)}
     >
       <div className="flex flex-col items-center gap-2">

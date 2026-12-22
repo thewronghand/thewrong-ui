@@ -1,5 +1,5 @@
-import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -57,5 +57,54 @@ describe("빌드한 진입점", () => {
     expect(usesClient.length).toBeGreaterThan(30);
     expect(usesClient.filter((file) => !hasDirective(file))).toEqual([]);
     expect(files.filter((file) => /(^|\/)index\.esm\.js$/.test(file) && hasDirective(file))).toEqual([]);
+  });
+});
+
+describe("theme 명령", () => {
+  let project;
+  const run = (...args) =>
+    spawnSync(process.execPath, [join(project, "node_modules/@thewrong/ui/bin/cli.mjs"), "theme", ...args], { cwd: project, encoding: "utf8" });
+
+  beforeAll(() => {
+    // 설치된 패키지와 같은 배치를 만든다.
+    project = mkdtempSync(join(tmpdir(), "thewrong-ui-theme-"));
+    const installed = join(project, "node_modules/@thewrong/ui");
+    mkdirSync(installed, { recursive: true });
+    cpSync(join(root, "bin"), join(installed, "bin"), { recursive: true });
+    cpSync(join(root, "docs/manifest.json"), join(installed, "docs/manifest.json"));
+    cpSync(join(root, "package.json"), join(installed, "package.json"));
+    symlinkSync(dist, join(installed, "dist"));
+  });
+  afterAll(() => rmSync(project, { recursive: true, force: true }));
+
+  it("테마 파일을 읽어 CSS로 저장하고 읽기 어려운 색을 알려 준다", () => {
+    writeFileSync(
+      join(project, "theme.mjs"),
+      `import { defineTheme } from "@thewrong/ui/theme";
+export default defineTheme({ name: "honey", accent: "#ffd54a", tokens: { "--color-fg-on-primary": "#ffffff" } });`,
+    );
+    const { status, stdout, stderr } = run("--out", "honey.css");
+    expect(stderr).toContain("--color-fg-on-primary / --color-primary 대비가");
+    expect(stdout).toContain('<html data-theme="honey">');
+    expect(status).toBe(0);
+    expect(readFileSync(join(project, "honey.css"), "utf8")).toContain('[data-theme="honey"] {');
+  });
+
+  it("강조색만 줘도 만들고, 잘못 쓰면 고칠 방법을 알리며 파일을 남기지 않는다", () => {
+    expect(run("--accent", "#2563eb").status).toBe(0);
+    expect(readFileSync(join(project, "theme.css"), "utf8")).toMatch(/^:root \{\n[^}]*--color-primary: #2563eb;/m);
+
+    writeFileSync(join(project, "wrong.mjs"), 'export default { components: { buton: {} } };');
+    for (const [args, message] of [
+      [["wrong.mjs", "--out", "wrong.css"], '"button"를 쓰려던 것인가요?'],
+      [["--accent", "gold", "--out", "wrong.css"], "#ffd54a"],
+      [["없음.mjs", "--out", "wrong.css"], "파일이 없습니다"],
+    ]) {
+      const { status, stderr } = run(...args);
+      expect(status).toBe(1);
+      expect(stderr).toContain(message);
+      expect(stderr).not.toContain("    at ");
+    }
+    expect(existsSync(join(project, "wrong.css"))).toBe(false);
   });
 });

@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useState, type ComponentPropsWithoutRef } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
 import { detectMac, parseKeys } from "./keys";
@@ -26,10 +27,11 @@ export const Kbd = forwardRef<HTMLElement, KbdProps>(
     const [isMac, setIsMac] = useState(false);
     useEffect(() => setIsMac(detectMac()), []);
     return (
-      <kbd {...props} ref={ref} className={cn("inline-flex items-center gap-0.5 font-control", className)}>
+      <kbd {...slot("kbd", { size })} {...props} ref={ref} className={cn("inline-flex items-center gap-0.5 font-control", className)}>
         {parseKeys(keys, isMac).map((key, index) => (
           <kbd
             key={index}
+            {...slot("kbd-key")}
             className={cn(
               "inline-flex items-center justify-center rounded-badge border border-border-subtle bg-bg-subtle font-medium text-fg-muted",
               size === "mini" ? "h-4 min-w-4 px-1 text-[10px]" : "h-5 min-w-5 px-1 text-xs",

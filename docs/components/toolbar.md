@@ -115,3 +115,13 @@ variant별 색감:
 | `onClick` | `() => void` |  | 누르면 호출한다. |
 | `disabled` | `boolean` |  | 누를 수 없게 한다. |
 | `className` | `string` | `""` | 바깥 요소에 병합하는 클래스. |
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `toolbar` |  |
+| `toolbar-title` |  |
+| `toolbar-summary` |  |
+| `toolbar-summary-item` | `variant:neutral \| info \| success \| warning \| error` |
+| `toolbar-menu-item` |  |

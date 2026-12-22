@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { useFocusTrap } from "@/hooks";
 import { overlayStack } from "@/lib/overlay-stack";
 import { cn } from "@/lib/utils";
@@ -139,7 +140,7 @@ export function ModalSubView({
   }, [enabled, goBack, overlayId, isTopSubView]);
 
   const header = (
-    <div className="flex items-center gap-2 border-b border-border-subtle px-4 py-3">
+    <div {...slot("modal-sub-view-header")} className="flex items-center gap-2 border-b border-border-subtle px-4 py-3">
       <button
         type="button"
         onClick={goBack}
@@ -185,6 +186,7 @@ export function ModalSubView({
           <div ref={setDrawerRoot} className="absolute inset-0 z-10">
             <motion.div
               key="subview-drawer-backdrop"
+              {...slot("modal-sub-view-backdrop")}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -196,6 +198,7 @@ export function ModalSubView({
             />
             <motion.div
               key="subview-drawer-sheet"
+              {...slot("modal-sub-view", { variant })}
               ref={setSheet}
               tabIndex={-1}
               initial={{ x: "100%" }}
@@ -227,6 +230,7 @@ export function ModalSubView({
     <AnimatePresence>
       {open && (
         <motion.div
+          {...slot("modal-sub-view", { variant })}
           ref={setSheet}
           tabIndex={-1}
           initial={{ x: "100%" }}

@@ -15,7 +15,7 @@
     {
       "name": "theming",
       "title": "스타일과 테마",
-      "summary": "토큰 덮어쓰기, 다크 모드, 내장 테마, 내 Tailwind에서 쓰기",
+      "summary": "테마 만들기, 토큰 덮어쓰기, 다크 모드, 내장 테마, 내 Tailwind에서 쓰기",
       "file": "docs/theming.md"
     }
   ],
@@ -1197,6 +1197,22 @@
         "formatYearMonth",
         "Portal",
         "ColumnPresetStorage"
+      ]
+    },
+    {
+      "name": "theme",
+      "title": "테마 만들기",
+      "category": "유틸",
+      "summary": "강조색 하나나 컴포넌트별 모양으로 테마 CSS 만들기",
+      "specifier": "@thewrong/ui/theme",
+      "file": "docs/components/theme.md",
+      "peers": [],
+      "exports": [
+        "buildThemeCss",
+        "describeContrastProblem",
+        "createPalette",
+        "PALETTE_STEPS",
+        "defineTheme"
       ]
     }
   ]

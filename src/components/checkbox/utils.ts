@@ -22,7 +22,7 @@ export function getCheckboxCircleClasses(
 ): string {
   const colorClasses = {
     primary:
-      "border-border-default peer-checked:bg-primary peer-checked:border-primary text-fg-inverse",
+      "border-border-default peer-checked:bg-primary peer-checked:border-primary-indicator text-fg-on-primary",
     secondary:
       "border-border-default peer-checked:bg-neutral-fill peer-checked:border-neutral-fill text-fg-inverse",
     neutral:
@@ -40,7 +40,7 @@ export function getCheckboxLineClasses(
 ): string {
   const colorClasses = {
     primary:
-      "border-border-default peer-checked:bg-primary peer-checked:border-primary text-fg-inverse",
+      "border-border-default peer-checked:bg-primary peer-checked:border-primary-indicator text-fg-on-primary",
     secondary:
       "border-border-default peer-checked:bg-neutral-fill peer-checked:border-neutral-fill text-fg-inverse",
     neutral:
@@ -58,7 +58,7 @@ export function getCheckboxLineTransparentClasses(
 ): string {
   const colorClasses = {
     primary:
-      "border-border-subtle peer-checked:border-primary text-primary-fg",
+      "border-border-subtle peer-checked:border-primary-indicator text-primary-fg",
     secondary:
       "border-border-subtle peer-checked:border-neutral-fill text-neutral-fg",
     neutral:

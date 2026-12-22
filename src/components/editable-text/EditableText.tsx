@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { Input } from "@/components/input";
 import { UnstyledButton } from "@/components/unstyled-button";
 import { cn } from "@/lib/utils";
@@ -190,6 +191,7 @@ export function EditableText({
   const isEmpty = value === "";
   return (
     <UnstyledButton
+      {...slot("editable-text", { empty: isEmpty })}
       ref={viewRef}
       aria-label={viewLabel ?? `${ariaLabel}: ${isEmpty ? (placeholder ?? "") : value}, 수정`}
       disabled={disabled}

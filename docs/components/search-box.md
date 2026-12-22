@@ -38,6 +38,16 @@ import { SearchBox, parseSearchValues, parseMultiSelectValue, parseDateRangeValu
 | `exactMatch` | `{ value: boolean; onChange: (next: boolean) => void; }` |  | "완전일치" 옵션 — 지정하면 검색/초기화 좌측에 토글 노출. value/onChange 같이 받는다. |
 | `className` | `string` | `""` | className for outer wrapper. |
 
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `search-box` |  |
+| `search-box-chip` |  |
+| `search-box-field` | `active` |
+| `search-box-panel` |  |
+| `search-box-option` | `selected` |
+
 ## 함수와 값
 
 ### parseSearchValues

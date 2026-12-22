@@ -1,5 +1,6 @@
 import { Children, isValidElement, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { useIsMobile } from "@/hooks";
 
 /**
@@ -43,7 +44,7 @@ export function TablePageLayout({ children }: TablePageLayoutProps) {
   const bodyNodes = isFirstHeader ? childArray.slice(1) : childArray;
 
   return (
-    <div className="flex h-[calc(100dvh-64px)] flex-col">
+    <div {...slot("table-page-layout")} className="flex h-[calc(100dvh-64px)] flex-col">
       {headerNode}
       <div className="flex min-h-0 flex-1 flex-col gap-2 px-3 pt-2 pb-3 sm:gap-3 sm:px-4 sm:pt-3 sm:pb-4 [&>*:last-child]:min-h-0 [&>*:last-child]:flex-1">
         {bodyNodes}
@@ -58,7 +59,7 @@ export function TablePageLayout({ children }: TablePageLayoutProps) {
  */
 export function PageHeader({ title, children }: PageHeaderProps) {
   return (
-    <div className="flex items-center justify-between gap-2 border-b border-border-subtle px-4 py-2 sm:px-6 sm:py-3">
+    <div {...slot("table-page-layout-header")} className="flex items-center justify-between gap-2 border-b border-border-subtle px-4 py-2 sm:px-6 sm:py-3">
       <h1 className="min-w-0 truncate text-base font-semibold text-fg-default sm:text-lg">
         {title}
       </h1>
@@ -74,7 +75,7 @@ export function PageHeader({ title, children }: PageHeaderProps) {
  */
 export function TableCard({ children }: TableCardProps) {
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-lg bg-bg-surface p-4 gap-2 md:p-5 md:gap-4 xl:p-6 xl:gap-4 [&>*:last-child]:min-h-0 [&>*:last-child]:flex-1">
+    <div {...slot("table-page-layout-card")} className="flex h-full min-h-0 flex-col overflow-hidden rounded-lg bg-bg-surface p-4 gap-2 md:p-5 md:gap-4 xl:p-6 xl:gap-4 [&>*:last-child]:min-h-0 [&>*:last-child]:flex-1">
       {children}
     </div>
   );

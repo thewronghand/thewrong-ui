@@ -208,7 +208,7 @@ function ColumnWidthInput({
         }
       }}
       aria-label={`${columnKey} 컬럼 너비 (px)`}
-      className="w-16 rounded-control-mini border border-border-subtle bg-bg-surface px-1.5 py-0.5 text-center text-xs tabular-nums text-fg-default transition-colors hover:border-primary-border focus:border-primary focus:outline-hidden focus-visible:ring-control focus-visible:ring-focus-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-surface"
+      className="w-16 rounded-control-mini border border-border-subtle bg-bg-surface px-1.5 py-0.5 text-center text-xs tabular-nums text-fg-default transition-colors hover:border-primary-border focus:border-primary-indicator focus:outline-hidden focus-visible:ring-control focus-visible:ring-focus-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-surface"
     />
   );
 }
@@ -327,7 +327,7 @@ export function ColumnSettingsTable<T>({
         <button
           type="button"
           onClick={onSave}
-          className="px-3 py-1 bg-primary text-fg-inverse rounded-control-small transition-colors flex items-center gap-1 hover:bg-primary-hover"
+          className="px-3 py-1 bg-primary text-fg-on-primary rounded-control-small transition-colors flex items-center gap-1 hover:bg-primary-hover"
         >
           <Save size={12} />
           <span className="text-xs">저장</span>

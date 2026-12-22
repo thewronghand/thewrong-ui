@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useRef, useState } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
 import type { ButtonBaseProps, ButtonCommonProps, ButtonLinkProps } from "./types";
@@ -105,6 +106,7 @@ export const Button = forwardRef<
   const isPending = loading || isThrottled;
   const isDisabled = disabled || isPending;
 
+  const slotAttributes = { variant, appearance, size, pending: isPending && !disabled };
   const classes = cn(
     getButtonBaseClasses(appearance, variant),
     appearance === "link" && color === "inherit"
@@ -137,6 +139,7 @@ export const Button = forwardRef<
     };
     return (
       <a
+        {...slot("button", slotAttributes)}
         ref={ref as React.ForwardedRef<HTMLAnchorElement>}
         className={classes}
         {...linkProps}
@@ -174,6 +177,7 @@ export const Button = forwardRef<
 
   return (
     <button
+      {...slot("button", slotAttributes)}
       {...buttonProps}
       ref={ref as React.ForwardedRef<HTMLButtonElement>}
       type={type}
@@ -181,7 +185,6 @@ export const Button = forwardRef<
       disabled={disabled}
       aria-disabled={isPending ? true : buttonProps["aria-disabled"]}
       aria-busy={loading ? true : buttonProps["aria-busy"]}
-      data-pending={isPending && !disabled ? "" : undefined}
       onClick={handleButtonClick}
     >
       {appearance === "link" && (loading || leadingIcon) ? (

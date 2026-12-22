@@ -1,6 +1,7 @@
 import { CheckCircle2, CircleX, Info, Loader2 } from "lucide-react";
 import { ToastBar, Toaster, toast } from "react-hot-toast";
 
+import { slot } from "@/components/_shared/slot";
 import { useIsMobile } from "@/hooks";
 import { cn } from "@/lib/utils";
 
@@ -119,6 +120,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
                   </div>
                   {t.type !== "loading" && (
                     <button
+                      {...slot("toast-close")}
                       type="button"
                       onClick={() => toast.dismiss(t.id)}
                       className="ml-2 shrink-0 text-fg-toast-muted hover:text-fg-toast-hover transition-colors cursor-pointer"

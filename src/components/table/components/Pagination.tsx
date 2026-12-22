@@ -13,6 +13,7 @@ import {
   useState,
 } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
 /**
@@ -50,7 +51,7 @@ const PAGE_BUTTON_INACTIVE =
 const PAGE_BUTTON_ACTIVE =
   "font-bold text-fg-default";
 const PAGE_BUTTON_FOCUS =
-  "outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary";
+  "outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-indicator";
 const PAGE_BUTTON_DISABLED =
   "disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-fg-subtle";
 
@@ -68,6 +69,7 @@ function PageButton({
 }: PageButtonProps) {
   return (
     <button
+      {...slot("pagination-button", { current: active })}
       type="button"
       aria-current={active ? "page" : undefined}
       className={cn(
@@ -275,6 +277,7 @@ export function Pagination({
   if (totalPages === 1) {
     return (
       <div
+        {...slot("pagination")}
         ref={containerRef}
         className={cn("flex items-center justify-center gap-1 sm:gap-2", className)}
         data-testid={testId}
@@ -295,6 +298,7 @@ export function Pagination({
 
   return (
     <div
+      {...slot("pagination")}
       ref={containerRef}
       className={cn("flex items-center justify-center gap-1 sm:gap-2", className)}
       data-testid={testId}

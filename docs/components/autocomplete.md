@@ -36,7 +36,7 @@ import { Autocomplete } from "@thewrong/ui/autocomplete";
 | `onValueChange` | `(value: string) => void` |  | 치거나 고를 때마다 글자를 전달한다. |
 | `onOptionSelect` | `(option: AutocompleteOption) => void` |  | 목록에서 고를 때 부른다. 이어서 `onValueChange`도 고른 라벨로 부른다. |
 | `isFiltered` | `boolean` | `true` | 입력에 맞는 것만 보인다. 서버에서 거른 목록을 넘기면 끈다. |
-| `isLoading` | `boolean` | `false` | 제안을 불러오는 중. |
+| `loading` | `boolean` | `false` | 제안을 불러오는 중. |
 | `emptyMessage` | `ReactNode` |  | 맞는 제안이 없을 때 보일 내용. 생략하면 목록을 닫는다. |
 | `size` | `"mini" \| "small" \| "medium" \| "large"` | `"medium"` |  |
 | `hasError` | `boolean` | `false` |  |
@@ -44,6 +44,14 @@ import { Autocomplete } from "@thewrong/ui/autocomplete";
 | `className` | `string` |  | 바깥 상자에 병합하는 클래스. 폭을 정한다. |
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `autocomplete` | `size:mini \| small \| medium \| large`, `invalid`, `disabled` |
+| `suggestion-panel` |  |
+| `suggestion-option` | `active`, `disabled` |
 
 ## 타입
 

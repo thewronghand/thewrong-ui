@@ -2,6 +2,7 @@ import { CircleX, Loader2 } from "lucide-react";
 import { forwardRef, useRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { useMergeRefs } from "@floating-ui/react";
 
+import { slot } from "@/components/_shared/slot";
 import { useFieldControl } from "@/components/_shared/field-context";
 import { CONTROL_TEXT_CLASS, SLOT_GAP_CLASS, SLOT_ICON_SIZE_CLASS, type FormFieldSize } from "@/components/_shared/form-size-tokens";
 import { matchesQuery } from "@/components/_shared/text-match";
@@ -27,7 +28,7 @@ export interface AutocompleteProps
   /** 입력에 맞는 것만 보인다. 서버에서 거른 목록을 넘기면 끈다. @default true */
   isFiltered?: boolean;
   /** 제안을 불러오는 중. @default false */
-  isLoading?: boolean;
+  loading?: boolean;
   /** 맞는 제안이 없을 때 보일 내용. 생략하면 목록을 닫는다. */
   emptyMessage?: ReactNode;
   /** @default "medium" */
@@ -61,7 +62,7 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
       options,
       onOptionSelect,
       isFiltered = true,
-      isLoading = false,
+      loading = false,
       emptyMessage,
       size = "medium",
       hasError = false,
@@ -89,7 +90,7 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
     const suggestions = useSuggestions({
       options: visible,
       disabled: disabled || readOnly,
-      isLoading,
+      loading,
       emptyMessage,
       onSelect: (option) => {
         onOptionSelect?.(option);
@@ -101,6 +102,7 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
 
     return (
       <div
+        {...slot("autocomplete", { size, invalid: hasError, disabled })}
         ref={suggestions.setAnchor}
         className={cn(
           getInputVariantClasses("box", hasError, disabled, size),
@@ -147,7 +149,7 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
             CONTROL_TEXT_CLASS[size],
           )}
         />
-        {isLoading && <Loader2 aria-hidden="true" className={cn("shrink-0 animate-spin text-icon-secondary", SLOT_ICON_SIZE_CLASS[size])} />}
+        {loading && <Loader2 aria-hidden="true" className={cn("shrink-0 animate-spin text-icon-secondary", SLOT_ICON_SIZE_CLASS[size])} />}
         {clearable && text !== "" && !disabled && !readOnly && (
           <button
             type="button"

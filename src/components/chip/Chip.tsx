@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { STATUS_WEAK_CLASS, type StatusColor } from "@/components/_shared/status-color";
 import { cn } from "@/lib/utils";
 
@@ -76,6 +77,7 @@ export const Chip = forwardRef<HTMLSpanElement, ChipProps>(
     );
     return (
       <span
+        {...slot("chip", { color, size, selectable: isSelectable, selected, disabled })}
         {...props}
         ref={ref}
         className={cn(
@@ -108,6 +110,7 @@ export const Chip = forwardRef<HTMLSpanElement, ChipProps>(
         )}
         {onRemove && (
           <button
+            {...slot("chip-remove")}
             type="button"
             aria-label={removeLabel ?? (typeof children === "string" ? `${children} 제거` : "제거")}
             disabled={disabled}

@@ -2,6 +2,7 @@ import { ListFilter, RotateCcw, Search } from "lucide-react";
 import { useState } from "react";
 
 import { useIsMobile } from "@/hooks";
+import { slot } from "@/components/_shared/slot";
 import { Button } from "@/components/button";
 import { StandardModal } from "@/components/modal";
 import { cn } from "@/lib/utils";
@@ -75,7 +76,7 @@ export function SearchBox({
 
   if (isMobile) {
     return (
-      <div className={cn("w-full", className)}>
+      <div {...slot("search-box")} className={cn("w-full", className)}>
         {/* 모바일 액션 줄 — 페이지 헤더 아래에 검색어 입력 영역과 함께 배치되는 가정.
             SearchBox는 펼친 필드를 보여주지 않고 우측 아이콘 3개만 노출. */}
         <div className="flex w-full items-center justify-end gap-1">
@@ -152,7 +153,7 @@ export function SearchBox({
 
   // 데스크톱 — 투명 배경 + 플로팅 라벨 필드 + 우측 액션.
   return (
-    <div className={cn("w-full", className)}>
+    <div {...slot("search-box")} className={cn("w-full", className)}>
       {/* items-start: 날짜범위 필드는 프리셋이 안쪽에서 줄바꿈되면 높이가 86px(40+6+40)가 된다.
           center면 다른 40px 필드·버튼이 그 가운데로 와 어느 줄과도 맞지 않으므로 첫 줄(입력 줄)에 맞춘다. */}
       <div className="flex w-full flex-wrap items-start gap-x-3 gap-y-2">
@@ -237,7 +238,7 @@ function IconButton({
     "relative inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors disabled:opacity-50";
   const variantClass =
     variant === "primary"
-      ? "bg-primary text-fg-inverse hover:bg-primary-hover"
+      ? "bg-primary text-fg-on-primary hover:bg-primary-hover"
       : "text-icon-secondary hover:bg-bg-muted";
   return (
     <button
@@ -249,7 +250,7 @@ function IconButton({
     >
       {icon}
       {activeDot && (
-        <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-primary" />
+        <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-primary-indicator" />
       )}
     </button>
   );

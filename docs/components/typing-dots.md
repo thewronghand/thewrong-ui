@@ -26,3 +26,9 @@ import { TypingDots } from "@thewrong/ui/typing-dots";
 | 이름 | 타입 | 기본값 | 설명 |
 |---|---|---|---|
 | `label` (필수) | `string` |  | 스크린리더에 읽히는 상태 문구. 점 자체는 aria-hidden이다. |
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `typing-dots` |  |

@@ -56,6 +56,13 @@ import { Text, Heading } from "@thewrong/ui/text";
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
 
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `text` | `size:mini \| small \| medium \| large`, `color:default \| muted \| subtle \| accent \| success \| warning \| error \| inherit`, `weight:regular \| medium \| semibold \| bold` |
+| `heading` | `size:mini \| small \| medium \| large \| xlarge`, `color:default \| muted \| subtle \| accent \| success \| warning \| error \| inherit`, `level:1 \| 2 \| 3 \| 4 \| 5 \| 6` |
+
 ## 타입
 
 ### HeadingLevel

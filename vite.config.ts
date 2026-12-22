@@ -110,6 +110,7 @@ export default defineConfig({
         index: resolve(__dirname, "src/index.ts"),
         hooks: resolve(__dirname, "src/hooks/index.ts"),
         lib: resolve(__dirname, "src/lib/index.ts"),
+        theme: resolve(__dirname, "src/theme/index.ts"),
         ...componentEntries
       },
       formats: ["es", "cjs"]
@@ -150,6 +151,8 @@ export default defineConfig({
       test: {
         name: 'unit',
         environment: 'node',
+        // 브라우저를 여는 테스트는 CPU가 적은 CI에서 기본 5초를 넘길 수 있다.
+        testTimeout: 20000,
         include: ['src/**/*.test.ts', 'scripts/**/*.test.mjs', 'bin/**/*.test.mjs']
       }
     }, {

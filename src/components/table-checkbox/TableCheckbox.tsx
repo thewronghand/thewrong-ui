@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useRef } from "react";
 import { Check, Minus } from "lucide-react";
 
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -77,17 +78,18 @@ export const TableCheckbox = forwardRef<HTMLInputElement, Props>(
           }}
         />
         <span
+          {...slot("table-checkbox", { indeterminate: showIndeterminate })}
           className={cn(
             "flex h-full w-full items-center justify-center rounded-checkbox border-[1.5px] transition-colors ring-offset-bg-surface peer-focus-visible:ring-2 peer-focus-visible:ring-focus-primary peer-focus-visible:ring-offset-2",
             focusOffsetClassName,
-            isOn ? "border-primary bg-primary" : "border-border-default bg-bg-surface",
+            isOn ? "border-primary-indicator bg-primary" : "border-border-default bg-bg-surface",
             "peer-disabled:opacity-40",
           )}
         >
           {showIndeterminate ? (
-            <Minus className="h-3 w-3 text-fg-inverse" strokeWidth={3} />
+            <Minus className="h-3 w-3 text-fg-on-primary" strokeWidth={3} />
           ) : checked ? (
-            <Check className="h-3 w-3 text-fg-inverse" strokeWidth={3} />
+            <Check className="h-3 w-3 text-fg-on-primary" strokeWidth={3} />
           ) : null}
         </span>
       </label>

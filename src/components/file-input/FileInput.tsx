@@ -1,6 +1,7 @@
 import { File as FileIcon, Upload, X } from "lucide-react";
 import { forwardRef, useEffect, useRef, useState, type ComponentPropsWithoutRef, type DragEvent, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { useFieldControl } from "@/components/_shared/field-context";
 import { useControllable } from "@/components/_shared/use-controllable";
 import { useListMotion } from "@/components/_shared/use-list-motion";
@@ -112,6 +113,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
     return (
       <div className={cn("flex w-full min-w-0 flex-col gap-2", className)}>
         <label
+          {...slot("file-input", { dragging: isDragging, invalid: hasError, disabled })}
           htmlFor={inputId}
           onDragEnter={(event) => handleDrag(event, true)}
           onDragOver={(event) => handleDrag(event, true)}
@@ -127,7 +129,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
             "relative flex cursor-pointer flex-col items-center gap-1 rounded-surface border-2 border-dashed px-4 py-8 text-center transition-colors",
             "focus-within:ring-button focus-within:ring-focus-primary",
             isDragging
-              ? "border-primary bg-primary-subtle"
+              ? "border-primary-indicator bg-primary-subtle"
               : hasError
                 ? "border-border-danger bg-bg-surface"
                 : "border-border-default bg-bg-surface hover:bg-bg-subtle",
@@ -159,6 +161,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
             {files.map((file, index) => (
               <li
                 key={`${file.name}-${file.size}-${file.lastModified}-${index}`}
+                {...slot("file-input-item")}
                 className="flex items-center gap-2 rounded-control-medium border border-border-subtle bg-bg-surface py-1.5 pr-1.5 pl-3 text-sm text-fg-default"
               >
                 <FileIcon aria-hidden="true" className="size-4 shrink-0 text-icon-secondary" />

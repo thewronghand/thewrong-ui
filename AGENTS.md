@@ -1,0 +1,19 @@
+# 작업 규칙
+
+끝내기 전에 `npm run check`를 통과시킨다. 타입, 린트, 토큰, 컴포넌트 필수 사항, 생성 문서, 단위 테스트를 모두 검사한다. PR과 `npm publish`에서도 같은 검사가 돈다.
+
+## 컴포넌트를 새로 만들 때
+
+`npm run check:components`가 빠진 항목과 고치는 방법을 알려 준다.
+
+1. `src/components/<이름>/`에 컴포넌트, `index.ts`, `guide.md`, `<이름>.stories.tsx`를 만들고 `src/index.ts`에서 내보낸다.
+2. `src/theme/slots.ts`에 이름표를 등록하고 `{...slot("<이름>", { ... })}`을 `{...props}` 앞에 펼친다. 열림, 선택처럼 테마가 구분할 상태도 함께 넣는다.
+3. `npm run check:components -- --write`로 이름표를 기록한다. 기록한 이름은 공개 API라 지우거나 바꾸지 않는다.
+4. prop 이름은 `docs/conventions.md`를 따른다. `variant`와 `size`에는 기본값을 둔다.
+5. 색은 시맨틱 토큰만 쓴다. `bg-primary` 위의 글자는 `text-fg-on-primary`, 강조색 글자는 `text-primary-fg`다.
+6. `docs/choosing.md`에 비슷한 컴포넌트와 비교한 고르는 기준을 적는다.
+7. `npm run docs`로 문서를 만든다. `llms.txt`, `docs/components/`, `docs/manifest.json`은 직접 고치지 않는다.
+
+예외가 필요하면 `scripts/check-components.mjs`의 예외 목록에 이유와 함께 적는다.
+
+검사가 잡지 못하는 것은 직접 확인한다: 라이트와 다크 화면, 키보드 조작, 여닫힘과 누름의 움직임, 움직임 줄이기 설정.

@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
 import { getInitials } from "./initials";
@@ -54,6 +55,7 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(
     const hasImage = Boolean(src) && failedSrc !== src;
     return (
       <span
+        {...slot("avatar", { size, shape })}
         role="img"
         aria-label={name}
         {...props}
@@ -111,6 +113,7 @@ export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(
     const hiddenCount = avatars.length - visible.length;
     return (
       <div
+        {...slot("avatar-group")}
         role="group"
         {...props}
         ref={ref}
@@ -122,6 +125,7 @@ export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(
         {visible}
         {hiddenCount > 0 && (
           <span
+            {...slot("avatar-count", { size })}
             role="img"
             aria-label={`외 ${hiddenCount}명`}
             className={cn(

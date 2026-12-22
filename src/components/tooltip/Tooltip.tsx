@@ -13,6 +13,7 @@ import {
 } from "@floating-ui/react";
 import { type ReactNode, useLayoutEffect, useState } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
 export interface TooltipProps {
@@ -119,6 +120,7 @@ export function Tooltip({
       {hasContent && isOpen && (
         <FloatingPortal>
           <div
+            {...slot("tooltip")}
             ref={refs.setFloating}
             style={floatingStyles}
             {...getFloatingProps()}

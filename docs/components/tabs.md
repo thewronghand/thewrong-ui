@@ -36,6 +36,15 @@ value가 활성 항목에 없으면 첫 활성 탭을 표시하며 onValueChange
 | `aria-labelledby` | `string` |  | 탭 목록 이름으로 쓸 요소의 id. |
 | `className` | `string` |  | 바깥 요소에 병합하는 클래스. |
 
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `tabs` |  |
+| `tabs-list` |  |
+| `tabs-tab` | `selected` |
+| `tabs-panel` |  |
+
 ## 타입
 
 ### TabItem

@@ -45,6 +45,12 @@ toast.success("저장됐어요");
 |---|---|---|---|
 | `children` | `ReactNode` |  |  |
 
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `toast-close` |  |
+
 ## 함수와 값
 
 ### toast

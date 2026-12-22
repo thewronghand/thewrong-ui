@@ -30,6 +30,14 @@ import { Timeline } from "@thewrong/ui/timeline";
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
 
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `timeline` |  |
+| `timeline-item` |  |
+| `timeline-marker` | `color:neutral \| primary \| success \| warning \| error \| info` |
+
 ## 타입
 
 ### TimelineItem

@@ -17,6 +17,7 @@ import {
 import { GripVertical } from "lucide-react";
 import { forwardRef, useMemo, useRef } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { TableCheckbox } from "@/components/table-checkbox";
 import { cn } from "@/lib/utils";
@@ -411,6 +412,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
                 modifiers={[restrictHeaderDrag]}
               >
               <table
+                {...slot("table", { variant, size })}
                 ref={tableRef}
                 className={cn(baseClasses, variantClasses, sizeClasses)}
                 style={{
@@ -434,6 +436,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
                   ))}
                 </colgroup>
                 <thead
+                  {...slot("table-header")}
                   ref={theadRef}
                   className={getTableHeaderClasses()}
                   style={{
@@ -448,6 +451,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
                   <tr>
                     {enableRowSelection && enableSelectAll && (
                       <th
+                        {...slot("table-header-cell")}
                         rowSpan={hasGroup ? 2 : 1}
                         className={cn(
                           getTableHeaderCellClasses(),
@@ -563,7 +567,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
                               >
                                 <span
                                   aria-hidden="true"
-                                  className="h-1/2 w-0.5 rounded-full bg-transparent transition-colors group-hover/header-cell:bg-border-default group-hover/resize:!bg-primary group-active/resize:!bg-primary-hover"
+                                  className="h-1/2 w-0.5 rounded-full bg-transparent transition-colors group-hover/header-cell:bg-border-default group-hover/resize:!bg-primary-indicator group-active/resize:!bg-primary-hover"
                                 />
                               </div>
                             )}
@@ -580,6 +584,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
                         .map((column) => (
                           <th
                             key={column.key}
+                            {...slot("table-header-cell")}
                             aria-sort={sortState(column)}
                             className={cn(
                               getTableHeaderCellClasses(),
@@ -605,12 +610,14 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
                     return (
                       <tr
                         key={index}
+                        {...slot("table-row", { selected: isSelected, interactive: Boolean(onRowClick), empty: false })}
                         className={getRowClasses(row, index)}
                         onClick={() => onRowClick?.(row, index)}
                         style={rowHeight ? { height: `${rowHeight}px` } : undefined}
                       >
                         {enableRowSelection && enableSelectAll && (
                           <td
+                            {...slot("table-cell")}
                             className={cn(
                               getTableCellClasses(),
                               getColumnAlignClasses("center"),
@@ -659,6 +666,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
                           return (
                             <td
                               key={column.key}
+                              {...slot("table-cell")}
                               className={cn(
                                 getTableCellClasses(),
                                 getColumnAlignClasses(column.align),
@@ -691,6 +699,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
                       return (
                         <tr
                           key={`empty-${i}`}
+                          {...slot("table-row", { selected: false, interactive: false, empty: true })}
                           data-empty-row
                           aria-hidden="true"
                           className={getStripedRowClasses(stripeIndex)}
@@ -702,6 +711,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
                         >
                           {enableRowSelection && enableSelectAll && (
                             <td
+                              {...slot("table-cell")}
                               className={cn(getTableCellClasses(), "w-12")}
                               style={
                                 fillerHeight ? { height: `${fillerHeight}px` } : undefined
@@ -712,6 +722,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
                             return (
                               <td
                                 key={column.key}
+                                {...slot("table-cell")}
                                 className={cn(
                                   getTableCellClasses(),
                                   column.hideOnMobile && "hidden md:table-cell",
@@ -736,7 +747,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
 
           {footerSlot ??
             (totalElements !== undefined ? (
-              <div className="flex justify-end shrink-0 text-sm text-fg-muted">
+              <div {...slot("table-footer")} className="flex justify-end shrink-0 text-sm text-fg-muted">
                 <span>총 {totalElements.toLocaleString()}건</span>
               </div>
             ) : null)}

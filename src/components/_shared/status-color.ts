@@ -20,7 +20,7 @@ export const STATUS_WEAK_CLASS: Record<StatusColor, string> = {
 /** 점·막대처럼 색만 채우는 면. */
 export const STATUS_FILL_CLASS: Record<StatusColor, string> = {
   neutral: "bg-neutral-fill",
-  primary: "bg-primary",
+  primary: "bg-primary-indicator",
   success: "bg-success",
   warning: "bg-warning",
   error: "bg-error",

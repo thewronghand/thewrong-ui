@@ -11,6 +11,7 @@ import { createPortal } from "react-dom";
 import toast, { type Toast } from "react-hot-toast";
 
 import { useIsMobile } from "@/hooks";
+import { slot } from "@/components/_shared/slot";
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
 import { Textarea } from "@/components/textarea";
@@ -305,6 +306,7 @@ function ActionToastView({
   // backdrop이 없는 경우(단순 알림 류) 백드롭 클릭으로 닫을 수 없으니 X 버튼을 노출.
   const closeButton = !backdrop ? (
     <button
+      {...slot("action-toast-close")}
       type="button"
       onClick={handleClose}
       className="ml-1 shrink-0 text-fg-toast-muted hover:text-fg-toast-hover transition-colors cursor-pointer"
@@ -364,6 +366,7 @@ function ActionToastView({
       {backdrop &&
         createPortal(
           <motion.div
+            {...slot("action-toast-backdrop")}
             initial={prefersReducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: toastInstance.visible ? 1 : 0 }}
             transition={{ duration: prefersReducedMotion ? 0 : 0.18 }}
@@ -384,6 +387,7 @@ function ActionToastView({
         시트도 visible=false 동안 pointer-events-none.
       */}
       <motion.div
+        {...slot("action-toast", { tone })}
         initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.98 }}
         animate={
           toastInstance.visible

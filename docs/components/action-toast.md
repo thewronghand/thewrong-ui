@@ -16,6 +16,14 @@ import { showActionToast, dismissActionToast, isActionToastActive } from "@thewr
 - 앱 루트에 `ToastProvider`가 있어야 한다.
 - 안에 `Select`, `Popover`, `DatePicker` 같은 떠 있는 패널을 넣지 않는다. 시트 아래로 깔린다.
 
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `action-toast` | `tone:warning \| info \| danger` |
+| `action-toast-backdrop` |  |
+| `action-toast-close` |  |
+
 ## 함수와 값
 
 ### showActionToast

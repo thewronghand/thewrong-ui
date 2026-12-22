@@ -1,5 +1,6 @@
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { STATUS_FILL_CLASS, type StatusColor } from "@/components/_shared/status-color";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +29,7 @@ const SIZE_CLASS = { mini: "size-1.5", small: "size-2", medium: "size-2.5" };
 export const StatusDot = forwardRef<HTMLSpanElement, StatusDotProps>(
   ({ color = "neutral", size = "small", isPulsing = false, children, className, ...props }, ref) => (
     <span
+      {...slot("status-dot", { color, size })}
       role={children == null && props["aria-label"] ? "img" : undefined}
       {...props}
       ref={ref}
@@ -42,7 +44,7 @@ export const StatusDot = forwardRef<HTMLSpanElement, StatusDotProps>(
             )}
           />
         )}
-        <span className={cn("relative size-full rounded-circle", STATUS_FILL_CLASS[color])} />
+        <span {...slot("status-dot-mark", { color })} className={cn("relative size-full rounded-circle", STATUS_FILL_CLASS[color])} />
       </span>
       {children}
     </span>

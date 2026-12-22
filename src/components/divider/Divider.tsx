@@ -1,5 +1,6 @@
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
 export interface DividerProps extends ComponentPropsWithoutRef<"div"> {
@@ -22,7 +23,7 @@ export const Divider = forwardRef<HTMLDivElement, DividerProps>(
   ({ orientation = "horizontal", children, className, ...props }, ref) => {
     if (orientation === "horizontal" && children != null) {
       return (
-        <div {...props} ref={ref} className={cn("flex items-center gap-3 text-xs text-fg-subtle", className)}>
+        <div {...slot("divider", { orientation })} {...props} ref={ref} className={cn("flex items-center gap-3 text-xs text-fg-subtle", className)}>
           <span aria-hidden="true" className="h-px flex-1 bg-border-subtle" />
           <span>{children}</span>
           <span aria-hidden="true" className="h-px flex-1 bg-border-subtle" />
@@ -31,6 +32,7 @@ export const Divider = forwardRef<HTMLDivElement, DividerProps>(
     }
     return (
       <div
+        {...slot("divider", { orientation })}
         role="separator"
         aria-orientation={orientation}
         {...props}

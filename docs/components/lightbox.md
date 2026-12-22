@@ -36,6 +36,15 @@ import { Lightbox } from "@thewrong/ui/lightbox";
 | `defaultValue` | `number` | `0` |  |
 | `onValueChange` | `(index: number) => void` |  |  |
 
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `lightbox` |  |
+| `lightbox-backdrop` |  |
+| `lightbox-control` |  |
+| `lightbox-caption` |  |
+
 ## 타입
 
 ### LightboxImage

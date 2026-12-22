@@ -49,3 +49,15 @@ ActionToast나 열린 ModalSubView가 위에 떠 있으면 자동으로 양보�
 | `onExitComplete` | `() => void` |  | 닫힘 모션이 끝난 뒤 호출한다. open을 false로 바꾸지 않고 컴포넌트를 언마운트하면 호출되지 않는다. |
 | `widthPx` | `number` | `480` | 데스크탑(sm+) 드로어 폭(px). 기본 480. 모바일은 무관 (바텀시트). |
 | `className` | `string` |  | 시트(패널) 루트에 병합되는 클래스. 인스턴스별로 배경·여백 등을 덮을 때 쓴다. `cn`(tailwind-merge)으로 병합되어 같은 속성은 이 값이 이긴다. 백드롭에는 적용되지 않는다. |
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `drawer` |  |
+| `drawer-backdrop` |  |
+| `drawer-handle` |  |
+| `drawer-header` |  |
+| `drawer-title` |  |
+| `drawer-close` |  |
+| `drawer-body` |  |

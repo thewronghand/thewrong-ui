@@ -24,6 +24,7 @@ import {
 } from "@floating-ui/react";
 import { motion, AnimatePresence } from "motion/react";
 
+import { slot } from "@/components/_shared/slot";
 import { Button } from "@/components/button";
 import { UnstyledButton } from "@/components/unstyled-button";
 import { cn } from "@/lib/utils";
@@ -189,6 +190,7 @@ export function Popover({
               className="z-floating"
             >
               <motion.div
+                {...slot("popover")}
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}

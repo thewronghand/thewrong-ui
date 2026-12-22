@@ -45,6 +45,13 @@ import { FileInput, formatFileSize } from "@thewrong/ui/file-input";
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
 
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `file-input` | `dragging`, `invalid`, `disabled` |
+| `file-input-item` |  |
+
 ## 함수와 값
 
 ### formatFileSize

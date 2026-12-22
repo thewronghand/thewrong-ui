@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from "motion/react";
 
 import type { TypingDotsProps } from "./types";
+import { slot } from "@/components/_shared/slot";
 
 // 점 3개가 차례로 부풀었다 가라앉는다.
 const DOT_COUNT = 3;
@@ -23,6 +24,7 @@ export function TypingDots({ label }: TypingDotsProps) {
 
   return (
     <span
+      {...slot("typing-dots")}
       role="status"
       aria-label={label}
       // baseline 정렬 — 텍스트 자리를 대신 채우므로 옆 글자와 밑선을 맞춘다.

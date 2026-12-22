@@ -28,3 +28,10 @@ subtitle 매핑은 `usePageTitle` 훅이 메뉴 데이터의 `description` 필�
 | `title` (필수) | `string` |  | 메인 타이틀. 페이지 식별의 1순위 정보. |
 | `subtitle` | `string` |  | 한 줄 설명. title 옆에 baseline 정렬로 표시(없으면 생략). |
 | `className` | `string` | `""` | 바깥 요소에 병합하는 클래스. |
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `page-title` |  |
+| `page-title-subtitle` |  |

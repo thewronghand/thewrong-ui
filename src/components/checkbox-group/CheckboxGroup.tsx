@@ -1,6 +1,7 @@
 import { Check, Minus } from "lucide-react";
 import { forwardRef, useEffect, useId, useRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { useControllable } from "@/components/_shared/use-controllable";
 import { useListMotion } from "@/components/_shared/use-list-motion";
 import { cn } from "@/lib/utils";
@@ -67,10 +68,11 @@ function CheckRow({ checked, isIndeterminate = false, disabled, hasError, name, 
           className="peer absolute inset-0 z-1 m-0 size-full cursor-[inherit] opacity-0"
         />
         <span
+          {...slot("checkbox-group-box", { indeterminate: isIndeterminate, invalid: hasError })}
           aria-hidden="true"
           className={cn(
-            "flex size-full items-center justify-center rounded-checkbox border-button text-fg-inverse transition-colors",
-            checked || isIndeterminate ? "border-primary bg-primary" : hasError ? "border-border-danger bg-bg-surface" : "border-border-default bg-bg-surface",
+            "flex size-full items-center justify-center rounded-checkbox border-button text-fg-on-primary transition-colors",
+            checked || isIndeterminate ? "border-primary-indicator bg-primary" : hasError ? "border-border-danger bg-bg-surface" : "border-border-default bg-bg-surface",
             "peer-focus-visible:ring-button peer-focus-visible:ring-focus-primary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-bg-surface",
             "peer-disabled:border-border-subtle peer-disabled:bg-bg-disabled peer-disabled:text-fg-disabled",
           )}
@@ -139,13 +141,14 @@ export const CheckboxGroup = forwardRef<HTMLFieldSetElement, CheckboxGroupProps>
 
     return (
       <fieldset
+        {...slot("checkbox-group", { orientation })}
         {...props}
         ref={ref}
         disabled={disabled}
         aria-describedby={cn(help ? helpId : undefined, describedBy) || undefined}
         className={cn("m-0 min-w-0 border-0 p-0 text-sm text-fg-default", className)}
       >
-        {label && <legend className="mb-2 p-0 text-xs font-medium text-fg-muted">{label}</legend>}
+        {label && <legend {...slot("checkbox-group-label")} className="mb-2 p-0 text-xs font-medium text-fg-muted">{label}</legend>}
         {selectAllLabel && (
           <div className="mb-2.5 border-b border-border-subtle pb-2.5 font-medium">
             <CheckRow

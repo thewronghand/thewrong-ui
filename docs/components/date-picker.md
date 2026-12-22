@@ -81,6 +81,19 @@ SearchBox 바텀시트 안처럼 부모 컨테이너(ModalSubView 등)에 직접
 
 이전 이름(동작하지만 새 코드에는 쓰지 않는다): `onChange` — `onValueChange`를 쓴다. 인자는 같다.
 
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `picker-panel` | `sheet` |
+| `picker-backdrop` |  |
+| `picker-navigation` |  |
+| `picker-day` | `selected`, `outside`, `between` |
+| `picker-day-marker` |  |
+| `picker-month` | `selected`, `current`, `between` |
+| `picker-cancel` |  |
+| `picker-apply` |  |
+
 ## 타입
 
 ### DateRange

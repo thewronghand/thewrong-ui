@@ -68,3 +68,11 @@ import { Field, FieldMessage } from "@thewrong/ui/field";
 | `animated` | `boolean` | `false` | 메시지가 나타나고 사라질 때 높이를 부드럽게 전환한다. |
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `field` |  |
+| `field-label` |  |
+| `field-message` |  |

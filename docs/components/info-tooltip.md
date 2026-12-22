@@ -30,3 +30,10 @@ import { InfoTooltip } from "@thewrong/ui/info-tooltip";
 |---|---|---|---|
 | `content` (필수) | `ReactNode` |  | 도움말 내용. |
 | `position` | `"top" \| "bottom" \| "left" \| "right"` | `"top"` | 뜨는 방향. |
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `info-tooltip` |  |
+| `info-tooltip-content` |  |

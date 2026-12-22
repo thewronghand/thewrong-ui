@@ -14,6 +14,7 @@ import {
   type PanInfo,
 } from "motion/react";
 
+import { slot } from "@/components/_shared/slot";
 import { overlayStack } from "@/lib/overlay-stack";
 import { Portal } from "@/lib/Portal";
 import { cn } from "@/lib/utils";
@@ -200,6 +201,7 @@ export function Modal({
         {isOpen && (
           <motion.div
             key="modal-backdrop"
+            {...slot("modal-backdrop")}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -218,6 +220,7 @@ export function Modal({
         {isOpen && (
           <motion.div
             key="modal-sheet"
+            {...slot("modal")}
             ref={setSheet}
             role="dialog"
             aria-modal="true"
@@ -288,18 +291,20 @@ export function Modal({
                 if (dismissible) dragControls.start(e);
               }}
             >
-              <div className="h-1 w-10 rounded-full bg-bg-handle" />
+              <div {...slot("modal-handle")} className="h-1 w-10 rounded-full bg-bg-handle" />
             </div>
 
             {title && (
-              <div className="flex items-center justify-between px-4 py-3">
+              <div {...slot("modal-header")} className="flex items-center justify-between px-4 py-3">
                 <h3
+                  {...slot("modal-title")}
                   id={titleId}
                   className="text-base font-semibold text-fg-default sm:text-lg"
                 >
                   {title}
                 </h3>
                 <button
+                  {...slot("modal-close")}
                   type="button"
                   onClick={close}
                   disabled={!dismissible}
@@ -345,6 +350,7 @@ export function Modal({
                 body에 띄울 것(이 라이브러리 기본 패턴).
               */}
               <div
+                {...slot("modal-body")}
                 className={cn(
                   "transform-[translateZ(0)] flex-1 overflow-y-auto overflow-x-hidden",
                   bodyPadded && "mx-1 sm:mx-4",
@@ -354,7 +360,7 @@ export function Modal({
               </div>
               {subView}
             </div>
-            {footer && <div className="shrink-0">{footer}</div>}
+            {footer && <div {...slot("modal-footer")} className="shrink-0">{footer}</div>}
           </motion.div>
         )}
       </AnimatePresence>

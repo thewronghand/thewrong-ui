@@ -1,3 +1,4 @@
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
 import type { SkeletonProps } from "./types";
@@ -9,6 +10,7 @@ import type { SkeletonProps } from "./types";
 export function Skeleton({ className, ...props }: SkeletonProps) {
   return (
     <div
+      {...slot("skeleton")}
       {...props}
       aria-hidden="true"
       className={cn(

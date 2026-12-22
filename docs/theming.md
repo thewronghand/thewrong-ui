@@ -1,9 +1,20 @@
 # 스타일과 테마
 
+| 바꾸려는 것 | 방법 |
+|---|---|
+| 강조색 하나 | `npx @thewrong/ui theme --accent "#ffd54a" --out theme.css` |
+| 모서리, 글꼴, 버튼이나 카드의 모양까지 | `defineTheme`. 사용법은 `npx @thewrong/ui docs theme` |
+| 토큰 몇 개 | 아래처럼 CSS 변수를 덮는다 |
+| 화면 하나의 폭과 여백 | `className` |
+
+강조색은 `--color-primary`만 덮지 말고 첫 번째 방법을 쓴다. hover, 포커스, 옅은 배경과 버튼 글자색까지 함께 맞춘다.
+
+## 토큰을 직접 덮을 때
+
 ```css
 /* styles.css 뒤에 불러오는 파일 */
 :root {
-  --color-primary: #2563eb;
+  --color-bg-page: #fafaf9;
 }
 .dark {
   --color-bg-surface: #0b1220;

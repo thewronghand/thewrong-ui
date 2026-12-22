@@ -128,6 +128,14 @@ decimalPlaces보다 긴 제어 값은 이때 그 자릿수로 잘린다.
 
 이전 이름(동작하지만 새 코드에는 쓰지 않는다): `onChange` — `onValueChange`를 쓴다. 둘 다 주면 둘 다 불린다. / `inputSize` — `size`를 쓴다. 둘 다 주면 `size`가 우선한다.
 
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `input` | `variant:box \| line \| big \| hero`, `size:mini \| small \| medium \| large`, `invalid`, `disabled` |
+| `input-label` |  |
+| `input-help` |  |
+
 ## 함수와 값
 
 ### useInputFormat

@@ -3,6 +3,9 @@ import { resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { contrast, luminance } from "@/theme/color";
+import { CONTRAST_PAIRS } from "@/theme/contrast";
+
 type Tokens = Map<string, string>;
 type Theme = "default" | "quiet" | "high-contrast";
 type Mode = "light" | "dark";
@@ -94,24 +97,6 @@ function color(tokens: Tokens, role: string): string {
   throw new Error(`해석할 수 없는 색 토큰: ${key}=${value}`);
 }
 
-function luminance(hex: string): number {
-  const channels = hex
-    .slice(1)
-    .match(/[\da-f]{2}/gi)
-    ?.map((part) => parseInt(part, 16) / 255);
-  if (!channels || channels.length !== 3) throw new Error(`잘못된 색: ${hex}`);
-  return channels.reduce((sum, channel, index) => {
-    const linear = channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-    return sum + linear * [0.2126, 0.7152, 0.0722][index]!;
-  }, 0);
-}
-
-function contrast(foreground: string, background: string): number {
-  const a = luminance(foreground);
-  const b = luminance(background);
-  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-}
-
 const themeModes: readonly [Theme, Mode][] = [
   ["default", "light"],
   ["default", "dark"],
@@ -120,57 +105,6 @@ const themeModes: readonly [Theme, Mode][] = [
   ["high-contrast", "light"],
   ["high-contrast", "dark"],
 ];
-
-const pairs = [
-  ["fg-danger", "error-surface", 4.5],
-  ["error-fg", "error-surface", 4.5],
-  ["fg-disabled", "bg-disabled", 3],
-  ["fg-inverse", "primary", 4.5],
-  ["fg-inverse", "primary-hover", 4.5],
-  ["fg-inverse", "primary-active", 4.5],
-  ["fg-inverse", "error", 4.5],
-  ["fg-inverse", "error-hover", 4.5],
-  ["fg-inverse", "error-active", 4.5],
-  ["primary-fg", "primary-subtle", 4.5],
-  ["error-fg", "error-subtle", 4.5],
-  ["fg-accent", "bg-subtle", 4.5],
-  ["fg-default", "bg-page", 4.5],
-  ["fg-muted", "bg-surface", 4.5],
-  ["fg-muted", "bg-page", 4.5],
-  ["fg-default", "bg-surface", 4.5],
-  // fieldset 비활성 표식·텍스트와 건너뛴 단계의 테두리.
-  ["fg-default", "bg-disabled", 4.5],
-  ["fg-default", "bg-radio-disabled-indicator", 3],
-  ["fg-default", "bg-subtle", 4.5],
-  ["fg-subtle", "bg-surface", 4.5],
-  ["fg-subtle", "bg-page", 4.5],
-  // Slider 채움·thumb, Progress 채움, Tabs 선택 표시줄과 링크 포커스 링은 같은 색을 쓴다.
-  ["primary-fg", "bg-surface", 4.5],
-  ["primary-fg", "bg-page", 4.5],
-  // Progress 채움과 트랙. 배경 둘은 위의 더 엄격한 4.5:1 계약으로 검증한다.
-  ["primary-fg", "bg-subtle", 3],
-  // Slider의 채워지지 않은 트랙도 두 배경에서 식별되어야 한다.
-  ["icon-secondary", "bg-surface", 3],
-  ["icon-secondary", "bg-page", 3],
-  ["error-fg", "bg-page", 4.5],
-  ["fg-subtle", "bg-subtle", 4.5],
-  ["fg-danger-placeholder", "bg-surface", 4.5],
-  ["error-fg", "bg-surface", 4.5],
-  // 채움과 링 사이에는 배경색 띠가 있어 채움이 아닌 실제 인접 면을 검증한다.
-  ["focus-primary", "bg-page", 3],
-  ["focus-primary", "bg-surface", 3],
-  ["focus-primary", "bg-subtle", 3],
-  ["focus-primary", "bg-table-header", 3],
-  ["focus-primary", "bg-table-row-even", 3],
-  ["focus-primary", "bg-table-row-odd", 3],
-  ["focus-primary", "bg-table-row-hover", 3],
-  ["focus-primary", "bg-table-row-selected", 3],
-  ["focus-primary", "bg-table-row-selected-hover", 3],
-  ["focus-primary-soft", "bg-page", 3],
-  ["focus-primary-soft", "bg-surface", 3],
-  ["focus-primary-soft", "bg-subtle", 3],
-  ["focus-primary-soft", "bg-table-header", 3],
-] as const;
 
 // 기존 텍스트 대비 미달만 남긴다. 포커스의 실제 접촉면은 모두 검증한다.
 const existingFailures = new Map([
@@ -201,7 +135,7 @@ describe("테마 색 대비 계약", () => {
   for (const [theme, mode] of themeModes) {
     it(`${theme} ${mode} 시맨틱 색은 검증된 값과 같다`, () => {
       const expected = themeSnapshot[theme][mode];
-      expect(Object.keys(expected)).toHaveLength(76);
+      expect(Object.keys(expected)).toHaveLength(78);
       expect(Object.keys(expected)).toEqual(Object.keys(themeSnapshot.default.light));
       const tokens = effectiveTheme(theme, mode);
       const actual = Object.fromEntries(
@@ -209,7 +143,7 @@ describe("테마 색 대비 계약", () => {
       );
       expect(actual).toEqual(expected);
     });
-    for (const [foreground, background, minimum] of pairs) {
+    for (const [foreground, background, minimum] of CONTRAST_PAIRS) {
       const label = `${theme} ${mode} ${foreground}/${background}`;
       const check = () => {
         const tokens = effectiveTheme(theme, mode);

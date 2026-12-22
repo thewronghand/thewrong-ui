@@ -50,9 +50,18 @@ npx @thewrong/ui docs                # 목록
 npx @thewrong/ui docs Button Modal   # 사용법과 props
 npx @thewrong/ui doctor              # 빠진 스타일과 패키지 검사
 npx @thewrong/ui init                # AGENTS.md에 에이전트 지침 추가
+npx @thewrong/ui theme --accent "#ffd54a"   # 강조색 하나로 테마 CSS 만들기
 ```
 
 ## 테마 · 토큰
+
+강조색 하나면 버튼, 선택, 포커스, 옅은 배경과 그 위의 글자색이 라이트와 다크 모두 정해진다.
+
+```bash
+npx @thewrong/ui theme --accent "#ffd54a" --out theme.css   # styles.css 다음에 불러온다
+```
+
+모서리, 글꼴, 버튼 같은 컴포넌트의 모양까지 바꾸려면 `defineTheme`을 쓴다. 사용법은 [테마 만들기](docs/components/theme.md)에 있다.
 
 - **층**: 프리미티브(`--p-*`, 원료 — 직접 쓰지 않는다) → 시맨틱(`--color-bg-surface`, `--radius-control-medium` 같은 역할). 변수명이 곧 Tailwind 유틸 이름이다(`bg-bg-surface`, `rounded-control-medium`).
 - **다크**: 시맨틱 토큰은 조상 요소의 `.dark`를 따른다. Modal·Drawer·Tooltip·Popover·Select·DatePicker 등 body로 portal되는 컴포넌트에도 적용하고 `:root` 오버라이드와 함께 쓰려면 `<html>`에 붙인다. `<body>`에 붙여도 포털은 덮지만 `:root` 값이 body의 다크 선언보다 우선하지는 않는다. `styles.css`의 `dark:` 유틸도 `.dark`를 따르며 OS 설정은 따르지 않는다.
@@ -63,7 +72,7 @@ npx @thewrong/ui init                # AGENTS.md에 에이전트 지침 추가
 
 ```css
 :root {
-  --color-primary: #2563eb;
+  --color-bg-page: #fafaf9;
 }
 .dark {
   --color-bg-surface: #0b1220;

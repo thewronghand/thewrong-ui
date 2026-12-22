@@ -60,3 +60,9 @@ import { Button } from "@thewrong/ui/button";
 | `as` | `"a"` |  | 링크로 그린다. `href`와 함께 준다. |
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `button` | `variant:primary \| secondary \| tertiary \| danger`, `appearance:filled \| outlined \| transparent \| link`, `size:mini \| small \| medium \| large`, `pending` |

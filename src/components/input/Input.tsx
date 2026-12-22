@@ -8,6 +8,7 @@ import {
   SLOT_GAP_CLASS,
   SLOT_ICON_SIZE_CLASS,
 } from "@/components/_shared/form-size-tokens";
+import { slot } from "@/components/_shared/slot";
 import { useFieldControl } from "@/components/_shared/field-context";
 import {
   FLOATING_OUTLINE_PADDING_CLASS,
@@ -169,8 +170,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         )}
       </>
     );
+    const fieldSlot = slot("input", { variant, size: inputSize, invalid: hasError, disabled });
     const inputControl = (
       <input
+        {...(isBox ? {} : fieldSlot)}
         {...(restProps as Omit<typeof restProps, "ref">)}
         {...controlProps}
         size={nativeSize}
@@ -256,6 +259,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       // fieldset이 그리고 legend가 떠오른 라벨 폭(prefix 포함)만큼 위 테두리를 끊는다.
       // 포커스 테두리색은 이름 있는 그룹(group/floating)으로만 반응한다(소비자 조상 .group 무관).
       <div
+        {...fieldSlot}
         className={cn(
           variantClasses,
           "group/floating relative flex min-w-0 items-center border-transparent focus-within:border-transparent focus-within:outline-hidden",
@@ -323,6 +327,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       </div>
     ) : (
       <div
+        {...(isBox ? fieldSlot : {})}
         className={
           isBox
             ? cn(variantClasses, "flex items-center", slotGap, className)
@@ -339,6 +344,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       <div {...containerProps} ref={containerRef} className={cn(getInputContainerClasses(), containerProps?.className)}>
         {showLabel && label && (
           <label
+            {...slot("input-label")}
             className={getInputLabelClasses(variant, hasError)}
             htmlFor={inputId}
           >
@@ -346,7 +352,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           </label>
         )}
         {inputElement}
-        {help && <div id={helpId} className={getInputHelpClasses(hasError)}>{help}</div>}
+        {help && <div {...slot("input-help")} id={helpId} className={getInputHelpClasses(hasError)}>{help}</div>}
       </div>
     );
   },

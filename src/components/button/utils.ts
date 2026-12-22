@@ -14,7 +14,7 @@ export const getButtonColorClasses = (
     primary: {
       link: "border-transparent bg-transparent text-primary-fg disabled:text-fg-disabled aria-disabled:text-fg-disabled data-pending:text-fg-disabled",
       filled:
-        "border-transparent bg-primary text-fg-inverse hover:bg-primary-hover active:bg-primary-active disabled:bg-bg-disabled disabled:text-fg-disabled data-pending:bg-bg-disabled data-pending:text-fg-disabled",
+        "border-transparent bg-primary text-fg-on-primary hover:bg-primary-hover active:bg-primary-active disabled:bg-bg-disabled disabled:text-fg-disabled data-pending:bg-bg-disabled data-pending:text-fg-disabled",
       outlined:
         "bg-bg-surface text-fg-default border-border-default hover:bg-bg-subtle active:bg-bg-muted disabled:text-fg-disabled disabled:border-border-subtle disabled:bg-transparent data-pending:text-fg-disabled data-pending:border-border-subtle data-pending:bg-transparent",
       transparent:

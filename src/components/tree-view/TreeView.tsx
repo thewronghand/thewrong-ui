@@ -1,6 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import { forwardRef, useRef, useState, type ComponentPropsWithoutRef, type KeyboardEvent, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { useControllable } from "@/components/_shared/use-controllable";
 import { Reveal } from "@/components/_shared/reveal";
 import { cn } from "@/lib/utils";
@@ -111,6 +112,7 @@ export const TreeView = forwardRef<HTMLUListElement, TreeViewProps>(
             className="outline-none"
           >
             <div
+              {...slot("tree-view-item", { selected: isSelected, expanded: hasChildren && isExpanded, disabled: item.disabled })}
               onClick={() => {
                 nodeRefs.current.get(item.value)?.focus();
                 if (hasChildren) setExpandedState(item.value, !isExpanded);
@@ -148,7 +150,7 @@ export const TreeView = forwardRef<HTMLUListElement, TreeViewProps>(
       });
 
     return (
-      <ul {...props} ref={ref} role="tree" onKeyDown={handleKeyDown} className={cn("flex min-w-0 flex-col", className)}>
+      <ul {...slot("tree-view")} {...props} ref={ref} role="tree" onKeyDown={handleKeyDown} className={cn("flex min-w-0 flex-col", className)}>
         {renderItems(items, 1)}
       </ul>
     );

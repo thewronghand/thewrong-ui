@@ -19,6 +19,7 @@ const COLOR_GROUPS: { title: string; items: Swatch[] }[] = [
       { name: "primary", className: "bg-primary" },
       { name: "primary-hover", className: "bg-primary-hover" },
       { name: "primary-active", className: "bg-primary-active" },
+      { name: "primary-indicator", className: "bg-primary-indicator" },
       { name: "primary-subtle", className: "bg-primary-subtle" },
       { name: "primary-border", className: "bg-primary-border" },
       { name: "focus-primary", className: "bg-focus-primary" },
@@ -42,6 +43,7 @@ const COLOR_GROUPS: { title: string; items: Swatch[] }[] = [
     title: "전경",
     items: [
       { name: "fg-default", className: "bg-fg-default" },
+      { name: "fg-on-primary", className: "bg-fg-on-primary" },
       { name: "fg-accent", className: "bg-fg-accent" },
       { name: "fg-muted", className: "bg-fg-muted" },
       { name: "fg-subtle", className: "bg-fg-subtle" },

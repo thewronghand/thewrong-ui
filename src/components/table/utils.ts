@@ -149,7 +149,7 @@ export const getSelectedRowClasses = (): string => {
   return `
     bg-bg-table-row-selected
     hover:bg-bg-table-row-selected-hover
-    shadow-[inset_4px_0_0_0_var(--color-primary)]
+    shadow-[inset_4px_0_0_0_var(--color-primary-indicator)]
   `
     .trim()
     .replace(/\s+/g, " ");

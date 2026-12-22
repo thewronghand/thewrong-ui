@@ -1,6 +1,7 @@
 import { Loader2 } from "lucide-react";
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import type { ButtonAppearance, ButtonSize, ButtonVariant } from "@/components/button";
 import {
   getButtonBaseClasses,
@@ -63,6 +64,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
     ref,
   ) => (
     <button
+      {...slot("icon-button", { variant, appearance, size, shape, loading })}
       {...props}
       ref={ref}
       type={type}

@@ -1,5 +1,6 @@
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { CopyButton } from "@/components/_shared/copy-button";
 import { cn } from "@/lib/utils";
 
@@ -38,12 +39,13 @@ export const CodeBlock = forwardRef<HTMLDivElement, CodeBlockProps>(
     const lines = code.replace(/\n$/, "").split("\n");
     return (
       <div
+        {...slot("code-block")}
         {...props}
         ref={ref}
         className={cn("relative min-w-0 overflow-hidden rounded-surface border border-border-subtle bg-bg-faint text-fg-default", className)}
       >
         {title && (
-          <div className="flex h-9 items-center border-b border-border-subtle pr-12 pl-4 text-xs font-medium text-fg-muted">
+          <div {...slot("code-block-title")} className="flex h-9 items-center border-b border-border-subtle pr-12 pl-4 text-xs font-medium text-fg-muted">
             <span className="truncate">{title}</span>
           </div>
         )}
@@ -62,6 +64,7 @@ export const CodeBlock = forwardRef<HTMLDivElement, CodeBlockProps>(
             {lines.map((line, index) => (
               <span
                 key={index}
+                {...slot("code-block-line", { highlighted: highlightedLines.includes(index + 1) })}
                 className={cn("flex px-4", !title && hasCopyButton && index === 0 && "pr-12", highlightedLines.includes(index + 1) && "bg-primary-subtle")}
               >
                 {hasLineNumbers && (

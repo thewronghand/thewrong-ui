@@ -15,6 +15,7 @@ import {
   type ReactElement,
 } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { useFieldControl } from "@/components/_shared/field-context";
 import { Button } from "@/components/button";
 import {
@@ -363,6 +364,7 @@ export function TimeInput({
   };
   return (
     <div
+      {...slot("time-input", { size, disabled })}
       className={cn(
         "flex min-w-0 w-full items-center border border-border-subtle bg-bg-surface transition-colors focus-within:border-border-primary",
         size === "small"

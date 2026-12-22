@@ -1,6 +1,7 @@
 import { ChevronRight, Ellipsis } from "lucide-react";
 import { Fragment, forwardRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { renderDefaultLink } from "@/components/_shared/default-link";
 import type { RenderLink } from "@/components/_shared/render-link";
 import { cn } from "@/lib/utils";
@@ -52,6 +53,7 @@ export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(
       if (isCurrent || item.href === undefined) {
         return (
           <span
+            {...slot("breadcrumbs-item", { current: isCurrent })}
             aria-current={isCurrent ? "page" : undefined}
             className={cn("inline-flex min-w-0 items-center gap-1", isCurrent ? "font-medium text-fg-default" : "text-fg-muted")}
           >
@@ -59,7 +61,7 @@ export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(
           </span>
         );
       }
-      return renderLink({ href: item.href, className: LINK_CLASS, children: content });
+      return renderLink({ ...slot("breadcrumbs-item", { current: false }), href: item.href, className: LINK_CLASS, children: content });
     };
 
     const divider = (
@@ -69,7 +71,7 @@ export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(
     );
 
     return (
-      <nav aria-label="현재 위치" {...props} ref={ref} className={cn("min-w-0 text-sm", className)}>
+      <nav {...slot("breadcrumbs")} aria-label="현재 위치" {...props} ref={ref} className={cn("min-w-0 text-sm", className)}>
         <ol className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
           {items.map((item, index) => {
             if (index > 0 && index < tailStart) {
@@ -79,6 +81,7 @@ export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(
                   {divider}
                   <li className="flex">
                     <button
+                      {...slot("breadcrumbs-item", { current: false })}
                       type="button"
                       aria-label="숨긴 경로 보기"
                       onClick={() => setIsExpanded(true)}

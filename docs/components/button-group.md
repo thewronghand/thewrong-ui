@@ -38,3 +38,9 @@ import { ButtonGroup } from "@thewrong/ui/button-group";
 | `isAttached` | `boolean` | `true` | 버튼을 이어 붙인다. false면 간격을 두고 늘어놓는다. |
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `button-group` | `orientation:horizontal \| vertical`, `attached` |

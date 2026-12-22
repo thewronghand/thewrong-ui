@@ -36,3 +36,9 @@ value 빈 값일 땐 placeholder(브라우저 기본 "연도-월-일")가 회색
 | `disableMobileSheet` | `boolean` |  | true면 trailing 캘린더 버튼이 모바일에서도 popover로만 떠 자체 바텀시트를 만들지 않는다. 호출부가 이미 시트(예: SearchBox 모바일 바텀시트) 안에 있을 때 시트 두 개 겹침 회피. 생략하면 Modal·Drawer 안에서 자동 적용되며, false를 명시하면 시트를 유지한다. |
 
 이전 이름(동작하지만 새 코드에는 쓰지 않는다): `onChange` — `onValueChange`를 쓴다. 인자는 같다.
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `date-input` | `size:mini \| small`, `invalid` |

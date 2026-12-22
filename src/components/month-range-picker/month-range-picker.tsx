@@ -16,6 +16,7 @@ import {
   type RefObject,
 } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { Button } from "@/components/button";
 import {
   PickerSheet,
@@ -100,6 +101,7 @@ function MonthPanel({
       <div className="mb-4 flex items-center justify-between">
         {showPrev ? (
           <button
+            {...slot("picker-navigation")}
             type="button"
             aria-label="이전 해"
             className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-border-subtle text-fg-muted transition-colors hover:bg-bg-subtle"
@@ -115,6 +117,7 @@ function MonthPanel({
         </div>
         {showNext ? (
           <button
+            {...slot("picker-navigation")}
             type="button"
             aria-label="다음 해"
             className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-border-subtle text-fg-muted transition-colors hover:bg-bg-subtle"
@@ -145,6 +148,7 @@ function MonthPanel({
           return (
             <button
               key={month}
+              {...slot("picker-month", { selected, current: isCurrent, between: inside })}
               ref={(node) => {
                 refs.current[month - 1] = node;
                 if (
@@ -166,7 +170,7 @@ function MonthPanel({
               className={cn(
                 "h-10 cursor-pointer rounded-lg text-sm transition-colors",
                 selected
-                  ? "bg-primary font-bold text-fg-inverse"
+                  ? "bg-primary font-bold text-fg-on-primary"
                   : inside
                     ? "bg-bg-muted text-fg-default"
                     : isCurrent

@@ -26,6 +26,7 @@ import { ko } from "date-fns/locale";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 import { PickerSheet, usePickerMobile } from "./PickerSheet";
 import { pickerMiddleware } from "./picker-middleware";
@@ -172,6 +173,7 @@ function DateRangeBody({ value, isMobile, onApply, onClose }: DateRangeBodyProps
   const footer = (
     <div className="mt-6 flex items-center justify-end gap-2">
       <button
+        {...slot("picker-cancel")}
         type="button"
         onClick={onClose}
         className="cursor-pointer rounded-full bg-bg-subtle px-5 py-2 text-sm font-semibold text-fg-muted transition-colors hover:bg-bg-muted"
@@ -179,9 +181,10 @@ function DateRangeBody({ value, isMobile, onApply, onClose }: DateRangeBodyProps
         닫기
       </button>
       <button
+        {...slot("picker-apply")}
         type="button"
         onClick={handleApply}
-        className="cursor-pointer rounded-full bg-primary px-5 py-2 text-sm font-semibold text-fg-inverse transition-opacity hover:opacity-90"
+        className="cursor-pointer rounded-full bg-primary px-5 py-2 text-sm font-semibold text-fg-on-primary transition-opacity hover:opacity-90"
       >
         적용
       </button>
@@ -345,6 +348,7 @@ function CalendarPanel({
           return (
             <button
               key={day.toISOString()}
+              {...slot("picker-day", { selected: isEdge, outside: !inMonth, between: isInRange })}
               type="button"
               onClick={() => {
                 if (!inMonth) onMonthChange(day);
@@ -367,6 +371,7 @@ function CalendarPanel({
               )}
               {isEdge && (
                 <span
+                  {...slot("picker-day-marker")}
                   className="absolute left-1/2 top-1/2 h-9 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary"
                   aria-hidden
                 />
@@ -376,7 +381,7 @@ function CalendarPanel({
                   "relative z-10",
                   !inMonth && "text-fg-disabled",
                   inMonth && !isEdge && "text-fg-default",
-                  isEdge && "font-bold text-fg-inverse",
+                  isEdge && "font-bold text-fg-on-primary",
                 )}
               >
                 {format(day, "d")}
@@ -402,6 +407,7 @@ function NavButton({
   if (!visible) return <div className="w-8" />;
   return (
     <button
+      {...slot("picker-navigation")}
       type="button"
       onClick={onClick}
       className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-border-subtle text-fg-muted transition-colors hover:bg-bg-subtle"

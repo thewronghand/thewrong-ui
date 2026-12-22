@@ -52,7 +52,7 @@ export function getSwitchThumbClasses(size: SwitchSize, disabled = false) {
     "pointer-events-none absolute left-[3px] top-[3px] inline-block rounded-full",
     disabled
       ? "bg-fg-disabled shadow-none"
-      : "bg-fg-inverse shadow-control peer-disabled:bg-fg-disabled peer-disabled:shadow-none",
+      : "bg-fg-inverse shadow-control peer-checked:bg-fg-on-primary peer-disabled:bg-fg-disabled peer-disabled:peer-checked:bg-fg-disabled peer-disabled:shadow-none",
     thumb,
     translate,
     "transition-transform duration-200 ease-out",

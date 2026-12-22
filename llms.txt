@@ -28,13 +28,13 @@ import { Modal } from "@thewrong/ui/modal";
 - 폼을 제출하는 `Button`에는 `type="submit"`을 준다. 기본값은 `"button"`이다.
 - 라벨과 오류 메시지는 `Field`와 `FieldMessage`로 붙인다. `id`를 직접 잇지 않아도 된다.
 - 모달 위에 모달을 쌓지 않는다. `ModalSubView`나 `ActionToast`를 쓴다.
-- 색은 토큰을 덮어써서 바꾼다. 컴포넌트 하나의 폭과 여백만 `className`으로 바꾼다.
+- 강조색과 컴포넌트 모양은 `npx @thewrong/ui theme`으로, 그 밖의 색은 토큰을 덮어써서 바꾼다. 컴포넌트 하나의 폭과 여백만 `className`으로 바꾼다.
 
 ## 공통 문서
 
 - [이름 규칙](docs/conventions.md): 상태·값·크기 prop의 공통 이름과 이전 이름
 - [컴포넌트 고르기](docs/choosing.md): 비슷한 컴포넌트 중 무엇을 쓸지와 지켜야 할 제약
-- [스타일과 테마](docs/theming.md): 토큰 덮어쓰기, 다크 모드, 내장 테마, 내 Tailwind에서 쓰기
+- [스타일과 테마](docs/theming.md): 테마 만들기, 토큰 덮어쓰기, 다크 모드, 내장 테마, 내 Tailwind에서 쓰기
 
 ## 폼
 
@@ -145,3 +145,4 @@ import { Modal } from "@thewrong/ui/modal";
 - [VisuallyHidden](docs/components/visually-hidden.md): 화면에는 숨기고 스크린리더에만 읽히는 글자. `@thewrong/ui/visually-hidden`
 - [훅](docs/components/hooks.md): 화면 크기, 스크롤, 포커스, 무한 스크롤 등 화면 코드에서 쓰는 훅. `@thewrong/ui/hooks`
 - [유틸](docs/components/lib.md): 클래스 병합 cn, Portal, 오버레이 순서 관리. `@thewrong/ui/lib`
+- [테마 만들기](docs/components/theme.md): 강조색 하나나 컴포넌트별 모양으로 테마 CSS 만들기. `@thewrong/ui/theme`

@@ -69,6 +69,7 @@
   --color-neutral-fill: #475569;
   --color-neutral-subtle: #f3f4f6;
   --color-primary: #1d4ed8;
+  --color-primary-indicator: var(--color-primary);
   --color-primary-active: #1e3a8a;
   --color-primary-border: #93c5fd;
   --color-primary-fg: #1d4ed8;
@@ -147,6 +148,7 @@
   --color-neutral-fill: #334155;
   --color-neutral-subtle: #1e293b;
   --color-primary: #1d4ed8;
+  --color-primary-indicator: var(--color-primary);
   --color-primary-active: #1e3a8a;
   --color-primary-border: #93c5fd;
   --color-primary-fg: #93c5fd;

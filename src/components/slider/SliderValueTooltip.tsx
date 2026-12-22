@@ -1,5 +1,6 @@
 import { type ReactNode, type RefObject, useLayoutEffect, useRef } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { Portal } from "@/lib/Portal";
 import { sliderBox } from "./utils";
 
@@ -53,6 +54,7 @@ function SliderValueTooltipContent({ anchor, offsetAt, onDismiss, children }: Sl
 
   return (
     <div
+      {...slot("slider-tooltip")}
       ref={ref}
       aria-hidden="true"
       className="z-floating pointer-events-none fixed left-0 top-0 whitespace-nowrap rounded-tooltip bg-bg-tooltip px-2 py-1 text-xs tabular-nums text-fg-tooltip"

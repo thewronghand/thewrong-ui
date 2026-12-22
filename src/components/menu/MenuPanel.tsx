@@ -24,6 +24,7 @@ import {
 import { Check, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type HTMLProps, type ReactNode, type RefCallback } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { renderDefaultLink } from "@/components/_shared/default-link";
 import type { RenderLink } from "@/components/_shared/render-link";
 import { usePresence } from "@/components/_shared/use-presence";
@@ -148,11 +149,11 @@ export function MenuPanel({
   let actionIndex = -1;
   const rows = items.map((entry, position) => {
     if (entry.type === "separator") {
-      return <div key={position} role="separator" className="my-1 h-px bg-border-subtle" />;
+      return <div key={position} {...slot("menu-separator")} role="separator" className="my-1 h-px bg-border-subtle" />;
     }
     if (entry.type === "label") {
       return (
-        <div key={position} role="presentation" className="px-2.5 pt-2 pb-1 text-xs font-medium text-fg-subtle">
+        <div key={position} {...slot("menu-label")} role="presentation" className="px-2.5 pt-2 pb-1 text-xs font-medium text-fg-subtle">
           {entry.label}
         </div>
       );
@@ -168,6 +169,7 @@ export function MenuPanel({
           ? cn("text-error-fg", isActive && "bg-error-subtle")
           : cn("text-fg-default", isActive && "bg-bg-subtle"),
     );
+    const itemSlot = slot("menu-item", { danger: entry.isDanger, checked: entry.checked, disabled: entry.disabled });
     const setElement = (node: HTMLElement | null) => {
       elementsRef.current[index] = node;
     };
@@ -223,7 +225,7 @@ export function MenuPanel({
           }}
           className="outline-none [&>a]:no-underline"
         >
-          {renderLink({ href: entry.href, className: itemClass, tabIndex: -1, children: renderContent(entry) })}
+          {renderLink({ ...itemSlot, href: entry.href, className: itemClass, tabIndex: -1, children: renderContent(entry) })}
         </div>
       );
     }
@@ -231,6 +233,7 @@ export function MenuPanel({
     return (
       <button
         key={position}
+        {...itemSlot}
         type="button"
         {...itemProps}
         ref={setElement}
@@ -255,6 +258,7 @@ export function MenuPanel({
         returnFocus={!isNested && !hasChosen}
       >
         <div
+          {...slot("menu")}
           ref={setFloating}
           style={{ ...floatingStyles, transformOrigin: getOrigin(context.placement) }}
           {...getFloatingProps()}
@@ -346,6 +350,7 @@ function SubMenu({ item, items, isActive, setElement, getParentItemProps, classN
   return (
     <FloatingNode id={nodeId}>
       <button
+        {...slot("menu-item", { danger: item.isDanger, checked: item.checked, disabled: item.disabled })}
         type="button"
         ref={(node) => {
           refs.setReference(node);

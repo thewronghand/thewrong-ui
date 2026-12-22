@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 
+import { slot } from "@/components/_shared/slot";
 import { Tooltip } from "@/components/tooltip";
 
 interface ChipData {
@@ -25,6 +26,7 @@ export function SearchBoxChips({ chips, onRemove }: Props) {
           position="top"
         >
           <button
+            {...slot("search-box-chip")}
             type="button"
             onClick={() => onRemove(chip.key)}
             // 길어지면 max-w로 자르고 valueLabel에서 truncate. multi-select가 많이 선택될 때

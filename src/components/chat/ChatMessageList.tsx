@@ -1,6 +1,7 @@
 import { ArrowDown } from "lucide-react";
 import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { TypingDots } from "@/components/typing-dots";
 import { cn } from "@/lib/utils";
 
@@ -65,7 +66,7 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
     });
 
     return (
-      <div {...props} ref={ref} className={cn("relative flex min-h-0 flex-1 flex-col", className)}>
+      <div {...slot("chat-message-list")} {...props} ref={ref} className={cn("relative flex min-h-0 flex-1 flex-col", className)}>
         <div
           ref={scrollRef}
           tabIndex={0}
@@ -86,7 +87,7 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
           <div ref={contentRef} className="p-4">
             <ul ref={listRef} role="list" className="flex flex-col">{children}</ul>
             {isTyping && (
-              <div className="ui-motion-rise mt-4 inline-flex origin-left items-center rounded-2xl bg-bg-subtle px-3.5 py-2.5 text-fg-muted">
+              <div {...slot("chat-typing")} className="ui-motion-rise mt-4 inline-flex origin-left items-center rounded-2xl bg-bg-subtle px-3.5 py-2.5 text-fg-muted">
                 <TypingDots label={typingLabel} />
               </div>
             )}
@@ -94,6 +95,7 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
         </div>
         {!isAtBottom && (
           <button
+            {...slot("chat-scroll-button")}
             type="button"
             aria-label="맨 아래로"
             onClick={() => {

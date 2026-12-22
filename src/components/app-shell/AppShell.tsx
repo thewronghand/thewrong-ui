@@ -1,6 +1,7 @@
 import { Menu as MenuIcon, X } from "lucide-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { useControllable } from "@/components/_shared/use-controllable";
 import { useDialogLayer } from "@/components/_shared/use-dialog-layer";
 import { usePresence } from "@/components/_shared/use-presence";
@@ -88,7 +89,7 @@ export function AppShell({
   const hasHeader = Boolean(header || sidebar);
 
   return (
-    <div className={cn("flex min-h-dvh flex-col bg-bg-page text-fg-default", className)}>
+    <div {...slot("app-shell")} className={cn("flex min-h-dvh flex-col bg-bg-page text-fg-default", className)}>
       <a
         href="#app-shell-main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-toast focus:rounded-control-medium focus:bg-bg-surface focus:px-4 focus:py-2 focus:text-sm focus:shadow-overlay focus:ring-button focus:ring-focus-primary focus:outline-none"
@@ -97,6 +98,7 @@ export function AppShell({
       </a>
       {hasHeader && (
         <header
+          {...slot("app-shell-header")}
           className={cn(
             "sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b border-border-subtle bg-bg-surface px-4",
             !header && "md:hidden",
@@ -120,6 +122,7 @@ export function AppShell({
       <div className="flex min-w-0 flex-1">
         {sidebar && !isNavOpen && (
           <aside
+            {...slot("app-shell-sidebar")}
             style={{ width: sidebarWidth }}
             className={cn(
               "sticky hidden shrink-0 self-start overflow-y-auto border-r border-border-subtle bg-bg-surface p-3 md:block",
@@ -130,18 +133,19 @@ export function AppShell({
           </aside>
         )}
         <div className="flex min-w-0 flex-1 flex-col">
-          <main id="app-shell-main" tabIndex={-1} className={cn("min-w-0 flex-1 p-4 outline-none md:p-6", mainClassName)}>
+          <main {...slot("app-shell-main")} id="app-shell-main" tabIndex={-1} className={cn("min-w-0 flex-1 p-4 outline-none md:p-6", mainClassName)}>
             {children}
           </main>
           {footer && (
-            <footer className="border-t border-border-subtle px-4 py-3 text-sm text-fg-muted md:px-6">{footer}</footer>
+            <footer {...slot("app-shell-footer")} className="border-t border-border-subtle px-4 py-3 text-sm text-fg-muted md:px-6">{footer}</footer>
           )}
         </div>
       </div>
       {isMounted && (
         <Portal>
-          <div aria-hidden="true" onClick={() => setIsOpen(false)} data-closing={isNavOpen ? undefined : ""} className="ui-motion-fade fixed inset-0 z-overlay bg-bg-overlay" />
+          <div {...slot("app-shell-backdrop")} aria-hidden="true" onClick={() => setIsOpen(false)} data-closing={isNavOpen ? undefined : ""} className="ui-motion-fade fixed inset-0 z-overlay bg-bg-overlay" />
           <div
+            {...slot("app-shell-navigation")}
             ref={sheetRef}
             role="dialog"
             aria-modal="true"

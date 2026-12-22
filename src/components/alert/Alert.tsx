@@ -1,6 +1,7 @@
 import { CircleCheck, CircleX, Info, TriangleAlert, X } from "lucide-react";
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { STATUS_TEXT_CLASS, STATUS_WEAK_CLASS, type StatusColor } from "@/components/_shared/status-color";
 import { cn } from "@/lib/utils";
 
@@ -50,23 +51,25 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
     const Icon = ICON[color];
     return (
       <div
+        {...slot("alert", { color })}
         role={color === "error" || color === "warning" ? "alert" : "status"}
         {...props}
         ref={ref}
         className={cn("flex w-full gap-3 rounded-surface border px-4 py-3 text-sm", STATUS_WEAK_CLASS[color], className)}
       >
         {icon !== null && (
-          <span aria-hidden="true" className={cn("flex h-5 shrink-0 items-center [&_svg]:size-4.5", STATUS_TEXT_CLASS[color])}>
+          <span {...slot("alert-icon")} aria-hidden="true" className={cn("flex h-5 shrink-0 items-center [&_svg]:size-4.5", STATUS_TEXT_CLASS[color])}>
             {icon ?? <Icon />}
           </span>
         )}
         <div className="min-w-0 flex-1 text-fg-default">
-          {title && <div className="font-semibold">{title}</div>}
-          {children && <div className={cn("wrap-break-word", Boolean(title) && "mt-0.5")}>{children}</div>}
-          {actions && <div className="mt-3 flex flex-wrap gap-2">{actions}</div>}
+          {title && <div {...slot("alert-title")} className="font-semibold">{title}</div>}
+          {children && <div {...slot("alert-body")} className={cn("wrap-break-word", Boolean(title) && "mt-0.5")}>{children}</div>}
+          {actions && <div {...slot("alert-actions")} className="mt-3 flex flex-wrap gap-2">{actions}</div>}
         </div>
         {onClose && (
           <button
+            {...slot("alert-close")}
             type="button"
             aria-label={closeLabel}
             onClick={onClose}
