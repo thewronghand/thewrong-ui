@@ -29,10 +29,12 @@ import {
  * Input 컴포넌트
  *
  * @example
+ * ```tsx
  * <Input variant="box" label="이름" placeholder="이름을 입력하세요" />
  * <Input variant="box" hasError help="에러 메시지" />
  * <Input variant="box" disabled />
  * <Input variant="box" label="이름" labelMode="floating" />
+ * ```
  */
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   (

@@ -8,3 +8,34 @@ html.dark body,
 html.dark .docs-story {
   background-color: var(--color-bg-page);
 }
+
+/*
+ * 좁은 화면에서 캔버스·문서가 옆으로 밀리지 않게 한다.
+ * centered 레이아웃은 flex 가운데 정렬이라 넘치면 왼쪽까지 잘린다. 스토리의 max-w-full이
+ * 화면 폭을 기준으로 계산되도록 바깥 래퍼의 폭을 먼저 제한한다.
+ */
+.sb-main-centered #storybook-root,
+.docs-story > * {
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  .docs-story .w-80 {
+    max-width: 100%;
+  }
+
+  .sbdocs-content div:has(> .docblock-argstable) {
+    overflow-x: auto;
+  }
+
+  .sbdocs-content table:not(.sb-unstyled, .sb-unstyled *) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .sbdocs-content :not(pre) > code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

@@ -15,14 +15,18 @@ import type { FieldProps } from "./types";
  * 모달 폼 및 일반 폼에서 공통 사용.
  *
  * @example
+ * ```tsx
  * <Field label="이름" required>
  *   <Input variant="box" placeholder="이름을 입력하세요" />
  * </Field>
+ * ```
  *
  * @example
+ * ```tsx
  * <Field label="금액" rightLabel="최대 100만원">
  *   <Input variant="box" suffix="원" />
  * </Field>
+ * ```
  */
 export function Field({
   label,

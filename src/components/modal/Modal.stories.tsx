@@ -673,7 +673,7 @@ export const 닫기_제한과_포커스: Story = {
               </label>
             </ModalSubView>
           }
-          footer={<Button onClick={close}>직접 닫기</Button>}
+          footer={<div className="flex justify-end p-4"><Button onClick={close}>직접 닫기</Button></div>}
         >
           <div className="flex min-h-48 flex-col gap-3 p-4">
             <label>
@@ -901,7 +901,7 @@ export const 서브뷰가_열린_채_다시_열기: Story = {
           onClose={() => setOpen(false)}
           title="서브뷰 유지 모달"
           widthPx={420}
-          footer={<Button>푸터 버튼</Button>}
+          footer={<div className="flex justify-end p-4"><Button>푸터 버튼</Button></div>}
           subView={
             <ModalSubView
               open={subOpen}
