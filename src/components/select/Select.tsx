@@ -35,6 +35,7 @@ import {
   SLOT_GAP_CLASS,
   SLOT_ICON_SIZE_CLASS,
 } from "@/components/_shared/form-size-tokens";
+import { useFieldControl } from "@/components/_shared/field-context";
 import {
   FLOATING_OUTLINE_PADDING_CLASS,
   getFloatingLabelColor,
@@ -123,7 +124,9 @@ type SelectBaseProps = Omit<
    */
   value: string;
   /** 값 변경 콜백. clearable로 비울 때도 빈 문자열로 호출. */
-  onChange: (value: string) => void;
+  onValueChange?: (value: string) => void;
+  /** @deprecated `onValueChange`를 쓴다. 인자는 같다. */
+  onChange?: (value: string) => void;
   /**
    * 드롭다운 패널 추가 className. 긴 라벨이 패널을 뷰포트 밖으로 밀어내지 않도록 인라인 maxWidth가
    * 패널 폭을 `max(트리거 폭, min(가용 폭, 420px))`로 제한하므로 `max-w-*`/`min-w-*`로
@@ -169,10 +172,9 @@ type SelectProps = SelectBaseProps & SelectSearchProps;
  * @example
  * ```tsx
  * <Select
- *   variant="box"
  *   options={[{ value: "kr", label: "한국" }]}
  *   value={value}
- *   onChange={setValue}
+ *   onValueChange={setValue}
  *   placeholder="국가 선택"
  * />
  * ```
@@ -187,12 +189,15 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
   {
     options,
     value,
+    onValueChange,
     onChange,
-    variant,
-    selectSize = "medium",
+    variant = "box",
+    size,
+    selectSize: deprecatedSize,
     label,
     "aria-label": ariaLabel,
     "aria-labelledby": ariaLabelledBy,
+    "aria-describedby": ariaDescribedBy,
     labelOption = "appear",
     labelMode,
     floatingLabelFilled = false,
@@ -225,6 +230,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
   },
   ref,
 ) {
+  const selectSize = size ?? deprecatedSize ?? "medium";
   const [internalOpen, setInternalOpen] = useState(false);
   const isOpen = open ?? internalOpen;
   const setIsOpen = (next: boolean) => {
@@ -247,8 +253,6 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
     useState<HTMLDivElement | null>(null);
   // a11y: aria-controls / aria-activedescendant 연결용 안정 ID.
   const listboxId = useId();
-  const generatedId = useId();
-  const triggerId = id ?? generatedId;
   const optionId = (index: number) => `${listboxId}-opt-${index}`;
   const activeOptionId =
     activeIndex !== null ? optionId(activeIndex) : undefined;
@@ -461,7 +465,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
   };
 
   const handleSelect = (optionValue: string) => {
-    onChange(optionValue);
+    emitChange(optionValue);
     setIsOpen(false);
   };
 
@@ -479,7 +483,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
 
   const handleClear = (e: React.MouseEvent) => {
     e.stopPropagation();
-    onChange("");
+    emitChange("");
     setSearchQuery("");
     resetActive();
   };
@@ -491,7 +495,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
     if (searchable || !clearable || disabled || !filled || isOpen) return;
     if (e.key === "Backspace" || e.key === "Delete") {
       e.preventDefault();
-      onChange("");
+      emitChange("");
       resetActive();
     }
   };
@@ -530,7 +534,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
       (!isOpen || searchQuery === "")
     ) {
       e.preventDefault();
-      onChange("");
+      emitChange("");
       resetActive();
     }
   };
@@ -550,6 +554,21 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
   const showLabel =
     !isFloating &&
     (labelOption === "sustain" || (labelOption === "appear" && filled));
+  const { helpId, controlProps } = useFieldControl({
+    id,
+    label,
+    isLabelVisible: isFloating || showLabel,
+    hasHelp: Boolean(help),
+    hasError,
+    "aria-label": ariaLabel,
+    "aria-labelledby": ariaLabelledBy,
+    "aria-describedby": ariaDescribedBy,
+  });
+  const triggerId = controlProps.id;
+  const emitChange = (next: string) => {
+    onValueChange?.(next);
+    onChange?.(next);
+  };
   // 비-searchable: button 트리거 라벨. searchable: input value(아래 inlineSearchValue)로 별도 처리.
   // 쉬는 플로팅 라벨이 placeholder 자리를 대신하므로 그동안 placeholder는 그리지 않는다.
   const triggerText = selectedOption
@@ -674,11 +693,9 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
                   (ref as React.RefObject<SelectTriggerRef | null>).current =
                     node;
               }}
-              id={triggerId}
               type="text"
               role="combobox"
-              aria-label={ariaLabel}
-              aria-labelledby={ariaLabelledBy}
+              {...controlProps}
               // 닫힌 상태에선 input이 selected.label만 보여주는 "chip" 역할.
               // 사용자가 native로 글자 지우는 게 아니라, Backspace/Delete로 selected 통째 클리어해야 자연스러움.
               // 열린 상태에선 readonly 해제해 자유 검색.
@@ -791,7 +808,6 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
                 (ref as React.RefObject<SelectTriggerRef | null>).current =
                   node;
             }}
-            id={triggerId}
             type="button"
             disabled={disabled}
             aria-haspopup="listbox"
@@ -804,8 +820,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
               onFocus: () => setIsTriggerFocused(true),
               onBlur: () => setIsTriggerFocused(false),
             })}
-            aria-label={ariaLabel}
-            aria-labelledby={ariaLabelledBy}
+            {...controlProps}
             className={cn(
               isFloating ? FLOATING_TRIGGER_CLASS[selectSize] : variantClasses,
               "flex w-full min-w-0 items-center",
@@ -1061,7 +1076,11 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
           </FloatingFocusManager>
         </FloatingPortal>
       )}
-      {help && <div className={getInputHelpClasses(hasError)}>{help}</div>}
+      {help && (
+        <div id={helpId} className={getInputHelpClasses(hasError)}>
+          {help}
+        </div>
+      )}
     </div>
   );
 });

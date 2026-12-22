@@ -19,8 +19,13 @@ export interface StandardModalAction {
 }
 
 export interface StandardModalProps {
-  isOpen: boolean;
-  onClose: () => void;
+  open?: boolean;
+  /** 열림 상태가 바뀌어야 할 때 새 상태로 호출한다. 닫기 버튼·ESC·백드롭·드래그는 `false`를 보낸다. */
+  onOpenChange?: (open: boolean) => void;
+  /** @deprecated `open`을 쓴다. 둘 다 주면 `open`이 우선한다. */
+  isOpen?: boolean;
+  /** 닫아야 할 때 호출한다. `onOpenChange`와 함께 주면 둘 다 호출한다. */
+  onClose?: () => void;
   title?: string;
   /** Modal의 첫 포커스 대상. 액션 버튼은 해당 action의 ref로 지정한다. */
   initialFocus?: RefObject<HTMLElement | null>;
@@ -65,17 +70,19 @@ export interface StandardModalProps {
  * @example
  * ```tsx
  * <StandardModal
- *   isOpen={open}
- *   onClose={onClose}
+ *   open={open}
+ *   onOpenChange={setOpen}
  *   title="역할 수정"
  *   primaryAction={{ label: "저장", onClick: handleSave, loading: isSaving }}
- *   secondaryAction={{ label: "닫기", onClick: onClose }}
+ *   secondaryAction={{ label: "닫기", onClick: () => setOpen(false) }}
  * >
  *   <Input ... />
  * </StandardModal>
  * ```
  */
 export function StandardModal({
+  open,
+  onOpenChange,
   isOpen,
   onClose,
   title,
@@ -119,7 +126,8 @@ export function StandardModal({
 
   return (
     <Modal
-      isOpen={isOpen}
+      open={open ?? isOpen}
+      onOpenChange={onOpenChange}
       onClose={onClose}
       title={title}
       initialFocus={initialFocus}

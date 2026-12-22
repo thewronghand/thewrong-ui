@@ -806,7 +806,7 @@ export const AccordionTable = forwardRef<
                   <div className="w-20">
                     <Select
                       variant="box"
-                      selectSize="mini"
+                      size="mini"
                       value={String(pageSize)}
                       onChange={(value) => onPageSizeChange(Number(value))}
                       options={pageSizeOptions.map((opt) => ({

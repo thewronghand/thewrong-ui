@@ -33,6 +33,7 @@ import {
   SLOT_GAP_CLASS,
   SLOT_ICON_SIZE_CLASS,
 } from "@/components/_shared/form-size-tokens";
+import { useFieldControl } from "@/components/_shared/field-context";
 import {
   FLOATING_OUTLINE_PADDING_CLASS,
   getFloatingLabelColor,
@@ -86,7 +87,9 @@ type MultiSelectBaseProps = Omit<
   /** 선택된 값들. 빈 배열이면 placeholder 노출. */
   value: string[];
   /** 값 변경 콜백. options 순서를 보존한 배열로 전달. */
-  onChange: (values: string[]) => void;
+  onValueChange?: (values: string[]) => void;
+  /** @deprecated `onValueChange`를 쓴다. 인자는 같다. */
+  onChange?: (values: string[]) => void;
   /**
    * 트리거 추가 className.
    *
@@ -157,12 +160,15 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
     {
       options,
       value,
+      onValueChange,
       onChange,
-      variant,
-      selectSize = "medium",
+      variant = "box",
+      size,
+      selectSize: deprecatedSize,
       label,
       "aria-label": ariaLabel,
       "aria-labelledby": ariaLabelledBy,
+      "aria-describedby": ariaDescribedBy,
       labelOption = "appear",
       labelMode,
       floatingLabelFilled = false,
@@ -192,6 +198,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
     },
     ref,
   ) {
+    const selectSize = size ?? deprecatedSize ?? "medium";
     const [isOpen, setIsOpen] = useState(false);
     const [activeIndex, setActiveIndex] = useState<number | null>(null);
     const [searchQuery, setSearchQuery] = useState("");
@@ -205,8 +212,6 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
     const measureRef = useRef<HTMLSpanElement | null>(null);
     // a11y: aria-controls / aria-activedescendant 연결용 안정 ID.
     const listboxId = useId();
-    const generatedId = useId();
-    const triggerId = id ?? generatedId;
     const optionId = (index: number) => `${listboxId}-opt-${index}`;
     const activeOptionId =
       activeIndex !== null ? optionId(activeIndex) : undefined;
@@ -326,12 +331,12 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
       const ordered = options
         .filter((o) => next.has(String(o.value)))
         .map((o) => String(o.value));
-      onChange(ordered);
+      emitChange(ordered);
     };
 
     const handleClear = (e: React.MouseEvent) => {
       e.stopPropagation();
-      onChange([]);
+      emitChange([]);
     };
 
     // 전체 선택/해제 — `filteredOptions` 기준(검색 결과 안). disabled 옵션 자동 제외.
@@ -347,14 +352,14 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
       if (allDisplayedSelected) {
         // 표시된 enabled 옵션만 selected에서 제거 (필터 밖 selected는 유지).
         const remove = new Set(selectableValues);
-        onChange(value.filter((v) => !remove.has(v)));
+        emitChange(value.filter((v) => !remove.has(v)));
       } else {
         // 표시된 enabled 옵션을 selected에 추가 (이미 있는 건 그대로). options 순서로 정렬.
         const merged = new Set([...value, ...selectableValues]);
         const ordered = options
           .filter((o) => merged.has(String(o.value)))
           .map((o) => String(o.value));
-        onChange(ordered);
+        emitChange(ordered);
       }
     };
 
@@ -364,7 +369,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
       if (!clearable || disabled || value.length === 0 || isOpen) return;
       if (e.key === "Backspace" || e.key === "Delete") {
         e.preventDefault();
-        onChange([]);
+        emitChange([]);
       }
     };
 
@@ -401,6 +406,21 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
     const showLabel =
       !isFloating &&
       (labelOption === "sustain" || (labelOption === "appear" && filled));
+    const { helpId, controlProps } = useFieldControl({
+      id,
+      label,
+      isLabelVisible: isFloating || showLabel,
+      hasHelp: Boolean(help),
+      hasError,
+      "aria-label": ariaLabel,
+      "aria-labelledby": ariaLabelledBy,
+      "aria-describedby": ariaDescribedBy,
+    });
+    const triggerId = controlProps.id;
+    const emitChange = (next: string[]) => {
+      onValueChange?.(next);
+      onChange?.(next);
+    };
     const fullText = filled ? formatTrigger(selectedOptions) : "";
     const collapsedText = filled ? formatCollapsed(selectedOptions) : "";
     const triggerText = filled
@@ -496,7 +516,6 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
               else if (ref)
                 (ref as React.RefObject<HTMLButtonElement | null>).current = node;
             }}
-            id={triggerId}
             type="button"
             disabled={disabled}
             aria-haspopup="listbox"
@@ -509,8 +528,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
               onFocus: () => setIsTriggerFocused(true),
               onBlur: () => setIsTriggerFocused(false),
             })}
-            aria-label={ariaLabel}
-            aria-labelledby={ariaLabelledBy}
+            {...controlProps}
             className={cn(
               isFloating ? FLOATING_TRIGGER_CLASS[selectSize] : variantClasses,
               "flex w-full min-w-0 items-center",
@@ -715,7 +733,11 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
             </FloatingFocusManager>
           </FloatingPortal>
         )}
-        {help && <div className={getInputHelpClasses(hasError)}>{help}</div>}
+        {help && (
+          <div id={helpId} className={getInputHelpClasses(hasError)}>
+            {help}
+          </div>
+        )}
       </div>
     );
   },

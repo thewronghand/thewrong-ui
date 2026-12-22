@@ -18,6 +18,7 @@ import {
   type ReactElement,
 } from "react";
 
+import { useFieldControl } from "@/components/_shared/field-context";
 import { Button } from "@/components/button";
 import {
   PickerSheet,
@@ -41,7 +42,10 @@ export type { TimePrecision } from "./time-utils";
 export interface TimePickerProps {
   children: ReactElement;
   value: string;
-  onApply: (value: string) => void;
+  /** 적용을 누르면 새 시각으로 호출한다. */
+  onValueChange?: (value: string) => void;
+  /** @deprecated `onValueChange`를 쓴다. 인자는 같다. */
+  onApply?: (value: string) => void;
   precision: TimePrecision;
   disabled?: boolean;
   /** 이미 바텀시트 안이면 모바일에서도 popover를 사용한다. 생략하면 Modal 안에서 자동 적용되며, false를 명시하면 시트를 유지한다. */
@@ -51,8 +55,14 @@ export interface TimePickerProps {
 
 export interface TimeInputProps {
   value: string;
-  onChange: (value: string) => void;
+  /** 입력 중인 값(`"12:3"`처럼 덜 쓴 값 포함)이나 피커에서 적용한 시각으로 호출한다. */
+  onValueChange?: (value: string) => void;
+  /** @deprecated `onValueChange`를 쓴다. 인자는 같다. */
+  onChange?: (value: string) => void;
   precision: TimePrecision;
+  /** 입력 id. 생략하면 자동으로 만들고, `Field` 안에서는 라벨과 자동으로 연결된다. */
+  id?: string;
+  /** 접근성 이름. `Field` 안에서는 생략하면 Field의 라벨을 쓴다. @default "시간" */
   ariaLabel?: string;
   placeholder?: string;
   disabled?: boolean;
@@ -61,6 +71,8 @@ export interface TimeInputProps {
   className?: string;
   disableMobileSheet?: boolean;
   size?: "small" | "medium";
+  /** 추가로 연결할 설명 요소의 id. `FieldMessage`는 자동으로 연결된다. */
+  "aria-describedby"?: string;
   "aria-invalid"?: boolean;
   "data-rhf-invalid"?: boolean;
 }
@@ -72,6 +84,7 @@ export interface TimeInputProps {
 export function TimePicker({
   children,
   value,
+  onValueChange,
   onApply,
   precision,
   disabled = false,
@@ -109,7 +122,9 @@ export function TimePicker({
   const apply = () => {
     const normalized = normalizeTime(pending, precision);
     if (!normalized) return;
-    onApply(formatTime(normalized, precision));
+    const next = formatTime(normalized, precision);
+    onValueChange?.(next);
+    onApply?.(next);
     setIsOpen(false);
   };
   const referenceProps = getReferenceProps();
@@ -285,15 +300,14 @@ function TimeUnitSelect({
   const placeholder = label === "시간" ? "HH" : label === "분" ? "MM" : "SS";
   return (
     <Select
-      variant="box"
-      selectSize="small"
+      size="small"
       ref={inputRef}
       label={label}
       labelOption="sustain"
       options={options}
       value={value}
       placeholder={placeholder}
-      onChange={onChange}
+      onValueChange={onChange}
       open={open}
       onOpenChange={onOpenChange}
       searchable
@@ -313,18 +327,33 @@ function TimeUnitSelect({
 /** 직접 시간 입력과 피커 버튼을 함께 제공하는 제어 입력. */
 export function TimeInput({
   value,
+  onValueChange,
   onChange,
   precision,
-  ariaLabel = "시간",
+  id,
+  ariaLabel,
   placeholder,
   disabled,
   readOnly = false,
   className,
   disableMobileSheet,
   size = "medium",
+  "aria-describedby": ariaDescribedBy,
   "aria-invalid": ariaInvalid,
   "data-rhf-invalid": dataRHFInvalid,
 }: TimeInputProps) {
+  const { controlProps } = useFieldControl({
+    id,
+    label: "시간",
+    isLabelVisible: false,
+    "aria-label": ariaLabel,
+    "aria-describedby": ariaDescribedBy,
+    "aria-invalid": ariaInvalid || undefined,
+  });
+  const emitChange = (next: string) => {
+    onValueChange?.(next);
+    onChange?.(next);
+  };
   return (
     <div
       className={cn(
@@ -338,8 +367,7 @@ export function TimeInput({
       )}
     >
       <input
-        aria-label={ariaLabel}
-        aria-invalid={ariaInvalid || undefined}
+        {...controlProps}
         data-rhf-invalid={dataRHFInvalid ? "true" : undefined}
         value={value}
         placeholder={
@@ -353,7 +381,7 @@ export function TimeInput({
           if (readOnly) return;
           const formatted = formatDigitStream(event.target.value, precision);
           if (formatted !== null && isValidTimeDraft(formatted, precision))
-            onChange(formatted);
+            emitChange(formatted);
         }}
         className="w-0 min-w-0 flex-1 self-stretch bg-transparent text-fg-default outline-hidden placeholder:text-fg-subtle disabled:text-fg-disabled"
       />
@@ -362,12 +390,12 @@ export function TimeInput({
         precision={precision}
         disabled={disabled || readOnly}
         disableMobileSheet={disableMobileSheet}
-        onApply={onChange}
+        onValueChange={emitChange}
         referenceClassName="shrink-0"
       >
         <button
           type="button"
-          aria-label={`${ariaLabel} 선택`}
+          aria-label={`${ariaLabel ?? "시간"} 선택`}
           disabled={disabled || readOnly}
           data-field-affordance="true"
           className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded text-fg-subtle transition-colors hover:bg-bg-subtle hover:text-fg-default"

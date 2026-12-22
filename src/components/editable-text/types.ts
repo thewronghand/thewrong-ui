@@ -34,6 +34,8 @@ export interface EditableTextProps {
   /** 입력칸을 오류 모양으로 보인다. 오류 글은 호출부가 따로 보인다. */
   hasError?: boolean;
   /** 입력칸 크기. @default "small" */
+  size?: InputSize;
+  /** @deprecated `size`를 쓴다. 둘 다 주면 `size`가 우선한다. */
   inputSize?: InputSize;
   /** 입력칸 바깥 컨테이너. `Input`과 같이 폭을 `containerProps={{ className: "w-48" }}`로 정한다. */
   containerProps?: InputProps["containerProps"];

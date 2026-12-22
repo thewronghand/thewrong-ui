@@ -21,7 +21,8 @@ function EditingInput({
   onClose,
   onUnmount,
   hasError = false,
-  inputSize = "small",
+  size,
+  inputSize,
   disabled,
   ...inputProps
 }: EditingInputProps) {
@@ -89,8 +90,7 @@ function EditingInput({
     <Input
       {...inputProps}
       ref={inputRef}
-      variant="box"
-      inputSize={inputSize}
+      size={size ?? inputSize ?? "small"}
       autoFocus
       hasError={hasError}
       aria-invalid={hasError || undefined}

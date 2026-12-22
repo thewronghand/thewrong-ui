@@ -1,18 +1,25 @@
 import { cn } from "@/lib/utils";
 
+/** `sm`·`md`·`lg`는 이전 이름이다. 새 코드는 `small`·`medium`·`large`를 쓴다. */
+export type SpinnerSize = "small" | "medium" | "large" | "sm" | "md" | "lg";
+
 export interface LoadingSpinnerProps {
   message?: string;
-  size?: "sm" | "md" | "lg";
+  /** @default "medium" */
+  size?: SpinnerSize;
   className?: string;
 }
 
-const sizeClasses = {
+const sizeClasses: Record<SpinnerSize, string> = {
+  small: "h-4 w-4",
+  medium: "h-6 w-6",
+  large: "h-8 w-8",
   sm: "h-4 w-4",
   md: "h-6 w-6",
   lg: "h-8 w-8",
 };
 
-export function Spinner({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
+export function Spinner({ size = "medium" }: { size?: SpinnerSize }) {
   return (
     <svg
       className={cn("animate-spin text-primary-fg", sizeClasses[size])}
@@ -44,12 +51,12 @@ export function Spinner({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
  * @example
  * ```tsx
  * {isLoading ? <LoadingSpinner /> : <Table ... />}
- * <LoadingSpinner message="정산 내역을 불러오는 중이에요..." size="lg" />
+ * <LoadingSpinner message="정산 내역을 불러오는 중이에요..." size="large" />
  * ```
  */
 export function LoadingSpinner({
   message = "데이터를 불러오는 중이에요...",
-  size = "md",
+  size = "medium",
   className = "",
 }: LoadingSpinnerProps) {
   return (
@@ -69,7 +76,7 @@ export function LoadingSpinner({
 }
 
 /** 인라인(작은) 스피너 — 리스트 하단 더보기 로딩 등. */
-export function InlineSpinner({ size = "sm" }: { size?: "sm" | "md" | "lg" }) {
+export function InlineSpinner({ size = "small" }: { size?: SpinnerSize }) {
   return (
     <div className="flex items-center justify-center py-3">
       <Spinner size={size} />

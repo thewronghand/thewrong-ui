@@ -41,7 +41,10 @@ interface DateRangePickerProps {
   /** 트리거 (버튼/탭 등). asChild처럼 children을 클릭 가능한 요소로 받음 */
   children: ReactNode;
   value?: DateRange;
-  onApply: (range: DateRange) => void;
+  /** 적용을 누르면 새 값으로 호출한다. */
+  onValueChange?: (value: DateRange) => void;
+  /** @deprecated `onValueChange`를 쓴다. 인자는 같다. */
+  onApply?: (range: DateRange) => void;
   disabled?: boolean;
   /** 이미 바텀시트 안에 있으면 모바일에서도 popover로 표시한다. Modal에서는 생략 시 자동 적용되며, false를 명시하면 시트를 유지한다. */
   disableMobileSheet?: boolean;
@@ -59,6 +62,7 @@ const MONTH_LIST_RANGE = 24;
 export function DateRangePicker({
   children,
   value,
+  onValueChange,
   onApply,
   disabled,
   disableMobileSheet,
@@ -92,7 +96,8 @@ export function DateRangePicker({
   ]);
 
   const handleApply = (range: DateRange) => {
-    onApply(range);
+    onValueChange?.(range);
+    onApply?.(range);
     setIsOpen(false);
   };
 

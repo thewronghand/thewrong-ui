@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -20,8 +21,13 @@ import { useFocusTrap, useIsMobile, useScrollLock } from "@/hooks";
 import { ModalFocusTrapContext, useModalSubViews } from "./ModalFocusTrapContext";
 
 export interface ModalProps {
-  isOpen: boolean;
-  onClose: () => void;
+  open?: boolean;
+  /** 열림 상태가 바뀌어야 할 때 새 상태로 호출한다. 닫기 버튼·ESC·백드롭·드래그는 `false`를 보낸다. */
+  onOpenChange?: (open: boolean) => void;
+  /** @deprecated `open`을 쓴다. 둘 다 주면 `open`이 우선한다. */
+  isOpen?: boolean;
+  /** 닫아야 할 때 호출한다. `onOpenChange`와 함께 주면 둘 다 호출한다. */
+  onClose?: () => void;
   title?: string;
   /** 열릴 때 우선 포커스할 모달 내부 요소. 없거나 포커스할 수 없으면 기존 규칙을 따른다. */
   initialFocus?: RefObject<HTMLElement | null>;
@@ -37,7 +43,7 @@ export interface ModalProps {
    * ModalSubView에도 같은 설정이 적용된다. @default true
    */
   trapFocus?: boolean;
-  /** 닫힘 모션이 끝난 뒤 호출한다. isOpen을 false로 바꾸지 않고 컴포넌트를 언마운트하면 호출되지 않는다. */
+  /** 닫힘 모션이 끝난 뒤 호출한다. open을 false로 바꾸지 않고 컴포넌트를 언마운트하면 호출되지 않는다. */
   onExitComplete?: () => void;
   /**
    * 데스크탑(sm+) 모달의 고정 폭(px). 지정하지 않으면 콘텐츠 폭에 fit (`sm:w-auto`).
@@ -111,7 +117,9 @@ export interface ModalProps {
  * 마우스로 옮긴 포커스는 건드리지 않는다.
  */
 export function Modal({
-  isOpen,
+  open,
+  onOpenChange,
+  isOpen: deprecatedOpen = false,
   onClose,
   title,
   initialFocus,
@@ -126,6 +134,11 @@ export function Modal({
   className,
   children,
 }: ModalProps) {
+  const isOpen = open ?? deprecatedOpen;
+  const close = useCallback(() => {
+    onClose?.();
+    onOpenChange?.(false);
+  }, [onClose, onOpenChange]);
   const isMobile = useIsMobile();
 
   const overlayId = useId();
@@ -147,7 +160,7 @@ export function Modal({
   // 모바일 바텀시트 스와이프-다운 닫기. 100px 이상 끌거나 빠르게 튕기면 close.
   const handleDragEnd = (_: PointerEvent, info: PanInfo) => {
     if (dismissible && (info.offset.y > 100 || info.velocity.y > 500)) {
-      onClose();
+      close();
     }
   };
 
@@ -172,11 +185,11 @@ export function Modal({
       if (e.key !== "Escape" || !dismissible) return;
       // 가장 위 오버레이만 처리. ActionToast가 떠 있으면 그게 top(priority)이라 자동으로 양보된다.
       if (!isTop()) return;
-      onClose();
+      close();
     };
     if (isOpen) window.addEventListener("keydown", handleEsc);
     return () => window.removeEventListener("keydown", handleEsc);
-  }, [isOpen, onClose, dismissible, isTop]);
+  }, [isOpen, close, dismissible, isTop]);
 
   const content = (
     <Portal>
@@ -192,7 +205,7 @@ export function Modal({
             onClick={() => {
               // 자신이 top일 때만 닫힘. ActionToast/SubView가 위에 있으면 그쪽이 백드롭을 받는다.
               if (!dismissible || !isTop()) return;
-              onClose();
+              close();
             }}
             className="fixed inset-0 z-overlay bg-bg-overlay"
           />
@@ -286,7 +299,7 @@ export function Modal({
                 </h3>
                 <button
                   type="button"
-                  onClick={onClose}
+                  onClick={close}
                   disabled={!dismissible}
                   className={cn(
                     "rounded-control-medium p-1 text-fg-muted hover:text-fg-default",

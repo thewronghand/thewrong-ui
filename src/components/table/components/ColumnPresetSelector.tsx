@@ -306,7 +306,7 @@ export function ColumnPresetSelector<T>({
       {/* 모바일: 자동 바텀시트 분기되는 Modal. */}
       {isMobile && (
         <Modal
-          isOpen={isSettingsOpen}
+          open={isSettingsOpen}
           onClose={() => setIsSettingsOpen(false)}
           title={`프리셋 ${activePreset} 설정`}
         >

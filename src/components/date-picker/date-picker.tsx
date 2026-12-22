@@ -36,7 +36,10 @@ interface DatePickerProps {
   children: ReactNode;
   /** yyyy-MM-dd. 빈 문자열/null이면 미선택. */
   value?: string | null;
-  onApply: (date: string) => void;
+  /** 적용을 누르면 새 값으로 호출한다. */
+  onValueChange?: (value: string) => void;
+  /** @deprecated `onValueChange`를 쓴다. 인자는 같다. */
+  onApply?: (date: string) => void;
   disabled?: boolean;
   /**
    * true면 모바일에서도 자체 바텀시트 대신 데스크톱과 동일한 popover로 표시.
@@ -57,6 +60,7 @@ const MONTH_LIST_RANGE = 24;
 export function DatePicker({
   children,
   value,
+  onValueChange,
   onApply,
   disabled,
   disableMobileSheet,
@@ -90,7 +94,8 @@ export function DatePicker({
   ]);
 
   const handleApply = (date: string) => {
-    onApply(date);
+    onValueChange?.(date);
+    onApply?.(date);
     setIsOpen(false);
   };
 

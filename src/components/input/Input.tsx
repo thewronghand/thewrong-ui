@@ -1,4 +1,4 @@
-import { forwardRef, useId, useState } from "react";
+import { forwardRef, useState } from "react";
 import { CircleX } from "lucide-react";
 
 import {
@@ -8,6 +8,7 @@ import {
   SLOT_GAP_CLASS,
   SLOT_ICON_SIZE_CLASS,
 } from "@/components/_shared/form-size-tokens";
+import { useFieldControl } from "@/components/_shared/field-context";
 import {
   FLOATING_OUTLINE_PADDING_CLASS,
   getFloatingLabelColor,
@@ -28,17 +29,20 @@ import {
 /**
  * Input 컴포넌트
  *
+ * `label`과 `help`는 입력칸의 이름과 설명으로 자동 연결되고, `hasError`는 `aria-invalid`로 전달된다.
+ *
  * @example
- * <Input variant="box" label="이름" placeholder="이름을 입력하세요" />
- * <Input variant="box" hasError help="에러 메시지" />
- * <Input variant="box" disabled />
- * <Input variant="box" label="이름" labelMode="floating" />
+ * <Input label="이름" value={name} onValueChange={setName} placeholder="이름을 입력하세요" />
+ * <Input hasError help="에러 메시지" />
+ * <Input disabled />
+ * <Input label="이름" labelMode="floating" />
  */
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   (
     {
-      variant,
-      inputSize = "medium",
+      variant = "box",
+      size,
+      inputSize: inputSizeProp = "medium",
       label,
       labelOption = "appear",
       labelMode,
@@ -58,6 +62,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       value,
       defaultValue,
       onChange,
+      onValueChange,
       onFocus,
       onBlur,
       className = "",
@@ -65,6 +70,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     },
     ref,
   ) => {
+    const inputSize = typeof size === "string" ? size : inputSizeProp;
+    const nativeSize = typeof size === "number" ? size : undefined;
     const [isFocused, setIsFocused] = useState(false);
     const {
       displayValue,
@@ -74,7 +81,14 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       setMergedInputRef,
       handleClear,
     } = useInputFormat({
-      value, defaultValue, format, onChange, readOnly: restProps.readOnly,
+      value, defaultValue, format,
+      onChange: (e) => {
+        // 포맷을 쓰면 원본 값은 onChange가 불리는 동안에만 e.target.value에 있다.
+        const nextValue = e.target.value;
+        onChange?.(e);
+        onValueChange?.(nextValue);
+      },
+      readOnly: restProps.readOnly,
     });
 
     const handleFocus = (e: React.FocusEvent<HTMLInputElement>) => {
@@ -113,9 +127,6 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     // 플로팅 라벨(노치)은 box variant 전용 — 다른 variant는 labelMode를 무시하고 labelOption대로 그린다.
     const isFloating = labelMode === "floating" && isBox && Boolean(label);
     const isFloated = isFloating && (isFocused || filled);
-    // 플로팅 라벨은 for 연결이 필수라 id가 없으면 만든다. 다른 모드는 기존처럼 전달받은 id만 쓴다.
-    const generatedId = useId();
-    const inputId = restProps.id ?? (isFloating ? generatedId : undefined);
     // 쉬는 플로팅 라벨이 placeholder 자리를 대신하므로, 포커스됐고 값이 없을 때만 placeholder를 보인다.
     const inputPlaceholder = isFloating
       ? isFocused && !filled
@@ -127,6 +138,18 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       !isFloating &&
       (labelOption === "sustain" ||
         (labelOption === "appear" && Boolean(displayValue)));
+    const { helpId, controlProps } = useFieldControl({
+      id: restProps.id,
+      label,
+      isLabelVisible: isFloating || showLabel,
+      hasHelp: Boolean(help),
+      hasError,
+      "aria-label": restProps["aria-label"],
+      "aria-labelledby": restProps["aria-labelledby"],
+      "aria-describedby": restProps["aria-describedby"],
+      "aria-invalid": restProps["aria-invalid"],
+    });
+    const inputId = controlProps.id;
 
     // size 토큰은 form-size-tokens 단일 출처. 호출부가 inline className으로 h-*/w-*/text-*를
     // 명시하면 cascade에서 자식이 우선이라 자연스럽게 override 가능.
@@ -147,6 +170,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     const inputControl = (
       <input
         {...(restProps as Omit<typeof restProps, "ref">)}
+        {...controlProps}
+        size={nativeSize}
         ref={setMergedInputRef(ref, restRef)}
         className={
           isBox
@@ -173,7 +198,6 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         onBlur={handleBlur}
         disabled={disabled}
         placeholder={inputPlaceholder}
-        id={inputId}
       />
     );
     const trailingControls = (
@@ -320,7 +344,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           </label>
         )}
         {inputElement}
-        {help && <div className={getInputHelpClasses(hasError)}>{help}</div>}
+        {help && <div id={helpId} className={getInputHelpClasses(hasError)}>{help}</div>}
       </div>
     );
   },

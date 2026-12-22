@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -24,7 +25,10 @@ import {
 
 export interface DrawerProps {
   open: boolean;
-  onClose: () => void;
+  /** 열림 상태가 바뀌어야 할 때 새 상태로 호출한다. 닫기 버튼·ESC·백드롭·드래그는 `false`를 보낸다. */
+  onOpenChange?: (open: boolean) => void;
+  /** 닫아야 할 때 호출한다. `onOpenChange`와 함께 주면 둘 다 호출한다. */
+  onClose?: () => void;
   title?: string;
   /** 열릴 때 우선 포커스할 드로어 내부 요소. 없거나 포커스할 수 없으면 기존 규칙을 따른다. */
   initialFocus?: RefObject<HTMLElement | null>;
@@ -73,6 +77,7 @@ export interface DrawerProps {
  */
 export function Drawer({
   open,
+  onOpenChange,
   onClose,
   title,
   initialFocus,
@@ -84,6 +89,10 @@ export function Drawer({
   className,
   children,
 }: DrawerProps) {
+  const close = useCallback(() => {
+    onClose?.();
+    onOpenChange?.(false);
+  }, [onClose, onOpenChange]);
   const isMobile = useIsMobile();
   const desktopStyle: React.CSSProperties = {
     width: widthPx,
@@ -109,7 +118,7 @@ export function Drawer({
   // 모바일 바텀시트 스와이프-다운 닫기. 100px 이상 끌거나 빠르게 튕기면 close.
   const handleDragEnd = (_: PointerEvent, info: PanInfo) => {
     if (dismissible && (info.offset.y > 100 || info.velocity.y > 500)) {
-      onClose();
+      close();
     }
   };
 
@@ -134,11 +143,11 @@ export function Drawer({
       if (e.key !== "Escape" || !dismissible) return;
       // 가장 위 오버레이만 처리. ActionToast가 떠 있으면 그게 top(priority)이라 자동 양보.
       if (!isTop()) return;
-      onClose();
+      close();
     };
     if (open) window.addEventListener("keydown", handleEsc);
     return () => window.removeEventListener("keydown", handleEsc);
-  }, [open, onClose, dismissible, isTop]);
+  }, [open, close, dismissible, isTop]);
 
   const content = (
     <Portal>
@@ -153,7 +162,7 @@ export function Drawer({
             onClick={() => {
               // 자신이 top일 때만 닫힘. ActionToast가 위에 있으면 그쪽이 백드롭을 받는다.
               if (!dismissible || !isTop()) return;
-              onClose();
+              close();
             }}
             className="fixed inset-0 z-overlay bg-bg-overlay"
           />
@@ -228,7 +237,7 @@ export function Drawer({
                 </h3>
                 <button
                   type="button"
-                  onClick={onClose}
+                  onClick={close}
                   disabled={!dismissible}
                   className={cn(
                     "rounded-control-medium p-1 text-fg-muted hover:text-fg-default",

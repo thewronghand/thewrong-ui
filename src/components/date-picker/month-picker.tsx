@@ -24,7 +24,10 @@ interface MonthPickerProps {
   /** 트리거 요소. children에 클릭 가능한 노드를 넘긴다. */
   children: ReactNode;
   value?: MonthValue;
-  onChange: (value: MonthValue) => void;
+  /** 월을 고르면 새 값으로 호출한다. */
+  onValueChange?: (value: MonthValue) => void;
+  /** @deprecated `onValueChange`를 쓴다. 인자는 같다. */
+  onChange?: (value: MonthValue) => void;
   disabled?: boolean;
   /**
    * true면 모바일에서도 바텀시트 대신 popover로 뜬다. 이미 바텀시트(SearchBox 필터 등) 안에
@@ -43,6 +46,7 @@ interface MonthPickerProps {
 export function MonthPicker({
   children,
   value,
+  onValueChange,
   onChange,
   disabled,
   disableMobileSheet,
@@ -76,7 +80,8 @@ export function MonthPicker({
   ]);
 
   const handleSelect = (next: MonthValue) => {
-    onChange(next);
+    onValueChange?.(next);
+    onChange?.(next);
     setIsOpen(false);
   };
 

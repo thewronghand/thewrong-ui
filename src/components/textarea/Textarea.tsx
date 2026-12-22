@@ -1,5 +1,6 @@
 import { forwardRef, useState } from "react";
 
+import { useFieldControl } from "@/components/_shared/field-context";
 import { CONTROL_TEXT_CLASS } from "@/components/_shared/form-size-tokens";
 import { cn } from "@/lib/utils";
 
@@ -78,7 +79,7 @@ const getHelpClasses = (hasError: boolean): string =>
   ].join(" ");
 
 /**
- * Textarea 컴포넌트.
+ * Textarea 컴포넌트. `label`과 `help`는 이름과 설명으로 자동 연결되고, `hasError`는 `aria-invalid`로 전달된다.
  *
  * @example
  * <Textarea label="메모" placeholder="내용을 입력하세요" rows={4} />
@@ -88,7 +89,8 @@ const getHelpClasses = (hasError: boolean): string =>
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
   (
     {
-      textareaSize = "medium",
+      size,
+      textareaSize: textareaSizeProp = "medium",
       label,
       help,
       hasError = false,
@@ -102,12 +104,24 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       value,
       defaultValue,
       onChange,
+      onValueChange,
       placeholder,
       id,
       ...rest
     },
     ref,
   ) => {
+    const textareaSize = size ?? textareaSizeProp;
+    const { helpId, controlProps } = useFieldControl({
+      id,
+      label,
+      hasHelp: Boolean(help),
+      hasError,
+      "aria-label": rest["aria-label"],
+      "aria-labelledby": rest["aria-labelledby"],
+      "aria-describedby": rest["aria-describedby"],
+      "aria-invalid": rest["aria-invalid"],
+    });
     const [internalValue, setInternalValue] = useState<string>(
       (defaultValue?.toString() ?? "") as string,
     );
@@ -121,6 +135,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
       if (!isControlled) setInternalValue(e.target.value);
       onChange?.(e);
+      onValueChange?.(e.target.value);
     };
 
     const wrapperClasses = getWrapperClasses(hasError, disabled, textareaSize);
@@ -146,15 +161,15 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     return (
       <div className={cn("w-full", containerClassName)}>
         {label && (
-          <label className={getLabelClasses(hasError)} htmlFor={id}>
+          <label className={getLabelClasses(hasError)} htmlFor={controlProps.id}>
             {label}
           </label>
         )}
         <div className={wrapperClasses}>
           <textarea
             {...rest}
+            {...controlProps}
             ref={ref}
-            id={id}
             rows={rows}
             value={isControlled ? currentValue : undefined}
             defaultValue={!isControlled ? defaultValue : undefined}
@@ -166,7 +181,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           />
           {counter && <div className="mt-1 flex justify-end">{counter}</div>}
         </div>
-        {help && <div className={getHelpClasses(hasError)}>{help}</div>}
+        {help && <div id={helpId} className={getHelpClasses(hasError)}>{help}</div>}
       </div>
     );
   },
