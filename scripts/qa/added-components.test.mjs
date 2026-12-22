@@ -469,6 +469,20 @@ describe("움직임", () => {
     });
   });
 
+  it("명령 팔레트는 나타나는 동안에도 가운데에 있다", () =>
+    withPage("palette", async (page) => {
+      await page.getByRole("button", { name: "검색 열기" }).click();
+      const offset = await page.getByRole("dialog").evaluate((node) => {
+        for (const animation of node.getAnimations()) {
+          animation.pause();
+          animation.currentTime = 0;
+        }
+        const box = node.getBoundingClientRect();
+        return Math.abs(box.left + box.width / 2 - document.documentElement.clientWidth / 2);
+      });
+      expect(offset).toBeLessThan(1);
+    }));
+
   it("움직임 감소 설정에서는 바로 나타나고 바로 사라진다", async () => {
     const options = { reducedMotion: "reduce" };
     await withPage("menu", async (page) => {

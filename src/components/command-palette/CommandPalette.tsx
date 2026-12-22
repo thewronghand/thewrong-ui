@@ -131,7 +131,7 @@ function Palette({
         aria-modal="true"
         aria-label={placeholder}
         tabIndex={-1}
-        className="ui-motion-drop fixed top-[12vh] left-1/2 z-overlay flex max-h-[min(480px,70vh)] w-[min(640px,calc(100vw-2rem))] -translate-x-1/2 flex-col overflow-hidden rounded-surface border border-border-subtle bg-bg-surface text-fg-default shadow-overlay outline-none"
+        className="ui-motion-drop fixed inset-x-0 top-[12vh] z-overlay mx-auto flex max-h-[min(480px,70vh)] w-[min(640px,calc(100vw-2rem))] flex-col overflow-hidden rounded-surface border border-border-subtle bg-bg-surface text-fg-default shadow-overlay outline-none"
       >
         <div className="flex shrink-0 items-center gap-3 border-b border-border-subtle px-4">
           <Search aria-hidden="true" className="size-4 shrink-0 text-icon-secondary" />

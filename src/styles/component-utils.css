@@ -264,7 +264,10 @@
 .ui-range-slider[data-disabled]::before,
 .ui-range-slider[data-disabled]::after { background: var(--color-bg-disabled); }
 
-/* 나타나고 사라지는 움직임. 닫히는 동안에는 use-presence가 data-closing을 붙인다. */
+/*
+ * 나타나고 사라지는 움직임. 닫히는 동안에는 use-presence가 data-closing을 붙인다.
+ * translate·scale을 움직이므로 같은 요소에 Tailwind의 translate-*, scale-*로 자리를 잡지 않는다.
+ */
 .ui-motion-fade { animation: ui-fade-in var(--duration-fast) var(--ease-control); }
 .ui-motion-fade[data-closing] { animation: ui-fade-out var(--duration-fast) var(--ease-control) forwards; }
 .ui-motion-pop { animation: ui-pop-in var(--duration-fast) var(--ease-control); }
