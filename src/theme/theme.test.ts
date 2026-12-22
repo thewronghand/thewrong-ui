@@ -326,7 +326,7 @@ describe("defineTheme 검사", () => {
     [{ motion: "slo" }, '"slow"를 쓰려던'],
     [{ text: { base: 4 } }, "12부터 24"],
     [{ neutral: ["#fff"] }, "[라이트, 다크]"],
-    [{ extends: "honey" }, "defineTheme으로 만든 테마"],
+    [{ extends: "carrot" }, "defineTheme으로 만든 테마"],
     [{ variants: { tooltip: { a: {} } } }, "모르는 variant를 더할 수 있는 자리"],
     [{ variants: { button: { primary: {} } } }, "이미 있는 이름"],
     [{ variants: { button: { Brand: {} } } }, "소문자"],

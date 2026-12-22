@@ -52,8 +52,7 @@ describe("빌드한 진입점", () => {
     const names = files.filter((file) => !file.endsWith("-fonts"));
     const declared = [...readFileSync(join(dist, "themes/index.d.ts"), "utf8").matchAll(/export declare const (\w+)/g)].map(([, name]) => name);
     expect(names.sort()).toEqual(declared.sort());
-    expect(names.length).toBeGreaterThan(4);
-    expect(readFileSync(join(dist, "themes/honey.css"), "utf8")).toContain('[data-theme="honey"][data-theme],');
+    expect(readFileSync(join(dist, "themes/carrot.css"), "utf8")).toContain('[data-theme="carrot"][data-theme],');
 
     // 글꼴 CSS가 가리키는 패키지와 파일이 실제로 있고, 테마가 그 글꼴 이름을 쓴다.
     const require = createRequire(import.meta.url);
@@ -105,13 +104,13 @@ describe("theme 명령", () => {
     writeFileSync(
       join(project, "theme.mjs"),
       `import { defineTheme } from "@thewrong/ui/theme";
-export default defineTheme({ name: "honey", accent: "#ffd54a", tokens: { "--color-fg-on-primary": "#ffffff" } });`,
+export default defineTheme({ name: "butter", accent: "#ffd54a", tokens: { "--color-fg-on-primary": "#ffffff" } });`,
     );
-    const { status, stdout, stderr } = run("--out", "honey.css");
+    const { status, stdout, stderr } = run("--out", "butter.css");
     expect(stderr).toContain("--color-fg-on-primary / --color-primary 대비가");
-    expect(stdout).toContain('<html data-theme="honey">');
+    expect(stdout).toContain('<html data-theme="butter">');
     expect(status).toBe(0);
-    expect(readFileSync(join(project, "honey.css"), "utf8")).toContain('[data-theme="honey"][data-theme],');
+    expect(readFileSync(join(project, "butter.css"), "utf8")).toContain('[data-theme="butter"][data-theme],');
   });
 
   it("더한 variant의 타입을 만들어 앱의 타입 검사가 그 이름만 받아들인다", () => {

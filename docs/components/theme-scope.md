@@ -26,7 +26,7 @@ import { ThemeScope } from "@thewrong/ui/theme-scope";
 - 페이지 전체의 테마는 `<html data-theme="…" class="dark">`로 정한다.
 
 ```tsx
-<ThemeScope theme="honey" mode="dark" className="rounded-surface p-6">
+<ThemeScope theme="carrot" mode="dark" className="rounded-surface p-6">
   <Button>시작하기</Button>
 </ThemeScope>
 ```

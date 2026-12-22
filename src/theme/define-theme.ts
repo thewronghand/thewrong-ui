@@ -171,7 +171,7 @@ function checkKeys(kind: string, value: object, known: readonly string[]): void 
 function checkText(text: TextScale): void {
   checkKeys("text 항목", text, ["base", "ratio"]);
   if (text.base !== undefined) checkRange("text.base", text.base, 12, 24);
-  if (text.ratio !== undefined) checkRange("text.ratio", text.ratio, 1.05, 1.6);
+  if (text.ratio !== undefined) checkRange("text.ratio", text.ratio, 1, 1.6);
 }
 
 function checkTokens(tokens: object): void {

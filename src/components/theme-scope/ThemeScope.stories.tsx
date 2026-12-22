@@ -33,7 +33,7 @@ export const Default: Story = {
   render: () => (
     <div className="flex flex-wrap gap-4">
       <Sample title="바깥 테마" />
-      <ThemeScope theme="honey" className="rounded-surface p-4">
+      <ThemeScope theme="carrot" className="rounded-surface p-4">
         <Sample title="Honey" />
       </ThemeScope>
       <ThemeScope mode="dark" className="rounded-surface p-4">
@@ -46,11 +46,11 @@ export const Default: Story = {
 /** 안쪽 테마가 정하지 않은 값은 바깥 테마가 아니라 기본값을 쓴다. */
 export const 테마안의테마: Story = {
   render: () => (
-    <ThemeScope theme="honey" mode="dark" className="flex flex-col gap-4 rounded-surface p-6">
+    <ThemeScope theme="carrot" mode="dark" className="flex flex-col gap-4 rounded-surface p-6">
       <Sample title="Honey 다크" />
       <ThemeScope theme="high-contrast" mode="light" className="flex flex-col gap-4 rounded-surface p-6">
         <Sample title="High contrast 라이트" />
-        <ThemeScope theme="honey" className="rounded-surface p-6">
+        <ThemeScope theme="carrot" className="rounded-surface p-6">
           <Sample title="다시 Honey" />
         </ThemeScope>
       </ThemeScope>

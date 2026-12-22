@@ -2,7 +2,7 @@
 
 | 바꾸려는 것 | 방법 |
 |---|---|
-| 완성된 테마 쓰기 | `import "@thewrong/ui/themes/honey.css"`와 `<html data-theme="honey">` |
+| 완성된 테마 쓰기 | `import "@thewrong/ui/themes/carrot.css"`와 `<html data-theme="carrot">` |
 | 강조색 하나 | `npx @thewrong/ui theme --accent "#ffd54a" --out theme.css` |
 | 화면의 한 부분만 다른 테마나 다크 | `ThemeScope` |
 | 회색과 상태 색, 모서리, 글꼴, 움직임, 컴포넌트 모양, 새 variant, 아이콘 | `defineTheme`. 사용법은 `npx @thewrong/ui docs theme` |

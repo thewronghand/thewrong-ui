@@ -4,28 +4,23 @@ category: 유틸
 summary: 기준 색 몇 개로 테마 CSS를 만들고 컴포넌트 모양, variant, 아이콘까지 바꾸기
 ---
 
-완성된 테마를 그대로 쓰려면 CSS만 불러온다. `honey`, `carrot`, `moss`, `ink`, `blossom`, `harbor`, `terminal`이 있다.
+완성된 테마를 그대로 쓰려면 CSS만 불러온다. `carrot`, `harbor`, `ink`, `terminal`이 있다.
 
 ```ts
 import "@thewrong/ui/styles.css";
-import "@thewrong/ui/themes/honey.css"; // <html data-theme="honey">
+import "@thewrong/ui/themes/carrot.css"; // <html data-theme="carrot">
 ```
 
-제목이나 본문에 전용 글꼴을 쓰는 테마는 글꼴 CSS가 따로 있다. 글꼴 패키지를 설치하고 함께 불러온다. 생략하면 기기의 글꼴로 보인다.
-
-| 테마 | 글꼴 CSS | 설치할 패키지 |
-|---|---|---|
-| `honey` | `themes/honey-fonts.css` | `@fontsource/jua` |
-| `moss` | `themes/moss-fonts.css` | `@fontsource-variable/hahmlet` |
-| `blossom` | `themes/blossom-fonts.css` | `@fontsource/gowun-batang` |
-| `terminal` | `themes/terminal-fonts.css` | `@fontsource/d2coding` |
+`terminal`은 D2Coding 글꼴로 보이게 만들었다. `@fontsource/d2coding`을 설치하고 글꼴 CSS를 함께 불러온다. 생략하면 기기의 고정폭 글꼴로 보인다.
 
 ```ts
 import "@thewrong/ui/themes/terminal-fonts.css"; // npm i @fontsource/d2coding
 import "@thewrong/ui/themes/terminal.css";
 ```
 
-`@fontsource/d2coding`은 글꼴 파일이 나뉘어 있지 않아 굵기마다 약 1.7MB를 받는다.
+글꼴 파일이 나뉘어 있지 않아 굵기마다 약 1.7MB를 받는다.
+
+`carrot`의 주황 위 흰 글자는 대비가 2.9:1로 WCAG AA 기준(4.5:1)보다 낮다. 기기에서 높은 대비를 고르면 5:1을 넘는 짙은 주황으로 바뀐다. 항상 기준을 지켜야 하면 `extends: carrot`으로 이어받아 `accent`를 `#c24100`으로 적는다.
 
 직접 만들 때는 테마 파일을 CSS로 바꾼다.
 
@@ -64,7 +59,7 @@ npx @thewrong/ui theme --accent "#0f766e" --neutral "#64748b" --out theme.css   
 | `success` `warning` `error` `info` | 상태 색. 옅은 배경과 글자색을 함께 만든다 |
 | `radius` | `none` `small` `medium` `large` `full` 또는 중간 크기 버튼의 반경(px) |
 | `font` | 글꼴 하나, 또는 `{ body, display, control }` |
-| `text` | `{ base, ratio }`. 본문 크기(px)와 제목이 커지는 비율 |
+| `text` | `{ base, ratio }`. 본문 크기(px)와 제목이 커지는 비율. 비율이 1이면 제목도 본문과 같은 크기다 |
 | `motion` | `none` `fast` `normal` `slow` 또는 시간에 곱하는 배율 |
 | `tokens` | 토큰을 직접 바꾼다. 위의 항목보다 우선한다 |
 | `components` | 컴포넌트의 모양 |
@@ -87,9 +82,9 @@ npx @thewrong/ui theme --accent "#0f766e" --neutral "#64748b" --out theme.css   
 ## 다른 테마 이어받기
 
 ```js
-import { honey } from "@thewrong/ui/themes";
+import { carrot } from "@thewrong/ui/themes";
 
-export default defineTheme({ name: "acme", extends: honey, accent: "#ff7a59" });
+export default defineTheme({ name: "acme", extends: carrot, accent: "#ff7a59" });
 ```
 
 적은 것만 바뀐다. 이어받은 테마의 CSS를 따로 불러올 필요는 없다.

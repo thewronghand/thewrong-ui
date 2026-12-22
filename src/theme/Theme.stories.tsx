@@ -258,7 +258,7 @@ export default meta;
 
 export const 편집기: StoryObj = { render: () => <ThemeEditor /> };
 
-/** `@thewrong/ui/themes/honey.css`처럼 바로 불러오거나, `extends`로 이어받아 일부만 바꾼다. */
+/** `@thewrong/ui/themes/carrot.css`처럼 바로 불러오거나, `extends`로 이어받아 일부만 바꾼다. */
 export const 완성된테마: StoryObj = {
   render: () => (
     <div className="flex flex-col gap-8">

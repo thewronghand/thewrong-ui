@@ -19,7 +19,7 @@ export interface ThemeScopeProps extends ComponentPropsWithoutRef<"div"> {
  *
  * @example
  * ```tsx
- * <ThemeScope theme="honey" mode="dark" className="rounded-surface p-6">
+ * <ThemeScope theme="carrot" mode="dark" className="rounded-surface p-6">
  *   <Button>시작하기</Button>
  * </ThemeScope>
  * ```

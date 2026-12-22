@@ -61,11 +61,11 @@ npx @thewrong/ui theme --accent "#ffd54a"   # 강조색 하나로 테마 CSS 만
 npx @thewrong/ui theme --accent "#ffd54a" --out theme.css   # styles.css 다음에 불러온다
 ```
 
-완성된 테마 일곱 종(`honey`, `carrot`, `moss`, `ink`, `blossom`, `harbor`, `terminal`)은 CSS만 불러오면 된다.
+완성된 테마 네 종(`carrot`, `harbor`, `ink`, `terminal`)은 CSS만 불러오면 된다.
 
 ```ts
 import "@thewrong/ui/styles.css";
-import "@thewrong/ui/themes/honey.css"; // <html data-theme="honey">
+import "@thewrong/ui/themes/carrot.css"; // <html data-theme="carrot">
 ```
 
 회색과 상태 색, 모서리, 글꼴, 움직임, 컴포넌트의 모양을 바꾸거나 새 variant와 아이콘을 넣으려면 `defineTheme`을 쓴다. 사용법은 [테마 만들기](docs/components/theme.md)에 있다.
