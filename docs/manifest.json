@@ -21,6 +21,18 @@
   ],
   "entries": [
     {
+      "name": "accordion",
+      "title": "Accordion",
+      "category": "레이아웃",
+      "summary": "제목을 눌러 내용을 펼치는 묶음",
+      "specifier": "@thewrong/ui/accordion",
+      "file": "docs/components/accordion.md",
+      "peers": [],
+      "exports": [
+        "Accordion"
+      ]
+    },
+    {
       "name": "action-toast",
       "title": "ActionToast",
       "category": "오버레이",
@@ -38,6 +50,18 @@
       ]
     },
     {
+      "name": "alert",
+      "title": "Alert",
+      "category": "표시",
+      "summary": "화면에 계속 남는 안내",
+      "specifier": "@thewrong/ui/alert",
+      "file": "docs/components/alert.md",
+      "peers": [],
+      "exports": [
+        "Alert"
+      ]
+    },
+    {
       "name": "animated-height",
       "title": "AnimatedHeight",
       "category": "레이아웃",
@@ -49,6 +73,45 @@
       ],
       "exports": [
         "AnimatedHeight"
+      ]
+    },
+    {
+      "name": "app-shell",
+      "title": "AppShell",
+      "category": "레이아웃",
+      "summary": "머리글, 사이드바, 본문으로 이루어진 앱 화면 틀",
+      "specifier": "@thewrong/ui/app-shell",
+      "file": "docs/components/app-shell.md",
+      "peers": [],
+      "exports": [
+        "AppShell"
+      ]
+    },
+    {
+      "name": "autocomplete",
+      "title": "Autocomplete",
+      "category": "폼",
+      "summary": "직접 치면서 제안도 고르는 입력칸",
+      "specifier": "@thewrong/ui/autocomplete",
+      "file": "docs/components/autocomplete.md",
+      "peers": [
+        "@floating-ui/react"
+      ],
+      "exports": [
+        "Autocomplete"
+      ]
+    },
+    {
+      "name": "avatar",
+      "title": "Avatar",
+      "category": "표시",
+      "summary": "사람이나 팀의 그림과 겹쳐 놓는 묶음",
+      "specifier": "@thewrong/ui/avatar",
+      "file": "docs/components/avatar.md",
+      "peers": [],
+      "exports": [
+        "Avatar",
+        "AvatarGroup"
       ]
     },
     {
@@ -64,6 +127,18 @@
       ]
     },
     {
+      "name": "breadcrumbs",
+      "title": "Breadcrumbs",
+      "category": "내비게이션",
+      "summary": "지금 화면까지의 경로",
+      "specifier": "@thewrong/ui/breadcrumbs",
+      "file": "docs/components/breadcrumbs.md",
+      "peers": [],
+      "exports": [
+        "Breadcrumbs"
+      ]
+    },
+    {
       "name": "button",
       "title": "Button",
       "category": "폼",
@@ -73,6 +148,58 @@
       "peers": [],
       "exports": [
         "Button"
+      ]
+    },
+    {
+      "name": "button-group",
+      "title": "ButtonGroup",
+      "category": "폼",
+      "summary": "관련된 버튼을 한 덩어리로 묶기",
+      "specifier": "@thewrong/ui/button-group",
+      "file": "docs/components/button-group.md",
+      "peers": [],
+      "exports": [
+        "ButtonGroup"
+      ]
+    },
+    {
+      "name": "card",
+      "title": "Card",
+      "category": "레이아웃",
+      "summary": "한 묶음의 내용을 담는 상자",
+      "specifier": "@thewrong/ui/card",
+      "file": "docs/components/card.md",
+      "peers": [],
+      "exports": [
+        "Card"
+      ]
+    },
+    {
+      "name": "carousel",
+      "title": "Carousel",
+      "category": "표시",
+      "summary": "옆으로 넘겨 보는 묶음",
+      "specifier": "@thewrong/ui/carousel",
+      "file": "docs/components/carousel.md",
+      "peers": [],
+      "exports": [
+        "Carousel"
+      ]
+    },
+    {
+      "name": "chat",
+      "title": "Chat",
+      "category": "데이터",
+      "summary": "메시지 목록, 말풍선, 입력칸으로 이루어진 대화 화면",
+      "specifier": "@thewrong/ui/chat",
+      "file": "docs/components/chat.md",
+      "peers": [
+        "motion"
+      ],
+      "exports": [
+        "ChatMessage",
+        "ChatMessageList",
+        "ChatComposer"
       ]
     },
     {
@@ -91,6 +218,54 @@
       ]
     },
     {
+      "name": "checkbox-group",
+      "title": "CheckboxGroup",
+      "category": "폼",
+      "summary": "여러 개를 고르는 체크박스 묶음",
+      "specifier": "@thewrong/ui/checkbox-group",
+      "file": "docs/components/checkbox-group.md",
+      "peers": [],
+      "exports": [
+        "CheckboxGroup"
+      ]
+    },
+    {
+      "name": "chip",
+      "title": "Chip",
+      "category": "표시",
+      "summary": "고르거나 지울 수 있는 짧은 항목",
+      "specifier": "@thewrong/ui/chip",
+      "file": "docs/components/chip.md",
+      "peers": [],
+      "exports": [
+        "Chip"
+      ]
+    },
+    {
+      "name": "code-block",
+      "title": "CodeBlock",
+      "category": "표시",
+      "summary": "여러 줄 코드와 복사 버튼",
+      "specifier": "@thewrong/ui/code-block",
+      "file": "docs/components/code-block.md",
+      "peers": [],
+      "exports": [
+        "CodeBlock"
+      ]
+    },
+    {
+      "name": "code-diff",
+      "title": "CodeDiff",
+      "category": "표시",
+      "summary": "두 글의 차이를 줄 단위로 비교",
+      "specifier": "@thewrong/ui/code-diff",
+      "file": "docs/components/code-diff.md",
+      "peers": [],
+      "exports": [
+        "CodeDiff"
+      ]
+    },
+    {
       "name": "collapsible",
       "title": "Collapsible",
       "category": "레이아웃",
@@ -100,6 +275,32 @@
       "peers": [],
       "exports": [
         "Collapsible"
+      ]
+    },
+    {
+      "name": "command-palette",
+      "title": "CommandPalette",
+      "category": "오버레이",
+      "summary": "검색해서 이동하거나 동작을 실행하는 창",
+      "specifier": "@thewrong/ui/command-palette",
+      "file": "docs/components/command-palette.md",
+      "peers": [],
+      "exports": [
+        "CommandPalette"
+      ]
+    },
+    {
+      "name": "context-menu",
+      "title": "ContextMenu",
+      "category": "오버레이",
+      "summary": "오른쪽 클릭, 길게 누르기, Shift+F10으로 여는 메뉴",
+      "specifier": "@thewrong/ui/context-menu",
+      "file": "docs/components/context-menu.md",
+      "peers": [
+        "@floating-ui/react"
+      ],
+      "exports": [
+        "ContextMenu"
       ]
     },
     {
@@ -152,6 +353,30 @@
       ]
     },
     {
+      "name": "description-list",
+      "title": "DescriptionList",
+      "category": "표시",
+      "summary": "이름과 값을 짝지어 보이는 상세 정보",
+      "specifier": "@thewrong/ui/description-list",
+      "file": "docs/components/description-list.md",
+      "peers": [],
+      "exports": [
+        "DescriptionList"
+      ]
+    },
+    {
+      "name": "divider",
+      "title": "Divider",
+      "category": "레이아웃",
+      "summary": "구역을 나누는 선. 가운데 글자 지원",
+      "specifier": "@thewrong/ui/divider",
+      "file": "docs/components/divider.md",
+      "peers": [],
+      "exports": [
+        "Divider"
+      ]
+    },
+    {
       "name": "drawer",
       "title": "Drawer",
       "category": "오버레이",
@@ -175,6 +400,18 @@
       "peers": [],
       "exports": [
         "EditableText"
+      ]
+    },
+    {
+      "name": "empty-state",
+      "title": "EmptyState",
+      "category": "표시",
+      "summary": "보일 것이 없는 자리의 안내",
+      "specifier": "@thewrong/ui/empty-state",
+      "file": "docs/components/empty-state.md",
+      "peers": [],
+      "exports": [
+        "EmptyState"
       ]
     },
     {
@@ -212,6 +449,43 @@
       ]
     },
     {
+      "name": "file-input",
+      "title": "FileInput",
+      "category": "폼",
+      "summary": "파일을 끌어다 놓거나 눌러서 고르는 영역",
+      "specifier": "@thewrong/ui/file-input",
+      "file": "docs/components/file-input.md",
+      "peers": [],
+      "exports": [
+        "FileInput",
+        "formatFileSize"
+      ]
+    },
+    {
+      "name": "grid",
+      "title": "Grid",
+      "category": "레이아웃",
+      "summary": "같은 폭의 칸으로 나누기",
+      "specifier": "@thewrong/ui/grid",
+      "file": "docs/components/grid.md",
+      "peers": [],
+      "exports": [
+        "Grid"
+      ]
+    },
+    {
+      "name": "icon-button",
+      "title": "IconButton",
+      "category": "폼",
+      "summary": "아이콘만 있는 버튼",
+      "specifier": "@thewrong/ui/icon-button",
+      "file": "docs/components/icon-button.md",
+      "peers": [],
+      "exports": [
+        "IconButton"
+      ]
+    },
+    {
       "name": "info-tooltip",
       "title": "InfoTooltip",
       "category": "오버레이",
@@ -240,6 +514,18 @@
       ]
     },
     {
+      "name": "kbd",
+      "title": "Kbd",
+      "category": "표시",
+      "summary": "기기에 맞춘 단축키 표시",
+      "specifier": "@thewrong/ui/kbd",
+      "file": "docs/components/kbd.md",
+      "peers": [],
+      "exports": [
+        "Kbd"
+      ]
+    },
+    {
       "name": "level-meter",
       "title": "LevelMeter",
       "category": "표시",
@@ -249,6 +535,31 @@
       "peers": [],
       "exports": [
         "LevelMeter"
+      ]
+    },
+    {
+      "name": "lightbox",
+      "title": "Lightbox",
+      "category": "오버레이",
+      "summary": "이미지를 화면 가득 크게 보기",
+      "specifier": "@thewrong/ui/lightbox",
+      "file": "docs/components/lightbox.md",
+      "peers": [],
+      "exports": [
+        "Lightbox"
+      ]
+    },
+    {
+      "name": "list",
+      "title": "List",
+      "category": "데이터",
+      "summary": "같은 모양의 항목을 세로로 늘어놓기",
+      "specifier": "@thewrong/ui/list",
+      "file": "docs/components/list.md",
+      "peers": [],
+      "exports": [
+        "List",
+        "ListItem"
       ]
     },
     {
@@ -263,6 +574,20 @@
         "LoadingSpinner",
         "InlineSpinner",
         "Spinner"
+      ]
+    },
+    {
+      "name": "menu",
+      "title": "Menu",
+      "category": "오버레이",
+      "summary": "버튼을 누르면 펼쳐지는 동작 목록. 체크 항목과 하위 메뉴 지원",
+      "specifier": "@thewrong/ui/menu",
+      "file": "docs/components/menu.md",
+      "peers": [
+        "@floating-ui/react"
+      ],
+      "exports": [
+        "Menu"
       ]
     },
     {
@@ -294,6 +619,18 @@
       ],
       "exports": [
         "MonthRangePicker"
+      ]
+    },
+    {
+      "name": "number-input",
+      "title": "NumberInput",
+      "category": "폼",
+      "summary": "양옆 버튼으로 더하고 빼는 숫자 입력칸",
+      "specifier": "@thewrong/ui/number-input",
+      "file": "docs/components/number-input.md",
+      "peers": [],
+      "exports": [
+        "NumberInput"
       ]
     },
     {
@@ -347,6 +684,30 @@
         "Radio",
         "RadioGroup",
         "RadioItem"
+      ]
+    },
+    {
+      "name": "range-slider",
+      "title": "RangeSlider",
+      "category": "폼",
+      "summary": "손잡이 두 개로 구간을 고르는 슬라이더",
+      "specifier": "@thewrong/ui/range-slider",
+      "file": "docs/components/range-slider.md",
+      "peers": [],
+      "exports": [
+        "RangeSlider"
+      ]
+    },
+    {
+      "name": "rating",
+      "title": "Rating",
+      "category": "폼",
+      "summary": "별점 입력과 평균 점수 표시",
+      "specifier": "@thewrong/ui/rating",
+      "file": "docs/components/rating.md",
+      "peers": [],
+      "exports": [
+        "Rating"
       ]
     },
     {
@@ -413,6 +774,18 @@
       ]
     },
     {
+      "name": "side-nav",
+      "title": "SideNav",
+      "category": "내비게이션",
+      "summary": "세로 메뉴. 묶음과 하위 항목 지원",
+      "specifier": "@thewrong/ui/side-nav",
+      "file": "docs/components/side-nav.md",
+      "peers": [],
+      "exports": [
+        "SideNav"
+      ]
+    },
+    {
       "name": "skeleton",
       "title": "Skeleton",
       "category": "표시",
@@ -434,6 +807,54 @@
       "peers": [],
       "exports": [
         "Slider"
+      ]
+    },
+    {
+      "name": "speed-dial",
+      "title": "SpeedDial",
+      "category": "오버레이",
+      "summary": "화면 구석의 둥근 버튼에서 만들기 동작 몇 가지를 펼치기",
+      "specifier": "@thewrong/ui/speed-dial",
+      "file": "docs/components/speed-dial.md",
+      "peers": [],
+      "exports": [
+        "SpeedDial"
+      ]
+    },
+    {
+      "name": "stack",
+      "title": "Stack",
+      "category": "레이아웃",
+      "summary": "한 방향으로 늘어놓고 간격 주기",
+      "specifier": "@thewrong/ui/stack",
+      "file": "docs/components/stack.md",
+      "peers": [],
+      "exports": [
+        "Stack"
+      ]
+    },
+    {
+      "name": "stat",
+      "title": "Stat",
+      "category": "표시",
+      "summary": "숫자 하나와 이전 기간과의 차이",
+      "specifier": "@thewrong/ui/stat",
+      "file": "docs/components/stat.md",
+      "peers": [],
+      "exports": [
+        "Stat"
+      ]
+    },
+    {
+      "name": "status-dot",
+      "title": "StatusDot",
+      "category": "표시",
+      "summary": "상태를 나타내는 색 점",
+      "specifier": "@thewrong/ui/status-dot",
+      "file": "docs/components/status-dot.md",
+      "peers": [],
+      "exports": [
+        "StatusDot"
       ]
     },
     {
@@ -537,6 +958,33 @@
       ]
     },
     {
+      "name": "tag-input",
+      "title": "TagInput",
+      "category": "폼",
+      "summary": "글자를 쳐서 태그 여러 개를 만드는 입력칸",
+      "specifier": "@thewrong/ui/tag-input",
+      "file": "docs/components/tag-input.md",
+      "peers": [
+        "@floating-ui/react"
+      ],
+      "exports": [
+        "TagInput"
+      ]
+    },
+    {
+      "name": "text",
+      "title": "Text와 Heading",
+      "category": "표시",
+      "summary": "정해진 단계의 글자 크기와 색",
+      "specifier": "@thewrong/ui/text",
+      "file": "docs/components/text.md",
+      "peers": [],
+      "exports": [
+        "Text",
+        "Heading"
+      ]
+    },
+    {
       "name": "textarea",
       "title": "Textarea",
       "category": "폼",
@@ -565,6 +1013,18 @@
       ]
     },
     {
+      "name": "timeline",
+      "title": "Timeline",
+      "category": "표시",
+      "summary": "일어난 일을 시간 순서로 보이기",
+      "specifier": "@thewrong/ui/timeline",
+      "file": "docs/components/timeline.md",
+      "peers": [],
+      "exports": [
+        "Timeline"
+      ]
+    },
+    {
       "name": "toast",
       "title": "Toast",
       "category": "오버레이",
@@ -577,6 +1037,18 @@
       "exports": [
         "ToastProvider",
         "toast"
+      ]
+    },
+    {
+      "name": "toggle-button",
+      "title": "ToggleButton",
+      "category": "폼",
+      "summary": "켜고 끄는 버튼. 서식 도구와 고정에 쓴다",
+      "specifier": "@thewrong/ui/toggle-button",
+      "file": "docs/components/toggle-button.md",
+      "peers": [],
+      "exports": [
+        "ToggleButton"
       ]
     },
     {
@@ -606,6 +1078,30 @@
       ],
       "exports": [
         "Tooltip"
+      ]
+    },
+    {
+      "name": "transfer-list",
+      "title": "TransferList",
+      "category": "폼",
+      "summary": "두 목록 사이에서 항목을 옮겨 고르기",
+      "specifier": "@thewrong/ui/transfer-list",
+      "file": "docs/components/transfer-list.md",
+      "peers": [],
+      "exports": [
+        "TransferList"
+      ]
+    },
+    {
+      "name": "tree-view",
+      "title": "TreeView",
+      "category": "데이터",
+      "summary": "계층이 있는 목록. 폴더와 분류에 쓴다",
+      "specifier": "@thewrong/ui/tree-view",
+      "file": "docs/components/tree-view.md",
+      "peers": [],
+      "exports": [
+        "TreeView"
       ]
     },
     {
@@ -646,6 +1142,18 @@
       "peers": [],
       "exports": [
         "UnstyledButton"
+      ]
+    },
+    {
+      "name": "visually-hidden",
+      "title": "VisuallyHidden",
+      "category": "유틸",
+      "summary": "화면에는 숨기고 스크린리더에만 읽히는 글자",
+      "specifier": "@thewrong/ui/visually-hidden",
+      "file": "docs/components/visually-hidden.md",
+      "peers": [],
+      "exports": [
+        "VisuallyHidden"
       ]
     },
     {

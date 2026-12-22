@@ -40,15 +40,16 @@ PaginatedTable은 이 컴포넌트를 wrap해서 footer(Pagination/PageJump/Page
 | `totalElements` | `number` |  | 총 항목 수 — 본문 아래 우하단에 "총 N건" 자동 표기. `footerSlot`이 함께 주어지면 footerSlot이 우선되고 이 값은 무시된다. |
 | `footerSlot` | `ReactNode` |  | 테이블 본문 아래에 렌더링할 추가 영역. PaginatedTable이 페이지네이션 footer를 주입할 때 사용. 주어지면 `totalElements` 기반 기본 footer는 그려지지 않는다. |
 | `columnGroups` | `TableColumnGroupMeta[]` |  | 컬럼 그룹 메타 — thead 상단에 그룹 헤더(colSpan)를 그리고, 컬럼 프리셋이 그룹 단위로 순서/숨김을 다루게 한다. 옵션 2 정책: 그룹은 묶음 고정(내부 컬럼 customization 불가). |
+| `sort` | `ColumnSort \| null` |  | 현재 정렬을 외부에서 관리한다. null은 정렬 해제이며 undefined면 initialSort를 사용한다. onSortChange가 없으면 헤더 클릭으로 정렬이 바뀌지 않는다. |
 | `variant` | `"default" \| "bordered" \| "striped"` | `'default'` | 테이블 스타일 변형 |
 | `size` | `"small" \| "medium" \| "large"` | `'medium'` | 테이블 크기 |
 | `loading` | `boolean` | `false` | 로딩 상태 — 본문 전체를 스피너로 대체. 첫 fetch에 사용. |
-| `sort` | `ColumnSort \| null` |  | 현재 정렬을 외부에서 관리한다. null은 정렬 해제이며 undefined면 initialSort를 사용한다. onSortChange가 없으면 헤더 클릭으로 정렬이 바뀌지 않는다. |
 | `height` | `string \| number` |  | 테이블 높이 (가상화 시 필수) |
+| `emptyMessage` | `string` | `"데이터가 없어요"` | 빈 상태 메시지 |
+| `maxHeight` | `string \| number` |  | 테이블 최대 높이 |
 | `data-testid` | `string` |  | 테스트 ID (data-testid) |
 | `rowHeight` | `number` |  | 행 높이 (px, 일반 테이블용) |
 | `isFetching` | `boolean` | `false` | 백그라운드 재조회 중 — 기존 데이터를 유지한 채 dim + 스피너 오버레이. placeholderData 패턴에서 검색/페이지 이동 중 시각적 시그널 용도. |
-| `emptyMessage` | `string` | `"데이터가 없어요"` | 빈 상태 메시지 |
 | `onRowClick` | `(row: T, index: number) => void` |  | 행 클릭 핸들러 |
 | `selectedRows` | `T[]` |  | 선택된 행 배열 |
 | `onRowSelect` | `(row: T, selected: boolean) => void` |  | 행 선택 변경 핸들러 |
@@ -63,7 +64,6 @@ PaginatedTable은 이 컴포넌트를 wrap해서 footer(Pagination/PageJump/Page
 | `onSortChange` | `(sort: ColumnSort \| null) => void` |  | 정렬 변경 핸들러. 서버 정렬 또는 controlled sort에서 호출한다. |
 | `initialSort` | `ColumnSort` |  | 비제어 모드의 초기 정렬 상태. sort를 지정하면 무시한다. |
 | `stickyHeader` | `boolean` | `false` | 스티키 헤더 여부 |
-| `maxHeight` | `string \| number` |  | 테이블 최대 높이 |
 | `storageKey` | `string` |  | 컬럼 너비 저장 키 (localStorage 키, 저장 기능 활성화). `columnState`가 주어지면 무시된다. |
 | `columnState` | `TableColumnState` |  | 외부에서 제어하는 컬럼 상태 묶음(순서/숨김/너비 + 변경 핸들러). 주어지면 Table은 자체 상태를 만들지 않고 이 객체의 값을 사용한다. Table은 "프리셋"이라는 개념을 모르고, 컬럼 상태의 소스(useColumnPresets, URL state 등)는 외부가 관리한다. ColumnPresetSelector를 사용하려면 외부에서 같은 객체를 셀렉터에도 주입한다. |
 | `ref` | `ForwardedRef<HTMLDivElement>` |  |  |
@@ -96,15 +96,16 @@ Table 본체 로직(헤더 정렬·리사이즈·grip, 본문 스트라이프·�
 | `fillEmptyRows` | `boolean` | `true` | 마지막 페이지 등 행이 부족할 때 빈 행으로 채워서 테이블 높이 유지 |
 | `footerSlot` | `ReactNode` |  | 테이블 본문 아래에 렌더링할 추가 영역. PaginatedTable이 페이지네이션 footer를 주입할 때 사용. 주어지면 `totalElements` 기반 기본 footer는 그려지지 않는다. |
 | `columnGroups` | `TableColumnGroupMeta[]` |  | 컬럼 그룹 메타 — thead 상단에 그룹 헤더(colSpan)를 그리고, 컬럼 프리셋이 그룹 단위로 순서/숨김을 다루게 한다. 옵션 2 정책: 그룹은 묶음 고정(내부 컬럼 customization 불가). |
+| `sort` | `ColumnSort \| null` |  | 현재 정렬을 외부에서 관리한다. null은 정렬 해제이며 undefined면 initialSort를 사용한다. onSortChange가 없으면 헤더 클릭으로 정렬이 바뀌지 않는다. |
 | `variant` | `"default" \| "bordered" \| "striped"` | `'default'` | 테이블 스타일 변형 |
 | `size` | `"small" \| "medium" \| "large"` | `'medium'` | 테이블 크기 |
 | `loading` | `boolean` | `false` | 로딩 상태 — 본문 전체를 스피너로 대체. 첫 fetch에 사용. |
-| `sort` | `ColumnSort \| null` |  | 현재 정렬을 외부에서 관리한다. null은 정렬 해제이며 undefined면 initialSort를 사용한다. onSortChange가 없으면 헤더 클릭으로 정렬이 바뀌지 않는다. |
 | `height` | `string \| number` |  | 테이블 높이 (가상화 시 필수) |
+| `emptyMessage` | `string` | `"데이터가 없어요"` | 빈 상태 메시지 |
+| `maxHeight` | `string \| number` |  | 테이블 최대 높이 |
 | `data-testid` | `string` |  | 테스트 ID (data-testid) |
 | `rowHeight` | `number` |  | 행 높이 (px, 일반 테이블용) |
 | `isFetching` | `boolean` | `false` | 백그라운드 재조회 중 — 기존 데이터를 유지한 채 dim + 스피너 오버레이. placeholderData 패턴에서 검색/페이지 이동 중 시각적 시그널 용도. |
-| `emptyMessage` | `string` | `"데이터가 없어요"` | 빈 상태 메시지 |
 | `onRowClick` | `(row: T, index: number) => void` |  | 행 클릭 핸들러 |
 | `selectedRows` | `T[]` |  | 선택된 행 배열 |
 | `onRowSelect` | `(row: T, selected: boolean) => void` |  | 행 선택 변경 핸들러 |
@@ -119,7 +120,6 @@ Table 본체 로직(헤더 정렬·리사이즈·grip, 본문 스트라이프·�
 | `onSortChange` | `(sort: ColumnSort \| null) => void` |  | 정렬 변경 핸들러. 서버 정렬 또는 controlled sort에서 호출한다. |
 | `initialSort` | `ColumnSort` |  | 비제어 모드의 초기 정렬 상태. sort를 지정하면 무시한다. |
 | `stickyHeader` | `boolean` | `false` | 스티키 헤더 여부 |
-| `maxHeight` | `string \| number` |  | 테이블 최대 높이 |
 | `storageKey` | `string` |  | 컬럼 너비 저장 키 (localStorage 키, 저장 기능 활성화). `columnState`가 주어지면 무시된다. |
 | `columnState` | `TableColumnState` |  | 외부에서 제어하는 컬럼 상태 묶음(순서/숨김/너비 + 변경 핸들러). 주어지면 Table은 자체 상태를 만들지 않고 이 객체의 값을 사용한다. Table은 "프리셋"이라는 개념을 모르고, 컬럼 상태의 소스(useColumnPresets, URL state 등)는 외부가 관리한다. ColumnPresetSelector를 사용하려면 외부에서 같은 객체를 셀렉터에도 주입한다. |
 | `ref` | `ForwardedRef<HTMLDivElement>` |  |  |
@@ -226,15 +226,16 @@ PaginatedMiniTable — MiniTable + PaginationFooter.
 | `fillEmptyRows` | `boolean` | `true` | 마지막 페이지 등 행이 부족할 때 빈 행으로 채워서 테이블 높이 유지 |
 | `footerSlot` | `ReactNode` |  | 테이블 본문 아래에 렌더링할 추가 영역. PaginatedTable이 페이지네이션 footer를 주입할 때 사용. 주어지면 `totalElements` 기반 기본 footer는 그려지지 않는다. |
 | `columnGroups` | `TableColumnGroupMeta[]` |  | 컬럼 그룹 메타 — thead 상단에 그룹 헤더(colSpan)를 그리고, 컬럼 프리셋이 그룹 단위로 순서/숨김을 다루게 한다. 옵션 2 정책: 그룹은 묶음 고정(내부 컬럼 customization 불가). |
+| `sort` | `ColumnSort \| null` |  | 현재 정렬을 외부에서 관리한다. null은 정렬 해제이며 undefined면 initialSort를 사용한다. onSortChange가 없으면 헤더 클릭으로 정렬이 바뀌지 않는다. |
 | `variant` | `"default" \| "bordered" \| "striped"` | `'default'` | 테이블 스타일 변형 |
 | `size` | `"small" \| "medium" \| "large"` | `'medium'` | 테이블 크기 |
 | `loading` | `boolean` | `false` | 로딩 상태 — 본문 전체를 스피너로 대체. 첫 fetch에 사용. |
-| `sort` | `ColumnSort \| null` |  | 현재 정렬을 외부에서 관리한다. null은 정렬 해제이며 undefined면 initialSort를 사용한다. onSortChange가 없으면 헤더 클릭으로 정렬이 바뀌지 않는다. |
 | `height` | `string \| number` |  | 테이블 높이 (가상화 시 필수) |
+| `emptyMessage` | `string` | `"데이터가 없어요"` | 빈 상태 메시지 |
+| `maxHeight` | `string \| number` |  | 테이블 최대 높이 |
 | `data-testid` | `string` |  | 테스트 ID (data-testid) |
 | `rowHeight` | `number` |  | 행 높이 (px, 일반 테이블용) |
 | `isFetching` | `boolean` | `false` | 백그라운드 재조회 중 — 기존 데이터를 유지한 채 dim + 스피너 오버레이. placeholderData 패턴에서 검색/페이지 이동 중 시각적 시그널 용도. |
-| `emptyMessage` | `string` | `"데이터가 없어요"` | 빈 상태 메시지 |
 | `onRowClick` | `(row: T, index: number) => void` |  | 행 클릭 핸들러 |
 | `selectedRows` | `T[]` |  | 선택된 행 배열 |
 | `onRowSelect` | `(row: T, selected: boolean) => void` |  | 행 선택 변경 핸들러 |
@@ -249,7 +250,6 @@ PaginatedMiniTable — MiniTable + PaginationFooter.
 | `onSortChange` | `(sort: ColumnSort \| null) => void` |  | 정렬 변경 핸들러. 서버 정렬 또는 controlled sort에서 호출한다. |
 | `initialSort` | `ColumnSort` |  | 비제어 모드의 초기 정렬 상태. sort를 지정하면 무시한다. |
 | `stickyHeader` | `boolean` | `false` | 스티키 헤더 여부 |
-| `maxHeight` | `string \| number` |  | 테이블 최대 높이 |
 | `storageKey` | `string` |  | 컬럼 너비 저장 키 (localStorage 키, 저장 기능 활성화). `columnState`가 주어지면 무시된다. |
 | `columnState` | `TableColumnState` |  | 외부에서 제어하는 컬럼 상태 묶음(순서/숨김/너비 + 변경 핸들러). 주어지면 Table은 자체 상태를 만들지 않고 이 객체의 값을 사용한다. Table은 "프리셋"이라는 개념을 모르고, 컬럼 상태의 소스(useColumnPresets, URL state 등)는 외부가 관리한다. ColumnPresetSelector를 사용하려면 외부에서 같은 객체를 셀렉터에도 주입한다. |
 | `ref` | `ForwardedRef<HTMLDivElement>` |  |  |
@@ -584,7 +584,7 @@ type UseInfiniteScrollOptions = InfiniteScrollOptions | LegacyInfiniteScrollOpti
 페이지마다 3개의 프리셋(1, 2, 3)을 저장할 수 있어요.
 
 ```ts
-type PresetNumber = 1 | 2 | 3
+type PresetNumber = 2 | 3 | 1
 ```
 
 ### ColumnPresetData
@@ -600,4 +600,4 @@ type PresetNumber = 1 | 2 | 3
 | 이름 | 타입 | 기본값 | 설명 |
 |---|---|---|---|
 | `activePreset` (필수) | `PresetNumber` |  |  |
-| `presets` (필수) | `{ 1: string[] \| ColumnPresetData \| null; 2: string[] \| ColumnPresetData \| null; 3: string[] \| ColumnPresetData \| null; }` |  |  |
+| `presets` (필수) | `{ 2: string[] \| ColumnPresetData \| null; 3: string[] \| ColumnPresetData \| null; 1: string[] \| ColumnPresetData \| null; }` |  |  |
