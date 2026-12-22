@@ -31,6 +31,7 @@ const twMerge = extendTailwindMerge({
         "rounded-toast",
         "rounded-sheet",
         "rounded-tooltip",
+        "rounded-level-meter",
       ],
       // 방향 변형은 rounded와 별도 충돌 그룹이다. 전체(rounded-*)가 뒤에 오면 방향 변형을 덮는다.
       "rounded-t": ["rounded-t-sheet", "rounded-t-control-mini"],

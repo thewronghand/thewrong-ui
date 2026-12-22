@@ -33,6 +33,7 @@ export * from "./hooks";
 export * from "./lib";
 export * from "./components/radio";
 export * from "./components/segmented-control";
+export * from "./components/level-meter";
 export * from "./components/progress";
 export * from "./components/skeleton";
 export * from "./components/field";
