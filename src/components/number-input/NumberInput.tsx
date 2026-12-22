@@ -25,7 +25,7 @@ const RADIUS_CLASS: Record<FormFieldSize, string> = {
 export interface NumberInputProps
   extends Omit<
     DecimalInputProps,
-    | "size" | "value" | "defaultValue" | "onChange" | "variant" | "inputSize" | "emitEmpty" | "label" | "labelMode" | "labelOption"
+    | "size" | "value" | "defaultValue" | "onChange" | "onValueChange" | "variant" | "inputSize" | "emitEmpty" | "label" | "labelMode" | "labelOption"
     | "floatingLabelFilled" | "help" | "containerProps" | "containerRef" | "clearable" | "format"
   > {
   /** 숫자(제어). 빈 칸은 null. */
@@ -132,7 +132,10 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
             if (event.button === 0) startHold(count);
           }}
           onPointerUp={stopHold}
-          onPointerLeave={stopHold}
+          onPointerLeave={() => {
+            stopHold();
+            hasRepeatedRef.current = false;
+          }}
           onPointerCancel={stopHold}
           className={cn(
             "flex shrink-0 cursor-pointer touch-manipulation items-center justify-center self-stretch text-fg-muted select-none hover:bg-bg-subtle hover:text-fg-default disabled:cursor-not-allowed disabled:bg-transparent disabled:text-icon-disabled",
@@ -159,9 +162,9 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
           {...props}
           ref={ref}
           variant="box"
-          inputSize={size}
+          size={size}
           value={current}
-          onChange={(next) => setValue(next === "" ? null : Number(next))}
+          onValueChange={(next) => setValue(next === "" ? null : Number(next))}
           emitEmpty
           decimalPlaces={decimalPlaces}
           allowNegative={allowNegative}

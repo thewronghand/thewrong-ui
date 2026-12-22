@@ -1,7 +1,8 @@
 import { CircleX, Loader2 } from "lucide-react";
-import { forwardRef, useId, useRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { forwardRef, useRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { useMergeRefs } from "@floating-ui/react";
 
+import { useFieldControl } from "@/components/_shared/field-context";
 import { CONTROL_TEXT_CLASS, SLOT_GAP_CLASS, SLOT_ICON_SIZE_CLASS, type FormFieldSize } from "@/components/_shared/form-size-tokens";
 import { matchesQuery } from "@/components/_shared/text-match";
 import { useControllable } from "@/components/_shared/use-controllable";
@@ -78,7 +79,7 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
   ) => {
     const [text, setText] = useControllable(value, defaultValue, onValueChange);
     const inputRef = useRef<HTMLInputElement>(null);
-    const generatedId = useId();
+    const { controlProps } = useFieldControl({ ...props, id, hasError });
     const normalized = normalizeOptions(options);
     // 고른 라벨이 그대로 있으면 아직 고치지 않은 것이라 다른 제안도 볼 수 있게 전부 보인다.
     const isExact = normalized.some((option) => option.label === text);
@@ -119,12 +120,11 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
             },
           })}
           ref={mergedRef}
-          id={id ?? generatedId}
+          {...controlProps}
           type="text"
           role="combobox"
           aria-autocomplete="list"
           aria-expanded={suggestions.isOpen}
-          aria-invalid={hasError || undefined}
           disabled={disabled}
           readOnly={readOnly}
           value={text}

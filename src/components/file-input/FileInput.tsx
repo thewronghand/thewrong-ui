@@ -1,6 +1,7 @@
 import { File as FileIcon, Upload, X } from "lucide-react";
-import { forwardRef, useEffect, useId, useRef, useState, type ComponentPropsWithoutRef, type DragEvent, type ReactNode } from "react";
+import { forwardRef, useEffect, useRef, useState, type ComponentPropsWithoutRef, type DragEvent, type ReactNode } from "react";
 
+import { useFieldControl } from "@/components/_shared/field-context";
 import { useControllable } from "@/components/_shared/use-controllable";
 import { cn } from "@/lib/utils";
 
@@ -71,9 +72,14 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
     const [files, setFiles] = useControllable(value, defaultValue, onValueChange);
     const [isDragging, setIsDragging] = useState(false);
     const inputRef = useRef<HTMLInputElement | null>(null);
-    const generatedId = useId();
-    const inputId = id ?? generatedId;
-    const descriptionId = `${inputId}-description`;
+    const { helpId, controlProps } = useFieldControl({
+      ...props,
+      id,
+      hasHelp: Boolean(description),
+      hasError,
+      "aria-describedby": describedBy,
+    });
+    const inputId = controlProps.id;
 
     // 끌어다 놓거나 지운 결과가 네이티브 폼 제출과 required 검사에도 맞도록 input의 파일을 맞춘다.
     useEffect(() => {
@@ -127,7 +133,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
         >
           <Upload aria-hidden="true" className="mb-1 size-6 text-icon-secondary" />
           <span className={cn("text-sm font-medium", disabled ? "text-fg-disabled" : "text-fg-default")}>{label}</span>
-          {description && <span id={descriptionId} className="text-xs text-fg-muted">{description}</span>}
+          {description && <span id={helpId} className="text-xs text-fg-muted">{description}</span>}
           <input
             {...props}
             ref={(node) => {
@@ -135,14 +141,12 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
               if (typeof ref === "function") ref(node);
               else if (ref) ref.current = node;
             }}
-            id={inputId}
+            {...controlProps}
             type="file"
             accept={accept}
             multiple={multiple}
             required={required}
             disabled={disabled}
-            aria-invalid={hasError || undefined}
-            aria-describedby={cn(description ? descriptionId : undefined, describedBy) || undefined}
             onChange={(event) => addFiles(Array.from(event.target.files ?? []))}
             className="absolute inset-0 size-full cursor-[inherit] opacity-0 file:cursor-[inherit]"
           />

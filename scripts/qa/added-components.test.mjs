@@ -1,0 +1,394 @@
+import { resolve } from "node:path";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import { chromium } from "playwright";
+import { createServer } from "vite";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+let server;
+let browser;
+let base;
+
+beforeAll(async () => {
+  server = await createServer({
+    configFile: false,
+    plugins: [react(), tailwindcss()],
+    resolve: { alias: { "@": resolve(process.cwd(), "src") }, dedupe: ["react", "react-dom"] },
+    server: { host: "127.0.0.1", port: 0 },
+    logLevel: "silent",
+  });
+  await server.listen();
+  base = server.resolvedUrls.local[0];
+  browser = await chromium.launch();
+}, 30000);
+
+afterAll(async () => {
+  await browser?.close();
+  await server?.close();
+});
+
+/** 화면 하나를 열어 검사하고 닫는다. 콘솔 오류가 있으면 실패한다. */
+async function withPage(name, run, options = {}) {
+  const page = await browser.newPage(options);
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  try {
+    await page.goto(`${base}tests/fixtures/added-components.html?case=${name}`);
+    await page.getByLabel("기록").waitFor({ state: "attached" });
+    await run(page, async (expected) => expect.poll(() => page.getByLabel("기록").textContent()).toBe(expected));
+    expect(errors).toEqual([]);
+  } finally {
+    await page.close();
+  }
+}
+
+const focusedText = (page) => page.evaluate(() => document.activeElement?.textContent ?? "");
+const press = async (page, ...keys) => {
+  for (const key of keys) await page.keyboard.press(key);
+};
+
+describe("메뉴", () => {
+  it("키보드로 열고 비활성 항목을 지나 하위 메뉴에서 고르면 버튼으로 돌아온다", () =>
+    withPage("menu", async (page, expectLog) => {
+      const trigger = page.getByRole("button", { name: "동작", exact: true });
+      await trigger.focus();
+      await press(page, "ArrowDown");
+      await expect.poll(() => focusedText(page)).toBe("수정");
+      await press(page, "ArrowDown");
+      await expect.poll(() => focusedText(page)).toContain("이동");
+      await press(page, "ArrowRight");
+      await expect.poll(() => focusedText(page)).toBe("보관함");
+      await press(page, "ArrowLeft");
+      await expect.poll(() => focusedText(page)).toContain("이동");
+      await press(page, "ArrowRight");
+      await expect.poll(() => focusedText(page)).toBe("보관함");
+      await press(page, "Enter");
+      await expectLog("보관함");
+      expect(await page.getByRole("menu").count()).toBe(0);
+      await expect.poll(() => focusedText(page)).toBe("동작");
+    }));
+
+  it("체크 항목은 열린 채 바뀌고 ESC와 바깥 클릭으로 닫힌다", () =>
+    withPage("menu", async (page) => {
+      const trigger = page.getByRole("button", { name: "동작", exact: true });
+      await trigger.click();
+      const check = page.getByRole("menuitemcheckbox", { name: "알림" });
+      await check.click();
+      expect(await check.getAttribute("aria-checked")).toBe("true");
+      await press(page, "Escape");
+      await expect.poll(() => page.getByRole("menu").count()).toBe(0);
+      await trigger.click();
+      await page.getByRole("menu").waitFor();
+      await page.mouse.click(700, 500);
+      await expect.poll(() => page.getByRole("menu").count()).toBe(0);
+      await trigger.click();
+      await page.getByRole("menuitem", { name: "도움말" }).click();
+      expect(new URL(page.url()).hash).toBe("#help");
+    }));
+
+  it("모달 안에서 열리고, ESC는 메뉴부터 닫는다", () =>
+    withPage("menu", async (page, expectLog) => {
+      await page.getByRole("button", { name: "모달", exact: true }).click();
+      await page.getByRole("button", { name: "모달 동작" }).click();
+      await page.getByRole("menuitem", { name: "수정" }).click();
+      await expectLog("수정");
+      await page.getByRole("button", { name: "모달 동작" }).click();
+      await page.getByRole("menu").waitFor();
+      await press(page, "Escape");
+      await expect.poll(() => page.getByRole("menu").count()).toBe(0);
+      expect(await page.getByRole("dialog").count()).toBe(1);
+      await press(page, "Escape");
+      await expect.poll(() => page.getByRole("dialog").count()).toBe(0);
+    }));
+
+  it("오른쪽 클릭과 Shift+F10으로 열린다", () =>
+    withPage("menu", async (page, expectLog) => {
+      const target = page.getByRole("button", { name: "오른쪽 클릭 대상" });
+      await target.click({ button: "right" });
+      await page.getByRole("menu", { name: "행 동작" }).getByRole("menuitem", { name: "수정" }).click();
+      await expectLog("수정");
+      await target.focus();
+      await press(page, "Shift+F10");
+      await page.getByRole("menu", { name: "행 동작" }).waitFor();
+      await press(page, "Escape");
+      await expect.poll(() => focusedText(page)).toBe("오른쪽 클릭 대상");
+    }));
+
+  it("SpeedDial은 펼친 동작을 실행하고 접힌다", () =>
+    withPage("menu", async (page, expectLog) => {
+      const trigger = page.getByRole("button", { name: "만들기" });
+      await trigger.click();
+      await page.getByRole("menuitem", { name: "사진" }).click();
+      await expectLog("사진");
+      await expect.poll(() => trigger.getAttribute("aria-expanded")).toBe("false");
+      await trigger.focus();
+      await press(page, "Enter");
+      await expect.poll(() => trigger.getAttribute("aria-expanded")).toBe("true");
+      await press(page, "Escape");
+      await expect.poll(() => trigger.getAttribute("aria-expanded")).toBe("false");
+    }));
+});
+
+describe("CommandPalette", () => {
+  it("단축키로 열고 검색해 실행한 뒤 포커스를 돌려준다", () =>
+    withPage("palette", async (page, expectLog) => {
+      const opener = page.getByRole("button", { name: "검색 열기" });
+      await opener.focus();
+      await press(page, "Control+k");
+      const input = page.getByRole("combobox");
+      await expect.poll(() => input.evaluate((node) => node === document.activeElement)).toBe(true);
+      await page.keyboard.type("sett");
+      expect(await page.getByRole("option").allTextContents()).toEqual(["설정"]);
+      await press(page, "Enter");
+      await expectLog("설정");
+      await expect.poll(() => focusedText(page)).toBe("검색 열기");
+    }));
+
+  it("화살표는 끝에서 처음으로 돌고 ESC로 닫힌다", () =>
+    withPage("palette", async (page, expectLog) => {
+      await page.getByRole("button", { name: "검색 열기" }).click();
+      await press(page, "ArrowDown", "ArrowDown", "Enter");
+      await expectLog("홈");
+      await page.getByRole("button", { name: "검색 열기" }).click();
+      await press(page, "Escape");
+      await expect.poll(() => page.getByRole("dialog").count()).toBe(0);
+    }));
+});
+
+describe("입력", () => {
+  it("Autocomplete는 Field와 이어지고 제안을 고르거나 직접 친 값을 보낸다", () =>
+    withPage("input", async (page, expectLog) => {
+      const input = page.getByLabel("도시");
+      const describedBy = await input.getAttribute("aria-describedby");
+      expect(await page.locator(`[id="${describedBy}"]`).textContent()).toBe("거주지를 적으세요");
+      await input.click();
+      await page.keyboard.type("산");
+      await expect.poll(() => page.getByRole("option").allTextContents()).toEqual(["부산", "울산"]);
+      await press(page, "ArrowDown", "ArrowDown", "Enter");
+      await expect.poll(() => input.inputValue()).toBe("울산");
+      expect(await page.getByRole("listbox").count()).toBe(0);
+      await expectLog("");
+      await input.fill("파리");
+      await press(page, "Enter");
+      await expectLog('제출 [["city","파리"],["file",""]]');
+    }));
+
+  it("TagInput은 한글 조합 중 Enter를 무시하고 붙여 넣기·지우기·제한을 다룬다", () =>
+    withPage("input", async (page, expectLog) => {
+      const input = page.getByLabel("키워드");
+      await input.click();
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send("Input.imeSetComposition", { text: "신상", selectionStart: 2, selectionEnd: 2 });
+      await input.evaluate((node) => node.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, isComposing: true })));
+      expect(await page.getByRole("button", { name: /신상/ }).count()).toBe(0);
+      await cdp.send("Input.insertText", { text: "신상" });
+      await press(page, "Enter");
+      await page.getByRole("button", { name: /신상/ }).waitFor();
+      expect(await page.locator("input[name=tag]").count()).toBe(1);
+      await input.evaluate((node) => {
+        const data = new DataTransfer();
+        data.setData("text", "할인, 신상\n봄, 여름");
+        node.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+      });
+      await expectLog("거절 여름");
+      expect(await input.inputValue()).toBe("여름");
+      expect(await page.locator("input[name=tag]").evaluateAll((nodes) => nodes.map((node) => node.value))).toEqual(["신상", "할인", "봄"]);
+      await input.fill("");
+      await press(page, "Backspace");
+      await expect.poll(() => page.locator("input[name=tag]").count()).toBe(2);
+    }));
+
+  it("NumberInput은 버튼과 화살표로 바뀌고 범위에서 멈춘다", () =>
+    withPage("input", async (page) => {
+      const input = page.getByRole("textbox", { name: "수량" });
+      const plus = page.getByRole("button", { name: "수량 늘리기" });
+      await plus.click();
+      expect(await input.inputValue()).toBe("2");
+      await input.focus();
+      await press(page, "ArrowDown", "ArrowDown", "ArrowDown");
+      expect(await input.inputValue()).toBe("0");
+      const box = await plus.boundingBox();
+      await page.mouse.move(box.x + 5, box.y + 5);
+      await page.mouse.down();
+      await expect.poll(() => plus.isDisabled()).toBe(true);
+      await page.mouse.up();
+      expect(await input.inputValue()).toBe("3");
+    }));
+
+  it("FileInput은 끌어다 놓은 파일도 형식을 검사하고 폼에 담는다", () =>
+    withPage("input", async (page, expectLog) => {
+      await page.getByText("파일을 끌어다 놓거나").evaluate((node) => {
+        const data = new DataTransfer();
+        data.items.add(new File(["1"], "사진.png", { type: "image/png" }));
+        data.items.add(new File(["2"], "문서.txt", { type: "text/plain" }));
+        node.dispatchEvent(new DragEvent("drop", { dataTransfer: data, bubbles: true, cancelable: true }));
+      });
+      await expectLog("거절 type");
+      const input = page.locator("input[type=file]");
+      await input.setInputFiles({ name: "둘째.png", mimeType: "image/png", buffer: Buffer.from("3") });
+      await expect.poll(() => input.evaluate((node) => [...node.files].map((file) => file.name))).toEqual(["사진.png", "둘째.png"]);
+      await page.getByRole("button", { name: "사진.png 제거" }).click();
+      await expect.poll(() => input.evaluate((node) => [...node.files].map((file) => file.name))).toEqual(["둘째.png"]);
+    }));
+
+  it("RangeSlider는 가까운 손잡이를 끌고 서로 넘지 않는다", () =>
+    withPage("input", async (page, expectLog) => {
+      const slider = page.getByRole("group", { name: "가격" });
+      await slider.scrollIntoViewIfNeeded();
+      const box = await slider.boundingBox();
+      const at = (value) => box.x + 8 + (value / 100) * (box.width - 16);
+      const y = box.y + box.height / 2;
+      const value = () => page.getByLabel("구간").textContent();
+      await page.mouse.move(at(25), y);
+      await page.mouse.down();
+      expect(await value()).toBe("25,60");
+      await page.mouse.move(at(90), y, { steps: 5 });
+      expect(await value()).toBe("60,60");
+      await page.mouse.move(at(40), y, { steps: 5 });
+      await page.mouse.up();
+      expect(await value()).toBe("40,60");
+      await expectLog("확정 40,60");
+      await page.getByRole("slider", { name: "최댓값" }).focus();
+      await press(page, "ArrowRight");
+      expect(await value()).toBe("40,61");
+      await expectLog("확정 40,60 | 확정 40,61");
+    }));
+
+  it("Rating과 CheckboxGroup은 키보드로 고르고 폼에 담긴다", () =>
+    withPage("input", async (page, expectLog) => {
+      await page.getByRole("radio", { name: "3점" }).focus();
+      await press(page, "Space", "ArrowRight");
+      expect(await page.getByRole("radio", { name: "4점" }).isChecked()).toBe(true);
+      const all = page.getByRole("checkbox", { name: "전체" });
+      await page.getByRole("checkbox", { name: "메일" }).focus();
+      await press(page, "Space");
+      expect(await all.evaluate((node) => node.indeterminate)).toBe(true);
+      await all.focus();
+      await press(page, "Space");
+      expect(await page.getByRole("checkbox", { name: "팩스" }).isChecked()).toBe(false);
+      await page.getByRole("button", { name: "보내기" }).click();
+      await expectLog('제출 [["city",""],["file",""],["score","4"],["channel","a"],["channel","b"]]');
+    }));
+});
+
+describe("보기", () => {
+  it("TreeView는 화살표로 펼치고 고른다", () =>
+    withPage("view", async (page, expectLog) => {
+      await press(page, "Tab", "ArrowRight", "ArrowRight", "Enter");
+      await expectLog("트리 index");
+      await press(page, "ArrowLeft", "ArrowLeft");
+      await expect.poll(() => page.getByRole("treeitem").count()).toBe(2);
+    }));
+
+  it("TransferList는 고른 것만 옮기고 검색에 가려진 체크를 지킨다", () =>
+    withPage("view", async (page, expectLog) => {
+      const pane = page.getByRole("group", { name: "선택 가능" });
+      await pane.getByRole("checkbox", { name: "가" }).check();
+      const search = page.getByRole("textbox", { name: "선택 가능 검색" });
+      await search.fill("다");
+      await pane.getByRole("checkbox", { name: "다" }).check();
+      await page.getByRole("button", { name: "선택됨(으)로 옮기기" }).click();
+      await expectLog("옮김 가,다");
+    }));
+
+  it("Carousel은 버튼과 스크롤로 넘기고 화면 밖 슬라이드에 포커스가 가지 않는다", () =>
+    withPage("view", async (page, expectLog) => {
+      const carousel = page.getByRole("region", { name: "소식" });
+      await carousel.getByRole("button", { name: "다음" }).click();
+      await expectLog("슬라이드 1");
+      const track = carousel.locator("> div").first();
+      await expect.poll(() => track.evaluate((node) => Math.round(node.scrollLeft / node.clientWidth))).toBe(1);
+      expect(await carousel.getByRole("button", { name: "안쪽 2" }).count()).toBe(1);
+      expect(await carousel.getByRole("button", { name: "안쪽 1" }).count()).toBe(0);
+      await page.waitForTimeout(300);
+      await track.evaluate((node) => node.scrollTo({ left: node.scrollWidth, behavior: "instant" }));
+      await expectLog("슬라이드 1 | 슬라이드 2");
+      expect(await carousel.getByRole("button", { name: "다음" }).isDisabled()).toBe(true);
+    }));
+
+  it("Lightbox는 방향키로 넘기고 누르면 커지며 ESC로 닫힌다", () =>
+    withPage("view", async (page) => {
+      const opener = page.getByRole("button", { name: "사진 보기" });
+      await opener.click();
+      await page.getByRole("img", { name: "첫 사진" }).waitFor();
+      await press(page, "ArrowRight");
+      const image = page.getByRole("img", { name: "둘째 사진" });
+      await image.click();
+      await page.getByRole("button", { name: "축소" }).waitFor();
+      await press(page, "Escape");
+      await expect.poll(() => page.getByRole("dialog").count()).toBe(0);
+      await expect.poll(() => focusedText(page)).toBe("사진 보기");
+    }));
+
+  it("눌리는 Card의 안쪽 버튼은 따로 눌린다", () =>
+    withPage("view", async (page, expectLog) => {
+      await page.getByRole("button", { name: "안쪽 동작" }).click();
+      await expectLog("카드 안 버튼");
+      await page.getByText("본문").click({ force: true });
+      await expectLog("카드 안 버튼 | 카드");
+    }));
+
+  it("CodeBlock은 복사 결과를 알리고 CodeDiff는 접힌 줄을 펼친다", () =>
+    withPage("view", async (page) => {
+      await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+      await page.getByRole("button", { name: "코드 복사" }).click();
+      await page.getByText("복사했습니다").waitFor({ state: "attached" });
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("npm install");
+      const rows = page.getByRole("row");
+      const before = await rows.count();
+      await page.getByRole("button", { name: "바뀌지 않은 5줄 보기" }).click();
+      await expect.poll(() => rows.count()).toBe(before + 4);
+    }));
+});
+
+describe("채팅", () => {
+  it("맨 아래에서는 새 메시지를 따라가고 위를 읽는 중에는 머문다", () =>
+    withPage("chat", async (page, expectLog) => {
+      const log = page.getByRole("log");
+      const distance = () => log.evaluate((node) => Math.round(node.scrollHeight - node.scrollTop - node.clientHeight));
+      await expect.poll(distance).toBe(0);
+      await page.getByRole("textbox", { name: "메시지 입력" }).click();
+      await page.keyboard.type("첫 줄");
+      await press(page, "Shift+Enter");
+      await page.keyboard.type("둘째 줄");
+      await press(page, "Enter");
+      await expectLog("전송 첫 줄\n둘째 줄");
+      await expect.poll(distance).toBe(0);
+      expect(await page.getByRole("textbox", { name: "메시지 입력" }).inputValue()).toBe("");
+      await log.evaluate((node) => node.scrollTo({ top: 0 }));
+      await page.getByRole("button", { name: "맨 아래로" }).waitFor();
+      await page.getByRole("button", { name: "받기" }).click();
+      await page.getByText("받은 메시지").waitFor();
+      expect(await log.evaluate((node) => node.scrollTop)).toBe(0);
+      await page.getByRole("button", { name: "맨 아래로" }).click();
+      await expect.poll(distance).toBe(0);
+    }));
+});
+
+describe("AppShell", () => {
+  it("모바일에서는 메뉴 버튼으로 열고 링크를 누르면 닫힌다", () =>
+    withPage("shell", async (page) => {
+      expect(await page.getByRole("navigation").count()).toBe(0);
+      const opener = page.getByRole("button", { name: "메뉴 열기" });
+      await opener.click();
+      const link = page.getByRole("dialog").getByRole("link", { name: "주간" });
+      expect(await link.getAttribute("aria-current")).toBe("page");
+      await link.click();
+      await expect.poll(() => page.getByRole("dialog").count()).toBe(0);
+      expect(new URL(page.url()).hash).toBe("#week");
+    }, { viewport: { width: 375, height: 700 } }));
+
+  it("넓은 화면에서는 옆 메뉴가 보이고 첫 Tab은 본문 바로가기다", () =>
+    withPage("shell", async (page) => {
+      await page.getByRole("navigation", { name: "주 메뉴" }).waitFor();
+      expect(await page.getByRole("button", { name: "메뉴 열기" }).count()).toBe(0);
+      await press(page, "Tab");
+      expect(await focusedText(page)).toBe("본문 바로가기");
+      await press(page, "Enter");
+      expect(await page.evaluate(() => document.activeElement?.tagName)).toBe("MAIN");
+    }, { viewport: { width: 1280, height: 700 } }));
+});

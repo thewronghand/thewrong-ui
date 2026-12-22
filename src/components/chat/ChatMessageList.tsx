@@ -29,6 +29,7 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
     const scrollRef = useRef<HTMLDivElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
     const isAtBottomRef = useRef(true);
+    const lastScrollTopRef = useRef(0);
     const [isAtBottom, setIsAtBottom] = useState(true);
 
     const scrollToBottom = useCallback((behavior: ScrollBehavior) => {
@@ -58,7 +59,11 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
           aria-label={ariaLabel}
           onScroll={(event) => {
             const { scrollHeight, scrollTop, clientHeight } = event.currentTarget;
-            const next = scrollHeight - scrollTop - clientHeight <= BOTTOM_TOLERANCE;
+            // 내용이 늘어난 직후에는 바닥에서 떨어져 보인다. 위로 올렸을 때만 따라가기를 멈춘다.
+            const isMovingUp = scrollTop < lastScrollTopRef.current;
+            lastScrollTopRef.current = scrollTop;
+            const next =
+              scrollHeight - scrollTop - clientHeight <= BOTTOM_TOLERANCE || (isAtBottomRef.current && !isMovingUp);
             isAtBottomRef.current = next;
             setIsAtBottom(next);
           }}

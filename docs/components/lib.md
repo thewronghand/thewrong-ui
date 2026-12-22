@@ -75,7 +75,7 @@ ColumnPresetStorage: typeof ColumnPresetStorage
 페이지마다 3개의 프리셋(1, 2, 3)을 저장할 수 있어요.
 
 ```ts
-type PresetNumber = 1 | 2 | 3
+type PresetNumber = 2 | 3 | 1
 ```
 
 ### ColumnPresetData
@@ -91,4 +91,4 @@ type PresetNumber = 1 | 2 | 3
 | 이름 | 타입 | 기본값 | 설명 |
 |---|---|---|---|
 | `activePreset` (필수) | `PresetNumber` |  |  |
-| `presets` (필수) | `{ 1: string[] \| ColumnPresetData \| null; 2: string[] \| ColumnPresetData \| null; 3: string[] \| ColumnPresetData \| null; }` |  |  |
+| `presets` (필수) | `{ 2: string[] \| ColumnPresetData \| null; 3: string[] \| ColumnPresetData \| null; 1: string[] \| ColumnPresetData \| null; }` |  |  |
