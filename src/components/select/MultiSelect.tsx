@@ -34,6 +34,7 @@ import {
   SLOT_ICON_SIZE_CLASS,
 } from "@/components/_shared/form-size-tokens";
 import { slot } from "@/components/_shared/slot";
+import { useEarlyArrowFocus } from "@/components/_shared/use-early-arrow-focus";
 import { useFieldControl } from "@/components/_shared/field-context";
 import {
   FLOATING_OUTLINE_PADDING_CLASS,
@@ -267,9 +268,10 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
       virtual: searchable,
       loop: true,
     });
+    const earlyArrow = useEarlyArrowFocus(context, { listRef, activeIndex, enabled: !searchable });
 
     const { getReferenceProps, getFloatingProps, getItemProps } =
-      useInteractions([click, dismiss, role, listNav]);
+      useInteractions([click, dismiss, role, earlyArrow, listNav]);
 
     const hasOpenedOnceRef = useRef(false);
 
