@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { SortDirection } from "@/components/table/types";
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown } from "@/components/_shared/icons";
 
 import { useSortableHeaderKeyboardDrag } from "./SortableHeaderCell";
 

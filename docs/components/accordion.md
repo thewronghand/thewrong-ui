@@ -39,6 +39,15 @@ import { Accordion } from "@thewrong/ui/accordion";
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
 
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `accordion` |  |
+| `accordion-item` | `expanded` |
+| `accordion-trigger` | `expanded` |
+| `accordion-content` |  |
+
 ## 타입
 
 ### AccordionItem

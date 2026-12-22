@@ -1,5 +1,6 @@
 // ── 시맨틱 토큰 유틸리티만 사용. 프리미티브 직참조 금지. dark: variant 금지. ───
 
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 import type { LevelMeterProps } from "./types";
 import { litSegments, segmentTone } from "./utils";
@@ -28,6 +29,7 @@ export function LevelMeter({
 
   return (
     <div
+      {...slot("level-meter")}
       role="meter"
       aria-valuenow={Math.min(100, Math.max(0, value))}
       aria-valuemin={0}
@@ -38,6 +40,7 @@ export function LevelMeter({
       {Array.from({ length: segments }, (_, index) => (
         <span
           key={index}
+          {...slot("level-meter-segment", { lit: index < lit })}
           data-lit={index < lit || undefined}
           className={cn(
             "min-w-0 flex-1 rounded-level-meter transition-colors duration-100 motion-reduce:transition-none",

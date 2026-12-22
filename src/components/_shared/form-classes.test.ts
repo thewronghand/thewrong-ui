@@ -31,7 +31,7 @@ describe("폼 필드 className 덮어쓰기", () => {
     const markup = renderToStaticMarkup(
       createElement(Input, { variant: "box", inputSize: "small", className }),
     );
-    const wrapper = markup.match(/<div class="([^"]*h-10[^"]*)"/);
+    const wrapper = markup.match(/<div[^>]* class="([^"]*h-10[^"]*)"/);
     expect(wrapper).not.toBeNull();
     expectTriggerOverrides(wrapper![1].split(" "));
   });
@@ -116,12 +116,12 @@ describe("폼 필드 className 덮어쓰기", () => {
     const checkboxMarkup = renderToStaticMarkup(
       createElement(Checkbox.Line, { className: "border-4 text-error peer-checked:bg-error" }),
     );
-    const match = checkboxMarkup.match(/<span class="([^"]*border-4[^"]*)"/);
+    const match = checkboxMarkup.match(/<span[^>]* class="([^"]*border-4[^"]*)"/);
     expect(match).not.toBeNull();
     const classes = match![1].split(" ");
     expect(classes).toEqual(expect.arrayContaining(["border-4", "text-error", "peer-checked:bg-error"]));
     expect(classes).not.toContain("border-2");
-    expect(classes).not.toContain("text-fg-inverse");
+    expect(classes).not.toContain("text-fg-on-primary");
     expect(classes).not.toContain("peer-checked:bg-primary");
   });
 

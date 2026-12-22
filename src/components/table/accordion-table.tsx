@@ -13,7 +13,7 @@ import {
   horizontalListSortingStrategy,
   sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/components/_shared/icons";
 import {
   Fragment,
   forwardRef,
@@ -25,6 +25,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { Checkbox } from "@/components/checkbox";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { Select } from "@/components/select";
@@ -432,6 +433,7 @@ export const AccordionTable = forwardRef<
               onDragEnd={handleHeaderDragEnd}
             >
               <table
+                {...slot("table", { variant, size })}
                 ref={tableRef}
                 className={cn(baseClasses, variantClasses, sizeClasses)}
                 style={{ tableLayout: "fixed", minWidth: "100%", width: "100%" }}
@@ -455,6 +457,7 @@ export const AccordionTable = forwardRef<
                   <col style={{ width: "100%" }} />
                 </colgroup>
                 <thead
+                  {...slot("table-header")}
                   ref={theadRef}
                   className={getTableHeaderClasses()}
                   style={{
@@ -466,6 +469,7 @@ export const AccordionTable = forwardRef<
                   <tr>
                     {enableRowSelection && enableSelectAll && (
                       <th
+                        {...slot("table-header-cell")}
                         className={cn(
                           getTableHeaderCellClasses(),
                           getColumnAlignClasses("center"),
@@ -482,6 +486,7 @@ export const AccordionTable = forwardRef<
                     )}
                     {expandableEnabled && (
                       <th
+                        {...slot("table-header-cell")}
                         aria-hidden="true"
                         className={cn(getTableHeaderCellClasses(), "border-r-0")}
                         style={{ width: `${TOGGLE_COL_WIDTH}px` }}
@@ -520,7 +525,7 @@ export const AccordionTable = forwardRef<
                             {/* 시스템 컬럼은 위치 고정 + 프리셋 셀렉터 비노출 — 리사이즈도 막아 일관성 유지. */}
                             {column.excludeFromPreset !== true && (
                               <div
-                                className="absolute right-0 top-0 h-full w-4 cursor-col-resize hover:bg-primary/30 active:bg-primary/50 z-50"
+                                className="absolute right-0 top-0 h-full w-4 cursor-col-resize hover:bg-primary-indicator/30 active:bg-primary-indicator/50 z-50"
                                 onPointerDown={(e) => e.stopPropagation()}
                                 onMouseDown={(e) => {
                                   e.preventDefault();
@@ -545,6 +550,7 @@ export const AccordionTable = forwardRef<
                       })}
                     </SortableContext>
                     <th
+                      {...slot("table-header-cell")}
                       aria-hidden="true"
                       className="bg-bg-table-header border-b border-l border-border-table-header"
                     />
@@ -563,6 +569,7 @@ export const AccordionTable = forwardRef<
                     return (
                       <Fragment key={index}>
                         <tr
+                          {...slot("table-row", { selected: isSelected, interactive: Boolean(onRowClick) || expandableEnabled, empty: false })}
                           className={getRowClasses(row, index)}
                           onClick={(e) => {
                             // 셀 안의 인터랙티브 자식(button/a/input/select/textarea/label) 클릭은
@@ -594,6 +601,7 @@ export const AccordionTable = forwardRef<
                         >
                           {enableRowSelection && enableSelectAll && (
                             <td
+                              {...slot("table-cell")}
                               className={cn(
                                 getTableCellClasses(),
                                 getColumnAlignClasses("center"),
@@ -612,6 +620,7 @@ export const AccordionTable = forwardRef<
                           )}
                           {expandableEnabled && (
                             <td
+                              {...slot("table-cell")}
                               className={cn(
                                 getTableCellClasses(),
                                 getColumnAlignClasses("center"),
@@ -622,7 +631,7 @@ export const AccordionTable = forwardRef<
                               <ChevronRight
                                 aria-hidden="true"
                                 className={cn(
-                                  "mx-auto h-4 w-4 text-fg-muted hover:text-fg-default transition-transform duration-200",
+                                  "mx-auto h-4 w-4 text-fg-muted hover:text-fg-default transition-transform duration-control",
                                   isExpanded && "rotate-90",
                                 )}
                               />
@@ -639,6 +648,7 @@ export const AccordionTable = forwardRef<
                             return (
                               <td
                                 key={column.key}
+                                {...slot("table-cell")}
                                 className={cn(
                                   getTableCellClasses(),
                                   getColumnAlignClasses(column.align),
@@ -666,6 +676,7 @@ export const AccordionTable = forwardRef<
                             );
                           })}
                           <td
+                            {...slot("table-cell")}
                             aria-hidden="true"
                             className="border-b border-l border-border-table-cell bg-transparent"
                           />
@@ -697,7 +708,7 @@ export const AccordionTable = forwardRef<
                                 }
                               >
                                 <div
-                                  className="grid transition-[grid-template-rows,opacity] duration-200 ease-out"
+                                  className="grid transition-[grid-template-rows,opacity] duration-control ease-out"
                                   style={{
                                     gridTemplateRows: isExpanded ? "1fr" : "0fr",
                                     opacity: isExpanded ? 1 : 0,
@@ -723,6 +734,7 @@ export const AccordionTable = forwardRef<
                       return (
                         <tr
                           key={`empty-${i}`}
+                          {...slot("table-row", { selected: false, interactive: false, empty: true })}
                           data-empty-row
                           aria-hidden="true"
                           className={getStripedRowClasses(stripeIndex)}
@@ -734,6 +746,7 @@ export const AccordionTable = forwardRef<
                         >
                           {enableRowSelection && enableSelectAll && (
                             <td
+                              {...slot("table-cell")}
                               className={cn(getTableCellClasses(), "border-r-0 w-12")}
                               style={
                                 fillerHeight
@@ -744,6 +757,7 @@ export const AccordionTable = forwardRef<
                           )}
                           {expandableEnabled && (
                             <td
+                              {...slot("table-cell")}
                               className={cn(getTableCellClasses(), "border-r-0")}
                               style={{
                                 width: `${TOGGLE_COL_WIDTH}px`,
@@ -760,6 +774,7 @@ export const AccordionTable = forwardRef<
                             return (
                               <td
                                 key={column.key}
+                                {...slot("table-cell")}
                                 className={cn(
                                   getTableCellClasses(),
                                   isLastColumn && "border-r-0",
@@ -779,6 +794,7 @@ export const AccordionTable = forwardRef<
                             );
                           })}
                           <td
+                            {...slot("table-cell")}
                             aria-hidden="true"
                             className="border-b border-l border-border-table-cell bg-transparent"
                             style={
@@ -798,6 +814,7 @@ export const AccordionTable = forwardRef<
 
         {showFooter && (
           <nav
+            {...slot("table-footer")}
             aria-label="페이지 네비게이션"
             className="@container/pagebar group/footer flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border-subtle px-4 py-2 shrink-0"
           >

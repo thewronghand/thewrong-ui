@@ -37,3 +37,10 @@ LevelMeter — 마이크 입력처럼 계속 오르내리는 크기를 칸으로
 | `aria-label` | `string` |  | 접근성 이름. 값이 매우 자주 바뀌고 소리로도 알 수 있으면 `aria-hidden`을 넘긴다. |
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `level-meter` |  |
+| `level-meter-segment` | `lit` |

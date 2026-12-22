@@ -20,7 +20,7 @@ describe("SearchBox 날짜 입력 높이", () => {
     const floatingMarkup = renderToStaticMarkup(
       createElement(SearchBoxFloatingInput, { label: "검색어", value: "", onChange, size }),
     );
-    const floatingClass = floatingMarkup.match(/^<div class="([^"]+)"/)?.[1];
+    const floatingClass = floatingMarkup.match(/^<div[^>]* class="([^"]+)"/)?.[1];
     expect(floatingClass).toBeDefined();
     const expectedHeight = heightClasses(floatingClass!);
     expect(expectedHeight).toEqual([size === "mini" ? "h-8" : "h-10"]);
@@ -32,7 +32,7 @@ describe("SearchBox 날짜 입력 높이", () => {
       createElement(SearchBoxDateSingle, { value: "", onChange, size }),
     );
     const dateInputClasses = (markup: string) =>
-      [...markup.matchAll(/<div class="([^"]+)"[^>]*><input type="date"/g)].map(
+      [...markup.matchAll(/<div[^>]* class="([^"]+)"[^>]*><input[^>]* type="date"/g)].map(
         (match) => heightClasses(match[1]),
       );
 

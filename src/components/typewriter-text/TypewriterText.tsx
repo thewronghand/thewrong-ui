@@ -1,6 +1,7 @@
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
+import { useStillMotion } from "@/components/_shared/themed-motion";
 import type { TypewriterTextProps } from "./types";
 
 const CHARACTER_INTERVAL_MS = 32;
@@ -41,7 +42,7 @@ export function TypewriterText({
   onComplete,
   unit = "character",
 }: TypewriterTextProps) {
-  const prefersReducedMotion = useReducedMotion() ?? false;
+  const prefersReducedMotion = useStillMotion();
   const shouldAnimate = animate && !prefersReducedMotion;
   const [visibleLength, setVisibleLength] = useState(() =>
     shouldAnimate ? 0 : text.length,

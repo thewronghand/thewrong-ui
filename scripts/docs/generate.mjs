@@ -3,6 +3,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { createApiReader, SHARED_ENTRIES } from "./read-api.mjs";
+import { readSlots } from "./read-slots.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const CATEGORIES = ["폼", "오버레이", "날짜", "데이터", "레이아웃", "표시", "내비게이션", "유틸"];
@@ -12,7 +13,7 @@ const NOTICE = "<!-- npm run docs가 만드는 파일이다. 직접 고치지 �
 const TOPICS = [
   { name: "conventions", title: "이름 규칙", summary: "상태·값·크기 prop의 공통 이름과 이전 이름" },
   { name: "choosing", title: "컴포넌트 고르기", summary: "비슷한 컴포넌트 중 무엇을 쓸지와 지켜야 할 제약" },
-  { name: "theming", title: "스타일과 테마", summary: "토큰 덮어쓰기, 다크 모드, 내장 테마, 내 Tailwind에서 쓰기" },
+  { name: "theming", title: "스타일과 테마", summary: "테마 만들기, 토큰 덮어쓰기, 다크 모드, 내장 테마, 내 Tailwind에서 쓰기" },
 ];
 
 function readGuide(path) {
@@ -80,7 +81,17 @@ function renderType(item) {
   return [`### ${item.name}`, item.description, memberTable(item.members)];
 }
 
-function renderPage({ guide, specifier, api }) {
+/** 테마의 components에 쓸 수 있는 이름과 조건. */
+function slotTable(slots) {
+  if (slots.length === 0) return "";
+  const rows = slots.map(([name, { values = {}, states = [] }]) => {
+    const conditions = [...Object.entries(values).map(([key, items]) => `${key}:${items.join(" | ")}`), ...states];
+    return `| ${code(name)} | ${conditions.map(codeCell).join(", ")} |`;
+  });
+  return `## 테마로 바꿀 수 있는 자리\n\n${["| 이름 | 조건 |", "|---|---|", ...rows].join("\n")}`;
+}
+
+function renderPage({ guide, specifier, api, slots }) {
   const components = api.entries.filter((item) => item.kind === "component");
   const functions = api.entries.filter((item) => item.kind === "function" || item.kind === "constant");
   // 컴포넌트 표와 겹치는 Props 타입과, 표에서 값을 이미 풀어 쓴 짧은 문자열 유니언은 적지 않는다.
@@ -103,6 +114,7 @@ function renderPage({ guide, specifier, api }) {
       : "추가로 설치할 패키지가 없다.",
     guide.body && `## 언제 어떻게 쓰나\n\n${guide.body}`,
     ...components.flatMap(renderComponent),
+    slotTable(slots),
     ...(functions.length > 0 ? ["## 함수와 값", ...functions.flatMap(renderFunction)] : []),
     ...(types.length > 0 ? ["## 타입", ...types.flatMap(renderType)] : []),
   ]
@@ -127,6 +139,7 @@ function renderIndex(intro, entries) {
 export function buildDocs(root = ROOT) {
   const { name: packageName, peerDependenciesMeta } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
   const reader = createApiReader(root, Object.keys(peerDependenciesMeta));
+  const slots = Object.entries(readSlots(root));
   const files = new Map();
   const problems = [];
   const entries = [...reader.folders, ...SHARED_ENTRIES].map((folder) => {
@@ -139,7 +152,7 @@ export function buildDocs(root = ROOT) {
       problems.push(...(item.mismatches ?? []).map((text) => `기본값이 다릅니다. ${text}`));
       if (item.kind === "component" && !item.description) problems.push(`${folder}: ${item.name}에 JSDoc 설명이 없습니다.`);
     }
-    files.set(file, renderPage({ guide, specifier, api }));
+    files.set(file, renderPage({ guide, specifier, api, slots: isShared ? [] : slots.filter(([, { of }]) => of === folder) }));
     return {
       name: folder,
       title: guide.title,

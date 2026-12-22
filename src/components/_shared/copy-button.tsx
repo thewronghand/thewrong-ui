@@ -1,4 +1,4 @@
-import { Check, Copy } from "lucide-react";
+import { Check, Copy } from "@/components/_shared/icons";
 import { useEffect, useRef, useState } from "react";
 
 import { IconButton } from "@/components/icon-button";

@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 import { nextTabIndex } from "./navigation";
 import type { TabsProps } from "./types";
@@ -46,8 +47,9 @@ export function Tabs<V extends string>({
   };
 
   return (
-    <div className={cn("w-full", className)}>
+    <div {...slot("tabs")} className={cn("w-full", className)}>
       <div
+        {...slot("tabs-list")}
         role="tablist"
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
@@ -59,6 +61,7 @@ export function Tabs<V extends string>({
         {items.map((item, index) => (
           <button
             key={item.value}
+            {...slot("tabs-tab", { selected: item.value === selected })}
             ref={(node) => { refs.current[index] = node; }}
             type="button"
             role="tab"
@@ -84,6 +87,7 @@ export function Tabs<V extends string>({
       {items.map((item, index) => (
         <div
           key={item.value}
+          {...slot("tabs-panel")}
           role="tabpanel"
           id={`${id}-panel-${index}`}
           aria-labelledby={`${id}-tab-${index}`}

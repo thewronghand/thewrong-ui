@@ -1,6 +1,5 @@
 import {
   FloatingFocusManager,
-  FloatingPortal,
   autoUpdate,
   flip,
   offset,
@@ -14,7 +13,8 @@ import {
   useRole,
   useTypeahead,
 } from "@floating-ui/react";
-import { ChevronDown, CircleX } from "lucide-react";
+import { FloatingPortal } from "@/components/_shared/floating-portal";
+import { ChevronDown, CircleX } from "@/components/_shared/icons";
 import {
   forwardRef,
   useEffect,
@@ -35,6 +35,7 @@ import {
   SLOT_GAP_CLASS,
   SLOT_ICON_SIZE_CLASS,
 } from "@/components/_shared/form-size-tokens";
+import { slot } from "@/components/_shared/slot";
 import { useFieldControl } from "@/components/_shared/field-context";
 import {
   FLOATING_OUTLINE_PADDING_CLASS,
@@ -603,6 +604,14 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
     filled || isOpen,
   );
 
+  const fieldSlot = slot("select", {
+    variant,
+    size: selectSize,
+    multiple: false,
+    open: isOpen,
+    invalid: hasError,
+    disabled,
+  });
   const fontSize = CONTROL_TEXT_CLASS[selectSize];
   const triggerTextColor = disabled
     ? "text-fg-disabled"
@@ -631,6 +640,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
     >
       {showLabel && label && (
         <label
+          {...slot("select-label")}
           className={getInputLabelClasses(variant, hasError)}
           htmlFor={triggerId}
         >
@@ -639,6 +649,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
       )}
       <SelectFloatingFrame
         enabled={isFloating}
+        attributes={fieldSlot}
         label={label}
         triggerId={triggerId}
         floated={isFloated}
@@ -658,6 +669,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
           // 닫힐 때 selected.label로 복원 — useEffect(isOpen)에서 setSearchQuery("") 처리.
           // wrapper의 빈 공간이나 아이콘을 눌러도 input을 포커스하고 패널을 연다.
           <div
+            {...(isFloating ? {} : fieldSlot)}
             ref={(node) => {
               refs.setReference(node);
             }}
@@ -676,10 +688,10 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
               isFloating ? FLOATING_TRIGGER_CLASS[selectSize] : variantClasses,
               "flex w-full min-w-0 items-center",
               slotGap,
-              variant !== "box" && "focus-within:border-primary",
+              variant !== "box" && "focus-within:border-primary-indicator",
               variant !== "box" &&
                 variant !== "line" &&
-                "focus-within:ring-control focus-within:ring-primary",
+                "focus-within:ring-control focus-within:ring-primary-indicator",
               disabled ? "cursor-not-allowed" : "cursor-text",
               !isFloating && className,
             )}
@@ -800,6 +812,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
           </div>
         ) : (
           <button
+            {...(isFloating ? {} : fieldSlot)}
             ref={(node) => {
               refs.setReference(node);
               if (typeof ref === "function") ref(node);
@@ -915,6 +928,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
             initialFocus={searchable ? -1 : 0}
           >
             <div
+              {...slot("select-panel")}
               ref={refs.setFloating}
               id={listboxId}
               style={floatingStyles}
@@ -945,6 +959,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
                     return (
                       <div
                         key={String(option.value)}
+                        {...slot("select-option", { active: isActive, selected: isSelected, disabled: option.disabled })}
                         id={optionId(index)}
                         ref={(node) => {
                           listRef.current[index] = node;
@@ -1076,7 +1091,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
         </FloatingPortal>
       )}
       {help && (
-        <div id={helpId} className={getInputHelpClasses(hasError)}>
+        <div {...slot("select-help")} id={helpId} className={getInputHelpClasses(hasError)}>
           {help}
         </div>
       )}

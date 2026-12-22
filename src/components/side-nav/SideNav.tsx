@@ -1,6 +1,7 @@
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/components/_shared/icons";
 import { forwardRef, useEffect, useId, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { renderDefaultLink } from "@/components/_shared/default-link";
 import type { RenderLink } from "@/components/_shared/render-link";
 import { Reveal } from "@/components/_shared/reveal";
@@ -80,10 +81,17 @@ function NavRow({ item, depth, value, onValueChange, renderLink }: NavRowProps) 
     depth >= 2 && "pl-13",
   );
 
+  const itemSlot = slot("side-nav-item", {
+    current: isCurrent,
+    expanded: item.children !== undefined && isExpanded,
+    disabled: item.disabled,
+  });
+
   if (item.children) {
     return (
       <li>
         <button
+          {...itemSlot}
           type="button"
           aria-expanded={isExpanded}
           aria-controls={isExpanded ? groupId : undefined}
@@ -120,6 +128,7 @@ function NavRow({ item, depth, value, onValueChange, renderLink }: NavRowProps) 
     <li>
       {item.href !== undefined && !item.disabled ? (
         renderLink({
+          ...itemSlot,
           href: item.href,
           className,
           children: content,
@@ -128,6 +137,7 @@ function NavRow({ item, depth, value, onValueChange, renderLink }: NavRowProps) 
         })
       ) : (
         <button
+          {...itemSlot}
           type="button"
           disabled={item.disabled}
           aria-current={isCurrent ? "page" : undefined}
@@ -156,13 +166,13 @@ export const SideNav = forwardRef<HTMLElement, SideNavProps>(
   ({ sections, value, onValueChange, renderLink = renderDefaultLink, className, ...props }, ref) => {
     const baseId = useId();
     return (
-      <nav {...props} ref={ref} className={cn("flex min-w-0 flex-col gap-5", className)}>
+      <nav {...slot("side-nav")} {...props} ref={ref} className={cn("flex min-w-0 flex-col gap-5", className)}>
         {sections.map((section, index) => {
           const labelId = `${baseId}-${index}`;
           return (
             <div key={section.label ?? index}>
               {section.label && (
-                <div id={labelId} className="px-2.5 pb-1.5 text-xs font-medium text-fg-subtle">
+                <div {...slot("side-nav-label")} id={labelId} className="px-2.5 pb-1.5 text-xs font-medium text-fg-subtle">
                   {section.label}
                 </div>
               )}

@@ -1,5 +1,6 @@
 import { forwardRef, useRef, type ComponentPropsWithoutRef, type CSSProperties, type PointerEvent } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { useControllable } from "@/components/_shared/use-controllable";
 import { sliderPercent, sliderValueAt } from "@/components/slider/utils";
 import { cn } from "@/lib/utils";
@@ -111,6 +112,7 @@ export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
 
     return (
       <div
+        {...slot("range-slider", { disabled })}
         role="group"
         {...props}
         ref={ref}

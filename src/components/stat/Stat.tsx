@@ -1,6 +1,7 @@
-import { Minus, TrendingDown, TrendingUp } from "lucide-react";
+import { Minus, TrendingDown, TrendingUp } from "@/components/_shared/icons";
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { STATUS_TEXT_CLASS, type StatusColor } from "@/components/_shared/status-color";
 import { cn } from "@/lib/utils";
 
@@ -50,12 +51,12 @@ export const Stat = forwardRef<HTMLDivElement, StatProps>(
   ) => {
     const { Icon, label: trendLabel, color } = TREND[trend];
     return (
-      <div {...props} ref={ref} className={cn("flex min-w-0 flex-col gap-1", className)}>
-        <div className="flex items-center gap-1.5 text-sm text-fg-muted [&_svg]:size-4">
+      <div {...slot("stat", { size })} {...props} ref={ref} className={cn("flex min-w-0 flex-col gap-1", className)}>
+        <div {...slot("stat-label")} className="flex items-center gap-1.5 text-sm text-fg-muted [&_svg]:size-4">
           {icon && <span aria-hidden="true" className="flex shrink-0">{icon}</span>}
           <span className="truncate">{label}</span>
         </div>
-        <div className={cn("font-semibold text-fg-default tabular-nums", VALUE_CLASS[size])}>
+        <div {...slot("stat-value")} className={cn("font-semibold text-fg-default tabular-nums", VALUE_CLASS[size])}>
           {value}
           {unit && <span className="ml-1 text-sm font-normal text-fg-muted">{unit}</span>}
         </div>
@@ -63,6 +64,7 @@ export const Stat = forwardRef<HTMLDivElement, StatProps>(
           <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-fg-subtle">
             {change != null && (
               <span
+                {...slot("stat-change", { color: changeColor ?? color })}
                 className={cn(
                   "inline-flex items-center gap-1 font-medium tabular-nums",
                   STATUS_TEXT_CLASS[changeColor ?? color],

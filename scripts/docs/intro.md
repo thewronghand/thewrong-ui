@@ -28,4 +28,4 @@ import { Modal } from "@thewrong/ui/modal";
 - 폼을 제출하는 `Button`에는 `type="submit"`을 준다. 기본값은 `"button"`이다.
 - 라벨과 오류 메시지는 `Field`와 `FieldMessage`로 붙인다. `id`를 직접 잇지 않아도 된다.
 - 모달 위에 모달을 쌓지 않는다. `ModalSubView`나 `ActionToast`를 쓴다.
-- 색은 토큰을 덮어써서 바꾼다. 컴포넌트 하나의 폭과 여백만 `className`으로 바꾼다.
+- 강조색과 컴포넌트 모양은 `npx @thewrong/ui theme`으로, 그 밖의 색은 토큰을 덮어써서 바꾼다. 컴포넌트 하나의 폭과 여백만 `className`으로 바꾼다.

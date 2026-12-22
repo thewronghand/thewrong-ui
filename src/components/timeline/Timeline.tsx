@@ -1,5 +1,6 @@
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { STATUS_FILL_CLASS, STATUS_WEAK_CLASS, type StatusColor } from "@/components/_shared/status-color";
 import { cn } from "@/lib/utils";
 
@@ -32,15 +33,16 @@ export interface TimelineProps extends Omit<ComponentPropsWithoutRef<"ol">, "chi
  */
 export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(
   ({ items, className, ...props }, ref) => (
-    <ol {...props} ref={ref} className={cn("flex flex-col", className)}>
+    <ol {...slot("timeline")} {...props} ref={ref} className={cn("flex flex-col", className)}>
       {items.map((item, index) => {
         const color = item.color ?? "neutral";
         const isLast = index === items.length - 1;
         return (
-          <li key={item.key ?? index} className="flex gap-3">
+          <li key={item.key ?? index} {...slot("timeline-item")} className="flex gap-3">
             <div aria-hidden="true" className="flex w-6 shrink-0 flex-col items-center">
               {item.icon ? (
                 <span
+                  {...slot("timeline-marker", { color })}
                   className={cn(
                     "flex size-6 shrink-0 items-center justify-center rounded-circle border [&_svg]:size-3.5",
                     STATUS_WEAK_CLASS[color],
@@ -50,7 +52,7 @@ export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(
                 </span>
               ) : (
                 <span className="flex size-6 shrink-0 items-center justify-center">
-                  <span className={cn("size-2.5 rounded-circle", STATUS_FILL_CLASS[color])} />
+                  <span {...slot("timeline-marker", { color })} className={cn("size-2.5 rounded-circle", STATUS_FILL_CLASS[color])} />
                 </span>
               )}
               {!isLast && <span className="w-px flex-1 bg-border-default" />}

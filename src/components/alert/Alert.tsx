@@ -1,12 +1,15 @@
-import { CircleCheck, CircleX, Info, TriangleAlert, X } from "lucide-react";
+import { CircleCheck, CircleX, Info, TriangleAlert, X } from "@/components/_shared/icons";
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { STATUS_TEXT_CLASS, STATUS_WEAK_CLASS, type StatusColor } from "@/components/_shared/status-color";
 import { cn } from "@/lib/utils";
+import type { CustomVariant } from "@/theme";
 
-export type AlertColor = Exclude<StatusColor, "primary">;
+export type AlertColor = "neutral" | "success" | "warning" | "error" | "info" | CustomVariant<"alert">;
+type BuiltInColor = Exclude<StatusColor, "primary">;
 
-const ICON: Record<AlertColor, typeof Info> = {
+const ICON: Record<BuiltInColor, typeof Info> = {
   neutral: Info,
   info: Info,
   success: CircleCheck,
@@ -47,26 +50,30 @@ export interface AlertProps extends Omit<ComponentPropsWithoutRef<"div">, "title
  */
 export const Alert = forwardRef<HTMLDivElement, AlertProps>(
   ({ color = "info", title, children, icon, actions, onClose, closeLabel = "닫기", className, ...props }, ref) => {
-    const Icon = ICON[color];
+    // 테마가 더한 색은 neutral 모양 위에 테마의 규칙을 얹는다.
+    const look: BuiltInColor = color in ICON ? (color as BuiltInColor) : "neutral";
+    const Icon = ICON[look];
     return (
       <div
+        {...slot("alert", { color })}
         role={color === "error" || color === "warning" ? "alert" : "status"}
         {...props}
         ref={ref}
-        className={cn("flex w-full gap-3 rounded-surface border px-4 py-3 text-sm", STATUS_WEAK_CLASS[color], className)}
+        className={cn("flex w-full gap-3 rounded-surface border px-4 py-3 text-sm", STATUS_WEAK_CLASS[look], className)}
       >
         {icon !== null && (
-          <span aria-hidden="true" className={cn("flex h-5 shrink-0 items-center [&_svg]:size-4.5", STATUS_TEXT_CLASS[color])}>
+          <span {...slot("alert-icon")} aria-hidden="true" className={cn("flex h-5 shrink-0 items-center [&_svg]:size-4.5", STATUS_TEXT_CLASS[look])}>
             {icon ?? <Icon />}
           </span>
         )}
         <div className="min-w-0 flex-1 text-fg-default">
-          {title && <div className="font-semibold">{title}</div>}
-          {children && <div className={cn("wrap-break-word", Boolean(title) && "mt-0.5")}>{children}</div>}
-          {actions && <div className="mt-3 flex flex-wrap gap-2">{actions}</div>}
+          {title && <div {...slot("alert-title")} className="font-semibold">{title}</div>}
+          {children && <div {...slot("alert-body")} className={cn("wrap-break-word", Boolean(title) && "mt-0.5")}>{children}</div>}
+          {actions && <div {...slot("alert-actions")} className="mt-3 flex flex-wrap gap-2">{actions}</div>}
         </div>
         {onClose && (
           <button
+            {...slot("alert-close")}
             type="button"
             aria-label={closeLabel}
             onClick={onClose}

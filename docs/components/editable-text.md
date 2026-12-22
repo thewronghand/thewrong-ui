@@ -65,3 +65,9 @@ import { EditableText } from "@thewrong/ui/editable-text";
 | `className` | `string` |  | 보기 상태 글자(버튼)에 병합한다. 최대 폭·글자 크기·굵기를 정한다(예: `max-w-48 font-bold`). |
 
 이전 이름(동작하지만 새 코드에는 쓰지 않는다): `inputSize` — `size`를 쓴다. 둘 다 주면 `size`가 우선한다.
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `editable-text` | `empty` |

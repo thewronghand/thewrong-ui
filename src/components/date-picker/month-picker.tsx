@@ -6,9 +6,10 @@ import {
   useInteractions,
   useRole,
 } from "@floating-ui/react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "@/components/_shared/icons";
 import { useState, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 import { PickerSheet, usePickerMobile } from "./PickerSheet";
 import { pickerMiddleware } from "./picker-middleware";
@@ -160,12 +161,13 @@ function MonthGrid({
           return (
             <button
               key={m}
+              {...slot("picker-month", { selected: isSelected, current: isCurrent, between: false })}
               type="button"
               onClick={() => onSelect(m)}
               className={cn(
                 "h-10 cursor-pointer rounded-lg text-sm transition-colors",
                 isSelected
-                  ? "bg-primary font-bold text-fg-inverse"
+                  ? "bg-primary font-bold text-fg-on-primary"
                   : isCurrent
                     ? "bg-bg-muted font-semibold text-fg-default"
                     : "text-fg-default hover:bg-bg-subtle",
@@ -192,6 +194,7 @@ function NavButton({
   const Icon = direction === "left" ? ChevronLeft : ChevronRight;
   return (
     <button
+      {...slot("picker-navigation")}
       type="button"
       onClick={onClick}
       className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-border-subtle text-fg-muted transition-colors hover:bg-bg-subtle"

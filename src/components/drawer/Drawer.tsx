@@ -10,10 +10,11 @@ import {
   motion,
   AnimatePresence,
   useDragControls,
-  useReducedMotion,
   type PanInfo,
 } from "motion/react";
 
+import { seconds, spring, useStillMotion } from "@/components/_shared/themed-motion";
+import { slot } from "@/components/_shared/slot";
 import { overlayStack } from "@/lib/overlay-stack";
 import { Portal } from "@/lib/Portal";
 import { cn } from "@/lib/utils";
@@ -104,7 +105,7 @@ export function Drawer({
   const overlayId = useId();
   const titleId = useId();
   const dragControls = useDragControls();
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useStillMotion();
   const [sheet, setSheet] = useState<HTMLDivElement | null>(null);
   const { context, isTop, hasOpenSubView } = useModalSubViews(
     open,
@@ -157,10 +158,11 @@ export function Drawer({
         {open && (
           <motion.div
             key="drawer-backdrop"
+            {...slot("drawer-backdrop")}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
+            transition={{ duration: prefersReducedMotion ? 0 : seconds(0.2) }}
             onClick={() => {
               // 자신이 top일 때만 닫힘. ActionToast가 위에 있으면 그쪽이 백드롭을 받는다.
               if (!dismissible || !isTop()) return;
@@ -174,6 +176,7 @@ export function Drawer({
         {open && (
           <motion.div
             key="drawer-sheet"
+            {...slot("drawer")}
             ref={setSheet}
             role="dialog"
             aria-modal="true"
@@ -187,7 +190,7 @@ export function Drawer({
                 ? {
                     y: "100%",
                     transition: {
-                      duration: prefersReducedMotion ? 0 : 0.2,
+                      duration: prefersReducedMotion ? 0 : seconds(0.2),
                       ease: [0.4, 0, 1, 1],
                     },
                   }
@@ -199,8 +202,8 @@ export function Drawer({
                 : isMobile
                   ? // damping 38(임계감쇠 이상)로 오버슈트 제거 — 진입 시 시트가 목표를 지나쳐
                     // 들렸다 돌아오며 하단에 백드롭이 비치는 현상 방지. (Modal과 동일 정책)
-                    { type: "spring", damping: 38, stiffness: 320 }
-                  : { type: "spring", damping: 30, stiffness: 280 }
+                    spring(38, 320)
+                  : spring(30, 280)
             }
             // 모바일에서만 스와이프-다운 닫기. 핸들 영역에서만 드래그 시작(콘텐츠 스크롤과 충돌 방지).
             drag={isMobile && dismissible ? "y" : false}
@@ -226,18 +229,20 @@ export function Drawer({
                 if (dismissible) dragControls.start(e);
               }}
             >
-              <div className="h-1 w-10 rounded-full bg-bg-handle" />
+              <div {...slot("drawer-handle")} className="h-1 w-10 rounded-full bg-bg-handle" />
             </div>
 
             {title && (
-              <div className="flex items-center justify-between border-b border-border-subtle px-4 py-3">
+              <div {...slot("drawer-header")} className="flex items-center justify-between border-b border-border-subtle px-4 py-3">
                 <h3
+                  {...slot("drawer-title")}
                   id={titleId}
                   className="text-base font-semibold text-fg-default sm:text-lg"
                 >
                   {title}
                 </h3>
                 <button
+                  {...slot("drawer-close")}
                   type="button"
                   onClick={close}
                   disabled={!dismissible}
@@ -248,6 +253,7 @@ export function Drawer({
                   aria-label="닫기"
                 >
                   <svg
+                    data-icon="x"
                     className="h-5 w-5"
                     fill="none"
                     stroke="currentColor"
@@ -263,7 +269,7 @@ export function Drawer({
                 </button>
               </div>
             )}
-            <div className="flex-1 overflow-auto">{children}</div>
+            <div {...slot("drawer-body")} className="flex-1 overflow-auto">{children}</div>
           </motion.div>
         )}
       </AnimatePresence>

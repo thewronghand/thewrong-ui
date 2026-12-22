@@ -1,5 +1,6 @@
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
 export interface ChatMessageProps extends ComponentPropsWithoutRef<"li"> {
@@ -31,7 +32,7 @@ export const ChatMessage = forwardRef<HTMLLIElement, ChatMessageProps>(
   ) => {
     if (side === "system") {
       return (
-        <li {...props} ref={ref} className={cn("mt-4 self-center px-4 text-center text-xs text-fg-subtle first:mt-0", className)}>
+        <li {...slot("chat-message", { side })} {...props} ref={ref} className={cn("mt-4 self-center px-4 text-center text-xs text-fg-subtle first:mt-0", className)}>
           {children}
         </li>
       );
@@ -39,6 +40,7 @@ export const ChatMessage = forwardRef<HTMLLIElement, ChatMessageProps>(
     const isSent = side === "sent";
     return (
       <li
+        {...slot("chat-message", { side })}
         {...props}
         ref={ref}
         className={cn("flex min-w-0 gap-2.5 first:mt-0", isContinued ? "mt-1" : "mt-4", isSent && "flex-row-reverse", className)}
@@ -47,11 +49,12 @@ export const ChatMessage = forwardRef<HTMLLIElement, ChatMessageProps>(
         <div className={cn("flex min-w-0 flex-col gap-1", isSent ? "max-w-[80%] items-end" : isPlain ? "flex-1 items-stretch" : "max-w-[80%] items-start")}>
           {author && <span className={cn("text-xs font-medium text-fg-muted", (isSent || isContinued) && "sr-only")}>{author}</span>}
           <div
+            {...slot("chat-bubble", { side, plain: isPlain && !isSent })}
             className={cn(
               "min-w-0 text-sm leading-relaxed wrap-break-word whitespace-pre-wrap",
               isPlain && !isSent
                 ? "text-fg-default"
-                : cn("rounded-2xl px-3.5 py-2", isSent ? "rounded-br-control-mini bg-primary text-fg-inverse" : "rounded-bl-control-mini bg-bg-subtle text-fg-default"),
+                : cn("rounded-2xl px-3.5 py-2", isSent ? "rounded-br-control-mini bg-primary text-fg-on-primary" : "rounded-bl-control-mini bg-bg-subtle text-fg-default"),
             )}
           >
             {children}

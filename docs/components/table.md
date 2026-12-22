@@ -151,8 +151,8 @@ Table과의 차이:
 | `emptyMessage` | `string` |  | 행이 없을 때의 문구. |
 | `rowHeight` | `number` |  | 행 높이(px). |
 | `height` | `string \| number` |  | 표 영역의 높이. |
-| `variant` | `"default" \| "bordered" \| "striped"` |  | 표 모양. |
-| `size` | `"small" \| "medium" \| "large"` |  | 셀 크기. |
+| `variant` | `"default" \| "bordered" \| "striped"` | `"default"` | 표 모양. |
+| `size` | `"small" \| "medium" \| "large"` | `"medium"` | 셀 크기. |
 | `fillEmptyRows` | `boolean` | `true` | 행 부족 시 빈 행으로 채워 컨테이너 높이 유지. |
 | `onRowClick` | `(row: T, index: number) => void` |  | 행 클릭 핸들러 — 상세 드릴다운 등. |
 | `footerSlot` | `ReactNode` |  | footer 영역 (페이지네이션 등). |
@@ -190,8 +190,8 @@ PaginatedMiniTable — MiniTable + PaginationFooter.
 | `emptyMessage` | `string` |  | 행이 없을 때의 문구. |
 | `rowHeight` | `number` |  | 행 높이(px). |
 | `height` | `string \| number` |  | 표 영역의 높이. |
-| `variant` | `"default" \| "bordered" \| "striped"` |  | 표 모양. |
-| `size` | `"small" \| "medium" \| "large"` |  | 셀 크기. |
+| `variant` | `"default" \| "bordered" \| "striped"` | `"default"` | 표 모양. |
+| `size` | `"small" \| "medium" \| "large"` | `"medium"` | 셀 크기. |
 | `fillEmptyRows` | `boolean` | `true` | 행 부족 시 빈 행으로 채워 컨테이너 높이 유지. |
 | `onRowClick` | `(row: T, index: number) => void` |  | 행 클릭 핸들러 — 상세 드릴다운 등. |
 | `footerSlot` | `ReactNode` |  | footer 영역 (페이지네이션 등). |
@@ -333,6 +333,20 @@ dnd-kit 기반의 컬럼 순서 변경 + 숨김 토글 UI예요.
 | `onReset` (필수) | `() => void` |  | 초기화를 누르면 호출한다. |
 | `columnGroups` | `TableColumnGroupMeta[]` |  | 함께 움직이는 컬럼 묶음. |
 | `onSetColumnWidth` | `(key: string, width: number) => void` |  | 단일 컬럼 너비 갱신. 0이면 기본값 복원. |
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `table` | `variant:default \| bordered \| striped`, `size:small \| medium \| large` |
+| `table-header` |  |
+| `table-header-cell` |  |
+| `table-row` | `selected`, `interactive`, `empty` |
+| `table-cell` |  |
+| `table-footer` |  |
+| `table-column-settings` |  |
+| `pagination` |  |
+| `pagination-button` | `current` |
 
 ## 함수와 값
 

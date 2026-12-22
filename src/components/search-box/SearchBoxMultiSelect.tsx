@@ -1,5 +1,4 @@
 import {
-  FloatingPortal,
   autoUpdate,
   flip,
   offset,
@@ -11,9 +10,11 @@ import {
   useInteractions,
   useRole,
 } from "@floating-ui/react";
-import { Check, ChevronDown } from "lucide-react";
+import { FloatingPortal } from "@/components/_shared/floating-portal";
+import { Check, ChevronDown } from "@/components/_shared/icons";
 import { useState } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import type { SelectOption } from "@/components/select";
 import { cn } from "@/lib/utils";
 
@@ -111,17 +112,18 @@ export function SearchBoxMultiSelect({
   return (
     <>
       <button
+        {...slot("search-box-field", { active: isOpen })}
         ref={refs.setReference}
         type="button"
         {...getReferenceProps()}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
         className={cn(
-          "relative w-full border bg-bg-surface text-left transition-colors focus-visible:border-primary focus-visible:outline-hidden",
+          "relative w-full border bg-bg-surface text-left transition-colors focus-visible:border-primary-indicator focus-visible:outline-hidden",
           heightClass,
           radiusClass,
           paddingX,
-          isOpen ? "border-primary" : "border-border-subtle",
+          isOpen ? "border-primary-indicator" : "border-border-subtle",
         )}
       >
         <div className="flex h-full w-full items-center justify-between gap-2">
@@ -150,6 +152,7 @@ export function SearchBoxMultiSelect({
       {isOpen && (
         <FloatingPortal>
           <div
+            {...slot("search-box-panel")}
             ref={refs.setFloating}
             style={floatingStyles}
             {...getFloatingProps()}
@@ -161,6 +164,7 @@ export function SearchBoxMultiSelect({
               return (
                 <button
                   key={optValue}
+                  {...slot("search-box-option", { selected: checked })}
                   type="button"
                   onClick={() => toggle(optValue)}
                   className={cn(
@@ -174,7 +178,7 @@ export function SearchBoxMultiSelect({
                   <span
                     className={cn(
                       "flex h-4 w-4 shrink-0 items-center justify-center rounded border",
-                      checked ? "border-primary bg-primary text-fg-inverse" : "border-border-default",
+                      checked ? "border-primary-indicator bg-primary text-fg-on-primary" : "border-border-default",
                     )}
                   >
                     {checked && <Check className="h-3 w-3" strokeWidth={3} />}

@@ -6,13 +6,15 @@ import {
   type ReactNode,
 } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { renderDefaultLink } from "@/components/_shared/default-link";
 import type { RenderLink } from "@/components/_shared/render-link";
 import { cn } from "@/lib/utils";
+import type { CustomVariant } from "@/theme";
 
 interface CardBaseProps extends Omit<ComponentPropsWithoutRef<"div">, "title" | "onClick"> {
   /** @default "outlined" */
-  variant?: "outlined" | "elevated" | "filled";
+  variant?: "outlined" | "elevated" | "filled" | CustomVariant<"card">;
   /** 안쪽 여백. 표나 목록을 꽉 채우려면 none. @default "medium" */
   padding?: "none" | "small" | "medium" | "large";
   /** 제목 아래 보조 설명. */
@@ -113,32 +115,34 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
 
     return (
       <div
+        {...slot("card", { variant, padding, interactive: isInteractive, selected: isSelected })}
         {...props}
         ref={ref}
         className={cn(
           "relative flex min-w-0 flex-col rounded-surface text-fg-default",
-          VARIANT_CLASS[variant],
+          VARIANT_CLASS[variant] ?? VARIANT_CLASS.outlined,
           isInteractive && "transition-colors hover:bg-bg-subtle",
-          isSelected && "ring-2 ring-primary",
+          isSelected && "ring-2 ring-primary-indicator",
           className,
         )}
       >
-        {media && <div className="overflow-hidden rounded-t-[inherit] [&>img]:block [&>img]:w-full">{media}</div>}
+        {media && <div {...slot("card-media")} className="overflow-hidden rounded-t-[inherit] [&>img]:block [&>img]:w-full">{media}</div>}
         <div className={cn("flex min-w-0 flex-1 flex-col", PADDING_CLASS[padding])}>
           {hasHeader && (
-            <div className={cn("flex items-start justify-between gap-3", sectionPadding)}>
+            <div {...slot("card-header")} className={cn("flex items-start justify-between gap-3", sectionPadding)}>
               <div className="min-w-0">
-                {title && createElement(titleAs, { className: "text-base font-semibold wrap-break-word" }, titleContent)}
-                {description && <div className="mt-0.5 text-sm text-fg-muted">{description}</div>}
+                {title && createElement(titleAs, { ...slot("card-title", { padding, top: !media }), className: "text-base font-semibold wrap-break-word" }, titleContent)}
+                {description && <div {...slot("card-description")} className="mt-0.5 text-sm text-fg-muted">{description}</div>}
               </div>
               {headerAction && <div className="relative z-1 flex shrink-0 items-center gap-1">{headerAction}</div>}
             </div>
           )}
           {children != null && (
-            <div className={cn("min-w-0 flex-1", hasHeader && SECTION_GAP_CLASS[padding])}>{children}</div>
+            <div {...slot("card-body")} className={cn("min-w-0 flex-1", hasHeader && SECTION_GAP_CLASS[padding])}>{children}</div>
           )}
           {footer && (
             <div
+              {...slot("card-footer")}
               className={cn(
                 "relative z-1 flex flex-wrap items-center gap-2 self-start",
                 sectionPadding,

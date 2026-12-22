@@ -1,6 +1,7 @@
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "@/components/_shared/icons";
 import { Children, forwardRef, useEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { useControllable } from "@/components/_shared/use-controllable";
 import { IconButton } from "@/components/icon-button";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -123,6 +124,7 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
 
     return (
       <div
+        {...slot("carousel")}
         role="region"
         aria-roledescription="캐러셀"
         {...props}
@@ -156,6 +158,7 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
             return (
               <div
                 key={position}
+                {...slot("carousel-slide")}
                 role="group"
                 aria-roledescription="슬라이드"
                 aria-label={`${slides.length}개 중 ${position + 1}번째`}
@@ -193,8 +196,9 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
                     className="group flex h-6 min-w-6 cursor-pointer items-center justify-center rounded-circle outline-none focus-visible:ring-button focus-visible:ring-focus-primary"
                   >
                     <span
+                      {...slot("carousel-indicator", { current: position === current })}
                       className={cn(
-                        "h-2 rounded-chip transition-[width,background-color] duration-200 motion-reduce:transition-none",
+                        "h-2 rounded-chip transition-[width,background-color] duration-control motion-reduce:transition-none",
                         position === current ? "w-5 bg-primary-fg" : "w-2 bg-border-default group-hover:bg-icon-secondary",
                       )}
                     />

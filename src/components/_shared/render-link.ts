@@ -8,6 +8,8 @@ export interface RenderLinkProps {
   "aria-current"?: "page";
   tabIndex?: number;
   onClick?: MouseEventHandler<HTMLAnchorElement>;
+  /** 테마가 모양을 바꿀 때 찾는 이름표. */
+  [data: `data-${string}`]: string | undefined;
 }
 
 /**

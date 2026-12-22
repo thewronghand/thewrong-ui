@@ -1,6 +1,7 @@
-import { CheckCircle2, CircleX, Info, Loader2 } from "lucide-react";
+import { CircleCheck, CircleX, Info, Loader2 } from "@/components/_shared/icons";
 import { ToastBar, Toaster, toast } from "react-hot-toast";
 
+import { slot } from "@/components/_shared/slot";
 import { useIsMobile } from "@/hooks";
 import { cn } from "@/lib/utils";
 
@@ -78,7 +79,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
                   <div className="flex items-center justify-center gap-2 flex-1 min-w-0">
                     <span className="shrink-0 flex items-center">
                       {t.type === "success" && (
-                        <CheckCircle2
+                        <CircleCheck
                           className={cn(
                             iconSizeClass,
                             "text-toast-tone-success",
@@ -119,6 +120,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
                   </div>
                   {t.type !== "loading" && (
                     <button
+                      {...slot("toast-close")}
                       type="button"
                       onClick={() => toast.dismiss(t.id)}
                       className="ml-2 shrink-0 text-fg-toast-muted hover:text-fg-toast-hover transition-colors cursor-pointer"

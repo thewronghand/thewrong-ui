@@ -37,3 +37,9 @@ import { Stack } from "@thewrong/ui/stack";
 | `as` | `"div" \| "section" \| "header" \| "footer" \| "main" \| "nav" \| "aside" \| "ul" \| "ol" \| "li" \| "fieldset"` | `"div"` | 그릴 요소. 목록·내비게이션처럼 의미가 있을 때 바꾼다. |
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `stack` | `direction:row \| column \| responsive`, `gap:none \| xsmall \| small \| medium \| large \| xlarge` |

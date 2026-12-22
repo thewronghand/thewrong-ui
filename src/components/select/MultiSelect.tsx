@@ -1,6 +1,5 @@
 import {
   FloatingFocusManager,
-  FloatingPortal,
   autoUpdate,
   flip,
   offset,
@@ -13,7 +12,8 @@ import {
   useListNavigation,
   useRole,
 } from "@floating-ui/react";
-import { Check, ChevronDown, CircleX, Search } from "lucide-react";
+import { FloatingPortal } from "@/components/_shared/floating-portal";
+import { Check, ChevronDown, CircleX, Search } from "@/components/_shared/icons";
 import {
   forwardRef,
   useEffect,
@@ -33,6 +33,7 @@ import {
   SLOT_GAP_CLASS,
   SLOT_ICON_SIZE_CLASS,
 } from "@/components/_shared/form-size-tokens";
+import { slot } from "@/components/_shared/slot";
 import { useFieldControl } from "@/components/_shared/field-context";
 import {
   FLOATING_OUTLINE_PADDING_CLASS,
@@ -450,6 +451,14 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
       filled || isOpen,
     );
 
+    const fieldSlot = slot("select", {
+      variant,
+      size: selectSize,
+      multiple: true,
+      open: isOpen,
+      invalid: hasError,
+      disabled,
+    });
     const fontSize = CONTROL_TEXT_CLASS[selectSize];
     const triggerTextColor = disabled
       ? "text-fg-disabled"
@@ -488,6 +497,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
         )}
         {showLabel && label && (
           <label
+            {...slot("select-label")}
             className={getInputLabelClasses(variant, hasError)}
             htmlFor={triggerId}
           >
@@ -496,6 +506,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
         )}
         <SelectFloatingFrame
           enabled={isFloating}
+          attributes={fieldSlot}
           label={label}
           triggerId={triggerId}
           floated={isFloated}
@@ -511,6 +522,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
           className={className}
         >
           <button
+            {...(isFloating ? {} : fieldSlot)}
             ref={(node) => {
               refs.setReference(node);
               if (typeof ref === "function") ref(node);
@@ -606,6 +618,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
               initialFocus={searchable ? -1 : 0}
             >
               <div
+                {...slot("select-panel")}
                 ref={refs.setFloating}
                 id={listboxId}
                 style={floatingStyles}
@@ -665,6 +678,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
                       return (
                         <div
                           key={optValue}
+                          {...slot("select-option", { active: isActive, selected: checked, disabled: option.disabled })}
                           id={optionId(index)}
                           ref={(node) => {
                             listRef.current[index] = node;
@@ -699,7 +713,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
                             className={cn(
                               "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-checkbox border",
                               checked
-                                ? "border-primary bg-primary text-fg-inverse"
+                                ? "border-primary-indicator bg-primary text-fg-on-primary"
                                 : "border-border-subtle",
                             )}
                             aria-hidden
@@ -735,7 +749,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
           </FloatingPortal>
         )}
         {help && (
-          <div id={helpId} className={getInputHelpClasses(hasError)}>
+          <div {...slot("select-help")} id={helpId} className={getInputHelpClasses(hasError)}>
             {help}
           </div>
         )}

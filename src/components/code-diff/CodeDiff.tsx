@@ -1,5 +1,6 @@
 import { forwardRef, useMemo, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
 import { diffLines, diffWords, groupHunks, pairRows, type DiffHunk, type DiffLine, type DiffSegment } from "./diff";
@@ -129,11 +130,12 @@ export const CodeDiff = forwardRef<HTMLDivElement, CodeDiffProps>(
 
     return (
       <div
+        {...slot("code-diff")}
         {...props}
         ref={ref}
         className={cn("min-w-0 overflow-hidden rounded-surface border border-border-subtle bg-bg-surface text-fg-default", className)}
       >
-        <div className="flex min-h-10 items-center gap-3 border-b border-border-subtle px-4 py-1.5 text-xs">
+        <div {...slot("code-diff-header")} className="flex min-h-10 items-center gap-3 border-b border-border-subtle px-4 py-1.5 text-xs">
           <span className="min-w-0 flex-1 truncate font-medium">{title}</span>
           <span className="flex shrink-0 gap-2 font-medium tabular-nums">
             <span className="text-success-fg"><span aria-hidden="true">+{addedCount}</span><span className="sr-only">{addedCount}줄 추가</span></span>

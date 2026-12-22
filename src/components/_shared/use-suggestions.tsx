@@ -1,5 +1,4 @@
 import {
-  FloatingPortal,
   autoUpdate,
   flip,
   offset,
@@ -12,6 +11,8 @@ import {
 } from "@floating-ui/react";
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
+import { FloatingPortal } from "@/components/_shared/floating-portal";
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
 export interface SuggestionOption {
@@ -33,7 +34,7 @@ export function normalizeOptions(options: readonly (string | SuggestionOption)[]
 interface UseSuggestionsOptions {
   options: readonly SuggestionOption[];
   disabled?: boolean;
-  isLoading?: boolean;
+  loading?: boolean;
   /** 결과가 없을 때 보일 내용. 없으면 패널을 띄우지 않는다. */
   emptyMessage?: ReactNode;
   onSelect: (option: SuggestionOption) => void;
@@ -43,11 +44,11 @@ interface UseSuggestionsOptions {
  * 직접 입력하는 칸 아래에 제안 목록을 띄운다. 포커스는 입력칸에 두고 목록은 `aria-activedescendant`로만 옮긴다.
  * `Autocomplete`와 `TagInput`이 함께 쓴다.
  */
-export function useSuggestions({ options, disabled = false, isLoading = false, emptyMessage, onSelect }: UseSuggestionsOptions) {
+export function useSuggestions({ options, disabled = false, loading = false, emptyMessage, onSelect }: UseSuggestionsOptions) {
   const [wantsOpen, setWantsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const listRef = useRef<Array<HTMLElement | null>>([]);
-  const hasPanel = options.length > 0 || isLoading || emptyMessage != null;
+  const hasPanel = options.length > 0 || loading || emptyMessage != null;
   const isOpen = wantsOpen && hasPanel && !disabled;
   listRef.current.length = options.length;
 
@@ -104,6 +105,7 @@ export function useSuggestions({ options, disabled = false, isLoading = false, e
   const panel = isOpen && (
     <FloatingPortal>
       <div
+        {...slot("suggestion-panel")}
         ref={refs.setFloating}
         style={floatingStyles}
         {...getFloatingProps()}
@@ -114,6 +116,7 @@ export function useSuggestions({ options, disabled = false, isLoading = false, e
         {options.map((option, index) => (
           <div
             key={option.value}
+            {...slot("suggestion-option", { active: activeIndex === index, disabled: option.disabled })}
             {...getItemProps({
               onClick: () => {
                 if (!option.disabled) onSelect(option);
@@ -137,7 +140,7 @@ export function useSuggestions({ options, disabled = false, isLoading = false, e
         ))}
         {options.length === 0 && (
           <div role="option" aria-disabled="true" aria-selected="false" className="px-2.5 py-2 text-fg-muted">
-            {isLoading ? "불러오는 중입니다" : emptyMessage}
+            {loading ? "불러오는 중입니다" : emptyMessage}
           </div>
         )}
       </div>

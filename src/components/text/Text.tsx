@@ -1,5 +1,6 @@
 import { createElement, forwardRef, type ComponentPropsWithoutRef } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
 export type TextColor =
@@ -66,6 +67,7 @@ export const Text = forwardRef<HTMLParagraphElement, TextProps>(
     ref,
   ) =>
     createElement(as, {
+      ...slot("text", { size, color, weight }),
       ...props,
       ref,
       className: cn(
@@ -122,6 +124,7 @@ const DEFAULT_HEADING_SIZE: Record<HeadingLevel, HeadingSize> = {
 export const Heading = forwardRef<HTMLHeadingElement, HeadingProps>(
   ({ level, size, color = "default", align, maxLines, className, ...props }, ref) =>
     createElement(`h${level}`, {
+      ...slot("heading", { size: size ?? DEFAULT_HEADING_SIZE[level], color, level: `${level}` }),
       ...props,
       ref,
       className: cn(

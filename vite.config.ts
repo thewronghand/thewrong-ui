@@ -1,10 +1,11 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { resolve } from "path";
+import { join, resolve } from "path";
 import dts from "vite-plugin-dts";
 import tailwindcss from "@tailwindcss/vite";
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { playwright } from '@vitest/browser-playwright';
@@ -65,6 +66,7 @@ function declarationExtensions(filePath: string, content: string) {
 const TOKEN_SOURCES = [
   "primitives.css",
   "semantic.css",
+  "scopes.css",
   "component-utils.css",
   "themes/quiet.css",
   "themes/high-contrast.css",
@@ -81,9 +83,31 @@ function emitTokensCss() {
   };
 }
 
+// 완성된 테마의 CSS — dist/themes/<이름>.css. 방금 만든 모듈을 그대로 불러 만든다.
+function emitThemeCss() {
+  let outDir = "";
+  return {
+    name: "thewrong-ui:emit-theme-css",
+    apply: "build" as const,
+    configResolved(config: { root: string; build: { outDir: string } }) {
+      outDir = resolve(config.root, config.build.outDir);
+    },
+    closeBundle() {
+      if (!existsSync(join(outDir, "themes.cjs"))) return; // Storybook 빌드에는 없다.
+      const load = createRequire(join(outDir, "theme.cjs"));
+      const { buildThemeCss } = load("./theme.cjs");
+      mkdirSync(join(outDir, "themes"), { recursive: true });
+      for (const [name, theme] of Object.entries(load("./themes.cjs"))) writeFileSync(join(outDir, `themes/${name}.css`), buildThemeCss(theme).css);
+      // 글꼴 파일은 무거워 담지 않는다. 쓰는 앱이 글꼴 패키지를 설치하고 이 CSS를 불러온다.
+      const fonts = resolve(__dirname, "src/themes/fonts");
+      for (const file of readdirSync(fonts)) writeFileSync(join(outDir, `themes/${file.replace(".css", "-fonts.css")}`), readFileSync(join(fonts, file)));
+    }
+  };
+}
+
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
-  plugins: [react(), tailwindcss(), emitTokensCss(), dts({
+  plugins: [react(), tailwindcss(), emitTokensCss(), emitThemeCss(), dts({
     include: ["src"],
     // .d.ts는 산출물로 재방출하지 않되, 앰비언트 선언 파일(vite-env·css)은 dts 컴파일
     // 컨텍스트에 포함해야 import.meta.env / CSS side-effect import 타입이 해석된다.
@@ -110,6 +134,8 @@ export default defineConfig({
         index: resolve(__dirname, "src/index.ts"),
         hooks: resolve(__dirname, "src/hooks/index.ts"),
         lib: resolve(__dirname, "src/lib/index.ts"),
+        theme: resolve(__dirname, "src/theme/index.ts"),
+        themes: resolve(__dirname, "src/themes/index.ts"),
         ...componentEntries
       },
       formats: ["es", "cjs"]
@@ -150,6 +176,8 @@ export default defineConfig({
       test: {
         name: 'unit',
         environment: 'node',
+        // 브라우저를 여는 테스트는 CPU가 적은 CI에서 기본 5초를 넘길 수 있다.
+        testTimeout: 20000,
         include: ['src/**/*.test.ts', 'scripts/**/*.test.mjs', 'bin/**/*.test.mjs']
       }
     }, {

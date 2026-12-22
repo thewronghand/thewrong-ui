@@ -1,5 +1,7 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
+import type { CustomVariant } from "@/theme";
+
 /**
  * Badge 컴포넌트의 크기 타입
  */
@@ -20,7 +22,8 @@ export type BadgeColor =
   | "error"
   | "warning"
   | "info"
-  | "neutral";
+  | "neutral"
+  | CustomVariant<"badge">;
 
 /**
  * Badge 컴포넌트의 공통 Props
@@ -28,14 +31,17 @@ export type BadgeColor =
 export interface BadgeCommonProps {
   /**
    * Badge의 크기
+   * @default "medium"
    */
   size?: BadgeSize;
   /**
    * Badge의 스타일 (모양)
+   * @default "fill"
    */
   variant?: BadgeVariant;
   /**
    * Badge의 색상
+   * @default "neutral"
    */
   color?: BadgeColor;
   /**

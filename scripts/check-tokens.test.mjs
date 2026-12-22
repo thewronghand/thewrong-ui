@@ -156,6 +156,7 @@ describe("라이브러리 소스 범위", () => {
     expect(files).toContain("src/components/toast/ToastProvider.tsx");
     expect(files).toContain("src/index.ts");
     expect(files).not.toContain("src/lib/utils.ts");
+    expect(files.some((file) => file.startsWith("src/theme/"))).toBe(false);
     expect(files).not.toContain("src/lib/utils.test.ts");
     expect(files.some((file) => file.endsWith(".stories.tsx"))).toBe(false);
   });

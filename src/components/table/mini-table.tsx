@@ -1,5 +1,6 @@
 import { forwardRef, useMemo, useRef } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { cn } from "@/lib/utils";
 
@@ -36,9 +37,9 @@ export interface MiniTableProps<T>
   rowHeight?: number;
   /** 표 영역의 높이. */
   height?: number | string;
-  /** 표 모양. */
+  /** 표 모양. @default "default" */
   variant?: TableVariant;
-  /** 셀 크기. */
+  /** 셀 크기. @default "medium" */
   size?: TableSize;
   /** 행 부족 시 빈 행으로 채워 컨테이너 높이 유지. @default true */
   fillEmptyRows?: boolean;
@@ -163,7 +164,7 @@ export const MiniTable = forwardRef<
           <div className="relative flex flex-1 flex-col min-h-0">
             <div
               className={cn(
-                "pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-bg-surface/60 backdrop-blur-[2px] transition-opacity duration-150",
+                "pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-bg-surface/60 backdrop-blur-[2px] transition-opacity duration-(--duration-fast)",
                 isFetching ? "opacity-100" : "opacity-0",
               )}
               {...(isFetching
@@ -184,6 +185,7 @@ export const MiniTable = forwardRef<
                 </div>
               ) : (
                 <table
+                  {...slot("table", { variant, size })}
                   ref={tableRef}
                   // table-fixed는 base에 박혀있어 inline style만으론 못 이김 → 명시 클래스로 override.
                   className={cn(
@@ -218,11 +220,12 @@ export const MiniTable = forwardRef<
                       );
                     })}
                   </colgroup>
-                  <thead ref={theadRef} className={getTableHeaderClasses()}>
+                  <thead {...slot("table-header")} ref={theadRef} className={getTableHeaderClasses()}>
                     <tr>
                       {visibleColumns.map((column) => (
                         <th
                           key={column.key}
+                          {...slot("table-header-cell")}
                           className={cn(
                             getTableHeaderCellClasses(),
                             getColumnAlignClasses(column.align ?? "center"),
@@ -245,6 +248,7 @@ export const MiniTable = forwardRef<
                     {data.map((row, index) => (
                       <tr
                         key={getRowKey ? getRowKey(row, index) : index}
+                        {...slot("table-row", { selected: false, interactive: Boolean(onRowClick), empty: false })}
                         className={getRowClasses(row, index)}
                         onClick={() => onRowClick?.(row, index)}
                         style={rowHeight ? { height: `${rowHeight}px` } : undefined}
@@ -256,6 +260,7 @@ export const MiniTable = forwardRef<
                           return (
                             <td
                               key={column.key}
+                              {...slot("table-cell")}
                               // 잘림 없이 가로 스크롤로 다 보여주는 게 통계 카드 의도.
                               className={cn(
                                 getTableCellClassesNoTruncate(),
@@ -285,6 +290,7 @@ export const MiniTable = forwardRef<
                         return (
                           <tr
                             key={`empty-${i}`}
+                            {...slot("table-row", { selected: false, interactive: false, empty: true })}
                             data-empty-row
                             aria-hidden="true"
                             className={getStripedRowClasses(stripeIndex)}
@@ -297,6 +303,7 @@ export const MiniTable = forwardRef<
                             {visibleColumns.map((column) => (
                               <td
                                 key={column.key}
+                                {...slot("table-cell")}
                                 className={cn(
                                   getTableCellClassesNoTruncate(),
                                   column.hideOnMobile && "hidden md:table-cell",

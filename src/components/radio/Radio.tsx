@@ -10,6 +10,7 @@ import {
   type KeyboardEvent,
 } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 import type { RadioGroupProps, RadioItemProps } from "./types";
 
@@ -98,7 +99,7 @@ export function RadioGroup({
 
   return (
     <RadioGroupContext.Provider value={contextValue}>
-      <div className={className} style={style} {...props}>
+      <div {...slot("radio-group")} className={className} style={style} {...props}>
         {children}
       </div>
     </RadioGroupContext.Provider>
@@ -205,29 +206,32 @@ export const RadioItem = forwardRef<HTMLInputElement, RadioItemProps>(
           {...inputProps}
         />
         <span
+          {...slot("radio")}
           className={cn(
             "min-h-control-medium w-full items-center gap-slot-medium py-2 rounded-control-medium border-control border-border-subtle bg-bg-surface px-control-pad-medium text-fg-default outline-none transition-colors duration-control ease-control",
             contentAlignment === "center"
               ? "grid grid-cols-[auto_minmax(0,1fr)_auto]"
               : "flex",
             "peer-enabled:peer-hover:border-border-default peer-enabled:peer-hover:bg-bg-subtle",
-            "peer-checked:border-primary peer-checked:bg-primary-subtle",
+            "peer-checked:border-primary-indicator peer-checked:bg-primary-subtle",
             "peer-enabled:peer-checked:peer-hover:bg-primary-subtle",
             "peer-focus:ring-control peer-focus:ring-focus-primary peer-focus:ring-offset-2 peer-focus:ring-offset-bg-surface",
             "peer-disabled:border-border-subtle peer-disabled:bg-bg-disabled peer-disabled:text-fg-disabled",
             "peer-disabled:[&_[data-radio-indicator]]:border-border-default peer-disabled:[&_[data-radio-indicator]]:bg-bg-radio-disabled-indicator",
             "peer-disabled:[&_[data-radio-dot]]:bg-icon-disabled peer-disabled:[&_[data-radio-leading]]:text-icon-disabled",
-            "peer-checked:[&_[data-radio-dot]]:scale-50 peer-checked:[&_[data-radio-indicator]]:border-primary",
+            "peer-checked:[&_[data-radio-dot]]:scale-50 peer-checked:[&_[data-radio-indicator]]:border-primary-indicator",
           )}
         >
           <span
+            {...slot("radio-indicator")}
             aria-hidden="true"
             data-radio-indicator
             className="flex h-slot-icon-medium w-slot-icon-medium shrink-0 items-center justify-center rounded-full border-2 border-border-default bg-bg-surface transition-colors duration-control ease-control"
           >
             <span
+              {...slot("radio-dot")}
               data-radio-dot
-              className="h-slot-icon-medium w-slot-icon-medium scale-0 rounded-full bg-primary transition-transform duration-control ease-control"
+              className="h-slot-icon-medium w-slot-icon-medium scale-0 rounded-full bg-primary-indicator transition-transform duration-control ease-control"
             />
           </span>
           <span

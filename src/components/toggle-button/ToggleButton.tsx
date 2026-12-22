@@ -1,5 +1,6 @@
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { useControllable } from "@/components/_shared/use-controllable";
 import type { ButtonSize } from "@/components/button";
 import { cn } from "@/lib/utils";
@@ -54,6 +55,7 @@ export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(
     const [isPressed, setIsPressed] = useControllable(pressed, defaultPressed, onPressedChange);
     return (
       <button
+        {...slot("toggle-button", { size, pressed: isPressed })}
         {...props}
         ref={ref}
         type={type}

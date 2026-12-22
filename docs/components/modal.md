@@ -167,6 +167,22 @@ base `Modal`로 직접 내려가서 footer/bodyPadded prop을 자유롭게 쓸 �
 
 이전 이름(동작하지만 새 코드에는 쓰지 않는다): `isOpen` — `open`을 쓴다. 둘 다 주면 `open`이 우선한다.
 
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `modal` |  |
+| `modal-backdrop` |  |
+| `modal-handle` |  |
+| `modal-header` |  |
+| `modal-title` |  |
+| `modal-close` |  |
+| `modal-body` |  |
+| `modal-footer` |  |
+| `modal-sub-view` | `variant:full \| drawer` |
+| `modal-sub-view-header` |  |
+| `modal-sub-view-backdrop` |  |
+
 ## 타입
 
 ### StandardModalAction

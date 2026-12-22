@@ -1,6 +1,7 @@
 import { createElement, forwardRef, type ComponentPropsWithoutRef } from "react";
 
 import { GAP_CLASS, type LayoutGap } from "@/components/_shared/layout-gap";
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
 export interface StackProps extends ComponentPropsWithoutRef<"div"> {
@@ -56,6 +57,7 @@ const DEFAULT_ALIGN_CLASS = {
 export const Stack = forwardRef<HTMLDivElement, StackProps>(
   ({ direction = "column", gap = "medium", align, justify = "start", wrap = "nowrap", as = "div", className, ...props }, ref) =>
     createElement(as, {
+      ...slot("stack", { direction, gap }),
       ...props,
       ref,
       className: cn(

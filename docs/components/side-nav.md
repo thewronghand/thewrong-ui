@@ -36,6 +36,14 @@ import { SideNav } from "@thewrong/ui/side-nav";
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
 
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `side-nav` |  |
+| `side-nav-label` |  |
+| `side-nav-item` | `current`, `expanded`, `disabled` |
+
 ## 타입
 
 ### SideNavItem

@@ -1,3 +1,4 @@
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -22,13 +23,14 @@ export function PageTitle({ title, subtitle, className = "" }: Props) {
   // 두 항목 모두 `min-w-0`이라야 자식 `truncate`가 동작.
   return (
     <div
+      {...slot("page-title")}
       className={cn("flex min-w-0 items-baseline gap-x-3", className)}
     >
       <h1 className="min-w-0 shrink truncate text-base font-semibold text-fg-muted sm:text-lg">
         {title}
       </h1>
       {subtitle && (
-        <p className="min-w-0 shrink-3 truncate text-xs text-fg-subtle sm:text-sm">
+        <p {...slot("page-title-subtitle")} className="min-w-0 shrink-3 truncate text-xs text-fg-subtle sm:text-sm">
           {subtitle}
         </p>
       )}

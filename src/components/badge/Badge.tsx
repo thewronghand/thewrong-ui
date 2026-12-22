@@ -1,5 +1,6 @@
 import { forwardRef } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
 import type { BadgeProps } from "./types";
@@ -16,7 +17,7 @@ import {
  * @example
  * ```tsx
  * <Badge color="success">지급 완료</Badge>
- * <Badge color="warning" variant="line" size="small">검토 중</Badge>
+ * <Badge color="warning" variant="weak" size="small">검토 중</Badge>
  * ```
  */
 export const Badge = forwardRef<HTMLSpanElement | HTMLDivElement, BadgeProps>(
@@ -46,6 +47,7 @@ export const Badge = forwardRef<HTMLSpanElement | HTMLDivElement, BadgeProps>(
       >;
       return (
         <div
+          {...slot("badge", { variant, color, size })}
           ref={ref as React.ForwardedRef<HTMLDivElement>}
           className={classes}
           {...divProps}
@@ -57,6 +59,7 @@ export const Badge = forwardRef<HTMLSpanElement | HTMLDivElement, BadgeProps>(
 
     return (
       <span
+        {...slot("badge", { variant, color, size })}
         ref={ref as React.ForwardedRef<HTMLSpanElement>}
         className={classes}
         {...(restProps as React.ComponentPropsWithoutRef<"span">)}

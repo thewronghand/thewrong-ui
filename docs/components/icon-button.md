@@ -39,3 +39,9 @@ import { IconButton } from "@thewrong/ui/icon-button";
 | `loading` | `boolean` | `false` | 진행 중 표시. 포커스를 잃지 않도록 disabled 대신 aria-disabled로 클릭만 막는다. |
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `icon-button` | `variant:primary \| secondary \| tertiary \| danger`, `appearance:filled \| outlined \| transparent \| link`, `size:mini \| small \| medium \| large`, `shape:square \| circle`, `loading` |

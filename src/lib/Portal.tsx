@@ -1,6 +1,8 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { ThemedPortalContent } from "./theme-scope";
+
 export interface PortalProps {
   children: ReactNode;
   /** 렌더링할 요소의 id. 생략하면 `document.body`에 그린다. */
@@ -29,5 +31,5 @@ export function Portal({ children, containerId }: PortalProps) {
 
   if (!container) return null;
 
-  return createPortal(children, container);
+  return createPortal(<ThemedPortalContent>{children}</ThemedPortalContent>, container);
 }

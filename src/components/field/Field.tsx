@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { FieldContext } from "@/components/_shared/field-context";
 import { cn } from "@/lib/utils";
 import type { FieldProps } from "./types";
@@ -65,7 +66,7 @@ export function Field({
   const hasNodeRight = rightLabel != null && typeof rightLabel !== "string";
 
   return (
-    <div className={cn("space-y-1.5", className)}>
+    <div {...slot("field")} className={cn("space-y-1.5", className)}>
       <div
         className={cn(
           "flex items-center justify-between",
@@ -73,6 +74,7 @@ export function Field({
         )}
       >
         <label
+          {...slot("field-label")}
           htmlFor={htmlFor ?? controlIds[0]}
           className="block text-xs leading-4 font-medium text-fg-muted"
         >

@@ -1,5 +1,6 @@
 import { createContext, forwardRef, useContext, type ComponentPropsWithoutRef, type MouseEventHandler, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { renderDefaultLink } from "@/components/_shared/default-link";
 import type { RenderLink } from "@/components/_shared/render-link";
 import { cn } from "@/lib/utils";
@@ -38,7 +39,7 @@ export interface ListProps extends ComponentPropsWithoutRef<"ul"> {
 export const List = forwardRef<HTMLUListElement, ListProps>(
   ({ size = "medium", isDivided = false, className, ...props }, ref) => (
     <ListContext.Provider value={{ size, isDivided }}>
-      <ul role="list" {...props} ref={ref} className={cn("flex min-w-0 flex-col", className)} />
+      <ul {...slot("list", { size, divided: isDivided })} role="list" {...props} ref={ref} className={cn("flex min-w-0 flex-col", className)} />
     </ListContext.Provider>
   ),
 );
@@ -115,6 +116,7 @@ export const ListItem = forwardRef<HTMLLIElement, ListItemProps>(
 
     return (
       <li
+        {...slot("list-item", { size, interactive: isInteractive, selected: isSelected, disabled })}
         {...props}
         ref={ref}
         className={cn(

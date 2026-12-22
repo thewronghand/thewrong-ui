@@ -1,6 +1,9 @@
 /* 차분한 중립 테마 — 시맨틱 역할만 바꾼다. */
-[data-theme="quiet"] {
+/* 겹친 테마 처리는 src/theme/scope.ts와 같다. 라이트는 소비자가 [data-theme="quiet"]로 덮을 수 있게 특이도를 올리지 않는다. */
+[data-theme="quiet"],
+.light:where([data-theme="quiet"], [data-theme="quiet"] *):where(:not([data-theme="quiet"] [data-theme]:not([data-theme="quiet"]), [data-theme="quiet"] [data-theme]:not([data-theme="quiet"]) *), [data-theme="quiet"] [data-theme]:not([data-theme="quiet"]) [data-theme="quiet"], [data-theme="quiet"] [data-theme]:not([data-theme="quiet"]) [data-theme="quiet"] *) {
   --color-primary: #64748b;
+  --color-primary-indicator: var(--color-primary);
   --color-primary-hover: #334155;
   --color-primary-active: #1e293b;
   --color-primary-fg: #475569;
@@ -14,10 +17,10 @@
   --color-fg-subtle: #475569;
 }
 
-.dark[data-theme="quiet"],
-.dark [data-theme="quiet"],
-[data-theme="quiet"] .dark {
+[data-theme="quiet"][data-theme]:where(.dark, .dark *):where(:not(.dark .light, .dark .light *), .dark .light .dark, .dark .light .dark *),
+.dark.dark:where([data-theme="quiet"], [data-theme="quiet"] *):where(:not([data-theme="quiet"] [data-theme]:not([data-theme="quiet"]), [data-theme="quiet"] [data-theme]:not([data-theme="quiet"]) *), [data-theme="quiet"] [data-theme]:not([data-theme="quiet"]) [data-theme="quiet"], [data-theme="quiet"] [data-theme]:not([data-theme="quiet"]) [data-theme="quiet"] *) {
   --color-primary: #475569;
+  --color-primary-indicator: var(--color-primary);
   --color-primary-hover: #334155;
   --color-primary-active: #1e293b;
   --color-primary-fg: #e2e8f0;

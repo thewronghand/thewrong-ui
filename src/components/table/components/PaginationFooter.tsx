@@ -1,3 +1,4 @@
+import { slot } from "@/components/_shared/slot";
 import { Select } from "@/components/select";
 import { toPageSizeSelectOptions } from "../utils";
 
@@ -70,6 +71,7 @@ export function PaginationFooter({
 
   return (
     <nav
+      {...slot("table-footer")}
       aria-label="페이지 네비게이션"
       className="@container/pagebar group/footer flex flex-wrap items-center justify-between gap-x-3 gap-y-2 shrink-0"
     >

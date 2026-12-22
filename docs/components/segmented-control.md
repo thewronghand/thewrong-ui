@@ -53,6 +53,14 @@ import { SegmentedControl } from "@thewrong/ui/segmented-control";
 
 이전 이름(동작하지만 새 코드에는 쓰지 않는다): `onChange` — `onValueChange`를 쓴다. 인자는 같다.
 
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `segmented-control` |  |
+| `segmented-control-indicator` |  |
+| `segmented-control-option` |  |
+
 ## 타입
 
 ### SegmentedControlOption

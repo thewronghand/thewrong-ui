@@ -54,3 +54,9 @@ import { TimeInput, TimePicker } from "@thewrong/ui/time-picker";
 | `referenceClassName` | `string` |  | 트리거를 감싸는 요소의 클래스. 기본은 `w-full`. |
 
 이전 이름(동작하지만 새 코드에는 쓰지 않는다): `onApply` — `onValueChange`를 쓴다. 인자는 같다.
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `time-input` | `size:small \| medium`, `disabled` |

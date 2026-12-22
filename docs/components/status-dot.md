@@ -32,3 +32,10 @@ import { StatusDot } from "@thewrong/ui/status-dot";
 | `children` | `ReactNode` |  | 점 옆 글자. 색만으로는 뜻이 전달되지 않으므로 글자나 `aria-label` 중 하나를 꼭 준다. |
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `status-dot` | `color:neutral \| primary \| success \| warning \| error \| info`, `size:mini \| small \| medium` |
+| `status-dot-mark` | `color:neutral \| primary \| success \| warning \| error \| info` |

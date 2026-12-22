@@ -1,0 +1,26 @@
+import { describe, expect, it } from "vitest";
+
+import { buildThemeCss, describeContrastProblem } from "@/theme";
+
+import { contrast } from "@/theme/color";
+import type { ContrastProblem } from "@/theme/contrast";
+
+import * as themes from "./index";
+
+/** carrot은 채도 높은 주황 위에 흰 글자를 쓴다. 이 짝만 4.5:1 대신 2.9:1까지 허용한다. */
+const isBrandText = ({ foreground, background, ratio = 0 }: ContrastProblem) =>
+  foreground === "--color-fg-on-primary" && background.startsWith("--color-primary") && ratio > 2.9;
+
+describe("완성된 테마", () => {
+  it.each(Object.entries(themes))("%s는 이름이 같고 모든 짝이 대비 기준을 지킨다", (name, theme) => {
+    expect(theme.name).toBe(name);
+    const problems = buildThemeCss(theme).problems.filter((problem) => !(name === "carrot" && isBrandText(problem)));
+    expect(problems.map(describeContrastProblem)).toEqual([]);
+  });
+
+  it("carrot은 높은 대비를 고른 기기에서 주황 위의 흰 글자도 기준을 지킨다", () => {
+    const { tokens } = themes.carrot.conditions!.find(({ when }) => when.contrast === "more")!;
+    const colors = ["--color-primary", "--color-primary-hover", "--color-primary-active"] as const;
+    for (const color of colors) expect(contrast("#ffffff", tokens![color] as string), color).toBeGreaterThanOrEqual(4.5);
+  });
+});

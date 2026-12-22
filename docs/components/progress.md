@@ -32,3 +32,10 @@ Progress — 결정형 또는 불확정 진행률 바 원자.
 | `aria-label` | `string` |  | 접근성 이름. 시각적 라벨이 이미 화면에 있으면 소비처에서 함께 넘긴다. |
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `progress` | `size:small \| medium`, `indeterminate` |
+| `progress-bar` |  |

@@ -8,6 +8,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { slot } from "@/components/_shared/slot";
 
 interface SortableHeaderKeyboardDrag {
   setActivatorNodeRef: (element: HTMLElement | null) => void;
@@ -105,6 +106,7 @@ export function SortableHeaderCell({
   return (
     <SortableHeaderKeyboardDragContext.Provider value={keyboardDrag}>
       <Tag
+        {...slot("table-header-cell")}
         ref={setNodeRef as never}
         className={className}
         style={mergedStyle}

@@ -41,7 +41,7 @@ export const CustomFallback: Story = {
             className="rounded-control-medium border-control border-border-subtle bg-bg-subtle p-4 text-fg-default"
           >
             <p>내용을 표시할 수 없습니다.</p>
-            <button type="button" className="mt-3 text-primary" onClick={reset}>
+            <button type="button" className="mt-3 text-primary-fg" onClick={reset}>
               다시 열기
             </button>
           </div>

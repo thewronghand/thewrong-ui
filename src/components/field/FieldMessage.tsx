@@ -1,5 +1,6 @@
 import { useContext, useEffect, useId, type HTMLAttributes, type ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { FieldContext } from "@/components/_shared/field-context";
 import { AnimatedHeight } from "@/components/animated-height";
 
@@ -40,7 +41,7 @@ export function FieldMessage({
     [hasMessage, registerMessage, messageId],
   );
 
-  const message = children ? <div {...messageProps} id={registerMessage ? messageId : id}>{children}</div> : null;
+  const message = children ? <div {...slot("field-message")} {...messageProps} id={registerMessage ? messageId : id}>{children}</div> : null;
 
   if (!animated) return message;
 

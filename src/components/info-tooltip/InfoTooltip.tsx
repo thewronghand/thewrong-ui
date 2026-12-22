@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
 export interface InfoTooltipProps {
@@ -32,14 +33,15 @@ export function InfoTooltip({ content, position = "top" }: InfoTooltipProps) {
   return (
     <div className="relative inline-flex items-center group">
       {/* 아이콘 */}
-      <div className="w-3.5 h-3.5 rounded-full bg-primary flex items-center justify-center cursor-help hover:bg-primary-hover transition-colors">
-        <span className="text-[9px] font-bold text-fg-inverse">?</span>
+      <div {...slot("info-tooltip")} className="w-3.5 h-3.5 rounded-full bg-primary flex items-center justify-center cursor-help hover:bg-primary-hover transition-colors">
+        <span className="text-[9px] font-bold text-fg-on-primary">?</span>
       </div>
 
       {/* 툴팁 */}
       <div
+        {...slot("info-tooltip-content")}
         className={cn(
-          "absolute z-floating px-3 py-2 bg-bg-tooltip text-fg-tooltip text-xs rounded-tooltip shadow-overlay opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none w-64 whitespace-normal",
+          "absolute z-floating px-3 py-2 bg-bg-tooltip text-fg-tooltip text-xs rounded-tooltip shadow-overlay opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-control pointer-events-none w-64 whitespace-normal",
           positionClasses[position],
         )}
       >

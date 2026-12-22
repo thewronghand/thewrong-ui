@@ -1,5 +1,6 @@
 import { forwardRef, type ComponentPropsWithoutRef } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { GAP_CLASS, type LayoutGap } from "@/components/_shared/layout-gap";
 import { cn } from "@/lib/utils";
 
@@ -41,6 +42,7 @@ export const Grid = forwardRef<HTMLDivElement, GridProps>(
     const byBreakpoint = typeof columns === "number" ? { base: columns } : columns;
     return (
       <div
+        {...slot("grid", { gap })}
         {...props}
         ref={ref}
         className={cn(

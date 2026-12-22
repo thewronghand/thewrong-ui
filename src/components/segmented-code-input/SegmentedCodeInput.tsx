@@ -1,6 +1,7 @@
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "@/components/_shared/icons";
 import { type KeyboardEvent, useRef, useState } from "react";
 
+import { slot } from "@/components/_shared/slot";
 import { useFieldControl } from "@/components/_shared/field-context";
 import { Button } from "@/components/button";
 import { cn } from "@/lib/utils";
@@ -106,7 +107,7 @@ export function SegmentedCodeInput({
   };
 
   return (
-    <div className="relative flex w-full items-center justify-center">
+    <div {...slot("segmented-code-input", { variant })} className="relative flex w-full items-center justify-center">
       <div className={cn("relative isolate w-full max-w-[320px]", masked && "mx-12")}>
         <input
           ref={inputRef}
@@ -154,6 +155,7 @@ export function SegmentedCodeInput({
             return (
               <span
                 key={index}
+                {...slot("segmented-code-input-cell", { variant, active: isActive, invalid: hasError })}
                 data-code-slot
                 data-active={isActive || undefined}
                 className={cn(
@@ -167,8 +169,8 @@ export function SegmentedCodeInput({
                     ? "border-border-danger text-fg-danger"
                     : isActive
                       ? variant === "line"
-                        ? "border-primary"
-                        : "border-primary ring-control ring-focus-primary ring-offset-2 ring-offset-bg-surface"
+                        ? "border-primary-indicator"
+                        : "border-primary-indicator ring-control ring-focus-primary ring-offset-2 ring-offset-bg-surface"
                       : "border-border-subtle",
                 )}
               >
