@@ -1,7 +1,7 @@
 export interface FieldProps {
   /** 라벨 텍스트. */
   label: string;
-  /** 연결할 폼 컨트롤 id. 제공하면 label의 htmlFor로 전달된다. */
+  /** 연결할 폼 컨트롤 id. 라이브러리 컨트롤은 자동으로 연결되므로 네이티브 요소나 직접 만든 컨트롤에만 준다. */
   htmlFor?: string;
   /**
    * 라벨 우측 보조 텍스트 또는 노드(버튼·뱃지 등).

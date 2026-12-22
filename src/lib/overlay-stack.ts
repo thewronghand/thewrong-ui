@@ -30,6 +30,10 @@ function topEntry(): OverlayEntry | undefined {
   return top;
 }
 
+/**
+ * 열린 오버레이의 순서. 직접 만든 오버레이가 Modal·Drawer와 함께 ESC를 다툴 때 쓴다.
+ * 열릴 때 `push(id)`, 닫힐 때 `pop(id)`하고 `isTop(id)`일 때만 ESC에 반응한다.
+ */
 export const overlayStack = {
   /**
    * @param id 오버레이 식별자

@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 
 export interface PortalProps {
   children: ReactNode;
+  /** 렌더링할 요소의 id. 생략하면 `document.body`에 그린다. */
   containerId?: string;
 }
 

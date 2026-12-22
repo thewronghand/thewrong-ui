@@ -1,16 +1,25 @@
 import { Eye, EyeOff } from "lucide-react";
 import { type KeyboardEvent, useRef, useState } from "react";
 
+import { useFieldControl } from "@/components/_shared/field-context";
 import { Button } from "@/components/button";
 import { cn } from "@/lib/utils";
 import { normalizeCode, pasteCode } from "./code-utils";
 
 export interface SegmentedCodeInputProps {
+  /** 입력된 숫자. */
   value: string;
-  onChange: (value: string) => void;
+  /** 숫자만 남긴 새 값으로 호출한다. */
+  onValueChange?: (value: string) => void;
+  /** @deprecated `onValueChange`를 쓴다. 인자는 같다. */
+  onChange?: (value: string) => void;
+  /** 자릿수. */
   length?: number;
+  /** 오류 색으로 바꾸고 `aria-invalid`를 준다. */
   hasError?: boolean;
+  /** 추가로 연결할 설명 요소의 id. `FieldMessage`는 자동으로 연결된다. */
   describedBy?: string;
+  /** 마운트될 때 포커스한다. */
   autoFocus?: boolean;
   /**
    * 숨겨진 실제 input의 keydown 핸들러. `<form>` 안에 놓이면 Enter가 자동으로
@@ -18,11 +27,10 @@ export interface SegmentedCodeInputProps {
    * 없다. 그런 호출부가 Enter를 직접 처리할 수 있게 열어둔다.
    */
   onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
-  /** 숨겨진 실제 input의 `id`. 같은 화면에 여러 인스턴스(코드·코드 확인 등)가
-   * 있을 수 있으므로 호출부가 고유값을 넘긴다. */
-  id: string;
-  /** 숨겨진 실제 input의 접근성 라벨. */
-  "aria-label": string;
+  /** 숨겨진 실제 input의 `id`. 생략하면 고유한 값을 만든다. */
+  id?: string;
+  /** 숨겨진 실제 input의 접근성 이름. `Field` 안에서는 생략하면 Field의 라벨을 쓴다. */
+  "aria-label"?: string;
   /**
    * 값 마스킹 여부. 기본값 `true`(마스킹 + 눈 토글).
    *
@@ -58,6 +66,7 @@ const DEFAULT_MASK_TOGGLE_LABELS = {
 export function SegmentedCodeInput({
   onKeyDown,
   value,
+  onValueChange,
   onChange,
   length = 6,
   hasError = false,
@@ -70,6 +79,16 @@ export function SegmentedCodeInput({
   "aria-label": ariaLabel,
   maskToggleLabels = DEFAULT_MASK_TOGGLE_LABELS,
 }: SegmentedCodeInputProps) {
+  const { controlProps } = useFieldControl({
+    id,
+    "aria-label": ariaLabel,
+    "aria-describedby": describedBy,
+    "aria-invalid": hasError,
+  });
+  const emitChange = (next: string) => {
+    onValueChange?.(next);
+    onChange?.(next);
+  };
   const inputRef = useRef<HTMLInputElement>(null);
   const [isFocused, setIsFocused] = useState(false);
   // `masked=false`면 토글 자체가 없으므로 항상 평문이다. 토글이 있는
@@ -91,14 +110,11 @@ export function SegmentedCodeInput({
       <div className={cn("relative isolate w-full max-w-[320px]", masked && "mx-12")}>
         <input
           ref={inputRef}
-          id={id}
+          {...controlProps}
           type={isMasked ? "password" : "text"}
           inputMode="numeric"
           pattern="[0-9]*"
           autoComplete="one-time-code"
-          aria-label={ariaLabel}
-          aria-invalid={hasError}
-          aria-describedby={describedBy}
           value={value}
           maxLength={length}
           autoFocus={autoFocus}
@@ -114,7 +130,7 @@ export function SegmentedCodeInput({
           onPaste={(event) => {
             event.preventDefault();
             const target = event.currentTarget;
-            onChange(
+            emitChange(
               pasteCode(
                 value,
                 event.clipboardData.getData("text"),
@@ -126,7 +142,7 @@ export function SegmentedCodeInput({
             moveCaretToEnd();
           }}
           onChange={(event) => {
-            onChange(normalizeCode(event.target.value, length));
+            emitChange(normalizeCode(event.target.value, length));
           }}
         />
         {/* 칸 폭은 고정하고 남는 폭은 간격이 흡수한다 — `flex-1`로 늘리면

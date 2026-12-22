@@ -35,6 +35,7 @@ import {
   SLOT_GAP_CLASS,
   SLOT_ICON_SIZE_CLASS,
 } from "@/components/_shared/form-size-tokens";
+import { useFieldControl } from "@/components/_shared/field-context";
 import {
   FLOATING_OUTLINE_PADDING_CLASS,
   getFloatingLabelColor,
@@ -69,6 +70,7 @@ import type { SelectCommonProps, SelectOption } from "./types";
  */
 type SelectSearchProps =
   | {
+      /** 트리거에 직접 입력해 옵션을 거른다. @default false */
       searchable?: false;
       searchPlaceholder?: never;
       onSearchChange?: never;
@@ -123,7 +125,9 @@ type SelectBaseProps = Omit<
    */
   value: string;
   /** 값 변경 콜백. clearable로 비울 때도 빈 문자열로 호출. */
-  onChange: (value: string) => void;
+  onValueChange?: (value: string) => void;
+  /** @deprecated `onValueChange`를 쓴다. 인자는 같다. */
+  onChange?: (value: string) => void;
   /**
    * 드롭다운 패널 추가 className. 긴 라벨이 패널을 뷰포트 밖으로 밀어내지 않도록 인라인 maxWidth가
    * 패널 폭을 `max(트리거 폭, min(가용 폭, 420px))`로 제한하므로 `max-w-*`/`min-w-*`로
@@ -153,9 +157,15 @@ type SelectBaseProps = Omit<
 type SelectProps = SelectBaseProps & SelectSearchProps;
 
 /**
+ * ref 타입은 trigger element를 가리킨다. searchable=false면 button, searchable=true면 input.
+ * 외부에서 보통 `.focus()` 정도만 사용하므로 union으로 정직하게 노출.
+ */
+export type SelectTriggerRef = HTMLButtonElement | HTMLInputElement;
+
+/**
  * 단일 선택 Select. floating-ui 기반으로 트리거 폭과 패널 폭이 정합되며 a11y 표준 키보드 동작을 갖춘다.
  *
- * - 트리거 외관(슬롯/사이즈/variant)은 Input과 동일 토큰을 공유 (`shared/ui/input/utils`).
+ * - 트리거 외관(슬롯/사이즈/variant)은 Input과 동일 토큰을 공유.
  * - searchable: 옵션 안 검색 input. `onSearchChange` 제공 시 외부 검색(서버), 미제공 시 클라이언트 필터.
  * - 열면 고른 값에서 시작하고 그 옵션이 보이게 스크롤한다. 값이 없거나 비활성이면 고를 수 있는 첫 옵션에서 시작한다.
  *   시작 위치는 열 때 한 번만 정하므로 열린 동안 옵션이 뒤에 추가돼도 옮긴 위치를 유지한다.
@@ -164,35 +174,29 @@ type SelectProps = SelectBaseProps & SelectSearchProps;
  *   (활성 행에 `⇧↵` 힌트). 버튼은 포인터 전용이고 보조기술에는 옵션 설명·`aria-keyshortcuts`로 노출한다(listbox는 option만 담는다).
  * - 옵션의 `status`: 액션 자리의 상태 표시(예: 설치 진행 "37%").
  *
- * 자유 입력(옵션 외 값 허용)은 후속 `Autocomplete`로 분리.
- *
  * @example
  * ```tsx
  * <Select
- *   variant="box"
  *   options={[{ value: "kr", label: "한국" }]}
  *   value={value}
- *   onChange={setValue}
+ *   onValueChange={setValue}
  *   placeholder="국가 선택"
  * />
  * ```
  */
-/**
- * ref 타입은 trigger element를 가리킨다. searchable=false면 button, searchable=true면 input.
- * 외부에서 보통 `.focus()` 정도만 사용하므로 union으로 정직하게 노출.
- */
-export type SelectTriggerRef = HTMLButtonElement | HTMLInputElement;
-
 export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
   {
     options,
     value,
+    onValueChange,
     onChange,
-    variant,
-    selectSize = "medium",
+    variant = "box",
+    size,
+    selectSize: deprecatedSize,
     label,
     "aria-label": ariaLabel,
     "aria-labelledby": ariaLabelledBy,
+    "aria-describedby": ariaDescribedBy,
     labelOption = "appear",
     labelMode,
     floatingLabelFilled = false,
@@ -225,6 +229,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
   },
   ref,
 ) {
+  const selectSize = size ?? deprecatedSize ?? "medium";
   const [internalOpen, setInternalOpen] = useState(false);
   const isOpen = open ?? internalOpen;
   const setIsOpen = (next: boolean) => {
@@ -247,8 +252,6 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
     useState<HTMLDivElement | null>(null);
   // a11y: aria-controls / aria-activedescendant 연결용 안정 ID.
   const listboxId = useId();
-  const generatedId = useId();
-  const triggerId = id ?? generatedId;
   const optionId = (index: number) => `${listboxId}-opt-${index}`;
   const activeOptionId =
     activeIndex !== null ? optionId(activeIndex) : undefined;
@@ -461,7 +464,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
   };
 
   const handleSelect = (optionValue: string) => {
-    onChange(optionValue);
+    emitChange(optionValue);
     setIsOpen(false);
   };
 
@@ -479,7 +482,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
 
   const handleClear = (e: React.MouseEvent) => {
     e.stopPropagation();
-    onChange("");
+    emitChange("");
     setSearchQuery("");
     resetActive();
   };
@@ -491,7 +494,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
     if (searchable || !clearable || disabled || !filled || isOpen) return;
     if (e.key === "Backspace" || e.key === "Delete") {
       e.preventDefault();
-      onChange("");
+      emitChange("");
       resetActive();
     }
   };
@@ -530,7 +533,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
       (!isOpen || searchQuery === "")
     ) {
       e.preventDefault();
-      onChange("");
+      emitChange("");
       resetActive();
     }
   };
@@ -550,6 +553,21 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
   const showLabel =
     !isFloating &&
     (labelOption === "sustain" || (labelOption === "appear" && filled));
+  const { helpId, controlProps } = useFieldControl({
+    id,
+    label,
+    isLabelVisible: isFloating || showLabel,
+    hasHelp: Boolean(help),
+    hasError,
+    "aria-label": ariaLabel,
+    "aria-labelledby": ariaLabelledBy,
+    "aria-describedby": ariaDescribedBy,
+  });
+  const triggerId = controlProps.id;
+  const emitChange = (next: string) => {
+    onValueChange?.(next);
+    onChange?.(next);
+  };
   // 비-searchable: button 트리거 라벨. searchable: input value(아래 inlineSearchValue)로 별도 처리.
   // 쉬는 플로팅 라벨이 placeholder 자리를 대신하므로 그동안 placeholder는 그리지 않는다.
   const triggerText = selectedOption
@@ -674,11 +692,9 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
                   (ref as React.RefObject<SelectTriggerRef | null>).current =
                     node;
               }}
-              id={triggerId}
               type="text"
               role="combobox"
-              aria-label={ariaLabel}
-              aria-labelledby={ariaLabelledBy}
+              {...controlProps}
               // 닫힌 상태에선 input이 selected.label만 보여주는 "chip" 역할.
               // 사용자가 native로 글자 지우는 게 아니라, Backspace/Delete로 selected 통째 클리어해야 자연스러움.
               // 열린 상태에선 readonly 해제해 자유 검색.
@@ -791,7 +807,6 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
                 (ref as React.RefObject<SelectTriggerRef | null>).current =
                   node;
             }}
-            id={triggerId}
             type="button"
             disabled={disabled}
             aria-haspopup="listbox"
@@ -804,8 +819,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
               onFocus: () => setIsTriggerFocused(true),
               onBlur: () => setIsTriggerFocused(false),
             })}
-            aria-label={ariaLabel}
-            aria-labelledby={ariaLabelledBy}
+            {...controlProps}
             className={cn(
               isFloating ? FLOATING_TRIGGER_CLASS[selectSize] : variantClasses,
               "flex w-full min-w-0 items-center",
@@ -1061,7 +1075,11 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
           </FloatingFocusManager>
         </FloatingPortal>
       )}
-      {help && <div className={getInputHelpClasses(hasError)}>{help}</div>}
+      {help && (
+        <div id={helpId} className={getInputHelpClasses(hasError)}>
+          {help}
+        </div>
+      )}
     </div>
   );
 });

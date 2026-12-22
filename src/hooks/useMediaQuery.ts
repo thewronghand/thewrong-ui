@@ -31,6 +31,7 @@ export function useMediaQuery(query: string): boolean {
  */
 export const MOBILE_MEDIA_QUERY = "(max-width: 639px)";
 
+/** 화면 폭이 640px 미만인지. 라이브러리의 모바일 분기와 같은 기준이다. */
 export function useIsMobile(): boolean {
   return useMediaQuery(MOBILE_MEDIA_QUERY);
 }

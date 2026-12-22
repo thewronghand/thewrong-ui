@@ -55,12 +55,15 @@ export interface InputFormat {
 export interface InputCommonProps {
   /**
    * 텍스트 필드의 모양
+   * @default "box"
    */
-  variant: InputVariant;
+  variant?: InputVariant;
   /**
-   * 사이즈 — box variant에서만 동작.
+   * 사이즈 — box variant에서만 동작. 숫자를 주면 네이티브 `size`(글자 수 폭) 속성으로 전달한다.
    * @default 'medium'
    */
+  size?: InputSize | number;
+  /** @deprecated `size`를 쓴다. 둘 다 주면 `size`가 우선한다. */
   inputSize?: InputSize;
   /**
    * 텍스트 필드의 상단의 라벨
@@ -155,7 +158,7 @@ export interface InputCommonProps {
 export interface InputProps
   extends Omit<
       ComponentPropsWithoutRef<"input">,
-      "color" | "value" | "defaultValue"
+      "color" | "value" | "defaultValue" | "size"
     >,
     InputCommonProps {
   /**
@@ -166,4 +169,6 @@ export interface InputProps
    * 기본값
    */
   defaultValue?: InputValue;
+  /** 값이 바뀌면 새 값을 문자열로 전달한다. `format`을 쓰면 포맷을 벗긴 원본 값이다. 이벤트가 필요하면 `onChange`를 쓴다. */
+  onValueChange?: (value: string) => void;
 }

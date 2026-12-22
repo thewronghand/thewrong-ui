@@ -1,0 +1,9 @@
+---
+title: Toast
+category: 오버레이
+summary: 자동으로 사라지는 알림
+---
+
+- 앱 루트에 `ToastProvider`를 한 번 두고 `toast.success(글)`, `toast.error(글)`을 부른다.
+- 사용자의 결정이 필요하면 `ActionToast`를 쓴다.
+- `toast`는 이 패키지에서 가져온다. `react-hot-toast`에서 직접 가져오면 인스턴스가 갈려 보이지 않을 수 있다.

@@ -1,50 +1,18 @@
-import { existsSync, readdirSync } from "node:fs";
-import { homedir } from "node:os";
-import { join, resolve } from "node:path";
-import react from "@vitejs/plugin-react";
-import tailwindcss from "@tailwindcss/vite";
-import { chromium } from "playwright";
-import { createServer } from "vite";
+import { resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-let server;
+import { startFixtureBrowser } from "./fixture-browser.mjs";
+
+let fixture;
 let browser;
 let base;
 
-function executablePath() {
-  if (existsSync(chromium.executablePath())) return chromium.executablePath();
-  // macOS에서는 Chromium 본체 없이 설치된 Playwright headless shell도 사용한다.
-  // 둘 다 없으면 기본 경로로 실행해 README의 Chromium 설치 안내에 맞게 오류를 노출한다.
-  const cache = join(homedir(), "Library/Caches/ms-playwright");
-  const dirs = existsSync(cache) ? readdirSync(cache)
-    .filter((name) => name.startsWith("chromium_headless_shell-"))
-    .sort((a, b) => Number(b.split("-")[1]) - Number(a.split("-")[1])) : [];
-  for (const dir of dirs) {
-    for (const arch of ["mac-arm64", "mac-x64"]) {
-      const candidate = join(cache, dir, `chrome-headless-shell-${arch}`, "chrome-headless-shell");
-      if (existsSync(candidate)) return candidate;
-    }
-  }
-  return undefined;
-}
-
 beforeAll(async () => {
-  server = await createServer({
-    configFile: false,
-    plugins: [react(), tailwindcss()],
-    resolve: { alias: { "@": resolve(process.cwd(), "src") }, dedupe: ["react", "react-dom"] },
-    server: { host: "127.0.0.1", port: 0 },
-    logLevel: "silent",
-  });
-  await server.listen();
-  base = server.resolvedUrls.local[0];
-  browser = await chromium.launch({ executablePath: executablePath() });
+  fixture = await startFixtureBrowser();
+  ({ browser, base } = fixture);
 }, 30000);
 
-afterAll(async () => {
-  await browser?.close();
-  await server?.close();
-});
+afterAll(() => fixture?.close());
 
 async function open() {
   const page = await browser.newPage();

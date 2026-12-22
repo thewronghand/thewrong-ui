@@ -1,0 +1,182 @@
+import { forwardRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { createRoot } from "react-dom/client";
+
+import { Button } from "@/components/button";
+import { DateInput } from "@/components/date-input";
+import { DatePicker, DateRangePicker, MonthPicker } from "@/components/date-picker";
+import { Drawer } from "@/components/drawer";
+import { Field, FieldMessage } from "@/components/field";
+import { DecimalInput, Input } from "@/components/input";
+import { Modal, StandardModal } from "@/components/modal";
+import { Popover } from "@/components/popover";
+import { SegmentedCodeInput } from "@/components/segmented-code-input";
+import { SegmentedControl } from "@/components/segmented-control";
+import { MultiSelect, Select } from "@/components/select";
+import { TableCheckbox } from "@/components/table-checkbox";
+import { Textarea } from "@/components/textarea";
+import { TimeInput } from "@/components/time-picker";
+import "@/styles/index.css";
+
+const options = [
+  { value: "a", label: "첫 항목" },
+  { value: "b", label: "둘째 항목" },
+];
+
+function Region({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <section aria-label={name} className="space-y-3 p-4">
+      {children}
+    </section>
+  );
+}
+
+// 제출·로딩 검증용. 저장을 누르면 fixture 밖에서 끝내기 전까지 로딩을 유지한다.
+function Buttons() {
+  const [submits, setSubmits] = useState(0);
+  const [clicks, setClicks] = useState(0);
+  const [parentClicks, setParentClicks] = useState(0);
+  const [loading, setLoading] = useState(false);
+  return (
+    <Region name="버튼">
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          setSubmits((count) => count + 1);
+        }}
+      >
+        <input aria-label="폼 입력" />
+        <Button>기본 버튼</Button>
+        <div onClick={() => setParentClicks((count) => count + 1)}>
+          <Button
+            type="submit"
+            loading={loading}
+            onClick={() => setClicks((count) => count + 1)}
+          >
+            저장
+          </Button>
+        </div>
+      </form>
+      <button type="button" onClick={() => setLoading((value) => !value)}>
+        로딩 전환
+      </button>
+      <output data-testid="submits">{submits}</output>
+      <output data-testid="clicks">{clicks}</output>
+      <output data-testid="parent-clicks">{parentClicks}</output>
+    </Region>
+  );
+}
+
+function Fields() {
+  const [hasError, setHasError] = useState(false);
+  const message = hasError && <FieldMessage>오류 설명</FieldMessage>;
+  return (
+    <Region name="필드">
+      <Field label="이름"><Input hasError={hasError} />{message}</Field>
+      <Field label="금액"><DecimalInput hasError={hasError} />{message}</Field>
+      <Field label="메모"><Textarea hasError={hasError} />{message}</Field>
+      <Field label="국가"><Select options={options} value="" hasError={hasError} />{message}</Field>
+      <Field label="검색 국가"><Select options={options} value="" searchable hasError={hasError} />{message}</Field>
+      <Field label="태그"><MultiSelect options={options} value={[]} hasError={hasError} />{message}</Field>
+      <Field label="날짜"><DateInput value="" hasError={hasError} />{message}</Field>
+      <Field label="시각"><TimeInput value="" precision="minute" aria-invalid={hasError} />{message}</Field>
+      <Field label="인증번호"><SegmentedCodeInput value="" hasError={hasError} />{message}</Field>
+      <Field label="직접 연결" htmlFor="manual"><input id="manual" /></Field>
+      <Input label="자체 라벨" labelOption="sustain" help="자체 도움말" />
+      <Textarea label="숨은 라벨" />
+      <Select label="숨은 선택 라벨" options={options} value="" help="선택 도움말" />
+      <button type="button" onClick={() => setHasError((value) => !value)}>
+        오류 전환
+      </button>
+    </Region>
+  );
+}
+
+const CustomButton = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement>>(
+  function CustomButton(props, ref) {
+    return <button type="button" {...props} ref={ref} />;
+  },
+);
+
+function Popovers() {
+  const [log, setLog] = useState<string[]>([]);
+  const [open, setOpen] = useState(false);
+  const add = (entry: string) => setLog((entries) => [...entries, entry]);
+  return (
+    <Region name="팝오버">
+      <button type="button">앞</button>
+      <Popover
+        trigger={<Button onClick={() => add("click")}>버튼 트리거</Button>}
+        onOpenChange={(next) => add(String(next))}
+        content="버튼 내용"
+      />
+      <Popover
+        trigger={(props) => <CustomButton {...props}>직접 만든 트리거</CustomButton>}
+        content="직접 만든 내용"
+      />
+      <Popover trigger={<span>글자 트리거</span>} content="글자 내용" />
+      <button type="button">뒤</button>
+      <Popover open={open} trigger={<Button>제어 트리거</Button>} onOpenChange={(next) => add(`요청 ${next}`)} content="제어 내용" />
+      <button type="button" onClick={() => setOpen((value) => !value)}>제어 전환</button>
+      <output>{log.join(",")}</output>
+    </Region>
+  );
+}
+
+// 새 이름과 이전 이름이 같은 값으로 함께 불리는지 확인한다.
+function Names() {
+  const [log, setLog] = useState<string[]>([]);
+  const both = (name: string) => ({
+    onValueChange: (value: unknown) => setLog((entries) => [...entries, `${name}:new:${JSON.stringify(value)}`]),
+    onChange: (value: unknown) => setLog((entries) => [...entries, `${name}:old:${JSON.stringify(value)}`]),
+  });
+  const apply = (name: string) => {
+    const { onValueChange, onChange } = both(name);
+    return { onValueChange, onApply: onChange };
+  };
+  const [overlay, setOverlay] = useState<string | null>(null);
+  const overlayProps = (name: string) => ({
+    open: overlay === name,
+    onOpenChange: (next: boolean) => {
+      setLog((entries) => [...entries, `${name}:open:${next}`]);
+      setOverlay(next ? name : null);
+    },
+    onClose: () => setLog((entries) => [...entries, `${name}:close`]),
+    title: name,
+  });
+  return (
+    <Region name="이름 규칙">
+      <Select aria-label="선택" options={options} value="" {...both("select")} />
+      <MultiSelect aria-label="다중 선택" options={options} value={[]} {...both("multi")} />
+      <DateInput ariaLabel="날짜 입력" value="" {...both("date")} />
+      <TimeInput ariaLabel="시각 입력" value="" precision="minute" {...both("time")} />
+      <SegmentedCodeInput aria-label="코드" value="" {...both("code")} />
+      <SegmentedControl aria-label="주기" value="a" options={options} {...both("segmented")} />
+      <DatePicker value="2026-11-10" {...apply("date-picker")}><Button>날짜 열기</Button></DatePicker>
+      <DateRangePicker value={{ from: "2026-11-10", to: "2026-11-12" }} {...apply("range")}><Button>범위 열기</Button></DateRangePicker>
+      <MonthPicker value={{ year: 2026, month: 11 }} {...both("month")}><Button>월 열기</Button></MonthPicker>
+      <TableCheckbox
+        ariaLabel="행 선택"
+        checked={false}
+        onCheckedChange={(checked) => setLog((entries) => [...entries, `row:new:${checked}`])}
+        onChange={(checked) => setLog((entries) => [...entries, `row:old:${checked}`])}
+      />
+      {["modal", "standard", "drawer"].map((name) => (
+        <button key={name} type="button" onClick={() => setOverlay(name)}>{name} 열기</button>
+      ))}
+      <Modal {...overlayProps("modal")}>본문</Modal>
+      <StandardModal {...overlayProps("standard")}>본문</StandardModal>
+      <Drawer {...overlayProps("drawer")}>본문</Drawer>
+      <output>{log.join(" ")}</output>
+      <button type="button" onClick={() => setLog([])}>기록 지우기</button>
+    </Region>
+  );
+}
+
+createRoot(document.getElementById("root")!).render(
+  <main>
+    <Buttons />
+    <Fields />
+    <Popovers />
+    <Names />
+  </main>,
+);

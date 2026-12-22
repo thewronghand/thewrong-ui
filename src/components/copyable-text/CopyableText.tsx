@@ -18,6 +18,7 @@ export interface CopyableTextProps {
    * packages는 도메인 단어를 소유하지 않으므로 호출부가 넘긴 문자열을 그대로 쓴다.
    */
   label?: string;
+  /** 바깥 요소에 병합하는 클래스. */
   className?: string;
   /** 값 옆이 아닌 폼 컨트롤의 trailing slot에 놓을 때 아이콘만 표시한다. */
   iconOnly?: boolean;

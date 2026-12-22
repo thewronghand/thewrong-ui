@@ -38,6 +38,9 @@ const Spinner = () => (
  * 기본 버튼. `variant`(primary/secondary/tertiary/danger) × `appearance`(filled/outlined/transparent)
  * × `size`(mini/small/medium/large) 조합으로 표현한다.
  *
+ * - `type`의 기본값은 `"button"`이다. 폼을 제출하는 버튼에는 `type="submit"`을 준다.
+ * - `loading`이거나 `clickThrottleMs`로 막힌 동안에는 네이티브 `disabled` 대신 `aria-disabled`를 써서 키보드 포커스를 유지한다.
+ *   `disabled`를 함께 주면 포커스가 빠지므로 로딩에는 `loading`만 준다.
  * - 저장·정산·전송 같은 **비가역 async 액션**에는 `clickThrottleMs`로 더블클릭을 막는다.
  * - 모달 푸터·모바일 등 부모 폭을 채워야 하면 `display="block"`.
  * - 시각은 버튼이지만 실제 이동이 필요하면 `as="a"` + `href`(링크로 렌더, loading/disabled 동일 동작).
@@ -53,7 +56,7 @@ const Spinner = () => (
  * ```tsx
  * <Button onClick={save}>저장</Button>
  * <Button variant="danger" appearance="outlined" onClick={remove}>삭제</Button>
- * <Button display="block" loading={isSaving} clickThrottleMs={1000} onClick={submit}>제출</Button>
+ * <Button display="block" loading={isSaving} clickThrottleMs={1000} type="submit">제출</Button>
  * <Button as="a" href="/list">목록으로</Button>
  * ```
  */
@@ -97,8 +100,10 @@ export const Button = forwardRef<
   );
 
   const isLink = "as" in props && props.as === "a";
-  const disabled = "disabled" in props ? props.disabled : false;
-  const isDisabled = disabled || loading || isThrottled;
+  const disabled = "disabled" in props ? Boolean(props.disabled) : false;
+  // 로딩·연타 방지로 잠시 막힌 상태. 네이티브 disabled로 만들면 포커스가 body로 빠지므로 aria로만 막는다.
+  const isPending = loading || isThrottled;
+  const isDisabled = disabled || isPending;
 
   const classes = cn(
     getButtonBaseClasses(appearance, variant),
@@ -134,9 +139,11 @@ export const Button = forwardRef<
       <a
         ref={ref as React.ForwardedRef<HTMLAnchorElement>}
         className={classes}
-        aria-disabled={isDisabled}
-        tabIndex={isDisabled ? -1 : linkProps.tabIndex}
         {...linkProps}
+        aria-disabled={isDisabled}
+        aria-busy={loading ? true : linkProps["aria-busy"]}
+        // 로딩 중에는 포커스를 유지해야 하므로 비활성일 때만 탭 순서에서 뺀다.
+        tabIndex={disabled ? -1 : linkProps.tabIndex}
         onClick={handleLinkClick}
       >
         {appearance === "link" && (loading || leadingIcon) ? (
@@ -150,10 +157,15 @@ export const Button = forwardRef<
     );
   }
 
-  const buttonProps = restProps as Omit<ButtonBaseProps, keyof ButtonCommonProps>;
+  const { type = "button", ...buttonProps } = restProps as Omit<
+    ButtonBaseProps,
+    keyof ButtonCommonProps
+  >;
   const handleButtonClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (isDisabled) {
+      // 네이티브 disabled 버튼처럼 폼 제출과 부모의 onClick도 일어나지 않게 한다.
       e.preventDefault();
+      e.stopPropagation();
       return;
     }
     startThrottle();
@@ -162,10 +174,14 @@ export const Button = forwardRef<
 
   return (
     <button
-      ref={ref as React.ForwardedRef<HTMLButtonElement>}
-      className={classes}
-      disabled={isDisabled}
       {...buttonProps}
+      ref={ref as React.ForwardedRef<HTMLButtonElement>}
+      type={type}
+      className={classes}
+      disabled={disabled}
+      aria-disabled={isPending ? true : buttonProps["aria-disabled"]}
+      aria-busy={loading ? true : buttonProps["aria-busy"]}
+      data-pending={isPending && !disabled ? "" : undefined}
       onClick={handleButtonClick}
     >
       {appearance === "link" && (loading || leadingIcon) ? (

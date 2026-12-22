@@ -38,8 +38,13 @@ export type { MonthRange } from "./month-range-utils";
 
 export interface MonthRangePickerProps {
   children: ReactElement;
+  /** 선택된 월 범위. 생략하면 미선택. */
   value?: MonthRange;
-  onApply: (range: MonthRange) => void;
+  /** 적용을 누르면 새 값으로 호출한다. */
+  onValueChange?: (value: MonthRange) => void;
+  /** @deprecated `onValueChange`를 쓴다. 인자는 같다. */
+  onApply?: (range: MonthRange) => void;
+  /** 트리거로 열지 못하게 한다. */
   disabled?: boolean;
   /** 이미 바텀시트 안이면 모바일에서도 popover를 사용한다. 생략하면 Modal 안에서 자동 적용되며, false를 명시하면 시트를 유지한다. */
   disableMobileSheet?: boolean;
@@ -210,6 +215,7 @@ function MonthPanel({
 export function MonthRangePicker({
   children,
   value,
+  onValueChange,
   onApply,
   disabled = false,
   disableMobileSheet,
@@ -292,7 +298,8 @@ export function MonthRangePicker({
           initialFocusRef={initialFocusRef}
           onClose={() => setIsOpen(false)}
           onApply={(next) => {
-            onApply(next);
+            onValueChange?.(next);
+            onApply?.(next);
             setIsOpen(false);
           }}
         />

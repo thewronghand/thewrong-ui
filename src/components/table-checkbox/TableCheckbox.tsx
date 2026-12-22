@@ -4,13 +4,19 @@ import { Check, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface Props {
+  /** 선택 여부. */
   checked: boolean;
   /** 일부만 선택된 상태(전체선택 헤더용). true이면 가로선 아이콘 표시. */
   indeterminate?: boolean;
+  /** 누를 수 없게 한다. */
   disabled?: boolean;
+  /** 누르면 새 선택 여부로 호출한다. */
+  onCheckedChange?: (checked: boolean) => void;
+  /** @deprecated `onCheckedChange`를 쓴다. 인자는 같다. */
   onChange?: (checked: boolean) => void;
   /** 드래그 선택 등 부모가 클릭을 가로챌 때 hit-test를 비활성화한다. */
   pointerEventsNone?: boolean;
+  /** 접근성 이름(예: "전체 선택"). */
   ariaLabel?: string;
   /** 포커스 띠가 놓이는 배경에 맞는 ring-offset 색 클래스. */
   focusOffsetClassName?: string;
@@ -27,6 +33,7 @@ export const TableCheckbox = forwardRef<HTMLInputElement, Props>(
       checked,
       indeterminate = false,
       disabled = false,
+      onCheckedChange,
       onChange,
       pointerEventsNone = false,
       ariaLabel,
@@ -64,7 +71,10 @@ export const TableCheckbox = forwardRef<HTMLInputElement, Props>(
           className="peer absolute inset-0 z-10 m-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
           checked={checked}
           disabled={disabled}
-          onChange={(e) => onChange?.(e.target.checked)}
+          onChange={(e) => {
+            onCheckedChange?.(e.target.checked);
+            onChange?.(e.target.checked);
+          }}
         />
         <span
           className={cn(

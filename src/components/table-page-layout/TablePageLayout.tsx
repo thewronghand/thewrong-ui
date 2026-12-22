@@ -16,6 +16,7 @@ interface TablePageLayoutProps {
 }
 
 interface PageHeaderProps {
+  /** 페이지 제목. */
   title: ReactNode;
   /** 우측 액션 영역(버튼 등). 비우면 우측이 비워진 채 헤더만 렌더된다. */
   children?: ReactNode;
@@ -25,12 +26,14 @@ interface TableCardProps {
   children: ReactNode;
 }
 
-// 검색/요약/테이블이 있는 표준 페이지 외곽 레이아웃.
-// children 첫 자식이 PageHeader면 풀폭으로(=본문 padding 밖에) 분리해 렌더하고,
-// 나머지 자식들은 본문 영역에서 일정 gap으로 배치. 마지막 자식은 남은 공간을 채운다.
-//
-// 식별은 `type === PageHeader` 직접 비교 — memo/forwardRef wrapper로 감싸도 안전하고
-// displayName 문자열 캐스팅이 필요 없다.
+/**
+ * 검색/요약/테이블이 있는 표준 페이지 외곽 레이아웃.
+ * children 첫 자식이 PageHeader면 풀폭으로(=본문 padding 밖에) 분리해 렌더하고,
+ * 나머지 자식들은 본문 영역에서 일정 gap으로 배치. 마지막 자식은 남은 공간을 채운다.
+ *
+ * 식별은 `type === PageHeader` 직접 비교 — memo/forwardRef wrapper로 감싸도 안전하고
+ * displayName 문자열 캐스팅이 필요 없다.
+ */
 export function TablePageLayout({ children }: TablePageLayoutProps) {
   const childArray = Children.toArray(children);
   const first = childArray[0];
@@ -49,8 +52,10 @@ export function TablePageLayout({ children }: TablePageLayoutProps) {
   );
 }
 
-// 표준 페이지 헤더 — 풀폭 + 하단 구분선. 좌측 제목, 우측 액션.
-// 모바일(sm 미만): 폰트/패딩 축소, 제목 길면 truncate로 우측 액션 자리 보존.
+/**
+ * 표준 페이지 헤더 — 풀폭 + 하단 구분선. 좌측 제목, 우측 액션.
+ * 모바일(sm 미만): 폰트/패딩 축소, 제목 길면 truncate로 우측 액션 자리 보존.
+ */
 export function PageHeader({ title, children }: PageHeaderProps) {
   return (
     <div className="flex items-center justify-between gap-2 border-b border-border-subtle px-4 py-2 sm:px-6 sm:py-3">
@@ -62,9 +67,11 @@ export function PageHeader({ title, children }: PageHeaderProps) {
   );
 }
 
-// 테이블을 감싸는 표준 카드. TablePageLayout의 마지막 자식으로 사용.
-// 카드 자체가 안쪽 padding + 자식 gap을 책임진다. Toolbar/Table/mini SummaryBar 등
-// 모든 자식이 동일 여백을 공유하도록.
+/**
+ * 테이블을 감싸는 표준 카드. TablePageLayout의 마지막 자식으로 사용.
+ * 카드 자체가 안쪽 padding + 자식 gap을 책임진다. Toolbar/Table/mini SummaryBar 등
+ * 모든 자식이 동일 여백을 공유하도록.
+ */
 export function TableCard({ children }: TableCardProps) {
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-lg bg-bg-surface p-4 gap-2 md:p-5 md:gap-4 xl:p-6 xl:gap-4 [&>*:last-child]:min-h-0 [&>*:last-child]:flex-1">
