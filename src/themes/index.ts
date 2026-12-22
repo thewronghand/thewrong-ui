@@ -275,7 +275,7 @@ export const carrot = defineTheme({
     "--color-bg-page": ["#fffefd", "#141312"],
     "--color-bg-surface": ["#ffffff", "#1d1b1a"],
     "--color-bg-subtle": ["#f7f6f5", "#292624"],
-    "--color-bg-disabled": ["#f0efed", "#2b2826"],
+    "--color-bg-disabled": ["#f5f4f3", "#252220"],
     "--color-primary-hover": "#f25c00",
     "--color-primary-active": "#e14d00",
     "--color-fg-on-primary": "#ffffff",
@@ -297,9 +297,17 @@ export const carrot = defineTheme({
     "--color-icon-primary": ["#2e2824", "#e6e1dd"],
   },
   components: {
-    button: { base: { fontWeight: "700" } },
-    "segmented-control-indicator": { base: { backgroundColor: "var(--color-primary-subtle)" } },
-    "segmented-control-option": { base: { ":checked": { color: "var(--color-primary-fg)" } } },
+    button: {
+      base: { fontWeight: "700" },
+      "variant:secondary appearance:filled": {
+        backgroundColor: ["#ecebe9", "#383431"],
+        color: "var(--color-fg-default)",
+        ":hover": { backgroundColor: ["#e1dfdc", "#45403c"] },
+        ":active": { backgroundColor: ["#d6d3cf", "#524c47"] },
+      },
+    },
+    "segmented-control-indicator": { base: { backgroundColor: "var(--color-fg-default)" } },
+    "segmented-control-option": { base: { ":checked": { color: "var(--color-bg-surface)" } } },
     // 채우는 자리에는 글자가 놓이지 않으므로 강조색을 그대로 쓴다.
     "progress-bar": { base: { backgroundColor: "var(--color-primary)" } },
     // 상태는 옅은 바탕 대신 선명한 글자와 테두리로 알린다.
