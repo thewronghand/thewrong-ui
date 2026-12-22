@@ -19,7 +19,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { FRAMED, Frame } from "./Frame";
 import { Code } from "./Code";
 import { EditorGlobal } from "./EditorGlobal";
-import { EditorPart, selectorsOf, slots, slotsOf, styleable } from "./EditorPart";
+import { EditorPart, selectorsOf, slots, slotsOf, styleable, toCssSelector } from "./EditorPart";
 import type { Example } from "./examples";
 import { buildDraft, EMPTY_DRAFT, isEmptyDraft, MY_THEME, useLook } from "./look";
 import { toCode, type Place } from "./theme-code";
@@ -99,12 +99,9 @@ function findSlot(target: EventTarget | null, component: string): Element | unde
   return undefined;
 }
 
-/** 자리의 조건 가운데 이 요소에 맞는 것. 종류를 나누는 `variant`나 `color`가 크기보다 앞선다. */
+/** 자리의 조건 가운데 이 요소에 맞는 것. 종류를 나누는 `variant`나 `color`를 고르고, 채움이 따로 있으면 함께 묶는다. */
 function guessSelector(element: Element): string {
-  const known = selectorsOf(element.getAttribute("data-ui")!).filter((selector) => {
-    const [name, value] = selector.split(":");
-    return selector !== "base" && (value === undefined ? element.hasAttribute(`data-${name}`) : element.getAttribute(`data-${name}`) === value);
-  });
+  const known = selectorsOf(element.getAttribute("data-ui")!).filter((selector) => element.matches(toCssSelector(selector)));
   return known.find((selector) => /^(variant|color|tone|side|status):/.test(selector)) ?? "base";
 }
 

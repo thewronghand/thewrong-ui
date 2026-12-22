@@ -42,7 +42,7 @@ export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(
             <div aria-hidden="true" className="flex w-6 shrink-0 flex-col items-center">
               {item.icon ? (
                 <span
-                  {...slot("timeline-marker", { color })}
+                  {...slot("timeline-marker", { color, icon: true })}
                   className={cn(
                     "flex size-6 shrink-0 items-center justify-center rounded-circle border [&_svg]:size-3.5",
                     STATUS_WEAK_CLASS[color],
@@ -52,7 +52,7 @@ export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(
                 </span>
               ) : (
                 <span className="flex size-6 shrink-0 items-center justify-center">
-                  <span {...slot("timeline-marker", { color })} className={cn("size-2.5 rounded-circle", STATUS_FILL_CLASS[color])} />
+                  <span {...slot("timeline-marker", { color, icon: false })} className={cn("size-2.5 rounded-circle", STATUS_FILL_CLASS[color])} />
                 </span>
               )}
               {!isLast && <span className="w-px flex-1 bg-border-default" />}

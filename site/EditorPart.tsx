@@ -20,10 +20,15 @@ export const slotsOf = (component: string) => Object.keys(slots).filter((name) =
 /** 테마가 바꿀 자리가 있는 컴포넌트. */
 export const styleable = components.filter(({ name }) => slotsOf(name).length > 0);
 
-/** 자리의 조건. `"variant:primary"`, `"selected"`처럼 테마 파일에 적는 말 그대로다. */
+/**
+ * 자리의 조건. `"variant:primary"`, `"selected"`처럼 테마 파일에 적는 말 그대로다.
+ * 색과 채움이 따로인 버튼은 `"variant:primary appearance:filled"`처럼 둘을 묶은 것도 넣는다.
+ */
 export function selectorsOf(slot: string): string[] {
   const { values = {}, states = [] } = slots[slot]!;
-  return ["base", ...Object.entries(values).flatMap(([key, items]) => items.map((item) => `${key}:${item}`)), ...states];
+  const { variant = [], appearance = [] } = values;
+  const pairs = variant.flatMap((color) => appearance.map((fill) => `variant:${color} appearance:${fill}`));
+  return ["base", ...pairs, ...Object.entries(values).flatMap(([key, items]) => items.map((item) => `${key}:${item}`)), ...states];
 }
 
 const STATES = [
@@ -65,12 +70,21 @@ function toHex(color: string): string | undefined {
   return `#${[red, green, blue].map((part) => part!.toString(16).padStart(2, "0")).join("")}`;
 }
 
-/** 미리보기에서 그 자리를 찾는다. */
-function findPreview({ slot, selector }: Place, mode: "light" | "dark"): Element | null {
-  const [name, value] = selector === "base" ? [] : selector.split(":");
-  const condition = name === undefined ? "" : value === undefined ? `[data-${name}]` : `[data-${name}="${value}"]`;
-  return document.querySelector(`[data-preview="${mode}"] [data-ui="${slot}"]${condition}`);
+/** 테마 파일의 조건을 CSS 선택자로 바꾼다. */
+export function toCssSelector(selector: string): string {
+  if (selector === "base") return "*";
+  return selector
+    .split(" ")
+    .map((part) => {
+      const [name, value] = part.split(":");
+      return value === undefined ? `[data-${name}]` : `[data-${name}="${value}"]`;
+    })
+    .join("");
 }
+
+/** 미리보기에서 그 자리를 찾는다. */
+const findPreview = ({ slot, selector }: Place, mode: "light" | "dark"): Element | null =>
+  [...document.querySelectorAll(`[data-preview="${mode}"] [data-ui="${slot}"]`)].find((element) => element.matches(toCssSelector(selector))) ?? null;
 
 /** 지금 보이는 모양을 읽는다. */
 function readCurrent(place: Place, property: string, mode: "light" | "dark"): string | undefined {
