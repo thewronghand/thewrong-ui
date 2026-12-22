@@ -1,4 +1,4 @@
-import { defineTheme } from "@/theme";
+import { defineTheme, type StyleRule } from "@/theme";
 
 import { lineIcons } from "./line-icons";
 
@@ -254,6 +254,14 @@ const SOLID_ICONS = {
   "triangle-alert": "M13.7 3.5a2 2 0 0 0-3.4 0L1.6 18a2 2 0 0 0 1.7 3h17.4a2 2 0 0 0 1.7-3zM11 9h2v5h-2zM11 16h2v2h-2z",
 };
 
+/** 라이트는 검정 바탕에 흰 글자, 다크는 반대다. */
+const SOLID_NEUTRAL: StyleRule = {
+  backgroundColor: "var(--color-fg-default)",
+  color: "var(--color-bg-surface)",
+  ":hover": { backgroundColor: ["#3d3530", "#dcd7d2"] },
+  ":active": { backgroundColor: ["#564c45", "#c5beb8"] },
+};
+
 /**
  * 거의 흰 베이지 바탕, 검정에 가까운 갈색 글자, 채도 높은 주황 하나. 장보기나 동네 서비스처럼 친근한 화면에 맞는다.
  * 주황 위의 흰 글자는 대비가 2.9:1이다. 기기에서 높은 대비를 고르면 4.5:1을 넘는 짙은 주황을 쓴다.
@@ -275,7 +283,7 @@ export const carrot = defineTheme({
     "--color-bg-page": ["#fffefd", "#141312"],
     "--color-bg-surface": ["#ffffff", "#1d1b1a"],
     "--color-bg-subtle": ["#f7f6f5", "#292624"],
-    "--color-bg-disabled": ["#f5f4f3", "#252220"],
+    "--color-bg-disabled": ["#f0efed", "#2b2826"],
     "--color-primary-hover": "#f25c00",
     "--color-primary-active": "#e14d00",
     "--color-fg-on-primary": "#ffffff",
@@ -297,15 +305,8 @@ export const carrot = defineTheme({
     "--color-icon-primary": ["#2e2824", "#e6e1dd"],
   },
   components: {
-    button: {
-      base: { fontWeight: "700" },
-      "variant:secondary appearance:filled": {
-        backgroundColor: ["#ecebe9", "#383431"],
-        color: "var(--color-fg-default)",
-        ":hover": { backgroundColor: ["#e1dfdc", "#45403c"] },
-        ":active": { backgroundColor: ["#d6d3cf", "#524c47"] },
-      },
-    },
+    button: { base: { fontWeight: "700" }, "variant:secondary appearance:filled": SOLID_NEUTRAL },
+    "icon-button": { "variant:secondary appearance:filled": SOLID_NEUTRAL },
     "segmented-control-indicator": { base: { backgroundColor: "var(--color-fg-default)" } },
     "segmented-control-option": { base: { ":checked": { color: "var(--color-bg-surface)" } } },
     // 채우는 자리에는 글자가 놓이지 않으므로 강조색을 그대로 쓴다.
