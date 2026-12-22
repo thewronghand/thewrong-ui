@@ -8,11 +8,32 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { playwright } from '@vitest/browser-playwright';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 const dirname = typeof __dirname !== 'undefined' ? __dirname : path.dirname(fileURLToPath(import.meta.url));
+// 컴포넌트별 진입점(@thewrong/ui/button) — index.ts가 있는 폴더를 모두 공개한다.
+// 루트 배럴은 모든 optional peer를 요구하므로, 일부만 설치한 앱은 이 진입점을 쓴다.
+const componentEntries = Object.fromEntries(
+  readdirSync(resolve(__dirname, "src/components"))
+    .filter((name) => existsSync(resolve(__dirname, "src/components", name, "index.ts")))
+    .map((name) => [`components/${name}/index`, resolve(__dirname, "src/components", name, "index.ts")]),
+);
+
+// 서버 컴포넌트에서 import해도 동작하도록, 렌더링·훅 코드가 있는 모듈에만 "use client"를 붙인다.
+// 배럴(index)과 cn·inputFormats 같은 순수 함수 모듈에는 붙이지 않는다 — 붙이면 서버에서 호출할 수 없다.
+const CLIENT_ONLY_IMPORT = /from\s*["'](?:react|react-dom|motion\/react|@floating-ui\/react|react-hot-toast|@dnd-kit\/[^"']+|@tanstack\/react-virtual)["']/;
+function clientDirective(chunk: { facadeModuleId?: string | null }) {
+  const id = chunk.facadeModuleId;
+  if (!id || !id.startsWith(resolve(__dirname, "src")) || /\/index\.ts$/.test(id)) return "";
+  if (id.endsWith(".tsx")) return '"use client";';
+  // 타입만 가져오는 import는 런타임 의존이 아니다.
+  const source = readFileSync(id, "utf8").replace(/import\s+type\s[^;]+;/g, "");
+  return CLIENT_ONLY_IMPORT.test(source) ? '"use client";' : "";
+}
+
 const moduleOutput = {
   preserveModules: true,
   preserveModulesRoot: "src",
+  banner: clientDirective,
   globals: { react: "React", "react-dom": "ReactDOM" },
 };
 
@@ -82,12 +103,13 @@ export default defineConfig({
   },
   build: {
     lib: {
-      // 다중 진입점 — 루트 배럴(.) + 훅 전용 서브패스(./hooks).
+      // 다중 진입점 — 루트 배럴(.) + 훅 전용 서브패스(./hooks) + 컴포넌트별 서브패스(./button 등).
       // 훅 배럴은 useBottomSheetDrag(motion)와 useVirtualRows(@tanstack/react-virtual)를
       // 포함하므로 두 optional peer의 설치를 권장한다.
       entry: {
         index: resolve(__dirname, "src/index.ts"),
-        hooks: resolve(__dirname, "src/hooks/index.ts")
+        hooks: resolve(__dirname, "src/hooks/index.ts"),
+        ...componentEntries
       },
       formats: ["es", "cjs"]
     },
