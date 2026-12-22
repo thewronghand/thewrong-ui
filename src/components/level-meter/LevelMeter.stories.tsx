@@ -30,7 +30,9 @@ export const Levels: Story = {
     </div>
   ),
 };
-export const Segments: Story = { args: { segments: 12, className: "h-2 w-80" } };
+export const Segments: Story = {
+  args: { segments: 12, className: "h-2 w-80" },
+};
 
 function MovingMeter() {
   const [value, setValue] = useState(0);
@@ -42,6 +44,12 @@ function MovingMeter() {
     }, 50);
     return () => clearInterval(timer);
   }, []);
-  return <LevelMeter value={value} aria-label="움직이는 입력 크기" className="w-80" />;
+  return (
+    <LevelMeter
+      value={value}
+      aria-label="움직이는 입력 크기"
+      className="w-80"
+    />
+  );
 }
 export const Moving: Story = { render: () => <MovingMeter /> };
