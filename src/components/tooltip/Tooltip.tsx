@@ -80,8 +80,11 @@ export function Tooltip({
     whileElementsMounted: autoUpdate,
     middleware: [
       offset(6),
-      // 공간 부족 시 반대편으로 flip.
-      flip({ fallbackAxisSideDirection: "start" }),
+      // 공간 부족 시 반대편으로 flip. 위/아래 툴팁은 옆으로 돌리면 이웃 요소를 덮으므로 좌/우만 축을 바꾼다.
+      flip({
+        fallbackAxisSideDirection:
+          position === "left" || position === "right" ? "start" : "none",
+      }),
       // viewport 경계로 shift, 8px 여백.
       shift({ padding: 8 }),
     ],

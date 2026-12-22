@@ -1,8 +1,5 @@
 import {
   autoUpdate,
-  flip,
-  offset,
-  shift,
   useClick,
   useDismiss,
   useFloating,
@@ -24,6 +21,7 @@ import {
   PickerSheet,
   usePickerMobile,
 } from "@/components/date-picker/PickerSheet";
+import { pickerMiddleware } from "@/components/date-picker/picker-middleware";
 import type { MonthValue } from "@/components/date-picker";
 import { cn } from "@/lib/utils";
 import {
@@ -93,7 +91,7 @@ function MonthPanel({
     onMove(next);
   };
   return (
-    <div>
+    <div className="sm:min-w-48">
       <div className="mb-4 flex items-center justify-between">
         {showPrev ? (
           <button
@@ -226,11 +224,7 @@ export function MonthRangePicker({
     },
     placement: "bottom-start",
     whileElementsMounted: autoUpdate,
-    middleware: [
-      offset(8),
-      flip({ fallbackAxisSideDirection: "start" }),
-      shift({ padding: 8 }),
-    ],
+    middleware: pickerMiddleware,
   });
   const click = useClick(context, { enabled: !triggerDisabled });
   const dismiss = useDismiss(context);
