@@ -1,0 +1,94 @@
+import { ArrowDown } from "lucide-react";
+import { forwardRef, useCallback, useEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
+
+import { TypingDots } from "@/components/typing-dots";
+import { cn } from "@/lib/utils";
+
+/** 바닥에서 이만큼(px) 안이면 맨 아래를 보고 있는 것으로 친다. */
+const BOTTOM_TOLERANCE = 40;
+
+export interface ChatMessageListProps extends ComponentPropsWithoutRef<"div"> {
+  /** `ChatMessage`들. 오래된 것부터. */
+  children: ReactNode;
+  /** 상대가 입력 중임을 맨 아래에 알린다. @default false */
+  isTyping?: boolean;
+  /** @default "입력 중" */
+  typingLabel?: string;
+  /** @default "대화" */
+  "aria-label"?: string;
+}
+
+/**
+ * 메시지가 쌓이는 스크롤 영역. 높이는 부모가 정한다.
+ *
+ * - 맨 아래를 보고 있으면 새 메시지와 길어지는 답변을 따라 내려간다. 위로 올려 읽는 중에는 움직이지 않고 아래로 가는 버튼을 보인다.
+ * - 새 메시지는 `role="log"`로 스크린리더에 읽힌다.
+ */
+export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
+  ({ children, isTyping = false, typingLabel = "입력 중", "aria-label": ariaLabel = "대화", className, ...props }, ref) => {
+    const scrollRef = useRef<HTMLDivElement>(null);
+    const contentRef = useRef<HTMLDivElement>(null);
+    const isAtBottomRef = useRef(true);
+    const [isAtBottom, setIsAtBottom] = useState(true);
+
+    const scrollToBottom = useCallback((behavior: ScrollBehavior) => {
+      const scroller = scrollRef.current;
+      scroller?.scrollTo({ top: scroller.scrollHeight, behavior });
+    }, []);
+
+    // 내용이나 영역의 높이가 바뀔 때마다 바닥을 지킨다. 한 메시지가 길어지는 스트리밍도 잡힌다.
+    useEffect(() => {
+      const scroller = scrollRef.current;
+      const content = contentRef.current;
+      if (!scroller || !content) return;
+      const observer = new ResizeObserver(() => {
+        if (isAtBottomRef.current) scrollToBottom("instant");
+      });
+      observer.observe(content);
+      observer.observe(scroller);
+      return () => observer.disconnect();
+    }, [scrollToBottom]);
+
+    return (
+      <div {...props} ref={ref} className={cn("relative flex min-h-0 flex-1 flex-col", className)}>
+        <div
+          ref={scrollRef}
+          tabIndex={0}
+          role="log"
+          aria-label={ariaLabel}
+          onScroll={(event) => {
+            const { scrollHeight, scrollTop, clientHeight } = event.currentTarget;
+            const next = scrollHeight - scrollTop - clientHeight <= BOTTOM_TOLERANCE;
+            isAtBottomRef.current = next;
+            setIsAtBottom(next);
+          }}
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none focus-visible:ring-button focus-visible:ring-inset focus-visible:ring-focus-primary"
+        >
+          <div ref={contentRef} className="p-4">
+            <ul role="list" className="flex flex-col">{children}</ul>
+            {isTyping && (
+              <div className="mt-4 inline-flex items-center rounded-2xl bg-bg-subtle px-3.5 py-2.5 text-fg-muted">
+                <TypingDots label={typingLabel} />
+              </div>
+            )}
+          </div>
+        </div>
+        {!isAtBottom && (
+          <button
+            type="button"
+            aria-label="맨 아래로"
+            onClick={() => {
+              isAtBottomRef.current = true;
+              scrollToBottom("smooth");
+            }}
+            className="absolute bottom-3 left-1/2 flex size-9 -translate-x-1/2 cursor-pointer items-center justify-center rounded-circle border border-border-subtle bg-bg-surface text-fg-default shadow-overlay outline-none hover:bg-bg-subtle focus-visible:ring-button focus-visible:ring-focus-primary"
+          >
+            <ArrowDown aria-hidden="true" className="size-4" />
+          </button>
+        )}
+      </div>
+    );
+  },
+);
+
+ChatMessageList.displayName = "ChatMessageList";
