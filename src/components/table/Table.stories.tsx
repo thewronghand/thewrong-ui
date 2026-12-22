@@ -6,6 +6,7 @@ import { AccordionTable } from "./accordion-table";
 import { PaginatedTable } from "./paginated-table";
 import { MiniTable } from "./mini-table";
 import { TableCheckbox } from "@/components/table-checkbox";
+import { Button } from "@/components/button";
 import { Modal } from "@/components/modal";
 import { Drawer } from "@/components/drawer";
 import type { TableColumn } from "./types";
@@ -175,7 +176,7 @@ export const AccessibleSorting: Story = {
       { key: "status", header: "상태", accessor: (row) => row.status },
     ];
     return (
-      <div className="grid gap-6">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
         <section aria-label="세 단계 정렬"><h2>세 단계 정렬</h2><Table data={data} columns={columns} enableSorting fillEmptyRows={false} /></section>
         <section aria-label="두 단계 정렬"><h2>두 단계 정렬</h2><Table data={data} columns={columns} enableSorting sortCycle="toggle" fillEmptyRows={false} /></section>
         <section aria-label="그룹 정렬"><h2>그룹 정렬</h2><Table data={data} columns={columns} enableSorting columnGroups={[{ key: "details", header: "상세", columnKeys: ["rate", "status"] }]} fillEmptyRows={false} /></section>
@@ -216,7 +217,7 @@ export const TableInModal: Story = {
   name: "모달 안 정렬 테이블",
   parameters: story("정렬 버튼에서 Escape와 Tab을 사용하고 Shift+Space로 컬럼을 이동한다. 같은 구성을 드로어에서도 확인할 수 있다."),
   render: () => {
-    const [overlay, setOverlay] = useState<"modal" | "drawer" | null>("modal");
+    const [overlay, setOverlay] = useState<"modal" | "drawer" | null>(null);
     const [order, setOrder] = useState(["name", "rate"]);
     const columns: TableColumn<Tenant>[] = [
       { key: "name", header: "이름", accessor: (row) => row.name, sortable: true, width: 200 },
@@ -232,9 +233,11 @@ export const TableInModal: Story = {
     );
     return (
       <div>
-        <button type="button" onClick={() => setOverlay("modal")}>모달 열기</button>{" "}
-        <button type="button" onClick={() => setOverlay("drawer")}>드로어 열기</button>
-        <output aria-label="오버레이 상태">{overlay ?? "닫힘"}</output>
+        <div className="flex items-center gap-2">
+          <Button onClick={() => setOverlay("modal")}>모달 열기</Button>
+          <Button variant="secondary" onClick={() => setOverlay("drawer")}>드로어 열기</Button>
+          <output aria-label="오버레이 상태" className="text-sm text-fg-muted">{overlay ?? "닫힘"}</output>
+        </div>
         <Modal isOpen={overlay === "modal"} onClose={() => setOverlay(null)} title="표 모달" widthPx={560}>{tables}</Modal>
         <Drawer open={overlay === "drawer"} onClose={() => setOverlay(null)} title="표 드로어" widthPx={560}>{tables}</Drawer>
       </div>

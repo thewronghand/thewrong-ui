@@ -147,7 +147,7 @@ export function StandardModal({
           <div className="flex items-center justify-between gap-2 border-t border-border-subtle px-4 py-3 sm:px-5 sm:py-4">
             <div>
               {leftAction && (
-                <div className="w-[88px] sm:w-28">
+                <div className="min-w-[88px] whitespace-nowrap sm:min-w-28">
                   {renderActionButton(leftAction, {
                     variant: "tertiary",
                     appearance: "outlined",

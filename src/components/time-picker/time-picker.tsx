@@ -1,8 +1,5 @@
 import {
   autoUpdate,
-  flip,
-  offset,
-  shift,
   useClick,
   useDismiss,
   useFloating,
@@ -24,6 +21,7 @@ import {
   PickerSheet,
   usePickerMobile,
 } from "@/components/date-picker/PickerSheet";
+import { pickerMiddleware } from "@/components/date-picker/picker-middleware";
 import { Select, type SelectTriggerRef } from "@/components/select";
 import { cn } from "@/lib/utils";
 import {
@@ -118,11 +116,7 @@ export function TimePicker({
     },
     placement: "bottom-start",
     whileElementsMounted: autoUpdate,
-    middleware: [
-      offset(8),
-      flip({ fallbackAxisSideDirection: "start" }),
-      shift({ padding: 8 }),
-    ],
+    middleware: pickerMiddleware,
   });
   const click = useClick(context, { enabled: !triggerDisabled });
   const dismiss = useDismiss(context);

@@ -25,7 +25,17 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = { args: { defaultChecked: true } };
+export const Default: Story = {
+  args: { defaultChecked: true },
+  // 문서 페이지는 첫 스토리를 두 번 그린다. 같은 name끼리 선택을 뺏지 않도록 form으로 그룹을 나눈다.
+  decorators: [
+    (Story) => (
+      <form onSubmit={(event) => event.preventDefault()}>
+        <Story />
+      </form>
+    ),
+  ],
+};
 export const States: Story = {
   render: () => (
     <fieldset className="grid w-80 gap-2">

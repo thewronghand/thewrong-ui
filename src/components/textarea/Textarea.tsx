@@ -82,9 +82,11 @@ const getHelpClasses = (hasError: boolean): string =>
  * Textarea 컴포넌트. `label`과 `help`는 이름과 설명으로 자동 연결되고, `hasError`는 `aria-invalid`로 전달된다.
  *
  * @example
+ * ```tsx
  * <Textarea label="메모" placeholder="내용을 입력하세요" rows={4} />
  * <Textarea hasError help="필수 항목이에요" />
  * <Textarea maxLength={200} showCount />
+ * ```
  */
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
   (

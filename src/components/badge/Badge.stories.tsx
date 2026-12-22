@@ -72,7 +72,7 @@ export const AllColors: Story = {
   render: () => (
     <div className="flex flex-col gap-4">
       {(["fill", "weak"] as const).map((variant) => (
-        <div key={variant} className="flex items-center gap-2">
+        <div key={variant} className="flex flex-wrap items-center gap-2">
           <span className="w-12 text-sm text-fg-muted">{variant}</span>
           {COLORS.map((color) => (
             <Badge key={color} color={color} variant={variant}>

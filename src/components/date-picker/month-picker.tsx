@@ -1,8 +1,5 @@
 import {
   autoUpdate,
-  flip,
-  offset,
-  shift,
   useClick,
   useDismiss,
   useFloating,
@@ -14,6 +11,7 @@ import { useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 import { PickerSheet, usePickerMobile } from "./PickerSheet";
+import { pickerMiddleware } from "./picker-middleware";
 
 export interface MonthValue {
   year: number;
@@ -64,11 +62,7 @@ export function MonthPicker({
     },
     placement: "bottom-start",
     whileElementsMounted: autoUpdate,
-    middleware: [
-      offset(8),
-      flip({ fallbackAxisSideDirection: "start" }),
-      shift({ padding: 8 }),
-    ],
+    middleware: pickerMiddleware,
   });
 
   const click = useClick(context, { enabled: !disabled });

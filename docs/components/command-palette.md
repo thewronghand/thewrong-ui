@@ -15,7 +15,7 @@ import { CommandPalette } from "@thewrong/ui/command-palette";
 - `hotkey="mod+k"`를 주면 단축키로 여닫는다. 한글 자판에서도 동작한다.
 - 단축키를 모르는 사람도 열 수 있게 버튼을 함께 둔다.
 - 화면에 없는 다른 이름으로도 찾게 하려면 `keywords`를 준다.
-- 서버에서 찾으면 `onQueryChange`로 검색어를 받아 `groups`를 갱신한다. 받은 항목도 검색어로 한 번 더 거르므로 `keywords`에 검색어가 맞게 담는다.
+- 서버에서 찾으면 `onQueryChange`로 검색어를 받아 `groups`를 갱신한다. 이때는 안에서 다시 거르지 않는다.
 
 ## CommandPalette
 

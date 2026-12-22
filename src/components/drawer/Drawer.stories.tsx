@@ -51,8 +51,10 @@ export const InitialFocus: Story = {
           <label className="block p-4">
             검색어 <input ref={fieldRef} aria-label="검색어" />
           </label>
-          <p id="drawer-search-description">검색 조건을 입력합니다.</p>
-          <button onClick={() => setSubOpen(true)}>검색 도움말</button>
+          <p id="drawer-search-description" className="px-4 pb-4">검색 조건을 입력합니다.</p>
+          <div className="px-4">
+            <Button variant="secondary" onClick={() => setSubOpen(true)}>검색 도움말</Button>
+          </div>
           <ModalSubView
             open={subOpen}
             onBack={() => setSubOpen(false)}

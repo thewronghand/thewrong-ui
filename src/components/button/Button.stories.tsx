@@ -47,7 +47,7 @@ export const AllVariants: Story = {
     <div className="flex flex-col gap-6">
       {(["primary", "secondary", "tertiary", "danger"] as const).map(
         (variant) => (
-          <div key={variant} className="flex items-center gap-3">
+          <div key={variant} className="flex flex-wrap items-center gap-3">
             <span className="w-24 text-sm text-fg-muted">{variant}</span>
             <Button variant={variant} appearance="filled">
               Filled

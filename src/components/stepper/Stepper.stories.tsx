@@ -83,7 +83,7 @@ export const Skipped: Story = {
     const items = [steps[0], { ...steps[1], skipped: true }, steps[2]];
     return (
       <div className="space-y-6">
-        <div className="w-[560px] bg-bg-page p-4">
+        <div className="w-[560px] max-w-full bg-bg-page p-4">
           <Stepper
             steps={items}
             currentStep={2}

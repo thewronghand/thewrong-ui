@@ -51,6 +51,7 @@ import {
   getTableHeaderClasses,
   getTableSizeClasses,
   getTableVariantClasses,
+  toPageSizeSelectOptions,
 } from "./utils";
 
 const DEFAULT_PAGE_SIZES: number[] = [30, 50, 100];
@@ -813,10 +814,7 @@ export const AccordionTable = forwardRef<
                       size="mini"
                       value={String(pageSize)}
                       onChange={(value) => onPageSizeChange(Number(value))}
-                      options={pageSizeOptions.map((opt) => ({
-                        value: String(opt),
-                        label: String(opt),
-                      }))}
+                      options={toPageSizeSelectOptions(pageSizeOptions, pageSize)}
                       data-testid={testId ? `${testId}-page-size` : undefined}
                     />
                   </div>

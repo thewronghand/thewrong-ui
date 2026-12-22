@@ -13,7 +13,7 @@ import { List, ListItem } from "@thewrong/ui/list";
 ## 언제 어떻게 쓰나
 
 - 열이 여러 개거나 정렬이 필요하면 `Table`을 쓴다.
-- 항목이 눌리면 `trailing`에 버튼을 넣지 않는다. 눌리는 요소가 겹친다.
+- `trailing`은 눌리는 영역 밖이라 버튼이나 메뉴를 넣어도 된다. `leading`과 본문에는 넣지 않는다.
 - 라우터 링크는 항목마다 `renderLink`로 연결한다.
 
 ## List

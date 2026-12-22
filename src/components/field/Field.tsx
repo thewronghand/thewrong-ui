@@ -22,14 +22,18 @@ import type { FieldProps } from "./types";
  * 네이티브 `<input>`이나 직접 만든 컨트롤에는 `htmlFor`와 `id`를 준다.
  *
  * @example
+ * ```tsx
  * <Field label="이름" required>
  *   <Input placeholder="이름을 입력하세요" />
  * </Field>
+ * ```
  *
  * @example
+ * ```tsx
  * <Field label="금액" rightLabel="최대 100만원">
  *   <Input suffix="원" />
  * </Field>
+ * ```
  */
 export function Field({
   label,
