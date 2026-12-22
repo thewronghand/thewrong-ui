@@ -66,7 +66,7 @@ npx @thewrong/ui theme --accent "#0f766e" --neutral "#64748b" --out theme.css   
 | `extends` | 이어받을 테마 |
 
 - 색과 CSS 값은 하나면 두 모드에 함께 쓰고, 다르게 하려면 `[라이트, 다크]`로 적는다.
-- 상태 색을 적지 않으면 기본 색을 쓴다. 정보 색만 강조색과 헷갈리지 않도록 파랑이 된다.
+- 상태 색을 적지 않으면 기본 색을 쓴다. `neutral`을 적으면 물든 배경에 맞춰 옅은 배경과 글자색을 다시 만들고, 정보 색은 강조색과 헷갈리지 않도록 파랑이 된다.
 - 이름이나 값이 틀리면 바로 오류가 난다. 직접 정한 색이 읽기 어려우면 CLI가 어느 짝인지 알려 준다.
 
 ## 컴포넌트 모양
@@ -305,7 +305,7 @@ type Theme = Readonly<Omit<ThemeInput, "extends">> & { readonly [validated]: tru
 | `success` | `ThemeValue` |  | 성공 상태의 색. |
 | `warning` | `ThemeValue` |  | 주의 상태의 색. |
 | `error` | `ThemeValue` |  | 오류 상태와 위험한 버튼의 색. |
-| `info` | `ThemeValue` |  | 정보 상태의 색. 생략하면 강조색을 정한 테마에서는 파랑이다. |
+| `info` | `ThemeValue` |  | 정보 상태의 색. 생략하면 강조색이나 중립색을 정한 테마에서는 파랑이다. |
 | `radius` | `number \| "small" \| "medium" \| "large" \| "none" \| "full"` |  | 모서리를 둥글게 하는 정도. 숫자는 중간 크기 버튼의 반경(px)이고 나머지는 비율로 맞춘다. |
 | `font` | `string \| { body?: string; display?: string; control?: string; }` |  | 글꼴. 문자열 하나면 본문, 제목, 컨트롤에 함께 쓴다. 글꼴 파일은 앱이 불러온다. |
 | `text` | `TextScale` |  | 글자 크기 단계. |

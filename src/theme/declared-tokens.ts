@@ -31,7 +31,10 @@ export function generatedTokens(theme: TokenInput, mode: ThemeMode): Map<string,
   const surfaces: Surfaces = { ...BASE_COLORS[mode], ...Object.fromEntries(generated), ...Object.fromEntries(own) };
   if (theme.accent !== undefined) add(accentColors(mode, valueFor(mode, theme.accent), surfaces));
   for (const status of STATUSES) {
-    const seed = theme[status] ?? (status === "info" && theme.accent !== undefined ? DEFAULT_INFO : undefined);
+    // 배경이 물들면 회색 위에 놓이던 기본 상태 색이 어긋나 보이므로 같은 색을 새 배경에 맞춰 다시 만든다.
+    const byDefault = status === "info" ? DEFAULT_INFO : BASE_COLORS.light[`--color-${status}`];
+    const isRemade = theme.neutral !== undefined || (status === "info" && theme.accent !== undefined);
+    const seed = theme[status] ?? (isRemade ? byDefault : undefined);
     if (seed !== undefined) add(statusColors(mode, status, valueFor(mode, seed), surfaces));
   }
 

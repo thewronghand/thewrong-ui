@@ -67,7 +67,7 @@ export interface ThemeInput {
   warning?: ThemeValue;
   /** 오류 상태와 위험한 버튼의 색. */
   error?: ThemeValue;
-  /** 정보 상태의 색. 생략하면 강조색을 정한 테마에서는 파랑이다. */
+  /** 정보 상태의 색. 생략하면 강조색이나 중립색을 정한 테마에서는 파랑이다. */
   info?: ThemeValue;
   /** 모서리를 둥글게 하는 정도. 숫자는 중간 크기 버튼의 반경(px)이고 나머지는 비율로 맞춘다. */
   radius?: RadiusPreset | number;

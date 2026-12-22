@@ -173,6 +173,13 @@ describe("기준 색", () => {
     expect(dark).toContain("--color-bg-surface");
   });
 
+  it("중립색을 정하면 적지 않은 상태 색도 물든 배경에 맞춰 다시 만들고, 강조색만 정하면 기본 색을 둔다", () => {
+    for (const status of ["success", "warning", "error", "info"]) {
+      expect(tokenBlocks(css({ neutral: "#a0522d" }))[1], status).toContain(`--color-${status}-subtle`);
+      expect(css({ accent: "#0f766e" }).includes(`--color-${status}-subtle`), status).toBe(status === "info");
+    }
+  });
+
   it("밝은 오류 색 위의 글자는 어둡게 바꾼다", () => {
     expect(tokenBlocks(css({ error: "#ff9d9d" }))[0]).toContain("--color-fg-on-error: #030712;");
     expect(tokenBlocks(css({ error: "#c62828" }))[0]).toContain("--color-fg-on-error: #ffffff;");
