@@ -14,7 +14,7 @@ import { litSegments, segmentTone } from "./utils";
  * 색의 뜻이 달라지지 않게 하기 위함이다. 구간을 옮기려면 `value` 변환을 바꾼다.
  *
  * 칸 모서리는 `--radius-level-meter` 토큰을 따른다. 전체는 테마에서, 한 곳만은
- * `className="[--radius-level-meter:2px]"`로 바꾼다.
+ * `style`에 이 변수를 넘겨 바꾼다.
  *
  * 접근성: `role="meter"`로 값과 범위를 알린다.
  */

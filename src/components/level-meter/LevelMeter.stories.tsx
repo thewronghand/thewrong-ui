@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { LevelMeter } from "./LevelMeter";
 
 const meta = {
@@ -39,7 +39,7 @@ export const Radius: Story = {
     docs: {
       description: {
         story:
-          "칸 모서리는 --radius-level-meter 토큰을 따릅니다. 테마에서 바꾸면 전체가, className으로 바꾸면 그 미터만 바뀝니다.",
+          "칸 모서리는 --radius-level-meter 토큰을 따릅니다. 테마에서 바꾸면 전체가, style로 이 변수를 넘기면 그 미터만 바뀝니다.",
       },
     },
   },
@@ -49,12 +49,12 @@ export const Radius: Story = {
       <LevelMeter
         value={70}
         aria-label="2px 모서리"
-        className="[--radius-level-meter:2px]"
+        style={{ "--radius-level-meter": "2px" } as CSSProperties}
       />
       <LevelMeter
         value={70}
         aria-label="각진 모서리"
-        className="[--radius-level-meter:0px]"
+        style={{ "--radius-level-meter": "0px" } as CSSProperties}
       />
     </div>
   ),
