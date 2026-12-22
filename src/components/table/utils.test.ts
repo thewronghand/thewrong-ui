@@ -8,6 +8,7 @@ import {
   getStripedRowClasses,
   getTableCellClasses,
   getTableHeaderCellClasses,
+  toPageSizeSelectOptions,
 } from "./utils";
 
 describe("테이블 토큰 클래스 합성", () => {
@@ -44,5 +45,18 @@ describe("테이블 토큰 클래스 합성", () => {
     expect(cell).toContain("border-border-table-cell");
     expect(cell).toContain("border-r-0");
     expect(cell).toContain("bg-inherit");
+  });
+});
+
+describe("toPageSizeSelectOptions", () => {
+  const values = (options: number[], pageSize: number) =>
+    toPageSizeSelectOptions(options, pageSize).map((option) => option.value);
+
+  it("현재 pageSize가 목록에 없으면 크기 순서에 맞게 끼워 넣는다", () => {
+    expect(values([30, 50, 100], 10)).toEqual(["10", "30", "50", "100"]);
+  });
+
+  it("이미 있으면 호출부가 준 순서를 그대로 둔다", () => {
+    expect(values([100, 30], 30)).toEqual(["100", "30"]);
   });
 });
