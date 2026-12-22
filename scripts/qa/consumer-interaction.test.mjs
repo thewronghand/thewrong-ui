@@ -1486,6 +1486,30 @@ describe("Select 키보드로 열 때 시작 위치", () => {
     } finally { await page.close(); }
   });
 
+  // 느린 기기에서는 포커스가 목록으로 옮겨 가기 전에 다음 키가 온다. 프레임을 넘기지 않고 연달아 보내 재현한다.
+  it.each([
+    ["고른 일반", "고른 값", ["ArrowDown", "ArrowDown"], "grape"],
+    ["고른 일반", "고른 값", ["ArrowDown", "ArrowUp"], "banana"],
+    ["고른 일반", "고른 값", ["ArrowDown", "ArrowDown", "ArrowDown"], "kiwi"],
+    ["다중 모델", "플로팅 라벨", ["ArrowDown", "ArrowDown"], "banana"],
+  ])("%s(%s): 한 프레임 안에 %j를 눌러도 %s로 간다", async (name, region, keys, label) => {
+    const page = await open();
+    try {
+      await page.getByRole("region", { name: region }).getByRole("combobox", { name, exact: true }).focus();
+      const labels = await page.evaluate(async (sequence) => {
+        for (const key of sequence) {
+          document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+          // React의 동기 갱신은 마이크로태스크에서 끝난다. 여기서는 프레임 콜백이 끼어들지 않는다.
+          for (let i = 0; i < 20; i++) await Promise.resolve();
+        }
+        const now = document.activeElement.textContent;
+        await new Promise((done) => setTimeout(done, 200));
+        return [now, document.activeElement.textContent];
+      }, keys);
+      expect(labels).toEqual([label, label]);
+    } finally { await page.close(); }
+  });
+
   it("검색어를 고치기 시작하면 고른 항목이 아니라 결과의 첫 항목에서 시작한다", async () => {
     const { page, value } = await openSection("고른 검색");
     try {

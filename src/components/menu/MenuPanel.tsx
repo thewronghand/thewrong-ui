@@ -24,6 +24,7 @@ import { FloatingPortal } from "@/components/_shared/floating-portal";
 import { Check, ChevronRight } from "@/components/_shared/icons";
 import { useEffect, useRef, useState, type CSSProperties, type HTMLProps, type ReactNode, type RefCallback } from "react";
 
+import { useEarlyArrowFocus } from "@/components/_shared/use-early-arrow-focus";
 import { slot } from "@/components/_shared/slot";
 import { renderDefaultLink } from "@/components/_shared/default-link";
 import type { RenderLink } from "@/components/_shared/render-link";
@@ -56,12 +57,13 @@ export function useMenuNavigation(
     loop: true,
     disabledIndices: actions.flatMap((item, index) => (item.disabled ? [index] : [])),
   });
+  const earlyArrow = useEarlyArrowFocus(context, { listRef: elementsRef, activeIndex, enabled: !isNested });
   const typeahead = useTypeahead(context, {
     listRef: labelsRef,
     activeIndex,
     onMatch: context.open ? setActiveIndex : undefined,
   });
-  return { activeIndex, setActiveIndex, elementsRef, interactions: [listNavigation, typeahead] };
+  return { activeIndex, setActiveIndex, elementsRef, interactions: [earlyArrow, listNavigation, typeahead] };
 }
 
 interface MenuPanelProps {
