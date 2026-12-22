@@ -12,7 +12,8 @@ concurrency:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    # ubuntu-latest(26.04)는 지금 쓰는 Playwright가 지원하지 않는다.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
