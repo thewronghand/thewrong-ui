@@ -174,8 +174,8 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
           disabled={disabled}
           readOnly={readOnly}
           // 테두리는 바깥 상자가 그린다.
-          className="text-center tabular-nums"
-          containerProps={{ className: "min-w-0 flex-1 [&>div]:border-0 [&>div]:bg-transparent [&>div]:px-1" }}
+          className="tabular-nums"
+          containerProps={{ className: "min-w-0 flex-1 [&>div]:border-0 [&>div]:bg-transparent [&>div]:px-1 [&_input]:text-center" }}
         />
         {renderButton(1)}
       </div>
