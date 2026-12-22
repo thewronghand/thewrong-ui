@@ -1,8 +1,5 @@
 import {
   autoUpdate,
-  flip,
-  offset,
-  shift,
   useClick,
   useDismiss,
   useFloating,
@@ -31,6 +28,7 @@ import { useMemo, useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 import { PickerSheet, usePickerMobile } from "./PickerSheet";
+import { pickerMiddleware } from "./picker-middleware";
 
 export interface DateRange {
   from: string | null;
@@ -40,8 +38,13 @@ export interface DateRange {
 interface DateRangePickerProps {
   /** 트리거 (버튼/탭 등). asChild처럼 children을 클릭 가능한 요소로 받음 */
   children: ReactNode;
+  /** 선택된 기간(yyyy-MM-dd). 생략하면 미선택. */
   value?: DateRange;
-  onApply: (range: DateRange) => void;
+  /** 적용을 누르면 새 값으로 호출한다. */
+  onValueChange?: (value: DateRange) => void;
+  /** @deprecated `onValueChange`를 쓴다. 인자는 같다. */
+  onApply?: (range: DateRange) => void;
+  /** 트리거로 열지 못하게 한다. */
   disabled?: boolean;
   /** 이미 바텀시트 안에 있으면 모바일에서도 popover로 표시한다. Modal에서는 생략 시 자동 적용되며, false를 명시하면 시트를 유지한다. */
   disableMobileSheet?: boolean;
@@ -59,6 +62,7 @@ const MONTH_LIST_RANGE = 24;
 export function DateRangePicker({
   children,
   value,
+  onValueChange,
   onApply,
   disabled,
   disableMobileSheet,
@@ -74,11 +78,7 @@ export function DateRangePicker({
     },
     placement: "bottom-start",
     whileElementsMounted: autoUpdate,
-    middleware: [
-      offset(8),
-      flip({ fallbackAxisSideDirection: "start" }),
-      shift({ padding: 8 }),
-    ],
+    middleware: pickerMiddleware,
   });
 
   const click = useClick(context, { enabled: !disabled });
@@ -92,7 +92,8 @@ export function DateRangePicker({
   ]);
 
   const handleApply = (range: DateRange) => {
-    onApply(range);
+    onValueChange?.(range);
+    onApply?.(range);
     setIsOpen(false);
   };
 

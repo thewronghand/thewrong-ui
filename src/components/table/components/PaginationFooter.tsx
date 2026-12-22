@@ -1,4 +1,5 @@
 import { Select } from "@/components/select";
+import { toPageSizeSelectOptions } from "../utils";
 
 import { KeyboardNavButton } from "./KeyboardNavButton";
 import { PageJumpInput } from "./PageJumpInput";
@@ -86,13 +87,10 @@ export function PaginationFooter({
             <div className="w-20">
               <Select
                 variant="box"
-                selectSize="mini"
+                size="mini"
                 value={String(pageSize)}
                 onChange={(value) => onPageSizeChange(Number(value))}
-                options={pageSizeOptions.map((opt) => ({
-                  value: String(opt),
-                  label: String(opt),
-                }))}
+                options={toPageSizeSelectOptions(pageSizeOptions, pageSize)}
                 placeholder="선택"
                 data-testid={testId ? `${testId}-page-size` : undefined}
               />

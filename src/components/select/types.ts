@@ -28,12 +28,15 @@ export type SelectLabelMode = "floating";
 export interface SelectCommonProps {
   /**
    * Select 필드의 모양
+   * @default "box"
    */
-  variant: SelectVariant;
+  variant?: SelectVariant;
   /**
    * Select 필드의 크기
-   * @default 'medium'
+   * @default "medium"
    */
+  size?: SelectSize;
+  /** @deprecated `size`를 쓴다. 둘 다 주면 `size`가 우선한다. */
   selectSize?: SelectSize;
   /**
    * Select 필드의 상단의 라벨
@@ -46,6 +49,8 @@ export interface SelectCommonProps {
   "aria-label"?: string;
   /** 참조한 요소로 접근성 이름을 지정한다. aria-label보다 우선하며 보이는 라벨 텍스트를 포함해야 한다. */
   "aria-labelledby"?: string;
+  /** 추가로 연결할 설명 요소의 id. `help`와 `FieldMessage`는 자동으로 연결된다. */
+  "aria-describedby"?: string;
   /**
    * label 표시 방식
    * 'appear': value가 있을 때만 label이 보여요
@@ -103,7 +108,7 @@ export interface SelectCommonProps {
    */
   trailingIcon?: ReactNode;
   /**
-   * 값이 있을 때 우측에 X 버튼(CircleX)을 노출. 클릭 시 onChange로 빈 값을 emit.
+   * 값이 있을 때 우측에 X 버튼(CircleX)을 노출. 클릭 시 onValueChange로 빈 값을 emit.
    * disabled에서는 노출하지 않는다. trailingIcon 다음, badge 앞.
    * @default false
    */
@@ -210,7 +215,7 @@ export interface SelectOptionAction {
  * Select 컴포넌트의 Props
  */
 export interface SelectProps
-  extends Omit<ComponentPropsWithoutRef<"select">, "color">, SelectCommonProps {
+  extends Omit<ComponentPropsWithoutRef<"select">, "color" | "size">, SelectCommonProps {
   /**
    * Select 옵션 목록
    */

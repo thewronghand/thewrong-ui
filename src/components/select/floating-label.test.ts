@@ -132,7 +132,7 @@ describe("플로팅 라벨(labelMode) 마크업", () => {
     expect(markup.match(/\bid="/g)).toHaveLength(1);
   });
 
-  it("Input은 labelMode가 없으면 DOM이 기존과 같다(프레임·자동 id 없음)", () => {
+  it("Input은 labelMode가 없으면 프레임을 그리지 않고 라벨과 입력을 자동 id로 잇는다", () => {
     const markup = renderToStaticMarkup(
       createElement(Input, {
         variant: "box",
@@ -142,7 +142,9 @@ describe("플로팅 라벨(labelMode) 마크업", () => {
       }),
     );
     expect(markup).not.toContain("data-floating-label");
-    expect(markup).not.toMatch(/<input[^>]*\bid=/);
+    const id = markup.match(/<input[^>]*\bid="([^"]+)"/)?.[1];
+    expect(id).toBeTruthy();
+    expect(markup).toContain(`for="${id}"`);
     expect(markup).toContain('placeholder="입력"');
   });
 });

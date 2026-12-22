@@ -32,6 +32,7 @@ export interface TooltipProps {
    * 후속 과제: reference props를 children 요소에 직접 붙이는 방식(avocado의 `asChild`)으로 포커스 대상에 설명 연결.
    */
   content: ReactNode;
+  /** 뜨는 방향. 공간이 부족하면 반대편으로 바뀐다. */
   position?: "top" | "bottom" | "left" | "right";
   /** hover/focus 후 노출까지 딜레이(ms). 기본 100. */
   delayMs?: number;
@@ -80,8 +81,11 @@ export function Tooltip({
     whileElementsMounted: autoUpdate,
     middleware: [
       offset(6),
-      // 공간 부족 시 반대편으로 flip.
-      flip({ fallbackAxisSideDirection: "start" }),
+      // 공간 부족 시 반대편으로 flip. 위/아래 툴팁은 옆으로 돌리면 이웃 요소를 덮으므로 좌/우만 축을 바꾼다.
+      flip({
+        fallbackAxisSideDirection:
+          position === "left" || position === "right" ? "start" : "none",
+      }),
       // viewport 경계로 shift, 8px 여백.
       shift({ padding: 8 }),
     ],

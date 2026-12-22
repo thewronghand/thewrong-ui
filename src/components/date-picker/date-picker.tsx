@@ -1,8 +1,5 @@
 import {
   autoUpdate,
-  flip,
-  offset,
-  shift,
   useClick,
   useDismiss,
   useFloating,
@@ -29,6 +26,7 @@ import { useMemo, useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 import { PickerSheet, usePickerMobile } from "./PickerSheet";
+import { pickerMiddleware } from "./picker-middleware";
 import { AnimatedHeight } from "@/components/animated-height";
 
 interface DatePickerProps {
@@ -36,7 +34,11 @@ interface DatePickerProps {
   children: ReactNode;
   /** yyyy-MM-dd. 빈 문자열/null이면 미선택. */
   value?: string | null;
-  onApply: (date: string) => void;
+  /** 적용을 누르면 새 값으로 호출한다. */
+  onValueChange?: (value: string) => void;
+  /** @deprecated `onValueChange`를 쓴다. 인자는 같다. */
+  onApply?: (date: string) => void;
+  /** 트리거로 열지 못하게 한다. */
   disabled?: boolean;
   /**
    * true면 모바일에서도 자체 바텀시트 대신 데스크톱과 동일한 popover로 표시.
@@ -57,6 +59,7 @@ const MONTH_LIST_RANGE = 24;
 export function DatePicker({
   children,
   value,
+  onValueChange,
   onApply,
   disabled,
   disableMobileSheet,
@@ -72,11 +75,7 @@ export function DatePicker({
     },
     placement: "bottom-start",
     whileElementsMounted: autoUpdate,
-    middleware: [
-      offset(8),
-      flip({ fallbackAxisSideDirection: "start" }),
-      shift({ padding: 8 }),
-    ],
+    middleware: pickerMiddleware,
   });
 
   const click = useClick(context, { enabled: !disabled });
@@ -90,7 +89,8 @@ export function DatePicker({
   ]);
 
   const handleApply = (date: string) => {
-    onApply(date);
+    onValueChange?.(date);
+    onApply?.(date);
     setIsOpen(false);
   };
 
@@ -124,8 +124,11 @@ export function DatePicker({
 }
 
 interface DatePickerBodyProps {
+  /** 처음 선택된 날짜(yyyy-MM-dd). */
   initialValue?: string | null;
+  /** 적용을 누르면 날짜(yyyy-MM-dd)로 호출한다. */
   onApply: (date: string) => void;
+  /** 취소를 누르면 호출한다. */
   onClose: () => void;
 }
 

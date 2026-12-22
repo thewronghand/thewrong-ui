@@ -147,7 +147,7 @@ export const DisabledPaths: Story = {
       </div>
     );
     return (
-      <div className="grid w-[900px] grid-cols-2 gap-8">
+      <div className="grid w-[900px] max-w-full gap-8 md:grid-cols-2">
         <section data-disabled-path="prop">
           <h2 className="mb-3 text-fg-default">disabled prop</h2>
           {controls(true, "prop")}

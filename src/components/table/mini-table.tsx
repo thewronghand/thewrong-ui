@@ -22,15 +22,23 @@ import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
 export interface MiniTableProps<T>
   extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
+  /** 행 데이터. */
   data: T[];
   /** 컬럼 정의 — `TableColumn`과 동일 타입이지만 sortable/sticky 등 일부 옵션은 무시한다. */
   columns: TableColumn<T>[];
+  /** 처음 불러오는 중이면 표 대신 로딩을 보인다. */
   loading?: boolean;
+  /** 다시 불러오는 중임을 표시하고 기존 행을 유지한다. */
   isFetching?: boolean;
+  /** 행이 없을 때의 문구. */
   emptyMessage?: string;
+  /** 행 높이(px). */
   rowHeight?: number;
+  /** 표 영역의 높이. */
   height?: number | string;
+  /** 표 모양. */
   variant?: TableVariant;
+  /** 셀 크기. */
   size?: TableSize;
   /** 행 부족 시 빈 행으로 채워 컨테이너 높이 유지. @default true */
   fillEmptyRows?: boolean;
@@ -43,6 +51,7 @@ export interface MiniTableProps<T>
    * 미지정 시 index를 사용(데이터가 정적인 경우만 안전).
    */
   getRowKey?: (row: T, index: number) => string | number;
+  /** 테스트용 id. */
   "data-testid"?: string;
 }
 

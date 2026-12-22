@@ -20,6 +20,7 @@ export interface EditableTextProps {
   viewLabel?: string;
   /** 값이 비었을 때 보이는 글자(예: "가수 추가"). 편집 중 빈 입력칸에도 보인다. 값이 빌 수 있으면 꼭 준다 — 없으면 누를 글자가 없다. */
   placeholder?: string;
+  /** 입력할 수 있는 최대 글자 수. */
   maxLength?: number;
   /** 저장하는 동안의 잠금은 컴포넌트가 하므로 저장 상태를 여기에 묶지 않는다. `onCommit`보다 늦게 풀리면 글자로 돌아올 포커스를 잃는다. */
   disabled?: boolean;
@@ -28,12 +29,15 @@ export interface EditableTextProps {
    * 마우스로 누르는 취소 버튼이라면 포커스가 먼저 떠나 확정되지 않게 `onMouseDown`에서 `preventDefault()`한다.
    */
   editing?: boolean;
+  /** 편집이 시작되거나 끝날 때 새 상태로 호출한다. */
   onEditingChange?: (editing: boolean) => void;
   /** 편집 중 글자가 바뀔 때마다 부른다. 저장하지 않은 변경이 있는지 바깥에서 알아야 할 때 쓴다. 취소하면 `onEditingChange(false)`만 부른다. */
   onDraftChange?: (draft: string) => void;
   /** 입력칸을 오류 모양으로 보인다. 오류 글은 호출부가 따로 보인다. */
   hasError?: boolean;
   /** 입력칸 크기. @default "small" */
+  size?: InputSize;
+  /** @deprecated `size`를 쓴다. 둘 다 주면 `size`가 우선한다. */
   inputSize?: InputSize;
   /** 입력칸 바깥 컨테이너. `Input`과 같이 폭을 `containerProps={{ className: "w-48" }}`로 정한다. */
   containerProps?: InputProps["containerProps"];

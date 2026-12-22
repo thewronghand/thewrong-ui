@@ -226,4 +226,79 @@
 .ui-slider:disabled::-moz-range-track { background: var(--color-bg-disabled); }
 .ui-slider:disabled::-webkit-slider-thumb { border-color: var(--color-fg-disabled); background: var(--color-bg-disabled); }
 .ui-slider:disabled::-moz-range-thumb { border-color: var(--color-fg-disabled); background: var(--color-bg-disabled); }
+
+/* 손잡이가 둘인 range. 트랙은 바깥 상자가 한 번만 그리고, 겹친 두 .ui-slider는 thumb만 보인다. */
+.ui-range-slider {
+  position: relative;
+  width: 100%;
+  height: 24px;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.ui-range-slider::before,
+.ui-range-slider::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  height: 4px;
+  border-radius: 9999px;
+}
+.ui-range-slider::before { left: 0; right: 0; background: var(--color-icon-secondary); }
+/* thumb 중심은 양 끝에서 반지름(8px)만큼 안쪽을 오간다. 채움도 같은 구간에 맞춘다. */
+.ui-range-slider::after {
+  left: calc(8px + (100% - 16px) * var(--range-start));
+  right: calc(8px + (100% - 16px) * (1 - var(--range-end)));
+  background: var(--color-primary-fg);
+}
+.ui-range-slider .ui-slider {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ui-range-slider .ui-slider::-webkit-slider-runnable-track { background: transparent; }
+.ui-range-slider .ui-slider::-moz-range-track { background: transparent; }
+/* 겹친 손잡이는 조작 중인 것이 위에 온다. */
+.ui-range-slider .ui-slider { z-index: 1; }
+.ui-range-slider .ui-slider:focus { z-index: 2; }
+.ui-range-slider[data-disabled] { cursor: not-allowed; }
+.ui-range-slider[data-disabled]::before,
+.ui-range-slider[data-disabled]::after { background: var(--color-bg-disabled); }
+
+/*
+ * 나타나고 사라지는 움직임. 닫히는 동안에는 use-presence가 data-closing을 붙인다.
+ * translate·scale을 움직이므로 같은 요소에 Tailwind의 translate-*, scale-*로 자리를 잡지 않는다.
+ */
+.ui-motion-fade { animation: ui-fade-in var(--duration-fast) var(--ease-control); }
+.ui-motion-fade[data-closing] { animation: ui-fade-out var(--duration-fast) var(--ease-control) forwards; }
+.ui-motion-pop { animation: ui-pop-in var(--duration-fast) var(--ease-control); }
+.ui-motion-pop[data-closing] { animation: ui-pop-out 100ms var(--ease-control) forwards; }
+.ui-motion-drop { animation: ui-drop-in 200ms var(--ease-control); }
+.ui-motion-drop[data-closing] { animation: ui-drop-out var(--duration-fast) var(--ease-control) forwards; }
+.ui-motion-slide { animation: ui-slide-in 220ms var(--ease-control); }
+.ui-motion-slide[data-closing] { animation: ui-slide-out 180ms var(--ease-control) forwards; }
+.ui-motion-rise { animation: ui-rise-in var(--duration-fast) var(--ease-control) var(--motion-delay, 0ms) backwards; }
+[data-closing] > .ui-motion-rise { animation: ui-rise-out 100ms var(--ease-control) forwards; }
+.ui-motion-reveal { animation: ui-reveal-in 200ms var(--ease-control); }
+.ui-motion-reveal[data-closing] { animation: ui-reveal-out 200ms var(--ease-control) forwards; }
+/* 넘긴 방향(--motion-from)에서 살짝 밀려 들어온다. */
+.ui-motion-shift { animation: ui-shift-in 200ms var(--ease-control); }
+
+@media (prefers-reduced-motion: reduce) {
+  [class*="ui-motion-"],
+  [data-closing] > .ui-motion-rise { animation: none !important; }
+}
+
+@keyframes ui-fade-in { from { opacity: 0; } }
+@keyframes ui-fade-out { to { opacity: 0; } }
+@keyframes ui-pop-in { from { opacity: 0; scale: 0.95; } }
+@keyframes ui-pop-out { to { opacity: 0; scale: 0.95; } }
+@keyframes ui-drop-in { from { opacity: 0; translate: 0 -12px; scale: 0.98; } }
+@keyframes ui-drop-out { to { opacity: 0; translate: 0 -8px; scale: 0.98; } }
+@keyframes ui-slide-in { from { translate: -100% 0; } }
+@keyframes ui-slide-out { to { translate: -100% 0; } }
+@keyframes ui-rise-in { from { opacity: 0; translate: 0 12px; scale: 0.9; } }
+@keyframes ui-rise-out { to { opacity: 0; translate: 0 8px; scale: 0.9; } }
+@keyframes ui-reveal-in { from { opacity: 0; grid-template-rows: 0fr; } to { grid-template-rows: 1fr; } }
+@keyframes ui-reveal-out { from { grid-template-rows: 1fr; } to { opacity: 0; grid-template-rows: 0fr; } }
+@keyframes ui-shift-in { from { opacity: 0; translate: var(--motion-from, 24px) 0; } }
 }

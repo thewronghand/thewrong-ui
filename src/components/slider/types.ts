@@ -12,7 +12,9 @@ export interface SliderProps extends Omit<
   step?: number;
   /** 범위 밖 값은 화면에서만 보정하며 그 자체로 콜백을 호출하지 않는다. */
   value?: number;
+  /** 제어하지 않을 때의 처음 값. */
   defaultValue?: number;
+  /** 값이 바뀌면 새 값으로 호출한다. */
   onValueChange?: (value: number) => void;
   /** 값을 단위 포함 텍스트로 변환한다. 스크린리더와 valueTooltip이 같은 텍스트를 쓴다. */
   formatValue?: (value: number) => string;

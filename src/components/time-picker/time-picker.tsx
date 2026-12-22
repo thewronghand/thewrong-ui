@@ -1,8 +1,5 @@
 import {
   autoUpdate,
-  flip,
-  offset,
-  shift,
   useClick,
   useDismiss,
   useFloating,
@@ -18,11 +15,13 @@ import {
   type ReactElement,
 } from "react";
 
+import { useFieldControl } from "@/components/_shared/field-context";
 import { Button } from "@/components/button";
 import {
   PickerSheet,
   usePickerMobile,
 } from "@/components/date-picker/PickerSheet";
+import { pickerMiddleware } from "@/components/date-picker/picker-middleware";
 import { Select, type SelectTriggerRef } from "@/components/select";
 import { cn } from "@/lib/utils";
 import {
@@ -40,28 +39,52 @@ export type { TimePrecision } from "./time-utils";
 
 export interface TimePickerProps {
   children: ReactElement;
+  /** `"HH:mm"` 또는 `"HH:mm:ss"`. 빈 문자열이면 미선택. */
   value: string;
-  onApply: (value: string) => void;
+  /** 적용을 누르면 새 시각으로 호출한다. */
+  onValueChange?: (value: string) => void;
+  /** @deprecated `onValueChange`를 쓴다. 인자는 같다. */
+  onApply?: (value: string) => void;
+  /** 초까지 고르면 `"second"`. */
   precision: TimePrecision;
+  /** 트리거로 열지 못하게 한다. */
   disabled?: boolean;
   /** 이미 바텀시트 안이면 모바일에서도 popover를 사용한다. 생략하면 Modal 안에서 자동 적용되며, false를 명시하면 시트를 유지한다. */
   disableMobileSheet?: boolean;
+  /** 트리거를 감싸는 요소의 클래스. 기본은 `w-full`. */
   referenceClassName?: string;
 }
 
 export interface TimeInputProps {
+  /** `"HH:mm"` 또는 `"HH:mm:ss"`. 빈 문자열이면 미입력. */
   value: string;
-  onChange: (value: string) => void;
+  /** 입력 중인 값(`"12:3"`처럼 덜 쓴 값 포함)이나 피커에서 적용한 시각으로 호출한다. */
+  onValueChange?: (value: string) => void;
+  /** @deprecated `onValueChange`를 쓴다. 인자는 같다. */
+  onChange?: (value: string) => void;
+  /** 초까지 받으면 `"second"`. */
   precision: TimePrecision;
+  /** 입력 id. 생략하면 자동으로 만들고, `Field` 안에서는 라벨과 자동으로 연결된다. */
+  id?: string;
+  /** 접근성 이름. `Field` 안에서는 생략하면 Field의 라벨을 쓴다. @default "시간" */
   ariaLabel?: string;
+  /** 빈 칸 안내. 기본은 `00:00` 또는 `00:00:00`. */
   placeholder?: string;
+  /** 입력과 피커를 막는다. */
   disabled?: boolean;
   /** 값의 대비를 유지하면서 입력과 선택을 막는다. */
   readOnly?: boolean;
+  /** 입력 상자에 병합하는 클래스. */
   className?: string;
+  /** 모바일에서도 시트 대신 popover를 쓴다. Modal·Drawer 안에서는 자동으로 적용된다. */
   disableMobileSheet?: boolean;
+  /** 높이. */
   size?: "small" | "medium";
+  /** 추가로 연결할 설명 요소의 id. `FieldMessage`는 자동으로 연결된다. */
+  "aria-describedby"?: string;
+  /** 오류 상태를 보조기술에 알린다. */
   "aria-invalid"?: boolean;
+  /** react-hook-form이 첫 오류 칸을 찾을 때 쓰는 표시. */
   "data-rhf-invalid"?: boolean;
 }
 
@@ -72,6 +95,7 @@ export interface TimeInputProps {
 export function TimePicker({
   children,
   value,
+  onValueChange,
   onApply,
   precision,
   disabled = false,
@@ -92,11 +116,7 @@ export function TimePicker({
     },
     placement: "bottom-start",
     whileElementsMounted: autoUpdate,
-    middleware: [
-      offset(8),
-      flip({ fallbackAxisSideDirection: "start" }),
-      shift({ padding: 8 }),
-    ],
+    middleware: pickerMiddleware,
   });
   const click = useClick(context, { enabled: !triggerDisabled });
   const dismiss = useDismiss(context);
@@ -109,7 +129,9 @@ export function TimePicker({
   const apply = () => {
     const normalized = normalizeTime(pending, precision);
     if (!normalized) return;
-    onApply(formatTime(normalized, precision));
+    const next = formatTime(normalized, precision);
+    onValueChange?.(next);
+    onApply?.(next);
     setIsOpen(false);
   };
   const referenceProps = getReferenceProps();
@@ -285,15 +307,14 @@ function TimeUnitSelect({
   const placeholder = label === "시간" ? "HH" : label === "분" ? "MM" : "SS";
   return (
     <Select
-      variant="box"
-      selectSize="small"
+      size="small"
       ref={inputRef}
       label={label}
       labelOption="sustain"
       options={options}
       value={value}
       placeholder={placeholder}
-      onChange={onChange}
+      onValueChange={onChange}
       open={open}
       onOpenChange={onOpenChange}
       searchable
@@ -313,18 +334,33 @@ function TimeUnitSelect({
 /** 직접 시간 입력과 피커 버튼을 함께 제공하는 제어 입력. */
 export function TimeInput({
   value,
+  onValueChange,
   onChange,
   precision,
-  ariaLabel = "시간",
+  id,
+  ariaLabel,
   placeholder,
   disabled,
   readOnly = false,
   className,
   disableMobileSheet,
   size = "medium",
+  "aria-describedby": ariaDescribedBy,
   "aria-invalid": ariaInvalid,
   "data-rhf-invalid": dataRHFInvalid,
 }: TimeInputProps) {
+  const { controlProps } = useFieldControl({
+    id,
+    label: "시간",
+    isLabelVisible: false,
+    "aria-label": ariaLabel,
+    "aria-describedby": ariaDescribedBy,
+    "aria-invalid": ariaInvalid || undefined,
+  });
+  const emitChange = (next: string) => {
+    onValueChange?.(next);
+    onChange?.(next);
+  };
   return (
     <div
       className={cn(
@@ -338,8 +374,7 @@ export function TimeInput({
       )}
     >
       <input
-        aria-label={ariaLabel}
-        aria-invalid={ariaInvalid || undefined}
+        {...controlProps}
         data-rhf-invalid={dataRHFInvalid ? "true" : undefined}
         value={value}
         placeholder={
@@ -353,7 +388,7 @@ export function TimeInput({
           if (readOnly) return;
           const formatted = formatDigitStream(event.target.value, precision);
           if (formatted !== null && isValidTimeDraft(formatted, precision))
-            onChange(formatted);
+            emitChange(formatted);
         }}
         className="w-0 min-w-0 flex-1 self-stretch bg-transparent text-fg-default outline-hidden placeholder:text-fg-subtle disabled:text-fg-disabled"
       />
@@ -362,12 +397,12 @@ export function TimeInput({
         precision={precision}
         disabled={disabled || readOnly}
         disableMobileSheet={disableMobileSheet}
-        onApply={onChange}
+        onValueChange={emitChange}
         referenceClassName="shrink-0"
       >
         <button
           type="button"
-          aria-label={`${ariaLabel} 선택`}
+          aria-label={`${ariaLabel ?? "시간"} 선택`}
           disabled={disabled || readOnly}
           data-field-affordance="true"
           className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded text-fg-subtle transition-colors hover:bg-bg-subtle hover:text-fg-default"

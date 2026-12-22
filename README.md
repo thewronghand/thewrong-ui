@@ -16,8 +16,17 @@ npm install @thewrong/ui
 // 1. 스타일 한 줄 (Tailwind 설치 불필요 — CSS가 번들에 자체포함)
 import "@thewrong/ui/styles.css";
 
-// 2. 컴포넌트 import
-import { Button, Modal, PaginatedTable, SearchBox } from "@thewrong/ui";
+// 2. 컴포넌트는 폴더별 경로에서 import
+import { Button } from "@thewrong/ui/button";
+import { Modal } from "@thewrong/ui/modal";
+```
+
+컴포넌트마다 필요한 패키지가 다르다. `Button`과 `Input`은 추가 설치가 없고 `Modal`은 `motion`이 필요하다. 각 문서의 "함께 설치할 패키지"에 적혀 있으며, 빠진 것은 `npx @thewrong/ui doctor`로 찾는다.
+
+`@thewrong/ui`에서 한꺼번에 가져올 수도 있다. 이때는 하나만 써도 선택 peer 패키지를 모두 설치해야 한다.
+
+```bash
+npm install motion @floating-ui/react react-hot-toast date-fns @dnd-kit/core @dnd-kit/sortable @dnd-kit/utilities @tanstack/react-virtual
 ```
 
 TypeScript 선언은 ESM용이다. `moduleResolution: "bundler"` 또는 `"nodenext"`의 ESM에서 사용한다. CJS 런타임의 `require`는 지원하며, 타입 사용에는 `nodenext` ESM을 권장한다 (`node16` CJS에서 일반 `import`는 TS1479, `import x = require()`는 TS1471이 발생한다).
@@ -26,28 +35,22 @@ TypeScript 선언은 ESM용이다. `moduleResolution: "bundler"` 또는 `"nodene
 
 - **CSS 자체포함** — `styles.css` 한 줄이면 끝. Tailwind 설정 불필요.
 - **토큰 2계층** — 프리미티브(`--p-*`) → 시맨틱(역할). 시맨틱 CSS Variable을 덮어쓰면 테마가 바뀐다. 다크는 `.dark` 클래스 하나.
-- **가벼운 코어** — 무거운 의존(motion, floating-ui, dnd-kit, react-virtual, date-fns, react-hot-toast)은 **optional peerDependency**. 해당 기능을 쓰는 컴포넌트만 그 패키지를 함께 설치하면 된다.
+- **가벼운 코어** — 무거운 의존(motion, floating-ui, dnd-kit, react-virtual, date-fns, react-hot-toast)은 **optional peerDependency**. 폴더별 경로로 가져오면 그 컴포넌트가 쓰는 패키지만 설치하면 된다.
+- **서버 컴포넌트** — 상태를 쓰는 모듈에 `"use client"`가 붙어 있어 Next.js 서버 컴포넌트에서 바로 가져올 수 있다.
 - **React 19**, TypeScript, Vite(lib mode).
 
-## 구성
+## 문서
 
-| 분류 | 컴포넌트 |
-|------|----------|
-| 폼 | Button · UnstyledButton · Input(+PasswordInput) · EditableText · Textarea · Select · MultiSelect · Slider · Switch · Checkbox · Badge |
-| 오버레이 | Modal(+SubView/Standard) · Drawer · Popover · Tooltip · InfoTooltip · Toast · ActionToast |
-| 날짜 | DatePicker · DateRangePicker · MonthPicker · DateInput |
-| 데이터 | Table · PaginatedTable · AccordionTable · MiniTable · Pagination · SearchBox |
-| 레이아웃 | TablePageLayout · TableCard · Toolbar · PageTitle · Tabs |
-| 모션/유틸 | AnimatedHeight · Collapsible · LoadingSpinner · cn |
+- [llms.txt](llms.txt): 전체 컴포넌트 목록과 문서 링크
+- [이름 규칙](docs/conventions.md) · [컴포넌트 고르기](docs/choosing.md) · [스타일과 테마](docs/theming.md)
+- `docs/components/`: 컴포넌트별 사용법과 props. 설치된 프로젝트에서는 CLI로 같은 버전의 문서를 본다.
 
-Modal과 Drawer는 `initialFocus` ref로 열릴 때 포커스할 내부 요소를 지정할 수 있으며, 설명은 `describedBy`에 요소 id를 전달한 경우에만 연결한다. Stepper는 목록의 `aria-label`/`aria-labelledby`와 지난 단계의 건너뜀 및 앞으로 올 단계의 건너뜀 예정 표시를 지원한다. 현재 단계가 우선하며 단계 검증과 건너뛰기 기록은 호출부가 관리한다.
-
-- `Tabs`는 기본적으로 선택된 패널만 마운트한다. 입력 상태를 유지하려면 `keepMounted`를 켜며 비선택 패널은 `hidden`으로 숨긴다. 숨긴 폼 필드는 여전히 제출·검증 대상이므로 제외하려면 해당 필드를 비활성화하거나 기본 언마운트를 사용한다.
-- `Table`, `PaginatedTable`, `AccordionTable`의 컬럼에 `sortValue: (row) => string | number | Date | null | undefined`를 지정하면 표시값 대신 정렬값으로 비교한다. null/undefined·NaN·유효하지 않은 Date는 양방향 모두 마지막이다. `sort={sort}`와 `onSortChange`로 정렬을 제어하며 `sort={null}`은 정렬 해제다. `sort`만 주고 `onSortChange`가 없으면 헤더를 눌러도 정렬이 바뀌지 않는다. 서버 페이지네이션에서는 `serverSideSorting`을 켜고 데이터와 페이지 초기화를 호출부에서 관리한다. `sort`를 생략하면 `initialSort`를 쓰는 기존 비제어 방식이다.
-- `Slider className="w-32"`로 폭을 지정할 수 있다. `Input`·`Select`·`MultiSelect`의 바깥 폭은 `containerProps={{ className: "w-40" }}`로 지정하며(기본 클래스와 병합된다) 트리거는 그 폭을 채운다.
-- `UnstyledButton`은 모양 없는 네이티브 버튼이다. 타임라인 블록·손잡이·목록 행처럼 `Button`의 모양이 맞지 않는 곳에 쓰며, 포커스 링과 비활성 커서만 정하고 나머지는 `className`으로 준다. 바깥 링이 잘리는 곳에는 `focusRing="inset"`을 쓴다.
-- `EditableText`는 누르면 입력칸이 되는 글자다. Enter·포커스 이탈로 확정하고 Escape로 취소한다. `onCommit`이 Promise를 반환하면 끝날 때까지 기다리고, `false`를 반환하거나 reject하면 고친 글자를 둔 채 편집을 유지한다.
-- `Button appearance="link" color="inherit"`는 부모 글자색을 상속한다. 부모 글자색이 배경과 충분히 대비되도록 소비자가 지정해야 하며, 그럴 수 없으면 기본 variant 색을 사용한다.
+```bash
+npx @thewrong/ui docs                # 목록
+npx @thewrong/ui docs Button Modal   # 사용법과 props
+npx @thewrong/ui doctor              # 빠진 스타일과 패키지 검사
+npx @thewrong/ui init                # AGENTS.md에 에이전트 지침 추가
+```
 
 ## 테마 · 토큰
 
@@ -86,12 +89,15 @@ npm run dev        # Storybook (:6006) — 컴포넌트 문서·예시
 npm run build      # 라이브러리 빌드 (dist/)
 npm run typecheck  # tsc --noEmit
 npm run lint       # eslint
+npm run docs       # llms.txt와 docs/components 생성
 npm run test:unit  # Node와 실제 Chromium 상호작용 테스트
 ```
 
 `test:unit`의 상호작용 테스트는 기존 Playwright와 설치된 Chromium을 사용한다. 브라우저가 없으면 `npx playwright install chromium`으로 설치한다.
 
-각 컴포넌트의 사용법·정책·안티패턴은 Storybook 문서에서 확인할 수 있다.
+`llms.txt`, `docs/components/`, `docs/manifest.json`은 생성물이다. 컴포넌트를 추가하거나 props를 바꾸면 폴더의 `guide.md`와 JSDoc을 고치고 `npm run docs`를 실행한다. 소스와 다르면 `test:unit`이 실패한다.
+
+`guide.md`는 첫머리에 `title`, `category`(폼·오버레이·날짜·데이터·레이아웃·표시·내비게이션·유틸), `summary`를 적고, 본문에는 언제 쓰는지와 주의할 점만 적는다. props 표와 필요한 패키지는 코드에서 자동으로 뽑는다.
 
 ## License
 

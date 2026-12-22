@@ -74,7 +74,7 @@ export const TimelineBlocks: Story = {
       },
     });
     return (
-      <div className="relative h-12 w-96 overflow-hidden rounded-control-small bg-bg-subtle">
+      <div className="relative h-12 w-96 max-w-full overflow-hidden rounded-control-small bg-bg-subtle">
         {blocks.map((block) => (
           <div key={block.id} className="absolute inset-y-1" style={{ left: block.start, width: block.end - block.start }}>
             <UnstyledButton
@@ -106,7 +106,7 @@ export const ListRow: Story = {
     docs: { description: { story: "행 전체가 버튼이다. 목록이 `overflow-hidden`이므로 안쪽 링을 쓰고 글자는 `text-left`로 맞춘다." } },
   },
   render: () => (
-    <ul className="w-96 overflow-hidden rounded-surface border border-border-subtle bg-bg-surface text-fg-default">
+    <ul className="w-96 max-w-full overflow-hidden rounded-surface border border-border-subtle bg-bg-surface text-fg-default">
       {[
         { name: "여름밤.booth", detail: "오늘 수정", missing: false },
         { name: "겨울 노래.booth", detail: "어제 수정", missing: false },

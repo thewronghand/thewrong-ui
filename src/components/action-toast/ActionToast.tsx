@@ -151,11 +151,13 @@ export function showActionToast({
   );
 }
 
+/** 열려 있는 액션 토스트를 닫는다. */
 export function dismissActionToast() {
   toast.dismiss(ACTION_TOAST_ID);
   setActionToastActive(false);
 }
 
+/** 액션 토스트가 지금 떠 있는지. */
 export function isActionToastActive(): boolean {
   return isActive;
 }
@@ -420,7 +422,7 @@ function ActionToastView({
               <Input
                 ref={textInputRef}
                 variant="box"
-                inputSize={isMobile ? "mini" : "small"}
+                size={isMobile ? "mini" : "small"}
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 onKeyDown={handleTextInputKeyDown}
@@ -429,7 +431,7 @@ function ActionToastView({
             ) : (
               <Textarea
                 ref={textareaRef}
-                textareaSize={isMobile ? "mini" : "small"}
+                size={isMobile ? "mini" : "small"}
                 rows={input.rows ?? 3}
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}

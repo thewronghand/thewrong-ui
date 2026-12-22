@@ -15,7 +15,7 @@ import type { TableColumn } from "@/components/table/types";
  * - 본문은 흰 카드 `TableCard` 안에 `Toolbar` + `Table`을 담는다 — 이게 "흰 섹션 + 툴바" 패턴.
  *
  * `TablePageLayout`은 `h-[calc(100dvh-64px)]`를 가정한다(앱 상단바 64px). 마지막 자식(보통 TableCard)이
- * 남은 높이를 채우고 내부에서 테이블이 스크롤된다. Storybook 미리보기에선 높이를 명시해 감싼다.
+ * 남은 높이를 채우고 내부에서 테이블이 스크롤된다. 문서 페이지에서는 iframe으로 띄워 iframe 높이를 화면 높이로 쓴다.
  */
 const meta = {
   title: "Layouts/TablePageLayout",
@@ -23,6 +23,7 @@ const meta = {
   parameters: {
     layout: "fullscreen",
     docs: {
+      story: { inline: false, height: "664px" },
       description: {
         component:
           "테이블 페이지 표준 외곽: PageHeader(풀폭 헤더) + TableCard(흰 카드) 안에 Toolbar+Table. 테이블이 늘 쓰이는 '흰 섹션+툴바' 패턴을 컴포넌트화.",
@@ -85,39 +86,36 @@ export const 전체페이지: Story = {
     );
     const totalPages = Math.ceil(SAMPLE.length / pageSize);
     return (
-      // Storybook 미리보기용 높이 래퍼 (실제 앱에선 TablePageLayout이 100dvh-64px를 차지)
-      <div style={{ height: "600px" }}>
-        <TablePageLayout>
-          <PageHeader title="테넌트 정산 관리">
-            <Button variant="secondary" size="small">엑셀 다운로드</Button>
-            <Button variant="primary" size="small">+ 테넌트 등록</Button>
-          </PageHeader>
-          <TableCard>
-            <Toolbar>
-              <Toolbar.Summary totalElements={SAMPLE.length}>
-                <Toolbar.Summary.Item variant="success">활성 38</Toolbar.Summary.Item>
-                <Toolbar.Summary.Item variant="neutral">중지 9</Toolbar.Summary.Item>
-              </Toolbar.Summary>
-              <Toolbar.Left>
-                <Button variant="secondary" size="small">컬럼 설정</Button>
-              </Toolbar.Left>
-            </Toolbar>
-            <PaginatedTable
-              data={slice}
-              columns={COLUMNS}
-              currentPage={page}
-              totalPages={totalPages}
-              onPageChange={setPage}
-              pageSize={pageSize}
-              totalElements={SAMPLE.length}
-              onPageSizeChange={(n) => {
-                setPageSize(n);
-                setPage(1);
-              }}
-            />
-          </TableCard>
-        </TablePageLayout>
-      </div>
+      <TablePageLayout>
+        <PageHeader title="테넌트 정산 관리">
+          <Button variant="secondary" size="small">엑셀 다운로드</Button>
+          <Button variant="primary" size="small">+ 테넌트 등록</Button>
+        </PageHeader>
+        <TableCard>
+          <Toolbar>
+            <Toolbar.Summary totalElements={SAMPLE.length}>
+              <Toolbar.Summary.Item variant="success">활성 38</Toolbar.Summary.Item>
+              <Toolbar.Summary.Item variant="neutral">중지 9</Toolbar.Summary.Item>
+            </Toolbar.Summary>
+            <Toolbar.Left>
+              <Button variant="secondary" size="small">컬럼 설정</Button>
+            </Toolbar.Left>
+          </Toolbar>
+          <PaginatedTable
+            data={slice}
+            columns={COLUMNS}
+            currentPage={page}
+            totalPages={totalPages}
+            onPageChange={setPage}
+            pageSize={pageSize}
+            totalElements={SAMPLE.length}
+            onPageSizeChange={(n) => {
+              setPageSize(n);
+              setPage(1);
+            }}
+          />
+        </TableCard>
+      </TablePageLayout>
     );
   },
 };

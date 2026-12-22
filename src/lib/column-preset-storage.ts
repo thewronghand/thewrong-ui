@@ -29,6 +29,7 @@ export interface AllPresets {
   [pageKey: string]: PagePresets;
 }
 
+/** 테이블 컬럼 순서·숨김·너비 프리셋을 localStorage에 저장한다. 보통은 `useColumnPresets`로 쓴다. */
 export class ColumnPresetStorage {
   private static readonly STORAGE_KEY = "thewrong.table_column_presets";
 

@@ -19,8 +19,15 @@ export interface StandardModalAction {
 }
 
 export interface StandardModalProps {
-  isOpen: boolean;
-  onClose: () => void;
+  /** 열림 상태. */
+  open?: boolean;
+  /** 열림 상태가 바뀌어야 할 때 새 상태로 호출한다. 닫기 버튼·ESC·백드롭·드래그는 `false`를 보낸다. */
+  onOpenChange?: (open: boolean) => void;
+  /** @deprecated `open`을 쓴다. 둘 다 주면 `open`이 우선한다. */
+  isOpen?: boolean;
+  /** 닫아야 할 때 호출한다. `onOpenChange`와 함께 주면 둘 다 호출한다. */
+  onClose?: () => void;
+  /** 머리글 제목이자 대화상자의 접근성 이름. */
   title?: string;
   /** Modal의 첫 포커스 대상. 액션 버튼은 해당 action의 ref로 지정한다. */
   initialFocus?: RefObject<HTMLElement | null>;
@@ -32,6 +39,7 @@ export interface StandardModalProps {
   trapFocus?: boolean;
   /** Modal의 `onExitComplete`로 전달한다. 닫힘 모션이 끝난 뒤 호출된다. */
   onExitComplete?: () => void;
+  /** 데스크톱에서의 고정 폭(px). 생략하면 콘텐츠 폭에 맞춘다. */
   widthPx?: number;
   /** 우측 슬라이드 서브뷰. ModalSubView 그대로 전달. */
   subView?: ReactNode;
@@ -65,17 +73,19 @@ export interface StandardModalProps {
  * @example
  * ```tsx
  * <StandardModal
- *   isOpen={open}
- *   onClose={onClose}
+ *   open={open}
+ *   onOpenChange={setOpen}
  *   title="역할 수정"
  *   primaryAction={{ label: "저장", onClick: handleSave, loading: isSaving }}
- *   secondaryAction={{ label: "닫기", onClick: onClose }}
+ *   secondaryAction={{ label: "닫기", onClick: () => setOpen(false) }}
  * >
  *   <Input ... />
  * </StandardModal>
  * ```
  */
 export function StandardModal({
+  open,
+  onOpenChange,
   isOpen,
   onClose,
   title,
@@ -119,7 +129,8 @@ export function StandardModal({
 
   return (
     <Modal
-      isOpen={isOpen}
+      open={open ?? isOpen}
+      onOpenChange={onOpenChange}
       onClose={onClose}
       title={title}
       initialFocus={initialFocus}
@@ -136,7 +147,7 @@ export function StandardModal({
           <div className="flex items-center justify-between gap-2 border-t border-border-subtle px-4 py-3 sm:px-5 sm:py-4">
             <div>
               {leftAction && (
-                <div className="w-[88px] sm:w-28">
+                <div className="min-w-[88px] whitespace-nowrap sm:min-w-28">
                   {renderActionButton(leftAction, {
                     variant: "tertiary",
                     appearance: "outlined",

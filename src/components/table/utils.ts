@@ -166,3 +166,11 @@ export const getHoverableRowClasses = (): string => {
     .trim()
     .replace(/\s+/g, " ");
 };
+
+/** 페이지 사이즈 셀렉터 옵션. 현재 pageSize가 목록에 없으면 끼워 넣어 셀렉터가 비어 보이지 않게 한다. */
+export function toPageSizeSelectOptions(options: number[], pageSize: number) {
+  const sizes = options.includes(pageSize)
+    ? options
+    : [...options, pageSize].sort((a, b) => a - b);
+  return sizes.map((size) => ({ value: String(size), label: String(size) }));
+}

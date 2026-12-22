@@ -8,6 +8,7 @@ export interface ChunkReloadPort {
   reload(): Promise<void>;
 }
 
+/** 청크 오류로 자동 새로고침한 뒤 다시 자동으로 하지 않는 시간(ms). */
 export const CHUNK_RELOAD_TTL_MS = 30_000;
 
 let inMemoryReloadedAt: number | null = null;
@@ -129,6 +130,7 @@ export function clearChunkReloadGuard(port: ChunkReloadPort): void {
   }
 }
 
+/** 재시도 버튼용. 자동 새로고침 제한을 풀고 새로고침한다. */
 export function reloadAfterClearingChunkGuard(port: ChunkReloadPort): void {
   clearChunkReloadGuard(port);
   void port.reload();
