@@ -1,8 +1,9 @@
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from "lucide-react";
-import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useCallback, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 
 import { useControllable } from "@/components/_shared/use-controllable";
 import { useDialogLayer } from "@/components/_shared/use-dialog-layer";
+import { usePresence } from "@/components/_shared/use-presence";
 import { Portal } from "@/lib/Portal";
 import { cn } from "@/lib/utils";
 
@@ -32,13 +33,27 @@ const SWIPE_DISTANCE = 60;
 const CONTROL_CLASS =
   "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-circle bg-bg-toast text-fg-toast outline-none hover:opacity-80 focus-visible:ring-button focus-visible:ring-fg-toast disabled:cursor-default disabled:opacity-30 [&_svg]:size-5";
 
-function LightboxContent({ images, onOpenChange, value, defaultValue = 0, onValueChange }: Omit<LightboxProps, "open">) {
+interface LightboxContentProps extends LightboxProps {
+  presenceRef: (node: HTMLElement | null) => void;
+}
+
+function LightboxContent({ images, open, onOpenChange, value, defaultValue = 0, onValueChange, presenceRef }: LightboxContentProps) {
   const [sheet, setSheet] = useState<HTMLDivElement | null>(null);
   const [rawIndex, setIndex] = useControllable(value, defaultValue, onValueChange);
   const [isZoomed, setIsZoomed] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  /** 넘긴 방향. 처음 열 때는 0이라 밀려 들어오지 않는다. */
+  const [direction, setDirection] = useState(0);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const dragRef = useRef<{ x: number; y: number; pan: { x: number; y: number }; hasMoved: boolean } | null>(null);
-  useDialogLayer(sheet, true, () => onOpenChange(false));
+  const sheetRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      setSheet(node);
+      presenceRef(node);
+    },
+    [presenceRef],
+  );
+  useDialogLayer(sheet, open, () => onOpenChange(false));
 
   const index = Math.min(Math.max(0, rawIndex), images.length - 1);
   const image = images[index];
@@ -51,6 +66,7 @@ function LightboxContent({ images, onOpenChange, value, defaultValue = 0, onValu
   const goTo = (next: number) => {
     if (next < 0 || next >= images.length || next === index) return;
     resetZoom();
+    setDirection(next > index ? 1 : -1);
     setIndex(next);
   };
   const toggleZoom = () => {
@@ -76,7 +92,10 @@ function LightboxContent({ images, onOpenChange, value, defaultValue = 0, onValu
     if (!drag) return;
     const dx = event.clientX - drag.x;
     const dy = event.clientY - drag.y;
-    if (Math.hypot(dx, dy) > 5) drag.hasMoved = true;
+    if (Math.hypot(dx, dy) > 5 && !drag.hasMoved) {
+      drag.hasMoved = true;
+      setIsDragging(true);
+    }
     if (!isZoomed || !drag.hasMoved) return;
     // 확대한 이미지가 화면 밖으로 사라지지 않게 늘어난 만큼만 옮긴다.
     const limitX = (event.currentTarget.offsetWidth * (ZOOM_SCALE - 1)) / 2;
@@ -89,6 +108,7 @@ function LightboxContent({ images, onOpenChange, value, defaultValue = 0, onValu
   const handlePointerUp = (event: PointerEvent<HTMLImageElement>) => {
     const drag = dragRef.current;
     dragRef.current = null;
+    setIsDragging(false);
     if (!drag) return;
     const dx = event.clientX - drag.x;
     if (!drag.hasMoved) toggleZoom();
@@ -98,13 +118,13 @@ function LightboxContent({ images, onOpenChange, value, defaultValue = 0, onValu
   return (
     <Portal>
       <div
-        ref={setSheet}
+        ref={sheetRef}
         role="dialog"
         aria-modal="true"
         aria-label="이미지 크게 보기"
         tabIndex={-1}
         onKeyDown={handleKeyDown}
-        className="fixed inset-0 z-overlay flex flex-col text-fg-toast outline-none"
+        className="ui-motion-fade fixed inset-0 z-overlay flex flex-col text-fg-toast outline-none"
       >
         {/* 이미지에 집중하도록 모드와 상관없이 어두운 시트색을 쓴다. */}
         <div aria-hidden="true" onClick={() => onOpenChange(false)} className="absolute inset-0 bg-bg-toast opacity-95" />
@@ -137,9 +157,21 @@ function LightboxContent({ images, onOpenChange, value, defaultValue = 0, onValu
             onPointerUp={handlePointerUp}
             onPointerCancel={() => {
               dragRef.current = null;
+              setIsDragging(false);
             }}
-            style={{ transform: isZoomed ? `translate(${pan.x}px, ${pan.y}px) scale(${ZOOM_SCALE})` : undefined }}
-            className={cn("pointer-events-auto max-h-full max-w-full touch-none object-contain select-none", isZoomed ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in")}
+            style={
+              {
+                transform: isZoomed ? `translate(${pan.x}px, ${pan.y}px) scale(${ZOOM_SCALE})` : undefined,
+                "--motion-from": `${direction * 32}px`,
+              } as CSSProperties
+            }
+            className={cn(
+              "pointer-events-auto max-h-full max-w-full touch-none object-contain select-none",
+              direction === 0 ? "ui-motion-pop" : "ui-motion-shift",
+              // 끄는 동안에는 손을 바로 따라간다.
+              !isDragging && "transition-transform duration-200 ease-out motion-reduce:transition-none",
+              isZoomed ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in",
+            )}
           />
         </div>
         {images.length > 1 && (
@@ -170,5 +202,6 @@ function LightboxContent({ images, onOpenChange, value, defaultValue = 0, onValu
  * ```
  */
 export function Lightbox({ open, ...props }: LightboxProps) {
-  return open ? <LightboxContent {...props} /> : null;
+  const presence = usePresence(open);
+  return presence.isMounted ? <LightboxContent open={open} presenceRef={presence.ref} {...props} /> : null;
 }

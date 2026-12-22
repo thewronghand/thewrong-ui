@@ -1,5 +1,5 @@
 import { ArrowDown } from "lucide-react";
-import { forwardRef, useCallback, useEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
 import { TypingDots } from "@/components/typing-dots";
 import { cn } from "@/lib/utils";
@@ -50,6 +50,20 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
       return () => observer.disconnect();
     }, [scrollToBottom]);
 
+    // 새로 도착한 메시지만 떠오른다. 처음 그린 것과 위에 불러온 이전 대화는 움직이지 않는다.
+    const listRef = useRef<HTMLUListElement>(null);
+    const lastMessageRef = useRef<Element | null>(null);
+    useLayoutEffect(() => {
+      const last = listRef.current?.lastElementChild ?? null;
+      const previous = lastMessageRef.current;
+      lastMessageRef.current = last;
+      if (!previous?.isConnected || last === previous) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      for (let message = previous.nextElementSibling; message; message = message.nextElementSibling) {
+        message.animate?.([{ opacity: 0, translate: "0 12px" }, { opacity: 1, translate: "0 0" }], { duration: 200, easing: "ease-out" });
+      }
+    });
+
     return (
       <div {...props} ref={ref} className={cn("relative flex min-h-0 flex-1 flex-col", className)}>
         <div
@@ -70,9 +84,9 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none focus-visible:ring-button focus-visible:ring-inset focus-visible:ring-focus-primary"
         >
           <div ref={contentRef} className="p-4">
-            <ul role="list" className="flex flex-col">{children}</ul>
+            <ul ref={listRef} role="list" className="flex flex-col">{children}</ul>
             {isTyping && (
-              <div className="mt-4 inline-flex items-center rounded-2xl bg-bg-subtle px-3.5 py-2.5 text-fg-muted">
+              <div className="ui-motion-rise mt-4 inline-flex origin-left items-center rounded-2xl bg-bg-subtle px-3.5 py-2.5 text-fg-muted">
                 <TypingDots label={typingLabel} />
               </div>
             )}
@@ -86,7 +100,7 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
               isAtBottomRef.current = true;
               scrollToBottom("smooth");
             }}
-            className="absolute bottom-3 left-1/2 flex size-9 -translate-x-1/2 cursor-pointer items-center justify-center rounded-circle border border-border-subtle bg-bg-surface text-fg-default shadow-overlay outline-none hover:bg-bg-subtle focus-visible:ring-button focus-visible:ring-focus-primary"
+            className="ui-motion-fade absolute bottom-3 left-1/2 flex size-9 -translate-x-1/2 cursor-pointer items-center justify-center rounded-circle border border-border-subtle bg-bg-surface text-fg-default shadow-overlay outline-none hover:bg-bg-subtle focus-visible:ring-button focus-visible:ring-focus-primary"
           >
             <ArrowDown aria-hidden="true" className="size-4" />
           </button>

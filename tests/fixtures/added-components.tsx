@@ -40,6 +40,7 @@ function MenuCase({ log }: { log: Log }) {
     { label: "이동", children: [{ label: "보관함", onSelect: () => log("보관함") }] },
     { label: "알림", checked, onCheckedChange: setChecked },
     { label: "도움말", href: "#help" },
+    { label: "자세히", onSelect: () => setIsModalOpen(true) },
   ];
   return (
     <>
@@ -56,14 +57,16 @@ function MenuCase({ log }: { log: Log }) {
 
 function PaletteCase({ log }: { log: Log }) {
   const [open, setOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   return (
     <>
+      <Modal open={isModalOpen} onOpenChange={setIsModalOpen} aria-label="모달 창"><div className="p-6"><Button>확인</Button></div></Modal>
       <Button onClick={() => setOpen(true)}>검색 열기</Button>
       <CommandPalette
         open={open}
         onOpenChange={setOpen}
         hotkey="mod+k"
-        groups={[{ items: [{ value: "home", label: "홈", onSelect: () => log("홈") }, { value: "settings", label: "설정", keywords: ["settings"], onSelect: () => log("설정") }] }]}
+        groups={[{ items: [{ value: "home", label: "홈", onSelect: () => log("홈") }, { value: "settings", label: "설정", keywords: ["settings"], onSelect: () => log("설정") }, { value: "modal", label: "창 열기", onSelect: () => setIsModalOpen(true) }] }]}
       />
     </>
   );

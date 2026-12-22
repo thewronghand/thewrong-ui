@@ -5,6 +5,7 @@ import { useFieldControl } from "@/components/_shared/field-context";
 import { CONTROL_TEXT_CLASS, type FormFieldSize } from "@/components/_shared/form-size-tokens";
 import { matchesQuery } from "@/components/_shared/text-match";
 import { useControllable } from "@/components/_shared/use-controllable";
+import { useListMotion } from "@/components/_shared/use-list-motion";
 import { normalizeOptions, useSuggestions, type SuggestionOption } from "@/components/_shared/use-suggestions";
 import { Chip } from "@/components/chip";
 import { getInputVariantClasses } from "@/components/input/utils";
@@ -86,6 +87,8 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
     const [announcement, setAnnouncement] = useState("");
     const inputRef = useRef<HTMLInputElement>(null);
     const { controlProps } = useFieldControl({ ...props, id, hasError });
+    const boxRef = useRef<HTMLDivElement>(null);
+    useListMotion(boxRef);
     const isEditable = !disabled && !readOnly;
     const isFull = maxTags !== undefined && tags.length >= maxTags;
 
@@ -117,10 +120,11 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
       },
     });
     const mergedRef = useMergeRefs([ref, inputRef, suggestions.setInput]);
+    const mergedBoxRef = useMergeRefs([boxRef, suggestions.setAnchor]);
 
     return (
       <div
-        ref={suggestions.setAnchor}
+        ref={mergedBoxRef}
         onMouseDown={(event) => {
           // 칩 사이 빈 곳을 눌러도 입력칸에 포커스한다.
           if (event.target !== event.currentTarget || disabled) return;

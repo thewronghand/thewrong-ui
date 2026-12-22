@@ -1,7 +1,8 @@
 import { Plus } from "lucide-react";
-import { forwardRef, useEffect, useId, useRef, type ComponentPropsWithoutRef, type KeyboardEvent, type ReactNode } from "react";
+import { forwardRef, useEffect, useId, useRef, type ComponentPropsWithoutRef, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 
 import { useControllable } from "@/components/_shared/use-controllable";
+import { usePresence } from "@/components/_shared/use-presence";
 import { cn } from "@/lib/utils";
 
 export interface SpeedDialAction {
@@ -45,6 +46,7 @@ export const SpeedDial = forwardRef<HTMLDivElement, SpeedDialProps>(
     ref,
   ) => {
     const [isOpen, setIsOpen] = useControllable(open, defaultOpen, onOpenChange);
+    const presence = usePresence(isOpen);
     const menuId = useId();
     const rootRef = useRef<HTMLDivElement | null>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
@@ -106,8 +108,8 @@ export const SpeedDial = forwardRef<HTMLDivElement, SpeedDialProps>(
           className,
         )}
       >
-        {isOpen && (
-          <div id={menuId} role="menu" aria-label={ariaLabel} className="absolute right-1 bottom-full mb-3 flex flex-col-reverse items-end gap-3">
+        {presence.isMounted && (
+          <div ref={presence.ref} id={menuId} role="menu" aria-label={ariaLabel} className="absolute right-1 bottom-full mb-3 flex flex-col-reverse items-end gap-3">
             {actions.map((action, index) => (
               <button
                 key={action.label}
@@ -122,10 +124,11 @@ export const SpeedDial = forwardRef<HTMLDivElement, SpeedDialProps>(
                   close();
                   action.onSelect();
                 }}
-                className="group flex cursor-pointer items-center gap-3 whitespace-nowrap outline-none disabled:cursor-not-allowed"
+                style={{ "--motion-delay": `${index * 30}ms` } as CSSProperties}
+                className="ui-motion-rise group flex origin-right cursor-pointer items-center gap-3 whitespace-nowrap outline-none disabled:cursor-not-allowed"
               >
                 <span className="rounded-tooltip bg-bg-tooltip px-2 py-1 text-xs text-fg-tooltip shadow-tooltip">{action.label}</span>
-                <span className="flex size-12 items-center justify-center rounded-circle border border-border-subtle bg-bg-surface text-fg-default shadow-overlay transition-colors group-hover:bg-bg-subtle group-focus-visible:ring-button group-focus-visible:ring-focus-primary group-disabled:text-fg-disabled [&_svg]:size-5">
+                <span className="flex size-12 items-center justify-center rounded-circle border border-border-subtle bg-bg-surface text-fg-default shadow-overlay transition-[background-color,scale] group-hover:bg-bg-subtle group-active:scale-95 motion-reduce:transition-none group-focus-visible:ring-button group-focus-visible:ring-focus-primary group-disabled:text-fg-disabled [&_svg]:size-5">
                   {action.icon}
                 </span>
               </button>
@@ -144,7 +147,7 @@ export const SpeedDial = forwardRef<HTMLDivElement, SpeedDialProps>(
             openedByKeyboard.current = event.detail === 0;
             setIsOpen(!isOpen);
           }}
-          className="flex size-14 cursor-pointer items-center justify-center rounded-circle bg-primary text-fg-inverse shadow-overlay outline-none transition-colors hover:bg-primary-hover focus-visible:ring-button focus-visible:ring-focus-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-surface active:bg-primary-active [&_svg]:size-6"
+          className="flex size-14 cursor-pointer items-center justify-center rounded-circle bg-primary text-fg-inverse shadow-overlay outline-none transition-[background-color,scale] hover:bg-primary-hover active:scale-95 motion-reduce:transition-none focus-visible:ring-button focus-visible:ring-focus-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-surface active:bg-primary-active [&_svg]:size-6"
         >
           {icon ?? (
             <Plus aria-hidden="true" className={cn("transition-transform motion-reduce:transition-none", isOpen && "rotate-45")} />

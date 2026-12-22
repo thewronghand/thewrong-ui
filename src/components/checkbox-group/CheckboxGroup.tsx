@@ -2,6 +2,7 @@ import { Check, Minus } from "lucide-react";
 import { forwardRef, useEffect, useId, useRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
 import { useControllable } from "@/components/_shared/use-controllable";
+import { useListMotion } from "@/components/_shared/use-list-motion";
 import { cn } from "@/lib/utils";
 
 export interface CheckboxGroupOption {
@@ -74,7 +75,14 @@ function CheckRow({ checked, isIndeterminate = false, disabled, hasError, name, 
             "peer-disabled:border-border-subtle peer-disabled:bg-bg-disabled peer-disabled:text-fg-disabled",
           )}
         >
-          {isIndeterminate ? <Minus className="size-3.5" strokeWidth={3} /> : checked && <Check className="size-3.5" strokeWidth={3} />}
+          {isIndeterminate ? (
+            <Minus className="size-3.5" strokeWidth={3} />
+          ) : (
+            <Check
+              className={cn("size-3.5 transition-[scale,opacity] motion-reduce:transition-none", !checked && "scale-50 opacity-0")}
+              strokeWidth={3}
+            />
+          )}
         </span>
       </span>
       <span className="min-w-0">
@@ -118,6 +126,8 @@ export const CheckboxGroup = forwardRef<HTMLFieldSetElement, CheckboxGroupProps>
     ref,
   ) => {
     const [selected, setSelected] = useControllable(value, defaultValue, onValueChange);
+    const listRef = useRef<HTMLDivElement>(null);
+    useListMotion(listRef);
     const helpId = useId();
     const enabled = options.filter((option) => !option.disabled);
     const isAll = enabled.length > 0 && enabled.every((option) => selected.includes(option.value));
@@ -149,7 +159,7 @@ export const CheckboxGroup = forwardRef<HTMLFieldSetElement, CheckboxGroupProps>
             />
           </div>
         )}
-        <div className={cn("flex", orientation === "vertical" ? "flex-col gap-2.5" : "flex-wrap gap-x-5 gap-y-2.5")}>
+        <div ref={listRef} className={cn("flex", orientation === "vertical" ? "flex-col gap-2.5" : "flex-wrap gap-x-5 gap-y-2.5")}>
           {options.map((option) => (
             <CheckRow
               key={option.value}

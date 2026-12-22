@@ -3,6 +3,7 @@ import { forwardRef, useEffect, useRef, useState, type ComponentPropsWithoutRef,
 
 import { useFieldControl } from "@/components/_shared/field-context";
 import { useControllable } from "@/components/_shared/use-controllable";
+import { useListMotion } from "@/components/_shared/use-list-motion";
 import { cn } from "@/lib/utils";
 
 import { formatFileSize, splitFiles, type FileRejection } from "./file-utils";
@@ -71,6 +72,8 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
   ) => {
     const [files, setFiles] = useControllable(value, defaultValue, onValueChange);
     const [isDragging, setIsDragging] = useState(false);
+    const listRef = useRef<HTMLUListElement>(null);
+    useListMotion(listRef);
     const inputRef = useRef<HTMLInputElement | null>(null);
     const { helpId, controlProps } = useFieldControl({
       ...props,
@@ -131,7 +134,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
             disabled && "cursor-not-allowed border-border-subtle bg-bg-disabled text-fg-disabled hover:bg-bg-disabled",
           )}
         >
-          <Upload aria-hidden="true" className="mb-1 size-6 text-icon-secondary" />
+          <Upload aria-hidden="true" className={cn("mb-1 size-6 text-icon-secondary transition-[translate] motion-reduce:transition-none", isDragging && "-translate-y-1")} />
           <span className={cn("text-sm font-medium", disabled ? "text-fg-disabled" : "text-fg-default")}>{label}</span>
           {description && <span id={helpId} className="text-xs text-fg-muted">{description}</span>}
           <input
@@ -152,7 +155,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
           />
         </label>
         {hasFileList && files.length > 0 && (
-          <ul aria-label="고른 파일" className="flex flex-col gap-1">
+          <ul ref={listRef} aria-label="고른 파일" className="flex flex-col gap-1">
             {files.map((file, index) => (
               <li
                 key={`${file.name}-${file.size}-${file.lastModified}-${index}`}

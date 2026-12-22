@@ -2,6 +2,7 @@ import { ChevronRight } from "lucide-react";
 import { forwardRef, useRef, useState, type ComponentPropsWithoutRef, type KeyboardEvent, type ReactNode } from "react";
 
 import { useControllable } from "@/components/_shared/use-controllable";
+import { Reveal } from "@/components/_shared/reveal";
 import { cn } from "@/lib/utils";
 
 import { getTreeAction, getVisibleNodes } from "./tree-utils";
@@ -137,7 +138,11 @@ export const TreeView = forwardRef<HTMLUListElement, TreeViewProps>(
               {item.icon && <span aria-hidden="true" className="flex shrink-0 [&_svg]:size-4">{item.icon}</span>}
               <span className="min-w-0 truncate">{item.label}</span>
             </div>
-            {isExpanded && <ul role="group">{renderItems(item.children ?? [], level + 1)}</ul>}
+            {hasChildren && (
+              <Reveal isOpen={isExpanded}>
+                <ul role="group">{renderItems(item.children ?? [], level + 1)}</ul>
+              </Reveal>
+            )}
           </li>
         );
       });

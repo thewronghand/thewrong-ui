@@ -190,12 +190,12 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
                     aria-label={`${position + 1}번째로 이동`}
                     aria-current={position === current || undefined}
                     onClick={() => setIndex(position)}
-                    className="group flex size-6 cursor-pointer items-center justify-center rounded-circle outline-none focus-visible:ring-button focus-visible:ring-focus-primary"
+                    className="group flex h-6 min-w-6 cursor-pointer items-center justify-center rounded-circle outline-none focus-visible:ring-button focus-visible:ring-focus-primary"
                   >
                     <span
                       className={cn(
-                        "size-2 rounded-circle transition-colors",
-                        position === current ? "bg-primary-fg" : "bg-border-default group-hover:bg-icon-secondary",
+                        "h-2 rounded-chip transition-[width,background-color] duration-200 motion-reduce:transition-none",
+                        position === current ? "w-5 bg-primary-fg" : "w-2 bg-border-default group-hover:bg-icon-secondary",
                       )}
                     />
                   </button>

@@ -31,7 +31,7 @@ export function CopyButton({ text, label = "복사", className }: { text: string
   return (
     <>
       <IconButton aria-label={label} size="mini" className={className} onClick={() => void copy()}>
-        {result === "copied" ? <Check className="text-success-fg" /> : <Copy />}
+        {result === "copied" ? <Check className="ui-motion-pop text-success-fg" /> : <Copy />}
       </IconButton>
       <span role="status" className="sr-only">
         {result === "copied" ? "복사했습니다" : result === "failed" ? "복사하지 못했습니다" : ""}

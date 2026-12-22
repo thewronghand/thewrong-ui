@@ -17,14 +17,16 @@ import {
   useInteractions,
   useListNavigation,
   useRole,
+  useMergeRefs,
   useTypeahead,
   type FloatingContext,
 } from "@floating-ui/react";
 import { Check, ChevronRight } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties, type HTMLProps, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type HTMLProps, type ReactNode, type RefCallback } from "react";
 
 import { renderDefaultLink } from "@/components/_shared/default-link";
 import type { RenderLink } from "@/components/_shared/render-link";
+import { usePresence } from "@/components/_shared/use-presence";
 import { Kbd } from "@/components/kbd";
 import { cn } from "@/lib/utils";
 
@@ -71,12 +73,21 @@ interface MenuPanelProps {
   getFloatingProps: (props?: HTMLProps<HTMLElement>) => Record<string, unknown>;
   getItemProps: ItemPropsGetter;
   floatingStyles: CSSProperties;
-  setFloating: (node: HTMLElement | null) => void;
+  setFloating: RefCallback<HTMLElement> | null;
   renderLink?: RenderLink;
   className?: string;
   label?: string;
   /** 모달의 포커스 트랩이 연결을 찾을 수 없는 패널에 붙인다. */
   isTrapLayer?: boolean;
+}
+
+/** 여는 버튼 쪽 모서리에서 커지게 한다. 예: bottom-start는 왼쪽 위. */
+function getOrigin(placement: string): string {
+  const [side, align] = placement.split("-");
+  const near = { top: "bottom", bottom: "top", left: "right", right: "left" }[side] ?? "center";
+  const isVertical = side === "top" || side === "bottom";
+  const cross = align === "start" ? (isVertical ? "left" : "top") : align === "end" ? (isVertical ? "right" : "bottom") : "center";
+  return `${near} ${cross}`;
 }
 
 const ITEM_CLASS =
@@ -99,6 +110,17 @@ export function MenuPanel({
   isTrapLayer = false,
 }: MenuPanelProps) {
   const tree = useFloatingTree();
+  // 항목을 고르면 여는 쪽이 포커스를 먼저 돌려준다. 패널이 뒤늦게 또 돌려주면 고른 동작이 연 모달에서 포커스를 빼앗는다.
+  const [hasChosen, setHasChosen] = useState(false);
+  useEffect(() => {
+    if (!tree) return;
+    const markChosen = () => setHasChosen(true);
+    tree.events.on("menu-close", markChosen);
+    return () => tree.events.off("menu-close", markChosen);
+  }, [tree]);
+  useEffect(() => {
+    if (context.open) setHasChosen(false);
+  }, [context.open]);
   const { activeIndex, elementsRef } = navigation;
   // 한 항목이라도 아이콘이나 체크 자리가 있으면 글자 시작 위치를 맞춘다.
   const hasCheckSlot = items.some((entry) => isMenuAction(entry) && entry.checked !== undefined);
@@ -108,7 +130,7 @@ export function MenuPanel({
     <>
       {hasCheckSlot && (
         <span aria-hidden="true" className="flex size-4 shrink-0">
-          {item.checked && <Check className="size-4" />}
+          <Check className={cn("size-4 transition-[scale,opacity] motion-reduce:transition-none", !item.checked && "scale-50 opacity-0")} />
         </span>
       )}
       {hasIconSlot && (
@@ -161,6 +183,7 @@ export function MenuPanel({
           getParentItemProps={getItemProps}
           className={itemClass}
           renderLink={renderLink}
+          isParentOpen={context.open}
         >
           {renderContent(entry)}
         </SubMenu>
@@ -225,18 +248,20 @@ export function MenuPanel({
     <FloatingPortal>
       <FloatingFocusManager
         context={context}
+        // 닫히는 애니메이션을 기다리지 않고 포커스를 바로 돌려준다.
+        disabled={!context.open}
         modal={false}
         initialFocus={isNested ? -1 : focusPanel ? context.refs.floating : 0}
-        returnFocus={!isNested}
+        returnFocus={!isNested && !hasChosen}
       >
         <div
           ref={setFloating}
-          style={floatingStyles}
+          style={{ ...floatingStyles, transformOrigin: getOrigin(context.placement) }}
           {...getFloatingProps()}
           {...(label ? { "aria-label": label, "aria-labelledby": undefined } : {})}
           data-focus-trap-layer={isTrapLayer || undefined}
           className={cn(
-            "z-floating max-w-80 min-w-44 overflow-y-auto rounded-surface border border-border-subtle bg-bg-surface p-1 text-fg-default shadow-overlay outline-none",
+            "ui-motion-pop z-floating max-w-80 min-w-44 overflow-y-auto rounded-surface border border-border-subtle bg-bg-surface p-1 text-fg-default shadow-overlay outline-none",
             className,
           )}
         >
@@ -263,11 +288,17 @@ interface SubMenuProps {
   getParentItemProps: ItemPropsGetter;
   className: string;
   renderLink: RenderLink;
+  isParentOpen: boolean;
   children: ReactNode;
 }
 
-function SubMenu({ item, items, isActive, setElement, getParentItemProps, className, renderLink, children }: SubMenuProps) {
-  const [isOpen, setIsOpen] = useState(false);
+function SubMenu({ item, items, isActive, setElement, getParentItemProps, className, renderLink, isParentOpen, children }: SubMenuProps) {
+  const [wantsOpen, setIsOpen] = useState(false);
+  // 부모와 함께 닫힌다.
+  const isOpen = wantsOpen && isParentOpen;
+  useEffect(() => {
+    if (!isParentOpen) setIsOpen(false);
+  }, [isParentOpen]);
   const tree = useFloatingTree();
   const nodeId = useFloatingNodeId();
 
@@ -277,6 +308,7 @@ function SubMenu({ item, items, isActive, setElement, getParentItemProps, classN
     onOpenChange: setIsOpen,
     placement: "right-start",
     whileElementsMounted: autoUpdate,
+    transform: false,
     middleware: [offset({ mainAxis: 2, alignmentAxis: -5 }), flip({ padding: 8 }), shift({ padding: 8 }), menuMaxHeight],
   });
   const navigation = useMenuNavigation(context, items, true);
@@ -308,6 +340,9 @@ function SubMenu({ item, items, isActive, setElement, getParentItemProps, classN
     if (isOpen) tree?.events.emit("menu-open", nodeId);
   }, [isOpen, tree, nodeId]);
 
+  const presence = usePresence(isOpen);
+  const setFloating = useMergeRefs([refs.setFloating, presence.ref]);
+
   return (
     <FloatingNode id={nodeId}>
       <button
@@ -322,7 +357,7 @@ function SubMenu({ item, items, isActive, setElement, getParentItemProps, classN
       >
         {children}
       </button>
-      {isOpen && (
+      {presence.isMounted && (
         <MenuPanel
           context={context}
           items={items}
@@ -332,7 +367,7 @@ function SubMenu({ item, items, isActive, setElement, getParentItemProps, classN
           getFloatingProps={getFloatingProps}
           getItemProps={getItemProps}
           floatingStyles={floatingStyles}
-          setFloating={refs.setFloating}
+          setFloating={setFloating}
           renderLink={renderLink}
         />
       )}

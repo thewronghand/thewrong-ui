@@ -1,8 +1,9 @@
 import { Menu as MenuIcon, X } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 import { useControllable } from "@/components/_shared/use-controllable";
 import { useDialogLayer } from "@/components/_shared/use-dialog-layer";
+import { usePresence } from "@/components/_shared/use-presence";
 import { IconButton } from "@/components/icon-button";
 import { Portal } from "@/lib/Portal";
 import { cn } from "@/lib/utils";
@@ -76,6 +77,14 @@ export function AppShell({
     return () => query.removeEventListener("change", close);
   }, [isNavOpen, setIsOpen]);
 
+  const { isMounted, ref: presenceRef } = usePresence(isNavOpen);
+  const sheetRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      setSheet(node);
+      presenceRef(node);
+    },
+    [presenceRef],
+  );
   const hasHeader = Boolean(header || sidebar);
 
   return (
@@ -129,11 +138,11 @@ export function AppShell({
           )}
         </div>
       </div>
-      {isNavOpen && (
+      {isMounted && (
         <Portal>
-          <div aria-hidden="true" onClick={() => setIsOpen(false)} className="fixed inset-0 z-overlay bg-bg-overlay" />
+          <div aria-hidden="true" onClick={() => setIsOpen(false)} data-closing={isNavOpen ? undefined : ""} className="ui-motion-fade fixed inset-0 z-overlay bg-bg-overlay" />
           <div
-            ref={setSheet}
+            ref={sheetRef}
             role="dialog"
             aria-modal="true"
             aria-label={navigationLabel}
@@ -141,7 +150,7 @@ export function AppShell({
             onClick={(event) => {
               if ((event.target as Element).closest("a[href]")) setIsOpen(false);
             }}
-            className="fixed inset-y-0 left-0 z-overlay flex w-72 max-w-[85vw] flex-col bg-bg-surface text-fg-default shadow-overlay outline-none"
+            className="ui-motion-slide fixed inset-y-0 left-0 z-overlay flex w-72 max-w-[85vw] flex-col bg-bg-surface text-fg-default shadow-overlay outline-none"
           >
             <div className="flex h-14 shrink-0 items-center justify-between border-b border-border-subtle pr-2 pl-4">
               <span className="font-semibold">{navigationLabel}</span>

@@ -19,6 +19,7 @@ import { cloneElement, useEffect, version, type HTMLProps, type ReactElement, ty
 
 import type { RenderLink } from "@/components/_shared/render-link";
 import { useControllable } from "@/components/_shared/use-controllable";
+import { usePresence } from "@/components/_shared/use-presence";
 
 import { MenuPanel, menuMaxHeight, useMenuNavigation } from "./MenuPanel";
 import type { MenuEntry } from "./types";
@@ -58,6 +59,8 @@ function MenuRoot({ trigger, items, open, defaultOpen = false, onOpenChange, pla
     onOpenChange: setIsOpen,
     placement,
     whileElementsMounted: autoUpdate,
+    // 패널이 scale로 나타나므로 위치에는 transform을 쓰지 않는다.
+    transform: false,
     middleware: [offset(4), flip({ padding: 8 }), shift({ padding: 8 }), menuMaxHeight],
   });
   const navigation = useMenuNavigation(context, items, false);
@@ -70,19 +73,25 @@ function MenuRoot({ trigger, items, open, defaultOpen = false, onOpenChange, pla
 
   useEffect(() => {
     if (!tree) return;
-    const close = () => setIsOpen(false);
+    const close = () => {
+      // 고른 동작이 모달을 열면 모달은 이때의 포커스를 기억했다가 돌려준다. 사라질 메뉴 항목 대신 여는 버튼을 남긴다.
+      (refs.domReference.current as HTMLElement | null)?.focus({ preventScroll: true });
+      setIsOpen(false);
+    };
     tree.events.on("menu-close", close);
     return () => tree.events.off("menu-close", close);
-  }, [tree, setIsOpen]);
+  }, [tree, refs, setIsOpen]);
 
+  const presence = usePresence(isOpen);
   const triggerRef = useMergeRefs([refs.setReference, getElementRef(trigger)]);
+  const setFloating = useMergeRefs([refs.setFloating, presence.ref]);
   return (
     <FloatingNode id={nodeId}>
       {cloneElement(trigger, {
         ...getReferenceProps(trigger.props as HTMLProps<Element>),
         ref: triggerRef,
       } as HTMLProps<HTMLElement>)}
-      {isOpen && (
+      {presence.isMounted && (
         <MenuPanel
           context={context}
           items={items}
@@ -90,7 +99,7 @@ function MenuRoot({ trigger, items, open, defaultOpen = false, onOpenChange, pla
           getFloatingProps={getFloatingProps}
           getItemProps={getItemProps}
           floatingStyles={floatingStyles}
-          setFloating={refs.setFloating}
+          setFloating={setFloating}
           renderLink={renderLink}
           className={className}
         />

@@ -84,8 +84,8 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(
               if (event.pointerType === "mouse" && !disabled) setHovered(position);
             }}
             className={cn(
-              "relative flex rounded-control-mini p-0.5 has-focus-visible:ring-button has-focus-visible:ring-focus-primary",
-              disabled ? "cursor-not-allowed" : "cursor-pointer",
+              "relative flex rounded-control-mini p-0.5 transition-[scale] motion-reduce:transition-none has-focus-visible:ring-button has-focus-visible:ring-focus-primary",
+              disabled ? "cursor-not-allowed" : "cursor-pointer hover:scale-115 active:scale-95",
             )}
           >
             <input

@@ -1,8 +1,9 @@
 import { Search } from "lucide-react";
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 import { matchesQuery } from "@/components/_shared/text-match";
 import { useDialogLayer } from "@/components/_shared/use-dialog-layer";
+import { usePresence } from "@/components/_shared/use-presence";
 import { Kbd } from "@/components/kbd";
 import { Portal } from "@/lib/Portal";
 import { cn } from "@/lib/utils";
@@ -69,13 +70,23 @@ function Palette({
   emptyMessage = "검색 결과가 없습니다",
   onQueryChange,
   isLoading = false,
-}: Omit<CommandPaletteProps, "open" | "hotkey">) {
+  isOpen,
+  presenceRef,
+}: Omit<CommandPaletteProps, "open" | "hotkey"> & { isOpen: boolean; presenceRef: (node: HTMLElement | null) => void }) {
   const [sheet, setSheet] = useState<HTMLDivElement | null>(null);
   const [query, setQuery] = useState("");
   const [activeValue, setActiveValue] = useState<string>();
   const listId = useId();
   const listRef = useRef<HTMLDivElement>(null);
-  useDialogLayer(sheet, true, () => onOpenChange(false));
+  const sheetRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      setSheet(node);
+      presenceRef(node);
+    },
+    [presenceRef],
+  );
+  useDialogLayer(sheet, isOpen, () => onOpenChange(false));
+  const [opener] = useState(() => (typeof document === "undefined" ? null : (document.activeElement as HTMLElement | null)));
 
   const isExternalSearch = onQueryChange !== undefined;
   const visibleGroups = useMemo(
@@ -93,6 +104,8 @@ function Palette({
 
   const run = (item: CommandItem) => {
     if (item.disabled) return;
+    // 고른 동작이 모달을 열면 모달은 이때의 포커스를 기억했다가 돌려준다. 사라질 입력칸 대신 원래 자리를 남긴다.
+    opener?.focus({ preventScroll: true });
     onOpenChange(false);
     item.onSelect();
   };
@@ -111,14 +124,14 @@ function Palette({
 
   return (
     <Portal>
-      <div aria-hidden="true" onClick={() => onOpenChange(false)} className="fixed inset-0 z-overlay bg-bg-overlay" />
+      <div aria-hidden="true" onClick={() => onOpenChange(false)} data-closing={isOpen ? undefined : ""} className="ui-motion-fade fixed inset-0 z-overlay bg-bg-overlay" />
       <div
-        ref={setSheet}
+        ref={sheetRef}
         role="dialog"
         aria-modal="true"
         aria-label={placeholder}
         tabIndex={-1}
-        className="fixed top-[12vh] left-1/2 z-overlay flex max-h-[min(480px,70vh)] w-[min(640px,calc(100vw-2rem))] -translate-x-1/2 flex-col overflow-hidden rounded-surface border border-border-subtle bg-bg-surface text-fg-default shadow-overlay outline-none"
+        className="ui-motion-drop fixed top-[12vh] left-1/2 z-overlay flex max-h-[min(480px,70vh)] w-[min(640px,calc(100vw-2rem))] -translate-x-1/2 flex-col overflow-hidden rounded-surface border border-border-subtle bg-bg-surface text-fg-default shadow-overlay outline-none"
       >
         <div className="flex shrink-0 items-center gap-3 border-b border-border-subtle px-4">
           <Search aria-hidden="true" className="size-4 shrink-0 text-icon-secondary" />
@@ -212,6 +225,7 @@ function Palette({
  * ```
  */
 export function CommandPalette({ open, onOpenChange, hotkey, ...props }: CommandPaletteProps) {
+  const presence = usePresence(open);
   useEffect(() => {
     if (!hotkey) return;
     const key = hotkey.slice("mod+".length).toLowerCase();
@@ -226,5 +240,5 @@ export function CommandPalette({ open, onOpenChange, hotkey, ...props }: Command
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [hotkey, open, onOpenChange]);
 
-  return open ? <Palette onOpenChange={onOpenChange} {...props} /> : null;
+  return presence.isMounted ? <Palette isOpen={open} presenceRef={presence.ref} onOpenChange={onOpenChange} {...props} /> : null;
 }

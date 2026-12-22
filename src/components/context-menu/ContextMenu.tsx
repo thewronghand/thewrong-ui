@@ -9,12 +9,14 @@ import {
   useFloatingNodeId,
   useFloatingTree,
   useInteractions,
+  useMergeRefs,
   useRole,
 } from "@floating-ui/react";
 import { useEffect, useRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
 import type { RenderLink } from "@/components/_shared/render-link";
 import { useControllable } from "@/components/_shared/use-controllable";
+import { usePresence } from "@/components/_shared/use-presence";
 import type { MenuEntry } from "@/components/menu";
 import { MenuPanel, menuMaxHeight, useMenuNavigation } from "@/components/menu/MenuPanel";
 
@@ -58,6 +60,7 @@ function ContextMenuRoot({
     onOpenChange: setIsOpen,
     placement: "right-start",
     strategy: "fixed",
+    transform: false,
     middleware: [offset({ mainAxis: 2, alignmentAxis: 2 }), flip({ padding: 8 }), shift({ padding: 8 }), menuMaxHeight],
   });
   const navigation = useMenuNavigation(context, items, false);
@@ -68,14 +71,20 @@ function ContextMenuRoot({
     ...navigation.interactions,
   ]);
 
+  // 고른 동작이 모달을 열면 모달이 닫힐 때 돌아갈 자리다.
+  const openerRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     if (!tree) return;
-    const close = () => setIsOpen(false);
+    const close = () => {
+      openerRef.current?.focus({ preventScroll: true });
+      setIsOpen(false);
+    };
     tree.events.on("menu-close", close);
     return () => tree.events.off("menu-close", close);
   }, [tree, setIsOpen]);
 
   const openAt = (x: number, y: number) => {
+    if (!isOpen) openerRef.current = document.activeElement as HTMLElement | null;
     refs.setPositionReference({
       getBoundingClientRect: () => ({ x, y, top: y, left: x, right: x, bottom: y, width: 0, height: 0 }),
     });
@@ -90,6 +99,9 @@ function ContextMenuRoot({
     pressRef.current = null;
   };
   useEffect(() => cancelPress, []);
+
+  const presence = usePresence(isOpen);
+  const setFloating = useMergeRefs([refs.setFloating, presence.ref]);
 
   return (
     <FloatingNode id={nodeId}>
@@ -132,7 +144,7 @@ function ContextMenuRoot({
       >
         {children}
       </div>
-      {isOpen && (
+      {presence.isMounted && (
         <MenuPanel
           context={context}
           items={items}
@@ -143,7 +155,7 @@ function ContextMenuRoot({
           getFloatingProps={getFloatingProps}
           getItemProps={getItemProps}
           floatingStyles={floatingStyles}
-          setFloating={refs.setFloating}
+          setFloating={setFloating}
           renderLink={renderLink}
         />
       )}

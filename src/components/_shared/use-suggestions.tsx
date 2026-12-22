@@ -59,6 +59,8 @@ export function useSuggestions({ options, disabled = false, isLoading = false, e
     },
     placement: "bottom-start",
     whileElementsMounted: autoUpdate,
+    // 패널이 scale로 나타나므로 위치에는 transform을 쓰지 않는다.
+    transform: false,
     middleware: [
       offset(4),
       flip({ padding: 8 }),
@@ -107,7 +109,7 @@ export function useSuggestions({ options, disabled = false, isLoading = false, e
         {...getFloatingProps()}
         // 목록을 눌러도 입력칸이 포커스를 잃지 않게 한다. 잃으면 blur로 값이 먼저 확정된다.
         onMouseDown={(event) => event.preventDefault()}
-        className="z-floating overflow-y-auto rounded-surface border border-border-subtle bg-bg-surface p-1 text-sm text-fg-default shadow-overlay outline-none"
+        className="ui-motion-pop origin-top z-floating overflow-y-auto rounded-surface border border-border-subtle bg-bg-surface p-1 text-sm text-fg-default shadow-overlay outline-none"
       >
         {options.map((option, index) => (
           <div

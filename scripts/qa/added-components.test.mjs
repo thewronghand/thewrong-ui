@@ -51,7 +51,7 @@ describe("메뉴", () => {
       await expect.poll(() => focusedText(page)).toBe("보관함");
       await press(page, "Enter");
       await expectLog("보관함");
-      expect(await page.getByRole("menu").count()).toBe(0);
+      await expect.poll(() => page.getByRole("menu").count()).toBe(0);
       await expect.poll(() => focusedText(page)).toBe("동작");
     }));
 
@@ -134,7 +134,7 @@ describe("CommandPalette", () => {
   it("화살표는 끝에서 처음으로 돌고 ESC로 닫힌다", () =>
     withPage("palette", async (page, expectLog) => {
       await page.getByRole("button", { name: "검색 열기" }).click();
-      await press(page, "ArrowDown", "ArrowDown", "Enter");
+      await press(page, "ArrowDown", "ArrowDown", "ArrowDown", "Enter");
       await expectLog("홈");
       await page.getByRole("button", { name: "검색 열기" }).click();
       await press(page, "Escape");
@@ -190,16 +190,16 @@ describe("입력", () => {
       const input = page.getByRole("textbox", { name: "수량" });
       const plus = page.getByRole("button", { name: "수량 늘리기" });
       await plus.click();
-      expect(await input.inputValue()).toBe("2");
+      await expect.poll(() => input.inputValue()).toBe("2");
       await input.focus();
       await press(page, "ArrowDown", "ArrowDown", "ArrowDown");
-      expect(await input.inputValue()).toBe("0");
+      await expect.poll(() => input.inputValue()).toBe("0");
       const box = await plus.boundingBox();
       await page.mouse.move(box.x + 5, box.y + 5);
       await page.mouse.down();
       await expect.poll(() => plus.isDisabled()).toBe(true);
       await page.mouse.up();
-      expect(await input.inputValue()).toBe("3");
+      await expect.poll(() => input.inputValue()).toBe("3");
     }));
 
   it("FileInput은 끌어다 놓은 파일도 형식을 검사하고 폼에 담는다", () =>
@@ -374,4 +374,123 @@ describe("AppShell", () => {
       await press(page, "Enter");
       expect(await page.evaluate(() => document.activeElement?.tagName)).toBe("MAIN");
     }, { viewport: { width: 1280, height: 700 } }));
+});
+
+describe("움직임", () => {
+  const runningAnimations = (page, selector) =>
+    page.evaluate((target) => document.querySelector(target)?.getAnimations({ subtree: true }).length ?? 0, selector);
+
+  /** 입력칸 옆에 새로 생긴 태그가 커지며 나타나는 중인지. 색이 바뀌는 전환은 세지 않는다. */
+  const hasEntering = (input) =>
+    input.evaluate((node) =>
+      node.parentElement
+        .getAnimations({ subtree: true })
+        .some((animation) => animation.effect.getKeyframes().some((frame) => frame.scale === "0.85")),
+    );
+
+  it("닫히는 중에는 눌리지 않고, 도중에 다시 열면 살아난다", () =>
+    withPage("menu", async (page, expectLog) => {
+      const trigger = page.getByRole("button", { name: "동작", exact: true });
+      const menu = page.getByRole("menu", { includeHidden: true });
+      await trigger.evaluate((button) => button.click());
+      await menu.waitFor();
+      // 닫고 같은 순간에 다시 연다. 닫히는 애니메이션을 기다릴 틈이 없다.
+      const closing = await trigger.evaluate(async (button) => {
+        button.click();
+        await new Promise(requestAnimationFrame);
+        const panel = document.querySelector("[role=menu]");
+        const state = { closing: panel?.hasAttribute("data-closing"), inert: panel?.inert };
+        button.click();
+        return state;
+      });
+      expect(closing).toEqual({ closing: true, inert: true });
+      await page.waitForTimeout(400);
+      expect(await menu.count()).toBe(1);
+      expect(await menu.evaluate((node) => [node.inert, node.hasAttribute("data-closing")])).toEqual([false, false]);
+      await page.getByRole("menuitem", { name: "수정" }).click();
+      await expectLog("수정");
+      await expect.poll(() => menu.count()).toBe(0);
+    }));
+
+  it("여러 번 빠르게 여닫아도 마지막 상태로 남는다", () =>
+    withPage("menu", async (page) => {
+      const trigger = page.getByRole("button", { name: "동작", exact: true });
+      const toggle = (times) =>
+        trigger.evaluate(async (button, count) => {
+          for (let index = 0; index < count; index += 1) {
+            button.click();
+            await new Promise((done) => setTimeout(done, 30));
+          }
+        }, times);
+      await toggle(7);
+      await page.waitForTimeout(400);
+      expect(await page.getByRole("menu").count()).toBe(1);
+      await toggle(5);
+      await expect.poll(() => page.getByRole("menu", { includeHidden: true }).count()).toBe(0);
+    }));
+
+  it("메뉴와 명령 팔레트에서 연 모달을 닫으면 원래 자리로 포커스가 돌아온다", async () => {
+    await withPage("menu", async (page) => {
+      await page.getByRole("button", { name: "동작", exact: true }).click();
+      await page.getByRole("menuitem", { name: "자세히" }).click();
+      const dialog = page.getByRole("dialog").filter({ has: page.getByRole("button", { name: /모달 동작|확인/ }) });
+      await dialog.waitFor();
+      await page.waitForTimeout(300);
+      expect(await dialog.evaluate((node) => node.contains(document.activeElement))).toBe(true);
+      await press(page, "Escape");
+      await expect.poll(() => focusedText(page)).toBe("동작");
+    });
+    await withPage("palette", async (page) => {
+      await page.getByRole("button", { name: "검색 열기" }).click();
+      await page.getByRole("option", { name: "창 열기" }).click();
+      const dialog = page.getByRole("dialog").filter({ has: page.getByRole("button", { name: /모달 동작|확인/ }) });
+      await dialog.waitFor();
+      await page.waitForTimeout(300);
+      expect(await dialog.evaluate((node) => node.contains(document.activeElement))).toBe(true);
+      await press(page, "Escape");
+      await expect.poll(() => focusedText(page)).toBe("검색 열기");
+    });
+  }, 10000);
+
+  it("태그를 더하거나 지우면 움직이고, 처음부터 펼쳐진 묶음은 움직이지 않는다", async () => {
+    await withPage("input", async (page) => {
+      const input = page.getByLabel("키워드");
+      await input.fill("하나");
+      await press(page, "Enter");
+      expect(await hasEntering(input)).toBe(true);
+    });
+    await withPage("shell", async (page) => {
+      expect(await page.locator(".ui-motion-reveal").count()).toBe(0);
+      const group = page.getByRole("button", { name: "문서" });
+      await group.click();
+      await expect.poll(() => page.getByRole("link", { name: "주간" }).count()).toBe(0);
+      await group.click();
+      await expect.poll(() => page.locator(".ui-motion-reveal").count()).toBe(1);
+    });
+  });
+
+  it("움직임 감소 설정에서는 바로 나타나고 바로 사라진다", async () => {
+    const options = { reducedMotion: "reduce" };
+    await withPage("menu", async (page) => {
+      const trigger = page.getByRole("button", { name: "동작", exact: true });
+      await trigger.evaluate((button) => button.click());
+      await page.getByRole("menu").waitFor();
+      expect(await runningAnimations(page, "[role=menu]")).toBe(0);
+      const isGone = await trigger.evaluate(async (button) => {
+        button.click();
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        return document.querySelector("[role=menu]") === null;
+      });
+      expect(isGone).toBe(true);
+      await page.getByRole("button", { name: "만들기" }).click();
+      expect(await runningAnimations(page, "[role=menu]")).toBe(0);
+    }, options);
+    await withPage("input", async (page) => {
+      const input = page.getByLabel("키워드");
+      await input.fill("하나");
+      await press(page, "Enter");
+      await page.getByText("하나", { exact: true }).waitFor();
+      expect(await hasEntering(input)).toBe(false);
+    }, options);
+  });
 });

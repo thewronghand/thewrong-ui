@@ -3,6 +3,7 @@ import { forwardRef, useEffect, useId, useState, type ComponentPropsWithoutRef, 
 
 import { renderDefaultLink } from "@/components/_shared/default-link";
 import type { RenderLink } from "@/components/_shared/render-link";
+import { Reveal } from "@/components/_shared/reveal";
 import { cn } from "@/lib/utils";
 
 export interface SideNavItem {
@@ -96,7 +97,7 @@ function NavRow({ item, depth, value, onValueChange, renderLink }: NavRowProps) 
             className={cn("size-4 shrink-0 transition-transform motion-reduce:transition-none", isExpanded && "rotate-90")}
           />
         </button>
-        {isExpanded && (
+        <Reveal isOpen={isExpanded}>
           <ul id={groupId} className="mt-0.5 flex flex-col gap-0.5">
             {item.children.map((child) => (
               <NavRow
@@ -109,7 +110,7 @@ function NavRow({ item, depth, value, onValueChange, renderLink }: NavRowProps) 
               />
             ))}
           </ul>
-        )}
+        </Reveal>
       </li>
     );
   }
