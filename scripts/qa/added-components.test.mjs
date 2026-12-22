@@ -1,35 +1,18 @@
-import { resolve } from "node:path";
-import react from "@vitejs/plugin-react";
-import tailwindcss from "@tailwindcss/vite";
-import { chromium } from "playwright";
-import { createServer } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-let server;
-let browser;
-let base;
+import { startFixtureBrowser } from "./fixture-browser.mjs";
+
+let fixture;
 
 beforeAll(async () => {
-  server = await createServer({
-    configFile: false,
-    plugins: [react(), tailwindcss()],
-    resolve: { alias: { "@": resolve(process.cwd(), "src") }, dedupe: ["react", "react-dom"] },
-    server: { host: "127.0.0.1", port: 0 },
-    logLevel: "silent",
-  });
-  await server.listen();
-  base = server.resolvedUrls.local[0];
-  browser = await chromium.launch();
+  fixture = await startFixtureBrowser();
 }, 30000);
 
-afterAll(async () => {
-  await browser?.close();
-  await server?.close();
-});
+afterAll(() => fixture?.close());
 
 /** 화면 하나를 열어 검사하고 닫는다. 콘솔 오류가 있으면 실패한다. */
 async function withPage(name, run, options = {}) {
-  const page = await browser.newPage(options);
+  const page = await fixture.browser.newPage(options);
   page.setDefaultTimeout(5000);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -37,7 +20,7 @@ async function withPage(name, run, options = {}) {
     if (message.type() === "error") errors.push(message.text());
   });
   try {
-    await page.goto(`${base}tests/fixtures/added-components.html?case=${name}`);
+    await page.goto(`${fixture.base}tests/fixtures/added-components.html?case=${name}`);
     await page.getByLabel("기록").waitFor({ state: "attached" });
     await run(page, async (expected) => expect.poll(() => page.getByLabel("기록").textContent()).toBe(expected));
     expect(errors).toEqual([]);
