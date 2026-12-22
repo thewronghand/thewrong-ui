@@ -245,6 +245,15 @@ export const terminal = defineTheme({
   },
 });
 
+const CIRCLE = "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z";
+/** 속을 채우고 표시를 오려 낸 상태 아이콘. */
+const SOLID_ICONS = {
+  "circle-check": `${CIRCLE}M10.4 16.6 6.2 12.4l1.6-1.6 2.6 2.6 5.8-5.8 1.6 1.6z`,
+  "circle-x": `${CIRCLE}M8.5 7 12 10.5 15.5 7 17 8.5 13.5 12 17 15.5 15.5 17 12 13.5 8.5 17 7 15.5 10.5 12 7 8.5z`,
+  info: `${CIRCLE}M11 10.5h2V17h-2zM11 7h2v2h-2z`,
+  "triangle-alert": "M13.7 3.5a2 2 0 0 0-3.4 0L1.6 18a2 2 0 0 0 1.7 3h17.4a2 2 0 0 0 1.7-3zM11 9h2v5h-2zM11 16h2v2h-2z",
+};
+
 /**
  * 거의 흰 베이지 바탕, 검정에 가까운 갈색 글자, 채도 높은 주황 하나. 장보기나 동네 서비스처럼 친근한 화면에 맞는다.
  * 주황 위의 흰 글자는 대비가 2.9:1이다. 기기에서 높은 대비를 고르면 4.5:1을 넘는 짙은 주황을 쓴다.
@@ -253,12 +262,15 @@ export const carrot = defineTheme({
   name: "carrot",
   accent: "#ff6600",
   neutral: "#8f8983",
-  success: "#0a8465",
-  warning: "#c49725",
+  success: "#00875f",
+  warning: "#f2ae00",
   error: "#dc2a20",
   info: "#1b6fe4",
   radius: 10,
-  icons: lineIcons(2, "round"),
+  icons: {
+    ...lineIcons(2, "round"),
+    ...Object.fromEntries(Object.entries(SOLID_ICONS).map(([name, path]) => [name, `<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="${path}"/></svg>`])),
+  },
   tokens: {
     "--color-bg-page": ["#fffefd", "#141312"],
     "--color-bg-surface": ["#ffffff", "#1d1b1a"],
@@ -270,6 +282,14 @@ export const carrot = defineTheme({
     "--color-primary-indicator": "#ff6600",
     "--color-primary-subtle": ["#fff2ec", "#3a261c"],
     "--color-primary-fg": ["#c24100", "#ff8f52"],
+    "--color-success-fg": ["#00875f", "#35ce9a"],
+    "--color-success-border": ["#00875f", "#22b27f"],
+    "--color-warning-fg": ["#a36a00", "#f0b429"],
+    "--color-warning-border": ["#e09a00", "#ca901c"],
+    "--color-error-fg": ["#d01f16", "#ff7d70"],
+    "--color-error-border": ["#dc2a20", "#f0483c"],
+    "--color-info-fg": ["#1b6fe4", "#6fb1ff"],
+    "--color-info-border": ["#1b6fe4", "#41a2f9"],
     "--color-bg-tooltip": ["#211c19", "#3a3633"],
     "--color-bg-toast": ["#211c19", "#3a3633"],
     "--color-fg-default": ["#211c19", "#f4f1ee"],
@@ -282,6 +302,11 @@ export const carrot = defineTheme({
     "segmented-control-option": { base: { ":checked": { color: "var(--color-primary-fg)" } } },
     // 채우는 자리에는 글자가 놓이지 않으므로 강조색을 그대로 쓴다.
     "progress-bar": { base: { backgroundColor: "var(--color-primary)" } },
+    // 상태는 옅은 바탕 대신 선명한 글자와 테두리로 알린다.
+    badge: { "variant:weak": { backgroundColor: "var(--color-bg-surface)" } },
+    alert: { base: { backgroundColor: "var(--color-bg-surface)" } },
+    chip: Object.fromEntries((["success", "warning", "error", "info"] as const).map((color) => [`color:${color}`, { backgroundColor: "var(--color-bg-surface)" }])),
+    "timeline-marker": { base: { backgroundColor: "var(--color-bg-surface)" } },
     card: {
       base: { boxShadow: "none" },
       "variant:elevated": { boxShadow: ["0 1px 2px #211c190a, 0 6px 20px #211c190d", "none"] },
