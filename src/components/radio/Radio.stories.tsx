@@ -6,6 +6,7 @@ import { Checkbox } from "@/components/checkbox";
 import { TableCheckbox } from "@/components/table-checkbox";
 import { Switch } from "@/components/switch";
 import { SegmentedControl } from "@/components/segmented-control";
+import BasicExample from "./examples/basic";
 
 const meta = {
   title: "Components/Radio",
@@ -110,3 +111,6 @@ export const FieldsetDisabled: Story = {
     </fieldset>
   ),
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

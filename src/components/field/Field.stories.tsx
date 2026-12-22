@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Input } from "@/components/input";
 import { Field } from "./Field";
 import { FieldMessage } from "./FieldMessage";
+import BasicExample from "./examples/basic";
 
 const meta = {
   title: "Components/Field",
@@ -82,3 +83,6 @@ export const Message: Story = {
     );
   },
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

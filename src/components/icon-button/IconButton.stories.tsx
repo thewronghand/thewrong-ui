@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { Bell, Pencil, Settings, Trash2 } from "lucide-react";
 import { IconButton } from "./IconButton";
+import BasicExample from "./examples/basic";
+import ShapesExample from "./examples/shapes";
 
 /** 아이콘만 있는 버튼. 글자가 없으므로 `aria-label`이 필수다. */
 const meta: Meta<typeof IconButton> = {
@@ -40,3 +42,7 @@ export const 크기: Story = {
     </div>
   ),
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };
+export const 예제_shapes: StoryObj = { parameters: { layout: "padded" }, render: () => <ShapesExample /> };

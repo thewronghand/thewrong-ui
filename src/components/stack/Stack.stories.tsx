@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
 import { Stack } from "./Stack";
+import BasicExample from "./examples/basic";
 
 /** 한 방향으로 늘어놓고 간격을 준다. */
 const meta: Meta<typeof Stack> = {
@@ -30,3 +31,6 @@ export const 가로: Story = {
 export const 반응형: Story = {
   render: () => <Stack direction="responsive" gap="large"><Button>첫째</Button><Button>둘째</Button></Stack>,
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

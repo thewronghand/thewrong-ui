@@ -3,6 +3,7 @@ import { FileText, Home, Settings } from "lucide-react";
 import { Heading, Text } from "@/components/text";
 import { SideNav } from "@/components/side-nav";
 import { AppShell } from "./AppShell";
+import BasicExample from "./examples/basic";
 
 /** 머리글, 사이드바, 본문으로 이루어진 앱 화면 틀. 좁은 화면에서는 사이드바가 메뉴 버튼 뒤로 들어간다. */
 const meta: Meta<typeof AppShell> = {
@@ -37,3 +38,6 @@ export const Default: Story = {
     </AppShell>
   ),
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { render: () => <BasicExample /> };

@@ -3,6 +3,7 @@ import { FileText, Home, Users } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/components/badge";
 import { SideNav } from "./SideNav";
+import BasicExample from "./examples/basic";
 
 /** 화면 옆에 세로로 놓는 메뉴. 하위 항목은 접고 펼친다. */
 const meta: Meta<typeof SideNav> = {
@@ -38,3 +39,6 @@ function Demo() {
 }
 
 export const Default: Story = { render: () => <Demo /> };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

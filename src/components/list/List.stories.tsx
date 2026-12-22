@@ -3,6 +3,8 @@ import { ChevronRight, FileText } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { Badge } from "@/components/badge";
 import { List, ListItem } from "./List";
+import BasicExample from "./examples/basic";
+import InteractiveExample from "./examples/interactive";
 
 /** 같은 모양의 항목을 세로로 늘어놓는다. 열이 여러 개면 `Table`이 낫다. */
 const meta: Meta<typeof List> = {
@@ -36,3 +38,7 @@ export const 누르는항목: Story = {
     </div>
   ),
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };
+export const 예제_interactive: StoryObj = { parameters: { layout: "padded" }, render: () => <InteractiveExample /> };

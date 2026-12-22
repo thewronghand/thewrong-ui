@@ -4,6 +4,9 @@ import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Select } from "./Select";
 import type { SelectOption } from "./types";
+import BasicExample from "./examples/basic";
+import MultipleExample from "./examples/multiple";
+import SearchExample from "./examples/search";
 
 /**
  * Select — floating-ui 기반 단일 선택. 트리거 폭과 패널 폭이 정합되고 a11y 키보드 동작을 갖춘다.
@@ -389,3 +392,8 @@ export const AccessibilityName: Story = {
     );
   },
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };
+export const 예제_multiple: StoryObj = { parameters: { layout: "padded" }, render: () => <MultipleExample /> };
+export const 예제_search: StoryObj = { parameters: { layout: "padded" }, render: () => <SearchExample /> };

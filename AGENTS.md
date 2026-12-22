@@ -15,8 +15,12 @@
    - `document.body`에 그리기: `@/lib/Portal`의 `Portal`이나 `_shared/floating-portal`의 `FloatingPortal`.
    - 움직임: CSS는 `duration-control`이나 `duration-(--duration-fast)`, motion은 `_shared/themed-motion`의 `seconds()`, `spring()`, `useStillMotion()`.
 6. 색은 시맨틱 토큰만 쓴다. `bg-primary` 위의 글자는 `text-fg-on-primary`, 강조색 글자는 `text-primary-fg`다.
-7. `docs/choosing.md`에 비슷한 컴포넌트와 비교한 고르는 기준을 적는다.
-8. `npm run docs`로 문서를 만든다. `llms.txt`, `docs/components/`, `docs/manifest.json`은 직접 고치지 않는다.
+7. `examples/basic.tsx`에 대표 예제를 만들고 스토리에서 불러온다. 소개 사이트도 같은 파일을 쓴다.
+   - 복사해서 바로 쓸 수 있게 `@thewrong/ui/<이름>`에서 가져온다. 내부 경로와 Tailwind 클래스는 쓰지 않는다.
+   - `export default` 바로 위 JSDoc의 첫 문단이 제목, 다음 문단이 설명이다.
+   - `basic.tsx`는 전체 목록에도 나오므로 작게 둔다. 더 보여 줄 것은 파일을 나눈다.
+8. `docs/choosing.md`에 비슷한 컴포넌트와 비교한 고르는 기준을 적는다.
+9. `npm run docs`로 문서를 만든다. `llms.txt`, `docs/components/`, `docs/manifest.json`은 직접 고치지 않는다.
 
 `src/styles/semantic.css`나 `src/styles/themes/`를 고쳤으면 `npm run tokens`로 `scopes.css`를 다시 만든다.
 

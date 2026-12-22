@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { Drawer } from "./Drawer";
 import { Button } from "@/components/button";
 import { ModalSubView } from "@/components/modal";
+import BasicExample from "./examples/basic";
 
 /**
  * Drawer — 데스크탑(sm+)에서는 우측 사이드 드로어, 모바일에서는 하단 바텀시트로 자동 분기.
@@ -251,3 +252,6 @@ export const 포커스_트랩_끄기: Story = {
     );
   },
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

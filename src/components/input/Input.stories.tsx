@@ -3,6 +3,9 @@ import { useState } from "react";
 import { Input } from "./Input";
 import { PasswordInput } from "./PasswordInput";
 import { inputFormats } from "./format";
+import BasicExample from "./examples/basic";
+import NumberExample from "./examples/number";
+import ValidationExample from "./examples/validation";
 
 /**
  * Input — variant=box 기준의 텍스트 입력. height·rounded·padding은 size 토큰으로
@@ -220,3 +223,8 @@ export const 플로팅라벨: Story = {
     );
   },
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };
+export const 예제_number: StoryObj = { parameters: { layout: "padded" }, render: () => <NumberExample /> };
+export const 예제_validation: StoryObj = { parameters: { layout: "padded" }, render: () => <ValidationExample /> };

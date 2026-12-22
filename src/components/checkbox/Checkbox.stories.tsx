@@ -9,6 +9,8 @@ import {
   CheckboxLine,
   CheckboxLineTransparent,
 } from "./Checkbox";
+import BasicExample from "./examples/basic";
+import LabelExample from "./examples/label";
 
 const meta = {
   title: "Components/Checkbox",
@@ -162,3 +164,7 @@ export const DisabledPaths: Story = {
     );
   },
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };
+export const 예제_label: StoryObj = { parameters: { layout: "padded" }, render: () => <LabelExample /> };

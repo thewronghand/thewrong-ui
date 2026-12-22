@@ -3,6 +3,7 @@ import { useState } from "react";
 import { DecimalInput, Input } from "@/components/input";
 import { Slider } from "./Slider";
 import { normalizeSliderValue } from "./utils";
+import BasicExample from "./examples/basic";
 
 const meta = { title: "Components/Slider", component: Slider, args: { "aria-label": "크기", defaultValue: 45 } } satisfies Meta<typeof Slider>;
 export default meta;
@@ -80,3 +81,6 @@ export const VolumeWithDecimalInput: Story = {
     );
   },
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import { DateInput } from "./DateInput";
+import BasicExample from "./examples/basic";
 
 /**
  * DateInput — 네이티브 `<input type="date">` + 우측 캘린더 버튼(DatePicker popover).
@@ -67,3 +68,6 @@ export const 사이즈: Story = {
     );
   },
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

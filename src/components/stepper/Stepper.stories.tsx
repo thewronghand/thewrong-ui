@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { Button } from "@/components/button";
 import { Stepper, StepperContent } from "./Stepper";
 import { useStepper } from "./use-stepper";
+import BasicExample from "./examples/basic";
+import VerticalExample from "./examples/vertical";
 
 const steps = [
   { id: "details", label: "정보 입력", description: "기본 정보를 입력합니다" },
@@ -104,3 +106,7 @@ export const Skipped: Story = {
     );
   },
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };
+export const 예제_vertical: StoryObj = { parameters: { layout: "padded" }, render: () => <VerticalExample /> };

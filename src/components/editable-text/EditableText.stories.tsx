@@ -5,6 +5,7 @@ import { Button } from "@/components/button";
 import { Tooltip } from "@/components/tooltip";
 
 import { EditableText } from "./EditableText";
+import BasicExample from "./examples/basic";
 
 const meta = {
   title: "Components/EditableText",
@@ -112,3 +113,6 @@ export const HeaderWithTooltip: Story = {
     );
   },
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

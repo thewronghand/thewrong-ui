@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { RangeSlider } from "./RangeSlider";
+import BasicExample from "./examples/basic";
 
 /** 두 손잡이로 범위를 고른다. 값 하나면 `Slider`를 쓴다. */
 const meta: Meta<typeof RangeSlider> = {
@@ -28,3 +29,6 @@ export const 상태: Story = {
     </div>
   ),
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

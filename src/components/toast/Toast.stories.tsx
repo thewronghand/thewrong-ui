@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { toast } from "./index";
 import { Button } from "@/components/button";
+import BasicExample from "./examples/basic";
+import KindsExample from "./examples/kinds";
 
 /**
  * Toast — 단순 알림. `react-hot-toast`의 `toast()` API를 그대로 쓰되, 앱 루트에 마운트한
@@ -87,3 +89,7 @@ export const 긴메시지: Story = {
     </Button>
   ),
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };
+export const 예제_kinds: StoryObj = { parameters: { layout: "padded" }, render: () => <KindsExample /> };

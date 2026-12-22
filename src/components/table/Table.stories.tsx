@@ -10,6 +10,8 @@ import { Button } from "@/components/button";
 import { Modal } from "@/components/modal";
 import { Drawer } from "@/components/drawer";
 import type { TableColumn } from "./types";
+import BasicExample from "./examples/basic";
+import PaginatedExample from "./examples/paginated";
 
 /**
  * Table — 정렬·리사이즈·행 선택·sticky 헤더·컬럼 프리셋을 갖춘 데이터 테이블.
@@ -279,3 +281,7 @@ export const SortingKeyPropagation: Story = {
     await waitFor(() => expect(output.textContent).toBe("Escape,Tab,Escape,Tab"));
   },
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };
+export const 예제_paginated: StoryObj = { parameters: { layout: "padded" }, render: () => <PaginatedExample /> };

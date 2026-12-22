@@ -4,6 +4,8 @@ import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
 import { IconButton } from "@/components/icon-button";
 import { Card } from "./Card";
+import BasicExample from "./examples/basic";
+import VariantsExample from "./examples/variants";
 
 /** 한 묶음의 내용을 담는 상자. `href`나 `onClick`을 주면 전체가 눌린다. */
 const meta: Meta<typeof Card> = {
@@ -30,13 +32,7 @@ export const Default: Story = {
   ),
 };
 
-export const 종류: Story = {
-  render: () => (
-    <div className="grid gap-4 sm:grid-cols-3">
-      {(["outlined", "elevated", "filled"] as const).map((variant) => <Card key={variant} variant={variant} title={variant}>본문</Card>)}
-    </div>
-  ),
-};
+export const 종류: StoryObj = { render: () => <VariantsExample /> };
 
 /** 전체가 링크여도 안쪽 버튼은 따로 눌린다. */
 export const 누르는카드: Story = {
@@ -48,3 +44,6 @@ export const 누르는카드: Story = {
     </div>
   ),
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

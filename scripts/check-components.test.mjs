@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { compareSlots, findComponentProblems, findThemelessCode, flattenSlots } from "./check-components.mjs";
+import { compareSlots, findComponentProblems, findExampleProblems, findThemelessCode, flattenSlots } from "./check-components.mjs";
 
 describe("컴포넌트 필수 사항", () => {
   it("모든 컴포넌트가 지킨다 (자세한 안내는 npm run check:components)", async () => {
@@ -16,6 +16,16 @@ describe("컴포넌트 필수 사항", () => {
     expect(find("return createPortal(\n  <ThemedPortalContent>{children}</ThemedPortalContent>, document.body);")).toEqual([]);
     expect(find("const isStill = useReducedMotion();")).toEqual([expect.stringContaining("useStillMotion")]);
     expect(find('import { Check } from "@/components/_shared/icons";')).toEqual([]);
+  });
+
+  it("예제에 제목이 없거나 앱에 복사하면 깨지는 것을 알려 준다", () => {
+    const body = "/** 저장 */\nexport default function Example() {\n  return <Button />;\n}\n";
+    const good = `import { Button } from "@thewrong/ui/button";\n\n${body}`;
+    expect(findExampleProblems(good)).toEqual([]);
+    expect(findExampleProblems(good.replace("/** 저장 */\n", ""))).toEqual([expect.stringContaining("JSDoc")]);
+    expect(findExampleProblems(good.replace("@thewrong/ui/button", "../Button"))).toEqual([expect.stringContaining('"../Button"')]);
+    expect(findExampleProblems(good.replace("@thewrong/ui/button", "@thewrong/ui"))).toEqual([expect.stringContaining('"@thewrong/ui"')]);
+    expect(findExampleProblems(good.replace("<Button />", '<Button className="p-4" />'))).toEqual([expect.stringContaining("className")]);
   });
 
   it("이름표의 이름, 속성 값, 상태가 하나라도 사라지거나 기록되지 않으면 알려 준다", () => {

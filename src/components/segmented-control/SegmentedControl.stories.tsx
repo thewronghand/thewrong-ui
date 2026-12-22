@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { CalendarDays, List } from "lucide-react";
 import { useState } from "react";
 import { SegmentedControl } from "./SegmentedControl";
+import BasicExample from "./examples/basic";
 
 const meta = {
   title: "Components/SegmentedControl",
@@ -62,3 +63,6 @@ export const WithIcons: Story = {
   },
 };
 export const Disabled: Story = { args: { disabled: true } };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

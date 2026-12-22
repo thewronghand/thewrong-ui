@@ -4,7 +4,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 import globals from "globals";
 
 export default tseslint.config(
-  { ignores: ["dist", "node_modules", "storybook-static"] },
+  { ignores: ["dist", "node_modules", "storybook-static", "site-dist"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -49,6 +49,13 @@ export default tseslint.config(
     files: ["src/components/table/**/*.{ts,tsx}", "src/components/select/**/*.{ts,tsx}"],
     rules: {
       "@typescript-eslint/no-explicit-any": "warn",
+      "no-restricted-imports": "off",
+    },
+  },
+  {
+    // 사이트는 저장소의 docs/와 공용 설정을 읽는다. 그 밖에는 앱처럼 공개 경로로 가져온다.
+    files: ["site/**/*.{ts,tsx}"],
+    rules: {
       "no-restricted-imports": "off",
     },
   },

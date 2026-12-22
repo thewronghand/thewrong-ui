@@ -3,6 +3,7 @@ import { useState } from "react";
 import { SearchBox } from "./SearchBox";
 import { DEFAULT_DATE_RANGE_PRESETS } from "./dateRangePresets";
 import type { SearchField, SearchValues } from "./types";
+import BasicExample from "./examples/basic";
 
 /**
  * SearchBox — 선언적 검색 바. `fields` 배열만 정의하면 타입별 컨트롤이 자동 렌더된다.
@@ -100,3 +101,6 @@ export const 날짜_조건: Story = {
     return <SearchBox fields={fields} values={applied} onSearch={setApplied} />;
   },
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

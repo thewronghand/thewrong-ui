@@ -13,6 +13,7 @@ import { showActionToast } from "@/components/action-toast";
 import { Popover } from "@/components/popover";
 import { DatePicker } from "@/components/date-picker";
 import { Portal } from "@/lib/Portal";
+import BasicExample from "./examples/basic";
 
 /**
  * 모달 — 데스크탑(sm+)에서는 중앙 카드, 모바일에서는 하단 바텀시트로 자동 분기.
@@ -925,3 +926,6 @@ export const 서브뷰가_열린_채_다시_열기: Story = {
     );
   },
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };
