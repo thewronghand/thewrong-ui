@@ -13,6 +13,9 @@ import { litSegments, segmentTone } from "./utils";
  * 색 구간은 고정한다(80%까지 보통, 95%까지 주의, 그 위는 위험) — 쓰는 곳마다
  * 색의 뜻이 달라지지 않게 하기 위함이다. 구간을 옮기려면 `value` 변환을 바꾼다.
  *
+ * 칸 모서리는 `--radius-level-meter` 토큰을 따른다. 전체는 테마에서, 한 곳만은
+ * `className="[--radius-level-meter:2px]"`로 바꾼다.
+ *
  * 접근성: `role="meter"`로 값과 범위를 알린다.
  */
 export function LevelMeter({
@@ -37,7 +40,7 @@ export function LevelMeter({
           key={index}
           data-lit={index < lit || undefined}
           className={cn(
-            "min-w-0 flex-1 rounded-full transition-colors duration-100 motion-reduce:transition-none",
+            "min-w-0 flex-1 rounded-level-meter transition-colors duration-100 motion-reduce:transition-none",
             index < lit ? segmentTone(index, segments) : "bg-bg-muted",
           )}
         />

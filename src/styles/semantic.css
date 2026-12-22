@@ -162,6 +162,7 @@
   --radius-toast: var(--p-radius-3); /* 토스트 시트 (7px) */
   --radius-sheet: var(--p-radius-3); /* 바텀시트 상단 (7px) */
   --radius-tooltip: var(--p-radius-1); /* 툴팁 표면 (3px) */
+  --radius-level-meter: var(--p-radius-full); /* LevelMeter 칸 */
 
   /* ── 그림자 (역할별) ────────────────────────────────────────────────────── */
   /*

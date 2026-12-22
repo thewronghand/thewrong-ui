@@ -25,6 +25,11 @@ describe("LevelMeter", () => {
     ).toEqual([16, 3, 1]);
     expect(count(render(80, 20), "bg-warning")).toBe(0);
   });
+  it("칸 모서리는 미터용 토큰을 따른다", () => {
+    const markup = render(50, 20);
+    expect(markup.match(/rounded-level-meter/g)).toHaveLength(20);
+    expect(markup).not.toContain("rounded-full");
+  });
   it("미터 역할로 보정된 값과 범위를 알린다", () => {
     const markup = render(130);
     expect(markup).toContain('role="meter"');

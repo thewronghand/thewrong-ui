@@ -34,6 +34,32 @@ export const Segments: Story = {
   args: { segments: 12, className: "h-2 w-80" },
 };
 
+export const Radius: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "칸 모서리는 --radius-level-meter 토큰을 따릅니다. 테마에서 바꾸면 전체가, className으로 바꾸면 그 미터만 바뀝니다.",
+      },
+    },
+  },
+  render: () => (
+    <div className="grid w-80 gap-4">
+      <LevelMeter value={70} aria-label="기본 모서리" />
+      <LevelMeter
+        value={70}
+        aria-label="2px 모서리"
+        className="[--radius-level-meter:2px]"
+      />
+      <LevelMeter
+        value={70}
+        aria-label="각진 모서리"
+        className="[--radius-level-meter:0px]"
+      />
+    </div>
+  ),
+};
+
 function MovingMeter() {
   const [value, setValue] = useState(0);
   useEffect(() => {
