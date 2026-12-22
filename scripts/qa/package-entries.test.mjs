@@ -2,6 +2,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import ts from "typescript";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const root = process.cwd();
@@ -43,6 +44,14 @@ describe("빌드한 진입점", () => {
       const actual = optionalPeers.filter((peer) => external.some((item) => item === peer || item.startsWith(`${peer}/`)));
       expect(actual, name).toEqual(peers);
     }
+  });
+
+  it("완성된 테마를 CSS와 객체로 함께 낸다", () => {
+    const names = readdirSync(join(dist, "themes")).filter((file) => file.endsWith(".css")).map((file) => file.slice(0, -4));
+    const declared = [...readFileSync(join(dist, "themes/index.d.ts"), "utf8").matchAll(/export declare const (\w+)/g)].map(([, name]) => name);
+    expect(names.sort()).toEqual(declared.sort());
+    expect(names.length).toBeGreaterThan(4);
+    expect(readFileSync(join(dist, "themes/honey.css"), "utf8")).toContain('[data-theme="honey"][data-theme],');
   });
 
   it("훅을 쓰는 모듈에는 use client가 있고 진입점과 순수 함수에는 없다", () => {
@@ -87,12 +96,45 @@ export default defineTheme({ name: "honey", accent: "#ffd54a", tokens: { "--colo
     expect(stderr).toContain("--color-fg-on-primary / --color-primary 대비가");
     expect(stdout).toContain('<html data-theme="honey">');
     expect(status).toBe(0);
-    expect(readFileSync(join(project, "honey.css"), "utf8")).toContain('[data-theme="honey"] {');
+    expect(readFileSync(join(project, "honey.css"), "utf8")).toContain('[data-theme="honey"][data-theme],');
   });
+
+  it("더한 variant의 타입을 만들어 앱의 타입 검사가 그 이름만 받아들인다", () => {
+    writeFileSync(
+      join(project, "brand.mjs"),
+      `import { defineTheme } from "@thewrong/ui/theme";
+export default defineTheme({ variants: { button: { brand: { backgroundColor: "#112233" } }, badge: { vip: { color: "#112233" } } } });`,
+    );
+    expect(run("brand.mjs", "--out", "brand.css").stdout).toContain("brand-variants.d.ts");
+    const app = join(project, "app.tsx");
+    writeFileSync(
+      app,
+      `import { Badge, Button } from "@thewrong/ui";
+import { Card } from "@thewrong/ui/card";
+export const ok = [<Button variant="brand">가</Button>, <Button variant="primary">가</Button>, <Badge color="vip">가</Badge>, <Card variant="filled" />];
+// @ts-expect-error 테마에 없는 이름
+export const typo = <Button variant="brnad">가</Button>;
+// @ts-expect-error Card에는 더하지 않은 이름
+export const other = <Card variant="brand" />;`,
+    );
+    const program = ts.createProgram([app, join(project, "brand-variants.d.ts")], {
+      strict: true,
+      noEmit: true,
+      skipLibCheck: true,
+      jsx: ts.JsxEmit.ReactJSX,
+      module: ts.ModuleKind.ESNext,
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+      target: ts.ScriptTarget.ES2022,
+      preserveSymlinks: true,
+      types: [],
+      paths: { "*": [join(root, "node_modules/@types/*"), join(root, "node_modules/*")] },
+    });
+    expect(ts.getPreEmitDiagnostics(program).map((item) => ts.flattenDiagnosticMessageText(item.messageText, "\n"))).toEqual([]);
+  }, 60000);
 
   it("강조색만 줘도 만들고, 잘못 쓰면 고칠 방법을 알리며 파일을 남기지 않는다", () => {
     expect(run("--accent", "#2563eb").status).toBe(0);
-    expect(readFileSync(join(project, "theme.css"), "utf8")).toMatch(/^:root \{\n[^}]*--color-primary: #2563eb;/m);
+    expect(readFileSync(join(project, "theme.css"), "utf8")).toMatch(/^:root,[^{]*\{\n[^}]*--color-primary: #2563eb;/m);
 
     writeFileSync(join(project, "wrong.mjs"), 'export default { components: { buton: {} } };');
     for (const [args, message] of [

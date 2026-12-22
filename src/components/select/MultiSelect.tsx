@@ -1,6 +1,5 @@
 import {
   FloatingFocusManager,
-  FloatingPortal,
   autoUpdate,
   flip,
   offset,
@@ -13,7 +12,8 @@ import {
   useListNavigation,
   useRole,
 } from "@floating-ui/react";
-import { Check, ChevronDown, CircleX, Search } from "lucide-react";
+import { FloatingPortal } from "@/components/_shared/floating-portal";
+import { Check, ChevronDown, CircleX, Search } from "@/components/_shared/icons";
 import {
   forwardRef,
   useEffect,

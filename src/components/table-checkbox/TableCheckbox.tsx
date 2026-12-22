@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useRef } from "react";
-import { Check, Minus } from "lucide-react";
+import { Check, Minus } from "@/components/_shared/icons";
 
 import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";

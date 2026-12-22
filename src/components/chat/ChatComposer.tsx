@@ -1,4 +1,4 @@
-import { ArrowUp, Square } from "lucide-react";
+import { ArrowUp, Square } from "@/components/_shared/icons";
 import { forwardRef, useLayoutEffect, useRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
 import { slot } from "@/components/_shared/slot";

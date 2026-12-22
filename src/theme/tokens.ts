@@ -47,6 +47,7 @@ export const BASE_COLORS = {
     "--color-fg-disabled": "#6b7280",
     "--color-fg-inverse": "#ffffff",
     "--color-fg-muted": "#4b5563",
+    "--color-fg-on-error": "#ffffff",
     "--color-fg-on-primary": "#ffffff",
     "--color-fg-subtle": "#6b7280",
     "--color-focus-danger": "#f8a9a9",
@@ -123,6 +124,7 @@ export const BASE_COLORS = {
     "--color-fg-disabled": "#9ca3af",
     "--color-fg-inverse": "#ffffff",
     "--color-fg-muted": "#9ca3af",
+    "--color-fg-on-error": "#ffffff",
     "--color-fg-on-primary": "#ffffff",
     "--color-fg-subtle": "#d1d5db",
     "--color-focus-danger": "#932121",
@@ -161,6 +163,9 @@ export const BASE_COLORS = {
 
 /** 대비 검사 대상이 아닌 색. */
 const OTHER_COLORS = [
+  "--color-fg-on-success",
+  "--color-fg-on-warning",
+  "--color-fg-on-info",
   "--color-button-secondary-active",
   "--color-button-secondary-hover",
   "--color-icon-button-primary-active",
@@ -230,6 +235,7 @@ const SHAPE_TOKENS = [
   "--default-transition-duration",
   "--duration-fast",
   "--duration-slow",
+  "--motion-scale",
   "--border-width-control",
   "--border-width-button",
   "--ring-width-control",
@@ -312,6 +318,10 @@ export const THEME_TOKENS: ReadonlySet<string> = new Set([
  */
 export const TOKEN_ALIASES: readonly { alias: ThemeToken; source: ThemeToken; mode?: "dark" }[] = [
   { alias: "--color-fg-on-primary", source: "--color-fg-inverse" },
+  { alias: "--color-fg-on-success", source: "--color-fg-inverse" },
+  { alias: "--color-fg-on-error", source: "--color-fg-inverse" },
+  { alias: "--color-fg-on-warning", source: "--color-fg-inverse" },
+  { alias: "--color-fg-on-info", source: "--color-fg-inverse" },
   { alias: "--color-primary-indicator", source: "--color-primary" },
   { alias: "--color-focus-primary-soft", source: "--color-focus-primary" },
   { alias: "--color-focus-danger", source: "--color-error-border" },

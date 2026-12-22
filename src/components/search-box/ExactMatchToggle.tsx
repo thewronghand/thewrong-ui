@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check } from "@/components/_shared/icons";
 
 import { cn } from "@/lib/utils";
 

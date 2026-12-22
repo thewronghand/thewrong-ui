@@ -1,4 +1,4 @@
-import { Search } from "lucide-react";
+import { Search } from "@/components/_shared/icons";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 import { slot } from "@/components/_shared/slot";

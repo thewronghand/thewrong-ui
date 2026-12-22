@@ -1,5 +1,4 @@
 import {
-  FloatingPortal,
   autoUpdate,
   flip,
   offset,
@@ -11,7 +10,9 @@ import {
   useInteractions,
   useRole,
 } from "@floating-ui/react";
-import { Settings } from "lucide-react";
+import { FloatingPortal } from "@/components/_shared/floating-portal";
+import { spring } from "@/components/_shared/themed-motion";
+import { Settings } from "@/components/_shared/icons";
 import { motion } from "motion/react";
 import { useId, useState } from "react";
 import toast from "react-hot-toast";
@@ -277,7 +278,7 @@ export function ColumnPresetSelector<T>({
                 <motion.span
                   layoutId={`preset-active-${indicatorId}`}
                   className="absolute inset-0 rounded-full bg-bg-surface shadow-control"
-                  transition={{ type: "spring", stiffness: 500, damping: 38 }}
+                  transition={spring(38, 500)}
                 />
               )}
               <span className="relative">

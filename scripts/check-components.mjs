@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
 import { createApiReader } from "./docs/read-api.mjs";
-import { readSlots } from "./docs/read-slots.mjs";
+import { readModule, readSlots } from "./docs/read-slots.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const FIXTURE = "tests/fixtures/style-slots.json";
@@ -33,6 +33,17 @@ const NO_GUIDANCE = {};
 
 /** `variant`나 `size`에 기본값이 없어도 되는 prop과 이유. */
 const NO_DEFAULT = {};
+
+/** 테마가 바꿀 수 없게 만드는 가져오기와 대신 쓸 것. 감싼 파일 자신은 빼고 본다. */
+const THEMELESS_IMPORTS = [
+  { name: /from "lucide-react"/, wrapper: "_shared/icons.tsx", message: "아이콘은 @/components/_shared/icons에서 불러오세요. 새 아이콘은 src/theme/icons.ts와 icons.tsx에 더합니다" },
+  { name: /import \{[^}]*\bFloatingPortal\b[^}]*\} from "@floating-ui\/react"/, wrapper: "_shared/floating-portal.tsx", message: "FloatingPortal은 @/components/_shared/floating-portal에서 불러오세요. 감싼 테마가 이어집니다" },
+  { name: /\bcreatePortal\((?!\s*<ThemedPortalContent>)/, message: "createPortal 대신 @/lib/Portal의 Portal을 쓰세요. 감싼 테마가 이어집니다" },
+  { name: /\buseReducedMotion\b/, wrapper: "_shared/themed-motion.ts", message: "useReducedMotion 대신 @/components/_shared/themed-motion의 useStillMotion을 쓰세요. 시간은 seconds(), 스프링은 spring()으로 감쌉니다" },
+];
+
+/** 시간을 숫자로 고정해도 되는 곳과 이유. */
+const FIXED_DURATION = { "level-meter/LevelMeter.tsx": "움직임이 아니라 들어오는 값을 바로 보여 주는 속도다" };
 
 /** 새로 쓰면 안 되는 이전 이름. docs/conventions.md의 표와 같다. */
 const OLD_NAMES = {
@@ -146,6 +157,21 @@ export async function findComponentProblems(root = ROOT) {
     }
   }
 
+  for (const [folder, files] of sources)
+    for (const [path, { strings }] of files) {
+      const file = path.slice(root.length + 1);
+      const id = path.slice(join(src, "components").length + 1);
+      const text = readFileSync(path, "utf8");
+      for (const { name, wrapper, message } of THEMELESS_IMPORTS)
+        if (id !== wrapper && name.test(text)) problems.push(`${file}: ${message}.`);
+      if (folder !== "_shared" && strings.some((item) => /(^|[\s:])duration-\d/.test(item)) && !isExcepted(FIXED_DURATION, id))
+        problems.push(`${file}: duration-숫자 대신 duration-control이나 duration-(--duration-fast)를 쓰세요. 테마의 motion이 바꿀 수 있어야 합니다.`);
+    }
+  const iconSource = readFileSync(join(src, "components/_shared/icons.tsx"), "utf8");
+  const drawn = [...iconSource.matchAll(/themed\("([\w-]+)"/g)].map(([, name]) => name);
+  const { ICONS } = readModule(root, "src/theme/icons.ts");
+  for (const name of ICONS) if (!drawn.includes(name)) problems.push(`src/theme/icons.ts: "${name}" 아이콘이 src/components/_shared/icons.tsx에 없습니다.`);
+
   const usedSlots = new Map();
   for (const [folder, files] of sources)
     for (const { slots: names } of files.values())
@@ -180,7 +206,7 @@ export async function findComponentProblems(root = ROOT) {
     }
   }
 
-  const exceptions = [NO_SLOT, NO_GUIDANCE, NO_DEFAULT, OLD_NAME_EXCEPTIONS].flatMap((list) => Object.entries(list));
+  const exceptions = [NO_SLOT, NO_GUIDANCE, NO_DEFAULT, FIXED_DURATION, OLD_NAME_EXCEPTIONS].flatMap((list) => Object.entries(list));
   for (const [name, reason] of exceptions)
     if (!usedExceptions.has(`${name}: ${reason}`)) problems.push(`scripts/check-components.mjs: 이제 필요 없는 예외입니다. 지우세요: "${name}"`);
 

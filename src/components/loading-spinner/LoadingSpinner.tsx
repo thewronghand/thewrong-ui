@@ -29,6 +29,7 @@ const SIZE_NAME = { small: "small", medium: "medium", large: "large", sm: "small
 export function Spinner({ size = "medium" }: { size?: SpinnerSize }) {
   return (
     <svg
+      data-icon="loader"
       {...slot("spinner", { size: SIZE_NAME[size] })}
       className={cn("animate-spin text-primary-fg", sizeClasses[size])}
       xmlns="http://www.w3.org/2000/svg"

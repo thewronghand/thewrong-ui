@@ -15,7 +15,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, RotateCcw, Save } from "lucide-react";
+import { GripVertical, RotateCcw, Save } from "@/components/_shared/icons";
 import { useEffect, useState } from "react";
 
 import { TableCheckbox } from "@/components/table-checkbox";

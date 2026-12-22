@@ -4,14 +4,14 @@ import type { CheckboxProps, CheckboxVariant } from "./types";
  * Checkbox의 기본 스타일 클래스를 반환합니다.
  */
 export function getCheckboxBaseClasses(): string {
-  return "inline-flex items-center justify-center cursor-pointer transition-all duration-200 focus-within:outline-hidden focus-within:ring-2 focus-within:ring-offset-2";
+  return "inline-flex items-center justify-center cursor-pointer transition-all duration-control focus-within:outline-hidden focus-within:ring-2 focus-within:ring-offset-2";
 }
 
 /**
  * Checkbox input의 기본 스타일 클래스를 반환합니다.
  */
 export function getCheckboxInputBaseClasses(): string {
-  return "appearance-none cursor-pointer transition-all duration-200 focus:outline-hidden";
+  return "appearance-none cursor-pointer transition-all duration-control focus:outline-hidden";
 }
 
 /**
@@ -29,7 +29,7 @@ export function getCheckboxCircleClasses(
       "border-border-default peer-checked:bg-neutral-fill peer-checked:border-neutral-fill text-fg-inverse",
   };
 
-  return `${getCheckboxInputBaseClasses()} rounded-full border-2 ${colorClasses[baseColor]} relative flex items-center justify-center transition-all duration-200`;
+  return `${getCheckboxInputBaseClasses()} rounded-full border-2 ${colorClasses[baseColor]} relative flex items-center justify-center transition-all duration-control`;
 }
 
 /**
@@ -47,7 +47,7 @@ export function getCheckboxLineClasses(
       "border-border-default peer-checked:bg-neutral-fill peer-checked:border-neutral-fill text-fg-inverse",
   };
 
-  return `${getCheckboxInputBaseClasses()} rounded-checkbox border-2 ${colorClasses[baseColor]} relative flex items-center justify-center transition-all duration-200`;
+  return `${getCheckboxInputBaseClasses()} rounded-checkbox border-2 ${colorClasses[baseColor]} relative flex items-center justify-center transition-all duration-control`;
 }
 
 /**
@@ -65,7 +65,7 @@ export function getCheckboxLineTransparentClasses(
       "border-border-subtle peer-checked:border-neutral-fill text-neutral-fg",
   };
 
-  return `${getCheckboxInputBaseClasses()} rounded-checkbox border-2 bg-transparent ${colorClasses[baseColor]} relative flex items-center justify-center transition-all duration-200`;
+  return `${getCheckboxInputBaseClasses()} rounded-checkbox border-2 bg-transparent ${colorClasses[baseColor]} relative flex items-center justify-center transition-all duration-control`;
 }
 
 /**

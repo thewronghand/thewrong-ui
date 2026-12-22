@@ -1,5 +1,4 @@
 import {
-  FloatingPortal,
   autoUpdate,
   flip,
   offset,
@@ -11,7 +10,8 @@ import {
   useInteractions,
   useRole,
 } from "@floating-ui/react";
-import { Check, ChevronDown } from "lucide-react";
+import { FloatingPortal } from "@/components/_shared/floating-portal";
+import { Check, ChevronDown } from "@/components/_shared/icons";
 import { useState } from "react";
 
 import { slot } from "@/components/_shared/slot";

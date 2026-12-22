@@ -1,4 +1,4 @@
-import { Calendar } from "lucide-react";
+import { Calendar } from "@/components/_shared/icons";
 
 import { slot } from "@/components/_shared/slot";
 import { useFieldControl } from "@/components/_shared/field-context";

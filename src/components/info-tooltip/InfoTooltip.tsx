@@ -41,7 +41,7 @@ export function InfoTooltip({ content, position = "top" }: InfoTooltipProps) {
       <div
         {...slot("info-tooltip-content")}
         className={cn(
-          "absolute z-floating px-3 py-2 bg-bg-tooltip text-fg-tooltip text-xs rounded-tooltip shadow-overlay opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none w-64 whitespace-normal",
+          "absolute z-floating px-3 py-2 bg-bg-tooltip text-fg-tooltip text-xs rounded-tooltip shadow-overlay opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-control pointer-events-none w-64 whitespace-normal",
           positionClasses[position],
         )}
       >

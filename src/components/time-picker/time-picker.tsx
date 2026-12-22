@@ -6,7 +6,7 @@ import {
   useInteractions,
   useRole,
 } from "@floating-ui/react";
-import { Check, Clock } from "lucide-react";
+import { Check, Clock } from "@/components/_shared/icons";
 import {
   cloneElement,
   useRef,

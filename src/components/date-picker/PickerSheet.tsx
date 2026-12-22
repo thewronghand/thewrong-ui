@@ -1,10 +1,9 @@
 import {
   FloatingFocusManager,
-  FloatingPortal,
   type FloatingContext,
   type useInteractions,
 } from "@floating-ui/react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   useContext,
   type CSSProperties,
@@ -12,6 +11,8 @@ import {
   type RefObject,
 } from "react";
 
+import { FloatingPortal } from "@/components/_shared/floating-portal";
+import { seconds, spring, useStillMotion } from "@/components/_shared/themed-motion";
 import { slot } from "@/components/_shared/slot";
 import {
   ModalFocusTrapContext,
@@ -57,7 +58,7 @@ export function PickerSheet({
   initialFocus = -1,
   children,
 }: PickerSheetProps) {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useStillMotion();
   const { dragControls, handleDragEnd, startDrag } = useBottomSheetDrag({
     onDismiss: onClose,
   });
@@ -75,7 +76,7 @@ export function PickerSheet({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: reducedMotion ? 0 : 0.2 }}
+                transition={{ duration: reducedMotion ? 0 : seconds(0.2) }}
                 className="fixed inset-0 z-overlay bg-bg-overlay"
                 onClick={onClose}
               />
@@ -93,14 +94,14 @@ export function PickerSheet({
                 exit={{
                   y: "100%",
                   transition: {
-                    duration: reducedMotion ? 0 : 0.2,
+                    duration: reducedMotion ? 0 : seconds(0.2),
                     ease: [0.4, 0, 1, 1],
                   },
                 }}
                 transition={
                   reducedMotion
                     ? { duration: 0 }
-                    : { type: "spring", damping: 30, stiffness: 320 }
+                    : spring(30, 320)
                 }
                 drag="y"
                 dragListener={false}

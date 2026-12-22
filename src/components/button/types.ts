@@ -1,6 +1,9 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
-export type ButtonVariant = "primary" | "secondary" | "tertiary" | "danger";
+import type { CustomVariant } from "@/theme";
+
+/** 테마가 `variants.button`으로 더한 이름도 쓸 수 있다. */
+export type ButtonVariant = "primary" | "secondary" | "tertiary" | "danger" | CustomVariant<"button">;
 export type ButtonAppearance = "filled" | "outlined" | "transparent" | "link";
 export type ButtonSize = "mini" | "small" | "medium" | "large";
 export type ButtonDisplay = "inline" | "block";

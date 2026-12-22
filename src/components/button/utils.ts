@@ -5,6 +5,9 @@ import type {
   ButtonVariant,
 } from "./types";
 
+// 테마가 더한 variant는 primary 모양 위에 테마의 규칙을 얹는다.
+const LESS_PROMINENT: readonly ButtonVariant[] = ["secondary", "tertiary", "danger"];
+
 // data-pending:은 disabled:와 같은 모양을 쓴다 — 로딩·연타 방지 중에는 네이티브 disabled가 아니기 때문이다.
 export const getButtonColorClasses = (
   variant: ButtonVariant = "primary",
@@ -41,14 +44,14 @@ export const getButtonColorClasses = (
     danger: {
       link: "border-transparent bg-transparent text-error-fg disabled:text-fg-disabled aria-disabled:text-fg-disabled data-pending:text-fg-disabled",
       filled:
-        "border-transparent bg-error text-fg-inverse hover:bg-error-hover active:bg-error-active disabled:bg-bg-disabled disabled:text-fg-disabled data-pending:bg-bg-disabled data-pending:text-fg-disabled",
+        "border-transparent bg-error text-fg-on-error hover:bg-error-hover active:bg-error-active disabled:bg-bg-disabled disabled:text-fg-disabled data-pending:bg-bg-disabled data-pending:text-fg-disabled",
       outlined:
         "bg-bg-surface text-error-fg border-border-danger hover:bg-error-subtle active:bg-error-muted disabled:text-error-border disabled:border-error-border disabled:bg-transparent data-pending:text-error-border data-pending:border-error-border data-pending:bg-transparent",
       transparent:
         "border-transparent bg-transparent text-error-fg hover:bg-error-subtle active:bg-error-muted disabled:text-error-border data-pending:text-error-border",
     },
   };
-  return map[variant][appearance];
+  return (map[variant] ?? map.primary)[appearance];
 };
 
 export const getButtonSizeClasses = (size: ButtonSize = "medium"): string => {
@@ -78,7 +81,7 @@ export const getButtonBaseClasses = (
   // 어두워지는 primary 버튼의 눌림 상태에서도 링이 표면색 띠와 맞닿는다.
   const focusPosition = appearance === "link"
     ? "box-decoration-clone focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
-    : appearance === "filled" && variant === "primary"
+    : appearance === "filled" && !LESS_PROMINENT.includes(variant)
       ? "focus-visible:ring-offset-2 focus-visible:ring-offset-bg-surface"
       : "focus-visible:ring-inset";
   return `items-center justify-center ${appearance === "link" ? "" : "font-control-action "}border-button transition-colors duration-button ease-button outline-none focus-visible:ring-button ${focusPosition} disabled:cursor-not-allowed disabled:pointer-events-none data-pending:pointer-events-none`;
@@ -95,5 +98,5 @@ export const getButtonFocusRing = (
     tertiary: "focus-visible:ring-border-default",
     danger: "focus-visible:ring-focus-danger",
   };
-  return map[variant];
+  return map[variant] ?? map.primary;
 };

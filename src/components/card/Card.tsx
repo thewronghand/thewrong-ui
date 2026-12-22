@@ -10,10 +10,11 @@ import { slot } from "@/components/_shared/slot";
 import { renderDefaultLink } from "@/components/_shared/default-link";
 import type { RenderLink } from "@/components/_shared/render-link";
 import { cn } from "@/lib/utils";
+import type { CustomVariant } from "@/theme";
 
 interface CardBaseProps extends Omit<ComponentPropsWithoutRef<"div">, "title" | "onClick"> {
   /** @default "outlined" */
-  variant?: "outlined" | "elevated" | "filled";
+  variant?: "outlined" | "elevated" | "filled" | CustomVariant<"card">;
   /** 안쪽 여백. 표나 목록을 꽉 채우려면 none. @default "medium" */
   padding?: "none" | "small" | "medium" | "large";
   /** 제목 아래 보조 설명. */
@@ -119,7 +120,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
         ref={ref}
         className={cn(
           "relative flex min-w-0 flex-col rounded-surface text-fg-default",
-          VARIANT_CLASS[variant],
+          VARIANT_CLASS[variant] ?? VARIANT_CLASS.outlined,
           isInteractive && "transition-colors hover:bg-bg-subtle",
           isSelected && "ring-2 ring-primary-indicator",
           className,

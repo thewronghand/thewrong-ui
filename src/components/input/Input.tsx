@@ -1,5 +1,5 @@
 import { forwardRef, useState } from "react";
-import { CircleX } from "lucide-react";
+import { CircleX } from "@/components/_shared/icons";
 
 import {
   CONTROL_TEXT_CLASS,

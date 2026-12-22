@@ -1,4 +1,4 @@
-import { Minus, TrendingDown, TrendingUp } from "lucide-react";
+import { Minus, TrendingDown, TrendingUp } from "@/components/_shared/icons";
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
 import { slot } from "@/components/_shared/slot";

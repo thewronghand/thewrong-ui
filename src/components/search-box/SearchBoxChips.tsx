@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import { X } from "@/components/_shared/icons";
 
 import { slot } from "@/components/_shared/slot";
 import { Tooltip } from "@/components/tooltip";

@@ -68,7 +68,7 @@ export const getSelectBaseClasses = (
 
   if (variant !== "box") {
     return [
-      "w-full bg-bg-surface text-sm text-fg-default transition-all duration-200 ease-out focus:outline-hidden disabled:bg-bg-disabled disabled:text-fg-disabled disabled:cursor-not-allowed disabled:border-border-subtle appearance-none",
+      "w-full bg-bg-surface text-sm text-fg-default transition-all duration-control ease-out focus:outline-hidden disabled:bg-bg-disabled disabled:text-fg-disabled disabled:cursor-not-allowed disabled:border-border-subtle appearance-none",
     ].join(" ");
   }
 

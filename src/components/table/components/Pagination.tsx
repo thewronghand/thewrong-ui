@@ -3,7 +3,7 @@ import {
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
-} from "lucide-react";
+} from "@/components/_shared/icons";
 import {
   type ButtonHTMLAttributes,
   type ComponentPropsWithoutRef,

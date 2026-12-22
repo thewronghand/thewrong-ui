@@ -1,4 +1,4 @@
-import { ChevronRight, Ellipsis } from "lucide-react";
+import { ChevronRight, Ellipsis } from "@/components/_shared/icons";
 import { Fragment, forwardRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
 import { slot } from "@/components/_shared/slot";

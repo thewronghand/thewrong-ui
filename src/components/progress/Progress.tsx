@@ -49,7 +49,7 @@ export function Progress({
           "h-full rounded-full bg-primary-fg",
           clamped === undefined
             ? "progress-indeterminate"
-            : "transition-[width] duration-200 ease-out motion-reduce:transition-none",
+            : "transition-[width] duration-control ease-out motion-reduce:transition-none",
         )}
         style={clamped === undefined ? undefined : { width: `${clamped}%` }}
       />

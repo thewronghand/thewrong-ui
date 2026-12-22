@@ -1,4 +1,4 @@
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus } from "@/components/_shared/icons";
 import { forwardRef, useEffect, useRef, useState } from "react";
 
 import { slot } from "@/components/_shared/slot";

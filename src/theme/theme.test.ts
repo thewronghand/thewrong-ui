@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { luminance, normalizeHex, shiftLightness } from "./color";
-import { buildThemeCss, createPalette, defineTheme, describeContrastProblem, PALETTE_STEPS } from "./index";
+import { buildThemeCss, buildVariantTypes, createPalette, defineTheme, describeContrastProblem, PALETTE_STEPS } from "./index";
 import type { ThemeInput } from "./index";
 
 const css = (input: ThemeInput) => buildThemeCss(defineTheme(input)).css;
+/** 토큰을 선언하는 라이트 블록과 다크 블록. */
+const tokenBlocks = (output: string) =>
+  [...output.matchAll(/\{\n((?: {2}--[^\n]+\n)+)\}/g)].map(([, body]) => body!) as [string, string];
 
 /** 색상 24가지 × 밝기 5단계 × 채도 3단계와 무채색. */
 function sampleAccents(): string[] {
@@ -52,7 +55,7 @@ describe("강조색으로 만든 테마", () => {
 
   it("버튼의 기본, hover, active 색이 서로 다르고 강조색은 바뀌지 않는다", () => {
     for (const accent of sampleAccents()) {
-      const block = css({ accent }).split(".dark")[0]!;
+      const block = tokenBlocks(css({ accent }))[0];
       const states = ["primary", "primary-hover", "primary-active"].map(
         (name) => block.match(new RegExp(`--color-${name}: (#[\\da-f]{6});`))![1],
       );
@@ -62,10 +65,10 @@ describe("강조색으로 만든 테마", () => {
   });
 
   it("밝은 강조색 위에는 어두운 글자를, 흰 표면 위의 선에는 진한 단계를 쓴다", () => {
-    const light = css({ accent: "#ffd54a" }).split(".dark")[0];
+    const light = tokenBlocks(css({ accent: "#ffd54a" }))[0];
     expect(light).toContain("--color-fg-on-primary: #030712;");
     expect(light).not.toContain("--color-primary-indicator: var(--color-primary);");
-    expect(css({ accent: "#2563eb" }).split(".dark")[0]).toContain("--color-fg-on-primary: #ffffff;");
+    expect(tokenBlocks(css({ accent: "#2563eb" }))[0]).toContain("--color-fg-on-primary: #ffffff;");
   });
 
   it("직접 적은 토큰이 우선하고, 읽기 어려워지면 알려 준다", () => {
@@ -82,14 +85,14 @@ describe("강조색으로 만든 테마", () => {
 describe("테마 CSS", () => {
   it("이름이 있으면 data-theme에, 없으면 앱 전체에 적용한다", () => {
     const named = css({ name: "butter", accent: "#ffd54a" });
-    expect(named).toContain('[data-theme="butter"] {');
-    expect(named).toContain('.dark[data-theme="butter"],\n.dark [data-theme="butter"],\n[data-theme="butter"] .dark {');
-    expect(css({ accent: "#ffd54a" })).toMatch(/:root \{[^}]+\}\n\n\.dark \{/);
+    expect(named).toMatch(/^\[data-theme="butter"\]\[data-theme\],\n\.light/m);
+    expect(named).not.toContain(":root");
+    expect(css({ accent: "#ffd54a" })).toMatch(/^:root,\n\.light,/m);
   });
 
   it("색과 그림자는 값이 하나여도 다크 블록에 다시 적고, 바꾼 원본의 별칭을 이어 준다", () => {
     const output = css({ tokens: { "--color-focus-primary": "#123456", "--radius-surface": "2px" } });
-    const [light, dark] = output.split(".dark");
+    const [light, dark] = tokenBlocks(output);
     expect(dark).toContain("--color-focus-primary: #123456;");
     expect(dark).toContain("--color-focus-primary-soft: var(--color-focus-primary);");
     expect(light).toContain("--radius-surface: 2px;");
@@ -107,11 +110,13 @@ describe("테마 CSS", () => {
       },
     });
     const rules = output.split("\n").filter((line) => line.includes("data-ui"));
-    expect(rules).toHaveLength(4);
-    expect(rules[0]).toMatch(/^\[data-ui="button"\]:where\(\[data-theme="butter"\], .*font-weight: 700; background-color: #ffffff; \}$/);
-    expect(rules[1]).toMatch(/:where\(\.dark\[data-theme="butter"\].*\{ background-color: #000000; \}$/);
-    expect(rules[2]).toMatch(/^@media \(hover: hover\) \{ \[data-ui="button"\]:hover:where\(:not\(:disabled/);
-    expect(rules[3]).toMatch(/^\[data-ui="button"\]\[data-variant="primary"\]\[data-size="large"\]/);
+    expect(rules).toHaveLength(5);
+    expect(rules[0]).toMatch(/^\[data-ui="button"\]:where\(\[data-theme="butter"\], .*\{ font-weight: 700; \}$/);
+    // 비활성과 로딩 중에는 라이브러리의 흐린 색을 지킨다.
+    expect(rules[1]).toMatch(/^\[data-ui="button"\]:where\(:not\(:disabled, .*\{ background-color: #ffffff; \}$/);
+    expect(rules[2]).toMatch(/:where\(\.dark, .*\{ background-color: #000000; \}$/);
+    expect(rules[3]).toMatch(/^@media \(hover: hover\) \{ \[data-ui="button"\]:hover:where\(:not\(:disabled/);
+    expect(rules[4]).toMatch(/^\[data-ui="button"\]\[data-variant="primary"\]\[data-size="large"\]/);
   });
 
   it("입력 요소가 따로 있는 자리는 그 요소의 상태를 읽는다", () => {
@@ -145,6 +150,129 @@ describe("테마 CSS", () => {
   });
 });
 
+describe("기준 색", () => {
+  const seeds = sampleAccents().filter((_, index) => index % 4 === 0);
+
+  it("중립색과 상태 색을 어떻게 골라도 모든 짝이 대비 기준을 지킨다", () => {
+    const failures = seeds.flatMap((seed, index) => {
+      const other = seeds[(index * 7 + 3) % seeds.length]!;
+      const theme = defineTheme({ neutral: seed, accent: other, success: other, warning: seed, error: other, info: seed });
+      return buildThemeCss(theme).problems.map((problem) => `${seed} ${other} ${describeContrastProblem(problem)}`);
+    });
+    expect(failures).toEqual([]);
+  });
+
+  it("중립색은 배경, 테두리, 글자를 함께 물들이고 카드는 흰색으로 남긴다", () => {
+    const [light, dark] = tokenBlocks(css({ neutral: "#a0522d" }));
+    for (const name of ["bg-page", "bg-subtle", "border-default", "fg-default", "icon-primary", "bg-tooltip"]) {
+      const color = light.match(new RegExp(`--color-${name}: (#[\\da-f]{6});`))![1]!;
+      const [red, , blue] = [1, 3, 5].map((start) => parseInt(color.slice(start, start + 2), 16));
+      expect(red, name).toBeGreaterThan(blue!);
+    }
+    expect(light).not.toContain("--color-bg-surface");
+    expect(dark).toContain("--color-bg-surface");
+  });
+
+  it("밝은 오류 색 위의 글자는 어둡게 바꾼다", () => {
+    expect(tokenBlocks(css({ error: "#ff9d9d" }))[0]).toContain("--color-fg-on-error: #030712;");
+    expect(tokenBlocks(css({ error: "#c62828" }))[0]).toContain("--color-fg-on-error: #ffffff;");
+  });
+
+  it("직접 적은 배경에 맞춰 강조색 글자를 고른다", () => {
+    const { problems } = buildThemeCss(
+      defineTheme({ accent: "#d97706", tokens: { "--color-bg-page": ["#ffe9b0", "#2a1a00"], "--color-bg-surface": ["#fff3d1", "#3a2600"] } }),
+    );
+    expect(problems.filter(({ foreground }) => foreground.includes("primary"))).toEqual([]);
+  });
+});
+
+describe("이어받기", () => {
+  const base = defineTheme({
+    name: "base",
+    accent: "#2563eb",
+    radius: "large",
+    font: { body: "A", control: "B" },
+    tokens: { "--color-primary": "#111111", "--color-border-default": "#777777" },
+    components: { button: { base: { fontWeight: "700", ":hover": { opacity: "0.9" } } } },
+  });
+
+  it("적은 것만 바뀌고 이름은 이어받지 않는다", () => {
+    const theme = defineTheme({ extends: base, font: { body: "C" }, components: { button: { base: { ":hover": { opacity: "0.8" } } } } });
+    expect(theme.name).toBeUndefined();
+    expect(theme).toMatchObject({ accent: "#2563eb", radius: "large", font: { body: "C", control: "B" } });
+    expect(theme.components).toEqual({ button: { base: { fontWeight: "700", ":hover": { opacity: "0.8" } } } });
+    expect(base.components).toEqual({ button: { base: { fontWeight: "700", ":hover": { opacity: "0.9" } } } });
+  });
+
+  it("기준 색을 다시 정하면 원본이 그 자리에 직접 적은 토큰은 버린다", () => {
+    const theme = defineTheme({ extends: base, accent: "#16a34a" });
+    expect(theme.tokens).toEqual({ "--color-border-default": "#777777" });
+    expect(tokenBlocks(css({ extends: base, accent: "#16a34a" }))[0]).toContain("--color-primary: #16a34a;");
+  });
+});
+
+describe("글자, 움직임, 조건", () => {
+  it("글자 크기는 컨트롤까지 함께 바뀌고, 비율은 제목에만 쓴다", () => {
+    const light = tokenBlocks(css({ text: { base: 18 } }))[0];
+    expect(light).toContain("--text-base: 18px;");
+    expect(light).toContain("--text-control-large: 18px;");
+    const scaled = tokenBlocks(css({ text: { ratio: 1.5 } }))[0];
+    expect(scaled).toContain("--text-sm: 14px;");
+    expect(scaled).toContain("--text-lg: 24px;");
+  });
+
+  it("움직임을 끄면 모든 시간이 0이 된다", () => {
+    const light = tokenBlocks(css({ motion: "none" }))[0];
+    expect(light).toContain("--transition-duration-control: 0ms;");
+    expect(light).toContain("--motion-scale: 0;");
+  });
+
+  it("조건은 미디어 쿼리로 감싸고 뒤에 둔다", () => {
+    const output = css({
+      radius: "medium",
+      conditions: [
+        { when: { width: { from: 480, below: 768 }, pointer: "coarse" }, text: { base: 18 }, components: { button: { base: { padding: "0 24px" } } } },
+        { when: { contrast: "more" }, tokens: { "--color-fg-muted": ["#111111", "#ffffff"] } },
+      ],
+    });
+    const [main, narrow, contrastMore] = output.split("@media (").filter((part) => !part.startsWith("hover"));
+    expect(main).toContain("--radius-surface: 12px");
+    expect(narrow).toMatch(/^min-width: 480px\) and \(max-width: 767\.98px\) and \(pointer: coarse\) \{/);
+    expect(narrow).toContain("--text-base: 18px;");
+    expect(narrow).toContain("padding: 0 24px;");
+    expect(contrastMore).toContain("--color-fg-muted: #ffffff;");
+  });
+});
+
+describe("variant와 아이콘", () => {
+  const variants = { button: { brand: { backgroundColor: "#111111", color: "#ffffff", ":hover": { backgroundColor: "#333333" } } } };
+
+  it("새 variant의 규칙과 타입을 만들고, 이어받은 테마에서도 조건으로 쓸 수 있다", () => {
+    const base = defineTheme({ variants });
+    const output = buildThemeCss(base).css;
+    expect(output).toMatch(/\[data-ui="button"\]\[data-variant="brand"\]:where\(:not\(:disabled[^{]+\{ background-color: #111111; color: #ffffff; \}/);
+    expect(buildVariantTypes(base)).toContain('"button brand": true;');
+    expect(buildVariantTypes(defineTheme({}))).toBeUndefined();
+    const components = { button: { "variant:brand size:large": { letterSpacing: "0" } } } as ThemeInput["components"];
+    expect(css({ extends: base, components })).toContain('[data-variant="brand"][data-size="large"]');
+  });
+
+  it("함께 적은 글자색과 배경색이 읽기 어려우면 알려 준다", () => {
+    const { problems } = buildThemeCss(defineTheme({ variants: { badge: { sale: { backgroundColor: "#ffd54a", color: "#ffffff" } } } }));
+    expect(problems.map(describeContrastProblem)[0]).toContain('badge "color:sale" color / backgroundColor 대비가 1.');
+  });
+
+  it("아이콘은 선택자와 값을 벗어나지 않게 감싼다", () => {
+    const output = css({ name: "butter", icons: { check: "<svg viewBox=\"0 0 8 8\"><path d='M0 0\")}'/></svg>" } });
+    const lines = output.split("\n");
+    const image = lines.find((line) => line.startsWith("  --icon-check"))!;
+    expect(image).toMatch(/^ {2}--icon-check: url\("[^"'{}\s]+"\);$/);
+    expect(image).toContain("xmlns%3D");
+    expect(lines).toContain('[data-icon="check"] { --icon: var(--icon-check); }');
+    expect(lines.filter((line) => line.startsWith(':is([data-icon="check"])'))).toHaveLength(2);
+  });
+});
+
 describe("defineTheme 검사", () => {
   // 타입 검사 없이 JS로 쓰는 사람도 같은 오류를 받아야 한다.
   const define = (input: object) => () => defineTheme(input as ThemeInput);
@@ -164,6 +292,20 @@ describe("defineTheme 검사", () => {
     [{ components: { button: { base: { ":hovr": {} } } } }, '":hover"를 쓰려던'],
     [{ components: { button: { base: { "font-weight": "700" } } } }, "backgroundColor처럼"],
     [{ components: { button: { base: { fontWeight: 700 } } } }, "문자열"],
+    [{ radius: 99 }, "0부터 40"],
+    [{ motion: "slo" }, '"slow"를 쓰려던'],
+    [{ text: { base: 4 } }, "12부터 24"],
+    [{ neutral: ["#fff"] }, "[라이트, 다크]"],
+    [{ extends: "honey" }, "defineTheme으로 만든 테마"],
+    [{ variants: { tooltip: { a: {} } } }, "모르는 variant를 더할 수 있는 자리"],
+    [{ variants: { button: { primary: {} } } }, "이미 있는 이름"],
+    [{ variants: { button: { Brand: {} } } }, "소문자"],
+    [{ icons: { chek: "<svg viewBox=\"0 0 1 1\"></svg>" } }, '"check"를 쓰려던'],
+    [{ icons: { check: "check.svg" } }, "<svg"],
+    [{ icons: { check: "<svg></svg>" } }, "viewBox"],
+    [{ conditions: [{ when: {} }] }, "하나 이상"],
+    [{ conditions: [{ when: { width: { from: 700, below: 600 } } }] }, "작아야"],
+    [{ conditions: [{ when: { width: { below: 600 } }, accent: "#fff" }] }, "모르는 조건 항목"],
   ])("%j", (input, message) => {
     expect(define(input)).toThrow(message);
   });

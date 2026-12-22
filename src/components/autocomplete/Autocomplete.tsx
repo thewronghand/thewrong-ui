@@ -1,4 +1,4 @@
-import { CircleX, Loader2 } from "lucide-react";
+import { CircleX, Loader2 } from "@/components/_shared/icons";
 import { forwardRef, useRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { useMergeRefs } from "@floating-ui/react";
 

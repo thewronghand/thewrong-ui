@@ -14,7 +14,7 @@ import {
   horizontalListSortingStrategy,
   sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
-import { GripVertical } from "lucide-react";
+import { GripVertical } from "@/components/_shared/icons";
 import { forwardRef, useMemo, useRef } from "react";
 
 import { slot } from "@/components/_shared/slot";
@@ -385,7 +385,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
           <div className="relative flex flex-1 flex-col min-h-0">
             <div
               className={cn(
-                "pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-bg-surface/60 backdrop-blur-[2px] transition-opacity duration-150",
+                "pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-bg-surface/60 backdrop-blur-[2px] transition-opacity duration-(--duration-fast)",
                 isFetching ? "opacity-100" : "opacity-0",
               )}
               {...(isFetching

@@ -1,4 +1,4 @@
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "@/components/_shared/icons";
 import { type KeyboardEvent, useRef, useState } from "react";
 
 import { slot } from "@/components/_shared/slot";

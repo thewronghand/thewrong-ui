@@ -3,7 +3,9 @@
   프리미티브를 교체하지 않아 하위 data-theme 스코프에서도 같은 결과가 난다.
   라이트와 다크 모두에 역할을 선언해 조상 .dark와 조합해도 유지한다.
 */
-[data-theme="high-contrast"] {
+/* 겹친 테마 처리는 src/theme/scope.ts와 같다. 라이트는 소비자가 [data-theme="high-contrast"]로 덮을 수 있게 특이도를 올리지 않는다. */
+[data-theme="high-contrast"],
+.light:where([data-theme="high-contrast"], [data-theme="high-contrast"] *):where(:not([data-theme="high-contrast"] [data-theme]:not([data-theme="high-contrast"]), [data-theme="high-contrast"] [data-theme]:not([data-theme="high-contrast"]) *), [data-theme="high-contrast"] [data-theme]:not([data-theme="high-contrast"]) [data-theme="high-contrast"], [data-theme="high-contrast"] [data-theme]:not([data-theme="high-contrast"]) [data-theme="high-contrast"] *) {
   --color-bg-disabled: #e5e7eb;
   --color-bg-faint: #f9fafb;
   --color-bg-handle: #d1d5db;
@@ -80,9 +82,8 @@
   --color-warning-subtle: #fffbeb;
 }
 
-.dark[data-theme="high-contrast"],
-.dark [data-theme="high-contrast"],
-[data-theme="high-contrast"] .dark {
+[data-theme="high-contrast"][data-theme]:where(.dark, .dark *):where(:not(.dark .light, .dark .light *), .dark .light .dark, .dark .light .dark *),
+.dark.dark:where([data-theme="high-contrast"], [data-theme="high-contrast"] *):where(:not([data-theme="high-contrast"] [data-theme]:not([data-theme="high-contrast"]), [data-theme="high-contrast"] [data-theme]:not([data-theme="high-contrast"]) *), [data-theme="high-contrast"] [data-theme]:not([data-theme="high-contrast"]) [data-theme="high-contrast"], [data-theme="high-contrast"] [data-theme]:not([data-theme="high-contrast"]) [data-theme="high-contrast"] *) {
   --color-bg-disabled: #1e293b;
   --color-bg-faint: var(--color-bg-subtle);
   --color-bg-handle: #334155;

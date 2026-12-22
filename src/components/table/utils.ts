@@ -160,7 +160,7 @@ export const getSelectedRowClasses = (): string => {
  */
 export const getHoverableRowClasses = (): string => {
   return `
-    transition-colors duration-200
+    transition-colors duration-control
     cursor-pointer
   `
     .trim()

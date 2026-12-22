@@ -58,6 +58,7 @@ const CheckboxInternal = forwardRef<
           style={sizeStyle}
         >
           <svg
+            data-icon="check"
             className="absolute inset-0 w-full h-full pointer-events-none"
             viewBox="0 0 24 24"
             fill="none"
@@ -69,7 +70,7 @@ const CheckboxInternal = forwardRef<
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="origin-center scale-0 transition-transform duration-200 ease-out"
+              className="origin-center scale-0 transition-transform duration-control ease-out"
             />
           </svg>
         </span>

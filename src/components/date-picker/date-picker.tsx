@@ -21,7 +21,7 @@ import {
   subMonths,
 } from "date-fns";
 import { ko } from "date-fns/locale";
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "@/components/_shared/icons";
 import { useMemo, useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";

@@ -1,7 +1,6 @@
 import {
   FloatingFocusManager,
   FloatingNode,
-  FloatingPortal,
   autoUpdate,
   flip,
   offset,
@@ -21,7 +20,8 @@ import {
   useTypeahead,
   type FloatingContext,
 } from "@floating-ui/react";
-import { Check, ChevronRight } from "lucide-react";
+import { FloatingPortal } from "@/components/_shared/floating-portal";
+import { Check, ChevronRight } from "@/components/_shared/icons";
 import { useEffect, useRef, useState, type CSSProperties, type HTMLProps, type ReactNode, type RefCallback } from "react";
 
 import { slot } from "@/components/_shared/slot";

@@ -5,6 +5,8 @@
  * tests/fixtures/style-slots.json이 고정한다. 새로 더하는 것은 `npm run check:components -- --write`로 기록한다.
  */
 
+import type { CustomVariant } from "./index";
+
 export interface SlotDefinition {
   /** 이 자리를 그리는 컴포넌트 폴더. 문서도 이 폴더에 싣는다. */
   of: string;
@@ -17,6 +19,8 @@ export interface SlotDefinition {
    * sibling은 입력 바로 뒤의 형제, inside는 그 형제의 안쪽이다.
    */
   control?: "sibling" | "inside";
+  /** 테마가 새 값을 더할 수 있는 속성. 컴포넌트는 모르는 값을 기본 모양으로 그린다. */
+  open?: string;
 }
 
 const SIZES = ["mini", "small", "medium", "large"] as const;
@@ -39,7 +43,7 @@ export const SLOTS = {
   "action-toast-backdrop": { of: "action-toast" },
   "action-toast-close": { of: "action-toast" },
 
-  alert: { of: "alert", values: { color: ["neutral", "success", "warning", "error", "info"] } },
+  alert: { of: "alert", values: { color: ["neutral", "success", "warning", "error", "info"] }, open: "color" },
   "alert-icon": { of: "alert" },
   "alert-title": { of: "alert" },
   "alert-body": { of: "alert" },
@@ -69,18 +73,20 @@ export const SLOTS = {
       color: ["primary", "secondary", "success", "error", "warning", "info", "neutral"],
       size: ["xsmall", "small", "medium", "large"],
     },
+    open: "color",
   },
 
   breadcrumbs: { of: "breadcrumbs" },
   "breadcrumbs-item": { of: "breadcrumbs", states: ["current"] },
 
-  button: { of: "button", values: { variant: BUTTON_VARIANTS, appearance: APPEARANCES, size: SIZES }, states: ["pending"] },
+  button: { of: "button", values: { variant: BUTTON_VARIANTS, appearance: APPEARANCES, size: SIZES }, states: ["pending"], open: "variant" },
   "button-group": { of: "button-group", values: { orientation: ORIENTATIONS }, states: ["attached"] },
 
   card: {
     of: "card",
     values: { variant: ["outlined", "elevated", "filled"], padding: ["none", "small", "medium", "large"] },
     states: ["interactive", "selected"],
+    open: "variant",
   },
   "card-media": { of: "card" },
   "card-header": { of: "card" },
@@ -174,6 +180,7 @@ export const SLOTS = {
     of: "icon-button",
     values: { variant: BUTTON_VARIANTS, appearance: APPEARANCES, size: SIZES, shape: ["square", "circle"] },
     states: ["loading"],
+    open: "variant",
   },
 
   "info-tooltip": { of: "info-tooltip" },
@@ -329,6 +336,8 @@ export const SLOTS = {
   "textarea-label": { of: "textarea" },
   "textarea-help": { of: "textarea" },
 
+  "theme-scope": { of: "theme-scope" },
+
   "time-input": { of: "time-picker", values: { size: ["small", "medium"] }, states: ["disabled"] },
 
   timeline: { of: "timeline" },
@@ -364,15 +373,19 @@ export type SlotName = keyof typeof SLOTS;
 type Values<N extends SlotName> = (typeof SLOTS)[N] extends { values: infer V } ? V : unknown;
 type States<N extends SlotName> = (typeof SLOTS)[N] extends { states: readonly (infer S)[] } ? S & string : never;
 
+/** 테마가 새 값을 더할 수 있는 자리. */
+export type OpenSlotName = { [N in SlotName]: (typeof SLOTS)[N] extends { open: string } ? N : never }[SlotName];
+type OpenAttribute<N extends SlotName> = (typeof SLOTS)[N] extends { open: infer P extends string } ? P : never;
+
 type ValueAttributes<N extends SlotName> = {
-  [P in keyof Values<N>]: Values<N>[P] extends readonly (infer V)[] ? V : never;
+  [P in keyof Values<N>]: Values<N>[P] extends readonly (infer V)[] ? V | (P extends OpenAttribute<N> ? CustomVariant<N> : never) : never;
 };
 
 /** 이름표에 함께 넘겨야 하는 속성과 상태. 하나라도 빠지면 타입 오류다. */
 export type SlotAttributes<N extends SlotName> = ValueAttributes<N> & Record<States<N>, boolean | undefined>;
 
 type ValueSelector<N extends SlotName> = {
-  [P in keyof Values<N> & string]: Values<N>[P] extends readonly (infer V extends string)[] ? `${P}:${V}` : never;
+  [P in keyof Values<N> & string]: ValueAttributes<N>[P] extends infer V extends string ? `${P}:${V}` : never;
 }[keyof Values<N> & string];
 
 /** `"variant:primary"`, `"selected"`처럼 자리 하나를 고르는 말. */

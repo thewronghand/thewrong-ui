@@ -1,4 +1,4 @@
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/components/_shared/icons";
 import { createElement, forwardRef, useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
 import { slot } from "@/components/_shared/slot";
@@ -87,7 +87,7 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
                 role="region"
                 aria-labelledby={buttonId}
                 className={cn(
-                  "grid transition-[grid-template-rows,visibility] duration-200 ease-out motion-reduce:transition-none",
+                  "grid transition-[grid-template-rows,visibility] duration-control ease-out motion-reduce:transition-none",
                   isExpanded ? "visible grid-rows-[1fr]" : "invisible grid-rows-[0fr]",
                 )}
               >

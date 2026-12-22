@@ -1,4 +1,4 @@
-import { Calendar } from "lucide-react";
+import { Calendar } from "@/components/_shared/icons";
 import { useContext } from "react";
 
 import { MonthPicker, type MonthValue } from "@/components/date-picker";

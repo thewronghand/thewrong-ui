@@ -5,7 +5,7 @@ import {
   type ComponentType,
   type ReactNode,
 } from "react";
-import { ChevronDown, Wrench } from "lucide-react";
+import { ChevronDown, Wrench } from "@/components/_shared/icons";
 
 import { useIsMobile } from "@/hooks";
 import { slot } from "@/components/_shared/slot";
@@ -235,7 +235,7 @@ function ToolbarSummary({
           <div
             key={key}
             className={cn(
-              "grid transition-[grid-template-rows,opacity,margin] duration-200 ease-out sm:grid-rows-[1fr]! sm:opacity-100!",
+              "grid transition-[grid-template-rows,opacity,margin] duration-control ease-out sm:grid-rows-[1fr]! sm:opacity-100!",
               collapsed ? "grid-rows-[0fr] opacity-0 -my-1" : "grid-rows-[1fr] opacity-100",
             )}
           >

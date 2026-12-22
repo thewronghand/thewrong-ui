@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "@/components/_shared/icons";
 import { Children, forwardRef, useEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
 import { slot } from "@/components/_shared/slot";
@@ -198,7 +198,7 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
                     <span
                       {...slot("carousel-indicator", { current: position === current })}
                       className={cn(
-                        "h-2 rounded-chip transition-[width,background-color] duration-200 motion-reduce:transition-none",
+                        "h-2 rounded-chip transition-[width,background-color] duration-control motion-reduce:transition-none",
                         position === current ? "w-5 bg-primary-fg" : "w-2 bg-border-default group-hover:bg-icon-secondary",
                       )}
                     />

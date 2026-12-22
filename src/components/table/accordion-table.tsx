@@ -13,7 +13,7 @@ import {
   horizontalListSortingStrategy,
   sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/components/_shared/icons";
 import {
   Fragment,
   forwardRef,
@@ -631,7 +631,7 @@ export const AccordionTable = forwardRef<
                               <ChevronRight
                                 aria-hidden="true"
                                 className={cn(
-                                  "mx-auto h-4 w-4 text-fg-muted hover:text-fg-default transition-transform duration-200",
+                                  "mx-auto h-4 w-4 text-fg-muted hover:text-fg-default transition-transform duration-control",
                                   isExpanded && "rotate-90",
                                 )}
                               />
@@ -708,7 +708,7 @@ export const AccordionTable = forwardRef<
                                 }
                               >
                                 <div
-                                  className="grid transition-[grid-template-rows,opacity] duration-200 ease-out"
+                                  className="grid transition-[grid-template-rows,opacity] duration-control ease-out"
                                   style={{
                                     gridTemplateRows: isExpanded ? "1fr" : "0fr",
                                     opacity: isExpanded ? 1 : 0,

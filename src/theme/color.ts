@@ -23,7 +23,7 @@ export function normalizeHex(value: string): string {
 
 const channels = (hex: string) => [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16) / 255);
 
-function toOklch(hex: string): Oklch {
+export function toOklch(hex: string): Oklch {
   const [r, g, b] = channels(hex).map(toLinear) as [number, number, number];
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
@@ -84,6 +84,18 @@ export function contrast(first: string, second: string): number {
 export function shiftLightness(hex: string, amount: number): string {
   const color = toOklch(normalizeHex(hex));
   return toHex({ ...color, l: Math.min(1, Math.max(0, color.l + amount)) });
+}
+
+/** 밝기(WCAG 휘도)를 지키고 색상과 채도만 바꾼다. 무채색에 색을 입혀도 대비가 그대로다. */
+export function tint(hex: string, hue: number, chroma: number): string {
+  const target = luminance(hex);
+  let low = 0;
+  for (let high = 1, count = 0; count < 24; count += 1) {
+    const middle = (low + high) / 2;
+    if (luminance(toHex({ l: middle, c: chroma, h: hue })) < target) low = middle;
+    else high = middle;
+  }
+  return toHex({ l: low, c: chroma, h: hue });
 }
 
 /**

@@ -1,6 +1,7 @@
-import { AnimatePresence, useReducedMotion, motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import type { ReactNode } from "react";
 
+import { seconds, useStillMotion } from "@/components/_shared/themed-motion";
 import { slot } from "@/components/_shared/slot";
 import { AnimatedHeight } from "@/components/animated-height";
 import { cn } from "@/lib/utils";
@@ -316,7 +317,7 @@ export function StepperContent({
   children,
   className,
 }: StepperContentProps) {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useStillMotion();
   const custom: MotionCustom = {
     direction,
     transition,
@@ -352,7 +353,7 @@ function StepperMotionContent({
       exit="exit"
       transition={{
         duration:
-          custom.reducedMotion || custom.transition === "none" ? 0 : 0.18,
+          custom.reducedMotion || custom.transition === "none" ? 0 : seconds(0.18),
       }}
     >
       {children}

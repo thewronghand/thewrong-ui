@@ -1,6 +1,7 @@
-import { ArrowDown } from "lucide-react";
+import { ArrowDown } from "@/components/_shared/icons";
 import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
+import { motionScale } from "@/components/_shared/motion-scale";
 import { slot } from "@/components/_shared/slot";
 import { TypingDots } from "@/components/typing-dots";
 import { cn } from "@/lib/utils";
@@ -60,8 +61,9 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
       lastMessageRef.current = last;
       if (!previous?.isConnected || last === previous) return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const duration = 200 * motionScale(last);
       for (let message = previous.nextElementSibling; message; message = message.nextElementSibling) {
-        message.animate?.([{ opacity: 0, translate: "0 12px" }, { opacity: 1, translate: "0 0" }], { duration: 200, easing: "ease-out" });
+        message.animate?.([{ opacity: 0, translate: "0 12px" }, { opacity: 1, translate: "0 0" }], { duration, easing: "ease-out" });
       }
     });
 

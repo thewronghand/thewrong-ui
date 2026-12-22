@@ -14,6 +14,7 @@ import {
 
 const Spinner = () => (
   <svg
+    data-icon="loader"
     className="animate-button-spinner size-button-spinner-small"
     xmlns="http://www.w3.org/2000/svg"
     fill="none"

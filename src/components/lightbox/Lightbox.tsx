@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from "lucide-react";
+import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from "@/components/_shared/icons";
 import { useCallback, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 
 import { slot } from "@/components/_shared/slot";
@@ -171,7 +171,7 @@ function LightboxContent({ images, open, onOpenChange, value, defaultValue = 0, 
               "pointer-events-auto max-h-full max-w-full touch-none object-contain select-none",
               direction === 0 ? "ui-motion-pop" : "ui-motion-shift",
               // 끄는 동안에는 손을 바로 따라간다.
-              !isDragging && "transition-transform duration-200 ease-out motion-reduce:transition-none",
+              !isDragging && "transition-transform duration-control ease-out motion-reduce:transition-none",
               isZoomed ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in",
             )}
           />

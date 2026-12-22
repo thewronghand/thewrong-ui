@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { contrast, luminance } from "@/theme/color";
 import { CONTRAST_PAIRS } from "@/theme/contrast";
+import { themeScopes } from "@/theme/scope";
 
 type Tokens = Map<string, string>;
 type Theme = "default" | "quiet" | "high-contrast";
@@ -39,6 +40,11 @@ function declarations(source: string, selector: string): Tokens {
   if (!body) throw new Error(`선택자가 없다: ${selector}`);
   return parseDeclarations(body);
 }
+
+const themeSelectors = (theme: Exclude<Theme, "default">) => ({
+  light: themeScopes(theme).tokens.light.replace("[data-theme],", ",").replace(".light.light", ".light"),
+  dark: themeScopes(theme).tokens.dark,
+});
 
 function merge(...maps: Tokens[]): Tokens {
   return new Map(maps.flatMap((map) => [...map]));
@@ -82,9 +88,9 @@ function effectiveTheme(theme: Theme, mode: Mode): Tokens {
   return resolveScope(
     base,
     merge(
-      declarations(themes[theme], `[data-theme="${theme}"]`),
+      declarations(themes[theme], themeSelectors(theme).light),
       ...(mode === "dark"
-        ? [declarations(themes[theme], `[data-theme="${theme}"] .dark`)]
+        ? [declarations(themes[theme], themeSelectors(theme).dark)]
         : []),
     ),
   );
@@ -215,24 +221,10 @@ describe("테마 색 대비 계약", () => {
     }
   });
 
-  it.each(["quiet", "high-contrast"] as const)(
-    "%s 다크 선택자는 동일 요소와 양쪽 조상 배치를 모두 포함한다",
-    (theme) => {
-      const source = themes[theme];
-      const selectors = [
-        `.dark[data-theme="${theme}"]`,
-        `.dark [data-theme="${theme}"]`,
-        `[data-theme="${theme}"] .dark`,
-      ];
-      const darkBlock = source.slice(source.indexOf(selectors[0]!));
-      const actualSelectors = darkBlock
-        .slice(0, darkBlock.indexOf("{"))
-        .split(",")
-        .map((s) => s.trim());
-      expect(actualSelectors).toHaveLength(selectors.length);
-      expect(actualSelectors).toEqual(expect.arrayContaining(selectors));
-    },
-  );
+  // 겹친 배치에서 실제로 맞는 요소는 scripts/qa/theme-scope.test.mjs가 브라우저에서 확인한다.
+  it.each(["quiet", "high-contrast"] as const)("%s 선택자는 defineTheme이 만드는 것과 같다", (theme) => {
+    for (const selector of Object.values(themeSelectors(theme))) expect(themes[theme]).toContain(`${selector} {`);
+  });
 
   it("테마가 원본을 선언하면 의존하는 시맨틱 별칭도 같은 블록에 선언한다", () => {
     const dependencies = [declarations(semantic, "@theme"), declarations(semantic, ".dark")]
@@ -244,7 +236,7 @@ describe("테마 색 대비 계약", () => {
         ]),
       );
     for (const theme of ["quiet", "high-contrast"] as const) {
-      for (const selector of [`[data-theme="${theme}"]`, `[data-theme="${theme}"] .dark`]) {
+      for (const selector of Object.values(themeSelectors(theme))) {
         const block = declarations(themes[theme], selector);
         for (const [alias, source] of dependencies) {
           if (block.has(source!)) {

@@ -1,4 +1,4 @@
-import { ListFilter, RotateCcw, Search } from "lucide-react";
+import { ListFilter, RotateCcw, Search } from "@/components/_shared/icons";
 import { useState } from "react";
 
 import { useIsMobile } from "@/hooks";

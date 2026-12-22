@@ -1,5 +1,6 @@
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 
+import { useStillMotion } from "@/components/_shared/themed-motion";
 import type { TypingDotsProps } from "./types";
 import { slot } from "@/components/_shared/slot";
 
@@ -20,7 +21,7 @@ const STAGGER_S = CYCLE_DURATION_S / DOT_COUNT;
  * 색을 바꾸려면 부모의 text 색을 바꿉니다.
  */
 export function TypingDots({ label }: TypingDotsProps) {
-  const prefersReducedMotion = useReducedMotion() ?? false;
+  const prefersReducedMotion = useStillMotion();
 
   return (
     <span

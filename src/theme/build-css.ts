@@ -1,19 +1,18 @@
-import { findContrastProblems, reconnectAliases, type ContrastProblem, type ThemeMode } from "./contrast";
-import { parseSelector, type ComponentStyles, type RadiusPreset, type StyleRule, type Theme, type ThemeValue } from "./define-theme";
-import { accentColors, infoColors } from "./roles";
-import { SLOTS, type SlotDefinition, type SlotName } from "./slots";
-import type { ThemeToken } from "./tokens";
-
-const DEFAULT_INFO = "#2563eb";
-
-const RADIUS_NAMES = ["control-mini", "control-small", "control-medium", "control-large", "surface", "badge", "checkbox", "toast", "sheet", "tooltip"];
-const RADIUS_VALUES: Record<RadiusPreset, readonly number[]> = {
-  none: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  small: [2, 3, 4, 4, 4, 2, 2, 4, 6, 2],
-  medium: [5, 7, 9, 10, 12, 5, 4, 12, 16, 6],
-  large: [8, 11, 14, 16, 20, 8, 6, 18, 24, 10],
-  full: [9999, 9999, 9999, 9999, 24, 9999, 6, 24, 28, 12],
-};
+import { findContrastProblems, type ContrastProblem } from "./contrast";
+import { contrast, normalizeHex } from "./color";
+import { declaredTokens, valueFor } from "./declared-tokens";
+import {
+  parseSelector,
+  type ComponentStyles,
+  type StyleRule,
+  type Theme,
+  type ThemeCondition,
+  type ThemeInput,
+  type ThemeValue,
+  type VariantStyles,
+} from "./define-theme";
+import { themeScopes, type ThemeScopes } from "./scope";
+import { SLOTS, type OpenSlotName, type SlotDefinition, type SlotName } from "./slots";
 
 /** 반경 토큰을 쓰지 않고 고정된 값으로 그리는 자리. radius를 정한 테마에서는 나머지와 같은 단계를 따른다. */
 const FIXED_RADIUS_SLOTS: ComponentStyles = {
@@ -61,30 +60,6 @@ const FULL_RADIUS_EXCEPTIONS: ComponentStyles = {
 };
 
 const MODES = ["light", "dark"] as const;
-const valueFor = (mode: ThemeMode, value: ThemeValue) => (typeof value === "string" ? value : value[mode === "light" ? 0 : 1]);
-
-/** 테마가 한 모드에서 선언할 토큰. */
-function declaredTokens(theme: Theme, mode: ThemeMode): Map<string, string> {
-  const declared = new Map<string, string>();
-  const add = (values: Partial<Record<ThemeToken, string>>) => {
-    for (const [name, value] of Object.entries(values)) declared.set(name, value);
-  };
-  if (theme.accent !== undefined) add(accentColors(mode, theme.accent));
-  if (theme.info !== undefined || theme.accent !== undefined) add(infoColors(mode, theme.info ?? DEFAULT_INFO));
-  if (mode === "light") {
-    if (theme.radius !== undefined)
-      RADIUS_NAMES.forEach((name, index) => declared.set(`--radius-${name}`, `${RADIUS_VALUES[theme.radius!][index]}px`));
-    const font = typeof theme.font === "string" ? { body: theme.font, display: theme.font, control: theme.font } : theme.font;
-    for (const [name, value] of Object.entries(font ?? {})) if (value !== undefined) declared.set(`--font-${name}`, value);
-  }
-  for (const [name, value] of Object.entries(theme.tokens ?? {}) as [string, ThemeValue][]) {
-    // 라이브러리의 다크 블록이 색과 그림자를 다시 선언하므로, 값이 하나여도 다크에 다시 적는다.
-    const isRedeclaredInDark = /^--(color|shadow)-/.test(name);
-    if (mode === "light" || isRedeclaredInDark || typeof value !== "string") declared.set(name, valueFor(mode, value));
-  }
-  reconnectAliases(mode, declared);
-  return declared;
-}
 
 function toDeclaration(property: string, value: string): string {
   // 포커스 링도 box-shadow로 그린다. 그림자를 통째로 덮으면 링이 사라지므로 그림자 자리만 바꾼다.
@@ -100,20 +75,26 @@ function toDeclaration(property: string, value: string): string {
   return `${name}: ${value};`;
 }
 
+const OFF_STATES = ["disabled", "pending", "loading"];
+const NOT_OFF = ':where(:not(:disabled, [aria-disabled="true"], [data-disabled], [data-pending], [data-loading]))';
+const isPaint = (property: string) => /^(color|background|border\w*Color|boxShadow|opacity|filter)/.test(property);
+
 /** 자리 하나를 고르는 선택자. 특이도는 조건 수로만 정해지도록 테마 범위는 :where로 감싼다. */
 function slotSelector(slot: SlotName, conditions: string, state: string | undefined, scope: string): string {
   const definition: SlotDefinition = SLOTS[slot];
   const target = `[data-ui="${slot}"]${conditions}`;
   if (state === undefined) return `${target}${scope}`;
   const isPointerState = state === ":hover" || state === ":active";
-  const guard = isPointerState ? ':where(:not(:disabled, [aria-disabled="true"], [data-disabled]))' : "";
+  const guard = isPointerState ? NOT_OFF : "";
   if (definition.control === undefined) return `${target}${state}${guard}${scope}`;
   return `${state}${guard} ~ ${definition.control === "inside" ? "* " : ""}${target}${scope}`;
 }
 
-function componentRules(components: ComponentStyles, scopes: Record<ThemeMode, string>): string[] {
+type Declaration = [property: string, value: ThemeValue];
+
+function componentRules(components: ComponentStyles, scopes: ThemeScopes["rules"], variants?: VariantStyles): string[] {
   const rules: string[] = [];
-  const emit = (slot: SlotName, conditions: string, state: string | undefined, declarations: [string, ThemeValue][]) => {
+  const emit = (slot: SlotName, conditions: string, state: string | undefined, declarations: Declaration[]) => {
     for (const mode of MODES) {
       const own = mode === "light" ? declarations : declarations.filter(([, value]) => typeof value !== "string");
       if (own.length === 0) continue;
@@ -124,19 +105,82 @@ function componentRules(components: ComponentStyles, scopes: Record<ThemeMode, s
     }
   };
   for (const [slot, styles] of Object.entries(components) as [SlotName, Record<string, StyleRule>][]) {
+    const states: readonly string[] = (SLOTS[slot] as SlotDefinition).states ?? [];
     // 조건이 적은 규칙을 먼저 둔다. 특이도가 같을 때만 적은 순서를 따른다.
     const entries = Object.entries(styles).sort(([a], [b]) => Number(b === "base") - Number(a === "base"));
     for (const [selector, rule] of entries) {
-      const conditions = parseSelector(slot, selector)
-        .map(({ name, value }) => (value === "" ? `[data-${name}]` : `[data-${name}="${value}"]`))
-        .join("");
+      const parts = parseSelector(slot, selector, variants);
+      const conditions = parts.map(({ name, value }) => (value === "" ? `[data-${name}]` : `[data-${name}="${value}"]`)).join("");
       const all = Object.entries(rule) as [string, ThemeValue | StyleRule][];
-      emit(slot, conditions, undefined, all.filter(([key]) => !key.startsWith(":")) as [string, ThemeValue][]);
+      const plain = all.filter(([key]) => !key.startsWith(":")) as Declaration[];
+      // 색을 바꿔도 비활성과 로딩 중에는 라이브러리의 흐린 색을 지킨다. 그 상태를 직접 고른 규칙은 그대로 둔다.
+      const keepsOffLook = states.some((state) => OFF_STATES.includes(state)) && !parts.some(({ name }) => OFF_STATES.includes(name));
+      if (keepsOffLook) {
+        emit(slot, conditions, undefined, plain.filter(([property]) => !isPaint(property)));
+        emit(slot, `${conditions}${NOT_OFF}`, undefined, plain.filter(([property]) => isPaint(property)));
+      } else emit(slot, conditions, undefined, plain);
       for (const [state, declarations] of all.filter(([key]) => key.startsWith(":")))
-        emit(slot, conditions, state, Object.entries(declarations) as [string, ThemeValue][]);
+        emit(slot, conditions, state, Object.entries(declarations) as Declaration[]);
     }
   }
   return rules;
+}
+
+const variantComponents = (variants: VariantStyles): ComponentStyles =>
+  Object.fromEntries(
+    Object.entries(variants).map(([slot, styles]) => [
+      slot,
+      Object.fromEntries(Object.entries(styles).map(([name, rule]) => [`${(SLOTS[slot as OpenSlotName] as SlotDefinition).open}:${name}`, rule])),
+    ]),
+  );
+
+/**
+ * 아이콘의 선은 감추고, 새 그림 모양으로 글자색을 오려 낸다. 크기와 회전은 원래 아이콘의 것을 쓴다.
+ * 그림은 변수에 담아, 길이가 긴 범위 선택자를 아이콘마다 되풀이하지 않는다.
+ */
+function iconRules(icons: NonNullable<Theme["icons"]>, scopes: ThemeScopes): string[] {
+  const names = Object.keys(icons);
+  if (names.length === 0) return [];
+  const images = Object.entries(icons).map(([name, svg]) => {
+    const text = svg.trim().replace(/\s+/g, " ");
+    const source = text.includes("xmlns=") ? text : text.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+    // 마스크는 불투명한 부분만 쓰므로 그림의 색은 상관없다.
+    return `  --icon-${name}: url("data:image/svg+xml,${encodeURIComponent(source).replace(/'/g, "%27")}");`;
+  });
+  const targets = `:is(${names.map((name) => `[data-icon="${name}"]`).join(", ")})${scopes.rules.light}`;
+  const mask = "var(--icon) center / contain no-repeat";
+  return [
+    `${scopes.tokens.light} {\n${images.join("\n")}\n}`,
+    ...names.map((name) => `[data-icon="${name}"] { --icon: var(--icon-${name}); }`),
+    `${targets} { background-color: currentColor; -webkit-mask: ${mask}; mask: ${mask}; }`,
+    `${targets} > * { display: none; }`,
+  ];
+}
+
+function mediaQuery({ width, pointer, contrast: preference }: ThemeCondition["when"]): string {
+  return [
+    ...(width?.from !== undefined ? [`(min-width: ${width.from}px)`] : []),
+    ...(width?.below !== undefined ? [`(max-width: ${width.below - 0.02}px)`] : []),
+    ...(pointer !== undefined ? [`(pointer: ${pointer})`] : []),
+    ...(preference !== undefined ? ["(prefers-contrast: more)"] : []),
+  ].join(" and ");
+}
+
+const isHex = (value: unknown): value is string => typeof value === "string" && /^#([\da-f]{3}|[\da-f]{6})$/i.test(value);
+
+/** 한 규칙 안에 글자색과 배경색을 함께 적었으면 그 짝도 확인한다. */
+function findRuleProblems(components: ComponentStyles): ContrastProblem[] {
+  return Object.entries(components).flatMap(([slot, styles]) =>
+    Object.entries(styles as Record<string, StyleRule>).flatMap(([selector, rule]) =>
+      MODES.flatMap((mode) => {
+        const [color, background] = [rule.color, rule.backgroundColor].map((value) => (value === undefined ? undefined : valueFor(mode, value)));
+        if (!isHex(color) || !isHex(background)) return [];
+        const ratio = contrast(normalizeHex(color), normalizeHex(background));
+        if (ratio >= 4.5) return [];
+        return [{ mode, foreground: `${slot} "${selector}" color`, background: "backgroundColor", ratio, minimum: 4.5 }];
+      }),
+    ),
+  );
 }
 
 export interface ThemeCss {
@@ -145,30 +189,67 @@ export interface ThemeCss {
   problems: ContrastProblem[];
 }
 
+const toBlock = (selector: string, declared: ReadonlyMap<string, string>) =>
+  `${selector} {\n${[...declared].map(([name, value]) => `  ${name}: ${value};`).join("\n")}\n}`;
+
+function radiusRules(radius: ThemeInput["radius"], scopes: ThemeScopes["rules"]): string[] {
+  return [
+    ...(radius !== undefined ? componentRules(FIXED_RADIUS_SLOTS, scopes) : []),
+    ...(radius === "full" ? componentRules(FULL_RADIUS_EXCEPTIONS, scopes) : []),
+  ];
+}
+
 /** 테마를 CSS로 만든다. `styles.css`나 `tokens.css` 다음에 불러온다. */
 export function buildThemeCss(theme: Theme): ThemeCss {
-  const own = theme.name === undefined ? undefined : `[data-theme="${theme.name}"]`;
-  const blocks = own ? [own, `.dark${own},\n.dark ${own},\n${own} .dark`] : [":root", ".dark"];
-  const darkRoots = own ? [`.dark${own}`, `.dark ${own}`, `${own} .dark`] : [".dark"];
-  const scopes = {
-    light: own ? `:where(${own}, ${own} *)` : "",
-    dark: `:where(${darkRoots.flatMap((root) => [root, `${root} *`]).join(", ")})`,
-  };
+  const scopes = themeScopes(theme.name);
   const problems: ContrastProblem[] = [];
   const parts = ["/* @thewrong/ui 테마. defineTheme으로 만든 파일이므로 직접 고치지 않는다. */"];
-  MODES.forEach((mode, index) => {
+  for (const mode of MODES) {
     const declared = declaredTokens(theme, mode);
     problems.push(...findContrastProblems(mode, declared));
-    if (declared.size > 0)
-      parts.push(`${blocks[index]} {\n${[...declared].map(([name, value]) => `  ${name}: ${value};`).join("\n")}\n}`);
-  });
+    if (declared.size > 0) parts.push(toBlock(scopes.tokens[mode], declared));
+  }
+  const added = variantComponents(theme.variants ?? {});
+  problems.push(...findRuleProblems(added), ...findRuleProblems(theme.components ?? {}));
   const rules = [
-    ...(theme.radius !== undefined ? componentRules(FIXED_RADIUS_SLOTS, scopes) : []),
-    ...(theme.radius === "full" ? componentRules(FULL_RADIUS_EXCEPTIONS, scopes) : []),
-    ...componentRules(theme.components ?? {}, scopes),
+    ...radiusRules(theme.radius, scopes.rules),
+    ...componentRules(added, scopes.rules, theme.variants),
+    ...componentRules(theme.components ?? {}, scopes.rules, theme.variants),
+    ...iconRules(theme.icons ?? {}, scopes),
   ];
   if (rules.length > 0) parts.push(rules.join("\n"));
+
+  for (const { when, radius, text, tokens, components = {} } of theme.conditions ?? []) {
+    const inner: string[] = [];
+    for (const mode of MODES) {
+      const own = declaredTokens({ radius, text, tokens }, mode);
+      if (own.size === 0) continue;
+      inner.push(toBlock(scopes.tokens[mode], own));
+      const known = new Set(findContrastProblems(mode, declaredTokens(theme, mode)).map(describeContrastProblem));
+      problems.push(
+        ...findContrastProblems(mode, new Map([...declaredTokens(theme, mode), ...own])).filter((problem) => !known.has(describeContrastProblem(problem))),
+      );
+    }
+    problems.push(...findRuleProblems(components));
+    inner.push(...radiusRules(radius, scopes.rules), ...componentRules(components, scopes.rules, theme.variants));
+    if (inner.length > 0) parts.push(`@media ${mediaQuery(when)} {\n${inner.join("\n")}\n}`);
+  }
   return { css: `${parts.join("\n\n")}\n`, problems };
+}
+
+/** 테마가 더한 variant를 `<Button variant="brand">`로 쓸 수 있게 하는 타입 선언. 더한 것이 없으면 undefined다. */
+export function buildVariantTypes(theme: Theme): string | undefined {
+  const names = Object.entries(theme.variants ?? {}).flatMap(([slot, styles]) => Object.keys(styles).map((name) => `    "${slot} ${name}": true;`));
+  if (names.length === 0) return undefined;
+  return `// @thewrong/ui 테마가 더한 variant. defineTheme으로 만든 파일이므로 직접 고치지 않는다.
+import "@thewrong/ui/theme";
+
+declare module "@thewrong/ui/theme" {
+  interface CustomVariants {
+${names.join("\n")}
+  }
+}
+`;
 }
 
 /** 대비 문제를 사람이 읽을 한 줄로 바꾼다. */

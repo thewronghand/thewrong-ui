@@ -1,4 +1,4 @@
-import { Menu as MenuIcon, X } from "lucide-react";
+import { Menu as MenuIcon, X } from "@/components/_shared/icons";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 import { slot } from "@/components/_shared/slot";

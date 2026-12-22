@@ -1,4 +1,4 @@
-import { File as FileIcon, Upload, X } from "lucide-react";
+import { File as FileIcon, Upload, X } from "@/components/_shared/icons";
 import { forwardRef, useEffect, useRef, useState, type ComponentPropsWithoutRef, type DragEvent, type ReactNode } from "react";
 
 import { slot } from "@/components/_shared/slot";

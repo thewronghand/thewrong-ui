@@ -10,10 +10,10 @@ import {
   motion,
   AnimatePresence,
   useDragControls,
-  useReducedMotion,
   type PanInfo,
 } from "motion/react";
 
+import { seconds, spring, useStillMotion } from "@/components/_shared/themed-motion";
 import { slot } from "@/components/_shared/slot";
 import { overlayStack } from "@/lib/overlay-stack";
 import { Portal } from "@/lib/Portal";
@@ -105,7 +105,7 @@ export function Drawer({
   const overlayId = useId();
   const titleId = useId();
   const dragControls = useDragControls();
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useStillMotion();
   const [sheet, setSheet] = useState<HTMLDivElement | null>(null);
   const { context, isTop, hasOpenSubView } = useModalSubViews(
     open,
@@ -162,7 +162,7 @@ export function Drawer({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
+            transition={{ duration: prefersReducedMotion ? 0 : seconds(0.2) }}
             onClick={() => {
               // 자신이 top일 때만 닫힘. ActionToast가 위에 있으면 그쪽이 백드롭을 받는다.
               if (!dismissible || !isTop()) return;
@@ -190,7 +190,7 @@ export function Drawer({
                 ? {
                     y: "100%",
                     transition: {
-                      duration: prefersReducedMotion ? 0 : 0.2,
+                      duration: prefersReducedMotion ? 0 : seconds(0.2),
                       ease: [0.4, 0, 1, 1],
                     },
                   }
@@ -202,8 +202,8 @@ export function Drawer({
                 : isMobile
                   ? // damping 38(임계감쇠 이상)로 오버슈트 제거 — 진입 시 시트가 목표를 지나쳐
                     // 들렸다 돌아오며 하단에 백드롭이 비치는 현상 방지. (Modal과 동일 정책)
-                    { type: "spring", damping: 38, stiffness: 320 }
-                  : { type: "spring", damping: 30, stiffness: 280 }
+                    spring(38, 320)
+                  : spring(30, 280)
             }
             // 모바일에서만 스와이프-다운 닫기. 핸들 영역에서만 드래그 시작(콘텐츠 스크롤과 충돌 방지).
             drag={isMobile && dismissible ? "y" : false}
@@ -253,6 +253,7 @@ export function Drawer({
                   aria-label="닫기"
                 >
                   <svg
+                    data-icon="x"
                     className="h-5 w-5"
                     fill="none"
                     stroke="currentColor"

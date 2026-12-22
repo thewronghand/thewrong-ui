@@ -6,7 +6,7 @@ import {
   useInteractions,
   useRole,
 } from "@floating-ui/react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "@/components/_shared/icons";
 import {
   cloneElement,
   useEffect,

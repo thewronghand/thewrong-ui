@@ -153,7 +153,7 @@ export function SegmentedControl<V extends string>({
         aria-hidden="true"
         data-segmented-control-indicator
         className={cn(
-          "pointer-events-none absolute top-1 bottom-1 left-0 rounded-control-small bg-bg-subtle transition-[transform,width] duration-200 ease-out motion-reduce:transition-none",
+          "pointer-events-none absolute top-1 bottom-1 left-0 rounded-control-small bg-bg-subtle transition-[transform,width] duration-control ease-out motion-reduce:transition-none",
           !indicator?.animate && "transition-none",
           !indicator && "hidden",
         )}
