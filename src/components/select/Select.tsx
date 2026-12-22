@@ -70,6 +70,7 @@ import type { SelectCommonProps, SelectOption } from "./types";
  */
 type SelectSearchProps =
   | {
+      /** 트리거에 직접 입력해 옵션을 거른다. @default false */
       searchable?: false;
       searchPlaceholder?: never;
       onSearchChange?: never;
@@ -156,9 +157,15 @@ type SelectBaseProps = Omit<
 type SelectProps = SelectBaseProps & SelectSearchProps;
 
 /**
+ * ref 타입은 trigger element를 가리킨다. searchable=false면 button, searchable=true면 input.
+ * 외부에서 보통 `.focus()` 정도만 사용하므로 union으로 정직하게 노출.
+ */
+export type SelectTriggerRef = HTMLButtonElement | HTMLInputElement;
+
+/**
  * 단일 선택 Select. floating-ui 기반으로 트리거 폭과 패널 폭이 정합되며 a11y 표준 키보드 동작을 갖춘다.
  *
- * - 트리거 외관(슬롯/사이즈/variant)은 Input과 동일 토큰을 공유 (`shared/ui/input/utils`).
+ * - 트리거 외관(슬롯/사이즈/variant)은 Input과 동일 토큰을 공유.
  * - searchable: 옵션 안 검색 input. `onSearchChange` 제공 시 외부 검색(서버), 미제공 시 클라이언트 필터.
  * - 열면 고른 값에서 시작하고 그 옵션이 보이게 스크롤한다. 값이 없거나 비활성이면 고를 수 있는 첫 옵션에서 시작한다.
  *   시작 위치는 열 때 한 번만 정하므로 열린 동안 옵션이 뒤에 추가돼도 옮긴 위치를 유지한다.
@@ -166,8 +173,6 @@ type SelectProps = SelectBaseProps & SelectSearchProps;
  * - 옵션의 `action`: 항목 우측 아이콘 버튼. 눌러도 선택·닫힘이 일어나지 않고, 키보드는 활성 옵션에서 Shift+Enter
  *   (활성 행에 `⇧↵` 힌트). 버튼은 포인터 전용이고 보조기술에는 옵션 설명·`aria-keyshortcuts`로 노출한다(listbox는 option만 담는다).
  * - 옵션의 `status`: 액션 자리의 상태 표시(예: 설치 진행 "37%").
- *
- * 자유 입력(옵션 외 값 허용)은 후속 `Autocomplete`로 분리.
  *
  * @example
  * ```tsx
@@ -179,12 +184,6 @@ type SelectProps = SelectBaseProps & SelectSearchProps;
  * />
  * ```
  */
-/**
- * ref 타입은 trigger element를 가리킨다. searchable=false면 button, searchable=true면 input.
- * 외부에서 보통 `.focus()` 정도만 사용하므로 union으로 정직하게 노출.
- */
-export type SelectTriggerRef = HTMLButtonElement | HTMLInputElement;
-
 export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
   {
     options,

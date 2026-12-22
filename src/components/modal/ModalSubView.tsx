@@ -16,11 +16,13 @@ import { cn } from "@/lib/utils";
 import { ModalFocusTrapContext } from "./ModalFocusTrapContext";
 
 export interface ModalSubViewProps {
+  /** 열림 상태. */
   open: boolean;
   /** 뒤로가기 버튼이나 ESC로 닫아야 할 때 `false`로 호출한다. */
   onOpenChange?: (open: boolean) => void;
   /** 뒤로가기 버튼이나 ESC를 누르면 호출한다. `onOpenChange`와 함께 주면 둘 다 호출한다. */
   onBack?: () => void;
+  /** 서브뷰 머리글 제목. */
   title?: ReactNode;
   /** 헤더 우측에 추가 액션. 예: 새로고침 버튼. */
   headerRight?: ReactNode;

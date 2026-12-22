@@ -28,18 +28,27 @@ import type { TableColumn, TableColumnGroupMeta } from "../types";
 export const COLUMN_SETTINGS_DROPDOWN_MAX_HEIGHT = 500;
 
 interface ColumnSettingsTableProps<T> {
+  /** 컬럼 정의 목록. */
   columns: TableColumn<T>[];
+  /** 함께 움직이는 컬럼 묶음. */
   columnGroups?: TableColumnGroupMeta[];
+  /** 컬럼 순서(키 목록). */
   columnOrder: string[];
+  /** 숨김 컬럼(키 목록). */
   hiddenColumns: string[];
   /** 컬럼 키 → 픽셀 너비. 프리셋에 저장된 값. */
   columnWidths: Record<string, number>;
+  /** 제목에 보일 프리셋 번호. */
   num: string;
+  /** 순서를 바꾸면 새 키 목록으로 호출한다. */
   onOrderChange: (newOrder: string[]) => void;
+  /** 컬럼 표시를 켜거나 끄면 호출한다. */
   onHiddenChange: (key: string, hidden: boolean) => void;
   /** 단일 컬럼 너비 갱신. 0이면 기본값 복원. */
   onSetColumnWidth?: (key: string, width: number) => void;
+  /** 저장을 누르면 호출한다. */
   onSave: () => void;
+  /** 초기화를 누르면 호출한다. */
   onReset: () => void;
 }
 

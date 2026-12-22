@@ -151,11 +151,13 @@ export function showActionToast({
   );
 }
 
+/** 열려 있는 액션 토스트를 닫는다. */
 export function dismissActionToast() {
   toast.dismiss(ACTION_TOAST_ID);
   setActionToastActive(false);
 }
 
+/** 액션 토스트가 지금 떠 있는지. */
 export function isActionToastActive(): boolean {
   return isActive;
 }

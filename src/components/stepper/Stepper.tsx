@@ -30,27 +30,39 @@ export interface StepperStepContentContext {
 }
 
 export interface StepperProps {
+  /** 단계 목록. */
   steps: readonly StepperStep[];
+  /** 현재 단계의 위치. 0부터 센다. */
   currentStep: number;
+  /** 배치 방향. */
   orientation?: StepperOrientation;
+  /** 단계 표시를 눌러 이동할 수 있게 한다. */
   allowNonLinear?: boolean;
+  /** 단계를 누르면 그 위치로 호출한다. `allowNonLinear`와 함께 줘야 누를 수 있다. */
   onStepChange?: (step: number) => void;
   /** 세로형 단계 콘텐츠. 대기와 건너뜀 예정(skipped-pending)은 숨긴다. */
   renderStepContent?: (context: StepperStepContentContext) => ReactNode;
   /** 세로형 단계 콘텐츠의 펼침·접힘 전환. 기본 height. */
   stepContentTransition?: StepperStepContentTransition;
+  /** 바깥 요소에 병합하는 클래스. */
   className?: string;
   /** 단계 목록의 이름. aria-labelledby가 있으면 그 이름이 우선한다. */
   "aria-label"?: string;
+  /** 목록 이름으로 쓸 요소의 id. */
   "aria-labelledby"?: string;
 }
 
 export interface StepperContentProps {
+  /** 현재 콘텐츠의 키. 바뀌면 전환한다. */
   stepKey: string;
+  /** 앞으로 가면 1, 뒤로 가면 -1. */
   direction?: 1 | -1;
+  /** 전환 모양. */
   transition?: StepperTransition;
+  /** `slide`일 때 움직이는 방향. */
   slideDirection?: StepperSlideDirection;
   children: ReactNode;
+  /** 바깥 요소에 병합하는 클래스. */
   className?: string;
 }
 

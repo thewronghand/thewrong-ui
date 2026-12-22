@@ -12,6 +12,7 @@ export interface ProgressProps extends Omit<
    * 넘긴다. 생략하면 불확정 진행 상태를 표시한다.
    */
   value?: number;
+  /** 트랙 높이. */
   size?: ProgressSize;
   /** 접근성 이름. 시각적 라벨이 이미 화면에 있으면 소비처에서 함께 넘긴다. */
   "aria-label"?: string;

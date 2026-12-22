@@ -7,15 +7,19 @@ import { cn } from "@/lib/utils";
 import { normalizeCode, pasteCode } from "./code-utils";
 
 export interface SegmentedCodeInputProps {
+  /** 입력된 숫자. */
   value: string;
   /** 숫자만 남긴 새 값으로 호출한다. */
   onValueChange?: (value: string) => void;
   /** @deprecated `onValueChange`를 쓴다. 인자는 같다. */
   onChange?: (value: string) => void;
+  /** 자릿수. */
   length?: number;
+  /** 오류 색으로 바꾸고 `aria-invalid`를 준다. */
   hasError?: boolean;
   /** 추가로 연결할 설명 요소의 id. `FieldMessage`는 자동으로 연결된다. */
   describedBy?: string;
+  /** 마운트될 때 포커스한다. */
   autoFocus?: boolean;
   /**
    * 숨겨진 실제 input의 keydown 핸들러. `<form>` 안에 놓이면 Enter가 자동으로

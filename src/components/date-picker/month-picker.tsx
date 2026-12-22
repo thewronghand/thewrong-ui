@@ -23,11 +23,13 @@ export interface MonthValue {
 interface MonthPickerProps {
   /** 트리거 요소. children에 클릭 가능한 노드를 넘긴다. */
   children: ReactNode;
+  /** 선택된 월. 생략하면 미선택. */
   value?: MonthValue;
   /** 월을 고르면 새 값으로 호출한다. */
   onValueChange?: (value: MonthValue) => void;
   /** @deprecated `onValueChange`를 쓴다. 인자는 같다. */
   onChange?: (value: MonthValue) => void;
+  /** 트리거로 열지 못하게 한다. */
   disabled?: boolean;
   /**
    * true면 모바일에서도 바텀시트 대신 popover로 뜬다. 이미 바텀시트(SearchBox 필터 등) 안에

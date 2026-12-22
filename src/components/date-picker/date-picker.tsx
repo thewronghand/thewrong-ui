@@ -40,6 +40,7 @@ interface DatePickerProps {
   onValueChange?: (value: string) => void;
   /** @deprecated `onValueChange`를 쓴다. 인자는 같다. */
   onApply?: (date: string) => void;
+  /** 트리거로 열지 못하게 한다. */
   disabled?: boolean;
   /**
    * true면 모바일에서도 자체 바텀시트 대신 데스크톱과 동일한 popover로 표시.
@@ -129,8 +130,11 @@ export function DatePicker({
 }
 
 interface DatePickerBodyProps {
+  /** 처음 선택된 날짜(yyyy-MM-dd). */
   initialValue?: string | null;
+  /** 적용을 누르면 날짜(yyyy-MM-dd)로 호출한다. */
   onApply: (date: string) => void;
+  /** 취소를 누르면 호출한다. */
   onClose: () => void;
 }
 

@@ -1,0 +1,695 @@
+{
+  "topics": [
+    {
+      "name": "conventions",
+      "title": "이름 규칙",
+      "summary": "상태·값·크기 prop의 공통 이름과 이전 이름",
+      "file": "docs/conventions.md"
+    },
+    {
+      "name": "choosing",
+      "title": "컴포넌트 고르기",
+      "summary": "비슷한 컴포넌트 중 무엇을 쓸지와 지켜야 할 제약",
+      "file": "docs/choosing.md"
+    },
+    {
+      "name": "theming",
+      "title": "스타일과 테마",
+      "summary": "토큰 덮어쓰기, 다크 모드, 내장 테마, 내 Tailwind에서 쓰기",
+      "file": "docs/theming.md"
+    }
+  ],
+  "entries": [
+    {
+      "name": "action-toast",
+      "title": "ActionToast",
+      "category": "오버레이",
+      "summary": "사용자의 결정을 받는 토스트. 함수로 호출",
+      "specifier": "@thewrong/ui/action-toast",
+      "file": "docs/components/action-toast.md",
+      "peers": [
+        "motion",
+        "react-hot-toast"
+      ],
+      "exports": [
+        "showActionToast",
+        "dismissActionToast",
+        "isActionToastActive"
+      ]
+    },
+    {
+      "name": "animated-height",
+      "title": "AnimatedHeight",
+      "category": "레이아웃",
+      "summary": "내용이 바뀔 때 높이를 부드럽게 바꾸는 래퍼",
+      "specifier": "@thewrong/ui/animated-height",
+      "file": "docs/components/animated-height.md",
+      "peers": [
+        "motion"
+      ],
+      "exports": [
+        "AnimatedHeight"
+      ]
+    },
+    {
+      "name": "badge",
+      "title": "Badge",
+      "category": "표시",
+      "summary": "상태나 분류를 나타내는 작은 표시",
+      "specifier": "@thewrong/ui/badge",
+      "file": "docs/components/badge.md",
+      "peers": [],
+      "exports": [
+        "Badge"
+      ]
+    },
+    {
+      "name": "button",
+      "title": "Button",
+      "category": "폼",
+      "summary": "저장·취소·삭제 같은 일반 버튼과 버튼 모양 링크",
+      "specifier": "@thewrong/ui/button",
+      "file": "docs/components/button.md",
+      "peers": [],
+      "exports": [
+        "Button"
+      ]
+    },
+    {
+      "name": "checkbox",
+      "title": "Checkbox",
+      "category": "폼",
+      "summary": "체크박스. 원형·선·투명 세 모양",
+      "specifier": "@thewrong/ui/checkbox",
+      "file": "docs/components/checkbox.md",
+      "peers": [],
+      "exports": [
+        "Checkbox",
+        "CheckboxCircle",
+        "CheckboxLine",
+        "CheckboxLineTransparent"
+      ]
+    },
+    {
+      "name": "collapsible",
+      "title": "Collapsible",
+      "category": "레이아웃",
+      "summary": "제목을 눌러 여닫는 영역",
+      "specifier": "@thewrong/ui/collapsible",
+      "file": "docs/components/collapsible.md",
+      "peers": [],
+      "exports": [
+        "Collapsible"
+      ]
+    },
+    {
+      "name": "copyable-text",
+      "title": "CopyableText",
+      "category": "폼",
+      "summary": "누르면 클립보드에 복사되는 글자",
+      "specifier": "@thewrong/ui/copyable-text",
+      "file": "docs/components/copyable-text.md",
+      "peers": [
+        "react-hot-toast"
+      ],
+      "exports": [
+        "CopyableText"
+      ]
+    },
+    {
+      "name": "date-input",
+      "title": "DateInput",
+      "category": "날짜",
+      "summary": "직접 입력과 달력을 함께 쓰는 날짜 칸",
+      "specifier": "@thewrong/ui/date-input",
+      "file": "docs/components/date-input.md",
+      "peers": [
+        "motion",
+        "@floating-ui/react",
+        "date-fns"
+      ],
+      "exports": [
+        "DateInput"
+      ]
+    },
+    {
+      "name": "date-picker",
+      "title": "DatePicker",
+      "category": "날짜",
+      "summary": "달력에서 날짜, 기간, 월을 고르는 피커",
+      "specifier": "@thewrong/ui/date-picker",
+      "file": "docs/components/date-picker.md",
+      "peers": [
+        "motion",
+        "@floating-ui/react",
+        "date-fns"
+      ],
+      "exports": [
+        "DateRangePicker",
+        "DatePicker",
+        "DatePickerBody",
+        "MonthPicker"
+      ]
+    },
+    {
+      "name": "drawer",
+      "title": "Drawer",
+      "category": "오버레이",
+      "summary": "오른쪽에서 나오는 패널. 모바일에서는 바텀시트",
+      "specifier": "@thewrong/ui/drawer",
+      "file": "docs/components/drawer.md",
+      "peers": [
+        "motion"
+      ],
+      "exports": [
+        "Drawer"
+      ]
+    },
+    {
+      "name": "editable-text",
+      "title": "EditableText",
+      "category": "폼",
+      "summary": "누르면 입력칸으로 바뀌는 한 줄 글자. 제목·이름 수정에 사용",
+      "specifier": "@thewrong/ui/editable-text",
+      "file": "docs/components/editable-text.md",
+      "peers": [],
+      "exports": [
+        "EditableText"
+      ]
+    },
+    {
+      "name": "error-boundary",
+      "title": "ErrorBoundary",
+      "category": "레이아웃",
+      "summary": "렌더 오류를 잡아 대체 화면과 재시도를 보임",
+      "specifier": "@thewrong/ui/error-boundary",
+      "file": "docs/components/error-boundary.md",
+      "peers": [],
+      "exports": [
+        "ErrorBoundary",
+        "CHUNK_RELOAD_TTL_MS",
+        "isChunkLoadError",
+        "tryAcquireChunkReloadGuard",
+        "reloadOnceForChunkError",
+        "clearChunkReloadGuard",
+        "reloadAfterClearingChunkGuard",
+        "listenForChunkPreloadError"
+      ]
+    },
+    {
+      "name": "field",
+      "title": "Field",
+      "category": "폼",
+      "summary": "라벨과 입력, 오류 메시지를 묶는 폼 필드",
+      "specifier": "@thewrong/ui/field",
+      "file": "docs/components/field.md",
+      "peers": [
+        "motion"
+      ],
+      "exports": [
+        "Field",
+        "FieldMessage"
+      ]
+    },
+    {
+      "name": "info-tooltip",
+      "title": "InfoTooltip",
+      "category": "오버레이",
+      "summary": "라벨 옆 물음표 도움말",
+      "specifier": "@thewrong/ui/info-tooltip",
+      "file": "docs/components/info-tooltip.md",
+      "peers": [],
+      "exports": [
+        "InfoTooltip"
+      ]
+    },
+    {
+      "name": "input",
+      "title": "Input",
+      "category": "폼",
+      "summary": "한 줄 입력. 비밀번호는 PasswordInput, 숫자·금액은 DecimalInput",
+      "specifier": "@thewrong/ui/input",
+      "file": "docs/components/input.md",
+      "peers": [],
+      "exports": [
+        "Input",
+        "PasswordInput",
+        "DecimalInput",
+        "useInputFormat",
+        "inputFormats"
+      ]
+    },
+    {
+      "name": "level-meter",
+      "title": "LevelMeter",
+      "category": "표시",
+      "summary": "소리 크기처럼 오르내리는 값을 칸으로 보이는 미터",
+      "specifier": "@thewrong/ui/level-meter",
+      "file": "docs/components/level-meter.md",
+      "peers": [],
+      "exports": [
+        "LevelMeter"
+      ]
+    },
+    {
+      "name": "loading-spinner",
+      "title": "LoadingSpinner",
+      "category": "표시",
+      "summary": "영역을 채우는 로딩 표시와 작은 스피너",
+      "specifier": "@thewrong/ui/loading-spinner",
+      "file": "docs/components/loading-spinner.md",
+      "peers": [],
+      "exports": [
+        "LoadingSpinner",
+        "InlineSpinner",
+        "Spinner"
+      ]
+    },
+    {
+      "name": "modal",
+      "title": "Modal",
+      "category": "오버레이",
+      "summary": "중앙 대화상자. 모바일에서는 바텀시트",
+      "specifier": "@thewrong/ui/modal",
+      "file": "docs/components/modal.md",
+      "peers": [
+        "motion"
+      ],
+      "exports": [
+        "Modal",
+        "ModalSubView",
+        "StandardModal"
+      ]
+    },
+    {
+      "name": "month-range-picker",
+      "title": "MonthRangePicker",
+      "category": "날짜",
+      "summary": "시작 월과 끝 월을 고르는 피커",
+      "specifier": "@thewrong/ui/month-range-picker",
+      "file": "docs/components/month-range-picker.md",
+      "peers": [
+        "motion",
+        "@floating-ui/react"
+      ],
+      "exports": [
+        "MonthRangePicker"
+      ]
+    },
+    {
+      "name": "page-title",
+      "title": "PageTitle",
+      "category": "레이아웃",
+      "summary": "페이지 제목과 한 줄 설명",
+      "specifier": "@thewrong/ui/page-title",
+      "file": "docs/components/page-title.md",
+      "peers": [],
+      "exports": [
+        "PageTitle"
+      ]
+    },
+    {
+      "name": "popover",
+      "title": "Popover",
+      "category": "오버레이",
+      "summary": "클릭으로 여닫는 자유 콘텐츠",
+      "specifier": "@thewrong/ui/popover",
+      "file": "docs/components/popover.md",
+      "peers": [
+        "motion",
+        "@floating-ui/react"
+      ],
+      "exports": [
+        "Popover"
+      ]
+    },
+    {
+      "name": "progress",
+      "title": "Progress",
+      "category": "표시",
+      "summary": "0~100 진행률 막대",
+      "specifier": "@thewrong/ui/progress",
+      "file": "docs/components/progress.md",
+      "peers": [],
+      "exports": [
+        "Progress"
+      ]
+    },
+    {
+      "name": "radio",
+      "title": "Radio",
+      "category": "폼",
+      "summary": "설명을 담을 수 있는 라디오 행. Radio.Group과 Radio.Item",
+      "specifier": "@thewrong/ui/radio",
+      "file": "docs/components/radio.md",
+      "peers": [],
+      "exports": [
+        "Radio",
+        "RadioGroup",
+        "RadioItem"
+      ]
+    },
+    {
+      "name": "search-box",
+      "title": "SearchBox",
+      "category": "데이터",
+      "summary": "필드 배열로 만드는 목록 검색 영역",
+      "specifier": "@thewrong/ui/search-box",
+      "file": "docs/components/search-box.md",
+      "peers": [
+        "motion",
+        "@floating-ui/react",
+        "react-hot-toast",
+        "date-fns"
+      ],
+      "exports": [
+        "SearchBox",
+        "parseSearchValues",
+        "parseMultiSelectValue",
+        "parseDateRangeValue",
+        "serializeDateRangeValue",
+        "DEFAULT_DATE_RANGE_PRESETS",
+        "getTodayDateRange",
+        "getTodayDateRangeValue"
+      ]
+    },
+    {
+      "name": "segmented-code-input",
+      "title": "SegmentedCodeInput",
+      "category": "폼",
+      "summary": "자릿수 칸으로 나뉜 인증번호·PIN 입력",
+      "specifier": "@thewrong/ui/segmented-code-input",
+      "file": "docs/components/segmented-code-input.md",
+      "peers": [],
+      "exports": [
+        "SegmentedCodeInput"
+      ]
+    },
+    {
+      "name": "segmented-control",
+      "title": "SegmentedControl",
+      "category": "폼",
+      "summary": "두세 개 중 하나를 고르는 알약형 선택",
+      "specifier": "@thewrong/ui/segmented-control",
+      "file": "docs/components/segmented-control.md",
+      "peers": [],
+      "exports": [
+        "SegmentedControl"
+      ]
+    },
+    {
+      "name": "select",
+      "title": "Select",
+      "category": "폼",
+      "summary": "단일 선택 Select와 다중 선택 MultiSelect. 검색과 서버 검색 지원",
+      "specifier": "@thewrong/ui/select",
+      "file": "docs/components/select.md",
+      "peers": [
+        "@floating-ui/react"
+      ],
+      "exports": [
+        "Select",
+        "MultiSelect"
+      ]
+    },
+    {
+      "name": "skeleton",
+      "title": "Skeleton",
+      "category": "표시",
+      "summary": "불러오는 동안 자리를 채우는 블록",
+      "specifier": "@thewrong/ui/skeleton",
+      "file": "docs/components/skeleton.md",
+      "peers": [],
+      "exports": [
+        "Skeleton"
+      ]
+    },
+    {
+      "name": "slider",
+      "title": "Slider",
+      "category": "폼",
+      "summary": "범위 안의 숫자를 끌어서 고르는 입력",
+      "specifier": "@thewrong/ui/slider",
+      "file": "docs/components/slider.md",
+      "peers": [],
+      "exports": [
+        "Slider"
+      ]
+    },
+    {
+      "name": "stepper",
+      "title": "Stepper",
+      "category": "내비게이션",
+      "summary": "단계 표시와 단계별 콘텐츠 전환",
+      "specifier": "@thewrong/ui/stepper",
+      "file": "docs/components/stepper.md",
+      "peers": [
+        "motion"
+      ],
+      "exports": [
+        "Stepper",
+        "StepperContent",
+        "useStepper"
+      ]
+    },
+    {
+      "name": "switch",
+      "title": "Switch",
+      "category": "폼",
+      "summary": "즉시 적용되는 켜고 끄기",
+      "specifier": "@thewrong/ui/switch",
+      "file": "docs/components/switch.md",
+      "peers": [],
+      "exports": [
+        "Switch"
+      ]
+    },
+    {
+      "name": "table",
+      "title": "Table",
+      "category": "데이터",
+      "summary": "정렬·선택·컬럼 이동을 지원하는 테이블 모음",
+      "specifier": "@thewrong/ui/table",
+      "file": "docs/components/table.md",
+      "peers": [
+        "motion",
+        "@floating-ui/react",
+        "react-hot-toast",
+        "@dnd-kit/core",
+        "@dnd-kit/sortable",
+        "@dnd-kit/utilities",
+        "@tanstack/react-virtual"
+      ],
+      "exports": [
+        "Table",
+        "PaginatedTable",
+        "MiniTable",
+        "PaginatedMiniTable",
+        "AccordionTable",
+        "useVirtualTable",
+        "useTableSort",
+        "useInfiniteScroll",
+        "Pagination",
+        "ColumnPresetSelector",
+        "ColumnSettingsTable",
+        "useColumnPresets",
+        "useTableColumnState",
+        "ColumnPresetStorage"
+      ]
+    },
+    {
+      "name": "table-checkbox",
+      "title": "TableCheckbox",
+      "category": "데이터",
+      "summary": "표의 행 선택용 체크박스. 일부 선택 상태 지원",
+      "specifier": "@thewrong/ui/table-checkbox",
+      "file": "docs/components/table-checkbox.md",
+      "peers": [],
+      "exports": [
+        "TableCheckbox"
+      ]
+    },
+    {
+      "name": "table-page-layout",
+      "title": "TablePageLayout",
+      "category": "레이아웃",
+      "summary": "검색·요약·표가 있는 목록 화면의 바깥 틀",
+      "specifier": "@thewrong/ui/table-page-layout",
+      "file": "docs/components/table-page-layout.md",
+      "peers": [],
+      "exports": [
+        "TablePageLayout",
+        "PageHeader",
+        "TableCard",
+        "useHeaderButtonSize"
+      ]
+    },
+    {
+      "name": "tabs",
+      "title": "Tabs",
+      "category": "내비게이션",
+      "summary": "가로 탭과 패널",
+      "specifier": "@thewrong/ui/tabs",
+      "file": "docs/components/tabs.md",
+      "peers": [],
+      "exports": [
+        "Tabs"
+      ]
+    },
+    {
+      "name": "textarea",
+      "title": "Textarea",
+      "category": "폼",
+      "summary": "여러 줄 입력. 글자 수 표시 지원",
+      "specifier": "@thewrong/ui/textarea",
+      "file": "docs/components/textarea.md",
+      "peers": [],
+      "exports": [
+        "Textarea"
+      ]
+    },
+    {
+      "name": "time-picker",
+      "title": "TimePicker",
+      "category": "날짜",
+      "summary": "시·분·초를 고르는 피커와 직접 입력하는 TimeInput",
+      "specifier": "@thewrong/ui/time-picker",
+      "file": "docs/components/time-picker.md",
+      "peers": [
+        "motion",
+        "@floating-ui/react"
+      ],
+      "exports": [
+        "TimeInput",
+        "TimePicker"
+      ]
+    },
+    {
+      "name": "toast",
+      "title": "Toast",
+      "category": "오버레이",
+      "summary": "자동으로 사라지는 알림",
+      "specifier": "@thewrong/ui/toast",
+      "file": "docs/components/toast.md",
+      "peers": [
+        "react-hot-toast"
+      ],
+      "exports": [
+        "ToastProvider",
+        "toast"
+      ]
+    },
+    {
+      "name": "toolbar",
+      "title": "Toolbar",
+      "category": "레이아웃",
+      "summary": "표 위의 제목, 요약 칩, 버튼 줄",
+      "specifier": "@thewrong/ui/toolbar",
+      "file": "docs/components/toolbar.md",
+      "peers": [
+        "motion",
+        "@floating-ui/react"
+      ],
+      "exports": [
+        "Toolbar"
+      ]
+    },
+    {
+      "name": "tooltip",
+      "title": "Tooltip",
+      "category": "오버레이",
+      "summary": "올리거나 포커스하면 뜨는 짧은 힌트",
+      "specifier": "@thewrong/ui/tooltip",
+      "file": "docs/components/tooltip.md",
+      "peers": [
+        "@floating-ui/react"
+      ],
+      "exports": [
+        "Tooltip"
+      ]
+    },
+    {
+      "name": "typewriter-text",
+      "title": "TypewriterText",
+      "category": "표시",
+      "summary": "글자나 단어 단위로 나타나는 텍스트",
+      "specifier": "@thewrong/ui/typewriter-text",
+      "file": "docs/components/typewriter-text.md",
+      "peers": [
+        "motion"
+      ],
+      "exports": [
+        "TypewriterText"
+      ]
+    },
+    {
+      "name": "typing-dots",
+      "title": "TypingDots",
+      "category": "표시",
+      "summary": "답변 작성 중을 나타내는 점 세 개",
+      "specifier": "@thewrong/ui/typing-dots",
+      "file": "docs/components/typing-dots.md",
+      "peers": [
+        "motion"
+      ],
+      "exports": [
+        "TypingDots"
+      ]
+    },
+    {
+      "name": "unstyled-button",
+      "title": "UnstyledButton",
+      "category": "폼",
+      "summary": "모양 없는 네이티브 버튼. 타임라인 블록, 손잡이, 목록 행에 사용",
+      "specifier": "@thewrong/ui/unstyled-button",
+      "file": "docs/components/unstyled-button.md",
+      "peers": [],
+      "exports": [
+        "UnstyledButton"
+      ]
+    },
+    {
+      "name": "hooks",
+      "title": "훅",
+      "category": "유틸",
+      "summary": "화면 크기, 스크롤, 포커스, 무한 스크롤 등 화면 코드에서 쓰는 훅",
+      "specifier": "@thewrong/ui/hooks",
+      "file": "docs/components/hooks.md",
+      "peers": [
+        "motion",
+        "@tanstack/react-virtual"
+      ],
+      "exports": [
+        "useClickOutside",
+        "useMediaQuery",
+        "useIsMobile",
+        "MOBILE_MEDIA_QUERY",
+        "useBottomSheetDrag",
+        "useScrollLock",
+        "useFocusTrap",
+        "useInfiniteScroll",
+        "useFillEmptyRows",
+        "useTableDragSelection",
+        "useVirtualRows",
+        "useAwaitableOverlay",
+        "useStepper"
+      ]
+    },
+    {
+      "name": "lib",
+      "title": "유틸",
+      "category": "유틸",
+      "summary": "클래스 병합 cn, Portal, 오버레이 순서 관리",
+      "specifier": "@thewrong/ui/lib",
+      "file": "docs/components/lib.md",
+      "peers": [],
+      "exports": [
+        "overlayStack",
+        "cn",
+        "formatYearMonth",
+        "Portal",
+        "ColumnPresetStorage"
+      ]
+    }
+  ]
+}

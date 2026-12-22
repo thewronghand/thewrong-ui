@@ -26,6 +26,7 @@ export interface DateInputProps {
    * 같은 톤. 값 없음 + 미포커스면 인풋 중앙 placeholder 위치, 포커스/값 있음이면 상단 보더 위.
    */
   label?: string;
+  /** 입력 상자에 병합하는 클래스. 폭은 `w-full`처럼 정한다. */
   className?: string;
   /**
    * true면 trailing 캘린더 버튼이 모바일에서도 popover로만 떠 자체 바텀시트를 만들지 않는다.

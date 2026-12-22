@@ -4,9 +4,11 @@ import { cn } from "@/lib/utils";
 export type SpinnerSize = "small" | "medium" | "large" | "sm" | "md" | "lg";
 
 export interface LoadingSpinnerProps {
+  /** 스피너 아래 문구. 빈 문자열이면 그리지 않는다. */
   message?: string;
-  /** @default "medium" */
+  /** 스피너 크기. @default "medium" */
   size?: SpinnerSize;
+  /** 바깥 요소에 병합하는 클래스. */
   className?: string;
 }
 
@@ -19,6 +21,7 @@ const sizeClasses: Record<SpinnerSize, string> = {
   lg: "h-8 w-8",
 };
 
+/** 스피너 아이콘만 그린다. */
 export function Spinner({ size = "medium" }: { size?: SpinnerSize }) {
   return (
     <svg

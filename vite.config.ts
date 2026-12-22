@@ -109,6 +109,7 @@ export default defineConfig({
       entry: {
         index: resolve(__dirname, "src/index.ts"),
         hooks: resolve(__dirname, "src/hooks/index.ts"),
+        lib: resolve(__dirname, "src/lib/index.ts"),
         ...componentEntries
       },
       formats: ["es", "cjs"]
@@ -149,7 +150,7 @@ export default defineConfig({
       test: {
         name: 'unit',
         environment: 'node',
-        include: ['src/**/*.test.ts', 'scripts/**/*.test.mjs']
+        include: ['src/**/*.test.ts', 'scripts/**/*.test.mjs', 'bin/**/*.test.mjs']
       }
     }, {
       extends: true,

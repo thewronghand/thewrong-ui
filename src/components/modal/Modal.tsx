@@ -21,6 +21,7 @@ import { useFocusTrap, useIsMobile, useScrollLock } from "@/hooks";
 import { ModalFocusTrapContext, useModalSubViews } from "./ModalFocusTrapContext";
 
 export interface ModalProps {
+  /** 열림 상태. */
   open?: boolean;
   /** 열림 상태가 바뀌어야 할 때 새 상태로 호출한다. 닫기 버튼·ESC·백드롭·드래그는 `false`를 보낸다. */
   onOpenChange?: (open: boolean) => void;
@@ -28,6 +29,7 @@ export interface ModalProps {
   isOpen?: boolean;
   /** 닫아야 할 때 호출한다. `onOpenChange`와 함께 주면 둘 다 호출한다. */
   onClose?: () => void;
+  /** 머리글 제목이자 대화상자의 접근성 이름. */
   title?: string;
   /** 열릴 때 우선 포커스할 모달 내부 요소. 없거나 포커스할 수 없으면 기존 규칙을 따른다. */
   initialFocus?: RefObject<HTMLElement | null>;

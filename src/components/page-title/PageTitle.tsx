@@ -5,6 +5,7 @@ interface Props {
   title: string;
   /** 한 줄 설명. title 옆에 baseline 정렬로 표시(없으면 생략). */
   subtitle?: string;
+  /** 바깥 요소에 병합하는 클래스. */
   className?: string;
 }
 

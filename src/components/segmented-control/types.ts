@@ -25,7 +25,9 @@ export interface SegmentedControlProps<V extends string> {
    * @default useId()로 생성된 고유 값
    */
   name?: string;
+  /** 그룹의 접근성 이름. 보이는 라벨이 없으면 반드시 준다. */
   "aria-label"?: string;
+  /** 그룹 이름으로 쓸 요소의 id. */
   "aria-labelledby"?: string;
   /** 전체 컨트롤을 비활성화합니다. */
   disabled?: boolean;

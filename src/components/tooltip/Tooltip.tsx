@@ -32,6 +32,7 @@ export interface TooltipProps {
    * 후속 과제: reference props를 children 요소에 직접 붙이는 방식(avocado의 `asChild`)으로 포커스 대상에 설명 연결.
    */
   content: ReactNode;
+  /** 뜨는 방향. 공간이 부족하면 반대편으로 바뀐다. */
   position?: "top" | "bottom" | "left" | "right";
   /** hover/focus 후 노출까지 딜레이(ms). 기본 100. */
   delayMs?: number;

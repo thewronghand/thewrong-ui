@@ -59,6 +59,7 @@ import { FLOATING_LABEL_LEFT_CLASS, FLOATING_TRIGGER_CLASS } from "./utils";
  */
 type MultiSelectSearchProps =
   | {
+      /** 패널 위에 검색칸을 두고 옵션을 거른다. @default false */
       searchable?: false;
       searchPlaceholder?: never;
       onSearchChange?: never;
@@ -149,7 +150,7 @@ const defaultFormatCollapsed = (selected: SelectOption[]): string => {
 
 /**
  * 다중 선택 Select. 옵션 리스트에 체크박스를 표시하고 토글 방식으로 동작.
- * 트리거/패널/슬롯/사이즈 정합은 단일 `Select`와 동일 (`shared/ui/input/utils` 공유).
+ * 트리거/패널/슬롯/사이즈 정합은 단일 `Select`와 동일.
  *
  * - searchable: 옵션 안 검색. `onSearchChange` 제공 시 외부 검색.
  * - value는 string[]. options 순서를 보존해 emit.

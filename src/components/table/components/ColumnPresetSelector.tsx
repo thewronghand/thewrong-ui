@@ -34,14 +34,23 @@ const DROPDOWN_VERTICAL_OFFSET = 5;
 const PRESET_NUMBERS: readonly PresetNumber[] = [1, 2, 3] as const;
 
 interface ColumnPresetSelectorProps<T> {
+  /** 컬럼 정의 목록. */
   columns: TableColumn<T>[];
+  /** 함께 움직이는 컬럼 묶음. */
   columnGroups?: TableColumnGroupMeta[];
+  /** 지금 쓰는 프리셋 번호. */
   activePreset: PresetNumber;
+  /** 편집 중인 컬럼 순서(키 목록). */
   columnOrder: string[];
+  /** 편집 중인 숨김 컬럼(키 목록). */
   hiddenColumns: string[];
+  /** 컬럼 키별 너비(px). */
   columnWidths: Record<string, number>;
+  /** 저장하지 않은 변경이 있는지. */
   isDirty: boolean;
+  /** 그 번호에 저장된 프리셋이 있는지. */
   hasPreset: (num: PresetNumber) => boolean;
+  /** 프리셋을 고르면 번호로 호출한다. */
   onApplyPreset: (num: PresetNumber) => void;
   /** 현재 편집 중 상태를 활성 프리셋에 저장(commit). 저장 불가하면 false. */
   onSaveActivePreset: () => boolean;
@@ -53,6 +62,7 @@ interface ColumnPresetSelectorProps<T> {
   onHiddenColumnsChange: (next: string[]) => void;
   /** 단일 컬럼 너비 갱신. 0 이하면 키 제거(기본값 복원). */
   onSetColumnWidth: (key: string, width: number) => void;
+  /** 바깥 요소에 병합하는 클래스. */
   className?: string;
 }
 

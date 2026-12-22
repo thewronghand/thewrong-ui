@@ -41,39 +41,52 @@ export type { TimePrecision } from "./time-utils";
 
 export interface TimePickerProps {
   children: ReactElement;
+  /** `"HH:mm"` 또는 `"HH:mm:ss"`. 빈 문자열이면 미선택. */
   value: string;
   /** 적용을 누르면 새 시각으로 호출한다. */
   onValueChange?: (value: string) => void;
   /** @deprecated `onValueChange`를 쓴다. 인자는 같다. */
   onApply?: (value: string) => void;
+  /** 초까지 고르면 `"second"`. */
   precision: TimePrecision;
+  /** 트리거로 열지 못하게 한다. */
   disabled?: boolean;
   /** 이미 바텀시트 안이면 모바일에서도 popover를 사용한다. 생략하면 Modal 안에서 자동 적용되며, false를 명시하면 시트를 유지한다. */
   disableMobileSheet?: boolean;
+  /** 트리거를 감싸는 요소의 클래스. 기본은 `w-full`. */
   referenceClassName?: string;
 }
 
 export interface TimeInputProps {
+  /** `"HH:mm"` 또는 `"HH:mm:ss"`. 빈 문자열이면 미입력. */
   value: string;
   /** 입력 중인 값(`"12:3"`처럼 덜 쓴 값 포함)이나 피커에서 적용한 시각으로 호출한다. */
   onValueChange?: (value: string) => void;
   /** @deprecated `onValueChange`를 쓴다. 인자는 같다. */
   onChange?: (value: string) => void;
+  /** 초까지 받으면 `"second"`. */
   precision: TimePrecision;
   /** 입력 id. 생략하면 자동으로 만들고, `Field` 안에서는 라벨과 자동으로 연결된다. */
   id?: string;
   /** 접근성 이름. `Field` 안에서는 생략하면 Field의 라벨을 쓴다. @default "시간" */
   ariaLabel?: string;
+  /** 빈 칸 안내. 기본은 `00:00` 또는 `00:00:00`. */
   placeholder?: string;
+  /** 입력과 피커를 막는다. */
   disabled?: boolean;
   /** 값의 대비를 유지하면서 입력과 선택을 막는다. */
   readOnly?: boolean;
+  /** 입력 상자에 병합하는 클래스. */
   className?: string;
+  /** 모바일에서도 시트 대신 popover를 쓴다. Modal·Drawer 안에서는 자동으로 적용된다. */
   disableMobileSheet?: boolean;
+  /** 높이. */
   size?: "small" | "medium";
   /** 추가로 연결할 설명 요소의 id. `FieldMessage`는 자동으로 연결된다. */
   "aria-describedby"?: string;
+  /** 오류 상태를 보조기술에 알린다. */
   "aria-invalid"?: boolean;
+  /** react-hook-form이 첫 오류 칸을 찾을 때 쓰는 표시. */
   "data-rhf-invalid"?: boolean;
 }
 

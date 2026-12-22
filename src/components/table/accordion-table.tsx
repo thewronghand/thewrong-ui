@@ -89,6 +89,10 @@ export interface AccordionTableProps<T> extends PaginatedTableProps<T> {
 // React forwardRef는 제네릭 타입을 보존하지 못해 본문에서는 unknown으로 받고 외부 export 시
 // 제네릭 시그니처(파일 끝 `as <T>(...)` cast)로 다시 잡는다.
  
+/**
+ * 행을 펼쳐 상세를 보는 테이블. `PaginatedTable`의 props에 `expandable`을 더 받는다.
+ * 펼친 행은 `expandable.expandedIds`로 호출부가 관리하고, 콘텐츠는 `renderRow`에서 그린다.
+ */
 export const AccordionTable = forwardRef<
   HTMLDivElement,
   AccordionTableProps<unknown>

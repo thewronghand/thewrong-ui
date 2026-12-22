@@ -9,7 +9,9 @@ export interface DecimalInputProps extends Omit<
   InputProps,
   "value" | "defaultValue" | "onChange" | "onValueChange" | "type" | "step"
 > {
+  /** 제어 값. `null`과 `undefined`는 빈 칸이다. */
   value?: string | number | null;
+  /** 제어하지 않을 때의 처음 값. */
   defaultValue?: string | number | null;
   /** 유효한 값이 되면 문자열로 전달한다. */
   onValueChange?: (value: string) => void;
@@ -21,7 +23,9 @@ export interface DecimalInputProps extends Omit<
   allowNegative?: boolean;
   /** 빈 값을 onChange로 전달할지 여부. 기본 false. */
   emitEmpty?: boolean;
+  /** 허용할 최솟값. */
   min?: number;
+  /** 허용할 최댓값. */
   max?: number;
   /** ↑·↓ 키로 더하고 빼는 단위. Shift와 함께 누르면 10배. `decimalPlaces` 자릿수로 나타낼 수 있는
    * 양수로 지정한다. 더 작은 단위는 버려져 값이 바뀌지 않는다. 기본 1. */

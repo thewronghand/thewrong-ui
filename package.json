@@ -17,6 +17,11 @@
       "import": "./dist/hooks.esm.js",
       "require": "./dist/hooks.cjs"
     },
+    "./lib": {
+      "types": "./dist/lib/index.d.ts",
+      "import": "./dist/lib.esm.js",
+      "require": "./dist/lib.cjs"
+    },
     "./*": {
       "types": "./dist/components/*/index.d.ts",
       "import": "./dist/components/*/index.esm.js",
@@ -25,8 +30,14 @@
     "./styles.css": "./dist/ui.css",
     "./tokens.css": "./dist/tokens.css"
   },
+  "bin": {
+    "thewrong-ui": "bin/cli.mjs"
+  },
   "files": [
+    "bin",
+    "!bin/*.test.mjs",
     "dist",
+    "docs",
     "llms.txt"
   ],
   "publishConfig": {
@@ -38,11 +49,13 @@
   "scripts": {
     "dev": "storybook dev -p 6006",
     "build": "vite build",
+    "docs": "node scripts/docs/generate.mjs",
     "build:storybook": "storybook build",
     "lint": "eslint src/ tests/fixtures/",
     "typecheck": "tsc --noEmit",
     "test:unit": "vitest run --project unit",
     "check:tokens": "node scripts/check-tokens.mjs",
+    "check:docs": "node scripts/docs/generate.mjs --check",
     "prepublishOnly": "npm run build",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"

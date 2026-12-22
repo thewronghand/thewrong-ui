@@ -9,6 +9,16 @@ import {
   getBadgeSizeClasses,
 } from "./utils";
 
+/**
+ * 상태·분류를 나타내는 작은 표시. 상태 색은 `color`(success·warning·error·info 등)로 고른다.
+ * 누를 수 없는 표시용이다. 누르는 칩이 필요하면 `Button`이나 `UnstyledButton`을 쓴다.
+ *
+ * @example
+ * ```tsx
+ * <Badge color="success">지급 완료</Badge>
+ * <Badge color="warning" variant="line" size="small">검토 중</Badge>
+ * ```
+ */
 export const Badge = forwardRef<HTMLSpanElement | HTMLDivElement, BadgeProps>(
   (props, ref) => {
     const {

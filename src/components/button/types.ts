@@ -36,6 +36,7 @@ export interface ButtonBaseProps
 export interface ButtonLinkProps
   extends Omit<ComponentPropsWithoutRef<"a">, "color">,
     ButtonCommonProps {
+  /** 링크로 그린다. `href`와 함께 준다. */
   as: "a";
 }
 
