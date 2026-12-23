@@ -33,7 +33,7 @@
 - 비활성 `Checkbox`가 활성과 똑같이 보이던 것을 고쳤다. 상자와 라벨이 옅어진다.
 - 고른 `Radio`의 점이 세로로 길쭉하던 것을 고쳤다.
 - 오류 상태의 입력칸(`Input`, `Select`, `Textarea`, `NumberInput`, `SegmentedCodeInput`)도 포커스를 표시한다.
-- 기본 테마에서 페이지와 카드 위의 글자, 상태 색 바탕의 글자 대비를 4.5:1 이상으로 맞췄다. 라이트의 힌트, 성공, 주의 글자가 진해지고 다크의 보조 글자가 밝아졌다. `success`와 `warning`으로 채운 배지의 글자는 흰색에서 짙은 색으로 바뀌었다.
+- 기본 테마에서 페이지와 카드 위의 글자, 상태 색 바탕의 글자 대비를 4.5:1 이상으로 맞췄다. 라이트의 힌트, 성공, 주의 글자가 진해지고 다크의 보조 글자가 밝아졌다. `success`와 `warning`(다크에서는 `info`도)으로 채운 배지의 글자는 흰색에서 짙은 색으로 바뀌었다.
 - `carrot` 테마의 `Toolbar` 요약 항목도 배지처럼 파스텔 바탕 없이 테두리와 글자로 상태를 나타낸다.
 - `Carousel`과 `virtualized` 표를 키보드로 스크롤할 수 있다. 표의 "페이지당 개수"와 검색 조건의 선택 상자에 이름이 붙었다. `TypewriterText`의 전체 글이 보통 글자로 읽힌다.
 - `ChatMessageList`가 답변을 따라 내려간 직후에 위로 올리면 올린 것을 놓치고 다시 끌어내리던 것을 고쳤다.
@@ -57,7 +57,7 @@
   | `<Drawer …>` | `<ResponsiveOverlay variant="drawer" …>` |
 
   `ResponsiveOverlay`는 이전 이름 `isOpen`을 받지 않으므로 `open`으로 적는다.
-- `Drawer`의 `children`에 넣은 `ModalSubView`는 `subView`로 옮긴다. 그대로 두면 본문과 함께 스크롤되고 머리글을 덮지 않는다.
+- `Drawer`의 `children`에 넣은 `ModalSubView`는 `subView`로 옮긴다. 그대로 두면 본문과 함께 스크롤된다. 서브뷰는 이제 본문만 덮고 드로어의 머리글은 그대로 보인다.
 - 날짜 컴포넌트의 이전 이름을 지웠다.
 
   | 이전 | 이후 | 컴포넌트 |
@@ -76,6 +76,7 @@
 - `Tooltip`의 설명을 읽히려고 버튼에 `aria-describedby`나 숨긴 글을 따로 넣었다면 지운다. 두 번 읽힌다.
 - `Select`에서 고른 뒤 모달을 여는 곳에 `setTimeout`이나 수동 `focus()`로 막아 둔 것이 있으면 지운다.
 - `success`, `warning`, `info` 색으로 채운 자리에 흰 글자를 직접 적었다면 `text-fg-on-success`, `text-fg-on-warning`, `text-fg-on-info`로 바꾼다.
+- CSS나 `defineTheme`의 `tokens`로 `--color-success`, `--color-warning`, `--color-info`를 직접 바꿨다면 그 위의 글자색 `--color-fg-on-success`, `--color-fg-on-warning`, `--color-fg-on-info`도 함께 정한다. 어두운 색으로 바꾼 자리에서는 기본 글자색을 읽기 어렵다. `defineTheme`의 `success`, `warning`, `info`로 정한 색은 글자색이 저절로 맞는다.
 - `thewrong-ui theme`과 `buildThemeCss`가 상태 색과 툴팁, 토스트, 옅은 바탕 위 보조 글자의 대비도 검사한다. 직접 만든 테마에 경고가 새로 나올 수 있다.
 
 ## 0.16.0

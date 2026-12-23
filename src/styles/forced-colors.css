@@ -97,6 +97,7 @@
   [data-ui="timeline-marker"]:not([data-icon]),
   [data-ui="carousel-indicator"],
   [data-ui="segmented-control-indicator"],
+  [data-ui="bottom-sheet-handle"],
   .ui-slider,
   .ui-range-slider {
     forced-color-adjust: none !important;
@@ -142,7 +143,7 @@
     opacity: 1 !important;
   }
 
-  :is([data-ui="status-dot-mark"], [data-ui="timeline-marker"]:not([data-icon])) { background: CanvasText !important; }
+  :is([data-ui="status-dot-mark"], [data-ui="timeline-marker"]:not([data-icon]), [data-ui="bottom-sheet-handle"]) { background: CanvasText !important; }
 
   [data-ui="carousel-indicator"] { background: Canvas !important; box-shadow: inset 0 0 0 1px ButtonText !important; }
   [data-ui="carousel-indicator"][data-current] { background: Highlight !important; box-shadow: none !important; }

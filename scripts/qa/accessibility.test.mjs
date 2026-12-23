@@ -256,7 +256,7 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
         expect(highlight, name).toBe(0);
         expect(other, name).toBeGreaterThan(50);
       }
-      for (const name of ["점", "로딩 점", "가린 번호"]) expect((await countColors(page, at(name))).other, name).toBeGreaterThan(4);
+      for (const name of ["점", "로딩 점", "가린 번호", "시트 손잡이"]) expect((await countColors(page, at(name))).other, name).toBeGreaterThan(4);
 
       // 채운 바탕 위의 상태 점은 글자와 같은 색으로 남는다.
       const [fill, text] = await at("고른 항목의 점").locator('[data-ui="status-dot-mark"]')

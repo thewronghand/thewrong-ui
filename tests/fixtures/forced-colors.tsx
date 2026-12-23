@@ -82,6 +82,7 @@ createRoot(document.getElementById("root")!).render(
       <div data-ui="modal-sub-view" data-variant="drawer">서브뷰</div>
       <div data-ui="app-shell-navigation">메뉴</div>
     </Case>
+    <Case name="시트 손잡이"><div data-ui="bottom-sheet-handle" className="h-1 w-10 rounded-full bg-bg-handle" /></Case>
     <Case name="고를 수 없는 값">
       <DatePicker value="2026-12-24" min="2026-12-28"><Button>지난 날</Button></DatePicker>
       <MonthPicker value={{ year: 2026, month: 11 }} min={{ year: 2026, month: 12 }}><Button>지난 달</Button></MonthPicker>
