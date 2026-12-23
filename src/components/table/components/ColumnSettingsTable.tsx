@@ -22,6 +22,7 @@ import { TableCheckbox } from "@/components/table-checkbox";
 import { cn } from "@/lib/utils";
 
 import { buildColumnSlots, type ColumnSlot } from "../column-group-utils";
+import { useSortableTransition } from "../hooks/useSortableTransition";
 import type { TableColumn, TableColumnGroupMeta } from "../types";
 
 /** ColumnSettingsTable의 max-height. ColumnPresetSelector의 dropdown 위치 계산에 공유돼요. */
@@ -77,7 +78,7 @@ function SortableRow<T>({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: slot.key });
+  } = useSortable({ id: slot.key, transition: useSortableTransition() });
 
   const style: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),

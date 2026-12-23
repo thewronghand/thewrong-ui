@@ -6,7 +6,7 @@ import { ModalSubView } from "@/components/modal";
 import BasicExample from "./examples/basic";
 
 /**
- * Drawer — 데스크탑(sm+)에서는 우측 사이드 드로어, 모바일에서는 하단 바텀시트로 자동 분기.
+ * Drawer — 화면 오른쪽에서 나오는 패널.
  *
  * Modal과 동일한 분기·드래그·overlayStack 정책을 공유한다. 사이드 패널(필터/상세/설정)에는 Drawer,
  * 중앙 집중형 폼/확인에는 Modal이 어울린다.
@@ -19,7 +19,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "우측 사이드 드로어. sm 미만에서 바텀시트로 분기. 좌측 본문은 그대로 두고 보조 정보/설정을 우측에서 여는 패턴에 적합.",
+          "우측 사이드 드로어. 좌측 본문은 그대로 두고 보조 정보/설정을 우측에서 여는 패턴에 적합.",
       },
     },
   },
@@ -48,6 +48,7 @@ export const InitialFocus: Story = {
           title="검색"
           initialFocus={fieldRef}
           describedBy="drawer-search-description"
+          subView={<ModalSubView open={subOpen} onBack={() => setSubOpen(false)} title="검색 도움말">도움말 내용</ModalSubView>}
         >
           <label className="block p-4">
             검색어 <input ref={fieldRef} aria-label="검색어" />
@@ -56,13 +57,6 @@ export const InitialFocus: Story = {
           <div className="px-4">
             <Button variant="secondary" onClick={() => setSubOpen(true)}>검색 도움말</Button>
           </div>
-          <ModalSubView
-            open={subOpen}
-            onBack={() => setSubOpen(false)}
-            title="검색 도움말"
-          >
-            도움말 내용
-          </ModalSubView>
         </Drawer>
       </>
     );
@@ -156,27 +150,17 @@ export const 긴본문_스크롤: Story = {
   },
 };
 
-export const 모바일_바텀시트: Story = {
+export const 모바일: Story = {
   args: { open: false, onClose: () => {}, children: null },
   globals: { viewport: { value: "mobile", isRotated: false } },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "sm(640px) 미만에서는 우측 드로어 대신 하단 바텀시트로 분기. viewport를 모바일로 고정해 데스크탑에서도 바텀시트 모드를 보여준다. 핸들 바를 끌어 닫을 수 있고, 시트 하단은 화면 바닥 너머로 연장돼 드래그/진입 시 백드롭 틈이 없다.",
-      },
-    },
-  },
+  parameters: story("좁은 화면에서도 오른쪽에서 나온다. 바텀시트로 바꾸려면 ResponsiveOverlay에 variant=\"drawer\"를 준다."),
   render: () => {
     const [open, setOpen] = useState(false);
     return (
       <>
-        <Button onClick={() => setOpen(true)}>바텀시트 열기</Button>
-        <Drawer open={open} onClose={() => setOpen(false)} title="필터">
-          <div className="flex flex-col gap-3 p-4 text-sm text-fg-default">
-            모바일에서는 하단 바텀시트로 뜬다. Drawer와 Modal이 같은 바텀시트
-            정책을 공유.
-          </div>
+        <Button onClick={() => setOpen(true)}>모바일 드로어 열기</Button>
+        <Drawer open={open} onClose={() => setOpen(false)} title="메뉴" widthPx={300} padding="medium">
+          <p className="text-sm text-fg-default">폭을 화면보다 좁게 주면 뒤의 화면이 보인다.</p>
         </Drawer>
       </>
     );
@@ -219,7 +203,7 @@ export const 포커스_트랩_끄기: Story = {
   name: "포커스 트랩 끄기",
   args: { open: false, onClose: () => {}, children: null },
   parameters: story(
-    "trapFocus={false}면 Tab이 드로어 밖으로 이동할 수 있다. 열릴 때 드로어에 포커스하고 닫히면 여는 버튼으로 복원한다. 안에 둔 ModalSubView도 같은 설정을 따른다.",
+    "trapFocus={false}면 Tab이 드로어 밖으로 이동할 수 있다. 열릴 때 드로어에 포커스하고 닫히면 여는 버튼으로 복원한다. subView로 넘긴 ModalSubView도 같은 설정을 따른다.",
   ),
   render: () => {
     const [open, setOpen] = useState(false);
@@ -235,17 +219,11 @@ export const 포커스_트랩_끄기: Story = {
           onClose={() => setOpen(false)}
           title="트랩 없는 드로어"
           trapFocus={false}
+          subView={<ModalSubView open={subOpen} onBack={() => setSubOpen(false)} title="트랩 없는 서브뷰"><Button>서브뷰 버튼</Button></ModalSubView>}
         >
-          <div className="relative flex h-full flex-col gap-3 p-4">
+          <div className="flex h-full flex-col gap-3 p-4">
             <Button onClick={() => setSubOpen(true)}>서브뷰 열기</Button>
             <Button onClick={() => setOpen(false)}>드로어 닫기</Button>
-            <ModalSubView
-              open={subOpen}
-              onBack={() => setSubOpen(false)}
-              title="트랩 없는 서브뷰"
-            >
-              <Button>서브뷰 버튼</Button>
-            </ModalSubView>
           </div>
         </Drawer>
       </>

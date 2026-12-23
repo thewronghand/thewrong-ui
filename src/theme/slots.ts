@@ -77,6 +77,15 @@ export const SLOTS = {
     open: "color",
   },
 
+  "bottom-sheet": { of: "bottom-sheet" },
+  "bottom-sheet-backdrop": { of: "bottom-sheet" },
+  "bottom-sheet-handle": { of: "bottom-sheet" },
+  "bottom-sheet-header": { of: "bottom-sheet" },
+  "bottom-sheet-title": { of: "bottom-sheet" },
+  "bottom-sheet-close": { of: "bottom-sheet" },
+  "bottom-sheet-body": { of: "bottom-sheet" },
+  "bottom-sheet-footer": { of: "bottom-sheet" },
+
   breadcrumbs: { of: "breadcrumbs" },
   "breadcrumbs-item": { of: "breadcrumbs", states: ["current"] },
 
@@ -152,11 +161,11 @@ export const SLOTS = {
 
   drawer: { of: "drawer" },
   "drawer-backdrop": { of: "drawer" },
-  "drawer-handle": { of: "drawer" },
   "drawer-header": { of: "drawer" },
   "drawer-title": { of: "drawer" },
   "drawer-close": { of: "drawer" },
   "drawer-body": { of: "drawer" },
+  "drawer-footer": { of: "drawer" },
 
   "editable-text": { of: "editable-text", states: ["empty"] },
 
@@ -215,7 +224,6 @@ export const SLOTS = {
 
   modal: { of: "modal" },
   "modal-backdrop": { of: "modal" },
-  "modal-handle": { of: "modal" },
   "modal-header": { of: "modal" },
   "modal-title": { of: "modal" },
   "modal-close": { of: "modal" },

@@ -28,6 +28,8 @@ export * from "./components/action-toast";
 export * from "./components/toast";
 export * from "./components/modal";
 export * from "./components/drawer";
+export * from "./components/bottom-sheet";
+export * from "./components/responsive-overlay";
 
 export * from "./hooks";
 export * from "./lib";

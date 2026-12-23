@@ -8,6 +8,9 @@
 | 자유로운 대화상자 | `Modal` |
 | 모달 안에서 더 깊은 화면 | `ModalSubView` |
 | 옆에서 나오는 상세 패널 | `Drawer` |
+| 아래에서 올라오는 짧은 선택지나 폼 | `BottomSheet` |
+| 넓은 화면에서는 모달·드로어, 모바일에서는 바텀시트 | `ResponsiveOverlay` |
+| 모달·드로어·시트의 저장·취소 줄 | `ModalActions` |
 | 삭제처럼 짧은 재확인 | `ActionToast` |
 | 저장됨 같은 알림 | `Toast` |
 | 읽기만 하는 짧은 힌트 | `Tooltip` |

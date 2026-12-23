@@ -1,7 +1,7 @@
 import { ArrowDown } from "@/components/_shared/icons";
 import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
-import { motionScale } from "@/components/_shared/motion-scale";
+import { motionScale, motionSteps, runSteps } from "@/components/_shared/motion-scale";
 import { slot } from "@/components/_shared/slot";
 import { TypingDots } from "@/components/typing-dots";
 import { cn } from "@/lib/utils";
@@ -38,6 +38,25 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
       const scroller = scrollRef.current;
       scroller?.scrollTo({ top: scroller.scrollHeight, behavior });
     }, []);
+
+    const stopStepsRef = useRef<() => void>(undefined);
+    useEffect(() => () => stopStepsRef.current?.(), []);
+    /** 버튼으로 내려갈 때. 테마와 움직임 감소 설정에 따라 미끄러지거나, 끊어 내려가거나, 바로 옮긴다. */
+    const glideToBottom = () => {
+      const scroller = scrollRef.current;
+      if (!scroller) return;
+      stopStepsRef.current?.();
+      const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const steps = isReduced ? 0 : motionSteps(scroller);
+      if (steps === 0) return scrollToBottom(isReduced || motionScale(scroller) === 0 ? "instant" : "smooth");
+      const from = scroller.scrollTop;
+      stopStepsRef.current = runSteps(steps, (progress) => {
+        // 내려가는 동안 위로 올려 읽기 시작하면 멈춘다.
+        if (!isAtBottomRef.current) return stopStepsRef.current?.();
+        const bottom = scroller.scrollHeight - scroller.clientHeight;
+        scroller.scrollTo({ top: from + (bottom - from) * progress, behavior: "instant" });
+      });
+    };
 
     // 내용이나 영역의 높이가 바뀔 때마다 바닥을 지킨다. 한 메시지가 길어지는 스트리밍도 잡힌다.
     useEffect(() => {
@@ -102,7 +121,7 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
             aria-label="맨 아래로"
             onClick={() => {
               isAtBottomRef.current = true;
-              scrollToBottom("smooth");
+              glideToBottom();
             }}
             className="ui-motion-fade absolute bottom-3 left-1/2 flex size-9 -translate-x-1/2 cursor-pointer items-center justify-center rounded-circle border border-border-subtle bg-bg-surface text-fg-default shadow-overlay outline-none hover:bg-bg-subtle focus-visible:ring-button focus-visible:ring-focus-primary"
           >

@@ -1,4 +1,4 @@
-import { forwardRef, useContext, useMemo, type ComponentPropsWithoutRef } from "react";
+import { forwardRef, useContext, useImperativeHandle, useMemo, useRef, type ComponentPropsWithoutRef } from "react";
 
 import { slot } from "@/components/_shared/slot";
 import { ThemeScopeContext } from "@/lib/theme-scope";
@@ -26,10 +26,12 @@ export interface ThemeScopeProps extends ComponentPropsWithoutRef<"div"> {
  */
 export const ThemeScope = forwardRef<HTMLDivElement, ThemeScopeProps>(({ theme, mode, className, ...props }, ref) => {
   const outer = useContext(ThemeScopeContext);
-  const scope = useMemo(() => ({ theme: theme ?? outer?.theme, mode: mode ?? outer?.mode }), [theme, mode, outer]);
+  const elementRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => elementRef.current!);
+  const scope = useMemo(() => ({ theme: theme ?? outer?.theme, mode: mode ?? outer?.mode, element: elementRef }), [theme, mode, outer]);
   return (
     <ThemeScopeContext.Provider value={scope}>
-      <div {...slot("theme-scope")} data-theme={theme} {...props} ref={ref} className={cn("bg-bg-page font-body-default text-fg-default", mode, className)} />
+      <div {...slot("theme-scope")} data-theme={theme} {...props} ref={elementRef} className={cn("bg-bg-page font-body-default text-fg-default", mode, className)} />
     </ThemeScopeContext.Provider>
   );
 });

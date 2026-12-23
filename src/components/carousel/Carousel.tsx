@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, Pause, Play } from "@/components/_shared/icons";
 import { Children, forwardRef, useEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
-import { motionScale } from "@/components/_shared/motion-scale";
+import { motionScale, motionSteps, runSteps } from "@/components/_shared/motion-scale";
 import { slot } from "@/components/_shared/slot";
 import { useControllable } from "@/components/_shared/use-controllable";
 import { IconButton } from "@/components/icon-button";
@@ -33,11 +33,6 @@ const SLIDE_CLASS = {
   4: "basis-full sm:basis-[calc((100%-3rem)/4)]",
 };
 
-const STEP_MS = 50;
-
-/** 테마가 정한 끊어 옮기는 횟수. 0이면 부드럽게 옮긴다. */
-const getSteps = (track: Element) => parseInt(getComputedStyle(track).getPropertyValue("--carousel-steps"), 10) || 0;
-
 /**
  * 옆으로 넘겨 보는 묶음. 손가락·트랙패드로 밀거나 버튼과 점으로 옮긴다.
  *
@@ -68,7 +63,7 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
     currentRef.current = current;
     // 버튼으로 옮기는 동안 지나가는 슬라이드를 현재 위치로 알리지 않는다.
     const targetRef = useRef<number | null>(null);
-    const stepTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+    const isSteppingRef = useRef(false);
     const scrollEndTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     /** 슬라이드 하나를 넘기는 거리(px). */
@@ -103,8 +98,8 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
         return;
       }
       targetRef.current = current;
-      const steps = prefersReducedMotion ? 0 : getSteps(track);
-      if (steps < 2) {
+      const steps = prefersReducedMotion ? 0 : motionSteps(track);
+      if (steps === 0) {
         track.style.scrollSnapType = "";
         const isStill = prefersReducedMotion || motionScale(track) === 0;
         track.scrollTo({ left: current * stride, behavior: isStill ? "instant" : "smooth" });
@@ -113,21 +108,19 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
       // 스냅이 켜져 있으면 중간에 멈춘 자리에서 가까운 슬라이드로 끌려간다.
       track.style.scrollSnapType = "none";
       const from = track.scrollLeft;
-      let step = 0;
-      const stop = () => {
-        if (stepTimer.current) clearInterval(stepTimer.current);
-        stepTimer.current = null;
-      };
-      const advance = () => {
-        step += 1;
-        track.scrollTo({ left: from + ((current * getStride() - from) * step) / steps, behavior: "instant" });
-        if (step < steps) return;
+      isSteppingRef.current = true;
+      const stop = runSteps(
+        steps,
+        (progress) => track.scrollTo({ left: from + (current * getStride() - from) * progress, behavior: "instant" }),
+        () => {
+          isSteppingRef.current = false;
+          track.style.scrollSnapType = "";
+        },
+      );
+      return () => {
+        isSteppingRef.current = false;
         stop();
-        track.style.scrollSnapType = "";
       };
-      stepTimer.current = setInterval(advance, STEP_MS);
-      advance();
-      return stop;
     }, [current, prefersReducedMotion]);
 
     useEffect(
@@ -141,7 +134,7 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
       scrollEndTimer.current = setTimeout(() => {
         const track = trackRef.current;
         const stride = getStride();
-        if (!track || stride === 0 || stepTimer.current) return;
+        if (!track || stride === 0 || isSteppingRef.current) return;
         const settled = Math.min(lastIndex, Math.round(track.scrollLeft / stride));
         const wasProgrammatic = targetRef.current === settled;
         targetRef.current = null;

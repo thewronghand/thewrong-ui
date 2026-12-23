@@ -9,7 +9,7 @@ vi.mock("@/lib/Portal", () => ({
 }));
 vi.mock("@/hooks", () => ({
   useFocusTrap: vi.fn(),
-  useIsMobile: () => false,
+  useBottomSheetDrag: () => ({ sheetProps: {}, handleProps: {} }),
   useScrollLock: vi.fn(),
 }));
 

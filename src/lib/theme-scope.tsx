@@ -1,8 +1,10 @@
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, type ReactNode, type RefObject } from "react";
 
 export interface ThemeScopeValue {
   theme?: string;
   mode?: "light" | "dark";
+  /** 감싼 요소. CSS로 움직이지 못하는 곳에서 이 자리의 토큰을 읽는다. */
+  element: RefObject<HTMLElement | null>;
 }
 
 export const ThemeScopeContext = createContext<ThemeScopeValue | null>(null);

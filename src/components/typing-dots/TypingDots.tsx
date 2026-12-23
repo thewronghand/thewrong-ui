@@ -1,6 +1,6 @@
 import { motion } from "motion/react";
 
-import { useStillMotion } from "@/components/_shared/themed-motion";
+import { useThemedMotion } from "@/components/_shared/themed-motion";
 import type { TypingDotsProps } from "./types";
 import { slot } from "@/components/_shared/slot";
 
@@ -21,7 +21,7 @@ const STAGGER_S = CYCLE_DURATION_S / DOT_COUNT;
  * 색을 바꾸려면 부모의 text 색을 바꿉니다.
  */
 export function TypingDots({ label }: TypingDotsProps) {
-  const prefersReducedMotion = useStillMotion();
+  const { isStill } = useThemedMotion();
 
   return (
     <span
@@ -40,14 +40,14 @@ export function TypingDots({ label }: TypingDotsProps) {
           className="inline-block size-[0.35em] rounded-full bg-current"
           // 정지 상태에서도 완전 불투명이 아니라 옅게 둔다 — 확정된 값이
           // 아니라 대기 중이라는 뜻을 색 대비로도 남긴다.
-          style={{ opacity: prefersReducedMotion ? 0.4 : undefined }}
+          style={{ opacity: isStill ? 0.4 : undefined }}
           animate={
-            prefersReducedMotion
+            isStill
               ? undefined
               : { opacity: [0.3, 1, 0.3], y: ["0em", "-0.22em", "0em"] }
           }
           transition={
-            prefersReducedMotion
+            isStill
               ? undefined
               : {
                   duration: CYCLE_DURATION_S,

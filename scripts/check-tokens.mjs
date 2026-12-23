@@ -193,8 +193,10 @@ function isTokenCandidate(cls) {
 }
 
 
-// 이 값은 실제 클래스가 아닌 문자열이다 (tailwind-merge 그룹 키·모달 표시 방식·CSS 설명).
-const NOT_CLASS = new Set(["border-w", "ring-w", "bottom-sheet", "z-index"]);
+// 이 값은 실제 클래스가 아닌 문자열이다 (tailwind-merge 그룹 키·CSS 설명).
+const NOT_CLASS = new Set(["border-w", "ring-w", "z-index"]);
+// `bottom-*` 유틸리티처럼 읽히지만 BottomSheet의 이름표다.
+const BOTTOM_SHEET_SLOT = /^bottom-sheet(?:-(?:backdrop|header|title|close|body|footer|handle))?$/;
 const KNOWN_UNDEFINED = new Set();
 
 // Tailwind 파서가 인식하지 못하는 variant도 검사할 수 있도록 바깥쪽 콜론만 나눈다.
@@ -357,6 +359,7 @@ export async function analyzeContents(contents, { allowedRuntimeVars = RUNTIME_V
         covered.undefined.push([position, position + token.length]);
       } else if (
         !NOT_CLASS.has(unmodified) &&
+        !BOTTOM_SHEET_SLOT.test(unmodified) &&
         (isTokenCandidate(unmodified) || refs.length > 0) &&
         !KNOWN_UNDEFINED.has(`${rel} ${token}`)
       ) {

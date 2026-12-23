@@ -42,6 +42,7 @@ const valid = [
   "bg-bg-surface/[0.5]",
   "w-[200px]",
   "bottom-sheet",
+  "bottom-sheet-handle",
   "border-border-primary",
   "border-border-disabled",
   "border-border-danger",

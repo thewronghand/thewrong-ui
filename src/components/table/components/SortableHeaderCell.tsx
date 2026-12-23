@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { slot } from "@/components/_shared/slot";
+import { useSortableTransition } from "../hooks/useSortableTransition";
 
 interface SortableHeaderKeyboardDrag {
   setActivatorNodeRef: (element: HTMLElement | null) => void;
@@ -72,7 +73,7 @@ export function SortableHeaderCell({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id, disabled });
+  } = useSortable({ id, disabled, transition: useSortableTransition() });
   const descriptionId = useId();
   const keyboardDrag =
     !disabled && hasSortButton

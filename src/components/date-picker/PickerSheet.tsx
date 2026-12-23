@@ -12,13 +12,15 @@ import {
 } from "react";
 
 import { FloatingPortal } from "@/components/_shared/floating-portal";
-import { seconds, spring, useStillMotion } from "@/components/_shared/themed-motion";
+import { useThemedMotion } from "@/components/_shared/themed-motion";
 import { slot } from "@/components/_shared/slot";
+import { BOTTOM_SHEET_FORM } from "@/components/bottom-sheet/BottomSheet";
 import {
   ModalFocusTrapContext,
   defaultModalFocusTrapContext,
 } from "@/components/modal/ModalFocusTrapContext";
 import { useBottomSheetDrag, useIsMobile, useScrollLock } from "@/hooks";
+import { cn } from "@/lib/utils";
 
 /** 명시된 설정이 없으면 Modal 안에서 popover로 표시한다. */
 export function usePickerMobile(disableMobileSheet?: boolean) {
@@ -58,10 +60,9 @@ export function PickerSheet({
   initialFocus = -1,
   children,
 }: PickerSheetProps) {
-  const reducedMotion = useStillMotion();
-  const { dragControls, handleDragEnd, startDrag } = useBottomSheetDrag({
-    onDismiss: onClose,
-  });
+  // 내용과 포커스는 floating-ui가 맡으므로 BottomSheet 대신 움직임만 같이 쓴다.
+  const transitions = BOTTOM_SHEET_FORM.transitions(useThemedMotion());
+  const { sheetProps, handleProps } = useBottomSheetDrag({ onDismiss: onClose });
   useScrollLock(isOpen && useSheet);
 
   return (
@@ -76,7 +77,7 @@ export function PickerSheet({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: reducedMotion ? 0 : seconds(0.2) }}
+                transition={transitions.backdrop}
                 className="fixed inset-0 z-overlay bg-bg-overlay"
                 onClick={onClose}
               />
@@ -89,31 +90,16 @@ export function PickerSheet({
                 {...slot("picker-panel", { sheet: true })}
                 ref={setFloating}
                 {...getFloatingProps()}
-                initial={{ y: "100%" }}
+                initial={BOTTOM_SHEET_FORM.hidden}
                 animate={{ y: 0 }}
-                exit={{
-                  y: "100%",
-                  transition: {
-                    duration: reducedMotion ? 0 : seconds(0.2),
-                    ease: [0.4, 0, 1, 1],
-                  },
-                }}
-                transition={
-                  reducedMotion
-                    ? { duration: 0 }
-                    : spring(30, 320)
-                }
-                drag="y"
-                dragListener={false}
-                dragControls={dragControls}
-                dragConstraints={{ top: 0 }}
-                dragElastic={{ top: 0, bottom: 0.4 }}
-                onDragEnd={handleDragEnd}
+                exit={{ ...BOTTOM_SHEET_FORM.hidden, transition: transitions.exit }}
+                transition={transitions.enter}
+                {...sheetProps}
                 className="fixed inset-x-0 bottom-0 z-overlay flex flex-col gap-5 rounded-t-2xl bg-bg-surface text-fg-default p-5 pb-[max(20px,env(safe-area-inset-bottom))] shadow-overlay"
               >
                 <div
-                  className="self-center h-1 w-10 rounded-full bg-bg-handle cursor-grab touch-none active:cursor-grabbing"
-                  onPointerDown={startDrag}
+                  {...handleProps}
+                  className={cn("self-center h-1 w-10 rounded-full bg-bg-handle", handleProps.className)}
                 />
                 {children}
               </motion.div>
