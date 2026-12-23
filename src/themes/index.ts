@@ -21,6 +21,7 @@ export const ink = defineTheme({
     "--color-border-subtle": ["#c9c9c9", "#4a4a4a"],
     "--shadow-control-src": "0 0 #0000",
     "--shadow-surface-src": "0 0 #0000",
+    "--scrollbar-radius": "0",
   },
   components: {
     button: { base: { fontWeight: "600", letterSpacing: "0.01em" } },
@@ -142,6 +143,11 @@ export const terminal = defineTheme({
     "--shadow-control-src": "0 0 #0000",
     "--shadow-surface-src": "0 0 #0000",
     "--radius-level-meter": "0px",
+    // 글자 화면의 스크롤바. 채운 칸(█)이 점무늬(░) 위를 오간다.
+    "--scrollbar-size": "12px",
+    "--scrollbar-radius": "0",
+    "--scrollbar-thumb": FRAME,
+    "--scrollbar-track": shade("var(--color-border-subtle)"),
     "--shadow-overlay-src": ["10px 10px 0 #00000026", "10px 10px 0 #ffb00026"],
   },
   components: {

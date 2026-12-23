@@ -58,7 +58,7 @@ export const CodeBlock = forwardRef<HTMLDivElement, CodeBlockProps>(
         <pre
           tabIndex={0}
           style={{ maxHeight }}
-          className="m-0 overflow-auto py-3 font-mono text-xs leading-5 outline-none focus-visible:ring-button focus-visible:ring-inset focus-visible:ring-focus-primary"
+          className="ui-scrollbar m-0 overflow-auto py-3 font-mono text-xs leading-5 outline-none focus-visible:ring-button focus-visible:ring-inset focus-visible:ring-focus-primary"
         >
           <code className={cn("block", !isWrapped && "w-max min-w-full")}>
             {lines.map((line, index) => (

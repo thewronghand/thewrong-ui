@@ -5,7 +5,8 @@ import { startFixtureBrowser } from "./fixture-browser.mjs";
 
 let fixture;
 beforeAll(async () => {
-  fixture = await startFixtureBrowser();
+  // 헤드리스는 스크롤바를 숨긴 채 뜬다.
+  fixture = await startFixtureBrowser({ ignoreDefaultArgs: ["--hide-scrollbars"] });
 }, 60000);
 afterAll(() => fixture?.close());
 
@@ -170,6 +171,32 @@ describe("테마가 바꾸는 슬라이더", () => {
     expect(await parts(page, "slim-off")).toMatchObject({ "filled-off": [0, 19] });
     expect(await parts(page, "slim-default")).toEqual({});
     expect(await styleOf(page, "slim-default", "--slider-thumb-width")).toBe("16px");
+    await page.close();
+  });
+});
+
+describe("테마가 바꾸는 스크롤바", () => {
+  /** 스크롤바의 굵기와, 가운데 세로줄에서 읽은 위아래 색. */
+  const bar = async (page, id) => {
+    const size = await page.locator(`#${id}`).evaluate((node) => node.offsetWidth - node.clientWidth);
+    const { data, width } = PNG.sync.read(await page.locator(`#${id}`).screenshot());
+    const at = (x, y) => [...data.subarray((y * width + x) * 4, (y * width + x) * 4 + 3)].join();
+    return { size, thumb: at(100 - size / 2, 12), corner: at(100 - size, 0), track: at(100 - size / 2, 80) };
+  };
+
+  it("굵기, 모서리, 색이 토큰을 따르고 안쪽 기본 테마에는 새지 않는다", async () => {
+    const page = await open();
+    expect(await bar(page, "slim-scroll")).toEqual({ size: 12, thumb: "255,0,0", corner: "255,0,0", track: "0,0,255" });
+    expect(await bar(page, "slim-default-scroll")).toEqual({ size: 8, thumb: "107,114,128", corner: "255,255,255", track: "255,255,255" });
+    await page.close();
+  });
+
+  it("고대비 모드에서도 막대가 보인다", async () => {
+    const page = await open({ forcedColors: "active" });
+    for (const id of ["slim-scroll", "slim-default-scroll"]) {
+      const { thumb, track } = await bar(page, id);
+      expect(thumb, id).not.toBe(track);
+    }
     await page.close();
   });
 });

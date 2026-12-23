@@ -261,7 +261,7 @@ export function ColumnSettingsTable<T>({
 
   return (
     <div
-      className="w-full overflow-y-auto bg-bg-surface text-fg-default"
+      className="ui-scrollbar w-full overflow-y-auto bg-bg-surface text-fg-default"
       style={{ maxHeight: COLUMN_SETTINGS_DROPDOWN_MAX_HEIGHT }}
     >
       <div className="sticky top-0 bg-bg-subtle px-4 py-3 font-semibold z-10 border-b border-border-subtle">

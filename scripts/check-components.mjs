@@ -48,6 +48,12 @@ export function findThemelessCode(id, text) {
   return THEMELESS_IMPORTS.filter(({ name, wrapper }) => id !== wrapper && name.test(text)).map(({ message }) => message);
 }
 
+/** 스크롤이 생기는 자리에 테마의 스크롤바가 붙었는지 본다. 스크롤바를 일부러 숨긴 자리는 넘어간다. */
+export function isBareScroll(classes) {
+  const names = classes.split(/\s+/);
+  return names.some((name) => /(^|:)overflow-([xy]-)?(auto|scroll)$/.test(name)) && !names.some((name) => ["ui-scrollbar", "scroll-body-chrome-hidden"].includes(name));
+}
+
 /** 시간을 숫자로 고정해도 되는 곳과 이유. */
 const FIXED_DURATION = { "level-meter/LevelMeter.tsx": "움직임이 아니라 들어오는 값을 바로 보여 주는 속도다" };
 
@@ -192,6 +198,7 @@ export async function findComponentProblems(root = ROOT) {
       for (const message of findThemelessCode(id, text)) problems.push(`${file}: ${message}.`);
       if (folder !== "_shared" && strings.some((item) => /(^|[\s:])duration-\d/.test(item)) && !isExcepted(FIXED_DURATION, id))
         problems.push(`${file}: duration-숫자 대신 duration-control이나 duration-(--duration-fast)를 쓰세요. 테마의 motion이 바꿀 수 있어야 합니다.`);
+      if (strings.some(isBareScroll)) problems.push(`${file}: overflow-auto를 쓰는 className에 ui-scrollbar를 함께 적으세요. 테마의 스크롤바가 붙습니다.`);
     }
   const iconSource = readFileSync(join(src, "components/_shared/icons.tsx"), "utf8");
   const drawn = [...iconSource.matchAll(/themed\("([\w-]+)"/g)].map(([, name]) => name);

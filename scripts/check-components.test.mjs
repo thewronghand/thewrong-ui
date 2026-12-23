@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { compareSlots, findComponentProblems, findExampleProblems, findThemelessCode, flattenSlots } from "./check-components.mjs";
+import { compareSlots, findComponentProblems, findExampleProblems, findThemelessCode, flattenSlots, isBareScroll } from "./check-components.mjs";
 
 describe("컴포넌트 필수 사항", () => {
   it("모든 컴포넌트가 지킨다 (자세한 안내는 npm run check:components)", async () => {
@@ -16,6 +16,11 @@ describe("컴포넌트 필수 사항", () => {
     expect(find("return createPortal(\n  <ThemedPortalContent>{children}</ThemedPortalContent>, document.body);")).toEqual([]);
     expect(find("const isStill = useReducedMotion();")).toEqual([expect.stringContaining("useStillMotion")]);
     expect(find('import { Check } from "@/components/_shared/icons";')).toEqual([]);
+  });
+
+  it("브라우저 기본 스크롤바가 나오는 자리를 알려 준다", () => {
+    expect(["overflow-auto p-3", "md:overflow-y-auto", "overflow-x-scroll"].map(isBareScroll)).toEqual([true, true, true]);
+    expect(["ui-scrollbar overflow-auto", "scroll-body-chrome-hidden overflow-x-auto", "overflow-hidden"].map(isBareScroll)).toEqual([false, false, false]);
   });
 
   it("예제에 제목이 없거나 앱에 복사하면 깨지는 것을 알려 준다", () => {

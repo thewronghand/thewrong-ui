@@ -492,7 +492,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
             <div
               ref={setScrollContainer}
               className={cn(
-                "scrollbar-table overflow-auto flex-1 bg-bg-page",
+                "ui-scrollbar overflow-auto flex-1 bg-bg-page",
                 hasHeaderFilters && !hasRows && "flex flex-col",
               )}
             >

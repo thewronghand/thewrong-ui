@@ -23,8 +23,8 @@ function executablePath() {
   return undefined;
 }
 
-/** src를 그대로 불러오는 fixture 서버와 Chromium을 띄운다. close로 둘 다 닫는다. */
-export async function startFixtureBrowser() {
+/** src를 그대로 불러오는 fixture 서버와 Chromium을 띄운다. close로 둘 다 닫는다. options는 Chromium을 띄울 때 넘긴다. */
+export async function startFixtureBrowser(options) {
   const server = await createServer({
     configFile: false,
     plugins: [react(), tailwindcss()],
@@ -35,7 +35,7 @@ export async function startFixtureBrowser() {
     logLevel: "silent",
   });
   await server.listen();
-  const browser = await chromium.launch({ executablePath: executablePath() });
+  const browser = await chromium.launch({ executablePath: executablePath(), ...options });
   return {
     browser,
     base: server.resolvedUrls.local[0],

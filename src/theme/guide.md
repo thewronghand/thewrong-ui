@@ -107,6 +107,26 @@ defineTheme({ name: "acme", components: { slider: { base: slider }, "range-slide
 
 비활성 색은 `slider`의 `":disabled"`와 `range-slider`의 `disabled`에 따로 적는다.
 
+### 스크롤바
+
+스크롤바도 `--scrollbar-*` 토큰으로 바꾼다. 라이브러리에서 스크롤이 생기는 자리에 모두 적용된다.
+
+```js
+defineTheme({
+  name: "acme",
+  tokens: { "--scrollbar-size": "10px", "--scrollbar-radius": "2px", "--scrollbar-thumb": ["#8a857c", "#ffb000"] },
+});
+```
+
+| 토큰 | 정하는 것 |
+|---|---|
+| `--scrollbar-size` | 굵기. 기본 8px |
+| `--scrollbar-radius` | 막대와 트랙의 모서리. 기본은 둥글다 |
+| `--scrollbar-thumb` `--scrollbar-thumb-hover` | 막대의 색. hover를 적지 않으면 막대와 같은 색이다 |
+| `--scrollbar-track` | 트랙의 색이나 무늬(CSS `background`). 기본은 투명하다 |
+
+앱이 만든 스크롤 영역에는 `className="ui-scrollbar"`를 붙인다. 페이지 전체는 `<html class="ui-scrollbar">`로 적고, 스크롤바가 생기고 사라질 때 폭이 흔들리지 않게 `html { scrollbar-gutter: stable; }`을 함께 둔다. Firefox에서는 막대의 색만 따르고, 굵기는 브라우저의 얇은 스크롤바를 쓴다.
+
 ### 끊어지는 움직임
 
 `Carousel`은 `--carousel-steps`에 적은 횟수만큼 멈추며 넘어간다. 기본값 0이면 부드럽게 넘어가고, `motion: "none"`인 테마에서는 바로 바뀐다. CSS로 움직이는 자리는 `animationTimingFunction: "steps(4)"`처럼 적는다.

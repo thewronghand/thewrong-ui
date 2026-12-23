@@ -75,7 +75,7 @@ function Pane({ label, options, checked, onCheckedChange, searchable, listHeight
           />
         </div>
       )}
-      <div style={{ height: listHeight }} className="overflow-y-auto p-3">
+      <div style={{ height: listHeight }} className="ui-scrollbar overflow-y-auto p-3">
         {visible.length > 0 ? (
           <CheckboxGroup
             aria-labelledby={labelId}

@@ -84,7 +84,7 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
             isAtBottomRef.current = next;
             setIsAtBottom(next);
           }}
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none focus-visible:ring-button focus-visible:ring-inset focus-visible:ring-focus-primary"
+          className="ui-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none focus-visible:ring-button focus-visible:ring-inset focus-visible:ring-focus-primary"
         >
           <div ref={contentRef} className="p-4">
             <ul ref={listRef} role="list" className="flex flex-col">{children}</ul>

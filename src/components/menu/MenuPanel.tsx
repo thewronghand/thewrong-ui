@@ -267,7 +267,7 @@ export function MenuPanel({
           {...(label ? { "aria-label": label, "aria-labelledby": undefined } : {})}
           data-focus-trap-layer={isTrapLayer || undefined}
           className={cn(
-            "ui-motion-pop z-floating max-w-80 min-w-44 overflow-y-auto rounded-surface border border-border-subtle bg-bg-surface p-1 text-fg-default shadow-overlay outline-none",
+            "ui-scrollbar ui-motion-pop z-floating max-w-80 min-w-44 overflow-y-auto rounded-surface border border-border-subtle bg-bg-surface p-1 text-fg-default shadow-overlay outline-none",
             className,
           )}
         >
