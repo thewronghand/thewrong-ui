@@ -116,8 +116,8 @@ describe("메뉴", () => {
       await page.getByRole("menu").waitFor({ state: "detached" });
       await target.focus();
       await press(page, "Shift+F10");
-      // Playwright의 Firefox는 Shift+F10에 keydown만 보내고 브라우저가 이어서 보내는 contextmenu는 보내지 않는다. 그 이벤트를 대신 보낸다.
-      if (engine === "firefox") await target.dispatchEvent("contextmenu", { bubbles: true, cancelable: true });
+      // Shift+F10에 이어지는 contextmenu는 Playwright의 Firefox와 WebKit에서는 오지 않는다. 그 이벤트를 대신 보낸다.
+      if (engine !== "chromium") await target.dispatchEvent("contextmenu", { bubbles: true, cancelable: true });
       await page.getByRole("menu", { name: "행 동작" }).waitFor();
       await press(page, "Escape");
       await expect.poll(() => focusedText(page)).toBe("오른쪽 클릭 대상");
