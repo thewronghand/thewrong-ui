@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { Button } from "@/components/button";
@@ -23,6 +23,21 @@ function Held<T>({ name, initial, children }: { name: string; initial: T; childr
   );
 }
 
+/** 직접 붙인 ref와 onClick이 남아 있는지, 열어 둔 채 막히면 어떻게 되는지 본다. */
+function OwnTrigger() {
+  const ref = useRef<HTMLButtonElement>(null);
+  const [clicks, setClicks] = useState(0);
+  const [isBlocked, setIsBlocked] = useState(false);
+  return (
+    <>
+      <DatePicker value="2026-12-24" disabled={isBlocked}><Button ref={ref} onClick={() => setClicks((count) => count + 1)}>직접 붙인 것</Button></DatePicker>
+      <output data-testid="누른 횟수">{clicks}</output>
+      <button type="button" onClick={() => ref.current?.focus()}>ref로 포커스</button>
+      <button type="button" data-testid="막기 전환" onClick={() => setIsBlocked((value) => !value)}>막기 전환</button>
+    </>
+  );
+}
+
 function Page() {
   const [isOpen, setIsOpen] = useState(false);
   const [sent, setSent] = useState("");
@@ -36,6 +51,9 @@ function Page() {
       <h2>피커</h2>
       <Held name="하루" initial="2026-12-24">{(value, onValueChange) => <DatePicker {...{ value, onValueChange }}><Button>하루</Button></DatePicker>}</Held>
       <Held name="제한" initial="2026-12-24">{(value, onValueChange) => <DatePicker {...{ value, onValueChange, ...LIMITS }}><Button>제한</Button></DatePicker>}</Held>
+      <OwnTrigger />
+      <DateRangePicker value={{ from: "2026-12-24", to: null }} max="2026-12-31"><Button>끝난 기간</Button></DateRangePicker>
+      <MonthRangePicker value={{ from: { year: 2026, month: 12 }, to: null }} max={{ year: 2026, month: 12 }}><Button>끝난 월 기간</Button></MonthRangePicker>
       <DatePicker value="2026-12-25" {...LIMITS}><Button>막힌 값</Button></DatePicker>
       <DatePicker value="2026-12-24" disabled><Button>막힌 버튼</Button></DatePicker>
       <Held name="기간" initial={{ from: "2026-12-24", to: "2026-12-26" } as { from: string | null; to: string | null }}>
@@ -59,7 +77,7 @@ function Page() {
         <output data-testid="보낸 값">{sent}</output>
       </form>
       <Button onClick={() => setIsOpen(true)}>모달</Button>
-      <Modal open={isOpen} onOpenChange={setIsOpen} title="모달"><DatePicker value="2026-12-24"><Button>모달 날짜</Button></DatePicker></Modal>
+      <Modal open={isOpen} onOpenChange={setIsOpen} title="모달"><DatePicker value="2026-12-24"><Button>모달 날짜</Button></DatePicker><MonthPicker><Button>모달 월</Button></MonthPicker></Modal>
       <div style={{ height: 1500 }} />
       <DatePicker value="2026-12-24"><Button>아래쪽</Button></DatePicker>
     </main>

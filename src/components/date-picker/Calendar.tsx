@@ -47,6 +47,7 @@ export function Calendar({ monthCount = 1, from, to = null, rules, onSelect, ini
 
   const focusDay = (day: Date) => {
     setFocused(day);
+    setMonthPanel(null); // 월을 고르던 달에 가려진 날로 옮길 수도 있다.
     if (isBefore(day, firstMonth)) setFirstMonth(startOfMonth(day));
     else if (differenceInCalendarMonths(day, lastMonth) > 0) setFirstMonth(addMonths(startOfMonth(day), 1 - monthCount));
     focusCell();
@@ -84,7 +85,7 @@ export function Calendar({ monthCount = 1, from, to = null, rules, onSelect, ini
         return (
           <div
             key={index}
-            className={cn("flex w-full max-w-75 flex-col sm:w-65", index > 0 && "relative before:absolute before:inset-y-0 before:-left-4 before:w-px before:bg-border-subtle")}
+            className={cn("flex w-75 min-w-0 flex-col sm:w-65", index > 0 && "relative before:absolute before:inset-y-0 before:-left-4 before:w-px before:bg-border-subtle")}
           >
             {monthPanel === index ? (
               <div

@@ -26,7 +26,11 @@ export function MonthGrid({ yearCount = 1, from, to = null, min, max, onSelect, 
   const limits = { min, max };
   const today = toMonthValue(new Date());
   const [focused, setFocused] = useState(() => clampMonth(from ?? today, limits));
-  const [firstYear, setFirstYear] = useState(focused.year);
+  const [firstYear, setFirstYear] = useState(() => {
+    // 두 해를 보일 때 max 다음 해를 비워 보이지 않게 앞당긴다.
+    const last = max ? max.year - yearCount + 1 : focused.year;
+    return Math.max(Math.min(focused.year, last), min?.year ?? -Infinity);
+  });
   const { gridRef, focusCell } = useCellFocus();
 
   useLayoutEffect(() => {
@@ -58,7 +62,7 @@ export function MonthGrid({ yearCount = 1, from, to = null, min, max, onSelect, 
   return (
     <div ref={gridRef} className="flex justify-center gap-8">
       {years.map((year, index) => (
-        <div key={index} className={cn("w-full max-w-75 sm:w-65", index > 0 && "relative before:absolute before:inset-y-0 before:-left-4 before:w-px before:bg-border-subtle")}>
+        <div key={index} className={cn("w-75 min-w-0 sm:w-65", index > 0 && "relative before:absolute before:inset-y-0 before:-left-4 before:w-px before:bg-border-subtle")}>
           <PanelHeader
             unit="해"
             label={`${year}년`}

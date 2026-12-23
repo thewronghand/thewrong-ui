@@ -12,7 +12,7 @@
 - `--ease-spin`, `--ease-pulse`, `--ease-ping`, `--ease-progress` 토큰: 끝없이 도는 움직임의 속도 곡선.
 
 - `DatePicker`, `DateRangePicker`, `DateInput`의 `min`, `max`, `isDateDisabled`: 고를 수 있는 날짜를 정한다. `MonthPicker`와 `MonthRangePicker`는 `min`, `max`를 받는다.
-- 달력을 키보드로 움직인다. 화살표로 하루나 한 주, Home·End로 주의 처음과 끝, PageUp·PageDown으로 달, Shift와 함께 누르면 해를 옮긴다. Tab은 날짜 가운데 한 칸에만 멈춘다.
+- 달력을 키보드로 움직인다. 화살표로 하루나 한 주, Home·End로 주의 처음과 끝, PageUp·PageDown으로 달, Shift와 함께 누르면 해를 옮긴다. 월은 화살표로 한 달이나 네 달, PageUp·PageDown으로 해를 옮긴다. Tab은 날짜나 월 가운데 한 칸에만 멈춘다.
 - `DateInput`의 `disabled`, `readOnly`, `name`, `required`, `ref`. 나머지 입력 속성도 안쪽 `<input>`에 붙는다.
 - 달력에 오늘을 표시한다.
 

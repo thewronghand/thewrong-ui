@@ -68,6 +68,8 @@ export function Picker({ children, disabled = false, disableMobileSheet, title, 
   const trigger = children as ReactElement<HTMLProps<HTMLElement>>;
   const isDisabled = disabled || Boolean(trigger.props.disabled);
   const [isRequested, setIsRequested] = useState(false);
+  // 열어 둔 채 막히면 닫는다. 다시 풀려도 저절로 열리지 않는다.
+  if (isRequested && isDisabled) setIsRequested(false);
   const isOpen = isRequested && !isDisabled;
   const initialFocusRef = useRef<HTMLButtonElement | null>(null);
 

@@ -150,6 +150,69 @@ describe("키보드", () => {
     }));
 });
 
+describe("넘기기", () => {
+  const tabStop = (page) => dialog(page).locator('[role="gridcell"] [tabindex="0"]').getAttribute("aria-label");
+
+  it("버튼으로 달이나 해를 넘겨도 Tab으로 들어갈 칸이 남는다", () =>
+    onPage(async (page) => {
+      await open(page, "하루");
+      await button(page, "다음 달").click();
+      expect(await tabStop(page)).toBe("2027년 1월 24일 일요일");
+      await button(page, "이전 달").click();
+      await button(page, "이전 달").click();
+      expect(await tabStop(page)).toBe("2026년 11월 24일 화요일");
+      await page.keyboard.press("Escape");
+      await open(page, "월");
+      await button(page, "다음 해").click();
+      expect(await tabStop(page)).toBe("2027년 12월");
+      // min이 3월이라 그대로 넘길 수 있다.
+      await button(page, "이전 해").click();
+      expect(await tabStop(page)).toBe("2026년 12월");
+    }));
+
+  it("max가 있으면 고를 수 있는 달과 해가 끝에 오게 연다", () =>
+    onPage(async (page) => {
+      await open(page, "끝난 기간");
+      expect(await dialog(page).getByRole("grid").evaluateAll((grids) => grids.map((grid) => grid.ariaLabel))).toEqual(["2026년 11월", "2026년 12월"]);
+      await page.keyboard.press("Escape");
+      await open(page, "끝난 월 기간");
+      expect(await dialog(page).getByRole("grid").evaluateAll((grids) => grids.map((grid) => grid.ariaLabel))).toEqual(["2025년", "2026년"]);
+    }));
+
+  it("한쪽에서 월을 고르다 다른 쪽 날짜를 누르면 그 날짜에 포커스가 남는다", () =>
+    onPage(async (page) => {
+      await open(page, "기간");
+      await button(page, "2026. 12.").click();
+      await button(page, "2027년 1월 13일 수요일").click();
+      expect(await focused(page)).toBe("2027년 1월 13일 수요일");
+      expect(await press(page, "ArrowRight")).toBe("2027년 1월 14일 목요일");
+    }));
+});
+
+describe("버튼", () => {
+  it("직접 붙인 ref와 onClick을 그대로 쓴다", () =>
+    onPage(async (page) => {
+      await button(page, "ref로 포커스").click();
+      expect(await focused(page)).toBe("직접 붙인 것");
+      await page.keyboard.press("Enter");
+      await dialog(page).waitFor();
+      expect(await valueOf(page, "누른 횟수")).toBe(1);
+      expect(await button(page, "직접 붙인 것").getAttribute("aria-expanded")).toBe("true");
+    }));
+
+  it("열어 둔 채 막히면 닫히고, 다시 풀려도 저절로 열리지 않는다", () =>
+    onPage(async (page) => {
+      const toggle = () => page.getByTestId("막기 전환").evaluate((node) => node.click());
+      await open(page, "직접 붙인 것");
+      await toggle();
+      await closed(page);
+      await toggle();
+      expect(await button(page, "직접 붙인 것").isEnabled()).toBe(true);
+      await page.waitForTimeout(100);
+      expect(await page.getByRole("dialog").count()).toBe(0);
+    }));
+});
+
 describe("날짜 제한", () => {
   it("min과 max 밖으로 옮기지 않고, 빠진 날은 지나가되 고르지 않는다", () =>
     onPage(async (page) => {
@@ -242,6 +305,21 @@ describe("모바일 시트", () => {
         await page.keyboard.press("Escape");
         await closed(page);
         expect(await focused(page)).toBe("하루");
+      },
+      { viewport: MOBILE },
+    ));
+
+  it("모달 안에서는 popover로 열고 칸이 표시보다 좁아지지 않는다", () =>
+    onPage(
+      async (page) => {
+        await button(page, "모달").click();
+        for (const name of ["모달 날짜", "모달 월"]) {
+          await open(page, name);
+          expect(await dialog(page).getAttribute("data-ui"), name).toBe("picker-panel");
+          const { width } = await dialog(page).getByRole("gridcell").first().boundingBox();
+          expect(width, name).toBeGreaterThanOrEqual(36);
+          await page.keyboard.press("Escape");
+        }
       },
       { viewport: MOBILE },
     ));
