@@ -54,7 +54,9 @@ export function useBottomSheetDrag({ onDismiss, disabled = false }: UseBottomShe
         if (!disabled) dragControls.start(event);
       },
       // Safari는 select-none인 손잡이에서 끌어도 본문을 선택한다. 누를 때의 기본 동작을 막아야 선택이 시작되지 않는다.
-      onMouseDown: (event: ReactMouseEvent) => event.preventDefault(),
+      onMouseDown: (event: ReactMouseEvent) => {
+        if (!disabled) event.preventDefault();
+      },
     },
   };
 }

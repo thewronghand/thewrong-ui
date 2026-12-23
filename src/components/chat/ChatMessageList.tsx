@@ -48,7 +48,7 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
       stopStepsRef.current?.();
       stopStepsRef.current = undefined;
     };
-    useEffect(() => () => stopStepsRef.current?.(), []);
+    useEffect(() => stopSteps, []);
     /** 버튼으로 내려갈 때. 테마와 움직임 감소 설정에 따라 미끄러지거나, 끊어 내려가거나, 바로 옮긴다. */
     const glideToBottom = () => {
       const scroller = scrollRef.current;
@@ -62,7 +62,8 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
         // 내려가는 동안 위로 올려 읽기 시작하면 멈춘다.
         if (!isAtBottomRef.current) return stopSteps();
         const bottom = scroller.scrollHeight - scroller.clientHeight;
-        scroller.scrollTo({ top: from + (bottom - from) * progress, behavior: "instant" });
+        // 사용자가 먼저 더 내려갔으면 도로 올리지 않는다.
+        scroller.scrollTo({ top: Math.max(scroller.scrollTop, from + (bottom - from) * progress), behavior: "instant" });
       }, stopSteps);
     };
 
