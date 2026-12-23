@@ -58,6 +58,7 @@
 
   `ResponsiveOverlay`는 이전 이름 `isOpen`을 받지 않으므로 `open`으로 적는다.
 - `Drawer`의 `children`에 넣은 `ModalSubView`는 `subView`로 옮긴다. 그대로 두면 본문과 함께 스크롤된다. 서브뷰는 이제 본문만 덮고 드로어의 머리글은 그대로 보인다.
+- `Drawer` 본문 안의 `position: fixed`는 이제 화면이 아니라 본문을 기준으로 놓여 함께 스크롤된다. 바닥에 붙인 버튼 줄은 `footer`로 옮긴다.
 - 날짜 컴포넌트의 이전 이름을 지웠다.
 
   | 이전 | 이후 | 컴포넌트 |

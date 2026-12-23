@@ -2,7 +2,8 @@ import { isBefore } from "date-fns";
 import { useState, type RefObject } from "react";
 
 import { Calendar } from "./Calendar";
-import { createDateRules, extendRange, formatDate, parseDate, type DateLimits } from "./calendar-date";
+import { createDateRules, formatDate, parseDate, type DateLimits } from "./calendar-date";
+import { extendRange } from "./extend-range";
 import { Picker, type PickerProps } from "./Picker";
 import { PickerActions } from "./picker-parts";
 

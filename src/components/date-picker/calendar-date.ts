@@ -90,8 +90,3 @@ export function getWeeks(month: Date): Date[][] {
   const days = eachDayOfInterval({ start: startOfWeek(startOfMonth(month)), end: endOfWeek(endOfMonth(month)) });
   return Array.from({ length: days.length / 7 }, (_, week) => days.slice(week * 7, week * 7 + 7));
 }
-
-/** 시작만 골랐으면 끝을 잇고, 다 골랐거나 시작보다 앞을 고르면 새로 시작한다. */
-export function extendRange<T>(from: T | null, to: T | null, next: T, isEarlier: (a: T, b: T) => boolean): [T, T | null] {
-  return from === null || to !== null || isEarlier(next, from) ? [next, null] : [from, next];
-}

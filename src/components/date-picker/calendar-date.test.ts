@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { createDateRules, extendRange, formatDate, getInitialDay, getWeeks, moveDay, parseDate } from "./calendar-date";
+import { createDateRules, formatDate, getInitialDay, getWeeks, moveDay, parseDate } from "./calendar-date";
+import { extendRange } from "./extend-range";
 import { clampMonth, compareMonths, isMonthDisabled, moveMonth, shiftMonth } from "./month-value";
 
 const day = (value: string) => parseDate(value)!;

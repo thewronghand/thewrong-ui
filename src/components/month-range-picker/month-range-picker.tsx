@@ -1,7 +1,7 @@
 import { useState, type RefObject } from "react";
 
 import type { MonthValue } from "@/components/date-picker";
-import { extendRange } from "@/components/date-picker/calendar-date";
+import { extendRange } from "@/components/date-picker/extend-range";
 import { MonthGrid } from "@/components/date-picker/MonthGrid";
 import { compareMonths, isMonthDisabled, type MonthLimits } from "@/components/date-picker/month-value";
 import { Picker, type PickerProps } from "@/components/date-picker/Picker";

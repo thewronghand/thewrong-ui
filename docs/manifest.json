@@ -643,8 +643,7 @@
       "file": "docs/components/month-range-picker.md",
       "peers": [
         "motion",
-        "@floating-ui/react",
-        "date-fns"
+        "@floating-ui/react"
       ],
       "exports": [
         "MonthRangePicker"

@@ -8,7 +8,7 @@
 import { MonthRangePicker } from "@thewrong/ui/month-range-picker";
 ```
 
-함께 설치할 패키지: `motion`, `@floating-ui/react`, `date-fns`
+함께 설치할 패키지: `motion`, `@floating-ui/react`
 
 ## 언제 어떻게 쓰나
 
