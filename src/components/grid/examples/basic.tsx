@@ -1,7 +1,7 @@
 import { Card } from "@thewrong/ui/card";
 import { Grid } from "@thewrong/ui/grid";
 
-/** 세 칸 */
+/** Three columns */
 export default function Example() {
   return (
     <Grid columns={3} gap="small">

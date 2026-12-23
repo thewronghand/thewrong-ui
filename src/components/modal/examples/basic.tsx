@@ -3,21 +3,21 @@ import { StandardModal } from "@thewrong/ui/modal";
 import { Textarea } from "@thewrong/ui/textarea";
 import { useState } from "react";
 
-/** 폼 대화상자 */
+/** Form dialog */
 export default function Example() {
   const [isOpen, setIsOpen] = useState(false);
   const close = () => setIsOpen(false);
   return (
     <>
-      <Button size="small" variant="tertiary" onClick={() => setIsOpen(true)}>열기</Button>
+      <Button size="small" variant="tertiary" onClick={() => setIsOpen(true)}>Open</Button>
       <StandardModal
         open={isOpen}
         onOpenChange={setIsOpen}
-        title="주문 메모"
-        primaryAction={{ label: "저장", onClick: close }}
-        secondaryAction={{ label: "취소", onClick: close }}
+        title="Order note"
+        primaryAction={{ label: "Save", onClick: close }}
+        secondaryAction={{ label: "Cancel", onClick: close }}
       >
-        <Textarea label="메모" placeholder="배송할 때 알아야 할 것" />
+        <Textarea label="Note" placeholder="Anything the courier should know" />
       </StandardModal>
     </>
   );

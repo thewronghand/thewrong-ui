@@ -2,9 +2,9 @@ import { Chip } from "@thewrong/ui/chip";
 import { Stack } from "@thewrong/ui/stack";
 import { useState } from "react";
 
-/** 지우기 */
+/** Remove one by one */
 export default function Example() {
-  const [names, setNames] = useState(["서울", "부산", "대구"]);
+  const [names, setNames] = useState(["Seoul", "Busan", "Daegu"]);
   return (
     <Stack direction="row" gap="small" wrap="wrap">
       {names.map((name) => (

@@ -7,7 +7,7 @@ import { FRAMED, Frame } from "./Frame";
  * 여기에 없는 컴포넌트도 맨 뒤에 나오므로, 새로 만들었을 때 꼭 고칠 필요는 없다.
  */
 const WIDTHS: Record<string, number> = {
-  button: 240, "icon-button": 120, badge: 200, switch: 80, checkbox: 90, "toggle-button": 110, "button-group": 150, "segmented-control": 150, chip: 200,
+  button: 240, "icon-button": 120, badge: 200, switch: 80, checkbox: 90, "toggle-button": 110, "button-group": 205, "segmented-control": 165, chip: 200,
   kbd: 80, "status-dot": 130, avatar: 140, rating: 130, input: 190, select: 160, autocomplete: 160, "number-input": 130, "tag-input": 230,
   "date-input": 160, "time-picker": 130, "date-picker": 140, "month-range-picker": 150, slider: 160, "range-slider": 160, progress: 150, "level-meter": 170,
   menu: 90, popover: 110, tooltip: 110, "info-tooltip": 90, modal: 90, drawer: 90, lightbox: 110, "command-palette": 130, toast: 90, "action-toast": 110,

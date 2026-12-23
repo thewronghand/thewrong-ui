@@ -3,17 +3,17 @@ import { Stack } from "@thewrong/ui/stack";
 import { StatusDot } from "@thewrong/ui/status-dot";
 
 /**
- * 크기와 상태
+ * Sizes and status
  *
- * 사진이 없거나 불러오지 못하면 이름의 앞 글자를 보여 준다.
+ * Falls back to initials when there is no photo or it fails to load.
  */
 export default function Example() {
   return (
     <Stack direction="row" gap="small">
-      <Avatar name="김서연" size="mini" />
-      <Avatar name="김서연" size="small" shape="square" />
-      <Avatar name="김서연" size="medium" />
-      <Avatar name="김서연" size="large" indicator={<StatusDot color="success" aria-label="접속 중" />} />
+      <Avatar name="Maya Chen" size="mini" />
+      <Avatar name="Maya Chen" size="small" shape="square" />
+      <Avatar name="Maya Chen" size="medium" />
+      <Avatar name="Maya Chen" size="large" indicator={<StatusDot color="success" aria-label="Online" />} />
     </Stack>
   );
 }

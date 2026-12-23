@@ -1,6 +1,6 @@
 import { UnstyledButton } from "@thewrong/ui/unstyled-button";
 
-/** 모양을 직접 정하는 버튼 */
+/** A button you style yourself */
 export default function Example() {
-  return <UnstyledButton style={{ textDecoration: "underline", textUnderlineOffset: 4 }}>모양 없는 버튼</UnstyledButton>;
+  return <UnstyledButton style={{ textDecoration: "underline", textUnderlineOffset: 4 }}>No styles attached</UnstyledButton>;
 }

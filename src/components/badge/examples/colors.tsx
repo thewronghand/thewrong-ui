@@ -4,9 +4,9 @@ import { Stack } from "@thewrong/ui/stack";
 const COLORS = ["primary", "secondary", "success", "warning", "error", "info", "neutral"] as const;
 
 /**
- * 색
+ * Colors
  *
- * `fill`은 눈에 띄어야 하는 하나에, `weak`는 목록에 여러 개가 있을 때 쓴다.
+ * Use `fill` for the one that must stand out and `weak` when a list has many.
  */
 export default function Example() {
   return (

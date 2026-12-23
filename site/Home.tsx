@@ -47,22 +47,24 @@ export function Home() {
   return (
     <div className="mx-auto flex max-w-[1900px] flex-col gap-5 p-4 md:p-6">
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5 pt-4 pb-3">
-        <div className="flex max-w-xl flex-col gap-3">
-          <Logo className="-ml-1 size-20" />
-          <Heading level={1} size="xlarge" lang="en">
-            Two <span className="underline decoration-error decoration-wavy decoration-2 underline-offset-4">wrongs</span> don't make a right. {components.length} do.
-          </Heading>
-          <Text color="muted">꺼내 쓰는 React 컴포넌트 {components.length}개. 테마를 고르면 이 페이지 전체가 바뀝니다.</Text>
+        <div className="flex max-w-2xl flex-col gap-3">
+          <div className="flex items-center gap-3 md:gap-4">
+            <Logo className="-ml-1 size-12 shrink-0 md:size-20" />
+            <Heading level={1} size="xlarge" className="text-balance">
+              What could possibly go <span className="underline decoration-error decoration-wavy decoration-2 underline-offset-4">wrong</span>?
+            </Heading>
+          </div>
+          <Text color="muted">{components.length} React components, ready to use. Pick a theme and watch the whole page change.</Text>
           <div className="flex flex-wrap gap-2">
-            <Button as="a" href="#editor" size="small" leadingIcon={<Paintbrush size={16} />}>모양 바꿔 보기</Button>
-            <Button as="a" href="#choosing" size="small" appearance="outlined">컴포넌트 고르기</Button>
+            <Button as="a" href="#editor" size="small" leadingIcon={<Paintbrush size={16} />}>Open the style editor</Button>
+            <Button as="a" href="#choosing" size="small" appearance="outlined">Choose a component</Button>
           </div>
         </div>
-        <div className="w-full max-w-md"><Code title="설치" code={'npm install @thewrong/ui\n\nimport "@thewrong/ui/styles.css";'} /></div>
+        <div className="w-full max-w-md"><Code title="Install" code={'npm install @thewrong/ui\n\nimport "@thewrong/ui/styles.css";'} /></div>
       </div>
-      <Heading level={2}>모든 컴포넌트</Heading>
+      <Heading level={2}>All components</Heading>
       <Board />
-      <Heading level={2} className="mt-8">조합하면</Heading>
+      <Heading level={2} className="mt-8">Put together</Heading>
       <Wall />
       <NameTag />
     </div>

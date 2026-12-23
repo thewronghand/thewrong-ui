@@ -2,14 +2,14 @@ import { IconButton } from "@thewrong/ui/icon-button";
 import { Menu } from "@thewrong/ui/menu";
 import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 
-/** 더 보기 */
+/** More */
 export default function Example() {
   return (
     <Menu
-      trigger={<IconButton aria-label="더 보기" size="small" appearance="outlined"><MoreHorizontal /></IconButton>}
+      trigger={<IconButton aria-label="More" size="small" appearance="outlined"><MoreHorizontal /></IconButton>}
       items={[
-        { label: "이름 바꾸기", icon: <Pencil />, onSelect: () => {} },
-        { label: "지우기", icon: <Trash2 />, isDanger: true, onSelect: () => {} },
+        { label: "Rename", icon: <Pencil />, onSelect: () => {} },
+        { label: "Delete", icon: <Trash2 />, isDanger: true, onSelect: () => {} },
       ]}
     />
   );

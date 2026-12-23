@@ -1,7 +1,7 @@
 import { Skeleton } from "@thewrong/ui/skeleton";
 import { Stack } from "@thewrong/ui/stack";
 
-/** 글이 들어올 자리 */
+/** Placeholder for text */
 export default function Example() {
   return (
     <Stack gap="small">

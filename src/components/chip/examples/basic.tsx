@@ -2,11 +2,11 @@ import { Chip } from "@thewrong/ui/chip";
 import { Stack } from "@thewrong/ui/stack";
 import { useState } from "react";
 
-const ALL = ["가방", "생활", "문구"];
+const ALL = ["Bags", "Home", "Office"];
 
-/** 여러 개 고르기 */
+/** Pick several */
 export default function Example() {
-  const [picked, setPicked] = useState(["가방"]);
+  const [picked, setPicked] = useState(["Bags"]);
   return (
     <Stack direction="row" gap="small">
       {ALL.map((name) => (

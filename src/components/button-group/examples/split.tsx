@@ -5,19 +5,19 @@ import { Menu } from "@thewrong/ui/menu";
 import { ChevronDown } from "lucide-react";
 
 /**
- * 분할 버튼
+ * Split button
  *
- * 자주 쓰는 동작은 바로 누르고 나머지는 메뉴로 연다.
+ * One click for the usual action, a menu for the rest.
  */
 export default function Example() {
   return (
-    <ButtonGroup aria-label="저장">
-      <Button>저장</Button>
+    <ButtonGroup aria-label="Save">
+      <Button>Save</Button>
       <Menu
-        trigger={<IconButton aria-label="다른 저장 방법" variant="primary" appearance="filled"><ChevronDown /></IconButton>}
+        trigger={<IconButton aria-label="More ways to save" variant="primary" appearance="filled"><ChevronDown /></IconButton>}
         items={[
-          { label: "다른 이름으로 저장", onSelect: () => {} },
-          { label: "저장하고 닫기", onSelect: () => {} },
+          { label: "Save as", onSelect: () => {} },
+          { label: "Save and close", onSelect: () => {} },
         ]}
       />
     </ButtonGroup>

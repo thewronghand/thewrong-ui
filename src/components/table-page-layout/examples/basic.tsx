@@ -6,17 +6,17 @@ interface Stock {
   name: string;
   left: number;
 }
-const STOCKS: Stock[] = [{ name: "가방", left: 12 }, { name: "머그컵", left: 3 }];
+const STOCKS: Stock[] = [{ name: "Bags", left: 12 }, { name: "Mugs", left: 3 }];
 const COLUMNS: TableColumn<Stock>[] = [
-  { key: "name", header: "상품", accessor: (row) => row.name },
-  { key: "left", header: "남은 수", accessor: (row) => row.left },
+  { key: "name", header: "Products", accessor: (row) => row.name },
+  { key: "left", header: "In stock", accessor: (row) => row.left },
 ];
 
-/** 제목과 표가 있는 화면 */
+/** Screen with a title and a table */
 export default function Example() {
   return (
     <TablePageLayout>
-      <PageTitle title="재고 관리" />
+      <PageTitle title="Inventory" />
       <MiniTable data={STOCKS} columns={COLUMNS} />
     </TablePageLayout>
   );

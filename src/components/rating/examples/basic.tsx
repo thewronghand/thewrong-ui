@@ -1,6 +1,6 @@
 import { Rating } from "@thewrong/ui/rating";
 
-/** 별점 */
+/** Star rating */
 export default function Example() {
   return <Rating defaultValue={4} size="small" />;
 }

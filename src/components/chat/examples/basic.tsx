@@ -1,11 +1,11 @@
 import { ChatMessage, ChatMessageList } from "@thewrong/ui/chat";
 
-/** 주고받은 말 */
+/** A conversation */
 export default function Example() {
   return (
     <ChatMessageList>
-      <ChatMessage author="서연">버튼을 키울까요?</ChatMessage>
-      <ChatMessage side="sent" status="읽음">좋아요</ChatMessage>
+      <ChatMessage author="Maya">Make the button bigger?</ChatMessage>
+      <ChatMessage side="sent" status="Read">Go for it</ChatMessage>
     </ChatMessageList>
   );
 }

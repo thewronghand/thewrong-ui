@@ -1,14 +1,14 @@
 import { MultiSelect } from "@thewrong/ui/select";
 import { useState } from "react";
 
-const TEAMS = ["디자인", "개발", "운영", "마케팅"].map((name) => ({ value: name, label: name }));
+const TEAMS = ["Design", "Engineering", "Operations", "Marketing"].map((name) => ({ value: name, label: name }));
 
 /**
- * 여러 개 고르기
+ * Pick several
  *
- * 고른 이름이 칸보다 길어지면 "3개 선택"으로 줄어든다.
+ * When the names outgrow the field, they collapse into a count.
  */
 export default function Example() {
-  const [teams, setTeams] = useState(["디자인", "개발"]);
-  return <MultiSelect aria-label="팀" options={TEAMS} value={teams} onValueChange={setTeams} showSelectAll />;
+  const [teams, setTeams] = useState(["Design", "Engineering"]);
+  return <MultiSelect aria-label="Team" options={TEAMS} value={teams} onValueChange={setTeams} showSelectAll />;
 }

@@ -39,7 +39,7 @@ function useScrollToSection(page: string, section: string, isReady: boolean) {
 
 const categories = [...new Set(entries.map(({ category }) => category))];
 const sections = [
-  { label: "문서", items: topics.map(({ name, title }) => ({ value: name, label: title, href: `#${name}` })) },
+  { label: "Docs", items: topics.map(({ name, title }) => ({ value: name, label: title, href: `#${name}` })) },
   ...categories.map((category) => ({
     label: category,
     items: entries.filter((entry) => entry.category === category).map(({ name, title }) => ({ value: name, label: title, href: `#${name}` })),
@@ -57,7 +57,7 @@ function Layout({ page, children }: { page: string; children: ReactNode }) {
   return (
     <div className="mx-auto flex w-full max-w-[1200px] gap-10 px-4 md:px-6">
       <div ref={list} className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-52 shrink-0 overflow-y-auto py-6 lg:block">
-        <SideNav aria-label="문서와 컴포넌트" sections={sections} value={page} />
+        <SideNav aria-label="Docs and components" sections={sections} value={page} />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-10 py-8">{children}</div>
     </div>
@@ -97,13 +97,13 @@ export function ComponentPage({ entry, section }: { entry: Entry; section: strin
             <Badge variant="weak">{category}</Badge>
           </div>
           {styleable.some((item) => item.name === name) && (
-            <Button as="a" href={`#editor--${name}`} size="small" appearance="outlined" leadingIcon={<Paintbrush size={16} />}>모양 바꾸기</Button>
+            <Button as="a" href={`#editor--${name}`} size="small" appearance="outlined" leadingIcon={<Paintbrush size={16} />}>Edit style</Button>
           )}
         </div>
-        <Text color="muted">{summary}</Text>
+        <Text color="muted" lang="ko">{summary}</Text>
       </header>
       {name in { hooks: 1, lib: 1, theme: 1 } ? null : <Examples key={name} name={name} />}
-      {body === undefined ? <Skeleton className="h-96 w-full" /> : <Markdown text={body} page={name} />}
+      {body === undefined ? <Skeleton className="h-96 w-full" /> : <div lang="ko" className="contents"><Markdown text={body} page={name} /></div>}
     </Layout>
   );
 }
@@ -112,5 +112,5 @@ export function ComponentPage({ entry, section }: { entry: Entry; section: strin
 export function TopicPage({ name, file, section }: { name: string; file: string; section: string }) {
   const text = useDocument(file);
   useScrollToSection(name, section, text !== undefined);
-  return <Layout page={name}>{text === undefined ? <Skeleton className="h-96 w-full" /> : <Markdown text={text} page={name} />}</Layout>;
+  return <Layout page={name}>{text === undefined ? <Skeleton className="h-96 w-full" /> : <div lang="ko" className="contents"><Markdown text={text} page={name} /></div>}</Layout>;
 }

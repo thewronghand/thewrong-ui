@@ -4,16 +4,16 @@ import toast from "react-hot-toast";
 
 const upload = () => new Promise((resolve) => setTimeout(resolve, 1500));
 
-/** 실패와 진행 */
+/** Failure and progress */
 export default function Example() {
   return (
     <Stack direction="row" gap="small" wrap="wrap">
-      <Button variant="tertiary" onClick={() => toast.error("저장하지 못했습니다")}>실패</Button>
+      <Button variant="tertiary" onClick={() => toast.error("Could not save")}>Fail</Button>
       <Button
         variant="tertiary"
-        onClick={() => toast.promise(upload(), { loading: "올리는 중", success: "올렸습니다", error: "올리지 못했습니다" })}
+        onClick={() => toast.promise(upload(), { loading: "Uploading", success: "Uploaded", error: "Upload failed" })}
       >
-        진행
+        Upload
       </Button>
     </Stack>
   );

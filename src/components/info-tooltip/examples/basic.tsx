@@ -1,6 +1,6 @@
 import { InfoTooltip } from "@thewrong/ui/info-tooltip";
 
-/** 라벨 옆 도움말 */
+/** Help next to a label */
 export default function Example() {
-  return <InfoTooltip content="지난 30일의 평균입니다." />;
+  return <InfoTooltip content="Average of the last 30 days." />;
 }

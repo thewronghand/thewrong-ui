@@ -1,6 +1,6 @@
 import { Switch } from "@thewrong/ui/switch";
 
-/** 켜고 끄기 */
+/** On and off */
 export default function Example() {
-  return <Switch defaultChecked aria-label="알림" />;
+  return <Switch defaultChecked aria-label="Notifications" />;
 }

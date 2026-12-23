@@ -4,14 +4,14 @@ import { Stack } from "@thewrong/ui/stack";
 import { Text } from "@thewrong/ui/text";
 import { useState } from "react";
 
-/** 줄 수에 맞춰 움직이기 */
+/** Follow the number of lines */
 export default function Example() {
   const [count, setCount] = useState(1);
   return (
     <Stack gap="small">
-      <Button size="mini" variant="tertiary" onClick={() => setCount((count % 3) + 1)}>줄 바꾸기</Button>
+      <Button size="mini" variant="tertiary" onClick={() => setCount((count % 3) + 1)}>Change lines</Button>
       <AnimatedHeight>
-        {Array.from({ length: count }, (_, index) => <Text key={index} size="small">{index + 1}번째 줄</Text>)}
+        {Array.from({ length: count }, (_, index) => <Text key={index} size="small">Line {index + 1}</Text>)}
       </AnimatedHeight>
     </Stack>
   );

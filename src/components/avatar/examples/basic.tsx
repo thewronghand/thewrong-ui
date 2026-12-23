@@ -1,8 +1,8 @@
 import { Avatar, AvatarGroup } from "@thewrong/ui/avatar";
 
-const PEOPLE = ["김서연", "박지훈", "이도윤", "최하린"];
+const PEOPLE = ["Maya Chen", "Leo Park", "Nora Diaz", "Sam Reed"];
 
-/** 겹쳐 놓기 */
+/** Stacked */
 export default function Example() {
   return (
     <AvatarGroup max={3} size="small">

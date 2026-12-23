@@ -1,16 +1,16 @@
 import { ChatComposer, ChatMessage, ChatMessageList } from "@thewrong/ui/chat";
 import { useState } from "react";
 
-/** 보내기 */
+/** Sending messages */
 export default function Example() {
-  const [sent, setSent] = useState(["내일 10시에 볼까요?"]);
+  const [sent, setSent] = useState(["Tomorrow at 10?"]);
   return (
     <div>
       <ChatMessageList style={{ height: 220 }}>
-        <ChatMessage author="서연">회의 시간을 정해요.</ChatMessage>
+        <ChatMessage author="Maya">Let's pick a time to meet.</ChatMessage>
         {sent.map((text, index) => <ChatMessage key={index} side="sent">{text}</ChatMessage>)}
       </ChatMessageList>
-      <ChatComposer placeholder="메시지" onSend={(text) => setSent([...sent, text])} />
+      <ChatComposer placeholder="Message" onSend={(text) => setSent([...sent, text])} />
     </div>
   );
 }

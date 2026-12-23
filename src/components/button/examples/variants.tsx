@@ -4,9 +4,9 @@ import { Stack } from "@thewrong/ui/stack";
 const VARIANTS = ["primary", "secondary", "tertiary", "danger"] as const;
 
 /**
- * 색과 채움
+ * Color and fill
  *
- * `variant`는 색의 역할, `appearance`는 채우는 정도다. 되돌릴 수 없는 동작에는 `danger`를 쓴다.
+ * `variant` sets the role, `appearance` sets the fill. Use `danger` for actions that cannot be undone.
  */
 export default function Example() {
   return (

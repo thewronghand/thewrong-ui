@@ -1,6 +1,6 @@
 import { TypingDots } from "@thewrong/ui/typing-dots";
 
-/** 답을 쓰는 중 */
+/** Someone is typing */
 export default function Example() {
-  return <TypingDots label="입력 중" />;
+  return <TypingDots label="Typing" />;
 }

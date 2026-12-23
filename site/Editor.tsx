@@ -11,7 +11,7 @@ import { Select } from "@thewrong/ui/select";
 import { Switch } from "@thewrong/ui/switch";
 import { Tabs } from "@thewrong/ui/tabs";
 import { Heading, Text } from "@thewrong/ui/text";
-import { describeContrastProblem } from "@thewrong/ui/theme";
+import type { ContrastProblem } from "@thewrong/ui/theme";
 import { ThemeScope } from "@thewrong/ui/theme-scope";
 import { Plus } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -26,12 +26,12 @@ import { toCode, type Place } from "./theme-code";
 import { useExamples } from "./use-examples";
 
 const TABS = [
-  { value: "all", label: "전체", content: "받은 알림 12개" },
-  { value: "unread", label: "읽지 않음", content: "읽지 않은 알림 3개" },
+  { value: "all", label: "All", content: "12 notifications" },
+  { value: "unread", label: "Unread", content: "3 unread notifications" },
 ];
 const PERIODS = [
-  { value: "day", label: "매일" },
-  { value: "week", label: "매주" },
+  { value: "day", label: "Daily" },
+  { value: "week", label: "Weekly" },
 ];
 
 /** 테마 전체를 바꿀 때 보는 견본. */
@@ -40,37 +40,37 @@ function Sample() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Heading level={3}>주문 관리</Heading>
-        <IconButton aria-label="주문 추가" appearance="outlined" size="small"><Plus /></IconButton>
+        <Heading level={3}>Orders</Heading>
+        <IconButton aria-label="Add order" appearance="outlined" size="small"><Plus /></IconButton>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Button size="small">저장</Button>
-        <Button size="small" variant="secondary">취소</Button>
-        <Button size="small" appearance="outlined">내보내기</Button>
-        <Button size="small" variant="danger">삭제</Button>
-        <Button size="small" disabled>비활성</Button>
+        <Button size="small">Save</Button>
+        <Button size="small" variant="secondary">Cancel</Button>
+        <Button size="small" appearance="outlined">Export</Button>
+        <Button size="small" variant="danger">Delete</Button>
+        <Button size="small" disabled>Disabled</Button>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Badge color="primary">신규</Badge>
-        <Badge color="success" variant="weak">완료</Badge>
-        <Badge color="warning" variant="weak">확인 필요</Badge>
-        <Badge color="error" variant="weak">실패</Badge>
-        <Badge color="info" variant="weak">안내</Badge>
+        <Badge color="primary">New</Badge>
+        <Badge color="success" variant="weak">Done</Badge>
+        <Badge color="warning" variant="weak">Needs review</Badge>
+        <Badge color="error" variant="weak">Failed</Badge>
+        <Badge color="info" variant="weak">Info</Badge>
       </div>
-      <Card title="알림 설정" description="받을 소식과 시간을 고릅니다.">
+      <Card title="Notification settings" description="Choose what you hear about and when.">
         <div className="flex flex-col gap-3">
-          <Tabs items={TABS} aria-label="알림 종류" />
-          <Input size="small" aria-label="이메일" placeholder="you@example.com" />
-          <SegmentedControl value={period} onValueChange={setPeriod} options={PERIODS} aria-label="주기" />
+          <Tabs items={TABS} aria-label="Notification types" />
+          <Input size="small" aria-label="Email" placeholder="you@example.com" />
+          <SegmentedControl value={period} onValueChange={setPeriod} options={PERIODS} aria-label="Frequency" />
           <div className="flex flex-wrap items-center gap-4">
-            <Checkbox.Line defaultChecked label="이메일로 받기" />
-            <Switch defaultChecked aria-label="알림" />
+            <Checkbox.Line defaultChecked label="Send by email" />
+            <Switch defaultChecked aria-label="Notifications" />
           </div>
-          <Progress value={64} aria-label="저장 공간" />
+          <Progress value={64} aria-label="Storage" />
         </div>
       </Card>
-      <Alert color="success" title="저장했습니다">바뀐 설정은 바로 적용됩니다.</Alert>
-      <Alert color="error" title="결제하지 못했습니다">카드 정보를 확인해 주세요.</Alert>
+      <Alert color="success" title="Saved">Your changes are live.</Alert>
+      <Alert color="error" title="Payment failed">Check your card details and try again.</Alert>
     </div>
   );
 }
@@ -154,6 +154,13 @@ function PartPreview({ component, examples }: { component: string; examples: Exa
   );
 }
 
+/** 라이브러리의 안내는 한국어라 사이트에서는 따로 적는다. */
+function describeProblem({ mode, foreground, background, ratio, minimum }: ContrastProblem): string {
+  const place = `${mode === "light" ? "Light" : "Dark"}: ${foreground} on ${background}`;
+  if (ratio === undefined) return `${place} could not be measured. Check it yourself if the color is not six-digit hex.`;
+  return `${place} is ${(Math.floor(ratio * 100) / 100).toFixed(2)}:1. It should be at least ${minimum}:1.`;
+}
+
 const firstPlace = (component: string): Place => ({ slot: slotsOf(component)[0]!, selector: "base", state: "" });
 const COMPONENTS = styleable.map(({ name, title, category }) => ({ value: name, label: title, trailing: category }));
 
@@ -172,13 +179,13 @@ export function Editor({ section }: { section: string }) {
     <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-6 p-4 md:p-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <Heading level={1} size="large">스타일 편집기</Heading>
-          <Text color="muted">색과 모양을 바꾸면 아래에 테마 파일이 만들어집니다. 복사해서 앱에 넣으면 똑같이 보입니다.</Text>
+          <Heading level={1} size="large">Style editor</Heading>
+          <Text color="muted">Change colors and shapes, then copy the theme file below into your app.</Text>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button size="small" appearance="outlined" disabled={isEmptyDraft(draft)} onClick={() => setDraft(EMPTY_DRAFT)}>모두 되돌리기</Button>
+          <Button size="small" appearance="outlined" disabled={isEmptyDraft(draft)} onClick={() => setDraft(EMPTY_DRAFT)}>Reset all</Button>
           <Button size="small" disabled={isEmptyDraft(draft) && theme !== MY_THEME} onClick={() => setTheme(theme === MY_THEME ? "default" : MY_THEME)}>
-            {theme === MY_THEME ? "사이트에서 끄기" : "사이트 전체에 입혀 보기"}
+            {theme === MY_THEME ? "Remove from this site" : "Try it on this site"}
           </Button>
         </div>
       </div>
@@ -186,15 +193,15 @@ export function Editor({ section }: { section: string }) {
       <div className="grid items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
         <div data-editor-panel="" className="flex min-w-0 flex-col gap-5 rounded-surface border border-border-subtle bg-bg-surface p-4 lg:sticky lg:top-18 lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto">
           <SegmentedControl
-            aria-label="바꿀 범위"
+            aria-label="What to change"
             value={isPart ? "part" : "all"}
             onValueChange={(value) => (location.hash = value === "part" ? `editor--${component}` : "editor")}
-            options={[{ value: "all", label: "테마 전체" }, { value: "part", label: "컴포넌트 하나" }]}
+            options={[{ value: "all", label: "Whole theme" }, { value: "part", label: "One component" }]}
           />
           {isPart ? (
             <>
-              <Select aria-label="컴포넌트" size="small" searchable options={COMPONENTS} value={component} onValueChange={(name) => name && (location.hash = `editor--${name}`)} />
-              <Switch size="small" checked={isPicking} onCheckedChange={setIsPicking} label="미리보기에서 눌러 고르기" />
+              <Select aria-label="Component" size="small" searchable options={COMPONENTS} value={component} onValueChange={(name) => name && (location.hash = `editor--${name}`)} />
+              <Switch size="small" checked={isPicking} onCheckedChange={setIsPicking} label="Click the preview to select" />
               <EditorPart component={component} place={place} onPlaceChange={setPlace} isPreviewReady={examples !== undefined} />
               {isPicking && <Picker component={component} onPick={setPlace} />}
             </>
@@ -205,14 +212,14 @@ export function Editor({ section }: { section: string }) {
         <div className="@container flex min-w-0 flex-col gap-4">
           {isPart ? <PartPreview key={component} component={component} examples={examples} /> : <BothModes><Sample /></BothModes>}
           {problems.length > 0 && (
-            <Alert color="warning" title={`읽기 어려운 색 ${problems.length}곳`}>
-              {problems.map((problem) => <div key={describeContrastProblem(problem)}>{describeContrastProblem(problem)}</div>)}
+            <Alert color="warning" title={`Hard to read: ${problems.length}`}>
+              {problems.map((problem) => <div key={describeProblem(problem)}>{describeProblem(problem)}</div>)}
             </Alert>
           )}
           <Code title="theme.mjs" code={toCode(draft, MY_THEME)} />
-          <Code title="CSS로 만들기" code={`npx @thewrong/ui theme theme.mjs --out theme.css`} />
+          <Code title="Build the CSS" code={`npx @thewrong/ui theme theme.mjs --out theme.css`} />
           <Text size="small" color="muted">
-            만든 CSS는 styles.css 다음에 불러오고 {`<html data-theme="${MY_THEME}">`}로 켭니다. 자세한 것은 <a href="#theme" className="text-primary-fg underline underline-offset-4">테마 만들기</a>에 있습니다.
+            Load the CSS after styles.css and turn it on with {`<html data-theme="${MY_THEME}">`}. See <a href="#theme" className="text-primary-fg underline underline-offset-4">Making a theme</a> for more.
           </Text>
         </div>
       </div>

@@ -1,12 +1,12 @@
 import { Checkbox } from "@thewrong/ui/checkbox";
 import { Stack } from "@thewrong/ui/stack";
 
-/** 선택과 동의 */
+/** Select and agree */
 export default function Example() {
   return (
     <Stack direction="row" gap="small">
-      <Checkbox.Line aria-label="선택" defaultChecked />
-      <Checkbox.Circle aria-label="동의" defaultChecked />
+      <Checkbox.Line aria-label="Select" defaultChecked />
+      <Checkbox.Circle aria-label="Agree" defaultChecked />
     </Stack>
   );
 }

@@ -1,13 +1,13 @@
 import { Accordion } from "@thewrong/ui/accordion";
 
-/** 자주 묻는 질문 */
+/** FAQ */
 export default function Example() {
   return (
     <Accordion
       defaultValue={["ship"]}
       items={[
-        { value: "ship", title: "언제 도착하나요?", content: "보통 이틀 걸립니다." },
-        { value: "back", title: "반품할 수 있나요?", content: "7일 안에 신청하세요." },
+        { value: "ship", title: "When will it arrive?", content: "Usually within two days." },
+        { value: "back", title: "Can I return it?", content: "Yes, within 7 days." },
       ]}
     />
   );

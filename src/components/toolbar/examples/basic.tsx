@@ -1,12 +1,12 @@
 import { Button } from "@thewrong/ui/button";
 import { Toolbar } from "@thewrong/ui/toolbar";
 
-/** 표 위의 막대 */
+/** Bar above a table */
 export default function Example() {
   return (
     <Toolbar>
-      <Toolbar.Title>주문 47건</Toolbar.Title>
-      <Toolbar.Right><Button size="small">주문 추가</Button></Toolbar.Right>
+      <Toolbar.Title>47 orders</Toolbar.Title>
+      <Toolbar.Right><Button size="small">Add order</Button></Toolbar.Right>
     </Toolbar>
   );
 }

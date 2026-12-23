@@ -4,9 +4,9 @@ import { useState } from "react";
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
- * 저장하는 동안 막기
+ * Block repeat clicks while saving
  *
- * `loading`은 포커스를 유지한 채 다시 누르는 것을 막는다. `disabled`를 주면 포커스가 빠진다.
+ * `loading` blocks repeat clicks and keeps focus. `disabled` drops it.
  */
 export default function Example() {
   const [isSaving, setIsSaving] = useState(false);
@@ -15,5 +15,5 @@ export default function Example() {
     await wait(1500);
     setIsSaving(false);
   };
-  return <Button loading={isSaving} onClick={save}>{isSaving ? "저장 중" : "저장"}</Button>;
+  return <Button loading={isSaving} onClick={save}>{isSaving ? "Saving" : "Save"}</Button>;
 }

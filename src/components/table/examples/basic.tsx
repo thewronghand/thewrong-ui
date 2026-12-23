@@ -5,15 +5,15 @@ interface Stock {
   left: number;
 }
 const STOCKS: Stock[] = [
-  { name: "가방", left: 12 },
-  { name: "머그컵", left: 3 },
+  { name: "Bags", left: 12 },
+  { name: "Mugs", left: 3 },
 ];
 const COLUMNS: TableColumn<Stock>[] = [
-  { key: "name", header: "상품", accessor: (row) => row.name },
-  { key: "left", header: "남은 수", accessor: (row) => row.left, align: "right" },
+  { key: "name", header: "Products", accessor: (row) => row.name },
+  { key: "left", header: "In stock", accessor: (row) => row.left, align: "right" },
 ];
 
-/** 작은 표 */
+/** Small table */
 export default function Example() {
   return <MiniTable data={STOCKS} columns={COLUMNS} />;
 }

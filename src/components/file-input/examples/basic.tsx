@@ -1,6 +1,6 @@
 import { FileInput } from "@thewrong/ui/file-input";
 
-/** 끌어다 놓기 */
+/** Drag and drop */
 export default function Example() {
-  return <FileInput label="파일 고르기" description="5MB 이하" />;
+  return <FileInput label="Choose a file" description="Up to 5 MB" />;
 }

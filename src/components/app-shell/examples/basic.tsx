@@ -3,13 +3,13 @@ import { SideNav } from "@thewrong/ui/side-nav";
 import { Text } from "@thewrong/ui/text";
 import { Home, Inbox } from "lucide-react";
 
-const SECTIONS = [{ items: [{ value: "home", label: "홈", icon: <Home /> }, { value: "orders", label: "주문", icon: <Inbox /> }] }];
+const SECTIONS = [{ items: [{ value: "home", label: "Home", icon: <Home /> }, { value: "orders", label: "Orders", icon: <Inbox /> }] }];
 
-/** 머리글과 옆 메뉴 */
+/** Header and side menu */
 export default function Example() {
   return (
-    <AppShell header={<Text weight="semibold">내 작업실</Text>} sidebar={<SideNav aria-label="메뉴" sections={SECTIONS} value="home" />}>
-      <Text>본문</Text>
+    <AppShell header={<Text weight="semibold">My workspace</Text>} sidebar={<SideNav aria-label="Menu" sections={SECTIONS} value="home" />}>
+      <Text>Content</Text>
     </AppShell>
   );
 }

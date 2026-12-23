@@ -3,11 +3,11 @@ import { List, ListItem } from "@thewrong/ui/list";
 import { useState } from "react";
 
 const MAILS = [
-  { id: "a", title: "12월 정산 안내", from: "회계팀", isNew: true },
-  { id: "b", title: "연말 휴무 일정", from: "운영팀", isNew: false },
+  { id: "a", title: "December statement", from: "Finance", isNew: true },
+  { id: "b", title: "Holiday schedule", from: "Operations", isNew: false },
 ];
 
-/** 누르는 항목 */
+/** Clickable items */
 export default function Example() {
   const [openId, setOpenId] = useState("a");
   return (
@@ -16,7 +16,7 @@ export default function Example() {
         <ListItem
           key={mail.id}
           description={mail.from}
-          trailing={mail.isNew && <Badge size="small" color="primary">새 글</Badge>}
+          trailing={mail.isNew && <Badge size="small" color="primary">New</Badge>}
           isSelected={mail.id === openId}
           onClick={() => setOpenId(mail.id)}
         >

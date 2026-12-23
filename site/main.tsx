@@ -25,9 +25,9 @@ const go = (page: string) => () => {
   location.hash = page;
 };
 const COMMANDS = [
-  { label: "페이지", items: [{ value: "home", label: "모든 컴포넌트", onSelect: go("") }, { value: "editor", label: "스타일 편집기", onSelect: go("editor") }] },
-  { label: "문서", items: topics.map(({ name, title, summary }) => ({ value: name, label: title, description: summary, onSelect: go(name) })) },
-  { label: "컴포넌트", items: entries.map(({ name, title, summary, exports }) => ({ value: name, label: title, description: summary, keywords: exports, onSelect: go(name) })) },
+  { label: "Pages", items: [{ value: "home", label: "All components", onSelect: go("") }, { value: "editor", label: "Style editor", onSelect: go("editor") }] },
+  { label: "Docs", items: topics.map(({ name, title, summary }) => ({ value: name, label: title, keywords: [summary], onSelect: go(name) })) },
+  { label: "Components", items: entries.map(({ name, title, summary, exports }) => ({ value: name, label: title, keywords: [...exports, summary], onSelect: go(name) })) },
 ];
 
 function Header() {
@@ -35,26 +35,26 @@ function Header() {
   const [isFinding, setIsFinding] = useState(false);
   const options = [
     ...THEME_NAMES.map((name) => ({ value: name, label: name })),
-    ...(theme === MY_THEME || !isEmptyDraft(draft) ? [{ value: MY_THEME, label: "내 테마" }] : []),
+    ...(theme === MY_THEME || !isEmptyDraft(draft) ? [{ value: MY_THEME, label: "My theme" }] : []),
   ];
   return (
     <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border-subtle bg-bg-surface px-4 md:gap-4 md:px-6">
       <a href="#" className="flex items-center gap-2 font-semibold whitespace-nowrap"><Logo className="size-8" />thewrong-ui</a>
-      <nav aria-label="사이트" className="hidden items-center gap-4 text-sm text-fg-muted md:flex">
-        <a href="#editor" className="hover:text-fg-default">편집기</a>
-        <a href="#theming" className="hover:text-fg-default">문서</a>
-        <a href="./storybook/" className="hover:text-fg-default">스토리북</a>
+      <nav aria-label="Site" className="hidden items-center gap-4 text-sm text-fg-muted md:flex">
+        <a href="#editor" className="hover:text-fg-default">Editor</a>
+        <a href="#theming" className="hover:text-fg-default">Docs</a>
+        <a href="./storybook/" className="hover:text-fg-default">Storybook</a>
         <a href="https://github.com/thewronghand/thewrong-ui" className="hover:text-fg-default">GitHub</a>
       </nav>
       <div className="ml-auto flex min-w-0 items-center gap-2">
-        <IconButton aria-label="찾기" size="small" onClick={() => setIsFinding(true)}><Search /></IconButton>
-        <SegmentedControl className="hidden lg:flex" aria-label="테마" value={theme} onValueChange={setTheme} options={options} />
-        <div className="w-28 lg:hidden"><Select aria-label="테마" size="small" value={theme} onValueChange={setTheme} options={options} /></div>
-        <IconButton aria-label={mode === "dark" ? "라이트로 바꾸기" : "다크로 바꾸기"} size="small" appearance="outlined" onClick={() => setMode(mode === "dark" ? "light" : "dark")}>
+        <IconButton aria-label="Search" size="small" onClick={() => setIsFinding(true)}><Search /></IconButton>
+        <SegmentedControl className="hidden lg:flex" aria-label="Theme" value={theme} onValueChange={setTheme} options={options} />
+        <div className="w-28 lg:hidden"><Select aria-label="Theme" size="small" value={theme} onValueChange={setTheme} options={options} /></div>
+        <IconButton aria-label={mode === "dark" ? "Switch to light" : "Switch to dark"} size="small" appearance="outlined" onClick={() => setMode(mode === "dark" ? "light" : "dark")}>
           {mode === "dark" ? <Sun /> : <Moon />}
         </IconButton>
       </div>
-      <CommandPalette open={isFinding} onOpenChange={setIsFinding} groups={COMMANDS} hotkey="mod+k" placeholder="컴포넌트나 문서 찾기" />
+      <CommandPalette open={isFinding} onOpenChange={setIsFinding} groups={COMMANDS} hotkey="mod+k" placeholder="Search components and docs" />
     </header>
   );
 }
@@ -64,7 +64,7 @@ function Page() {
   const { page, section } = useDeferredValue(useRoute());
   const entry = entries.find(({ name }) => name === page);
   const topic = topics.find(({ name }) => name === page);
-  const title = entry?.title ?? topic?.title ?? (page === "editor" ? "스타일 편집기" : undefined);
+  const title = entry?.title ?? topic?.title ?? (page === "editor" ? "Style editor" : undefined);
   useEffect(() => {
     document.title = title === undefined ? "thewrong-ui" : `${title} · thewrong-ui`;
     if (page === "" || page === "editor") scrollTo(0, 0);
@@ -75,8 +75,8 @@ function Page() {
   if (page === "") return <Home />;
   return (
     <div className="flex flex-col items-start gap-4 p-6">
-      <p>"{page}"라는 페이지가 없습니다. 컴포넌트는 {components.length}개가 있습니다.</p>
-      <Button as="a" href="#">모든 컴포넌트 보기</Button>
+      <p>There is no page called "{page}", but there are {components.length} components.</p>
+      <Button as="a" href="#">See all components</Button>
     </div>
   );
 }

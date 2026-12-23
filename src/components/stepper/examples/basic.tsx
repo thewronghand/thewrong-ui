@@ -1,12 +1,12 @@
 import { Stepper } from "@thewrong/ui/stepper";
 
 const STEPS = [
-  { id: "info", label: "정보" },
-  { id: "photo", label: "사진" },
-  { id: "open", label: "공개" },
+  { id: "info", label: "Info" },
+  { id: "photo", label: "Photo" },
+  { id: "open", label: "Publish" },
 ];
 
-/** 지금 단계 */
+/** Current step */
 export default function Example() {
-  return <Stepper aria-label="상품 등록" steps={STEPS} currentStep={1} />;
+  return <Stepper aria-label="Add a product" steps={STEPS} currentStep={1} />;
 }

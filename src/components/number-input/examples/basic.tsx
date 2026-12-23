@@ -1,6 +1,6 @@
 import { NumberInput } from "@thewrong/ui/number-input";
 
-/** 수량 */
+/** Quantity */
 export default function Example() {
-  return <NumberInput size="small" aria-label="수량" defaultValue={2} min={1} max={9} />;
+  return <NumberInput size="small" aria-label="Quantity" defaultValue={2} min={1} max={9} />;
 }

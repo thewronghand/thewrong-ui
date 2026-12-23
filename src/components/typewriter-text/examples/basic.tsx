@@ -1,6 +1,6 @@
 import { TypewriterText } from "@thewrong/ui/typewriter-text";
 
-/** 한 글자씩 */
+/** Letter by letter */
 export default function Example() {
-  return <TypewriterText text="한 글자씩 나타납니다" />;
+  return <TypewriterText text="One letter at a time" />;
 }

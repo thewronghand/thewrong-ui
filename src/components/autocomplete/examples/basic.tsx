@@ -1,6 +1,6 @@
 import { Autocomplete } from "@thewrong/ui/autocomplete";
 
-/** 도시 추천 */
+/** City suggestions */
 export default function Example() {
-  return <Autocomplete size="small" aria-label="도시" placeholder="도시" options={["서울", "부산", "대구", "광주"]} />;
+  return <Autocomplete size="small" aria-label="City" placeholder="City" options={["Seoul", "Busan", "Daegu", "Gwangju"]} />;
 }

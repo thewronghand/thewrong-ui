@@ -1,8 +1,8 @@
 import { DateInput } from "@thewrong/ui/date-input";
 import { useState } from "react";
 
-/** 날짜 적기 */
+/** Type a date */
 export default function Example() {
   const [date, setDate] = useState("2026-12-24");
-  return <DateInput size="small" aria-label="날짜" value={date} onValueChange={setDate} />;
+  return <DateInput size="small" aria-label="Date" value={date} onValueChange={setDate} />;
 }

@@ -1,18 +1,18 @@
 import { SideNav } from "@thewrong/ui/side-nav";
 import { Home, Inbox, Package } from "lucide-react";
 
-/** 앱 메뉴 */
+/** App menu */
 export default function Example() {
   return (
     <SideNav
-      aria-label="앱 메뉴"
+      aria-label="App menu"
       value="orders"
       sections={[
         {
           items: [
-            { value: "home", label: "홈", icon: <Home /> },
-            { value: "orders", label: "주문", icon: <Inbox /> },
-            { value: "goods", label: "상품", icon: <Package /> },
+            { value: "home", label: "Home", icon: <Home /> },
+            { value: "orders", label: "Orders", icon: <Inbox /> },
+            { value: "goods", label: "Products", icon: <Package /> },
           ],
         },
       ]}

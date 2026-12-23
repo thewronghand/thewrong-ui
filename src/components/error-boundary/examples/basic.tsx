@@ -6,20 +6,20 @@ import { useState } from "react";
 
 function Price() {
   const [isBroken, setIsBroken] = useState(false);
-  if (isBroken) throw new Error("가격을 읽지 못했습니다.");
+  if (isBroken) throw new Error("Could not read the price.");
   return (
     <Stack direction="row" gap="small">
-      <Text size="small">48,000원</Text>
-      <Button size="mini" variant="tertiary" onClick={() => setIsBroken(true)}>오류 내기</Button>
+      <Text size="small">$48.00</Text>
+      <Button size="mini" variant="tertiary" onClick={() => setIsBroken(true)}>Break it</Button>
     </Stack>
   );
 }
 
-/** 깨진 자리만 바꾸기 */
+/** Replace only what broke */
 export default function Example() {
   return (
     <ErrorBoundary
-      fallbackRender={({ reset }) => <Button size="mini" variant="danger" onClick={reset}>가격 다시 불러오기</Button>}
+      fallbackRender={({ reset }) => <Button size="mini" variant="danger" onClick={reset}>Reload price</Button>}
     >
       <Price />
     </ErrorBoundary>

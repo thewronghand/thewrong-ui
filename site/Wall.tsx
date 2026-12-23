@@ -89,63 +89,63 @@ function Controls() {
     <Card>
       <Col>
         <Row>
-          <Button size="small" trailingIcon={<ArrowRight size={16} />}>시작하기</Button>
-          <Button size="small" variant="secondary">미리보기</Button>
-          <Button size="small" appearance="outlined">공유</Button>
+          <Button size="small" trailingIcon={<ArrowRight size={16} />}>Get started</Button>
+          <Button size="small" variant="secondary">Preview</Button>
+          <Button size="small" appearance="outlined">Share</Button>
         </Row>
-        <Input size="small" aria-label="검색" placeholder="상품, 주문, 고객 찾기" trailingIcon={<Search size={16} />} />
+        <Input size="small" aria-label="Search" placeholder="Search products, orders, customers" trailingIcon={<Search size={16} />} />
         <Row className="justify-between">
-          <Row><Badge color="primary">신규</Badge><Badge color="success" variant="weak">완료</Badge><Badge color="error" variant="weak">품절</Badge></Row>
-          <Row><Checkbox.Line aria-label="선택" checked onCheckedChange={noop} /><Switch defaultChecked aria-label="자동 저장" /></Row>
+          <Row><Badge color="primary">New</Badge><Badge color="success" variant="weak">Done</Badge><Badge color="error" variant="weak">Sold out</Badge></Row>
+          <Row><Checkbox.Line aria-label="Select" checked onCheckedChange={noop} /><Switch defaultChecked aria-label="Auto-save" /></Row>
         </Row>
         <Row className="justify-between">
-          <SegmentedControl aria-label="기간" value={seg} onValueChange={setSeg} options={[{ value: "day", label: "일" }, { value: "week", label: "주" }, { value: "month", label: "월" }]} />
-          <ButtonGroup aria-label="서식">
-            <ToggleButton size="small" aria-label="굵게" defaultPressed><Bold size={16} /></ToggleButton>
-            <ToggleButton size="small" aria-label="기울임"><Italic size={16} /></ToggleButton>
-            <ToggleButton size="small" aria-label="밑줄"><Underline size={16} /></ToggleButton>
+          <SegmentedControl aria-label="Period" value={seg} onValueChange={setSeg} options={[{ value: "day", label: "Day" }, { value: "week", label: "Week" }, { value: "month", label: "Month" }]} />
+          <ButtonGroup aria-label="Formatting">
+            <ToggleButton size="small" aria-label="Bold" defaultPressed><Bold size={16} /></ToggleButton>
+            <ToggleButton size="small" aria-label="Italic"><Italic size={16} /></ToggleButton>
+            <ToggleButton size="small" aria-label="Underline"><Underline size={16} /></ToggleButton>
           </ButtonGroup>
         </Row>
         <Divider />
         <Row>
-          <Button size="mini" variant="tertiary" onClick={() => setOpen("modal")}>모달</Button>
-          <Button size="mini" variant="tertiary" onClick={() => setOpen("drawer")}>드로어</Button>
-          <Button size="mini" variant="tertiary" onClick={() => toast.success("저장했습니다")}>토스트</Button>
-          <Button size="mini" variant="tertiary" onClick={() => showActionToast({ message: "상품 3개를 지울까요?", actions: [{ label: "취소", variant: "tertiary", appearance: "filled", onClick: noop }, { label: "지우기", variant: "danger", appearance: "filled", onClick: noop }] })}>확인</Button>
-          <Button size="mini" variant="tertiary" onClick={() => setOpen("palette")} trailingIcon={<Kbd size="mini" keys="mod+k" />}>명령</Button>
+          <Button size="mini" variant="tertiary" onClick={() => setOpen("modal")}>Modal</Button>
+          <Button size="mini" variant="tertiary" onClick={() => setOpen("drawer")}>Drawer</Button>
+          <Button size="mini" variant="tertiary" onClick={() => toast.success("Saved")}>Toast</Button>
+          <Button size="mini" variant="tertiary" onClick={() => showActionToast({ message: "Delete 3 products?", actions: [{ label: "Cancel", variant: "tertiary", appearance: "filled", onClick: noop }, { label: "Delete", variant: "danger", appearance: "filled", onClick: noop }] })}>Confirm</Button>
+          <Button size="mini" variant="tertiary" onClick={() => setOpen("palette")} trailingIcon={<Kbd size="mini" keys="mod+k" />}>Commands</Button>
         </Row>
       </Col>
-      <Modal open={open === "modal"} onOpenChange={close} title="주문 메모"><div className="p-6"><Textarea aria-label="메모" placeholder="남길 말" /></div></Modal>
-      <Drawer open={open === "drawer"} onOpenChange={close} title="주문 상세"><DescriptionList items={ORDER} /></Drawer>
-      <CommandPalette open={open === "palette"} onOpenChange={close} groups={[{ label: "이동", items: [{ value: "home", label: "홈", icon: <Home />, onSelect: noop }, { value: "set", label: "설정", icon: <Settings />, onSelect: noop }] }]} />
+      <Modal open={open === "modal"} onOpenChange={close} title="Order note"><div className="p-6"><Textarea aria-label="Note" placeholder="Leave a note" /></div></Modal>
+      <Drawer open={open === "drawer"} onOpenChange={close} title="Order details"><DescriptionList items={ORDER} /></Drawer>
+      <CommandPalette open={open === "palette"} onOpenChange={close} groups={[{ label: "Go to", items: [{ value: "home", label: "Home", icon: <Home />, onSelect: noop }, { value: "set", label: "Settings", icon: <Settings />, onSelect: noop }] }]} />
     </Card>
   );
 }
 
 const ORDER = [
-  { label: "주문 번호", value: <CopyableText value="A-20261222-001" /> },
-  { label: "상태", value: <StatusDot color="success" isPulsing>배송 중</StatusDot> },
-  { label: "결제", value: "48,000원" },
+  { label: "Order", value: <CopyableText value="A-20261222-001" /> },
+  { label: "Status", value: <StatusDot color="success" isPulsing>In transit</StatusDot> },
+  { label: "Payment", value: "$48.00" },
 ];
 const STOCK = [
-  { name: "캔버스 가방", left: 12, tone: "success", text: "충분" },
-  { name: "머그컵", left: 3, tone: "warning", text: "부족" },
-  { name: "노트", left: 0, tone: "error", text: "품절" },
+  { name: "Canvas bag", left: 12, tone: "success", text: "In stock" },
+  { name: "Mugs", left: 3, tone: "warning", text: "Low" },
+  { name: "Notebooks", left: 0, tone: "error", text: "Sold out" },
 ] as const;
-const PERSON = ["김서연", "박지훈", "이도윤", "최하린", "정민재"];
+const PERSON = ["Maya Chen", "Leo Park", "Nora Diaz", "Sam Reed", "Ivy Cole"];
 
 function Checkout() {
   const [pay, setPay] = useState("card");
   const [area, setArea] = useState("seoul");
   return (
-    <Card title="결제" description="배송지와 결제 방법을 고릅니다." headerAction={<InfoTooltip content="결제 정보는 저장하지 않습니다." />} footer={<Button display="block">48,000원 결제</Button>}>
+    <Card title="Payment" description="Choose where to ship and how to pay." headerAction={<InfoTooltip content="We never store payment details." />} footer={<Button display="block">Pay $48.00</Button>}>
       <Col gap="gap-4">
-        <Field label="받는 곳"><Select options={[{ value: "seoul", label: "서울 성동구 성수이로 10" }, { value: "busan", label: "부산 해운대구 센텀로 5" }]} value={area} onValueChange={(v) => setArea(String(v))} size="small" /></Field>
-        <Radio.Group aria-label="결제 방법">
-          <Radio.Item name="pay" value="card" checked={pay === "card"} onChange={() => setPay("card")}>신용카드</Radio.Item>
-          <Radio.Item name="pay" value="bank" checked={pay === "bank"} onChange={() => setPay("bank")}>계좌 이체</Radio.Item>
+        <Field label="Ship to"><Select options={[{ value: "seoul", label: "10 Seongsui-ro, Seoul" }, { value: "busan", label: "5 Centum-ro, Busan" }]} value={area} onValueChange={(v) => setArea(String(v))} size="small" /></Field>
+        <Radio.Group aria-label="Payment method">
+          <Radio.Item name="pay" value="card" checked={pay === "card"} onChange={() => setPay("card")}>Credit card</Radio.Item>
+          <Radio.Item name="pay" value="bank" checked={pay === "bank"} onChange={() => setPay("bank")}>Bank transfer</Radio.Item>
         </Radio.Group>
-        <Row className="justify-between"><Text size="small">수량</Text><NumberInput size="small" defaultValue={2} min={1} max={9} aria-label="수량" className="w-28" /></Row>
+        <Row className="justify-between"><Text size="small">Quantity</Text><NumberInput size="small" defaultValue={2} min={1} max={9} aria-label="Quantity" className="w-28" /></Row>
       </Col>
     </Card>
   );
@@ -156,22 +156,22 @@ function Verify() {
   return (
     <Card variant="elevated">
       <Col gap="gap-4">
-        <div><Heading level={3}>인증번호 입력</Heading><Text size="small" color="muted">문자로 보낸 6자리 숫자</Text></div>
-        <SegmentedCodeInput aria-label="인증번호" value={code} onValueChange={setCode} masked={false} />
-        <Row className="justify-between"><Text size="small" color="muted">2:41 남음</Text><Button appearance="link">다시 받기</Button></Row>
+        <div><Heading level={3}>Enter your code</Heading><Text size="small" color="muted">The 6 digits we texted you</Text></div>
+        <SegmentedCodeInput aria-label="Verification code" value={code} onValueChange={setCode} masked={false} />
+        <Row className="justify-between"><Text size="small" color="muted">2:41 left</Text><Button appearance="link">Send again</Button></Row>
       </Col>
     </Card>
   );
 }
 
 function Filters() {
-  const [on, setOn] = useState(["가방", "생활"]);
+  const [on, setOn] = useState(["Bags", "Home"]);
   return (
     <Card padding="small">
       <Col>
-        <Row>{["가방", "생활", "문구", "의류"].map((name) => <Chip key={name} selected={on.includes(name)} onSelectedChange={(s) => setOn(s ? [...on, name] : on.filter((x) => x !== name))}>{name}</Chip>)}</Row>
-        <RangeSlider defaultValue={[20, 70]} aria-label="가격" />
-        <Row className="justify-between"><Text size="small" color="muted">20,000원</Text><Text size="small" color="muted">70,000원</Text></Row>
+        <Row>{["Bags", "Home", "Office", "Clothing"].map((name) => <Chip key={name} selected={on.includes(name)} onSelectedChange={(s) => setOn(s ? [...on, name] : on.filter((x) => x !== name))}>{name}</Chip>)}</Row>
+        <RangeSlider defaultValue={[20, 70]} aria-label="Price" />
+        <Row className="justify-between"><Text size="small" color="muted">$20</Text><Text size="small" color="muted">$70</Text></Row>
       </Col>
     </Card>
   );
@@ -180,16 +180,16 @@ function Filters() {
 function Schedule() {
   const [date, setDate] = useState("2026-12-24");
   const [time, setTime] = useState("14:30");
-  const [title, setTitle] = useState("연말 재고 점검");
+  const [title, setTitle] = useState("Year-end stock check");
   return (
     <Card>
       <Col>
-        <EditableText aria-label="일정 이름" value={title} onCommit={(v) => { setTitle(v); }} className="font-semibold" />
-        <Pair><DateInput aria-label="날짜" value={date} onValueChange={setDate} size="small" /><TimeInput precision="minute" value={time} onValueChange={setTime} size="small" /></Pair>
-        <TagInput size="small" aria-label="참석자" defaultValue={["서연", "지훈"]} />
+        <EditableText aria-label="Event name" value={title} onCommit={(v) => { setTitle(v); }} className="font-semibold" />
+        <Pair><DateInput aria-label="Date" value={date} onValueChange={setDate} size="small" /><TimeInput precision="minute" value={time} onValueChange={setTime} size="small" /></Pair>
+        <TagInput size="small" aria-label="Attendees" defaultValue={["Maya", "Leo"]} />
         <Row className="justify-between">
           <AvatarGroup max={3} size="small">{PERSON.map((name) => <Avatar key={name} name={name} size="small" />)}</AvatarGroup>
-          <DatePicker value={date} onValueChange={setDate}><Button size="small" variant="tertiary" leadingIcon={<CalendarDays size={16} />}>달력</Button></DatePicker>
+          <DatePicker value={date} onValueChange={setDate}><Button size="small" variant="tertiary" leadingIcon={<CalendarDays size={16} />}>Calendar</Button></DatePicker>
         </Row>
       </Col>
     </Card>
@@ -201,21 +201,21 @@ function Player() {
   return (
     <Card variant="filled">
       <Col>
-        <Row className="justify-between"><Row><IconButton aria-label="녹음" variant="primary" appearance="filled" shape="circle" size="small"><Mic /></IconButton><Text size="small" weight="semibold">회의 녹음</Text></Row><Text size="small" color="muted">12:08</Text></Row>
-        <LevelMeter value={62} aria-label="입력 크기" />
-        <Slider aria-label="위치" value={v} onValueChange={setV} />
+        <Row className="justify-between"><Row><IconButton aria-label="Record" variant="primary" appearance="filled" shape="circle" size="small"><Mic /></IconButton><Text size="small" weight="semibold">Meeting recording</Text></Row><Text size="small" color="muted">12:08</Text></Row>
+        <LevelMeter value={62} aria-label="Input level" />
+        <Slider aria-label="Position" value={v} onValueChange={setV} />
       </Col>
     </Card>
   );
 }
 
 const NAV = [
-  { label: "운영", items: [{ value: "home", label: "홈", icon: <Home /> }, { value: "order", label: "주문", icon: <Inbox />, badge: <Badge size="small" color="primary">8</Badge> }, { value: "goods", label: "상품", icon: <Package /> }] },
+  { label: "Operations", items: [{ value: "home", label: "Home", icon: <Home /> }, { value: "order", label: "Orders", icon: <Inbox />, badge: <Badge size="small" color="primary">8</Badge> }, { value: "goods", label: "Products", icon: <Package /> }] },
 ];
 const NAV2 = [
-  { label: "설정", items: [{ value: "team", label: "팀", icon: <Users /> }, { value: "noti", label: "알림", icon: <Bell /> }, { value: "etc", label: "환경", icon: <Settings /> }] },
+  { label: "Settings", items: [{ value: "team", label: "Team", icon: <Users /> }, { value: "noti", label: "Notifications", icon: <Bell /> }, { value: "etc", label: "Preferences", icon: <Settings /> }] },
 ];
-const MENU = [{ label: "이름 바꾸기", icon: <Pencil />, onSelect: noop }, { label: "복제", icon: <Copy />, onSelect: noop }, { label: "보관", icon: <Archive />, onSelect: noop }];
+const MENU = [{ label: "Rename", icon: <Pencil />, onSelect: noop }, { label: "Duplicate", icon: <Copy />, onSelect: noop }, { label: "Archive", icon: <Archive />, onSelect: noop }];
 
 /** 컴포넌트를 조합한 카드와 메뉴를 높이가 제각각인 채로 쌓는다. */
 export function Wall() {
@@ -223,134 +223,134 @@ export function Wall() {
     <div className="wall">
       <Controls />
       <Pair>
-        <Card padding="small"><SideNav aria-label="운영" sections={NAV} value="order" /></Card>
-        <Card padding="small"><SideNav aria-label="설정" sections={NAV2} value="noti" /></Card>
+        <Card padding="small"><SideNav aria-label="Operations" sections={NAV} value="order" /></Card>
+        <Card padding="small"><SideNav aria-label="Settings" sections={NAV2} value="noti" /></Card>
       </Pair>
-      <Card title="이번 달 목표" description="12월 31일까지">
+      <Card title="Goal for this month" description="Through December 31">
         <Col gap="gap-4">
-          <Stat label="매출" value="1,248" unit="만원" change="8.2%" trend="up" description="지난달 대비" />
-          <Progress value={64} aria-label="매출 목표" />
-          <Row className="justify-between"><Text size="small" color="muted">64% 달성</Text><Text size="small">목표 1,950만원</Text></Row>
+          <Stat label="Sales" value="1,248" unit="orders" change="8.2%" trend="up" description="vs. last month" />
+          <Progress value={64} aria-label="Sales goal" />
+          <Row className="justify-between"><Text size="small" color="muted">64% reached</Text><Text size="small">Goal 1,950</Text></Row>
         </Col>
       </Card>
-      <Alert color="warning" title="머그컵이 3개 남았습니다">이번 주 안에 떨어질 수 있습니다.</Alert>
+      <Alert color="warning" title="Only 3 mugs left">They may run out this week.</Alert>
       <Verify />
       <Card padding="none">
         <List isDivided size="small">
-          <ListItem leading={<Avatar name="김서연" size="small" indicator={<StatusDot color="success" size="mini" aria-label="접속 중" />} />} description="디자인" trailing={<Badge size="small" variant="weak" color="info">관리자</Badge>}>김서연</ListItem>
-          <ListItem leading={<Avatar name="박지훈" size="small" />} description="개발" trailing={<Menu trigger={<IconButton aria-label="더 보기" size="mini"><MoreHorizontal /></IconButton>} items={MENU} />}>박지훈</ListItem>
-          <ListItem leading={<Avatar name="이도윤" size="small" />} description="운영" onClick={noop} isSelected>이도윤</ListItem>
+          <ListItem leading={<Avatar name="Maya Chen" size="small" indicator={<StatusDot color="success" size="mini" aria-label="Online" />} />} description="Design" trailing={<Badge size="small" variant="weak" color="info">Admin</Badge>}>Maya Chen</ListItem>
+          <ListItem leading={<Avatar name="Leo Park" size="small" />} description="Engineering" trailing={<Menu trigger={<IconButton aria-label="More" size="mini"><MoreHorizontal /></IconButton>} items={MENU} />}>Leo Park</ListItem>
+          <ListItem leading={<Avatar name="Nora Diaz" size="small" />} description="Operations" onClick={noop} isSelected>Nora Diaz</ListItem>
         </List>
       </Card>
 
       <Checkout />
       <Pair>
-        <Card padding="small"><Stat size="small" label="방문" value="4,182" change="10%" trend="up" /></Card>
-        <Card padding="small"><Stat size="small" label="반품" value="12" change="3%" trend="down" /></Card>
+        <Card padding="small"><Stat size="small" label="Visits" value="4,182" change="10%" trend="up" /></Card>
+        <Card padding="small"><Stat size="small" label="Returns" value="12" change="3%" trend="down" /></Card>
       </Pair>
-      <Card title="배송 현황">
+      <Card title="Delivery">
         <Timeline items={[
-          { title: "배송 출발", time: "오늘 09:20", color: "primary", icon: <Truck /> },
-          { title: "상품 준비", time: "어제 18:02", color: "success" },
-          { title: "주문 접수", time: "어제 11:40" },
+          { title: "Shipped", time: "Today, 9:20 AM", color: "primary", icon: <Truck /> },
+          { title: "Packed", time: "Yesterday, 6:02 PM", color: "success" },
+          { title: "Ordered", time: "Yesterday, 11:40 AM" },
         ]} />
       </Card>
       <Filters />
-      <FileInput description="이미지나 PDF, 5MB 이하" />
+      <FileInput label="Drop a file or click to choose" description="Images or PDF, up to 5 MB" />
       <Card><DescriptionList items={ORDER} labelWidth={84} isDivided /></Card>
 
       <Card padding="small">
         <ChatMessageList>
-          <ChatMessage author="서연" avatar={<Avatar name="서연" size="small" />} time="오후 3:02">시안 확인했어요. 버튼만 조금 키울까요?</ChatMessage>
-          <ChatMessage side="sent" time="오후 3:04" status="읽음">좋아요, 바로 고칠게요.</ChatMessage>
+          <ChatMessage author="Maya" avatar={<Avatar name="Maya" size="small" />} time="3:02 PM">Saw the draft. Could the button be bigger?</ChatMessage>
+          <ChatMessage side="sent" time="3:04 PM" status="Read">Sure, on it.</ChatMessage>
         </ChatMessageList>
-        <Row className="px-2 pb-2"><TypingDots label="입력 중" /></Row>
-        <ChatComposer onSend={noop} placeholder="메시지" />
+        <Row className="px-2 pb-2"><TypingDots label="Typing" /></Row>
+        <ChatComposer onSend={noop} placeholder="Message" />
       </Card>
       <Schedule />
       <Card padding="none">
         <MiniTable
           data={[...STOCK]}
           columns={[
-            { key: "name", header: "상품", accessor: (r) => r.name },
-            { key: "left", header: "남은 수", accessor: (r) => r.left },
-            { key: "state", header: "상태", accessor: (r) => <Badge size="small" variant="weak" color={r.tone}>{r.text}</Badge> },
+            { key: "name", header: "Product", accessor: (r) => r.name },
+            { key: "left", header: "Left", accessor: (r) => r.left },
+            { key: "state", header: "Status", accessor: (r) => <Badge size="small" variant="weak" color={r.tone}>{r.text}</Badge> },
           ]}
         />
       </Card>
       <Player />
-      <Card><Tabs aria-label="알림" items={[
-        { value: "all", label: "전체", content: <CheckboxGroup aria-label="알림 종류" defaultValue={["order", "stock"]} options={[{ value: "order", label: "새 주문" }, { value: "stock", label: "재고 부족" }, { value: "review", label: "새 후기" }]} /> },
-        { value: "mail", label: "이메일", content: "매주 월요일 요약" },
+      <Card><Tabs aria-label="Notifications" items={[
+        { value: "all", label: "All", content: <CheckboxGroup aria-label="Notification types" defaultValue={["order", "stock"]} options={[{ value: "order", label: "New orders" }, { value: "stock", label: "Low stock" }, { value: "review", label: "New reviews" }]} /> },
+        { value: "mail", label: "Email", content: "A summary every Monday" },
       ]} /></Card>
 
       <CodeBlock title="theme.mjs" code={'export default defineTheme({\n  name: "my-shop",\n  accent: "#0f766e",\n  radius: "large",\n});'} />
       <Card>
         <Col gap="gap-4">
-          <Stepper currentStep={1} steps={[{ id: "a", label: "정보" }, { id: "b", label: "사진" }, { id: "c", label: "공개" }]} />
-          <Field label="상품 소개"><Textarea placeholder="무엇이 좋은 상품인가요?" rows={2} /></Field>
-          <Row className="justify-between"><Button size="small" variant="tertiary">이전</Button><Button size="small">다음</Button></Row>
+          <Stepper currentStep={1} steps={[{ id: "a", label: "Info" }, { id: "b", label: "Photo" }, { id: "c", label: "Publish" }]} />
+          <Field label="Product description"><Textarea placeholder="What makes it good?" rows={2} /></Field>
+          <Row className="justify-between"><Button size="small" variant="tertiary">Back</Button><Button size="small">Next</Button></Row>
         </Col>
       </Card>
       <Card padding="small">
-        <TreeView aria-label="파일" defaultValue="cover" defaultExpanded={["shop", "photo"]} items={[
-          { value: "shop", label: "쇼핑몰", icon: <Folder />, children: [
-            { value: "photo", label: "사진", icon: <Folder />, children: [{ value: "cover", label: "cover.png", icon: <ImageIcon /> }] },
-            { value: "readme", label: "안내.md", icon: <FileText /> },
+        <TreeView aria-label="Files" defaultValue="cover" defaultExpanded={["shop", "photo"]} items={[
+          { value: "shop", label: "Shop", icon: <Folder />, children: [
+            { value: "photo", label: "Photo", icon: <Folder />, children: [{ value: "cover", label: "cover.png", icon: <ImageIcon /> }] },
+            { value: "readme", label: "readme.md", icon: <FileText /> },
           ] },
         ]} />
       </Card>
       <Card>
-        <Row className="justify-between"><div><Text weight="semibold">후기 128개</Text><Text size="small" color="muted">평균 4.6점</Text></div><Rating defaultValue={4} size="small" /></Row>
+        <Row className="justify-between"><div><Text weight="semibold">128 reviews</Text><Text size="small" color="muted">4.6 on average</Text></div><Rating defaultValue={4} size="small" /></Row>
       </Card>
       <Card padding="small"><Accordion mode="single" defaultValue={["ship"]} items={[
-        { value: "ship", title: "배송은 얼마나 걸리나요?", content: "보통 이틀 안에 도착합니다." },
-        { value: "back", title: "반품할 수 있나요?", content: "7일 안에 신청하세요." },
+        { value: "ship", title: "How long does shipping take?", content: "Usually two days." },
+        { value: "back", title: "Can I return it?", content: "Yes, within 7 days." },
       ]} /></Card>
-      <Card><EmptyState size="small" icon={<Inbox />} title="새 문의가 없습니다" description="문의가 오면 여기에 모입니다." actions={<Button size="small" appearance="outlined">지난 문의</Button>} /></Card>
+      <Card><EmptyState size="small" icon={<Inbox />} title="No new messages" description="They will show up here." actions={<Button size="small" appearance="outlined">Past messages</Button>} /></Card>
       <CodeDiff title="price.ts" before={"const fee = 3000;\nconst free = 50000;"} after={"const fee = 2500;\nconst free = 50000;"} />
       <Card variant="filled" padding="small">
         <Col>
-          <Breadcrumbs items={[{ label: "홈", href: "#" }, { label: "상품", href: "#" }, { label: "캔버스 가방" }]} />
+          <Breadcrumbs items={[{ label: "Home", href: "#" }, { label: "Products", href: "#" }, { label: "Canvas bag" }]} />
           <Row className="justify-between">
             <Row>
-              <Tooltip content="링크 복사"><IconButton aria-label="링크" size="small" appearance="outlined"><Link2 /></IconButton></Tooltip>
-              <IconButton aria-label="공유" size="small" appearance="outlined"><Share2 /></IconButton>
-              <IconButton aria-label="삭제" size="small" variant="danger"><Trash2 /></IconButton>
+              <Tooltip content="Copy link"><IconButton aria-label="Link" size="small" appearance="outlined"><Link2 /></IconButton></Tooltip>
+              <IconButton aria-label="Share" size="small" appearance="outlined"><Share2 /></IconButton>
+              <IconButton aria-label="Delete" size="small" variant="danger"><Trash2 /></IconButton>
             </Row>
-            <Popover trigger={<Button size="small" variant="secondary">옵션</Button>} content={<div className="p-3"><Text size="small">자유로운 내용</Text></div>} />
+            <Popover trigger={<Button size="small" variant="secondary">Options</Button>} content={<div className="p-3"><Text size="small">Anything goes here</Text></div>} />
           </Row>
         </Col>
       </Card>
       <Card>
         <Col>
-          <Autocomplete size="small" aria-label="도시" placeholder="도시 이름" options={["서울", "부산", "대구", "광주"]} />
+          <Autocomplete size="small" aria-label="City" placeholder="City name" options={["Seoul", "Busan", "Daegu", "Gwangju"]} />
           <MonthRangePicker value={{ from: { year: 2026, month: 10 }, to: { year: 2026, month: 12 } }} onValueChange={noop}><Button size="small" appearance="outlined" display="block" leadingIcon={<CalendarDays size={16} />}>2026.10 ~ 2026.12</Button></MonthRangePicker>
-          <ContextMenu items={MENU}><div className="rounded-surface border border-dashed border-border-subtle p-4 text-center text-sm text-fg-muted">오른쪽 클릭</div></ContextMenu>
+          <ContextMenu items={MENU}><div className="rounded-surface border border-dashed border-border-subtle p-4 text-center text-sm text-fg-muted">Right-click me</div></ContextMenu>
         </Col>
       </Card>
       <Card>
         <Row className="flex-nowrap"><Skeleton className="size-10 shrink-0 rounded-full" /><div className="flex w-full flex-col gap-2"><Skeleton className="h-3 w-2/3" /><Skeleton className="h-3 w-full" /></div><Spinner size="small" /></Row>
       </Card>
-      <TransferList aria-label="담당" listHeight={130} options={PERSON.map((p) => ({ value: p, label: p }))} defaultValue={["김서연"]} />
-      <Card><Carousel aria-label="소식">{["겨울 할인 시작", "새 매장 안내"].map((t) => <div key={t} className="rounded-surface bg-bg-page p-6"><Text weight="semibold">{t}</Text><Text size="small" color="muted">12월 넷째 주</Text></div>)}</Carousel></Card>
-      <div className="flex h-14 items-end justify-end"><SpeedDial isFixed={false} aria-label="새로 만들기" icon={<Plus />} actions={[{ label: "문서", icon: <FileText />, onSelect: noop }, { label: "사진", icon: <ImageIcon />, onSelect: noop }]} /></div>
-      <Card media={<div className="flex h-36 items-center justify-center bg-primary-subtle text-primary-fg"><Package size={48} strokeWidth={1.25} /></div>} title="캔버스 가방" description="가볍고 튼튼한 매일 가방" footer={<Row className="w-full justify-between"><Text weight="semibold">24,000원</Text><Button size="small">담기</Button></Row>} />
+      <TransferList aria-label="Assignees" sourceLabel="Available" targetLabel="Selected" listHeight={130} options={PERSON.map((p) => ({ value: p, label: p }))} defaultValue={["Maya Chen"]} />
+      <Card><Carousel aria-label="News">{["Winter sale is on", "A new store opens"].map((t) => <div key={t} className="rounded-surface bg-bg-page p-6"><Text weight="semibold">{t}</Text><Text size="small" color="muted">Fourth week of December</Text></div>)}</Carousel></Card>
+      <div className="flex h-14 items-end justify-end"><SpeedDial isFixed={false} aria-label="Create new" icon={<Plus />} actions={[{ label: "Document", icon: <FileText />, onSelect: noop }, { label: "Photo", icon: <ImageIcon />, onSelect: noop }]} /></div>
+      <Card media={<div className="flex h-36 items-center justify-center bg-primary-subtle text-primary-fg"><Package size={48} strokeWidth={1.25} /></div>} title="Canvas bag" description="A light, sturdy everyday bag" footer={<Row className="w-full justify-between"><Text weight="semibold">$24.00</Text><Button size="small">Add to cart</Button></Row>} />
       <Card padding="small">
         <List size="small">
-          <ListItem leading={<Pencil size={16} />} trailing={<Kbd size="mini" keys="mod+e" />} onClick={noop}>이름 바꾸기</ListItem>
-          <ListItem leading={<Copy size={16} />} trailing={<Kbd size="mini" keys="mod+d" />} onClick={noop}>복제</ListItem>
-          <ListItem leading={<Share2 size={16} />} onClick={noop}>공유</ListItem>
+          <ListItem leading={<Pencil size={16} />} trailing={<Kbd size="mini" keys="mod+e" />} onClick={noop}>Rename</ListItem>
+          <ListItem leading={<Copy size={16} />} trailing={<Kbd size="mini" keys="mod+d" />} onClick={noop}>Duplicate</ListItem>
+          <ListItem leading={<Share2 size={16} />} onClick={noop}>Share</ListItem>
         </List>
         <Divider className="my-1" />
-        <List size="small"><ListItem leading={<Trash2 size={16} />} onClick={noop}>지우기</ListItem></List>
+        <List size="small"><ListItem leading={<Trash2 size={16} />} onClick={noop}>Delete</ListItem></List>
       </Card>
-      <Card title="올리는 중" headerAction={<Text size="small" color="muted">2/3</Text>}>
+      <Card title="Uploading" headerAction={<Text size="small" color="muted">2/3</Text>}>
         <Col>
           {[["cover.png", 100], ["detail.png", 72], ["size.pdf", 18]].map(([name, value]) => <Col key={name} gap="gap-1"><Row className="justify-between"><Text size="small">{name}</Text><Text size="small" color="muted">{value}%</Text></Row><Progress size="small" value={Number(value)} aria-label={String(name)} /></Col>)}
         </Col>
       </Card>
-      <Collapsible open><Alert color="success" title="모두 저장했습니다" /></Collapsible>
+      <Collapsible open><Alert color="success" title="All saved" /></Collapsible>
     </div>
   );
 }

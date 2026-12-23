@@ -3,7 +3,7 @@ import { DatePicker } from "@thewrong/ui/date-picker";
 import { CalendarDays } from "lucide-react";
 import { useState } from "react";
 
-/** 달력에서 고르기 */
+/** Pick from a calendar */
 export default function Example() {
   const [date, setDate] = useState("2026-12-24");
   return (

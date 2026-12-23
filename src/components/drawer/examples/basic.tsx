@@ -3,14 +3,14 @@ import { DescriptionList } from "@thewrong/ui/description-list";
 import { Drawer } from "@thewrong/ui/drawer";
 import { useState } from "react";
 
-/** 옆에서 나오는 상세 */
+/** Details from the side */
 export default function Example() {
   const [isOpen, setIsOpen] = useState(false);
   return (
     <>
-      <Button size="small" variant="tertiary" onClick={() => setIsOpen(true)}>열기</Button>
-      <Drawer open={isOpen} onOpenChange={setIsOpen} title="주문 상세">
-        <DescriptionList items={[{ label: "주문 번호", value: "A-1222" }, { label: "결제", value: "48,000원" }]} />
+      <Button size="small" variant="tertiary" onClick={() => setIsOpen(true)}>Open</Button>
+      <Drawer open={isOpen} onOpenChange={setIsOpen} title="Order details">
+        <DescriptionList items={[{ label: "Order", value: "A-1222" }, { label: "Payment", value: "$48.00" }]} />
       </Drawer>
     </>
   );

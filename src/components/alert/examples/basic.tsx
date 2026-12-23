@@ -1,6 +1,6 @@
 import { Alert } from "@thewrong/ui/alert";
 
-/** 점검 안내 */
+/** Maintenance notice */
 export default function Example() {
-  return <Alert color="info" title="점검 예정">24일 새벽 2시부터 30분</Alert>;
+  return <Alert color="info" title="Scheduled maintenance">Dec 24, 2:00 AM, for 30 minutes</Alert>;
 }

@@ -2,9 +2,9 @@ import { Button } from "@thewrong/ui/button";
 import { Stack } from "@thewrong/ui/stack";
 
 /**
- * 크기
+ * Sizes
  *
- * 같은 `size`의 Input, Select와 높이가 같다.
+ * Same height as an Input or Select of the same `size`.
  */
 export default function Example() {
   return (

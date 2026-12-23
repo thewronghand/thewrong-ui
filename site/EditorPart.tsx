@@ -32,30 +32,30 @@ export function selectorsOf(slot: string): string[] {
 }
 
 const STATES = [
-  { value: "", label: "평소" },
-  { value: ":hover", label: "올렸을 때" },
-  { value: ":active", label: "누를 때" },
-  { value: ":focus-visible", label: "포커스" },
+  { value: "", label: "Default" },
+  { value: ":hover", label: "Hover" },
+  { value: ":active", label: "Pressed" },
+  { value: ":focus-visible", label: "Focus" },
 ];
 const COLORS = [
-  { property: "backgroundColor", label: "배경" },
-  { property: "color", label: "글자" },
-  { property: "borderColor", label: "테두리" },
+  { property: "backgroundColor", label: "Background" },
+  { property: "color", label: "Text" },
+  { property: "borderColor", label: "Border" },
 ];
 const LENGTHS = [
-  { property: "borderRadius", label: "모서리", max: 40 },
-  { property: "borderWidth", label: "테두리 두께", max: 6 },
-  { property: "paddingInline", label: "좌우 여백", max: 48 },
-  { property: "paddingBlock", label: "위아래 여백", max: 32 },
-  { property: "fontSize", label: "글자 크기", max: 32 },
+  { property: "borderRadius", label: "Radius", max: 40 },
+  { property: "borderWidth", label: "Border width", max: 6 },
+  { property: "paddingInline", label: "Padding X", max: 48 },
+  { property: "paddingBlock", label: "Padding Y", max: 32 },
+  { property: "fontSize", label: "Text size", max: 32 },
 ];
 const WEIGHTS = ["400", "500", "600", "700"].map((value) => ({ value, label: value }));
 const SHADOWS = [
-  { value: "", label: "그대로" },
-  { value: "none", label: "없음" },
-  { value: "0 1px 3px rgb(0 0 0 / 0.2)", label: "옅게" },
-  { value: "0 8px 24px rgb(0 0 0 / 0.25)", label: "짙게" },
-  { value: "4px 4px 0 currentColor", label: "딱딱하게" },
+  { value: "", label: "Unchanged" },
+  { value: "none", label: "None" },
+  { value: "0 1px 3px rgb(0 0 0 / 0.2)", label: "Soft" },
+  { value: "0 8px 24px rgb(0 0 0 / 0.25)", label: "Deep" },
+  { value: "4px 4px 0 currentColor", label: "Hard" },
 ];
 
 /** 브라우저가 계산한 색을 #rrggbb로 바꾼다. 투명하면 undefined다. */
@@ -94,37 +94,37 @@ function readCurrent(place: Place, property: string, mode: "light" | "dark"): st
   return styles[(property === "borderColor" ? "borderTopColor" : property === "borderWidth" ? "borderTopWidth" : property === "borderRadius" ? "borderTopLeftRadius" : property) as "color"];
 }
 
-/** 직접 적은 속성이 테마 규칙에 맞는지 미리 본다. 맞으면 undefined다. */
-function findProblem(place: Place, property: string, value: string): string | undefined {
+/** 직접 적은 속성을 테마가 받아들이는지 미리 본다. */
+function isAllowed(place: Place, property: string, value: string): boolean {
   try {
     defineTheme({ components: setStyle(undefined, place, property, value) });
-    return undefined;
-  } catch (error) {
-    return (error as Error).message;
+    return true;
+  } catch {
+    return false;
   }
 }
 
 function CustomStyle({ place, onChange }: { place: Place; onChange: (property: string, value: string) => void }) {
   const [property, setProperty] = useState("");
   const [value, setValue] = useState("");
-  const problem = property !== "" && value !== "" ? findProblem(place, property, value) : undefined;
+  const hasProblem = property !== "" && value !== "" && !isAllowed(place, property, value);
   return (
     <form
       className="flex flex-col gap-2"
       onSubmit={(event) => {
         event.preventDefault();
-        if (property === "" || value === "" || problem) return;
+        if (property === "" || value === "" || hasProblem) return;
         onChange(property, value);
         setProperty("");
         setValue("");
       }}
     >
       <div className="grid grid-cols-[1fr_1fr_auto] gap-2">
-        <Input size="small" aria-label="CSS 속성" placeholder="letterSpacing" value={property} onValueChange={setProperty} />
-        <Input size="small" aria-label="값" placeholder="0.02em" value={value} onValueChange={setValue} hasError={problem !== undefined} />
-        <Button size="small" type="submit" variant="tertiary">넣기</Button>
+        <Input size="small" aria-label="CSS property" placeholder="letterSpacing" value={property} onValueChange={setProperty} />
+        <Input size="small" aria-label="Value" placeholder="0.02em" value={value} onValueChange={setValue} hasError={hasProblem} />
+        <Button size="small" type="submit" variant="tertiary">Add</Button>
       </div>
-      {problem && <p className="text-xs text-error-fg">{problem}</p>}
+      {hasProblem && <p className="text-xs text-error-fg">Themes do not accept this. Write the property in camelCase and check the value.</p>}
     </form>
   );
 }
@@ -156,16 +156,16 @@ export function EditorPart({ component, place, onPlaceChange, isPreviewReady }: 
 
   return (
     <div className="flex flex-col gap-5">
-      <Row label="바꿀 자리">
-        <Select aria-label="바꿀 자리" size="small" options={slotsOf(component).map((name) => ({ value: name, label: name }))} value={place.slot} onValueChange={(slot) => onPlaceChange({ slot, selector: "base", state: "" })} />
+      <Row label="Part">
+        <Select aria-label="Part" size="small" options={slotsOf(component).map((name) => ({ value: name, label: name }))} value={place.slot} onValueChange={(slot) => onPlaceChange({ slot, selector: "base", state: "" })} />
       </Row>
-      <Row label="어떤 때">
-        <Select aria-label="어떤 때" size="small" options={selectorsOf(place.slot).map((name) => ({ value: name, label: name === "base" ? "항상" : name }))} value={place.selector} onValueChange={(selector) => onPlaceChange({ ...place, selector })} />
+      <Row label="When">
+        <Select aria-label="When" size="small" options={selectorsOf(place.slot).map((name) => ({ value: name, label: name === "base" ? "Always" : name }))} value={place.selector} onValueChange={(selector) => onPlaceChange({ ...place, selector })} />
       </Row>
-      <SegmentedControl aria-label="상태" value={place.state} onValueChange={(state) => onPlaceChange({ ...place, state })} options={STATES} />
+      <SegmentedControl aria-label="State" value={place.state} onValueChange={(state) => onPlaceChange({ ...place, state })} options={STATES} />
 
       {isPreviewReady && !findPreview(place, "light") && (
-        <Text size="small" color="muted">지금 미리보기에는 이 자리가 없습니다. 바꾼 모양은 열거나 상태가 바뀌면 보입니다.</Text>
+        <Text size="small" color="muted">This part is not in the preview right now. Your changes show once it opens or changes state.</Text>
       )}
 
       <div className="flex flex-col gap-3">
@@ -178,43 +178,43 @@ export function EditorPart({ component, place, onPlaceChange, isPreviewReady }: 
             const value = own(property);
             const isPair = hasOwnDark || Array.isArray(value);
             return (
-              <Row key={property} label={label} value={light === undefined && "투명"} onReset={reset(property)}>
-                <ColorInput label={`${label}색${isPair ? ", 라이트" : ""}`} value={light ?? "#ffffff"} onChange={(color) => change(place, property, isPair ? [color, dark ?? color] : color)} />
-                {isPair && <ColorInput label={`${label}색, 다크`} value={dark ?? "#000000"} onChange={(color) => change(place, property, [light ?? color, color])} />}
+              <Row key={property} label={label} value={light === undefined && "None"} onReset={reset(property)}>
+                <ColorInput label={`${label} color${isPair ? ", light" : ""}`} value={light ?? "#ffffff"} onChange={(color) => change(place, property, isPair ? [color, dark ?? color] : color)} />
+                {isPair && <ColorInput label={`${label} color, dark`} value={dark ?? "#000000"} onChange={(color) => change(place, property, [light ?? color, color])} />}
               </Row>
             );
           })}
         </div>
-        <Switch size="small" checked={hasOwnDark} onCheckedChange={setHasOwnDark} label="다크의 색을 따로 정하기" />
+        <Switch size="small" checked={hasOwnDark} onCheckedChange={setHasOwnDark} label="Separate colors for dark mode" />
       </div>
 
       {LENGTHS.map(({ property, label, max }) => {
         const value = Number.parseFloat(current(property) ?? "0") || 0;
         return (
-          <Row key={property} label={label} value={own(property) === undefined ? "그대로" : `${own(property)}`} onReset={reset(property)}>
+          <Row key={property} label={label} value={own(property) === undefined ? "Unchanged" : `${own(property)}`} onReset={reset(property)}>
             <Slider aria-label={label} min={0} max={max} value={Math.min(max, Math.round(value))} onValueChange={(next) => change(place, property, `${next}px`)} />
           </Row>
         );
       })}
-      <Row label="글자 굵기" onReset={reset("fontWeight")}>
-        <SegmentedControl aria-label="글자 굵기" value={String(current("fontWeight") ?? "400")} options={WEIGHTS} onValueChange={(weight) => change(place, "fontWeight", weight)} />
+      <Row label="Text weight" onReset={reset("fontWeight")}>
+        <SegmentedControl aria-label="Text weight" value={String(current("fontWeight") ?? "400")} options={WEIGHTS} onValueChange={(weight) => change(place, "fontWeight", weight)} />
       </Row>
-      <Row label="그림자" onReset={reset("boxShadow")}>
-        <Select aria-label="그림자" size="small" options={SHADOWS} value={typeof own("boxShadow") === "string" ? (own("boxShadow") as string) : ""} onValueChange={(shadow) => change(place, "boxShadow", shadow === "" ? undefined : shadow)} />
+      <Row label="Shadow" onReset={reset("boxShadow")}>
+        <Select aria-label="Shadow" size="small" options={SHADOWS} value={typeof own("boxShadow") === "string" ? (own("boxShadow") as string) : ""} onValueChange={(shadow) => change(place, "boxShadow", shadow === "" ? undefined : shadow)} />
       </Row>
-      <Row label="다른 CSS 속성">
+      <Row label="Other CSS properties">
         <CustomStyle key={describe(place)} place={place} onChange={(property, value) => change(place, property, value)} />
       </Row>
 
       {changes.length > 0 && (
-        <Row label={`이 컴포넌트에서 바꾼 것 ${changes.length}개`}>
+        <Row label={`Changes to this component: ${changes.length}`}>
           <ul className="flex flex-col gap-1 text-xs">
             {changes.map((item) => (
               <li key={`${describe(item)} ${item.property}`} className="flex items-center justify-between gap-2 rounded-control-small bg-bg-faint px-2 py-1">
                 <button type="button" className="min-w-0 cursor-pointer text-left wrap-anywhere" onClick={() => onPlaceChange({ slot: item.slot, selector: item.selector, state: item.state })}>
                   <span className="text-fg-muted">{describe(item)}</span> {item.property}: {typeof item.value === "string" ? item.value : item.value.join(" / ")}
                 </button>
-                <Button appearance="link" onClick={() => remove(item)} aria-label={`${describe(item)} ${item.property} 지우기`}>지우기</Button>
+                <Button appearance="link" onClick={() => remove(item)} aria-label={`Remove ${describe(item)} ${item.property}`}>Remove</Button>
               </li>
             ))}
           </ul>

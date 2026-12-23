@@ -1,15 +1,15 @@
 import { CheckboxGroup } from "@thewrong/ui/checkbox-group";
 
-/** 받을 알림 */
+/** Notifications to receive */
 export default function Example() {
   return (
     <CheckboxGroup
-      label="알림"
+      label="Notifications"
       defaultValue={["order"]}
       options={[
-        { value: "order", label: "새 주문" },
-        { value: "stock", label: "재고 부족" },
-        { value: "review", label: "새 후기" },
+        { value: "order", label: "New orders" },
+        { value: "stock", label: "Low stock" },
+        { value: "review", label: "New reviews" },
       ]}
     />
   );

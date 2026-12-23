@@ -1,13 +1,13 @@
 import { Tabs } from "@thewrong/ui/tabs";
 
-/** 내용 바꾸기 */
+/** Switch content */
 export default function Example() {
   return (
     <Tabs
-      aria-label="알림"
+      aria-label="Notifications"
       items={[
-        { value: "all", label: "전체", content: "알림 12개" },
-        { value: "mail", label: "이메일", content: "알림 3개" },
+        { value: "all", label: "All", content: "12 notifications" },
+        { value: "mail", label: "Email", content: "3 notifications" },
       ]}
     />
   );

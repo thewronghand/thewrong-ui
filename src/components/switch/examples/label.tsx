@@ -3,17 +3,17 @@ import { Switch } from "@thewrong/ui/switch";
 import { useState } from "react";
 
 /**
- * 라벨과 값
+ * Label and value
  *
- * `label`을 주면 글자를 눌러도 바뀐다.
+ * With `label`, clicking the text works too.
  */
 export default function Example() {
   const [isOn, setIsOn] = useState(true);
   return (
     <Stack gap="small">
-      <Switch checked={isOn} onCheckedChange={setIsOn} label={isOn ? "알림 받는 중" : "알림 꺼짐"} />
-      <Switch size="small" label="작은 스위치" />
-      <Switch disabled label="바꿀 수 없음" />
+      <Switch checked={isOn} onCheckedChange={setIsOn} label={isOn ? "Notifications on" : "Notifications off"} />
+      <Switch size="small" label="Small switch" />
+      <Switch disabled label="Locked" />
     </Stack>
   );
 }

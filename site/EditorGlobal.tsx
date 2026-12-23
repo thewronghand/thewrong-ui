@@ -9,27 +9,27 @@ import type { ReactNode } from "react";
 import { getBase, useLook } from "./look";
 
 const SEEDS = [
-  { key: "accent", label: "강조", initial: "#7e43e4" },
-  { key: "neutral", label: "중립", initial: "#6b7280" },
-  { key: "success", label: "성공", initial: "#00c950" },
-  { key: "warning", label: "주의", initial: "#f0b100" },
-  { key: "error", label: "오류", initial: "#d32f2f" },
-  { key: "info", label: "정보", initial: "#2563eb" },
+  { key: "accent", label: "Accent", initial: "#7e43e4" },
+  { key: "neutral", label: "Neutral", initial: "#6b7280" },
+  { key: "success", label: "Success", initial: "#00c950" },
+  { key: "warning", label: "Warning", initial: "#f0b100" },
+  { key: "error", label: "Error", initial: "#d32f2f" },
+  { key: "info", label: "Info", initial: "#2563eb" },
 ] as const;
 type Seed = (typeof SEEDS)[number]["key"];
 
 const FONTS = [
-  { value: "", label: "기본" },
-  { value: 'ui-rounded, "SF Pro Rounded", system-ui, sans-serif', label: "둥근 고딕" },
-  { value: "ui-serif, Georgia, serif", label: "명조" },
-  { value: "ui-monospace, Menlo, Consolas, monospace", label: "고정폭" },
+  { value: "", label: "Default" },
+  { value: 'ui-rounded, "SF Pro Rounded", system-ui, sans-serif', label: "Rounded" },
+  { value: "ui-serif, Georgia, serif", label: "Serif" },
+  { value: "ui-monospace, Menlo, Consolas, monospace", label: "Monospace" },
 ];
-const BASES = [{ value: "", label: "처음부터" }, ...Object.keys(themes).map((name) => ({ value: name, label: name }))];
+const BASES = [{ value: "", label: "From scratch" }, ...Object.keys(themes).map((name) => ({ value: name, label: name }))];
 const MOTIONS: { value: MotionPreset; label: string }[] = [
-  { value: "none", label: "없음" },
-  { value: "fast", label: "빠르게" },
-  { value: "normal", label: "보통" },
-  { value: "slow", label: "느리게" },
+  { value: "none", label: "None" },
+  { value: "fast", label: "Fast" },
+  { value: "normal", label: "Normal" },
+  { value: "slow", label: "Slow" },
 ];
 
 /** 이름과 지금 값, 되돌리기가 있는 한 줄. */
@@ -40,7 +40,7 @@ export function Row({ label, value, onReset, children }: { label: string; value?
         <span>{label}</span>
         <span className="flex items-center gap-2 tabular-nums">
           {value}
-          {onReset && <Button appearance="link" onClick={onReset} aria-label={`${label} 되돌리기`}>되돌리기</Button>}
+          {onReset && <Button appearance="link" onClick={onReset} aria-label={`Reset ${label}`}>Reset</Button>}
         </span>
       </div>
       {children}
@@ -73,12 +73,12 @@ export function EditorGlobal() {
 
   return (
     <div className="flex flex-col gap-5">
-      <Row label="시작할 테마">
-        <Select aria-label="시작할 테마" size="small" options={BASES} value={base} onValueChange={(name) => setDraft({ base: name, input: input.components ? { components: input.components } : {} })} />
+      <Row label="Start from">
+        <Select aria-label="Start from" size="small" options={BASES} value={base} onValueChange={(name) => setDraft({ base: name, input: input.components ? { components: input.components } : {} })} />
       </Row>
       <div className="grid grid-cols-3 gap-3">
         {SEEDS.map(({ key, label, initial }) => (
-          <Row key={key} label={label} value={seedOf(key) ?? "기본"}>
+          <Row key={key} label={label} value={seedOf(key) ?? "Default"}>
             <ColorInput label={label} value={seedOf(key) ?? initial} onChange={(color) => change({ [key]: color })} />
           </Row>
         ))}
@@ -86,20 +86,20 @@ export function EditorGlobal() {
       <div aria-hidden="true" className="flex overflow-hidden rounded-control-small">
         {PALETTE_STEPS.map((step) => <div key={step} title={`${step} ${palette[step]}`} className="h-5 flex-1" style={{ backgroundColor: palette[step] }} />)}
       </div>
-      <Row label="모서리" value={radius === undefined ? "기본" : `${radius}px`} onReset={radius === undefined ? undefined : () => change({ radius: undefined })}>
-        <Slider aria-label="모서리" min={0} max={24} value={typeof radius === "number" ? radius : 7} onValueChange={(next) => change({ radius: next })} />
+      <Row label="Radius" value={radius === undefined ? "Default" : `${radius}px`} onReset={radius === undefined ? undefined : () => change({ radius: undefined })}>
+        <Slider aria-label="Radius" min={0} max={24} value={typeof radius === "number" ? radius : 7} onValueChange={(next) => change({ radius: next })} />
       </Row>
-      <Row label="본문 크기" value={text?.base === undefined ? "기본" : `${text.base}px`} onReset={text?.base === undefined ? undefined : () => changeText({ base: undefined })}>
-        <Slider aria-label="본문 크기" min={13} max={20} value={text?.base ?? 16} onValueChange={(next) => changeText({ base: next })} />
+      <Row label="Body size" value={text?.base === undefined ? "Default" : `${text.base}px`} onReset={text?.base === undefined ? undefined : () => changeText({ base: undefined })}>
+        <Slider aria-label="Body size" min={13} max={20} value={text?.base ?? 16} onValueChange={(next) => changeText({ base: next })} />
       </Row>
-      <Row label="제목이 커지는 비율" value={text?.ratio ?? "기본"} onReset={text?.ratio === undefined ? undefined : () => changeText({ ratio: undefined })}>
-        <Slider aria-label="제목이 커지는 비율" min={1.05} max={1.5} step={0.05} value={text?.ratio ?? 1.2} onValueChange={(next) => changeText({ ratio: next })} />
+      <Row label="Heading scale" value={text?.ratio ?? "Default"} onReset={text?.ratio === undefined ? undefined : () => changeText({ ratio: undefined })}>
+        <Slider aria-label="Heading scale" min={1.05} max={1.5} step={0.05} value={text?.ratio ?? 1.2} onValueChange={(next) => changeText({ ratio: next })} />
       </Row>
-      <Row label="글꼴">
-        <Select aria-label="글꼴" size="small" options={FONTS} value={typeof input.font === "string" ? input.font : ""} onValueChange={(font) => change({ font: font === "" ? undefined : font })} />
+      <Row label="Font">
+        <Select aria-label="Font" size="small" options={FONTS} value={typeof input.font === "string" ? input.font : ""} onValueChange={(font) => change({ font: font === "" ? undefined : font })} />
       </Row>
-      <Row label="움직임">
-        <SegmentedControl aria-label="움직임" value={typeof motion === "string" ? motion : "normal"} options={MOTIONS} onValueChange={(next) => change({ motion: MOTION_PRESETS.find((item) => item === next) })} />
+      <Row label="Motion">
+        <SegmentedControl aria-label="Motion" value={typeof motion === "string" ? motion : "normal"} options={MOTIONS} onValueChange={(next) => change({ motion: MOTION_PRESETS.find((item) => item === next) })} />
       </Row>
     </div>
   );

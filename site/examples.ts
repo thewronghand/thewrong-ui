@@ -17,8 +17,21 @@ export interface Example {
   Component: ComponentType;
 }
 
-export const entries: readonly Entry[] = manifest.entries;
-export const topics = manifest.topics;
+/** 저장소의 문서는 한국어다. 메뉴에 나오는 묶음과 문서의 이름만 여기서 영어로 바꾼다. */
+const CATEGORIES: Record<string, string> = {
+  폼: "Forms", 오버레이: "Overlays", 날짜: "Dates", 데이터: "Data", 레이아웃: "Layout", 표시: "Display", 내비게이션: "Navigation", 유틸: "Utilities",
+};
+const TITLES: Record<string, string> = {
+  text: "Text and Heading", hooks: "Hooks", lib: "Utilities", theme: "Making a theme",
+  conventions: "Naming", choosing: "Choosing a component", theming: "Styling and themes",
+};
+
+export const entries: readonly Entry[] = manifest.entries.map((entry) => ({
+  ...entry,
+  title: TITLES[entry.name] ?? entry.title,
+  category: CATEGORIES[entry.category] ?? entry.category,
+}));
+export const topics = manifest.topics.map((topic) => ({ ...topic, title: TITLES[topic.name] ?? topic.title }));
 /** 화면이 있는 컴포넌트. hooks, lib, theme은 빠진다. */
 export const components = entries.filter(({ name }) => `../src/components/${name}/examples/basic.tsx` in sources);
 
