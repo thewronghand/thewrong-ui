@@ -64,9 +64,13 @@ export const ChatComposer = forwardRef<HTMLTextAreaElement, ChatComposerProps>(
 
     useLayoutEffect(() => {
       const input = inputRef.current;
-      if (!input) return;
+      const box = input?.parentElement;
+      if (!input || !box) return;
+      // 재는 동안 상자가 잠깐 줄면 Safari에서 위의 대화가 밀려 올라간다.
+      box.style.minHeight = `${box.offsetHeight}px`;
       input.style.height = "auto";
       input.style.height = `${Math.min(input.scrollHeight, MAX_INPUT_HEIGHT)}px`;
+      box.style.minHeight = "";
     }, [text]);
 
     const send = () => {

@@ -68,7 +68,7 @@
   /* 무채색 선택 배경(bg-muted) 위 강조 텍스트. [대비쌍] bg-subtle ↔ fg-accent */
   --color-fg-accent: var(--p-color-violet-800);
   --color-fg-muted: var(--p-color-gray-600); /* 보조 */
-  --color-fg-subtle: var(--p-color-gray-500); /* 힌트·플레이스홀더 */
+  --color-fg-subtle: var(--p-color-gray-550); /* 힌트·플레이스홀더 */
   --color-fg-disabled: var(--p-color-gray-500);
   --color-fg-inverse: var(--p-color-white); /* 진한 배경 위 텍스트 */
   --color-fg-danger: var(--p-color-rose-danger);
@@ -117,10 +117,10 @@
   --color-error: var(--p-color-rose-danger);
   --color-warning: var(--p-color-yellow-primary);
   --color-info: var(--p-color-violet-600);
-  /* 상태 색 채움 위의 글자. 테마가 밝은 상태 색을 고르면 어두운 글자로 바뀐다. */
-  --color-fg-on-success: var(--color-fg-inverse);
+  /* 상태 색 채움 위의 글자. 밝은 채움에는 같은 색조의 짙은 글자를 쓴다. */
+  --color-fg-on-success: var(--p-color-green-950);
   --color-fg-on-error: var(--color-fg-inverse);
-  --color-fg-on-warning: var(--color-fg-inverse);
+  --color-fg-on-warning: var(--p-color-yellow-950);
   --color-fg-on-info: var(--color-fg-inverse);
 
   /* error 스케일 (danger 버튼 등) */
@@ -134,12 +134,12 @@
 
   /* success 스케일 */
   --color-success-subtle: var(--p-color-green-50);
-  --color-success-fg: var(--p-color-green-600);
+  --color-success-fg: var(--p-color-green-700);
   --color-success-border: var(--p-color-green-300);
 
   /* warning 스케일 */
   --color-warning-subtle: var(--p-color-yellow-50);
-  --color-warning-fg: var(--p-color-yellow-600);
+  --color-warning-fg: var(--p-color-yellow-700);
   --color-warning-border: var(--p-color-yellow-300);
 
   /* info 스케일 */
@@ -493,7 +493,7 @@
 
   대비쌍 (함께 뒤집혀야 한다):
     bg-page(gray-900) ↔ fg-default(gray-100)
-    bg-surface(gray-800) ↔ fg-muted(gray-400)
+    bg-surface(gray-800) ↔ fg-muted(gray-350)
     bg-subtle(gray-700) ↔ fg-subtle(gray-300)
     primary(violet-600) ↔ fg-on-primary(= fg-inverse, white)
     error-subtle(gray-700) ↔ error-fg(rose-300)
@@ -525,7 +525,7 @@
   /* 전경 */
   --color-fg-default: var(--p-color-gray-100);
   --color-fg-accent: var(--p-color-violet-300);
-  --color-fg-muted: var(--p-color-gray-400);
+  --color-fg-muted: var(--p-color-gray-350);
   --color-fg-subtle: var(--p-color-gray-300);
   --color-fg-disabled: var(--p-color-gray-400);
   --color-fg-inverse: var(--p-color-white);
@@ -564,11 +564,11 @@
   --color-success: var(--p-color-green-label);
   --color-error: var(--p-color-rose-danger);
   --color-warning: var(--p-color-yellow-primary);
-  --color-info: var(--p-color-violet-500);
-  --color-fg-on-success: var(--color-fg-inverse);
+  --color-info: var(--p-color-violet-400);
+  --color-fg-on-success: var(--p-color-green-950);
   --color-fg-on-error: var(--color-fg-inverse);
-  --color-fg-on-warning: var(--color-fg-inverse);
-  --color-fg-on-info: var(--color-fg-inverse);
+  --color-fg-on-warning: var(--p-color-yellow-950);
+  --color-fg-on-info: var(--p-color-violet-950);
 
   --color-error-hover: var(--p-color-rose-600);
   --color-error-active: var(--p-color-rose-700);

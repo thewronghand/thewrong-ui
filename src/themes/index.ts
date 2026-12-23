@@ -371,6 +371,9 @@ export const carrot = defineTheme({
     alert: { base: { backgroundColor: "var(--color-bg-surface)" } },
     chip: Object.fromEntries((["success", "warning", "error", "info"] as const).map((color) => [`color:${color}`, { backgroundColor: "var(--color-bg-surface)" }])),
     "timeline-marker": { icon: { backgroundColor: "var(--color-bg-surface)" } },
+    "toolbar-summary-item": Object.fromEntries((["success", "warning", "error", "info"] as const).map((color) => [
+      `variant:${color}`, { backgroundColor: "var(--color-bg-surface)", boxShadow: `inset 0 0 0 1px var(--color-${color}-border)` },
+    ])),
     card: {
       base: { boxShadow: "none" },
       "variant:elevated": { boxShadow: ["0 1px 2px #211c190a, 0 6px 20px #211c190d", "none"] },

@@ -74,7 +74,7 @@ MOBILE_MEDIA_QUERY: "(max-width: 639px)"
 다투지 않는다. 덜 끌고 놓으면 제자리로 돌아가고, 그 움직임은 테마를 따른다.
 
 ```ts
-useBottomSheetDrag({ onDismiss, disabled }: UseBottomSheetDragArgs): { sheetProps: { drag: false | "y"; dragListener: boolean; dragControls: DragControls; dragConstraints: { top: number; bottom: number; }; dragElastic: { top: number; bottom: number; }; dragTransition: InertiaOptions | undefined; onDragEnd: (_: PointerEvent, info: PanInfo) => void; }; handleProps: { className: string; onPointerDown: (event: ReactPointerEvent) => void; }; }
+useBottomSheetDrag({ onDismiss, disabled }: UseBottomSheetDragArgs): { sheetProps: { drag: false | "y"; dragListener: boolean; dragControls: DragControls; dragConstraints: { top: number; bottom: number; }; dragElastic: { top: number; bottom: number; }; dragTransition: InertiaOptions | undefined; onDragEnd: (_: PointerEvent, info: PanInfo) => void; }; handleProps: { className: string; onPointerDown: (event: ReactPointerEvent) => void; onMouseDown: (event: ReactMouseEvent) => void; }; }
 ```
 
 ```tsx

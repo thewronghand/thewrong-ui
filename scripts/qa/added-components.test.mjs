@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { startFixtureBrowser } from "./fixture-browser.mjs";
+import { engine, startFixtureBrowser } from "./fixture-browser.mjs";
 
 let fixture;
 
@@ -112,8 +112,12 @@ describe("메뉴", () => {
       await target.click({ button: "right" });
       await page.getByRole("menu", { name: "행 동작" }).getByRole("menuitem", { name: "수정" }).click();
       await expectLog("수정");
+      // 닫히는 중인 메뉴를 새로 열린 것으로 보지 않게 사라진 뒤에 누른다.
+      await page.getByRole("menu").waitFor({ state: "detached" });
       await target.focus();
       await press(page, "Shift+F10");
+      // Shift+F10에 이어지는 contextmenu는 Playwright의 Firefox와 WebKit에서는 오지 않는다. 그 이벤트를 대신 보낸다.
+      if (engine !== "chromium") await target.evaluate((node) => node.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })));
       await page.getByRole("menu", { name: "행 동작" }).waitFor();
       await press(page, "Escape");
       await expect.poll(() => focusedText(page)).toBe("오른쪽 클릭 대상");
@@ -183,7 +187,8 @@ describe("입력", () => {
       await expectLog('제출 [["city","파리"],["file",""]]');
     }));
 
-  it("TagInput은 한글 조합 중 Enter를 무시하고 붙여 넣기·지우기·제한을 다룬다", () =>
+  // 조합 입력은 Chromium의 CDP로만 흉내 낼 수 있다.
+  it.skipIf(engine !== "chromium")("TagInput은 한글 조합 중 Enter를 무시하고 붙여 넣기·지우기·제한을 다룬다", () =>
     withPage("input", async (page, expectLog) => {
       const input = page.getByLabel("키워드");
       await input.click();
@@ -340,10 +345,11 @@ describe("보기", () => {
 
   it("CodeBlock은 복사 결과를 알리고 CodeDiff는 접힌 줄을 펼친다", () =>
     withPage("view", async (page) => {
-      await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+      // 클립보드 권한은 Chromium에서만 줄 수 있다.
+      if (engine === "chromium") await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
       await page.getByRole("button", { name: "코드 복사" }).click();
       await page.getByText("복사했습니다").waitFor({ state: "attached" });
-      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("npm install");
+      if (engine === "chromium") expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("npm install");
       const rows = page.getByRole("row");
       const before = await rows.count();
       await page.getByRole("button", { name: "바뀌지 않은 5줄 보기" }).click();
@@ -358,11 +364,16 @@ describe("채팅", () => {
       const distance = () => log.evaluate((node) => Math.round(node.scrollHeight - node.scrollTop - node.clientHeight));
       await expect.poll(distance).toBe(0);
       await page.getByRole("textbox", { name: "메시지 입력" }).click();
-      await page.keyboard.type("첫 줄");
-      await press(page, "Shift+Enter");
-      await page.keyboard.type("둘째 줄");
+      for (const line of ["첫 줄", "둘째 줄", "셋째 줄"]) {
+        await page.keyboard.type(line);
+        await press(page, "Shift+Enter");
+      }
+      await page.keyboard.type("넷째 줄");
+      // 입력칸이 길어지는 동안에도 대화는 바닥에 머문다.
+      await expect.poll(distance).toBe(0);
+      expect(await page.getByRole("button", { name: "맨 아래로" }).count()).toBe(0);
       await press(page, "Enter");
-      await expectLog("전송 첫 줄\n둘째 줄");
+      await expectLog("전송 첫 줄\n둘째 줄\n셋째 줄\n넷째 줄");
       await expect.poll(distance).toBe(0);
       expect(await page.getByRole("textbox", { name: "메시지 입력" }).inputValue()).toBe("");
       await log.evaluate((node) => node.scrollTo({ top: 0 }));
@@ -479,8 +490,19 @@ describe("움직임", () => {
     await withPage("input", async (page) => {
       const input = page.getByLabel("키워드");
       await input.fill("하나");
+      // 짧은 움직임이라 누르기 전부터 프레임마다 살핀다.
+      const isSeen = input.evaluate((node) => new Promise((resolve) => {
+        const start = performance.now();
+        const look = () => {
+          const animations = node.parentElement.getAnimations({ subtree: true });
+          if (animations.some((animation) => animation.effect.getKeyframes().some((frame) => frame.scale === "0.85"))) resolve(true);
+          else if (performance.now() - start > 3000) resolve(false);
+          else requestAnimationFrame(look);
+        };
+        look();
+      }));
       await press(page, "Enter");
-      expect(await hasEntering(input)).toBe(true);
+      expect(await isSeen).toBe(true);
     });
     await withPage("shell", async (page) => {
       expect(await page.locator(".ui-motion-reveal").count()).toBe(0);

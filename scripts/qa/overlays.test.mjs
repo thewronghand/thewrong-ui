@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { startFixtureBrowser } from "./fixture-browser.mjs";
 
@@ -10,9 +10,13 @@ beforeAll(async () => {
   fixture = await startFixtureBrowser();
 }, 60000);
 afterAll(() => fixture?.close());
+// 실패한 테스트가 남긴 페이지가 화면을 계속 그려 다음 테스트를 늦추지 않게 한다.
+afterEach(() => Promise.all(fixture.browser.contexts().map((context) => context.close())));
 
 async function open(viewport, options) {
   const page = await fixture.browser.newPage({ viewport, ...options });
+  // 멈춘 곳이 어디인지 오류에 남도록 테스트 제한 시간보다 짧게 기다린다.
+  page.setDefaultTimeout(8000);
   await page.goto(`${fixture.base}tests/fixtures/overlays.html`);
   await page.waitForSelector("[data-ready]");
   // 화면을 그릴 때마다 대화상자의 자리를 적는다. 같은 자리는 한 번만 적는다.
@@ -53,19 +57,20 @@ describe("모양", () => {
   it("Modal과 Drawer는 모바일 폭에서도 바텀시트로 바뀌지 않는다", async () => {
     const page = await open(MOBILE);
     await click(page, "멈춘 모달");
+    // 움직이지 않는 테마에서도 처음 한 프레임은 시작 자리에 있다.
+    await expect.poll(() => boxOf(page)).toMatchObject({ x: 16, right: 374 });
     const modal = await boxOf(page);
-    expect([modal.x, modal.right]).toEqual([16, 374]);
     expect(Math.round(modal.y)).toBe(Math.round(800 - modal.bottom));
     await page.keyboard.press("Escape");
     await click(page, "멈춘 드로어");
-    expect(await boxOf(page)).toEqual({ x: 90, y: 0, right: 390, bottom: 800 });
+    await expect.poll(() => boxOf(page)).toEqual({ x: 90, y: 0, right: 390, bottom: 800 });
     await page.close();
   });
 
   it("BottomSheet는 넓은 화면에서도 시트이고 가운데에 놓인다", async () => {
     const page = await open(DESKTOP);
     await click(page, "멈춘 시트");
-    expect(await boxOf(page)).toMatchObject({ x: 180, right: 820, bottom: 832 });
+    await expect.poll(() => boxOf(page)).toMatchObject({ x: 180, right: 820, bottom: 832 });
     await page.close();
   });
 
@@ -78,7 +83,7 @@ describe("모양", () => {
       await page.setViewportSize(MOBILE);
       await expect.poll(() => root(page)).toBe("bottom-sheet");
       await expect.poll(() => boxOf(page)).toMatchObject({ x: 0, right: 390, bottom: 832 });
-      expect(await page.getByRole("dialog").evaluate((node) => getComputedStyle(node).opacity)).toBe("1");
+      await expect.poll(() => page.getByRole("dialog").evaluate((node) => getComputedStyle(node).opacity)).toBe("1");
       expect(await page.getByLabel("메모").inputValue()).toBe("남는 값");
       expect(await page.getByLabel("메모").evaluate((node) => node === document.activeElement)).toBe(true);
       await page.setViewportSize(DESKTOP);
@@ -152,6 +157,8 @@ describe("움직임", () => {
       await page.mouse.move(195, handle.y + 2);
       await page.mouse.down();
       await page.mouse.move(195, handle.y + 2 + distance, { steps: 8 });
+      // 화면이 느리게 그려져도 시트가 손을 따라온 뒤에 놓는다.
+      await expect.poll(async () => (await page.locator('[data-ui="bottom-sheet-handle"]').boundingBox()).y).toBeGreaterThan(handle.y + distance / 4);
       await page.waitForTimeout(150); // 튕긴 것으로 보지 않게 멈춘 뒤에 놓는다.
       await page.evaluate(() => window.places.splice(0));
       await page.mouse.up();
@@ -163,6 +170,8 @@ describe("움직임", () => {
       const back = await settle(page);
       expect(back.at(-1), name).toEqual(home);
       expect(isExpected(back.length), `${name} ${back.length}`).toBe(true);
+      // 본문이 선택되면 Safari에서 다음에는 시트 대신 선택한 글자가 끌린다.
+      expect(await page.evaluate(() => String(getSelection())), name).toBe("");
       await drag(140);
       await page.getByRole("dialog").waitFor({ state: "detached" });
       await settle(page);
@@ -173,6 +182,8 @@ describe("움직임", () => {
   it("대화의 맨 아래로도 끊어 내려가고, 버튼의 로딩은 감싼 테마의 곡선으로 돈다", async () => {
     const page = await open(DESKTOP);
     const log = page.getByRole("log");
+    // 처음 그린 뒤 바닥으로 내려가기 전에 올리면 다시 끌려 내려간다.
+    await expect.poll(() => log.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
     await log.evaluate((node) => { node.scrollTop = 0; });
     await page.getByRole("button", { name: "맨 아래로" }).waitFor();
     await log.evaluate((node) => {
@@ -185,6 +196,26 @@ describe("움직임", () => {
     const easing = (name) => page.getByRole("button", { name }).locator("svg").evaluate((node) => getComputedStyle(node).animationTimingFunction);
     expect(await easing("끊는 로딩")).toBe("steps(8)");
     expect(await easing("기본 로딩")).toBe("linear");
+    await page.close();
+  });
+
+  it("끊어 내려가는 동안 답변이 길어져도 바닥까지 가고 계속 따라간다", async () => {
+    const page = await open(DESKTOP);
+    const log = page.getByRole("log");
+    await expect.poll(() => log.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
+    await log.evaluate((node) => { node.scrollTop = 0; });
+    const button = page.getByRole("button", { name: "맨 아래로" });
+    await button.waitFor();
+    await button.evaluate((node) => {
+      const list = document.querySelector('[role="log"] ul');
+      const grow = () => { list.append(Object.assign(document.createElement("li"), { textContent: "이어지는 답변", style: "height: 80px" })); };
+      node.click();
+      let count = 0;
+      const timer = setInterval(() => { grow(); if ((count += 1) === 20) { clearInterval(timer); window.isGrown = true; } }, 30);
+    });
+    await page.waitForFunction(() => window.isGrown);
+    await expect.poll(() => log.evaluate((node) => Math.round(node.scrollHeight - node.clientHeight - node.scrollTop))).toBe(0);
+    expect(await button.count()).toBe(0);
     await page.close();
   });
 });

@@ -402,7 +402,9 @@ describe("모바일 시트", () => {
 describe("axe", () => {
   const check = async (page, name) => {
     const violations = await page.evaluate(async () => {
-      const result = await window.axe.run(document, {
+      // floating-ui가 Safari의 VoiceOver 때문에 이름 없는 버튼으로 두는 포커스 지킴이는 뺀다. 포커스를 받으면 바로 다른 곳으로 넘긴다.
+      const target = { include: [document], exclude: ["[data-floating-ui-focus-guard]"] };
+      const result = await window.axe.run(target, {
         rules: {
           region: { enabled: false },
           // 보이는 "24"와 이름 "24일"을 다른 낱말로 본다. 한국어 이름에는 맞지 않는 실험 규칙이다.

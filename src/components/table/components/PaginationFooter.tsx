@@ -94,6 +94,7 @@ export function PaginationFooter({
                 onChange={(value) => onPageSizeChange(Number(value))}
                 options={toPageSizeSelectOptions(pageSizeOptions, pageSize)}
                 placeholder="선택"
+                aria-label="페이지당 개수"
                 data-testid={testId ? `${testId}-page-size` : undefined}
               />
             </div>

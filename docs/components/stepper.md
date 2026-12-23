@@ -21,7 +21,6 @@ import { Stepper, StepperContent, useStepper } from "@thewrong/ui/stepper";
 
 단계 표시는 상태와 검증을 소유하지 않는다. 유효한 단계와 이동 검증은 호출부에서 관리하고,
 여러 단계를 건너뛰려면 훅과 표시 양쪽에 allowNonLinear를 지정한다.
-예정 라벨은 일반 대기와 같은 색이다. 기본 라이트의 bg-bg-subtle에서는 대비가 4.5:1 미만이므로 bg-bg-page 또는 bg-bg-surface 등 대비가 확보된 배경을 사용한다.
 
 | 이름 | 타입 | 기본값 | 설명 |
 |---|---|---|---|

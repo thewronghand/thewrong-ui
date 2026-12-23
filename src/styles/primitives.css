@@ -24,13 +24,15 @@
   --p-color-violet-900: #4d238f;
   --p-color-violet-950: #2f1461;
 
-  /* gray (neutral) — 색조 없는 Tailwind gray 팔레트 */
+  /* gray (neutral) — Tailwind gray 팔레트. 350과 550은 옅은 면 위에서 4.5:1을 지키려고 사이에 더한 단계다. */
   --p-color-gray-50: #f9fafb;
   --p-color-gray-100: #f3f4f6;
   --p-color-gray-200: #e5e7eb;
   --p-color-gray-300: #d1d5db;
+  --p-color-gray-350: #a9b0bb;
   --p-color-gray-400: #9ca3af;
   --p-color-gray-500: #6b7280;
+  --p-color-gray-550: #656c79;
   --p-color-gray-600: #4b5563;
   --p-color-gray-700: #374151;
   --p-color-gray-800: #1f2937;
@@ -47,6 +49,7 @@
   --p-color-green-700: #15803d;
   --p-color-green-800: #166534;
   --p-color-green-900: #14532d;
+  --p-color-green-950: #052e16;
 
   /* error (red 쪽 rose) — 채도를 90%로 낮춘 값 */
   --p-color-rose-50: #fdf3f3;
@@ -67,6 +70,7 @@
   --p-color-yellow-500: #f59e0b;
   --p-color-yellow-600: #d97706;
   --p-color-yellow-700: #b45309;
+  --p-color-yellow-950: #451a03;
   --p-color-yellow-primary: #f0b100;
   --p-color-yellow-secondary: #ffdf20;
   --p-color-yellow-tertiary: #fef9c2;

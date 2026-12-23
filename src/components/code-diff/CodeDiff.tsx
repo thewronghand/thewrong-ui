@@ -24,7 +24,7 @@ export interface CodeDiffProps extends Omit<ComponentPropsWithoutRef<"div">, "ti
   maxHeight?: number;
 }
 
-const ROW_CLASS = { added: "bg-success/15", removed: "bg-error/15", context: "" };
+const ROW_CLASS = { added: "bg-success/10", removed: "bg-error/10", context: "" };
 const SIGN = { added: "+", removed: "-", context: " " };
 const SIGN_CLASS = { added: "text-success-fg", removed: "text-error-fg", context: "text-fg-subtle" };
 const SPOKEN = { added: "추가: ", removed: "삭제: ", context: "" };
@@ -68,7 +68,7 @@ function LineText({ line, segments }: { line: DiffLine; segments?: DiffSegment[]
   );
 }
 
-const NUMBER_CLASS = "w-px px-2 text-right align-top text-fg-subtle select-none tabular-nums";
+const NUMBER_CLASS = "w-px px-2 text-right align-top text-fg-muted select-none tabular-nums";
 const CODE_CLASS = "px-2 align-top break-all whitespace-pre-wrap";
 
 /**
