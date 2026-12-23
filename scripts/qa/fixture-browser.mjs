@@ -29,6 +29,8 @@ export async function startFixtureBrowser() {
     configFile: false,
     plugins: [react(), tailwindcss()],
     resolve: { alias: { "@": resolve(process.cwd(), "src") }, dedupe: ["react", "react-dom"] },
+    // 적지 않으면 저장소의 모든 HTML을 훑는다. 소개 사이트에서 실패해 의존성을 미리 묶지 못하면, 테스트 도중 페이지가 새로 고쳐진다.
+    optimizeDeps: { entries: ["tests/fixtures/*.html"] },
     server: { host: "127.0.0.1", port: 0 },
     logLevel: "silent",
   });

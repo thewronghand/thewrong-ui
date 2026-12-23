@@ -12,6 +12,7 @@ import { lazy, StrictMode, Suspense, useDeferredValue, useEffect, useState } fro
 import { createRoot } from "react-dom/client";
 
 import { components, entries, topics } from "./examples";
+import { Logo } from "./Logo";
 import { isEmptyDraft, LookProvider, MY_THEME, THEME_NAMES, useLook } from "./look";
 import { useRoute } from "./route";
 
@@ -38,7 +39,7 @@ function Header() {
   ];
   return (
     <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border-subtle bg-bg-surface px-4 md:gap-4 md:px-6">
-      <a href="#" className="font-semibold whitespace-nowrap">thewrong-ui</a>
+      <a href="#" className="flex items-center gap-2 font-semibold whitespace-nowrap"><Logo className="size-8" />thewrong-ui</a>
       <nav aria-label="사이트" className="hidden items-center gap-4 text-sm text-fg-muted md:flex">
         <a href="#editor" className="hover:text-fg-default">편집기</a>
         <a href="#theming" className="hover:text-fg-default">문서</a>

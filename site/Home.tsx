@@ -7,6 +7,7 @@ import { Board } from "./Board";
 import { Code } from "./Code";
 import { slots } from "./EditorPart";
 import { components } from "./examples";
+import { Logo } from "./Logo";
 import { Wall } from "./Wall";
 
 const titles = new Map(components.map(({ name, title }) => [name, title]));
@@ -47,8 +48,11 @@ export function Home() {
     <div className="mx-auto flex max-w-[1900px] flex-col gap-5 p-4 md:p-6">
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5 pt-4 pb-3">
         <div className="flex max-w-xl flex-col gap-3">
-          <Heading level={1} size="xlarge">꺼내 쓰는 React 컴포넌트 {components.length}개</Heading>
-          <Text color="muted">위에서 테마를 고르면 이 페이지 전체가 바뀝니다. 이름을 누르면 예제와 코드, 사용 기준이 나옵니다.</Text>
+          <Logo className="-ml-1 size-20" />
+          <Heading level={1} size="xlarge" lang="en">
+            Two <span className="underline decoration-error decoration-wavy decoration-2 underline-offset-4">wrongs</span> don't make a right. {components.length} do.
+          </Heading>
+          <Text color="muted">꺼내 쓰는 React 컴포넌트 {components.length}개. 테마를 고르면 이 페이지 전체가 바뀝니다.</Text>
           <div className="flex flex-wrap gap-2">
             <Button as="a" href="#editor" size="small" leadingIcon={<Paintbrush size={16} />}>모양 바꿔 보기</Button>
             <Button as="a" href="#choosing" size="small" appearance="outlined">컴포넌트 고르기</Button>
