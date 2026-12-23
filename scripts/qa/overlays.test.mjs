@@ -83,7 +83,7 @@ describe("모양", () => {
       await page.setViewportSize(MOBILE);
       await expect.poll(() => root(page)).toBe("bottom-sheet");
       await expect.poll(() => boxOf(page)).toMatchObject({ x: 0, right: 390, bottom: 832 });
-      expect(await page.getByRole("dialog").evaluate((node) => getComputedStyle(node).opacity)).toBe("1");
+      await expect.poll(() => page.getByRole("dialog").evaluate((node) => getComputedStyle(node).opacity)).toBe("1");
       expect(await page.getByLabel("메모").inputValue()).toBe("남는 값");
       expect(await page.getByLabel("메모").evaluate((node) => node === document.activeElement)).toBe(true);
       await page.setViewportSize(DESKTOP);
