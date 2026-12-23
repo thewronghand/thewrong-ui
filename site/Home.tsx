@@ -48,7 +48,7 @@ export function Home() {
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5 pt-4 pb-3">
         <div className="flex max-w-3xl flex-col gap-3">
           <Heading level={1} size="xlarge" className="slogan">
-            What could possibly go <span className="underline decoration-error decoration-wavy decoration-3 underline-offset-6">wrong</span>?
+            What could possibly go wrong?
           </Heading>
           <Text color="muted">{components.length} React components, ready to use. Pick a theme and watch the whole page change.</Text>
           <div className="flex flex-wrap gap-2">

@@ -83,7 +83,6 @@ body {
   line-height: 1.15;
   letter-spacing: 0;
   text-wrap: balance;
-  text-decoration-skip-ink: none;
 }
 [data-theme="terminal"] .slogan {
   font-family: inherit;
