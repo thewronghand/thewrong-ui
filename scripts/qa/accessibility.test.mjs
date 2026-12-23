@@ -299,8 +299,6 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
         await page.getByRole("button", { name, exact: true }).click();
         const chosen = page.locator(`[data-ui="${cell}"][data-selected]`);
         await chosen.waitFor();
-        // 열면 고른 칸에 포커스가 가므로 강조색 윤곽선을 빼고 본다.
-        await chosen.evaluate((element) => element.blur());
         expect((await countColors(page, chosen)).highlight, name).toBe(0);
         await page.keyboard.press("Escape");
         await page.getByRole("dialog").waitFor({ state: "detached" });
