@@ -1,15 +1,13 @@
 @import "../src/styles/index.css";
 @source "./*.tsx";
 
-html,
-body {
-  overflow-x: clip;
-}
 /* 문서를 받는 동안 페이지가 짧아져 스크롤바가 사라져도 폭이 흔들리지 않게 자리를 남긴다. */
 html {
   scrollbar-gutter: stable;
 }
+/* html에도 overflow를 적으면 모달이 body에 거는 스크롤 잠금이 페이지에 닿지 않는다. */
 body {
+  overflow-x: clip;
   margin: 0;
   background: var(--color-bg-page);
 }
