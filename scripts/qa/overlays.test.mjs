@@ -157,6 +157,8 @@ describe("움직임", () => {
       await page.mouse.move(195, handle.y + 2);
       await page.mouse.down();
       await page.mouse.move(195, handle.y + 2 + distance, { steps: 8 });
+      // 화면이 느리게 그려져도 시트가 손을 따라온 뒤에 놓는다.
+      await expect.poll(async () => (await page.locator('[data-ui="bottom-sheet-handle"]').boundingBox()).y).toBeGreaterThan(handle.y + distance / 4);
       await page.waitForTimeout(150); // 튕긴 것으로 보지 않게 멈춘 뒤에 놓는다.
       await page.evaluate(() => window.places.splice(0));
       await page.mouse.up();
@@ -178,6 +180,8 @@ describe("움직임", () => {
   it("대화의 맨 아래로도 끊어 내려가고, 버튼의 로딩은 감싼 테마의 곡선으로 돈다", async () => {
     const page = await open(DESKTOP);
     const log = page.getByRole("log");
+    // 처음 그린 뒤 바닥으로 내려가기 전에 올리면 다시 끌려 내려간다.
+    await expect.poll(() => log.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
     await log.evaluate((node) => { node.scrollTop = 0; });
     await page.getByRole("button", { name: "맨 아래로" }).waitFor();
     await log.evaluate((node) => {

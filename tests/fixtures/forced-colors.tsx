@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/button";
+import { ChatMessageList } from "@/components/chat";
 import { Checkbox } from "@/components/checkbox";
 import { Chip } from "@/components/chip";
 import { CodeDiff } from "@/components/code-diff";
@@ -74,6 +75,11 @@ createRoot(document.getElementById("root")!).render(
       <Select variant="box" label="은행" labelMode="floating" options={OPTIONS} value="a" onChange={nothing} />
       <Select variant="box" label="지점" labelMode="floating" searchable options={OPTIONS} value="a" onChange={nothing} />
       <MultiSelect variant="box" label="과일" labelMode="floating" options={OPTIONS} value={["a"]} onChange={nothing} />
+    </Case>
+    <Case name="그림자로만 떠 있던 판">
+      <ChatMessageList isTyping>{null}</ChatMessageList>
+      <div data-ui="modal-sub-view" data-variant="drawer">서브뷰</div>
+      <div data-ui="app-shell-navigation">메뉴</div>
     </Case>
     <Case name="보통 글자"><span>글자</span></Case>
   </div>,

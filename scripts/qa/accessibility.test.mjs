@@ -276,8 +276,15 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
       // 포커스가 없을 때는 윤곽선이 없어야 포커스와 구분된다.
       for (const trigger of await at("띄운 라벨").getByRole("combobox").all())
         expect(await trigger.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe("none");
+      for (const slot of ["chat-typing", "modal-sub-view", "app-shell-navigation"])
+        expect(await at("그림자로만 떠 있던 판").locator(`[data-ui="${slot}"]`).evaluate((element) => getComputedStyle(element).outlineStyle), slot).toBe("solid");
 
+      // 포커스하면 누르는 자리에만 강조색 윤곽선이 생긴다. 둘레의 틀까지 그리면 강조색을 덮는다.
       await page.keyboard.press("Shift");
+      const floating = at("띄운 라벨").getByRole("combobox").first();
+      await floating.focus();
+      expect(await floating.evaluate((element) => [element, element.closest("[data-floating-label]")].map((node) => getComputedStyle(node).outlineStyle))).toEqual(["solid", "none"]);
+
       const dial = at("펼치는 버튼");
       await dial.getByRole("button", { name: "만들기" }).focus();
       await page.keyboard.press("Enter");

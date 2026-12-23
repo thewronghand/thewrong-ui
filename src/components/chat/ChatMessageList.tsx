@@ -36,7 +36,10 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
 
     const scrollToBottom = useCallback((behavior: ScrollBehavior) => {
       const scroller = scrollRef.current;
-      scroller?.scrollTo({ top: scroller.scrollHeight, behavior });
+      if (!scroller) return;
+      scroller.scrollTo({ top: scroller.scrollHeight, behavior });
+      // 스크롤 이벤트는 다음 프레임에 한 번만 온다. 그 사이 위로 올려도 올린 것으로 보도록 내려온 자리를 바로 적는다.
+      if (behavior === "instant") lastScrollTopRef.current = scroller.scrollTop;
     }, []);
 
     const stopStepsRef = useRef<() => void>(undefined);
