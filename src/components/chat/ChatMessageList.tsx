@@ -32,6 +32,7 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
     const contentRef = useRef<HTMLDivElement>(null);
     const isAtBottomRef = useRef(true);
     const lastScrollTopRef = useRef(0);
+    const lastHeightRef = useRef(0);
     const [isAtBottom, setIsAtBottom] = useState(true);
 
     const scrollToBottom = useCallback((behavior: ScrollBehavior) => {
@@ -40,6 +41,7 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
       scroller.scrollTo({ top: scroller.scrollHeight, behavior });
       // 스크롤 이벤트는 다음 프레임에 한 번만 온다. 그 사이 위로 올려도 올린 것으로 보도록 내려온 자리를 바로 적는다.
       if (behavior === "instant") lastScrollTopRef.current = scroller.scrollTop;
+      lastHeightRef.current = scroller.clientHeight;
     }, []);
 
     // 끊어 내려가는 동안에만 값이 있다.
@@ -106,8 +108,10 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
           onScroll={(event) => {
             const { scrollHeight, scrollTop, clientHeight } = event.currentTarget;
             // 내용이 늘어난 직후에는 바닥에서 떨어져 보인다. 위로 올렸을 때만 따라가기를 멈춘다.
-            const isMovingUp = scrollTop < lastScrollTopRef.current;
+            // 영역이 커지면(보낸 뒤 입력칸이 줄 때) 바닥에 있던 위치가 저절로 당겨진다. 사용자가 올린 것이 아니다.
+            const isMovingUp = scrollTop < lastScrollTopRef.current && clientHeight <= lastHeightRef.current;
             lastScrollTopRef.current = scrollTop;
+            lastHeightRef.current = clientHeight;
             const next =
               scrollHeight - scrollTop - clientHeight <= BOTTOM_TOLERANCE || (isAtBottomRef.current && !isMovingUp);
             isAtBottomRef.current = next;

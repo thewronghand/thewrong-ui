@@ -117,7 +117,7 @@ describe("메뉴", () => {
       await target.focus();
       await press(page, "Shift+F10");
       // Shift+F10에 이어지는 contextmenu는 Playwright의 Firefox와 WebKit에서는 오지 않는다. 그 이벤트를 대신 보낸다.
-      if (engine !== "chromium") await target.dispatchEvent("contextmenu", { bubbles: true, cancelable: true });
+      if (engine !== "chromium") await target.evaluate((node) => node.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })));
       await page.getByRole("menu", { name: "행 동작" }).waitFor();
       await press(page, "Escape");
       await expect.poll(() => focusedText(page)).toBe("오른쪽 클릭 대상");
