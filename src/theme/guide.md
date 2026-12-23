@@ -107,6 +107,14 @@ defineTheme({ name: "acme", components: { slider: { base: slider }, "range-slide
 
 비활성 색은 `slider`의 `":disabled"`와 `range-slider`의 `disabled`에 따로 적는다.
 
+### 끊어지는 움직임
+
+`Carousel`은 `--carousel-steps`에 적은 횟수만큼 멈추며 넘어간다. 기본값 0이면 부드럽게 넘어가고, `motion: "none"`인 테마에서는 바로 바뀐다. CSS로 움직이는 자리는 `animationTimingFunction: "steps(4)"`처럼 적는다.
+
+```js
+defineTheme({ name: "acme", components: { carousel: { base: { "--carousel-steps": "6" } } } });
+```
+
 ## 다른 테마 이어받기
 
 ```js

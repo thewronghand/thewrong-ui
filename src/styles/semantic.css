@@ -183,6 +183,9 @@
   --slider-thumb-radius: var(--p-radius-full);
   --slider-mark-height: 12px;
 
+  /* Carousel이 넘어가는 동안 멈추는 횟수. 0이면 부드럽게 움직인다. */
+  --carousel-steps: 0;
+
   /* ── 그림자 (역할별) ────────────────────────────────────────────────────── */
   /*
    * ⚠️ Tailwind v4 @theme flatten 우회 — 중간층 변수 패턴

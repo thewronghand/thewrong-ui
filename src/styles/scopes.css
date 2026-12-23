@@ -183,6 +183,7 @@
   --slider-thumb-height: 16px;
   --slider-thumb-radius: var(--p-radius-full);
   --slider-mark-height: 12px;
+  --carousel-steps: 0;
   --text-xs: var(--p-text-xs);
   --text-xs--line-height: var(--p-text-xs--line-height);
   --text-sm: var(--p-text-sm);

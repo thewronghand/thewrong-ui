@@ -52,14 +52,15 @@ const CheckboxInternal = forwardRef<
           {...slot("checkbox", { variant })}
           className={cn(
             variantClasses,
-            "peer-checked:[&_path]:scale-100 peer-disabled:cursor-not-allowed peer-focus-visible:ring-2 peer-focus-visible:ring-focus-primary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-bg-surface",
+            "peer-checked:[&_svg]:scale-100 peer-disabled:cursor-not-allowed peer-focus-visible:ring-2 peer-focus-visible:ring-focus-primary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-bg-surface",
             className,
           )}
           style={sizeStyle}
         >
           <svg
             data-icon="check"
-            className="absolute inset-0 w-full h-full pointer-events-none"
+            // 테마의 아이콘은 svg에 그려지므로 path가 아니라 svg를 숨긴다.
+            className="absolute inset-0 w-full h-full scale-0 pointer-events-none transition-transform duration-control ease-out"
             viewBox="0 0 24 24"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
@@ -70,7 +71,6 @@ const CheckboxInternal = forwardRef<
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="origin-center scale-0 transition-transform duration-control ease-out"
             />
           </svg>
         </span>

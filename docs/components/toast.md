@@ -49,6 +49,9 @@ toast.success("저장됐어요");
 
 | 이름 | 조건 |
 |---|---|
+| `toast` | `type:success \| error \| loading \| blank`, `closing` |
+| `toast-icon` | `type:success \| error \| loading \| blank` |
+| `toast-message` | `type:success \| error \| loading \| blank` |
 | `toast-close` |  |
 
 ## 함수와 값
