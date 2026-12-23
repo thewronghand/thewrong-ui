@@ -41,6 +41,7 @@ function OwnTrigger() {
 /** 고르자마자 모달을 연다. */
 function OpensModal() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isGone, setIsGone] = useState(false);
   const show = () => setIsOpen(true);
   return (
     <>
@@ -49,6 +50,7 @@ function OpensModal() {
       <MonthPicker value={{ year: 2026, month: 12 }} onValueChange={show}><Button>월 고르고 모달</Button></MonthPicker>
       <MonthRangePicker value={{ from: { year: 2026, month: 10 }, to: { year: 2026, month: 12 } }} onValueChange={show}><Button>월 기간 고르고 모달</Button></MonthRangePicker>
       <TimePicker value="14:30" precision="minute" onValueChange={show}><Button>시각 고르고 모달</Button></TimePicker>
+      {!isGone && <DatePicker value="2026-12-24" onValueChange={() => { setIsGone(true); show(); }}><Button>고르면 사라지는 버튼</Button></DatePicker>}
       <Modal open={isOpen} onOpenChange={setIsOpen} title="고른 뒤 모달"><Button>확인</Button></Modal>
     </>
   );

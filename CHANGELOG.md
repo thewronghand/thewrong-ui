@@ -57,6 +57,7 @@
 
 - 날짜, 월, 시각 피커의 `children`에는 버튼 하나만 넣는다. 직접 만든 버튼은 받은 props와 `ref`를 안쪽 버튼에 넘겨야 한다. 감싸는 요소가 없어졌으므로 `TimePicker`의 `referenceClassName`도 지웠다. 폭은 버튼에 준다.
 - 모바일의 날짜, 월, 시각 시트는 `BottomSheet`로 바뀌어 제목과 닫기 버튼이 보인다. 테마에서 `picker-panel`의 `sheet`와 `picker-backdrop` 이름표는 `bottom-sheet`, `bottom-sheet-backdrop`으로 바꾼다. `picker-apply`, `picker-cancel`은 없어지고 `button`을 따른다.
+- `@floating-ui/react`는 0.26.28 이상이어야 한다.
 - `picker-day-marker`는 고르지 않은 날에도 붙는다. 고른 날의 모양만 바꾸려면 `selected`에 적는다.
 - `useBottomSheetDrag`가 `dragControls`, `handleDragEnd`, `startDrag` 대신 `sheetProps`와 `handleProps`를 돌려준다. 각각 시트와 손잡이에 펼친다.
 - 테마에서 `modal-handle`, `drawer-handle` 이름표는 `bottom-sheet-handle`로 바꾼다. 바텀시트일 때는 `modal`, `drawer`가 아니라 `bottom-sheet` 이름표가 붙으므로, 시트의 모양을 바꿨다면 그 규칙도 옮긴다.

@@ -274,6 +274,17 @@ describe("고르자마자 여는 모달", () => {
           },
           { viewport },
         ));
+
+  it("고르면서 피커의 버튼이 사라져도 포커스가 모달에 머문다", () =>
+    onPage(async (page) => {
+      await open(page, "고르면 사라지는 버튼");
+      await button(page, "적용").click();
+      const modal = page.getByRole("dialog", { name: "고른 뒤 모달" });
+      await modal.waitFor();
+      await expect.poll(() => page.getByRole("dialog").count()).toBe(1);
+      await page.waitForTimeout(300);
+      expect(await modal.evaluate((node) => node.contains(document.activeElement))).toBe(true);
+    }));
 });
 
 describe("날짜 제한", () => {

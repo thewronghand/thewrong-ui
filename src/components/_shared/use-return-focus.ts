@@ -17,8 +17,9 @@ export function useReturnFocus({ open, refs }: Pick<FloatingContext, "open" | "r
   });
   const returnNow = useCallback((element?: HTMLElement | null) => {
     (element ?? (refs.domReference.current as HTMLElement | null))?.focus({ preventScroll: true });
-    // 비워 두면 FloatingFocusManager가 다시 돌려주지 않는다.
-    target.current = null;
+    // FloatingFocusManager가 다시 돌려주지 않게, 포커스해도 아무 일이 없는 떨어진 요소를 준다.
+    // 비워 두면 트리거가 사라졌을 때 대신 만든 요소에 포커스해 모달에서 빼앗는다.
+    target.current = document.createElement("span");
   }, [refs]);
   return { target, returnNow };
 }
