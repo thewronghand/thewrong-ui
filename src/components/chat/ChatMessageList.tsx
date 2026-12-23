@@ -42,23 +42,28 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
       if (behavior === "instant") lastScrollTopRef.current = scroller.scrollTop;
     }, []);
 
+    // 끊어 내려가는 동안에만 값이 있다.
     const stopStepsRef = useRef<() => void>(undefined);
+    const stopSteps = () => {
+      stopStepsRef.current?.();
+      stopStepsRef.current = undefined;
+    };
     useEffect(() => () => stopStepsRef.current?.(), []);
     /** 버튼으로 내려갈 때. 테마와 움직임 감소 설정에 따라 미끄러지거나, 끊어 내려가거나, 바로 옮긴다. */
     const glideToBottom = () => {
       const scroller = scrollRef.current;
       if (!scroller) return;
-      stopStepsRef.current?.();
+      stopSteps();
       const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const steps = isReduced ? 0 : motionSteps(scroller);
       if (steps === 0) return scrollToBottom(isReduced || motionScale(scroller) === 0 ? "instant" : "smooth");
       const from = scroller.scrollTop;
       stopStepsRef.current = runSteps(steps, (progress) => {
         // 내려가는 동안 위로 올려 읽기 시작하면 멈춘다.
-        if (!isAtBottomRef.current) return stopStepsRef.current?.();
+        if (!isAtBottomRef.current) return stopSteps();
         const bottom = scroller.scrollHeight - scroller.clientHeight;
         scroller.scrollTo({ top: from + (bottom - from) * progress, behavior: "instant" });
-      });
+      }, stopSteps);
     };
 
     // 내용이나 영역의 높이가 바뀔 때마다 바닥을 지킨다. 한 메시지가 길어지는 스트리밍도 잡힌다.
@@ -67,7 +72,8 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
       const content = contentRef.current;
       if (!scroller || !content) return;
       const observer = new ResizeObserver(() => {
-        if (isAtBottomRef.current) scrollToBottom("instant");
+        // 끊어 내려가는 중에는 칸마다 바닥을 다시 재므로 맡겨 둔다. 여기서 먼저 내리면 다음 칸이 도로 올린다.
+        if (isAtBottomRef.current && !stopStepsRef.current) scrollToBottom("instant");
       });
       observer.observe(content);
       observer.observe(scroller);

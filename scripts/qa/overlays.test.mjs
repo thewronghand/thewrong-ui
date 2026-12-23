@@ -170,6 +170,8 @@ describe("움직임", () => {
       const back = await settle(page);
       expect(back.at(-1), name).toEqual(home);
       expect(isExpected(back.length), `${name} ${back.length}`).toBe(true);
+      // 본문이 선택되면 Safari에서 다음에는 시트 대신 선택한 글자가 끌린다.
+      expect(await page.evaluate(() => String(getSelection())), name).toBe("");
       await drag(140);
       await page.getByRole("dialog").waitFor({ state: "detached" });
       await settle(page);
@@ -194,6 +196,26 @@ describe("움직임", () => {
     const easing = (name) => page.getByRole("button", { name }).locator("svg").evaluate((node) => getComputedStyle(node).animationTimingFunction);
     expect(await easing("끊는 로딩")).toBe("steps(8)");
     expect(await easing("기본 로딩")).toBe("linear");
+    await page.close();
+  });
+
+  it("끊어 내려가는 동안 답변이 길어져도 바닥까지 가고 계속 따라간다", async () => {
+    const page = await open(DESKTOP);
+    const log = page.getByRole("log");
+    await expect.poll(() => log.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
+    await log.evaluate((node) => { node.scrollTop = 0; });
+    const button = page.getByRole("button", { name: "맨 아래로" });
+    await button.waitFor();
+    await button.evaluate((node) => {
+      const list = document.querySelector('[role="log"] ul');
+      const grow = () => { list.append(Object.assign(document.createElement("li"), { textContent: "이어지는 답변", style: "height: 80px" })); };
+      node.click();
+      let count = 0;
+      const timer = setInterval(() => { grow(); if ((count += 1) === 20) { clearInterval(timer); window.isGrown = true; } }, 30);
+    });
+    await page.waitForFunction(() => window.isGrown);
+    await expect.poll(() => log.evaluate((node) => Math.round(node.scrollHeight - node.clientHeight - node.scrollTop))).toBe(0);
+    expect(await button.count()).toBe(0);
     await page.close();
   });
 });

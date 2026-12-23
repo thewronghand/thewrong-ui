@@ -1,5 +1,5 @@
 import { useDragControls, type InertiaOptions, type PanInfo } from "motion/react";
-import type { PointerEvent as ReactPointerEvent } from "react";
+import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
 
 import { useThemedMotion } from "@/components/_shared/themed-motion";
 
@@ -53,6 +53,8 @@ export function useBottomSheetDrag({ onDismiss, disabled = false }: UseBottomShe
       onPointerDown: (event: ReactPointerEvent) => {
         if (!disabled) dragControls.start(event);
       },
+      // Safari는 select-none인 손잡이에서 끌어도 본문을 선택한다. 누를 때의 기본 동작을 막아야 선택이 시작되지 않는다.
+      onMouseDown: (event: ReactMouseEvent) => event.preventDefault(),
     },
   };
 }
