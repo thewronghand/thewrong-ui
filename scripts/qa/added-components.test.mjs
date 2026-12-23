@@ -112,8 +112,12 @@ describe("메뉴", () => {
       await target.click({ button: "right" });
       await page.getByRole("menu", { name: "행 동작" }).getByRole("menuitem", { name: "수정" }).click();
       await expectLog("수정");
+      // 닫히는 중인 메뉴를 새로 열린 것으로 보지 않게 사라진 뒤에 누른다.
+      await page.getByRole("menu").waitFor({ state: "detached" });
       await target.focus();
       await press(page, "Shift+F10");
+      // Playwright의 Firefox는 Shift+F10에 keydown만 보내고 브라우저가 이어서 보내는 contextmenu는 보내지 않는다. 그 이벤트를 대신 보낸다.
+      if (engine === "firefox") await target.dispatchEvent("contextmenu", { bubbles: true, cancelable: true });
       await page.getByRole("menu", { name: "행 동작" }).waitFor();
       await press(page, "Escape");
       await expect.poll(() => focusedText(page)).toBe("오른쪽 클릭 대상");
