@@ -6,6 +6,7 @@ import { ChatMessageList } from "@/components/chat";
 import { Checkbox } from "@/components/checkbox";
 import { Chip } from "@/components/chip";
 import { CodeDiff } from "@/components/code-diff";
+import { DatePicker, MonthPicker } from "@/components/date-picker";
 import { Input } from "@/components/input";
 import { NumberInput } from "@/components/number-input";
 import { SegmentedControl } from "@/components/segmented-control";
@@ -80,6 +81,10 @@ createRoot(document.getElementById("root")!).render(
       <ChatMessageList isTyping>{null}</ChatMessageList>
       <div data-ui="modal-sub-view" data-variant="drawer">서브뷰</div>
       <div data-ui="app-shell-navigation">메뉴</div>
+    </Case>
+    <Case name="고를 수 없는 값">
+      <DatePicker value="2026-12-24" min="2026-12-28"><Button>지난 날</Button></DatePicker>
+      <MonthPicker value={{ year: 2026, month: 11 }} min={{ year: 2026, month: 12 }}><Button>지난 달</Button></MonthPicker>
     </Case>
     <Case name="보통 글자"><span>글자</span></Case>
   </div>,

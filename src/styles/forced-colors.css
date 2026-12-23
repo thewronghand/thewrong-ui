@@ -290,6 +290,8 @@
   /* 고른 채 비활성인 항목은 채우지 않고 굵은 테두리로 남긴다. */
   :is([data-ui="toggle-button"][data-pressed], [data-ui="chip"][data-selected], [data-ui="pagination-button"][data-current]):disabled,
   :is([data-ui="chip"], [data-ui="side-nav-item"], [data-ui="tree-view-item"])[data-disabled]:is([data-selected], [data-current]),
+  [data-ui="picker-month"][data-selected][data-disabled],
+  [data-ui="picker-day"][data-selected][data-disabled] [data-ui="picker-day-marker"],
   [data-ui="segmented-control"]:has(input:checked:disabled) [data-ui="segmented-control-indicator"] {
     background: Canvas !important;
     outline: 2px solid GrayText !important;

@@ -364,11 +364,16 @@ describe("채팅", () => {
       const distance = () => log.evaluate((node) => Math.round(node.scrollHeight - node.scrollTop - node.clientHeight));
       await expect.poll(distance).toBe(0);
       await page.getByRole("textbox", { name: "메시지 입력" }).click();
-      await page.keyboard.type("첫 줄");
-      await press(page, "Shift+Enter");
-      await page.keyboard.type("둘째 줄");
+      for (const line of ["첫 줄", "둘째 줄", "셋째 줄"]) {
+        await page.keyboard.type(line);
+        await press(page, "Shift+Enter");
+      }
+      await page.keyboard.type("넷째 줄");
+      // 입력칸이 길어지는 동안에도 대화는 바닥에 머문다.
+      await expect.poll(distance).toBe(0);
+      expect(await page.getByRole("button", { name: "맨 아래로" }).count()).toBe(0);
       await press(page, "Enter");
-      await expectLog("전송 첫 줄\n둘째 줄");
+      await expectLog("전송 첫 줄\n둘째 줄\n셋째 줄\n넷째 줄");
       await expect.poll(distance).toBe(0);
       expect(await page.getByRole("textbox", { name: "메시지 입력" }).inputValue()).toBe("");
       await log.evaluate((node) => node.scrollTo({ top: 0 }));
@@ -485,8 +490,19 @@ describe("움직임", () => {
     await withPage("input", async (page) => {
       const input = page.getByLabel("키워드");
       await input.fill("하나");
+      // 짧은 움직임이라 누르기 전부터 프레임마다 살핀다.
+      const isSeen = input.evaluate((node) => new Promise((resolve) => {
+        const start = performance.now();
+        const look = () => {
+          const animations = node.parentElement.getAnimations({ subtree: true });
+          if (animations.some((animation) => animation.effect.getKeyframes().some((frame) => frame.scale === "0.85"))) resolve(true);
+          else if (performance.now() - start > 3000) resolve(false);
+          else requestAnimationFrame(look);
+        };
+        look();
+      }));
       await press(page, "Enter");
-      expect(await hasEntering(input)).toBe(true);
+      expect(await isSeen).toBe(true);
     });
     await withPage("shell", async (page) => {
       expect(await page.locator(".ui-motion-reveal").count()).toBe(0);
