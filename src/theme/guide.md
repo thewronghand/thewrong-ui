@@ -65,6 +65,7 @@ npx @thewrong/ui theme --accent "#0f766e" --neutral "#64748b" --out theme.css   
 | `components` | 컴포넌트의 모양 |
 | `variants` | 새 variant |
 | `icons` | 아이콘 그림 |
+| `appIcons` | 앱이 `createIcon`으로 만든 아이콘의 그림 |
 | `conditions` | 화면 폭, 입력 장치, 대비 설정에 따라 덮을 값 |
 | `extends` | 이어받을 테마 |
 
@@ -78,6 +79,33 @@ npx @thewrong/ui theme --accent "#0f766e" --neutral "#64748b" --out theme.css   
 - 상태는 `:hover`, `:active`, `:focus-visible`, `:focus-within`, `:checked`, `:disabled`를 쓴다. 비활성인 컨트롤에는 `:hover`와 `:active`를 적용하지 않는다.
 - 앞뒤에 장식을 붙일 때는 `"::before": { content: '"["' }`처럼 적는다. 글자 장식은 스크린리더가 읽지 않는다.
 - `components`에 적은 모양은 `className`의 Tailwind 유틸보다 우선한다. 화면 하나만 다르게 할 속성은 테마에 넣지 않는다.
+
+### 슬라이더
+
+`Slider`와 `RangeSlider`의 트랙과 손잡이는 이름표 대신 `--slider-*` 토큰으로 바꾼다. 브라우저가 그리는 부품이라 이름표를 붙일 수 없다.
+
+```js
+const slider = {
+  "--slider-track-height": "8px",
+  "--slider-track-radius": "2px",
+  "--slider-track-filled": "var(--color-primary)",
+  "--slider-thumb-width": "8px",
+  "--slider-thumb-height": "20px",
+  "--slider-thumb-radius": "2px",
+};
+defineTheme({ name: "acme", components: { slider: { base: slider }, "range-slider": { base: slider } } });
+```
+
+| 토큰 | 정하는 것 |
+|---|---|
+| `--slider-track-height` `--slider-track-radius` | 트랙의 높이와 모서리 |
+| `--slider-track-filled` `--slider-track-rest` | 채운 부분과 남은 부분의 색 |
+| `--slider-track-pattern` | 남은 부분에 까는 무늬(CSS `background`). `--slider-track-rest`를 `transparent`로 두어야 보인다 |
+| `--slider-thumb-width` `--slider-thumb-height` `--slider-thumb-radius` | 손잡이의 크기와 모서리. 폭은 눈금과 툴팁 위치도 정하므로 px로 적는다 |
+| `--slider-thumb-background` `--slider-thumb-border` | 손잡이의 색과 2px 테두리의 색 |
+| `--slider-mark` `--slider-mark-height` | `snapPoints` 눈금의 색과 높이 |
+
+비활성 색은 `slider`의 `":disabled"`와 `range-slider`의 `disabled`에 따로 적는다.
 
 ## 다른 테마 이어받기
 
@@ -117,7 +145,50 @@ defineTheme({
 });
 ```
 
-컴포넌트가 스스로 그리는 아이콘만 바뀐다. 앱이 `icon`으로 넘긴 것은 그대로다. 그림은 글자색 하나로 칠한다. 쓸 수 있는 이름은 `ICONS`로 내보낸다.
+컴포넌트가 스스로 그리는 아이콘과 `Icon`으로 그린 것이 바뀐다. 그림은 글자색 하나로 칠한다. 쓸 수 있는 이름은 `ICONS`로 내보낸다.
+
+### 앱의 아이콘도 바꾸기
+
+`ICONS`에 없는 아이콘은 앱에서 이름을 붙이고, 테마의 `appIcons`에 같은 이름으로 그림을 적는다. 그림이 없는 테마에서는 원래 아이콘이 보인다.
+
+```tsx
+// icons.ts
+import { createIcon } from "@thewrong/ui/icon";
+import { SkipBack as LucideSkipBack } from "lucide-react";
+
+export const SkipBack = createIcon("skip-back", LucideSkipBack); // <SkipBack size={16} />
+```
+
+```js
+// terminal-icons.mjs
+import { defineTheme, pixelIcon } from "@thewrong/ui/theme";
+
+export default defineTheme({
+  name: "terminal",
+  appIcons: {
+    "skip-back": pixelIcon(`
+      ............
+      .##.......#.
+      .##.....###.
+      .##...#####.
+      .##.#######.
+      .##.#######.
+      .##.#######.
+      .##.#######.
+      .##...#####.
+      .##.....###.
+      .##.......#.
+      ............
+    `),
+  },
+});
+```
+
+```bash
+npx @thewrong/ui theme terminal-icons.mjs --out terminal-icons.css
+```
+
+완성된 테마에 더할 때는 위처럼 `name`을 그 테마와 같게 적고 `extends`는 적지 않는다. 만든 CSS에는 아이콘만 들어 있으므로 `themes/terminal.css`와 함께 불러온다. `pixelIcon` 대신 `<svg …>` 문자열을 적어도 된다.
 
 ## 화면과 입력에 따라 바꾸기
 

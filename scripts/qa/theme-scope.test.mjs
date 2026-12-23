@@ -1,3 +1,4 @@
+import { PNG } from "pngjs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { startFixtureBrowser } from "./fixture-browser.mjs";
@@ -105,6 +106,70 @@ describe("테마가 바꾸는 모양", () => {
     await page.getByRole("dialog").waitFor({ state: "detached", timeout: 150 });
     await page.setViewportSize({ width: 500, height: 800 });
     expect(await styleOf(page, "plain", "--text-base")).toBe("20px");
+    await page.close();
+  });
+
+  it("앱이 등록한 아이콘은 그 그림이 있는 테마에서만 바뀐다", async () => {
+    const page = await open();
+    const look = (id) => page.locator(`#${id} svg`).evaluate((node) => ({ mask: getComputedStyle(node).maskImage.slice(0, 10), line: getComputedStyle(node.firstElementChild).display }));
+    expect(await look("app-icon")).toEqual({ mask: "none", line: "inline" });
+    expect(await look("app-icon-themed")).toEqual({ mask: 'url("data:', line: "none" });
+    await page.close();
+  });
+});
+
+describe("테마가 바꾸는 슬라이더", () => {
+  const COLORS = { "255,0,0": "thumb", "0,255,0": "filled", "0,136,0": "filled-off", "0,0,255": "rest", "255,0,255": "mark" };
+  /** 슬라이더의 한 줄에서 부품마다 시작과 끝 x를 읽는다. y는 위에서 잰 px다. */
+  const parts = async (page, id, y = 12) => {
+    const { data, width } = PNG.sync.read(await page.locator(`#${id}`).screenshot());
+    const found = {};
+    for (let x = 0; x < width; x += 1) {
+      const start = (y * width + x) * 4;
+      const name = COLORS[[...data.subarray(start, start + 3)].join()];
+      if (name) found[name] = [found[name]?.[0] ?? x, x + 1];
+    }
+    return found;
+  };
+
+  it("폭 48px에서도 채움, 손잡이, 남은 트랙이 틈 없이 이어진다", async () => {
+    const page = await open();
+    expect(await parts(page, "slim")).toEqual({ filled: [0, 19], thumb: [19, 29], rest: [29, 48] });
+    await page.focus("#slim");
+    await page.keyboard.press("End");
+    expect((await parts(page, "slim")).thumb).toEqual([38, 48]);
+    await page.keyboard.press("Home");
+    await page.locator("#slim").blur(); // 포커스 링이 옆의 트랙을 가린다.
+    expect(await parts(page, "slim")).toEqual({ thumb: [0, 10], rest: [10, 48] });
+    await page.close();
+  });
+
+  it("눈금과 값 툴팁은 손잡이의 가운데를 가리킨다", async () => {
+    const page = await open();
+    const center = ([start, end]) => (start + end) / 2;
+    const mark = center((await parts(page, "slim", 0)).mark);
+    const box = await page.locator("#slim").boundingBox();
+    await page.mouse.move(box.x + mark, box.y + 12);
+    await page.mouse.down();
+    await page.mouse.up();
+    expect(await page.locator("#slim").inputValue()).toBe("25");
+    const tooltip = await page.locator('[data-ui="slider-tooltip"]').evaluate((node) => {
+      const { left, width } = node.getBoundingClientRect();
+      return left + width / 2;
+    });
+    await page.mouse.move(0, 0);
+    expect(Math.abs(center((await parts(page, "slim")).thumb) - mark)).toBeLessThanOrEqual(1);
+    expect(Math.abs(tooltip - box.x - mark)).toBeLessThanOrEqual(1);
+    await page.close();
+  });
+
+  it("구간 슬라이더와 비활성도 같은 토큰을 쓰고, 안쪽 기본 테마에는 새지 않는다", async () => {
+    const page = await open();
+    expect(await parts(page, "slim-range")).toEqual({ rest: [0, 112], thumb: [20, 92], filled: [30, 82] });
+    expect(await parts(page, "slim-range-off")).toMatchObject({ "filled-off": [30, 82] });
+    expect(await parts(page, "slim-off")).toMatchObject({ "filled-off": [0, 19] });
+    expect(await parts(page, "slim-default")).toEqual({});
+    expect(await styleOf(page, "slim-default", "--slider-thumb-width")).toBe("16px");
     await page.close();
   });
 });

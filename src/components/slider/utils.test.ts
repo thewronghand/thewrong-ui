@@ -35,6 +35,12 @@ describe("Slider 좌표 계산", () => {
     expect(sliderOffset(6, -30, 6, 116)).toBe(108);
     expect(sliderOffset(-12, -30, 6, 116)).toBe(58);
   });
+  it("테마가 정한 thumb 폭을 따른다", () => {
+    expect(sliderOffset(0, 0, 100, 48, 10)).toBe(5);
+    expect(sliderOffset(100, 0, 100, 48, 10)).toBe(43);
+    expect(sliderValueAt(24, 0, 100, 1, 48, 10)).toBe(50);
+    expect(sliderValueAt(43, 0, 100, 1, 48, 10)).toBe(100);
+  });
   it("좌표를 값으로 바꾸면 step에 맞고 범위를 벗어나지 않는다", () => {
     expect(sliderValueAt(58, -30, 6, 0.5, 116)).toBe(-12);
     expect(sliderValueAt(59, -30, 6, 0.5, 116)).toBe(-11.5);
@@ -58,8 +64,12 @@ describe("Slider 스냅 계산", () => {
   });
   it("눈금은 thumb 중심과 같은 자리에 범위 안의 지점만 그린다", () => {
     expect(sliderMarks([0, 50, 100, 120], 0, 100)).toMatchObject({
-      backgroundPosition: "calc(0% + 7px) center, calc(50% + 0px) center, calc(100% + -7px) center",
-      backgroundSize: "2px 12px",
+      backgroundPosition: [
+        "calc(0% + (var(--slider-thumb-width) - 2px) * 0.5) center",
+        "calc(50% + (var(--slider-thumb-width) - 2px) * 0) center",
+        "calc(100% + (var(--slider-thumb-width) - 2px) * -0.5) center",
+      ].join(", "),
+      backgroundSize: "2px var(--slider-mark-height)",
       backgroundRepeat: "no-repeat",
     });
     expect(sliderMarks([120], 0, 100)).toEqual({});

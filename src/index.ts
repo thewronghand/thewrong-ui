@@ -89,3 +89,4 @@ export * from "./components/lightbox";
 export * from "./components/code-block";
 export * from "./components/code-diff";
 export * from "./components/chat";
+export * from "./components/icon";
