@@ -13,11 +13,18 @@
     "skipLibCheck": true,
     "types": ["node"],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      // 예제와 사이트는 설치한 앱과 똑같은 경로로 가져온다.
+      "@thewrong/ui": ["./src/index.ts"],
+      "@thewrong/ui/hooks": ["./src/hooks/index.ts"],
+      "@thewrong/ui/lib": ["./src/lib/index.ts"],
+      "@thewrong/ui/theme": ["./src/theme/index.ts"],
+      "@thewrong/ui/themes": ["./src/themes/index.ts"],
+      "@thewrong/ui/*": ["./src/components/*"]
     }
   },
   // stories도 타입체크 대상 — props 오타가 빌드까지 새는 걸 막는다.
   // (dts 산출물에서의 제외는 vite.config dts exclude가 담당)
-  "include": ["src", "tests/fixtures", "vite.config.ts"],
+  "include": ["src", "site", "tests/fixtures", "vite.config.ts", "vite.alias.ts"],
   "exclude": ["node_modules", "dist"]
 }

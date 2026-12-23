@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { Button } from "@/components/button";
 import { Alert } from "./Alert";
+import BasicExample from "./examples/basic";
+import ColorsExample from "./examples/colors";
 
 /** 화면에 계속 남는 안내. 잠깐 보이고 사라지면 Toast를 쓴다. */
 const meta: Meta<typeof Alert> = {
@@ -29,3 +31,7 @@ export const 색: Story = {
     </div>
   ),
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };
+export const 예제_colors: StoryObj = { parameters: { layout: "padded" }, render: () => <ColorsExample /> };

@@ -41,6 +41,7 @@ TypeScript 선언은 ESM용이다. `moduleResolution: "bundler"` 또는 `"nodene
 
 ## 문서
 
+- [소개 사이트](https://thewronghand.github.io/thewrong-ui/): 전체 컴포넌트, 예제와 코드, 스타일 편집기
 - [llms.txt](llms.txt): 전체 컴포넌트 목록과 문서 링크
 - [이름 규칙](docs/conventions.md) · [컴포넌트 고르기](docs/choosing.md) · [스타일과 테마](docs/theming.md)
 - `docs/components/`: 컴포넌트별 사용법과 props. 설치된 프로젝트에서는 CLI로 같은 버전의 문서를 본다.
@@ -101,8 +102,10 @@ import "@thewrong/ui/themes/carrot.css"; // <html data-theme="carrot">
 ## 개발
 
 ```bash
-npm run dev        # Storybook (:6006) — 컴포넌트 문서·예시
+npm run dev        # Storybook (:6006) — 상태와 테마 확인
+npm run dev:site   # 소개 사이트 (:5180) — 전체 목록, 예제와 코드, 스타일 편집기
 npm run build      # 라이브러리 빌드 (dist/)
+npm run build:site # 소개 사이트 빌드 (site-dist/)
 npm run typecheck  # tsc --noEmit
 npm run lint       # eslint
 npm run docs       # llms.txt와 docs/components 생성
@@ -114,6 +117,8 @@ npm run test:unit  # Node와 실제 Chromium 상호작용 테스트
 `llms.txt`, `docs/components/`, `docs/manifest.json`은 생성물이다. 컴포넌트를 추가하거나 props를 바꾸면 폴더의 `guide.md`와 JSDoc을 고치고 `npm run docs`를 실행한다. 소스와 다르면 `test:unit`이 실패한다.
 
 `guide.md`는 첫머리에 `title`, `category`(폼·오버레이·날짜·데이터·레이아웃·표시·내비게이션·유틸), `summary`를 적고, 본문에는 언제 쓰는지와 주의할 점만 적는다. props 표와 필요한 패키지는 코드에서 자동으로 뽑는다.
+
+예제는 `src/components/<이름>/examples/`에 한 번만 적고 스토리북과 소개 사이트가 함께 쓴다. 제목과 화면에 나오는 글은 영어로 적는다. `basic.tsx`는 전체 목록에도 나오므로 짧게 둔다. 상태를 모두 펼치는 검증용 화면은 스토리에 직접 적는다. 소개 사이트의 문서는 `docs/`를 그대로 보여 준다.
 
 ## License
 

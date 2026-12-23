@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { Field } from "@/components/field";
 import { Autocomplete } from "./Autocomplete";
+import BasicExample from "./examples/basic";
 
 /** 자유롭게 쓰면서 추천을 고를 수 있는 입력. 목록에서만 골라야 하면 `Select`를 쓴다. */
 const meta: Meta<typeof Autocomplete> = {
@@ -38,3 +39,6 @@ export const 상태: Story = {
     </div>
   ),
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

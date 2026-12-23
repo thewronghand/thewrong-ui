@@ -36,7 +36,7 @@ import { Timeline } from "@thewrong/ui/timeline";
 |---|---|
 | `timeline` |  |
 | `timeline-item` |  |
-| `timeline-marker` | `color:neutral \| primary \| success \| warning \| error \| info` |
+| `timeline-marker` | `color:neutral \| primary \| success \| warning \| error \| info`, `icon` |
 
 ## 타입
 

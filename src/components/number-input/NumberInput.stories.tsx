@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { NumberInput } from "./NumberInput";
+import BasicExample from "./examples/basic";
 
 /** 늘리고 줄이는 버튼이 있는 숫자 입력. 값은 숫자이고 비면 null이다. */
 const meta: Meta<typeof NumberInput> = {
@@ -22,3 +23,6 @@ export const 상태: Story = {
     </div>
   ),
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { playwright } from '@vitest/browser-playwright';
+import { alias } from './vite.alias';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 const dirname = typeof __dirname !== 'undefined' ? __dirname : path.dirname(fileURLToPath(import.meta.url));
 // 컴포넌트별 진입점(@thewrong/ui/button) — index.ts가 있는 폴더를 모두 공개한다.
@@ -112,16 +113,14 @@ export default defineConfig({
     // .d.ts는 산출물로 재방출하지 않되, 앰비언트 선언 파일(vite-env·css)은 dts 컴파일
     // 컨텍스트에 포함해야 import.meta.env / CSS side-effect import 타입이 해석된다.
     // (전체 *.d.ts를 빼면 그 참조가 끊겨 dts 빌드에서 경고가 난다.)
-    exclude: ["src/**/*.stories.tsx", "src/**/*.test.ts"],
+    exclude: ["src/**/*.stories.tsx", "src/**/*.test.ts", "src/**/examples/**"],
     compilerOptions: { rootDir: resolve(__dirname, "src") },
     // src 기준으로 선언 파일을 배치하고 package.json types 경로와 맞춘다.
     entryRoot: "src",
     beforeWriteFile: declarationExtensions
   })],
   resolve: {
-    alias: {
-      "@": resolve(__dirname, "src")
-    },
+    alias,
     // 단일 인스턴스 보장 — 중복 번들 시 toast 큐 싱글톤/모션 컨텍스트가 갈라진다.
     dedupe: ["react", "react-dom", "react-hot-toast", "motion", "@floating-ui/react", "@dnd-kit/core", "@tanstack/react-virtual", "date-fns"]
   },
@@ -168,17 +167,13 @@ export default defineConfig({
   test: {
     projects: [{
       // node 환경 단위 테스트 — src 및 스크립트 검사 (npm run test:unit)
-      resolve: {
-        alias: {
-          "@": resolve(__dirname, "src")
-        }
-      },
+      resolve: { alias },
       test: {
         name: 'unit',
         environment: 'node',
         // 브라우저를 여는 테스트는 CPU가 적은 CI에서 기본 5초를 넘길 수 있다.
         testTimeout: 20000,
-        include: ['src/**/*.test.ts', 'scripts/**/*.test.mjs', 'bin/**/*.test.mjs']
+        include: ['src/**/*.test.ts', 'site/**/*.test.ts', 'scripts/**/*.test.mjs', 'bin/**/*.test.mjs']
       }
     }, {
       extends: true,

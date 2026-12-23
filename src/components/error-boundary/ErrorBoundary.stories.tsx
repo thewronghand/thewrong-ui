@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { ErrorBoundary } from "./ErrorBoundary";
+import BasicExample from "./examples/basic";
 
 function FailedContent(): never {
   throw new Error("예시 오류");
@@ -52,3 +53,6 @@ export const CustomFallback: Story = {
     </div>
   ),
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

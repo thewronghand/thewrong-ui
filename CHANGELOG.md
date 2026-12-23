@@ -5,6 +5,7 @@
 ### 새로 생긴 것
 
 - `Icon`: 테마를 따르는 아이콘 컴포넌트. `<Icon name="play" size={16} />`
+- `ICONS`에 아이콘 24개를 더했다: `archive`, `arrow-right`, `bell`, `bold`, `calendar-days`, `file-plus`, `file-text`, `folder`, `house`, `image`, `inbox`, `italic`, `link`, `mic`, `moon`, `package`, `paintbrush`, `pencil`, `share`, `sun`, `trash`, `truck`, `underline`, `users`.
 - `createIcon`과 테마의 `appIcons`: 라이브러리에 없는 아이콘을 앱에서 등록하고, 테마마다 다른 그림을 넣는다.
 - `pixelIcon`: `#`과 `.`으로 그린 도트 그림을 아이콘 SVG로 바꾼다.
 - `--slider-*` 토큰: `Slider`와 `RangeSlider`의 트랙, 손잡이, 눈금의 모양을 테마에서 바꾼다.
@@ -12,10 +13,15 @@
 ### `terminal` 테마
 
 - 슬라이더가 각진 트랙과 세로 막대 손잡이로 보인다. 남은 부분은 `Progress`와 같은 점무늬다.
-- 레벨 미터의 칸이 각진다.
-- 아이콘 43개를 모두 12칸 도트 그림으로 다시 그렸다.
+- 레벨 미터의 칸, 물음표 도움말, 빈 화면의 아이콘 자리, 스켈레톤이 각진다.
+- 로딩 표시가 부드럽게 돌지 않고 여덟 칸으로 끊어 돈다.
+- 아이콘 67개를 모두 12칸 도트 그림으로 다시 그렸다.
 
-다른 테마의 모양은 그대로다.
+`Timeline`을 빼면 다른 테마의 모양은 그대로다.
+
+### 고친 것
+
+- `carrot` 테마에서 `Timeline`의 아이콘 없는 점이 흰색이라 보이지 않던 것을 고쳤다. `timeline-marker` 이름표에 아이콘이 있을 때의 `icon` 상태가 생겼다.
 
 ### 앱에서 바꿀 것
 
@@ -23,4 +29,5 @@
 
 - 비활성 슬라이더의 트랙 색을 덮은 CSS(`.ui-slider:disabled::-webkit-slider-runnable-track` 등)를 지운다. 남겨 두면 채운 부분과 점무늬가 한 색으로 덮인다.
 - `lucide-react`에서 직접 불러온 아이콘 가운데 `ICONS`에 있는 것은 `Icon`으로 바꾼다.
+- `appIcons`에 위의 24개와 같은 이름을 쓸 수 없다. 0.13.0부터 라이브러리에 있는 이름이라, 그림을 바꾸려면 `icons`에 적는다.
 - `ICONS`에 없는 아이콘은 `createIcon`으로 감싸고 `appIcons`에 도트 그림을 넣는다. 방법은 [테마 만들기](docs/components/theme.md)의 "앱의 아이콘도 바꾸기"에 있다.

@@ -1,0 +1,91 @@
+@import "../src/styles/index.css";
+@source "./*.tsx";
+
+html,
+body {
+  overflow-x: clip;
+}
+body {
+  margin: 0;
+  background: var(--color-bg-page);
+}
+
+/* 전체 목록: 칸마다 폭이 다르고, 선 하나로만 나눈다. */
+.board {
+  display: flex;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--color-border-subtle);
+  border-left: 1px solid var(--color-border-subtle);
+  background: var(--color-bg-surface);
+}
+.board > section {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  gap: 6px;
+  min-width: min-content;
+  padding: 8px 12px 12px;
+  border-right: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+.board > section > div {
+  display: flex;
+  flex: 1;
+  align-items: center;
+}
+.board > section > div > :only-child:not(button, span, label, a) {
+  width: 100%;
+}
+.board button,
+.wall button {
+  white-space: nowrap;
+}
+
+/* 조합한 예시: 높이가 제각각인 카드를 빈틈없이 쌓는다. */
+.wall {
+  columns: 5;
+  column-gap: 16px;
+}
+.wall > * {
+  break-inside: avoid;
+  margin-bottom: 16px;
+}
+@media (max-width: 1700px) {
+  .wall {
+    columns: 4;
+  }
+}
+@media (max-width: 1240px) {
+  .wall {
+    columns: 3;
+  }
+}
+@media (max-width: 900px) {
+  .wall {
+    columns: 2;
+  }
+}
+@media (max-width: 620px) {
+  .wall {
+    columns: 1;
+  }
+  .board > section {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+/* 슬로건은 로고의 글자와 닮은 글꼴로 적는다. 고정폭 글꼴로 꾸민 terminal에서는 테마의 글꼴을 쓴다. */
+.slogan {
+  font-family: Caprasimo, Georgia, serif;
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+[data-theme="terminal"] .slogan {
+  font-family: inherit;
+  font-size: clamp(1.25rem, 3vw, 2rem);
+  font-weight: 700;
+}

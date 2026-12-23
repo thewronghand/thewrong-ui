@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 
 import { TableCheckbox } from "./TableCheckbox";
+import BasicExample from "./examples/basic";
 
 /** 표의 행 선택에 쓰는 체크박스. `PaginatedTable`에서 `enableRowSelection`을 켜면 알아서 붙는다. */
 const meta: Meta<typeof TableCheckbox> = {
@@ -31,3 +32,6 @@ export const 상태: Story = {
     </div>
   ),
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

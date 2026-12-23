@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import { AnimatedHeight } from "./AnimatedHeight";
 import { Button } from "@/components/button";
+import BasicExample from "./examples/basic";
 
 /**
  * AnimatedHeight — 자식 콘텐츠의 높이가 *바뀔 때마다* 부드럽게 추적해 애니메이션한다.
@@ -67,3 +68,6 @@ export const Default: Story = {
     );
   },
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

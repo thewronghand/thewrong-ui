@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { Progress } from "./Progress";
+import BasicExample from "./examples/basic";
 
 const meta = {
   title: "Components/Progress",
@@ -39,3 +40,6 @@ export const States: Story = {
 export const Indeterminate: Story = {
   args: { value: undefined, "aria-label": "데이터 불러오는 중" },
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

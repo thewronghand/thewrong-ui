@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { FileInput } from "./FileInput";
+import BasicExample from "./examples/basic";
 
 /** 파일을 고르거나 끌어다 놓는 입력. 올리기는 하지 않고 `File[]`만 넘긴다. */
 const meta: Meta<typeof FileInput> = {
@@ -33,3 +34,6 @@ export const 상태: Story = {
     </div>
   ),
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

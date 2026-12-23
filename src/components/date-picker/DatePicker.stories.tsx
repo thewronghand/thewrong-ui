@@ -5,6 +5,7 @@ import { DateRangePicker, type DateRange } from "./date-range-picker";
 import { MonthPicker } from "./month-picker";
 import { DateInput } from "@/components/date-input";
 import { Button } from "@/components/button";
+import BasicExample from "./examples/basic";
 
 /**
  * DatePicker 가족 — floating-ui 기반 날짜 선택 popover. 모바일에선 바텀시트로 전환된다.
@@ -87,3 +88,6 @@ export const 인라인_DateInput: Story = {
     );
   },
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

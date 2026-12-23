@@ -69,7 +69,7 @@ const OLD_NAME_EXCEPTIONS = {
 
 function sourceFiles(folder) {
   return readdirSync(folder, { recursive: true })
-    .filter((name) => /\.tsx?$/.test(name) && !/\.(test|stories)\.tsx?$/.test(name))
+    .filter((name) => /\.tsx?$/.test(name) && !/\.(test|stories)\.tsx?$/.test(name) && !/(^|[\\/])examples[\\/]/.test(name))
     .map((name) => join(folder, name));
 }
 
@@ -114,6 +114,20 @@ export function compareSlots(recorded, current) {
   ];
 }
 
+/** 예제가 가져올 수 있는 것. 앱에 그대로 복사해 쓸 수 있어야 한다. */
+const EXAMPLE_IMPORTS = /^(@thewrong\/ui\/[\w-]+|react|react-hot-toast)$/;
+
+/** 예제 파일 하나가 복사해서 쓸 수 있고 제목이 있는지 본다. */
+export function findExampleProblems(text) {
+  const problems = [];
+  if (!/\/\*\*(?:(?!\*\/)[\s\S])*[\p{L}\p{N}](?:(?!\*\/)[\s\S])*\*\/\nexport default function /u.test(text))
+    problems.push("export default function 바로 위에 JSDoc으로 제목을 적으세요. 소개 사이트에 나옵니다");
+  for (const [, from] of text.matchAll(/\b(?:from|import)\s+["']([^"']+)["']/g))
+    if (!EXAMPLE_IMPORTS.test(from)) problems.push(`"${from}" 대신 @thewrong/ui/<이름>에서 가져오세요. 앱에 복사해도 그대로 돌아야 합니다`);
+  if (/\bclassName=/.test(text)) problems.push("className 대신 Stack, Grid나 style을 쓰세요. Tailwind가 없는 앱에서도 같은 모양이어야 합니다");
+  return problems;
+}
+
 /** 필수 사항을 어긴 곳을 고치는 방법과 함께 돌려준다. */
 export async function findComponentProblems(root = ROOT) {
   const problems = [];
@@ -147,6 +161,13 @@ export async function findComponentProblems(root = ROOT) {
     if (!files.includes("index.ts")) problems.push(`${at}: index.ts가 없습니다. 공개할 컴포넌트를 내보내세요.`);
     if (!files.includes("guide.md")) problems.push(`${at}: guide.md가 없습니다. title, category, summary와 사용 기준을 적으세요.`);
     if (!files.some((name) => name.endsWith(".stories.tsx"))) problems.push(`${at}: *.stories.tsx가 없습니다. 상태를 보여 주는 스토리를 추가하세요.`);
+    const examples = files.includes("examples") ? readdirSync(join(root, at, "examples")).filter((name) => name.endsWith(".tsx")) : [];
+    if (!examples.includes("basic.tsx")) problems.push(`${at}: examples/basic.tsx가 없습니다. 소개 사이트와 스토리북이 함께 쓰는 대표 예제를 만드세요.`);
+    const stories = files.filter((name) => name.endsWith(".stories.tsx")).map((name) => readFileSync(join(root, at, name), "utf8")).join("\n");
+    for (const name of examples) {
+      for (const message of findExampleProblems(readFileSync(join(root, at, "examples", name), "utf8"))) problems.push(`${at}/examples/${name}: ${message}.`);
+      if (!stories.includes(`"./examples/${name.replace(/\.tsx$/, "")}"`)) problems.push(`${at}/examples/${name}: 이 예제를 불러오는 스토리가 없습니다. 스토리북에서도 테스트되게 추가하세요.`);
+    }
     if (!barrel.includes(`"./components/${folder}"`)) problems.push(`src/index.ts: "./components/${folder}"를 내보내지 않습니다.`);
 
     for (const [path, { slots: used, strings, handwritten }] of sources.get(folder)) {

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { PageTitle } from "./PageTitle";
+import BasicExample from "./examples/basic";
 
 /**
  * PageTitle — 페이지 헤더 좌측의 타이틀 영역. 굵은 제목 + 옆에 baseline 정렬된 부제목.
@@ -48,3 +49,6 @@ export const 좁은폭: Story = {
     ),
   ],
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

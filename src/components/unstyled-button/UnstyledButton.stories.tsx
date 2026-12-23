@@ -3,6 +3,7 @@ import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { FileAudio } from "lucide-react";
 
 import { UnstyledButton } from "./UnstyledButton";
+import BasicExample from "./examples/basic";
 
 const meta = {
   title: "Components/UnstyledButton",
@@ -158,3 +159,6 @@ export const InlineToggle: Story = {
     );
   },
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

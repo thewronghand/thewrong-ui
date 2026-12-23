@@ -342,7 +342,7 @@ export const SLOTS = {
 
   timeline: { of: "timeline" },
   "timeline-item": { of: "timeline" },
-  "timeline-marker": { of: "timeline", values: { color: STATUS_COLORS } },
+  "timeline-marker": { of: "timeline", values: { color: STATUS_COLORS }, states: ["icon"] },
 
   "toast-close": { of: "toast" },
 

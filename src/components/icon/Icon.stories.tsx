@@ -5,6 +5,7 @@ import { ThemeScope } from "@/components/theme-scope";
 import { buildThemeCss, defineTheme, ICONS, pixelIcon } from "@/theme";
 
 import { createIcon } from "./create-icon";
+import BasicExample from "./examples/basic";
 import { Icon } from "./Icon";
 
 /** 테마를 따르는 아이콘. 색은 글자색을 따른다. */
@@ -69,3 +70,6 @@ export const 앱의아이콘: Story = {
     </div>
   ),
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

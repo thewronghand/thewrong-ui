@@ -5,6 +5,7 @@ import { Card } from "@/components/card";
 import { Menu } from "@/components/menu";
 
 import { ThemeScope } from "./ThemeScope";
+import BasicExample from "./examples/basic";
 
 /** 화면의 한 부분에만 다른 테마나 모드를 쓴다. */
 const meta: Meta<typeof ThemeScope> = {
@@ -57,3 +58,6 @@ export const 테마안의테마: Story = {
     </ThemeScope>
   ),
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

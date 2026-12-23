@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import { Tabs } from "./Tabs";
 import type { TabItem } from "./types";
+import BasicExample from "./examples/basic";
 
 const items: TabItem<string>[] = [
   { value: "overview", label: "개요", content: "개요 내용입니다." },
@@ -20,3 +21,6 @@ export const Controlled: Story = {
     return <Tabs items={items} value={value} onValueChange={setValue} aria-label="계정 메뉴" />;
   },
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

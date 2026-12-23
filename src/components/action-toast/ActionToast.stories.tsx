@@ -4,6 +4,7 @@ import { Button } from "@/components/button";
 import { Modal } from "@/components/modal";
 import { toast } from "@/components/toast";
 import { showActionToast } from "./ActionToast";
+import BasicExample from "./examples/basic";
 
 /**
  * ActionToast — 사용자 결정이 필요한 토스트. 자동 dismiss 없음.
@@ -217,3 +218,6 @@ export const 백드롭없는_단순알림: Story = {
     </Button>
   ),
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

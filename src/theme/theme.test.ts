@@ -313,9 +313,9 @@ describe("앱의 아이콘", () => {
   });
 
   it("이어받은 테마의 아이콘과 합친다", () => {
-    const output = css({ extends: defineTheme({ name: "butter", appIcons }), appIcons: { mic: pixelIcon("#") } });
+    const output = css({ extends: defineTheme({ name: "butter", appIcons }), appIcons: { guitar: pixelIcon("#") } });
     expect(output).toContain("--icon-skip-back:");
-    expect(output).toContain("--icon-mic:");
+    expect(output).toContain("--icon-guitar:");
   });
 
   it("도트 그림은 이어진 칸을 묶고, 줄 길이가 다르면 알려 준다", () => {
@@ -359,7 +359,7 @@ describe("defineTheme 검사", () => {
     [{ icons: { check: "<svg></svg>" } }, "viewBox"],
     [{ appIcons: { play: "<svg viewBox=\"0 0 1 1\"></svg>" } }, "라이브러리에 있는 이름"],
     [{ appIcons: { "Skip Back": "<svg viewBox=\"0 0 1 1\"></svg>" } }, "소문자"],
-    [{ appIcons: { mic: "mic.svg" } }, "<svg"],
+    [{ appIcons: { guitar: "guitar.svg" } }, "<svg"],
     [{ conditions: [{ when: {} }] }, "하나 이상"],
     [{ conditions: [{ when: { width: { from: 700, below: 600 } } }] }, "작아야"],
     [{ conditions: [{ when: { width: { below: 600 } }, accent: "#fff" }] }, "모르는 조건 항목"],

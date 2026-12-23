@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { ContextMenu } from "./ContextMenu";
+import BasicExample from "./examples/basic";
 
 /** 오른쪽 클릭, 길게 누르기, Shift+F10으로 여는 메뉴. */
 const meta: Meta<typeof ContextMenu> = {
@@ -20,3 +21,6 @@ export const Default: Story = {
     </ContextMenu>
   ),
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

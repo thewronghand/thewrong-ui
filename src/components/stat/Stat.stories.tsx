@@ -3,6 +3,7 @@ import { Wallet } from "lucide-react";
 import { Card } from "@/components/card";
 import { Grid } from "@/components/grid";
 import { Stat } from "./Stat";
+import BasicExample from "./examples/basic";
 
 /** 숫자 하나를 크게 보인다. 이전 기간과의 차이를 함께 보일 수 있다. */
 const meta: Meta<typeof Stat> = {
@@ -36,3 +37,6 @@ export const 크기: Story = {
     </div>
   ),
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

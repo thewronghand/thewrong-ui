@@ -542,6 +542,7 @@
   "timeline-marker color:primary",
   "timeline-marker color:success",
   "timeline-marker color:warning",
+  "timeline-marker icon",
   "toast-close",
   "toggle-button",
   "toggle-button pressed",
