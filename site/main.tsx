@@ -1,5 +1,6 @@
 import "./style.css";
 import "@/themes/fonts/terminal.css";
+import "@fontsource/caprasimo/latin-400.css";
 
 import { Button } from "@thewrong/ui/button";
 import { CommandPalette } from "@thewrong/ui/command-palette";

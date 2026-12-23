@@ -7,7 +7,6 @@ import { Board } from "./Board";
 import { Code } from "./Code";
 import { slots } from "./EditorPart";
 import { components } from "./examples";
-import { Logo } from "./Logo";
 import { Wall } from "./Wall";
 
 const titles = new Map(components.map(({ name, title }) => [name, title]));
@@ -47,13 +46,10 @@ export function Home() {
   return (
     <div className="mx-auto flex max-w-[1900px] flex-col gap-5 p-4 md:p-6">
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5 pt-4 pb-3">
-        <div className="flex max-w-2xl flex-col gap-3">
-          <div className="flex items-center gap-3 md:gap-4">
-            <Logo className="-ml-1 size-12 shrink-0 md:size-20" />
-            <Heading level={1} size="xlarge" className="text-balance">
-              What could possibly go <span className="underline decoration-error decoration-wavy decoration-2 underline-offset-4">wrong</span>?
-            </Heading>
-          </div>
+        <div className="flex max-w-3xl flex-col gap-3">
+          <Heading level={1} size="xlarge" className="slogan">
+            What could possibly go <span className="underline decoration-error decoration-wavy decoration-3 underline-offset-6">wrong</span>?
+          </Heading>
           <Text color="muted">{components.length} React components, ready to use. Pick a theme and watch the whole page change.</Text>
           <div className="flex flex-wrap gap-2">
             <Button as="a" href="#editor" size="small" leadingIcon={<Paintbrush size={16} />}>Open the style editor</Button>

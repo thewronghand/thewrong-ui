@@ -74,3 +74,19 @@ body {
     max-width: 100%;
   }
 }
+
+/* 슬로건은 로고의 글자와 닮은 글꼴로 적는다. 고정폭 글꼴로 꾸민 terminal에서는 테마의 글꼴을 쓴다. */
+.slogan {
+  font-family: Caprasimo, Georgia, serif;
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0;
+  text-wrap: balance;
+  text-decoration-skip-ink: none;
+}
+[data-theme="terminal"] .slogan {
+  font-family: inherit;
+  font-size: clamp(1.25rem, 3vw, 2rem);
+  font-weight: 700;
+}
