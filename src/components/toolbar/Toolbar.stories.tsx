@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { Toolbar } from "./Toolbar";
 import { Button } from "@/components/button";
+import BasicExample from "./examples/basic";
 
 /**
  * Toolbar — 테이블 위에 놓이는 표준 툴바(컴파운드 컴포넌트).
@@ -82,3 +83,6 @@ export const 제목과함께: Story = {
     </Toolbar>
   ),
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

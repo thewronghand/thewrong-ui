@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/button";
 import { Kbd } from "@/components/kbd";
 import { CommandPalette } from "./CommandPalette";
+import BasicExample from "./examples/basic";
 
 /** 검색해서 화면 이동과 동작을 실행하는 창. 보통 ⌘K로 연다. */
 const meta: Meta<typeof CommandPalette> = {
@@ -44,3 +45,6 @@ export const 열린상태: Story = {
   parameters: { docs: { story: { inline: false, iframeHeight: 460 } } },
   render: () => <Demo defaultOpen />,
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

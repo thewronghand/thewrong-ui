@@ -1,9 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/button";
-import { IconButton } from "@/components/icon-button";
-import { Menu } from "@/components/menu";
 import { ButtonGroup } from "./ButtonGroup";
+import BasicExample from "./examples/basic";
+import SplitExample from "./examples/split";
 
 /** 관련된 버튼을 묶는다. 기본은 테두리를 이어 붙이고, `isAttached={false}`면 띄운다. */
 const meta: Meta<typeof ButtonGroup> = {
@@ -40,16 +39,7 @@ export const Default: Story = {
   ),
 };
 
-/** 주 동작 옆에 나머지 동작을 메뉴로 붙인다. */
-export const 분할버튼: Story = {
-  render: () => (
-    <ButtonGroup aria-label="게시">
-      <Button>게시</Button>
-      <Menu
-        placement="bottom-end"
-        trigger={<IconButton aria-label="다른 게시 방법" variant="primary" appearance="filled"><ChevronDown /></IconButton>}
-        items={[{ label: "예약 게시" }, { label: "초안으로 저장" }]}
-      />
-    </ButtonGroup>
-  ),
-};
+export const 분할버튼: StoryObj = { render: () => <SplitExample /> };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

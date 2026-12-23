@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import { Lightbox } from "./Lightbox";
+import BasicExample from "./examples/basic";
 
 /** 이미지를 화면 가득 크게 보는 창. */
 const meta: Meta<typeof Lightbox> = {
@@ -50,3 +51,6 @@ export const 열린상태: Story = {
   parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
   render: () => <Demo defaultOpen />,
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

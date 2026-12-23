@@ -6,6 +6,7 @@ import { IconButton } from "@/components/icon-button";
 import { Modal } from "@/components/modal";
 import { Menu } from "./Menu";
 import type { MenuEntry } from "./types";
+import BasicExample from "./examples/basic";
 
 /** 버튼을 누르면 펼쳐지는 동작 목록. ↑·↓와 첫 글자로 옮기고, →로 하위 메뉴를 연다. */
 const meta: Meta<typeof Menu> = {
@@ -72,3 +73,6 @@ function MenuInModal() {
 }
 
 export const 모달안: Story = { render: () => <MenuInModal /> };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { StatusDot } from "@/components/status-dot";
 import { Avatar, AvatarGroup } from "./Avatar";
+import BasicExample from "./examples/basic";
+import SizesExample from "./examples/sizes";
 
 /** 사람이나 팀을 나타내는 그림. 사진이 없거나 못 불러오면 이름 글자로 바뀐다. */
 const meta: Meta<typeof Avatar> = {
@@ -44,3 +46,7 @@ export const 묶음: Story = {
     </AvatarGroup>
   ),
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };
+export const 예제_sizes: StoryObj = { parameters: { layout: "padded" }, render: () => <SizesExample /> };

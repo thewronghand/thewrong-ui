@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { FileText, Folder } from "lucide-react";
 import { TreeView } from "./TreeView";
+import BasicExample from "./examples/basic";
 
 /** 계층이 있는 목록. ↑·↓로 옮기고 →·←로 펼치고 접는다. */
 const meta: Meta<typeof TreeView> = {
@@ -31,3 +32,6 @@ export const Default: Story = {
     </div>
   ),
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

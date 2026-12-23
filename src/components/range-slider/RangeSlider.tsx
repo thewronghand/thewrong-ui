@@ -2,7 +2,7 @@ import { forwardRef, useRef, type ComponentPropsWithoutRef, type CSSProperties, 
 
 import { slot } from "@/components/_shared/slot";
 import { useControllable } from "@/components/_shared/use-controllable";
-import { sliderPercent, sliderValueAt } from "@/components/slider/utils";
+import { sliderPercent, sliderThumbWidth, sliderValueAt } from "@/components/slider/utils";
 import { cn } from "@/lib/utils";
 
 import { moveThumb, nearestThumb, normalizeRange, type RangeValue } from "./range-utils";
@@ -88,10 +88,11 @@ export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
       if (disabled || event.button !== 0 || event.defaultPrevented) return;
       event.preventDefault();
       const root = event.currentTarget;
+      const thumbWidth = sliderThumbWidth(root);
       const valueAt = (clientX: number) => {
         const box = root.getBoundingClientRect();
         const scale = box.width / root.offsetWidth || 1;
-        return sliderValueAt((clientX - box.left) / scale, min, max, step, root.offsetWidth);
+        return sliderValueAt((clientX - box.left) / scale, min, max, step, root.offsetWidth, thumbWidth);
       };
       const target = valueAt(event.clientX);
       const thumb = nearestThumb(latestRef.current, target);

@@ -6,6 +6,8 @@ import { IconButton } from "@/components/icon-button";
 import { ChatComposer } from "./ChatComposer";
 import { ChatMessage } from "./ChatMessage";
 import { ChatMessageList } from "./ChatMessageList";
+import BasicExample from "./examples/basic";
+import ComposerExample from "./examples/composer";
 
 /** 대화 화면. `ChatMessageList`에 `ChatMessage`를 쌓고 아래에 `ChatComposer`를 둔다. */
 const meta: Meta<typeof ChatMessageList> = {
@@ -53,3 +55,7 @@ export const AI답변: Story = {
     </div>
   ),
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };
+export const 예제_composer: StoryObj = { parameters: { layout: "padded" }, render: () => <ComposerExample /> };

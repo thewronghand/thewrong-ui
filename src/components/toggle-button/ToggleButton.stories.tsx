@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { Bold, Italic, Pin, Underline } from "lucide-react";
 import { ButtonGroup } from "@/components/button-group";
 import { ToggleButton } from "./ToggleButton";
+import BasicExample from "./examples/basic";
 
 /** 켜고 끄는 버튼. 누른 상태를 `aria-pressed`로 알린다. */
 const meta: Meta<typeof ToggleButton> = {
@@ -24,3 +25,6 @@ export const 서식도구: Story = {
     </ButtonGroup>
   ),
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

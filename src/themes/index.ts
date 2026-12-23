@@ -1,6 +1,7 @@
 import { defineTheme, type StyleRule } from "@/theme";
 
 import { lineIcons } from "./line-icons";
+import { pixelIcons } from "./pixel-icons";
 
 const MONO = '"D2Coding", ui-monospace, "SF Mono", Menlo, Consolas, "Noto Sans Mono CJK KR", monospace';
 
@@ -83,16 +84,29 @@ const CHECKBOX = {
     ":checked": { background: FRAME_BRACKETS },
   },
 };
-const SQUARE = { base: { borderRadius: "0" } };
-const TUI_ICONS = {
-  "chevron-down": "M4 8h16l-8 9z",
-  "chevron-left": "M16 4v16l-9-8z",
-  "chevron-right": "M8 4v16l9-8z",
-  "chevrons-left": "M12 4v16l-9-8zM21 4v16l-9-8z",
-  "chevrons-right": "M3 4v16l9-8zM12 4v16l9-8z",
-  "arrow-up-down": "M12 2l6 8H6zM12 22l6-8H6z",
+/** 채운 칸(█)과 남은 칸(░), 세로 막대 손잡이(┃). 손잡이 둘레의 바탕색 띠가 채움과 손잡이를 떼어 놓는다. */
+const SLIDER = {
+  "--slider-track-height": "12px",
+  "--slider-track-radius": "0",
+  "--slider-track-filled": "var(--color-primary)",
+  "--slider-track-rest": "transparent",
+  "--slider-track-pattern": shade("var(--color-border-subtle)"),
+  "--slider-thumb-width": "10px",
+  "--slider-thumb-height": "22px",
+  "--slider-thumb-radius": "0",
+  "--slider-thumb-border": "var(--color-bg-surface)",
+  "--slider-thumb-background": "var(--color-fg-default)",
+  "--slider-mark-height": "22px",
 };
-
+/** 비활성은 무늬를 지우지 않고 색만 뺀다. 채운 자리는 그대로 읽힌다. */
+const SLIDER_OFF = {
+  "--slider-track-filled": "var(--color-border-subtle)",
+  "--slider-track-rest": "transparent",
+  "--slider-thumb-border": "var(--color-bg-surface)",
+  "--slider-thumb-background": "var(--color-border-subtle)",
+  "--slider-mark": "var(--color-border-subtle)",
+};
+const SQUARE = { base: { borderRadius: "0" } };
 /** 호박색 단말기 화면(TUI). 크기가 하나인 고정폭 글자, 대괄호 버튼, 반전된 선택, 선 상자에 끼운 제목. 개발 도구와 로그 화면에 맞는다. */
 export const terminal = defineTheme({
   name: "terminal",
@@ -106,10 +120,7 @@ export const terminal = defineTheme({
   font: MONO,
   text: { base: 15, ratio: 1 },
   motion: "none",
-  icons: {
-    ...lineIcons(2.5, "square"),
-    ...Object.fromEntries(Object.entries(TUI_ICONS).map(([name, path]) => [name, `<svg viewBox="0 0 24 24"><path d="${path}"/></svg>`])),
-  },
+  icons: pixelIcons,
   tokens: {
     "--color-bg-page": ["#fdfdfc", "#0c0a07"],
     "--color-bg-surface": ["#fdfdfc", "#0c0a07"],
@@ -124,6 +135,7 @@ export const terminal = defineTheme({
     "--color-border-subtle": ["#a8a59f", "#6b5023"],
     "--shadow-control-src": "0 0 #0000",
     "--shadow-surface-src": "0 0 #0000",
+    "--radius-level-meter": "0px",
     "--shadow-overlay-src": ["10px 10px 0 #00000026", "10px 10px 0 #ffb00026"],
   },
   components: {
@@ -230,13 +242,19 @@ export const terminal = defineTheme({
 
     progress: { base: { height: "1lh", borderRadius: "0", background: shade("var(--color-border-subtle)") } },
     "progress-bar": { base: { borderRadius: "0", backgroundColor: "var(--color-primary)" } },
-    skeleton: { base: { background: shade("var(--color-border-subtle)") } },
+    slider: { base: { ...SLIDER, ":disabled": SLIDER_OFF } },
+    "range-slider": { base: SLIDER, disabled: SLIDER_OFF },
+    skeleton: { base: { borderRadius: "0", background: shade("var(--color-border-subtle)") } },
+    // 움직임을 모두 껐지만 기다리는 표시는 남긴다. 부드럽게 돌지 않고 칸 단위로 끊어 돈다.
+    spinner: { base: { animationTimingFunction: "steps(8)" } },
     "table-header-cell": { base: { ...INVERTED, fontWeight: "700" } },
     "pagination-button": { base: { fontFamily: "var(--font-control)" }, current: INVERTED },
 
     avatar: SQUARE,
     "avatar-count": SQUARE,
     "status-dot-mark": SQUARE,
+    "info-tooltip": SQUARE,
+    "empty-state-icon": SQUARE,
     "timeline-marker": SQUARE,
     "stepper-marker": SQUARE,
     "chat-scroll-button": SQUARE,
@@ -315,7 +333,7 @@ export const carrot = defineTheme({
     badge: { "variant:weak": { backgroundColor: "var(--color-bg-surface)" } },
     alert: { base: { backgroundColor: "var(--color-bg-surface)" } },
     chip: Object.fromEntries((["success", "warning", "error", "info"] as const).map((color) => [`color:${color}`, { backgroundColor: "var(--color-bg-surface)" }])),
-    "timeline-marker": { base: { backgroundColor: "var(--color-bg-surface)" } },
+    "timeline-marker": { icon: { backgroundColor: "var(--color-bg-surface)" } },
     card: {
       base: { boxShadow: "none" },
       "variant:elevated": { boxShadow: ["0 1px 2px #211c190a, 0 6px 20px #211c190d", "none"] },

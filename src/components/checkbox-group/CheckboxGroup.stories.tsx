@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { CheckboxGroup } from "./CheckboxGroup";
+import BasicExample from "./examples/basic";
 
 /** 여러 개를 고르는 체크박스 묶음. */
 const meta: Meta<typeof CheckboxGroup> = {
@@ -23,3 +24,6 @@ export const 전체선택: Story = { args: { label: "알림 받을 곳", options
 export const 가로: Story = { args: { label: "알림 받을 곳", options: OPTIONS, orientation: "horizontal" } };
 export const 오류: Story = { args: { label: "알림 받을 곳", options: OPTIONS, hasError: true, help: "하나 이상 고르세요" } };
 export const 비활성: Story = { args: { label: "알림 받을 곳", options: OPTIONS, disabled: true, defaultValue: ["email"] } };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { Badge } from "@/components/badge";
 import { DescriptionList } from "./DescriptionList";
+import BasicExample from "./examples/basic";
 
 /** 이름과 값을 짝지어 보인다. 상세 화면의 읽기 전용 정보에 쓴다. */
 const meta: Meta<typeof DescriptionList> = {
@@ -22,3 +23,6 @@ const ITEMS = [
 export const Default: Story = { args: { items: ITEMS } };
 export const 구분선: Story = { args: { items: ITEMS, isDivided: true } };
 export const 여러열: Story = { args: { items: ITEMS, orientation: "vertical", columns: 2 } };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

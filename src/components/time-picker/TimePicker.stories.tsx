@@ -8,6 +8,7 @@ import {
   type MonthRange,
 } from "@/components/month-range-picker";
 import { TimeInput, TimePicker } from "./time-picker";
+import BasicExample from "./examples/basic";
 
 const meta = {
   title: "Components/TimePicker",
@@ -127,3 +128,6 @@ export const 모달_안_피커: Story = {
     );
   },
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

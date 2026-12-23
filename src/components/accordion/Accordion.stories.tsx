@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { Accordion } from "./Accordion";
+import BasicExample from "./examples/basic";
 
 /** 제목을 눌러 내용을 펼치는 묶음. 하나만 접고 펼치면 `Collapsible`을 쓴다. */
 const meta: Meta<typeof Accordion> = {
@@ -19,3 +20,6 @@ const ITEMS = [
 
 export const Default: Story = { args: { items: ITEMS, defaultValue: ["ship"] } };
 export const 여러개펼치기: Story = { args: { items: ITEMS, mode: "multiple", defaultValue: ["ship", "refund"] } };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

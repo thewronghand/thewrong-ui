@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import { Collapsible } from "./Collapsible";
 import { Button } from "@/components/button";
+import BasicExample from "./examples/basic";
 
 /**
  * Collapsible — `open` 불리언으로 콘텐츠를 0 ↔ auto 높이로 부드럽게 펼치고 접는다.
@@ -119,3 +120,6 @@ export const 고급옵션: Story = {
     );
   },
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

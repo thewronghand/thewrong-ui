@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { Badge } from "./Badge";
-import type { BadgeColor } from "./types";
+import BasicExample from "./examples/basic";
+import ColorsExample from "./examples/colors";
 
 /**
  * Badge — 상태·카테고리·카운트를 작게 표시하는 라벨.
@@ -48,16 +49,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const COLORS: BadgeColor[] = [
-  "primary",
-  "secondary",
-  "success",
-  "error",
-  "warning",
-  "info",
-  "neutral",
-];
-
 export const Default: Story = {
   args: {
     children: "뱃지",
@@ -67,23 +58,7 @@ export const Default: Story = {
   },
 };
 
-export const AllColors: Story = {
-  args: { children: "" },
-  render: () => (
-    <div className="flex flex-col gap-4">
-      {(["fill", "weak"] as const).map((variant) => (
-        <div key={variant} className="flex flex-wrap items-center gap-2">
-          <span className="w-12 text-sm text-fg-muted">{variant}</span>
-          {COLORS.map((color) => (
-            <Badge key={color} color={color} variant={variant}>
-              {color}
-            </Badge>
-          ))}
-        </div>
-      ))}
-    </div>
-  ),
-};
+export const AllColors: StoryObj = { render: () => <ColorsExample /> };
 
 export const AllSizes: Story = {
   args: { children: "" },
@@ -150,3 +125,6 @@ export const 인라인: Story = {
     </p>
   ),
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

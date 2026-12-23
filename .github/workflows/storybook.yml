@@ -1,4 +1,4 @@
-name: Deploy Storybook to GitHub Pages
+name: Deploy site and Storybook to GitHub Pages
 
 on:
   push:
@@ -28,13 +28,15 @@ jobs:
       # npm ci 대신 install — lock에 플랫폼별 optional 의존(@emnapi 등)이 일부만 박혀
       # 리눅스 러너에서 npm ci가 EUSAGE로 막히는 걸 우회. (단일 레포라 재현성 엄격함 불필요)
       - run: npm install
-      # Storybook 10은 에셋을 상대경로(./)로 빌드 → /thewrong-ui/ 서브경로에서 그대로 동작.
-      - run: npm run build-storybook -- --output-dir storybook-static
+      # 소개 사이트는 첫 주소, 스토리북은 그 아래 storybook/에 둔다.
+      # 둘 다 에셋을 상대경로(./)로 빌드 → /thewrong-ui/ 서브경로에서 그대로 동작.
+      - run: npm run build:site
+      - run: npm run build-storybook -- --output-dir site-dist/storybook
         env:
           NODE_OPTIONS: --max-old-space-size=4096
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: storybook-static
+          path: site-dist
 
   deploy:
     needs: build

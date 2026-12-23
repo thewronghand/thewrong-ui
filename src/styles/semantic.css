@@ -173,6 +173,16 @@
   --radius-tooltip: var(--p-radius-1); /* 툴팁 표면 (3px) */
   --radius-level-meter: var(--p-radius-full); /* LevelMeter 칸 */
 
+  /* ── 슬라이더 (Slider, RangeSlider) ─────────────────────────────────────── */
+  /* 손잡이 폭은 눈금과 값 툴팁의 자리 계산에도 쓰므로 px로 적는다. 색은 아래 :root의 --slider-*다. */
+
+  --slider-track-height: 4px;
+  --slider-track-radius: var(--p-radius-full);
+  --slider-thumb-width: 16px;
+  --slider-thumb-height: 16px;
+  --slider-thumb-radius: var(--p-radius-full);
+  --slider-mark-height: 12px;
+
   /* ── 그림자 (역할별) ────────────────────────────────────────────────────── */
   /*
    * ⚠️ Tailwind v4 @theme flatten 우회 — 중간층 변수 패턴
@@ -405,6 +415,19 @@
     0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1); /* = --p-shadow-lg */
   --shadow-tooltip-src:
     0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1); /* = --p-shadow-md */
+}
+
+/*
+  슬라이더의 색. 비워 두면(initial) component-utils.css가 정한 색을 쓴다.
+  여기서 var(--color-…)로 이으면 :root에서 계산이 끝나, 한 부분만 색을 바꾼 화면에서 따라가지 못한다.
+*/
+:root {
+  --slider-track-filled: initial;
+  --slider-track-rest: initial;
+  --slider-track-pattern: initial; /* 남은 트랙에 까는 무늬. rest가 투명해야 보인다 */
+  --slider-thumb-border: initial;
+  --slider-thumb-background: initial;
+  --slider-mark: initial; /* snapPoints 눈금 */
 }
 
 /*

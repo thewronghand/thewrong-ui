@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { useState } from "react";
 import { Textarea } from "./Textarea";
+import BasicExample from "./examples/basic";
+import CountExample from "./examples/count";
 
 const meta = {
   title: "Components/Textarea",
@@ -39,21 +40,7 @@ export const Default: Story = {
   },
 };
 
-export const WithCount: Story = {
-  render: () => {
-    const [v, setV] = useState("");
-    return (
-      <Textarea
-        label="소개"
-        placeholder="최대 200자"
-        maxLength={200}
-        showCount
-        value={v}
-        onChange={(e) => setV(e.target.value)}
-      />
-    );
-  },
-};
+export const WithCount: StoryObj = { render: () => <CountExample /> };
 
 export const States: Story = {
   render: () => (
@@ -69,3 +56,6 @@ export const States: Story = {
     </div>
   ),
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

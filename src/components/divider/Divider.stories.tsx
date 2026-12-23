@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { Divider } from "./Divider";
+import BasicExample from "./examples/basic";
 
 /** 구역을 나누는 선. */
 const meta: Meta<typeof Divider> = {
@@ -19,3 +20,6 @@ export const Default: Story = {
     </div>
   ),
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

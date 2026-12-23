@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import { Switch } from "./Switch";
+import BasicExample from "./examples/basic";
+import LabelExample from "./examples/label";
 
 const meta = {
   title: "Components/Switch",
@@ -62,3 +64,7 @@ export const Disabled: Story = {
     </div>
   ),
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };
+export const 예제_label: StoryObj = { parameters: { layout: "padded" }, render: () => <LabelExample /> };

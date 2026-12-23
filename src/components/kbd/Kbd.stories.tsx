@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { Kbd } from "./Kbd";
+import BasicExample from "./examples/basic";
 
 /** 단축키 표시. `mod`는 Mac에서 ⌘, 그 밖에서 Ctrl로 보인다. */
 const meta: Meta<typeof Kbd> = {
@@ -21,3 +22,6 @@ export const 여러키: Story = {
     </div>
   ),
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

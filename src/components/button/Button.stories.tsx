@@ -1,5 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { Button } from "./Button";
+import BasicExample from "./examples/basic";
+import LoadingExample from "./examples/loading";
+import SizesExample from "./examples/sizes";
+import VariantsExample from "./examples/variants";
 
 const meta = {
   title: "Components/Button",
@@ -42,39 +46,9 @@ export const Default: Story = {
   },
 };
 
-export const AllVariants: Story = {
-  render: () => (
-    <div className="flex flex-col gap-6">
-      {(["primary", "secondary", "tertiary", "danger"] as const).map(
-        (variant) => (
-          <div key={variant} className="flex flex-wrap items-center gap-3">
-            <span className="w-24 text-sm text-fg-muted">{variant}</span>
-            <Button variant={variant} appearance="filled">
-              Filled
-            </Button>
-            <Button variant={variant} appearance="outlined">
-              Outlined
-            </Button>
-            <Button variant={variant} appearance="transparent">
-              Transparent
-            </Button>
-          </div>
-        ),
-      )}
-    </div>
-  ),
-};
+export const AllVariants: StoryObj = { render: () => <VariantsExample /> };
 
-export const AllSizes: Story = {
-  render: () => (
-    <div className="flex items-end gap-3">
-      <Button size="mini">Mini</Button>
-      <Button size="small">Small</Button>
-      <Button size="medium">Medium</Button>
-      <Button size="large">Large</Button>
-    </div>
-  ),
-};
+export const AllSizes: StoryObj = { render: () => <SizesExample /> };
 
 export const Loading: Story = {
   args: {
@@ -154,3 +128,7 @@ export const LinkDetails: Story = {
     </div>
   ),
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };
+export const 예제_loading: StoryObj = { parameters: { layout: "padded" }, render: () => <LoadingExample /> };

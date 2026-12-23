@@ -6,6 +6,7 @@ import { PaginatedTable } from "@/components/table";
 import { Button } from "@/components/button";
 import { Badge } from "@/components/badge";
 import type { TableColumn } from "@/components/table/types";
+import BasicExample from "./examples/basic";
 
 /**
  * TablePageLayout — 검색/요약/테이블이 있는 표준 페이지 외곽 레이아웃.
@@ -119,3 +120,6 @@ export const 전체페이지: Story = {
     );
   },
 };
+
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 예제: StoryObj = { render: () => <BasicExample /> };
