@@ -219,7 +219,7 @@ describe("테마가 바꾸는 움직임과 상태 표시", () => {
     return page.evaluate(() => window.positions);
   }
 
-  it("--carousel-steps를 정하면 그 횟수로 끊어 넘긴다", async () => {
+  it("--motion-steps를 정하면 그 횟수로 끊어 넘긴다", async () => {
     const page = await open();
     const positions = await slide(page, "끊어 넘기기");
     expect(positions.length).toBeGreaterThan(1);

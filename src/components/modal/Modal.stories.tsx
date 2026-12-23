@@ -16,8 +16,7 @@ import { Portal } from "@/lib/Portal";
 import BasicExample from "./examples/basic";
 
 /**
- * 모달 — 데스크탑(sm+)에서는 중앙 카드, 모바일에서는 하단 바텀시트로 자동 분기.
- * ESC·백드롭 클릭으로 닫히고, 모바일 바텀시트는 핸들 바를 끌어 닫을 수 있다.
+ * 모달 — 화면 가운데에 뜨는 대화상자. ESC·백드롭 클릭으로 닫힌다.
  *
  * **컴포넌트 위계**
  * - `StandardModal` — 80% 폼 케이스를 커버하는 고수준. 액션 footer를 prop으로 자동 생성. **이걸 먼저 검토.**
@@ -32,7 +31,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "모달/드로어 모두 sm 미만에서 바텀시트로 자동 분기. StandardModal(고수준)을 우선 쓰고, 자유도가 필요할 때만 base Modal로 내려간다.",
+          "화면 폭과 상관없이 가운데에 뜬다. 모바일에서 바텀시트로 바꾸려면 ResponsiveOverlay를 쓴다. StandardModal(고수준)을 우선 쓰고, 자유도가 필요할 때만 base Modal로 내려간다.",
       },
     },
   },
@@ -598,28 +597,15 @@ export const Base_고정폭: Story = {
   },
 };
 
-// ─────────────────────────────────────────────
-// 반응형 — 모바일 바텀시트
-// ─────────────────────────────────────────────
-
-export const 모바일_바텀시트: Story = {
+export const 모바일: Story = {
   args: { isOpen: false, onClose: () => {}, children: null },
-  // Storybook 10: viewport 고정은 globals.viewport.value로. (구 parameters.defaultViewport 대체)
-  // iframe을 모바일 폭으로 고정 → sm(640px) 미만이라 모달이 바텀시트로 분기.
   globals: { viewport: { value: "mobile", isRotated: false } },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Modal/Drawer는 sm(640px) 미만에서 화면 하단 바텀시트로 자동 분기한다. 이 story는 viewport를 모바일로 고정해 데스크탑에서도 바텀시트 모드를 보여준다. 상단 핸들 바를 잡고 아래로 끌면(100px 초과/빠른 fling) 닫힌다. 같은 Modal 컴포넌트가 폭에 따라 중앙 카드 ↔ 바텀시트로 전환되는 것이 핵심.",
-      },
-    },
-  },
+  parameters: story("좁은 화면에서도 가운데에 뜬다. 바텀시트로 바꾸려면 ResponsiveOverlay를 쓴다."),
   render: () => {
     const [open, setOpen] = useState(false);
     return (
       <>
-        <Button onClick={() => setOpen(true)}>바텀시트 열기</Button>
+        <Button onClick={() => setOpen(true)}>모바일 모달 열기</Button>
         <StandardModal
           isOpen={open}
           onClose={() => setOpen(false)}
@@ -627,12 +613,7 @@ export const 모바일_바텀시트: Story = {
           primaryAction={{ label: "저장", onClick: () => setOpen(false) }}
           secondaryAction={{ label: "닫기", onClick: () => setOpen(false) }}
         >
-          <Input
-            variant="box"
-            label="이름"
-            labelOption="sustain"
-            placeholder="역할 이름"
-          />
+          <Input variant="box" label="이름" labelOption="sustain" placeholder="역할 이름" />
         </StandardModal>
       </>
     );

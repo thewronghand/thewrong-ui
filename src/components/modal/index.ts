@@ -3,4 +3,6 @@ export type { ModalProps } from "./Modal";
 export { ModalSubView } from "./ModalSubView";
 export type { ModalSubViewProps } from "./ModalSubView";
 export { StandardModal } from "./StandardModal";
-export type { StandardModalAction, StandardModalProps } from "./StandardModal";
+export type { StandardModalProps } from "./StandardModal";
+export { ModalActions } from "./ModalActions";
+export type { ModalActionsProps, StandardModalAction } from "./ModalActions";

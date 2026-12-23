@@ -20,6 +20,7 @@ export const FIXTURE = "tests/fixtures/style-slots.json";
 
 /** 자기 요소에 이름표를 붙이지 않는 컴포넌트와 이유. */
 const NO_SLOT = {
+  "responsive-overlay/ResponsiveOverlay": "화면 폭에 따라 `Modal`, `Drawer`, `BottomSheet`의 이름표를 쓴다",
   "animated-height/AnimatedHeight": "높이만 움직이고 보이는 모양이 없다",
   "collapsible/Collapsible": "높이만 움직이고 보이는 모양이 없다",
   "context-menu/ContextMenu": "감싼 내용은 소비자 것이고 열리는 메뉴는 menu 이름표를 쓴다",
@@ -40,7 +41,7 @@ const THEMELESS_IMPORTS = [
   { name: /from "lucide-react"/, wrapper: "_shared/icons.tsx", message: "아이콘은 @/components/_shared/icons에서 불러오세요. 새 아이콘은 src/theme/icons.ts와 icons.tsx에 더합니다" },
   { name: /import \{[^}]*\bFloatingPortal\b[^}]*\} from "@floating-ui\/react"/, wrapper: "_shared/floating-portal.tsx", message: "FloatingPortal은 @/components/_shared/floating-portal에서 불러오세요. 감싼 테마가 이어집니다" },
   { name: /\bcreatePortal\((?!\s*<ThemedPortalContent>)/, message: "createPortal 대신 @/lib/Portal의 Portal을 쓰세요. 감싼 테마가 이어집니다" },
-  { name: /\buseReducedMotion\b/, wrapper: "_shared/themed-motion.ts", message: "useReducedMotion 대신 @/components/_shared/themed-motion의 useStillMotion을 쓰세요. 시간은 seconds(), 스프링은 spring()으로 감쌉니다" },
+  { name: /\buseReducedMotion\b/, wrapper: "_shared/themed-motion.ts", message: "useReducedMotion 대신 @/components/_shared/themed-motion의 useThemedMotion을 쓰세요. 시간은 seconds(), 스프링은 spring(), 자리를 옮기는 움직임은 move()로 감쌉니다" },
 ];
 
 /** 테마가 닿지 않게 만드는 코드가 있으면 고치는 방법을 돌려준다. `id`는 src/components 아래의 경로다. */
@@ -55,7 +56,7 @@ export function isBareScroll(classes) {
 }
 
 /** 시간을 숫자로 고정해도 되는 곳과 이유. */
-const FIXED_DURATION = { "level-meter/LevelMeter.tsx": "움직임이 아니라 들어오는 값을 바로 보여 주는 속도다" };
+const FIXED_DURATION = {};
 
 /** 새로 쓰면 안 되는 이전 이름. docs/conventions.md의 표와 같다. */
 const OLD_NAMES = {

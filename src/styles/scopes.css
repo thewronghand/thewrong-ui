@@ -185,7 +185,6 @@
   --slider-mark-height: 12px;
   --scrollbar-size: 8px;
   --scrollbar-radius: var(--p-radius-full);
-  --carousel-steps: 0;
   --text-xs: var(--p-text-xs);
   --text-xs--line-height: var(--p-text-xs--line-height);
   --text-sm: var(--p-text-sm);
@@ -246,6 +245,11 @@
   --duration-fast: var(--p-duration-fast);
   --duration-slow: var(--p-duration-slow);
   --motion-scale: 1;
+  --motion-steps: 0;
+  --ease-spin: linear;
+  --ease-pulse: cubic-bezier(0.4, 0, 0.6, 1);
+  --ease-ping: cubic-bezier(0, 0, 0.2, 1);
+  --ease-progress: ease-in-out;
   --border-width-control: var(--p-border-width-thin);
   --border-width-button: var(--p-border-width-strong);
   --ring-width-control: var(--p-ring-width-control);

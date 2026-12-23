@@ -87,13 +87,11 @@ const preview: Preview = {
       test: "todo",
     },
 
-    // Modal/Drawer는 sm(640px) 미만에서 바텀시트로 분기한다.
-    // story에서 parameters.viewport.defaultViewport: "mobile"로 고정하면
-    // 데스크탑에서도 iframe이 좁아져 바텀시트 모드로만 렌더된다.
+    // story의 globals.viewport.value를 "mobile"로 고정하면 데스크탑에서도 모바일 폭으로 그린다.
     viewport: {
       options: {
         mobile: {
-          name: "Mobile (바텀시트)",
+          name: "Mobile",
           styles: { width: "390px", height: "760px" },
           type: "mobile",
         },

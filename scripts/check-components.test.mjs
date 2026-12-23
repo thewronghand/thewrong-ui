@@ -14,7 +14,7 @@ describe("컴포넌트 필수 사항", () => {
     expect(find('import { FloatingPortal, useFloating } from "@floating-ui/react";')).toEqual([expect.stringContaining("_shared/floating-portal")]);
     expect(find("return createPortal(<div />, document.body);")).toEqual([expect.stringContaining("@/lib/Portal")]);
     expect(find("return createPortal(\n  <ThemedPortalContent>{children}</ThemedPortalContent>, document.body);")).toEqual([]);
-    expect(find("const isStill = useReducedMotion();")).toEqual([expect.stringContaining("useStillMotion")]);
+    expect(find("const isStill = useReducedMotion();")).toEqual([expect.stringContaining("useThemedMotion")]);
     expect(find('import { Check } from "@/components/_shared/icons";')).toEqual([]);
   });
 

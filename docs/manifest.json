@@ -127,6 +127,20 @@
       ]
     },
     {
+      "name": "bottom-sheet",
+      "title": "BottomSheet",
+      "category": "오버레이",
+      "summary": "화면 아래에서 올라오는 시트. 끌어내려 닫을 수 있다",
+      "specifier": "@thewrong/ui/bottom-sheet",
+      "file": "docs/components/bottom-sheet.md",
+      "peers": [
+        "motion"
+      ],
+      "exports": [
+        "BottomSheet"
+      ]
+    },
+    {
       "name": "breadcrumbs",
       "title": "Breadcrumbs",
       "category": "내비게이션",
@@ -380,7 +394,7 @@
       "name": "drawer",
       "title": "Drawer",
       "category": "오버레이",
-      "summary": "오른쪽에서 나오는 패널. 모바일에서는 바텀시트",
+      "summary": "오른쪽에서 나오는 패널",
       "specifier": "@thewrong/ui/drawer",
       "file": "docs/components/drawer.md",
       "peers": [
@@ -607,7 +621,7 @@
       "name": "modal",
       "title": "Modal",
       "category": "오버레이",
-      "summary": "중앙 대화상자. 모바일에서는 바텀시트",
+      "summary": "화면 가운데에 뜨는 대화상자",
       "specifier": "@thewrong/ui/modal",
       "file": "docs/components/modal.md",
       "peers": [
@@ -616,7 +630,8 @@
       "exports": [
         "Modal",
         "ModalSubView",
-        "StandardModal"
+        "StandardModal",
+        "ModalActions"
       ]
     },
     {
@@ -721,6 +736,20 @@
       "peers": [],
       "exports": [
         "Rating"
+      ]
+    },
+    {
+      "name": "responsive-overlay",
+      "title": "ResponsiveOverlay",
+      "category": "오버레이",
+      "summary": "넓은 화면에서는 모달이나 드로어, 640px 미만에서는 바텀시트",
+      "specifier": "@thewrong/ui/responsive-overlay",
+      "file": "docs/components/responsive-overlay.md",
+      "peers": [
+        "motion"
+      ],
+      "exports": [
+        "ResponsiveOverlay"
       ]
     },
     {

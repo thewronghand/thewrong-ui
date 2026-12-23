@@ -31,6 +31,7 @@ export const ink = defineTheme({
     },
     badge: { base: { fontWeight: "600" }, "variant:weak": { backgroundColor: "transparent" } },
     modal: { base: { border: "1px solid var(--color-fg-default)" } },
+    "bottom-sheet": { base: { borderTop: "1px solid var(--color-fg-default)" } },
   },
 });
 
@@ -148,6 +149,12 @@ export const terminal = defineTheme({
     "--scrollbar-radius": "0",
     "--scrollbar-thumb": FRAME,
     "--scrollbar-track": shade("var(--color-border-subtle)"),
+    // 나머지 움직임은 껐지만 화면 가장자리에서 나오는 것과 기다리는 표시는 칸 단위로 끊어 움직인다.
+    "--motion-steps": "6",
+    "--ease-spin": "steps(8)",
+    "--ease-pulse": "steps(2)",
+    "--ease-ping": "steps(3)",
+    "--ease-progress": "steps(12)",
     "--shadow-overlay-src": ["10px 10px 0 #00000026", "10px 10px 0 #ffb00026"],
   },
   components: {
@@ -198,7 +205,6 @@ export const terminal = defineTheme({
         },
       ]),
     ),
-    carousel: { base: { "--carousel-steps": "6" } },
     // 넘치는 내용을 자르는 자리에서는 윗선에 끼운 제목이 잘리지 않게 자리를 비운다.
     "carousel-slide": { base: { paddingTop: "0.75em" } },
 
@@ -236,7 +242,6 @@ export const terminal = defineTheme({
     },
     "toast-icon": {
       ...Object.fromEntries((["success", "error", "blank"] as const).map((type) => [`type:${type}`, { display: "none" }])),
-      "type:loading": { animationTimingFunction: "steps(8)" },
     },
     "toast-message": {
       base: { display: "flex", "::before": { fontWeight: "700", whiteSpace: "pre", marginBlock: "4px" } },
@@ -253,6 +258,11 @@ export const terminal = defineTheme({
     "command-palette-backdrop": SHADED_BACKDROP,
     drawer: { base: { borderLeft: frame("3px double") } },
     "drawer-title": { base: { color: FRAME } },
+    "bottom-sheet-backdrop": SHADED_BACKDROP,
+    // 아랫변은 화면 바닥 밖에 놓여 보이지 않는다.
+    "bottom-sheet": { base: { border: frame("3px double") } },
+    "bottom-sheet-title": { base: { color: FRAME } },
+    "bottom-sheet-handle": { base: { borderRadius: "0", backgroundColor: FRAME } },
     "command-palette": { base: { border: frame("3px double") } },
     "command-palette-item": { active: INVERTED },
     menu: { base: { border: frame("1px solid") } },
@@ -276,8 +286,6 @@ export const terminal = defineTheme({
     slider: { base: { ...SLIDER, ":disabled": SLIDER_OFF } },
     "range-slider": { base: SLIDER, disabled: SLIDER_OFF },
     skeleton: { base: { borderRadius: "0", background: shade("var(--color-border-subtle)") } },
-    // 움직임을 모두 껐지만 기다리는 표시는 남긴다. 부드럽게 돌지 않고 칸 단위로 끊어 돈다.
-    spinner: { base: { animationTimingFunction: "steps(8)" } },
     "table-header-cell": { base: { ...INVERTED, fontWeight: "700" } },
     "pagination-button": { base: { fontFamily: "var(--font-control)" }, current: INVERTED },
 

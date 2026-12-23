@@ -2,10 +2,10 @@
 
 # Modal
 
-중앙 대화상자. 모바일에서는 바텀시트.
+화면 가운데에 뜨는 대화상자.
 
 ```tsx
-import { Modal, ModalSubView, StandardModal } from "@thewrong/ui/modal";
+import { Modal, ModalSubView, StandardModal, ModalActions } from "@thewrong/ui/modal";
 ```
 
 함께 설치할 패키지: `motion`
@@ -13,6 +13,7 @@ import { Modal, ModalSubView, StandardModal } from "@thewrong/ui/modal";
 ## 언제 어떻게 쓰나
 
 - 저장·취소 버튼이 있는 폼에는 `StandardModal`, 자유로운 구성에는 `Modal`을 쓴다.
+- 모바일에서도 가운데에 뜬다. 바텀시트로 바꾸려면 `ResponsiveOverlay`를 쓴다.
 - 모달 위에 모달을 쌓지 않는다. 더 깊은 화면은 `ModalSubView`, 재확인은 `ActionToast`로 푼다.
 - 너비는 애니메이션하지 않는다. 내용에 따라 폭이 바뀌면 `widthPx`로 고정한다.
 - 높이가 바뀌는 본문은 `AnimatedHeight`로 감싼다.
@@ -21,24 +22,20 @@ import { Modal, ModalSubView, StandardModal } from "@thewrong/ui/modal";
 
 ## Modal
 
-데스크탑(`sm`+)에서는 중앙 정렬 모달, 모바일에서는 화면 하단에서 올라오는 bottom-sheet으로 동작.
+화면 가운데에 뜨는 대화상자. 화면 폭과 상관없이 언제나 가운데에 뜬다.
+좁은 화면에서 바텀시트로 바꾸려면 `ResponsiveOverlay`를 쓴다.
+
 열리면 `initialFocus`를 우선하며, 미지정 시 기존 autoFocus 또는 첫 tabbable에 포커스한다.
 제목과 활성 닫기 버튼이 있으면 닫기 버튼이 첫 tabbable이다.
 `initialFocus`는 열 때만 적용한다. 서브뷰와 함께 열린 경우 서브뷰를 닫으면
 기본 규칙에 따라 포커스하며, 제목과 활성 닫기 버튼이 있으면 닫기 버튼으로 간다.
 지정 대상으로 포커스를 옮길 때만 `canTrap()`을 확인해 이미 열린 상위 레이어의 포커스를 지킨다.
 
-- 모바일: 시트가 화면 하단에 붙고 상단 모서리만 둥글다. 핸들 바 표시.
-  진입/퇴장 모션은 화면 밖에서 슬라이드 (`y: "100%" → 0 → "100%"`).
-- 데스크탑: 중앙 카드. 살짝 위로 올라오면서 페이드 인/아웃.
-
 **높이 변화**: 콘텐츠 높이가 변하는 인터랙션(토글/조건부 영역)은 본문을 `<AnimatedHeight>`로
-감싸면 시트 높이가 부드럽게 이행된다. 미적용 시 instant jump.
+감싸면 높이가 부드럽게 이행된다. 미적용 시 instant jump.
 
-**너비는 고정한다**: 동적 너비 트랜지션은 데스크탑 중앙 정렬(`translateX(-50%)`)의 기준점과
-함께 움직여 한쪽으로 밀리는 부자연스러운 모션이 된다(framer-motion `layout`도 transform 정렬과
-충돌). 그래서 높이만 애니메이션하고 너비는 고정하는 것을 정책으로 한다. 콘텐츠 폭이 모드 전환
-등으로 변할 수 있으면 `widthPx`로 고정해 시트가 흔들리지 않게 할 것.
+**너비는 고정한다**: 너비를 애니메이션하면 가운데 정렬의 기준점이 함께 움직여 한쪽으로 밀려 보인다.
+콘텐츠 폭이 모드 전환 등으로 변할 수 있으면 `widthPx`로 고정한다.
 
 **레이어드 오버레이**: ESC/백드롭은 `overlayStack`에서 자신이 top일 때만 반응한다.
 ActionToast나 열린 ModalSubView가 위에 떠 있으면 자동으로 양보된다.
@@ -60,20 +57,20 @@ Tab을 누르면 다음 필드로 가고, 패널은 한 바퀴의 마지막에 �
 | 이름 | 타입 | 기본값 | 설명 |
 |---|---|---|---|
 | `children` (필수) | `ReactNode` |  |  |
+| `widthPx` | `number` |  | 고정 폭(px). 지정하지 않으면 내용 폭에 맞춘다. 화면보다 넓으면 화면에 맞게 줄어든다. 모달은 너비를 애니메이션하지 않으므로, 조작하는 동안 내용의 폭이 바뀌면 이 값으로 고정해 흔들림을 막는다. |
+| `bodyPadded` | `boolean` | `false` | 바디 스크롤 컨테이너 자체에 좌우 여백을 줘 스크롤바가 가장자리가 아니라 안쪽에 떠 있게 한다. 이 옵션을 켜면 본문에서는 좌우 패딩을 빼고 세로만 둔다. |
 | `open` | `boolean` |  | 열림 상태. |
 | `onOpenChange` | `(open: boolean) => void` |  | 열림 상태가 바뀌어야 할 때 새 상태로 호출한다. 닫기 버튼·ESC·백드롭·드래그는 `false`를 보낸다. |
 | `onClose` | `() => void` |  | 닫아야 할 때 호출한다. `onOpenChange`와 함께 주면 둘 다 호출한다. |
 | `title` | `string` |  | 머리글 제목이자 대화상자의 접근성 이름. |
-| `initialFocus` | `RefObject<HTMLElement \| null>` |  | 열릴 때 우선 포커스할 모달 내부 요소. 없거나 포커스할 수 없으면 기존 규칙을 따른다. |
+| `initialFocus` | `RefObject<HTMLElement \| null>` |  | 열릴 때 우선 포커스할 내부 요소. 없거나 포커스할 수 없으면 autoFocus 요소나 첫 tabbable에 포커스한다. |
 | `describedBy` | `string` |  | 설명할 요소의 id. 기본은 연결하지 않으며 서브뷰가 열린 동안에는 연결을 해제한다. |
-| `dismissible` | `boolean` | `true` | false면 ESC, 백드롭, 닫기 버튼과 바텀시트 드래그로 닫히지 않는다. |
-| `trapFocus` | `boolean` | `true` | false면 Tab 가두기, 배경 포커스 복귀와 레이어·토스트 제거로 body에 유실된 포커스 복구를 끈다. 초기 포커스와 닫힐 때의 복원 규칙은 유지한다 — 닫는 시점에 포커스가 시트·부유 레이어 안이거나 body이면 열기 직전 요소로 복원하고, 소비자가 배경의 다른 요소로 옮겨 둔 포커스는 그대로 둔다. ModalSubView에도 같은 설정이 적용된다. |
+| `dismissible` | `boolean` | `true` | false면 ESC, 백드롭, 닫기 버튼, 드래그로 닫히지 않는다. |
+| `trapFocus` | `boolean` | `true` | false면 Tab 가두기, 배경 포커스 복귀와 레이어·토스트 제거로 body에 유실된 포커스 복구를 끈다. 초기 포커스와 닫힐 때의 복원 규칙은 유지한다 — 닫는 시점에 포커스가 패널·부유 레이어 안이거나 body이면 열기 직전 요소로 복원하고, 소비자가 배경의 다른 요소로 옮겨 둔 포커스는 그대로 둔다. ModalSubView에도 같은 설정이 적용된다. |
 | `onExitComplete` | `() => void` |  | 닫힘 모션이 끝난 뒤 호출한다. open을 false로 바꾸지 않고 컴포넌트를 언마운트하면 호출되지 않는다. |
-| `widthPx` | `number` |  | 데스크탑(sm+) 모달의 고정 폭(px). 지정하지 않으면 콘텐츠 폭에 fit (`sm:w-auto`). 모달은 너비를 애니메이션하지 않는 것이 정책이다(컴포넌트 설명 참고). 따라서 콘텐츠 폭이 인터랙션으로 변할 수 있는 모달은 `widthPx`로 폭을 고정해 폭 변동에 따른 시각적 흔들림을 막는다. 폭이 변하지 않는 단순 모달은 생략해 콘텐츠 폭에 맞춰도 된다. 모바일은 무조건 w-full (이 값 무시). |
-| `footer` | `ReactNode` |  | 푸터 영역. 지정하면 헤더-바디-푸터 3단 구조로 동작 — 푸터는 스크롤 영역 밖에 고정되고 children(=바디)만 자체 스크롤된다. 미지정이면 children 전체가 한 영역에서 스크롤(기본). |
-| `bodyPadded` | `boolean` | `false` | 바디 스크롤 컨테이너 자체에 좌우 패딩을 부여해 스크롤바가 시트 가장자리가 아니라 안쪽에 떠 있는 모양을 만든다. 이 옵션을 켜면 사용처 본문에서는 좌우 패딩을 제거하고 세로만 둘 것. |
-| `subView` | `ReactNode` |  | 모달 바디 위에 우측에서 슬라이드 인 하는 서브뷰. ModalSubView 컴포넌트를 그대로 넘기면 된다. 별도 wrapper(scroll-isolated)에 두어 본문 스크롤과 무관하게 viewport 100% 덮음. subView가 있으면 시트 높이가 자동으로 viewport 기준으로 강제된다 (콘텐츠 따라 자라지 않음). |
-| `className` | `string` |  | 시트(카드) 루트에 병합되는 클래스. 인스턴스별로 배경·여백 등을 덮을 때 쓴다. `cn`(tailwind-merge)으로 병합되어 같은 속성은 이 값이 이긴다. 백드롭에는 적용되지 않는다. 폭은 `widthPx`로 고정하는 것이 정책이므로 너비 클래스 대신 `widthPx`를 우선 쓸 것. |
+| `footer` | `ReactNode` |  | 푸터 영역. 스크롤 영역 밖에 고정되고 본문만 스크롤된다. |
+| `subView` | `ReactNode` |  | 본문을 덮으며 오른쪽에서 들어오는 화면. `ModalSubView`를 넘긴다. 본문의 스크롤 위치와 상관없이 전체를 덮는다. |
+| `className` | `string` |  | 패널 루트에 병합되는 클래스. 인스턴스별로 배경·여백 등을 덮을 때 쓴다. `cn`(tailwind-merge)으로 병합되어 같은 속성은 이 값이 이긴다. 백드롭에는 적용되지 않는다. |
 
 이전 이름(동작하지만 새 코드에는 쓰지 않는다): `isOpen` — `open`을 쓴다. 둘 다 주면 `open`이 우선한다.
 
@@ -81,12 +78,11 @@ Tab을 누르면 다음 필드로 가고, 패널은 한 바퀴의 마지막에 �
 
 모달 본문 위에 우측에서 슬라이드 인 하는 서브뷰.
 
-데스크탑/모바일 동일하게 부모 Modal의 영역을 `absolute inset-0`로 덮어 한 번에 한 화면만
-보이게 한다. 모바일 바텀시트에서 두 시트를 겹치는 어색함 없이 자연스러운 푸시 네비.
+부모(`Modal`, `Drawer`, `BottomSheet`)의 본문 영역을 `absolute inset-0`로 덮어 한 번에 한 화면만
+보이게 한다. 시트 위에 시트를 겹치는 어색함 없이 자연스러운 푸시 네비.
 (레이어드 모달 회피)
 
-**부모 Modal 요구사항**: 자식이 `absolute inset-0`로 자리 잡으려면 어딘가에 `position: relative`가
-있어야 한다. Modal 컴포넌트 자체가 `relative` 시트라 별도 처리 불필요.
+부모의 `subView`에 넘긴다. 본문의 스크롤 위치와 상관없이 본문 전체를 덮는다.
 
 **높이 정책 — 서브뷰 콘텐츠 ≤ 부모 모달 콘텐츠**: 서브뷰는 부모 시트 영역을 `absolute inset-0`로
 덮으므로 부모 시트의 높이를 그대로 물려받는다. 모달 너비를 애니메이션하지 않는 것과 같은 이유로
@@ -106,11 +102,17 @@ Tab을 누르면 다음 필드로 가고, 패널은 한 바퀴의 마지막에 �
 ```tsx
 const [subOpen, setSubOpen] = useState(false);
 
-<Modal open={open} onOpenChange={setOpen} title="한도 수정">
+<Modal
+  open={open}
+  onOpenChange={setOpen}
+  title="한도 수정"
+  subView={
+    <ModalSubView open={subOpen} onOpenChange={setSubOpen} title="변경 이력">
+      <AuditLogList ... />
+    </ModalSubView>
+  }
+>
   <button onClick={() => setSubOpen(true)}>변경 이력 보기</button>
-  <ModalSubView open={subOpen} onOpenChange={setSubOpen} title="변경 이력">
-    <AuditLogList ... />
-  </ModalSubView>
 </Modal>
 ```
 
@@ -149,23 +151,43 @@ base `Modal`로 직접 내려가서 footer/bodyPadded prop을 자유롭게 쓸 �
 | 이름 | 타입 | 기본값 | 설명 |
 |---|---|---|---|
 | `children` (필수) | `ReactNode` |  |  |
+| `bodyNoPadding` | `boolean` | `false` | 본문 자동 padding(`px-4 py-5`)을 끄고 호출부가 직접 padding 책임진다. 본문이 카드/테이블/이미지처럼 자체 가장자리까지 가야 하는 경우. |
+| `title` | `string` |  | 머리글 제목이자 대화상자의 접근성 이름. |
+| `className` | `string` |  | 패널 루트에 병합되는 클래스. 인스턴스별로 배경·여백 등을 덮을 때 쓴다. `cn`(tailwind-merge)으로 병합되어 같은 속성은 이 값이 이긴다. 백드롭에는 적용되지 않는다. |
+| `onClose` | `() => void` |  | 닫아야 할 때 호출한다. `onOpenChange`와 함께 주면 둘 다 호출한다. |
+| `widthPx` | `number` |  | 고정 폭(px). 지정하지 않으면 내용 폭에 맞춘다. 화면보다 넓으면 화면에 맞게 줄어든다. 모달은 너비를 애니메이션하지 않으므로, 조작하는 동안 내용의 폭이 바뀌면 이 값으로 고정해 흔들림을 막는다. |
 | `open` | `boolean` |  | 열림 상태. |
 | `onOpenChange` | `(open: boolean) => void` |  | 열림 상태가 바뀌어야 할 때 새 상태로 호출한다. 닫기 버튼·ESC·백드롭·드래그는 `false`를 보낸다. |
-| `onClose` | `() => void` |  | 닫아야 할 때 호출한다. `onOpenChange`와 함께 주면 둘 다 호출한다. |
-| `title` | `string` |  | 머리글 제목이자 대화상자의 접근성 이름. |
-| `initialFocus` | `RefObject<HTMLElement \| null>` |  | Modal의 첫 포커스 대상. 액션 버튼은 해당 action의 ref로 지정한다. |
-| `describedBy` | `string` |  | 설명할 요소의 id. 기본은 연결하지 않으며 서브뷰가 열린 동안에는 해제한다. |
-| `dismissible` | `boolean` | `true` | Modal의 `dismissible`로 전달한다. footer 액션 버튼의 표시는 바꾸지 않는다. |
-| `trapFocus` | `boolean` | `true` | Modal의 `trapFocus`로 전달한다(규칙은 Modal 참고). |
-| `onExitComplete` | `() => void` |  | Modal의 `onExitComplete`로 전달한다. 닫힘 모션이 끝난 뒤 호출된다. |
-| `widthPx` | `number` |  | 데스크톱에서의 고정 폭(px). 생략하면 콘텐츠 폭에 맞춘다. |
-| `subView` | `ReactNode` |  | 우측 슬라이드 서브뷰. ModalSubView 그대로 전달. |
-| `primaryAction` | `StandardModalAction` |  | 우측 주 액션. 보통 "저장" / "확인" 등. variant 기본 primary. 미지정이면 footer 자체가 안 그려진다 (단순 알림성 모달은 base Modal로). |
+| `initialFocus` | `RefObject<HTMLElement \| null>` |  | 열릴 때 우선 포커스할 내부 요소. 없거나 포커스할 수 없으면 autoFocus 요소나 첫 tabbable에 포커스한다. |
+| `describedBy` | `string` |  | 설명할 요소의 id. 기본은 연결하지 않으며 서브뷰가 열린 동안에는 연결을 해제한다. |
+| `dismissible` | `boolean` | `true` | false면 ESC, 백드롭, 닫기 버튼, 드래그로 닫히지 않는다. |
+| `trapFocus` | `boolean` | `true` | false면 Tab 가두기, 배경 포커스 복귀와 레이어·토스트 제거로 body에 유실된 포커스 복구를 끈다. 초기 포커스와 닫힐 때의 복원 규칙은 유지한다 — 닫는 시점에 포커스가 패널·부유 레이어 안이거나 body이면 열기 직전 요소로 복원하고, 소비자가 배경의 다른 요소로 옮겨 둔 포커스는 그대로 둔다. ModalSubView에도 같은 설정이 적용된다. |
+| `onExitComplete` | `() => void` |  | 닫힘 모션이 끝난 뒤 호출한다. open을 false로 바꾸지 않고 컴포넌트를 언마운트하면 호출되지 않는다. |
+| `subView` | `ReactNode` |  | 본문을 덮으며 오른쪽에서 들어오는 화면. `ModalSubView`를 넘긴다. 본문의 스크롤 위치와 상관없이 전체를 덮는다. |
+| `primaryAction` | `StandardModalAction` |  | 우측 주 액션. 보통 "저장" / "확인" 등. variant 기본 primary. |
 | `secondaryAction` | `StandardModalAction` |  | 우측 보조 액션. 보통 "취소" / "닫기". variant 기본 secondary, appearance 기본 outlined. |
 | `leftAction` | `StandardModalAction` |  | 좌측 보조 액션. 비대칭 footer (예: 좌측 "변경이력", 우측 "닫기/저장")가 필요할 때. 일반 모달에서는 미지정. |
-| `bodyNoPadding` | `boolean` |  | 본문 자동 padding(`px-4 py-5`)을 끄고 호출부가 직접 padding 책임진다. 본문이 카드/테이블/이미지처럼 자체 가장자리까지 가야 하는 경우. |
 
 이전 이름(동작하지만 새 코드에는 쓰지 않는다): `isOpen` — `open`을 쓴다. 둘 다 주면 `open`이 우선한다.
+
+## ModalActions
+
+저장·취소 버튼 줄. `Modal`, `Drawer`, `BottomSheet`의 `footer`에 넣는다. `StandardModal`에는 이미 들어 있다.
+
+```tsx
+<BottomSheet
+  open={open}
+  onOpenChange={setOpen}
+  title="필터"
+  footer={<ModalActions primaryAction={{ label: "적용", onClick: apply }} />}
+>
+```
+
+| 이름 | 타입 | 기본값 | 설명 |
+|---|---|---|---|
+| `primaryAction` | `StandardModalAction` |  | 우측 주 액션. 보통 "저장" / "확인" 등. variant 기본 primary. |
+| `secondaryAction` | `StandardModalAction` |  | 우측 보조 액션. 보통 "취소" / "닫기". variant 기본 secondary, appearance 기본 outlined. |
+| `leftAction` | `StandardModalAction` |  | 좌측 보조 액션. 비대칭 footer (예: 좌측 "변경이력", 우측 "닫기/저장")가 필요할 때. 일반 모달에서는 미지정. |
 
 ## 테마로 바꿀 수 있는 자리
 
@@ -173,7 +195,6 @@ base `Modal`로 직접 내려가서 footer/bodyPadded prop을 자유롭게 쓸 �
 |---|---|
 | `modal` |  |
 | `modal-backdrop` |  |
-| `modal-handle` |  |
 | `modal-header` |  |
 | `modal-title` |  |
 | `modal-close` |  |

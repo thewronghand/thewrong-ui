@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import type { ReactNode } from "react";
 
-import { seconds, useStillMotion } from "@/components/_shared/themed-motion";
+import { useThemedMotion } from "@/components/_shared/themed-motion";
 import { slot } from "@/components/_shared/slot";
 import { AnimatedHeight } from "@/components/animated-height";
 import { cn } from "@/lib/utils";
@@ -317,12 +317,12 @@ export function StepperContent({
   children,
   className,
 }: StepperContentProps) {
-  const reducedMotion = useStillMotion();
+  const { isStill } = useThemedMotion();
   const custom: MotionCustom = {
     direction,
     transition,
     slideDirection,
-    reducedMotion: Boolean(reducedMotion),
+    reducedMotion: isStill,
   };
 
   return (
@@ -343,6 +343,7 @@ function StepperMotionContent({
   className?: string;
   children: ReactNode;
 }) {
+  const { seconds } = useThemedMotion();
   return (
     <motion.div
       className={className}
@@ -353,7 +354,7 @@ function StepperMotionContent({
       exit="exit"
       transition={{
         duration:
-          custom.reducedMotion || custom.transition === "none" ? 0 : seconds(0.18),
+          custom.transition === "none" ? 0 : seconds(0.18),
       }}
     >
       {children}

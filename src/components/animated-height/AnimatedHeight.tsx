@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-import { seconds, useStillMotion } from "@/components/_shared/themed-motion";
+import { useThemedMotion } from "@/components/_shared/themed-motion";
 
 export interface AnimatedHeightProps {
   children: ReactNode;
@@ -38,7 +38,7 @@ export function AnimatedHeight({
   ease = [0.16, 1, 0.3, 1],
   className = "",
 }: AnimatedHeightProps) {
-  const prefersReducedMotion = useStillMotion();
+  const { seconds } = useThemedMotion();
   const innerRef = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState<number | "auto">("auto");
   // 첫 ResizeObserver 콜백은 transition 없이 즉시 적용 — 진입 시점 점프 방지.
@@ -68,7 +68,7 @@ export function AnimatedHeight({
     <motion.div
       animate={{ height }}
       transition={
-        animateEnabled && !prefersReducedMotion
+        animateEnabled
           ? { duration: seconds(durationMs / 1000), ease }
           : { duration: 0 }
       }

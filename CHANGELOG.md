@@ -1,5 +1,45 @@
 # 변경 기록
 
+## 다음 버전
+
+### 새로 생긴 것
+
+- `BottomSheet`: 화면 아래에서 올라오는 시트. 화면 폭과 상관없이 언제나 시트다.
+- `ResponsiveOverlay`: 넓은 화면에서는 모달이나 드로어, 640px 미만에서는 바텀시트. `variant`로 `modal`, `standard-modal`, `drawer`를 고른다.
+- `ModalActions`: `StandardModal`의 저장·취소 버튼 줄. `Modal`, `Drawer`, `BottomSheet`의 `footer`에 넣는다.
+- `Drawer`의 `footer`와 `subView`.
+- `--motion-steps` 토큰: 자리를 옮기는 움직임을 몇 번에 끊을지 정한다. `Drawer`, `BottomSheet`, `ModalSubView`, 날짜 선택 시트, `Carousel`, 대화의 "맨 아래로", 표의 프리셋 표시와 컬럼 끌기가 따른다.
+- `--ease-spin`, `--ease-pulse`, `--ease-ping`, `--ease-progress` 토큰: 끝없이 도는 움직임의 속도 곡선.
+
+### `terminal` 테마
+
+- 바텀시트, 드로어, 서브뷰, 날짜 선택 시트가 여섯 번에 끊어져 여닫힌다. 시트를 덜 끌고 놓았을 때도 끊어져 돌아간다.
+- 버튼과 `Autocomplete`의 로딩, `Skeleton`, `StatusDot`, 끝을 모르는 `Progress`, 선택 목록을 불러오는 점이 끊어져 움직인다.
+- 대화의 "맨 아래로", 표의 프리셋 표시와 컬럼 끌기도 끊어져 움직이고, `LevelMeter`의 칸은 바로 켜지고 꺼진다.
+
+### 고친 것
+
+- `ThemeScope`로 감싼 곳에서 연 모달, 드로어, 시트가 페이지 전체 테마의 움직임을 따르던 것을 고쳤다.
+- 열어 둔 채 화면 폭이 바뀌면 시트가 작아지거나 화면 밖으로 밀리던 것을 고쳤다.
+- 마우스로 시트를 한 번 끌었다 놓으면 다음부터 끌리지 않던 것을 고쳤다.
+- 움직임 감소를 켜도 대화의 "맨 아래로"가 부드럽게 스크롤되던 것을 고쳤다.
+
+### 앱에서 바꿀 것
+
+- **`Modal`, `StandardModal`, `Drawer`는 모바일에서도 바텀시트로 바뀌지 않는다.** 지금처럼 바뀌어야 하는 곳은 `ResponsiveOverlay`로 옮긴다. 나머지 prop은 그대로 둔다.
+
+  | 이전 | 이후 |
+  |---|---|
+  | `<Modal …>` | `<ResponsiveOverlay …>` |
+  | `<StandardModal …>` | `<ResponsiveOverlay variant="standard-modal" …>` |
+  | `<Drawer …>` | `<ResponsiveOverlay variant="drawer" …>` |
+
+  `ResponsiveOverlay`는 이전 이름 `isOpen`을 받지 않으므로 `open`으로 적는다.
+- `Drawer`의 `children`에 넣은 `ModalSubView`는 `subView`로 옮긴다. 그대로 두면 본문과 함께 스크롤되고 머리글을 덮지 않는다.
+- `useBottomSheetDrag`가 `dragControls`, `handleDragEnd`, `startDrag` 대신 `sheetProps`와 `handleProps`를 돌려준다. 각각 시트와 손잡이에 펼친다.
+- 테마에서 `modal-handle`, `drawer-handle` 이름표는 `bottom-sheet-handle`로 바꾼다. 바텀시트일 때는 `modal`, `drawer`가 아니라 `bottom-sheet` 이름표가 붙으므로, 시트의 모양을 바꿨다면 그 규칙도 옮긴다.
+- 테마 토큰 `--carousel-steps`는 `--motion-steps`로 바꾼다.
+
 ## 0.16.0
 
 ### 새로 생긴 것

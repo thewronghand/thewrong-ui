@@ -24,7 +24,7 @@ import {
 import { motion, AnimatePresence } from "motion/react";
 
 import { FloatingPortal } from "@/components/_shared/floating-portal";
-import { seconds } from "@/components/_shared/themed-motion";
+import { useThemedMotion } from "@/components/_shared/themed-motion";
 import { slot } from "@/components/_shared/slot";
 import { Button } from "@/components/button";
 import { UnstyledButton } from "@/components/unstyled-button";
@@ -121,6 +121,7 @@ export function Popover({
     onOpenChange?.(next);
   };
 
+  const { seconds } = useThemedMotion();
   const { refs, floatingStyles, context } = useFloating({
     open: isOpen,
     onOpenChange: handleOpenChange,
