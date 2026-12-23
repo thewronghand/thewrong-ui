@@ -15,7 +15,7 @@ const EXCEPTIONS = [
   },
   {
     reason: "날짜, 시간, 월 선택은 다시 만드는 중이다.",
-    matches: ({ example, rule }) => /^(date-|time-|month-|search-box\/)/.test(example) && ["aria-allowed-attr", "label"].includes(rule),
+    matches: ({ example, rule }) => /^(date-|time-|month-)/.test(example) && ["aria-allowed-attr", "label"].includes(rule),
   },
 ];
 
@@ -227,6 +227,8 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
         if (other < 8 || highlight > 0) hidden.push(name);
       }
       expect(hidden).toEqual([]);
+      const dot = await page.locator(ON["고른 라디오"]).first().boundingBox();
+      expect(dot.width).toBeCloseTo(dot.height, 1);
     } finally { await page.close(); }
   }, 60000);
 
@@ -270,6 +272,10 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
       expect((await countColors(page, presets.nth(0))).highlight).toBe(0);
       expect((await countColors(page, presets.nth(1))).highlight).toBeGreaterThan(50);
       expect((await countColors(page, at("프리셋").locator(".bg-error"))).other).toBeGreaterThan(8);
+
+      // 포커스가 없을 때는 윤곽선이 없어야 포커스와 구분된다.
+      for (const trigger of await at("띄운 라벨").getByRole("combobox").all())
+        expect(await trigger.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe("none");
 
       await page.keyboard.press("Shift");
       const dial = at("펼치는 버튼");

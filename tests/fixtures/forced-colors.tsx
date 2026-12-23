@@ -9,7 +9,7 @@ import { Input } from "@/components/input";
 import { NumberInput } from "@/components/number-input";
 import { SegmentedControl } from "@/components/segmented-control";
 import { SegmentedCodeInput } from "@/components/segmented-code-input";
-import { Select } from "@/components/select";
+import { MultiSelect, Select } from "@/components/select";
 import { LoadingDots } from "@/components/select/loading-dots";
 import { SideNav } from "@/components/side-nav";
 import { SpeedDial } from "@/components/speed-dial";
@@ -22,6 +22,7 @@ import { TypingDots } from "@/components/typing-dots";
 import "@/styles/index.css";
 
 const nothing = () => {};
+const OPTIONS = [{ value: "a", label: "가" }];
 
 // 예제에는 없는, 상태가 겹치거나 앱의 요소와 나란히 놓인 자리.
 function Case({ name, children }: { name: string; children: ReactNode }) {
@@ -68,6 +69,11 @@ createRoot(document.getElementById("root")!).render(
       <Textarea hasError aria-label="오류 긴 글" defaultValue="값" />
       <NumberInput hasError aria-label="오류 숫자" defaultValue={1} />
       <SegmentedCodeInput hasError aria-label="오류 번호" value="1" onChange={nothing} />
+    </Case>
+    <Case name="띄운 라벨">
+      <Select variant="box" label="은행" labelMode="floating" options={OPTIONS} value="a" onChange={nothing} />
+      <Select variant="box" label="지점" labelMode="floating" searchable options={OPTIONS} value="a" onChange={nothing} />
+      <MultiSelect variant="box" label="과일" labelMode="floating" options={OPTIONS} value={["a"]} onChange={nothing} />
     </Case>
     <Case name="보통 글자"><span>글자</span></Case>
   </div>,

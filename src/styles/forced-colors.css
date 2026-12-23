@@ -255,12 +255,15 @@
     [data-ui="speed-dial-trigger"],
     [data-ui="lightbox-control"],
     [data-ui="chat-bubble"]:not([data-plain]),
+    [data-ui="chat-typing"],
     [data-ui="card"]:not([data-selected]),
     [data-ui="toast"],
     [data-ui="action-toast"],
     [data-ui="modal"],
     [data-ui="drawer"],
-    [data-ui="bottom-sheet"]
+    [data-ui="bottom-sheet"],
+    [data-ui="modal-sub-view"][data-variant="drawer"],
+    [data-ui="app-shell-navigation"]
   ):not(:focus-visible:not([tabindex="-1"])) {
     outline: 1px solid CanvasText !important;
     outline-offset: -1px !important;

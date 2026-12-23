@@ -57,19 +57,20 @@ describe("모양", () => {
   it("Modal과 Drawer는 모바일 폭에서도 바텀시트로 바뀌지 않는다", async () => {
     const page = await open(MOBILE);
     await click(page, "멈춘 모달");
+    // 움직이지 않는 테마에서도 처음 한 프레임은 시작 자리에 있다.
+    await expect.poll(() => boxOf(page)).toMatchObject({ x: 16, right: 374 });
     const modal = await boxOf(page);
-    expect([modal.x, modal.right]).toEqual([16, 374]);
     expect(Math.round(modal.y)).toBe(Math.round(800 - modal.bottom));
     await page.keyboard.press("Escape");
     await click(page, "멈춘 드로어");
-    expect(await boxOf(page)).toEqual({ x: 90, y: 0, right: 390, bottom: 800 });
+    await expect.poll(() => boxOf(page)).toEqual({ x: 90, y: 0, right: 390, bottom: 800 });
     await page.close();
   });
 
   it("BottomSheet는 넓은 화면에서도 시트이고 가운데에 놓인다", async () => {
     const page = await open(DESKTOP);
     await click(page, "멈춘 시트");
-    expect(await boxOf(page)).toMatchObject({ x: 180, right: 820, bottom: 832 });
+    await expect.poll(() => boxOf(page)).toMatchObject({ x: 180, right: 820, bottom: 832 });
     await page.close();
   });
 
