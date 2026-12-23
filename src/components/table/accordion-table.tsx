@@ -36,6 +36,7 @@ import { PageJumpInput } from "./components/PageJumpInput";
 import { Pagination } from "./components/Pagination";
 import { SortableHeaderCell } from "./components/SortableHeaderCell";
 import { SortHeader } from "./components/SortHeader";
+import { TableStatus } from "./components/TableStatus";
 import { ariaSort, columnSortValue, nextSort, sortDirectionFor } from "./hooks/sort-state";
 import { useColumnResize } from "./hooks/useColumnResize";
 import { useFillEmptyRows } from "./hooks/useFillEmptyRows";
@@ -83,7 +84,17 @@ export interface AccordionExpandable<T> {
   stickyDetail?: boolean;
 }
 
-export interface AccordionTableProps<T> extends PaginatedTableProps<T> {
+export interface AccordionTableProps<T>
+  extends Omit<
+    PaginatedTableProps<T>,
+    | "collapsedGroupKeys"
+    | "defaultCollapsedGroupKeys"
+    | "onCollapsedGroupKeysChange"
+    | "showHeaderFilters"
+    | "virtualized"
+    | "scrollRef"
+    | "scrollEndSlot"
+  > {
   /**
    * 행 펼침 설정. 미지정 시 PaginatedTable과 동일하게 동작 (토글 컬럼/펼침 행 없음).
    */
@@ -108,6 +119,8 @@ export const AccordionTable = forwardRef<
     rowHeight,
     loading = false,
     emptyMessage = "데이터가 없어요",
+    errorMessage,
+    onRetry,
     onRowClick,
     selectedRows = [],
     onRowSelect,
@@ -431,11 +444,7 @@ export const AccordionTable = forwardRef<
           className="overflow-auto flex-1 bg-bg-page"
         >
           {displayData.length === 0 ? (
-            <div className="flex items-center justify-center p-8 h-full">
-              <p className="text-fg-muted">
-                {emptyMessage}
-              </p>
-            </div>
+            <TableStatus emptyMessage={emptyMessage} errorMessage={errorMessage} onRetry={onRetry} />
           ) : (
             <DndContext
               sensors={dragSensors}

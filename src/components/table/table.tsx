@@ -15,23 +15,30 @@ import {
   sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
 import { GripVertical } from "@/components/_shared/icons";
-import { forwardRef, useMemo, useRef } from "react";
+import { forwardRef, useCallback, useMemo, useRef, useState } from "react";
 
 import { slot } from "@/components/_shared/slot";
+import { useControllable } from "@/components/_shared/use-controllable";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { TableCheckbox } from "@/components/table-checkbox";
+import { useVirtualRows } from "@/hooks/useVirtualRows";
 import { cn } from "@/lib/utils";
 
 import {
+  applyColumnGroupCollapse,
   applyColumnState,
   buildColumnSlots,
   flattenLeafColumns,
   hasGroupSlot,
 } from "./column-group-utils";
+import { GroupHeaderToggle } from "./components/GroupHeaderToggle";
+import { HeaderFilterRow } from "./components/HeaderFilterRow";
 import { SortableHeaderCell } from "./components/SortableHeaderCell";
 import { SortHeader } from "./components/SortHeader";
+import { TableStatus } from "./components/TableStatus";
 import { ariaSort, columnSortValue, nextSort, sortDirectionFor } from "./hooks/sort-state";
 import { useColumnResize } from "./hooks/useColumnResize";
+import { useElementHeight } from "./hooks/useElementHeight";
 import { useFillEmptyRows } from "./hooks/useFillEmptyRows";
 import { useStickyColumns } from "./hooks/useStickyColumns";
 import { useTableDragSelection } from "./hooks/useTableDragSelection";
@@ -51,6 +58,11 @@ import {
   getTableSizeClasses,
   getTableVariantClasses,
 } from "./utils";
+
+const NO_COLLAPSED_GROUPS: string[] = [];
+
+/** 가상화의 첫 계산에 쓰는 행 높이(px). 그린 뒤에는 실제 높이로 바뀐다. */
+const ESTIMATED_ROW_HEIGHT = 24;
 
 /**
  * 헤더 리오더 드래그 제한 modifier.
@@ -93,10 +105,19 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
       data,
       columns,
       columnGroups,
+      collapsedGroupKeys: controlledCollapsedGroupKeys,
+      defaultCollapsedGroupKeys = NO_COLLAPSED_GROUPS,
+      onCollapsedGroupKeysChange,
+      showHeaderFilters = false,
+      virtualized = false,
+      scrollRef,
+      scrollEndSlot,
       rowHeight,
       loading = false,
       isFetching = false,
       emptyMessage = "데이터가 없어요",
+      errorMessage,
+      onRetry,
       onRowClick,
       selectedRows = [],
       onRowSelect,
@@ -164,6 +185,13 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
 
     const tableRef = useRef<HTMLTableElement>(null);
     const scrollContainerRef = useRef<HTMLDivElement>(null);
+    const setScrollContainer = useCallback(
+      (node: HTMLDivElement | null) => {
+        scrollContainerRef.current = node;
+        if (scrollRef) scrollRef.current = node;
+      },
+      [scrollRef],
+    );
     const theadRef = useRef<HTMLTableSectionElement>(null);
     const tbodyRef = useRef<HTMLTableSectionElement>(null);
 
@@ -183,15 +211,26 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
       [columns, columnGroups],
     );
 
+    const [collapsedGroupKeys, setCollapsedGroupKeys] = useControllable(
+      controlledCollapsedGroupKeys,
+      defaultCollapsedGroupKeys,
+      onCollapsedGroupKeysChange,
+    );
+    const toggleGroup = (key: string) =>
+      setCollapsedGroupKeys(
+        collapsedGroupKeys.includes(key)
+          ? collapsedGroupKeys.filter((item) => item !== key)
+          : [...collapsedGroupKeys, key],
+      );
+    // 접힌 그룹은 컬럼 하나의 폭에 그룹 제목까지 들어가야 한다. 저장된 너비는 건드리지 않고 그릴 때만 넓힌다.
+    const [collapsedGroupWidths, setCollapsedGroupWidths] = useState<Record<string, number>>({});
+
     const visibleSlots = useMemo(() => {
-      if (!columnState) {
-        return allSlots.filter(
-          (s) => !(s.kind === "column" && s.leafColumns[0].hidden),
-        );
-      }
-      const hidden = new Set(columnState.hiddenColumns);
-      return applyColumnState(allSlots, columnState.columnOrder, hidden);
-    }, [allSlots, columnState]);
+      const expandedSlots = columnState
+        ? applyColumnState(allSlots, columnState.columnOrder, new Set(columnState.hiddenColumns))
+        : allSlots.filter((s) => !(s.kind === "column" && s.leafColumns[0].hidden));
+      return applyColumnGroupCollapse(expandedSlots, collapsedGroupKeys);
+    }, [allSlots, columnState, collapsedGroupKeys]);
 
     const visibleColumns = useMemo(
       () => flattenLeafColumns(visibleSlots),
@@ -232,7 +271,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
     const {
       handleMouseDown: handleResizeMouseDown,
       handleDoubleClick: handleResizeDoubleClick,
-      getColumnWidth,
+      getColumnWidth: getBaseColumnWidth,
       measureRef,
     } = useColumnResize({
       columns: visibleColumns,
@@ -254,6 +293,29 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
           }
         : { storageKey }),
     });
+
+    const collapsedColumnWidths = useMemo(
+      () =>
+        new Map(
+          visibleSlots
+            .filter((s) => s.collapse?.collapsed)
+            .map((s) => [s.leafColumns[0].key, collapsedGroupWidths[s.key] ?? 0]),
+        ),
+      [visibleSlots, collapsedGroupWidths],
+    );
+    const getColumnWidth = useCallback(
+      (key: string, width?: number | string) => {
+        const base = getBaseColumnWidth(key, width);
+        const required = collapsedColumnWidths.get(key);
+        return required && base.endsWith("px") && parseFloat(base) < required ? `${required}px` : base;
+      },
+      [getBaseColumnWidth, collapsedColumnWidths],
+    );
+
+    const hasRows = displayData.length > 0 && !loading;
+    // 필터가 있는 표는 결과가 없을 때도 조건을 고칠 수 있게 헤더를 남긴다.
+    const hasHeaderFilters = showHeaderFilters && visibleColumns.some((column) => column.headerFilter !== undefined);
+    const isTableRendered = hasRows || hasHeaderFilters;
 
     const baseClasses = getTableBaseClasses();
     const variantClasses = getTableVariantClasses(variant);
@@ -289,7 +351,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
     }, [height, maxHeight]);
 
     const { emptyRowCount, measuredRowHeight } = useFillEmptyRows({
-      enabled: fillEmptyRows,
+      enabled: fillEmptyRows && !virtualized && hasRows,
       containerRef: scrollContainerRef,
       theadRef,
       tbodyRef,
@@ -305,8 +367,27 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
         .map((s) => s.key),
       tableRef,
       theadRef,
-      enabled: !loading && displayData.length > 0,
+      enabled: isTableRendered,
     });
+
+    const { virtualizer, virtualItems, topSpacerHeight, bottomSpacerHeight } = useVirtualRows({
+      scrollElementRef: scrollContainerRef,
+      count: virtualized && hasRows ? displayData.length : 0,
+      estimateSize: rowHeight ?? ESTIMATED_ROW_HEIGHT,
+    });
+    const renderedRows = !hasRows
+      ? []
+      : virtualized
+        ? virtualItems
+            .filter((item) => item.index < displayData.length)
+            .map((item) => ({ row: displayData[item.index], index: item.index }))
+        : displayData.map((row, index) => ({ row, index }));
+    // 일부만 그릴 때 알려 줄 행 번호는 헤더 행도 센다.
+    const headerRowCount = 1 + (hasGroup ? 1 : 0) + (hasHeaderFilters ? 1 : 0);
+    const columnCount = visibleColumns.length + (enableRowSelection && enableSelectAll ? 1 : 0);
+
+    // 필터를 고치는 동안 다시 불러와도 입력이 흐려지지 않게 헤더 아래만 덮는다.
+    const overlayTop = useElementHeight(theadRef, hasHeaderFilters);
 
     const isRowSelected = (row: unknown) => {
       if (!enableRowSelection || selectedRows.length === 0) {
@@ -362,7 +443,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
       return cn(classes);
     };
 
-    if (loading) {
+    if (loading && !hasHeaderFilters) {
       return (
         <div
           ref={ref}
@@ -401,6 +482,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
                 "pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-bg-surface/60 backdrop-blur-[2px] transition-opacity duration-(--duration-fast)",
                 isFetching ? "opacity-100" : "opacity-0",
               )}
+              style={{ top: overlayTop }}
               {...(isFetching
                 ? { role: "status", "aria-live": "polite" as const }
                 : { "aria-hidden": true as const })}
@@ -408,16 +490,13 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
               <LoadingSpinner message="" className="min-h-0" />
             </div>
             <div
-              ref={scrollContainerRef}
-              className="scrollbar-table overflow-auto flex-1 bg-bg-page"
+              ref={setScrollContainer}
+              className={cn(
+                "scrollbar-table overflow-auto flex-1 bg-bg-page",
+                hasHeaderFilters && !hasRows && "flex flex-col",
+              )}
             >
-            {displayData.length === 0 ? (
-              <div className="flex items-center justify-center p-8 h-full">
-                <p className="text-fg-muted">
-                  {emptyMessage}
-                </p>
-              </div>
-            ) : (
+            {isTableRendered && (
               <DndContext
                 sensors={dragSensors}
                 collisionDetection={closestCenter}
@@ -427,7 +506,8 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
               <table
                 {...slot("table", { variant, size })}
                 ref={tableRef}
-                className={cn(baseClasses, variantClasses, sizeClasses)}
+                className={cn(baseClasses, variantClasses, sizeClasses, "shrink-0")}
+                aria-rowcount={virtualized ? displayData.length + headerRowCount : undefined}
                 style={{
                   tableLayout: "fixed",
                   minWidth: "100%",
@@ -512,9 +592,23 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
                                   <GripVertical className="h-3.5 w-3.5" />
                                 </span>
                               )}
-                              <div className="flex items-center justify-center w-full pr-1 pl-3 select-none">
-                                <span>{slot.header}</span>
-                              </div>
+                              {slot.collapse ? (
+                                <GroupHeaderToggle
+                                  header={slot.header}
+                                  collapsed={slot.collapse.collapsed}
+                                  hiddenCount={slot.collapse.hiddenCount}
+                                  onToggle={() => toggleGroup(slot.key)}
+                                  onRequiredWidthChange={(width) =>
+                                    setCollapsedGroupWidths((previous) =>
+                                      previous[slot.key] === width ? previous : { ...previous, [slot.key]: width },
+                                    )
+                                  }
+                                />
+                              ) : (
+                                <div className="flex items-center justify-center w-full pr-1 pl-3 select-none">
+                                  <span>{slot.header}</span>
+                                </div>
+                              )}
                             </SortableHeaderCell>
                           );
                         }
@@ -618,13 +712,27 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
                         ))}
                     </tr>
                   )}
+                  <HeaderFilterRow
+                    open={hasHeaderFilters}
+                    columns={visibleColumns}
+                    hasSelectionColumn={enableRowSelection && enableSelectAll}
+                    stickyStyle={stickyStyle}
+                  />
                 </thead>
                 <tbody ref={tbodyRef}>
-                  {displayData.map((row, index) => {
+                  {topSpacerHeight > 0 && (
+                    <tr aria-hidden="true" style={{ height: topSpacerHeight }}>
+                      <td colSpan={columnCount} className="p-0" />
+                    </tr>
+                  )}
+                  {renderedRows.map(({ row, index }) => {
                     const isSelected = isRowSelected(row);
                     return (
                       <tr
                         key={index}
+                        ref={virtualized ? virtualizer.measureElement : undefined}
+                        data-index={virtualized ? index : undefined}
+                        aria-rowindex={virtualized ? headerRowCount + index + 1 : undefined}
                         {...slot("table-row", { selected: isSelected, interactive: Boolean(onRowClick), empty: false })}
                         className={getRowClasses(row, index)}
                         onClick={() => onRowClick?.(row, index)}
@@ -708,7 +816,14 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
                       </tr>
                     );
                   })}
+                  {bottomSpacerHeight > 0 && (
+                    <tr aria-hidden="true" style={{ height: bottomSpacerHeight }}>
+                      <td colSpan={columnCount} className="p-0" />
+                    </tr>
+                  )}
                   {fillEmptyRows &&
+                    hasRows &&
+                    !virtualized &&
                     Array.from({ length: emptyRowCount }).map((_, i) => {
                       const stripeIndex = displayData.length + i;
                       const fillerHeight = rowHeight ?? measuredRowHeight ?? undefined;
@@ -758,6 +873,20 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
               </table>
               </DndContext>
             )}
+            {!hasRows &&
+              (loading ? (
+                <div className="flex flex-1 items-center justify-center p-8">
+                  <LoadingSpinner message="데이터를 불러오는 중이에요..." className="min-h-0" />
+                </div>
+              ) : (
+                <TableStatus
+                  emptyMessage={emptyMessage}
+                  errorMessage={errorMessage}
+                  onRetry={onRetry}
+                  className={hasHeaderFilters ? "sticky left-0 h-auto w-full flex-1" : undefined}
+                />
+              ))}
+            {hasRows && scrollEndSlot && <div className="sticky left-0 w-full">{scrollEndSlot}</div>}
             </div>
           </div>
 

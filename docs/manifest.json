@@ -919,6 +919,8 @@
         "PaginatedTable",
         "MiniTable",
         "PaginatedMiniTable",
+        "InfiniteTable",
+        "MergedTable",
         "AccordionTable",
         "useVirtualTable",
         "useTableSort",

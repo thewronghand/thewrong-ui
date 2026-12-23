@@ -38,6 +38,8 @@
 | 파일 고르기 | `FileInput` |
 | 목록 화면 | `PaginatedTable` |
 | 한 번에 전부 보이는 표 | `Table` |
+| 끝까지 내리면 이어 불러오는 표 | `InfiniteTable` |
+| 같은 값이 이어지는 셀을 합친 표 | `MergedTable` |
 | 행을 펼치는 표 | `AccordionTable` |
 | 카드 안 요약 표 | `MiniTable` |
 | 열이 하나인 항목 목록 | `List` |

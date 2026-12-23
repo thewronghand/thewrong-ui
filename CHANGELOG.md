@@ -2,6 +2,15 @@
 
 ## 다음 버전
 
+### 새로 생긴 것
+
+- `InfiniteTable`: 끝까지 내리면 다음 행을 불러오는 표. 화면에 보이는 행만 그린다.
+- `MergedTable`: 이어진 행의 같은 값을 세로로 합쳐 보이는 표.
+- 표의 `errorMessage`와 `onRetry`: 결과가 없는 것과 조회에 실패한 것을 구분하고 다시 시도 버튼을 보인다.
+- `Table`, `PaginatedTable`의 `showHeaderFilters`와 컬럼의 `headerFilter`: 헤더 아래에 컬럼별 필터 행을 보인다.
+- `columnGroups`의 `collapsible`: 컬럼 그룹을 첫 컬럼만 남기고 접는다. `collapsedGroupKeys`로 접힘을 직접 관리할 수 있다.
+- `Table`의 `virtualized`, `scrollRef`, `scrollEndSlot`.
+
 ### 고친 것
 
 - `Table`, `PaginatedTable`, `AccordionTable`에서 `sticky` 컬럼이 둘 이상이면 가로 스크롤할 때 서로 겹치던 것을 고쳤다. 이제 차례로 옆에 붙는다.
