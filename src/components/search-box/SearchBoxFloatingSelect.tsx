@@ -135,7 +135,7 @@ export function SearchBoxFloatingSelect({
             ref={refs.setFloating}
             style={floatingStyles}
             {...getFloatingProps()}
-            className="z-floating max-h-60 overflow-y-auto rounded-surface border border-border-subtle bg-bg-surface py-1 shadow-overlay"
+            className="ui-scrollbar z-floating max-h-60 overflow-y-auto rounded-surface border border-border-subtle bg-bg-surface py-1 shadow-overlay"
           >
             {options.map((opt) => {
               const optValue = String(opt.value);

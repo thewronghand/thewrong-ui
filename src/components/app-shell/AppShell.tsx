@@ -125,7 +125,7 @@ export function AppShell({
             {...slot("app-shell-sidebar")}
             style={{ width: sidebarWidth }}
             className={cn(
-              "sticky hidden shrink-0 self-start overflow-y-auto border-r border-border-subtle bg-bg-surface p-3 md:block",
+              "ui-scrollbar sticky hidden shrink-0 self-start overflow-y-auto border-r border-border-subtle bg-bg-surface p-3 md:block",
               header ? "top-14 h-[calc(100dvh-3.5rem)]" : "top-0 h-dvh",
             )}
           >
@@ -162,7 +162,7 @@ export function AppShell({
                 <X />
               </IconButton>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto p-3">{sidebar}</div>
+            <div className="ui-scrollbar min-h-0 flex-1 overflow-y-auto p-3">{sidebar}</div>
           </div>
         </Portal>
       )}

@@ -441,7 +441,7 @@ export const AccordionTable = forwardRef<
       <div className="flex flex-1 flex-col min-h-0">
         <div
           ref={scrollContainerRef}
-          className="overflow-auto flex-1 bg-bg-page"
+          className="ui-scrollbar overflow-auto flex-1 bg-bg-page"
         >
           {displayData.length === 0 ? (
             <TableStatus emptyMessage={emptyMessage} errorMessage={errorMessage} onRetry={onRetry} />

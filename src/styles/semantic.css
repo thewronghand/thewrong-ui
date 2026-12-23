@@ -183,6 +183,11 @@
   --slider-thumb-radius: var(--p-radius-full);
   --slider-mark-height: 12px;
 
+  /* ── 스크롤바 (.ui-scrollbar) ───────────────────────────────────────────── */
+  /* 색은 아래 :root의 --scrollbar-*다. */
+  --scrollbar-size: 8px;
+  --scrollbar-radius: var(--p-radius-full);
+
   /* Carousel이 넘어가는 동안 멈추는 횟수. 0이면 부드럽게 움직인다. */
   --carousel-steps: 0;
 
@@ -431,6 +436,13 @@
   --slider-thumb-border: initial;
   --slider-thumb-background: initial;
   --slider-mark: initial; /* snapPoints 눈금 */
+}
+
+/* 스크롤바의 색. 슬라이더와 같은 이유로 비워 둔다. */
+:root {
+  --scrollbar-thumb: initial;
+  --scrollbar-thumb-hover: initial;
+  --scrollbar-track: initial; /* background 값이라 무늬도 된다 */
 }
 
 /*

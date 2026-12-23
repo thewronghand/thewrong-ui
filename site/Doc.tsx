@@ -56,7 +56,7 @@ function Layout({ page, children }: { page: string; children: ReactNode }) {
   }, [page]);
   return (
     <div className="mx-auto flex w-full max-w-[1200px] gap-10 px-4 md:px-6">
-      <div ref={list} className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-52 shrink-0 overflow-y-auto py-6 lg:block">
+      <div ref={list} className="ui-scrollbar sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-52 shrink-0 overflow-y-auto py-6 lg:block">
         <SideNav aria-label="Docs and components" sections={sections} value={page} />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-10 py-8">{children}</div>
@@ -73,7 +73,7 @@ function Examples({ name }: { name: string }) {
         <Heading level={2} size="small">{title}</Heading>
         {note && <Markdown text={note} page={`${name}-${id}`} />}
       </div>
-      <div data-example={id} className="overflow-x-auto rounded-surface border border-border-subtle bg-bg-surface p-6">
+      <div data-example={id} className="ui-scrollbar overflow-x-auto rounded-surface border border-border-subtle bg-bg-surface p-6">
         {FRAMED.includes(name) ? <Frame height={420}><Component /></Frame> : <div className="max-w-2xl"><Component /></div>}
       </div>
       <Code code={code} />

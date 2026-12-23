@@ -161,7 +161,7 @@ function Palette({
           />
           <Kbd keys="esc" className="hidden sm:inline-flex" />
         </div>
-        <div ref={listRef} id={listId} role="listbox" aria-label="결과" aria-busy={loading || undefined} className="min-h-0 flex-1 overflow-y-auto p-2">
+        <div ref={listRef} id={listId} role="listbox" aria-label="결과" aria-busy={loading || undefined} className="ui-scrollbar min-h-0 flex-1 overflow-y-auto p-2">
           {visibleGroups.map((group, groupIndex) => {
             const offset = visibleGroups.slice(0, groupIndex).reduce((sum, previous) => sum + previous.items.length, 0);
             const labelId = `${listId}-group-${groupIndex}`;

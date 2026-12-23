@@ -180,7 +180,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
             placeholder={placeholder}
             disabled={disabled}
             maxLength={maxLength}
-            className={cn(textareaClasses, className)}
+            className={cn("ui-scrollbar", textareaClasses, className)}
           />
           {counter && <div className="mt-1 flex justify-end">{counter}</div>}
         </div>

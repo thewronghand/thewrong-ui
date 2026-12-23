@@ -41,6 +41,7 @@ const themes = [
   defineTheme({ name: "b", tokens: { "--color-primary": "#0000ff" } }),
   defineTheme({
     name: "slim",
+    tokens: { "--scrollbar-size": "12px", "--scrollbar-radius": "0", "--scrollbar-thumb": "#ff0000", "--scrollbar-track": "#0000ff" },
     components: { slider: { base: { ...slim, ":disabled": { "--slider-track-filled": "#008800" } } }, "range-slider": { base: slim, disabled: { "--slider-track-filled": "#008800" } } },
     appIcons: { "skip-back": pixelIcon("#.\n##") },
   }),
@@ -55,6 +56,12 @@ const themes = [
 
 /** 테마 규칙과 토큰이 닿는지 재는 요소. */
 const Probe = ({ id }: { id: string }) => <div id={id} data-ui="stack">{id}</div>;
+/** 폭 100px, 높이 100px에 네 배 긴 내용을 넣은 스크롤 영역. 앱이 준 scrollbar-color를 물려받아도 모양이 남는지 함께 본다. */
+const Scroller = ({ id }: { id: string }) => (
+  <div style={{ scrollbarColor: "lime lime" }}>
+    <div id={id} className="ui-scrollbar" style={{ width: 100, height: 100, overflowY: "auto" }}><div style={{ height: 400 }} /></div>
+  </div>
+);
 const noop = () => {};
 const SkipBack = createIcon("skip-back", ({ ...props }: ComponentPropsWithoutRef<"svg">) => <svg viewBox="0 0 24 24" width="24" height="24" {...props}><path d="M0 0h24v24z" /></svg>);
 // 앱에서는 CLI가 만든 타입 선언이 이 이름을 허용한다.
@@ -109,7 +116,11 @@ function Page() {
         <Slider id="slim-off" aria-label="비활성" style={{ width: 48 }} defaultValue={50} disabled />
         <RangeSlider id="slim-range" aria-label="구간" defaultValue={[20, 80]} />
         <RangeSlider id="slim-range-off" aria-label="비활성 구간" defaultValue={[20, 80]} disabled />
-        <ThemeScope theme="default"><Slider id="slim-default" aria-label="기본" defaultValue={50} /></ThemeScope>
+        <Scroller id="slim-scroll" />
+        <ThemeScope theme="default">
+          <Slider id="slim-default" aria-label="기본" defaultValue={50} />
+          <Scroller id="slim-default-scroll" />
+        </ThemeScope>
       </ThemeScope>
       <ThemeScope theme="steps" style={{ width: 200 }}>
         <Checkbox.Line aria-label="아이콘 테마 체크" />

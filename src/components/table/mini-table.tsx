@@ -182,7 +182,7 @@ export const MiniTable = forwardRef<
             </div>
             <div
               ref={scrollContainerRef}
-              className="scrollbar-table overflow-x-auto overflow-y-hidden flex-1 bg-bg-page"
+              className="ui-scrollbar overflow-x-auto overflow-y-hidden flex-1 bg-bg-page"
             >
               {data.length === 0 ? (
                 <TableStatus emptyMessage={emptyMessage} errorMessage={errorMessage} onRetry={onRetry} />

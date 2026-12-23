@@ -191,7 +191,7 @@ export function Editor({ section }: { section: string }) {
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
-        <div data-editor-panel="" className="flex min-w-0 flex-col gap-5 rounded-surface border border-border-subtle bg-bg-surface p-4 lg:sticky lg:top-18 lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto">
+        <div data-editor-panel="" className="ui-scrollbar flex min-w-0 flex-col gap-5 rounded-surface border border-border-subtle bg-bg-surface p-4 lg:sticky lg:top-18 lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto">
           <SegmentedControl
             aria-label="What to change"
             value={isPart ? "part" : "all"}

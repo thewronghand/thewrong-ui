@@ -231,7 +231,7 @@ function CalendarPanel({
             <ChevronDown className="h-3.5 w-3.5 text-fg-subtle" />
           </button>
           {dropdownOpen && (
-            <div className="scrollbar-brand absolute top-full z-20 mt-1 max-h-60 w-35 overflow-y-auto rounded-lg border border-border-subtle bg-bg-surface py-1 shadow-overlay">
+            <div className="ui-scrollbar absolute top-full z-20 mt-1 max-h-60 w-35 overflow-y-auto rounded-lg border border-border-subtle bg-bg-surface py-1 shadow-overlay">
               {monthOptions.map((m) => {
                 const isSelected = isSameMonth(m, month);
                 return (

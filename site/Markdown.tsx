@@ -36,7 +36,7 @@ function inline(tokens: Token[] | undefined): ReactNode {
 
 function Table({ header, rows }: Tokens.Table) {
   return (
-    <div className="overflow-x-auto rounded-surface border border-border-subtle" tabIndex={0} role="region" aria-label="Table">
+    <div className="ui-scrollbar overflow-x-auto rounded-surface border border-border-subtle" tabIndex={0} role="region" aria-label="Table">
       <table className="w-full border-collapse text-left text-sm">
         <thead className="bg-bg-faint">
           <tr>{header.map((cell, index) => <th key={index} className="px-3 py-2 font-medium whitespace-nowrap text-fg-muted">{inline(cell.tokens)}</th>)}</tr>

@@ -149,7 +149,7 @@ export const CodeDiff = forwardRef<HTMLDivElement, CodeDiffProps>(
           <div
             tabIndex={maxHeight === undefined ? undefined : 0}
             style={{ maxHeight }}
-            className="overflow-auto outline-none focus-visible:ring-button focus-visible:ring-inset focus-visible:ring-focus-primary"
+            className="ui-scrollbar overflow-auto outline-none focus-visible:ring-button focus-visible:ring-inset focus-visible:ring-focus-primary"
           >
             <table className={cn("w-full border-collapse font-mono text-xs leading-5", view === "split" && "table-fixed")}>
               {view === "split" && (
