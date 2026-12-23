@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { startFixtureBrowser } from "./fixture-browser.mjs";
 
@@ -10,6 +10,8 @@ beforeAll(async () => {
   fixture = await startFixtureBrowser();
 }, 60000);
 afterAll(() => fixture?.close());
+// 실패한 테스트가 남긴 페이지가 화면을 계속 그려 다음 테스트를 늦추지 않게 한다.
+afterEach(() => Promise.all(fixture.browser.contexts().map((context) => context.close())));
 
 async function open(viewport, options) {
   const page = await fixture.browser.newPage({ viewport, ...options });

@@ -155,7 +155,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
         className={cn(
           "inline-flex w-40 items-center overflow-hidden border-control bg-bg-surface transition-colors",
           RADIUS_CLASS[size],
-          props.hasError ? "border-border-danger" : "border-border-subtle focus-within:border-border-primary",
+          props.hasError ? "border-border-danger focus-within:ring-control focus-within:ring-focus-danger" : "border-border-subtle focus-within:border-border-primary",
           disabled && "bg-bg-disabled",
           className,
         )}

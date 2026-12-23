@@ -32,7 +32,7 @@ const getWrapperClasses = (
     ].join(" ");
   }
   if (hasError) {
-    return [WRAPPER_BASE, "bg-bg-surface border-border-danger"].join(" ");
+    return [WRAPPER_BASE, "bg-bg-surface border-border-danger focus-within:ring-control focus-within:ring-focus-danger"].join(" ");
   }
   return [
     WRAPPER_BASE,

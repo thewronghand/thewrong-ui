@@ -341,10 +341,11 @@ describe("보기", () => {
 
   it("CodeBlock은 복사 결과를 알리고 CodeDiff는 접힌 줄을 펼친다", () =>
     withPage("view", async (page) => {
-      await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+      // 클립보드 권한은 Chromium에서만 줄 수 있다.
+      if (engine === "chromium") await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
       await page.getByRole("button", { name: "코드 복사" }).click();
       await page.getByText("복사했습니다").waitFor({ state: "attached" });
-      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("npm install");
+      if (engine === "chromium") expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("npm install");
       const rows = page.getByRole("row");
       const before = await rows.count();
       await page.getByRole("button", { name: "바뀌지 않은 5줄 보기" }).click();

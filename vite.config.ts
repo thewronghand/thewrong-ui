@@ -174,6 +174,7 @@ export default defineConfig({
         environment: 'node',
         // 브라우저를 여는 테스트는 CPU가 적은 CI에서 기본 5초를 넘길 수 있다.
         testTimeout: 20000,
+        expect: { poll: { timeout: 5000 } },
         include: ['src/**/*.test.ts', 'site/**/*.test.ts', 'scripts/**/*.test.mjs', 'bin/**/*.test.mjs']
       }
     }, {

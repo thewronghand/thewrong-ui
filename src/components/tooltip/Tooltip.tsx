@@ -15,7 +15,7 @@ import { FloatingPortal } from "@/components/_shared/floating-portal";
 import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
-const FOCUSABLE = "a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]:not([contenteditable='false'])";
+const FOCUSABLE = ":is(a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]:not([contenteditable='false'])):not([tabindex='-1'], [type='hidden'], :disabled)";
 
 export interface TooltipProps {
   children: ReactNode;
@@ -107,13 +107,27 @@ export function Tooltip({
   useLayoutEffect(() => {
     const wrapper = refs.domReference.current;
     if (!isShown || !wrapper) return;
-    const target = focused && wrapper.contains(focused) ? focused : (wrapper.querySelector(FOCUSABLE) ?? wrapper);
-    const read = () => (target.getAttribute("aria-describedby") ?? "").split(/\s+/).filter((id) => id && id !== tooltipId);
-    target.setAttribute("aria-describedby", [...read(), tooltipId].join(" "));
+    let target: Element | null = null;
+    const idsOf = (element: Element) => (element.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean);
+    const disconnect = () => {
+      const rest = target ? idsOf(target).filter((id) => id !== tooltipId) : [];
+      if (rest.length > 0) target?.setAttribute("aria-describedby", rest.join(" "));
+      else target?.removeAttribute("aria-describedby");
+    };
+    const connect = () => {
+      const next = focused && wrapper.contains(focused) ? focused : (wrapper.querySelector(FOCUSABLE) ?? wrapper);
+      if (next !== target) disconnect();
+      target = next;
+      const ids = idsOf(next);
+      if (!ids.includes(tooltipId)) next.setAttribute("aria-describedby", [...ids, tooltipId].join(" "));
+    };
+    connect();
+    // 열려 있는 동안 children이 설명을 바꾸거나 요소를 갈아 끼우면 다시 잇는다.
+    const observer = new MutationObserver(connect);
+    observer.observe(wrapper, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-describedby", "disabled", "tabindex"] });
     return () => {
-      const rest = read();
-      if (rest.length > 0) target.setAttribute("aria-describedby", rest.join(" "));
-      else target.removeAttribute("aria-describedby");
+      observer.disconnect();
+      disconnect();
     };
   }, [isShown, focused, tooltipId, refs]);
 

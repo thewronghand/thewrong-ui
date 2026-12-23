@@ -85,6 +85,50 @@ describe("컴포넌트 예제의 접근성", () => {
   });
 });
 
+/** 예제마다 키보드로 닿는 요소를 하나씩 포커스하고, 화면이 그대로인 것을 돌려준다. */
+async function findInvisibleFocus(page) {
+  await page.keyboard.press("Shift");
+  const invisible = [];
+  let checked = 0;
+  for (const section of await page.locator("[data-example]").elementHandles()) {
+    const targets = await section.$$("a[href], button, input, select, textarea, [tabindex]");
+    if (targets.length === 0) continue;
+    await page.evaluate(() => document.activeElement?.blur());
+    const before = await section.screenshot();
+    for (const target of targets) {
+      const label = await target.evaluate((element) => {
+        if (element.tabIndex < 0 || element.matches(":disabled, [type=hidden]") || element.getClientRects().length === 0) return null;
+        // 본문으로 건너뛰는 링크는 포커스하면 예제 밖, 화면 맨 위에 뜬다.
+        if (element.matches(".sr-only")) return null;
+        element.focus({ preventScroll: true });
+        if (document.activeElement !== element) return null;
+        return `${element.closest("[data-example]").dataset.example}: ${element.outerHTML.slice(0, 120)}`;
+      });
+      if (label === null) continue;
+      checked += 1;
+      if ((await section.screenshot()).equals(before)) invisible.push(label);
+    }
+  }
+  expect(checked).toBeGreaterThan(100);
+  return invisible;
+}
+
+describe("키보드 포커스", () => {
+  it.concurrent("모든 예제에서 보인다", async () => {
+    const page = await openExamples();
+    try {
+      expect(await findInvisibleFocus(page)).toEqual([]);
+    } finally { await page.close(); }
+  }, 120000);
+
+  it.concurrent.skipIf(engine === "webkit")("고대비 모드에서도 보인다", async () => {
+    const page = await openExamples({ forcedColors: "active" });
+    try {
+      expect(await findInvisibleFocus(page)).toEqual([]);
+    } finally { await page.close(); }
+  }, 120000);
+});
+
 // WebKit에는 고대비 모드가 없다.
 describe.skipIf(engine === "webkit")("고대비 모드", () => {
   /** 보이는 픽셀을 Canvas, Highlight, 그 밖으로 나누어 센다. */
@@ -182,48 +226,39 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
     } finally { await page.close(); }
   }, 60000);
 
-  it("키보드로 옮긴 포커스가 모든 예제에서 윤곽선으로 보인다", async () => {
-    const page = await openExamples({ forcedColors: "active" });
+  it.each(["light", "dark"])("함께 쓰인 상태와 겹쳐 놓은 컴포넌트도 읽힌다 (%s)", async (colorScheme) => {
+    const page = await fixture.browser.newPage({ forcedColors: "active", colorScheme, reducedMotion: "reduce" });
     try {
-      await page.keyboard.press("Shift");
-      const { checked, missing } = await page.evaluate(async () => {
-        const outlines = (root) => [...root.querySelectorAll("*")].map((element) => {
-          const style = getComputedStyle(element);
-          const { width, height } = element.getBoundingClientRect();
-          const isVisible = width > 2 && height > 2 && style.opacity !== "0" && style.outlineStyle !== "none";
-          return isVisible ? `${style.outlineStyle} ${style.outlineWidth} ${style.outlineColor}` : "";
-        });
-        const missing = [];
-        let checked = 0;
-        for (const section of document.querySelectorAll("[data-example]")) {
-          for (const target of section.querySelectorAll("a[href], button, input, select, textarea, [tabindex]")) {
-            if (target.tabIndex < 0 || target.matches(":disabled, [type=hidden]") || target.getClientRects().length === 0) continue;
-            document.activeElement?.blur();
-            const before = outlines(section);
-            target.focus();
-            await Promise.resolve();
-            if (document.activeElement !== target) continue;
-            checked += 1;
-            // 손잡이처럼 가상 요소에 그리는 것은 읽을 수 없어 slider는 따로 본다.
-            if (target.type === "range") continue;
-            if (!outlines(section).some((outline, index) => outline && outline !== before[index])) missing.push(`${section.dataset.example}: ${target.outerHTML.slice(0, 120)}`);
-          }
-        }
-        return { checked, missing };
-      });
-      expect(checked).toBeGreaterThan(100);
-      expect(missing).toEqual([]);
-    } finally { await page.close(); }
-  }, 60000);
+      await page.goto(`${fixture.base}tests/fixtures/forced-colors.html`);
+      await page.waitForSelector("[data-ready]", { state: "attached" });
+      const at = (name) => page.locator(`[data-case="${name}"]`);
 
-  it("슬라이더의 포커스는 손잡이 둘레에 보인다", async () => {
-    const page = await openExamples({ forcedColors: "active" });
-    try {
+      // 고른 채 비활성이면 강조색으로 채우지 않는다. 채우면 GrayText 글자를 읽을 수 없다.
+      for (const name of ["비활성 토글", "비활성 칩", "비활성 세그먼트", "비활성 가지"]) {
+        const { highlight, other } = await countColors(page, at(name));
+        expect(highlight, name).toBe(0);
+        expect(other, name).toBeGreaterThan(50);
+      }
+      for (const name of ["점", "로딩 점"]) expect((await countColors(page, at(name))).other, name).toBeGreaterThan(4);
+
+      // 채운 바탕 위의 상태 점은 글자와 같은 색으로 남는다.
+      const [fill, text] = await at("고른 항목의 점").locator('[data-ui="status-dot-mark"]')
+        .evaluate((element) => [getComputedStyle(element).backgroundColor, getComputedStyle(element.closest('[data-ui="side-nav-item"]')).color]);
+      expect(fill).toBe(text);
+
+      const [ink, paper] = await at("바뀐 낱말").locator("mark").first()
+        .evaluate((element) => [getComputedStyle(element).color, getComputedStyle(element).backgroundColor]);
+      expect(ink).not.toBe(paper);
+
+      // 앱의 입력 옆에 둔 활성 버튼과, 한쪽 버튼만 비활성인 입력의 라벨은 그대로다.
+      const colorOf = (locator) => locator.evaluate((element) => getComputedStyle(element).color);
+      const plain = await colorOf(at("보통 글자").locator("span"));
+      expect(await colorOf(at("비활성 입력 옆").getByRole("button"))).toBe(await colorOf(at("활성 버튼").getByRole("button")));
+      expect(await colorOf(at("숫자 라벨").getByText("수량"))).toBe(plain);
+      expect(await colorOf(at("비활성 체크박스").getByText("라벨"))).not.toBe(plain);
       await page.keyboard.press("Shift");
-      const slider = page.locator('[data-ui="slider"]').first();
-      const before = await countColors(page, slider);
-      await slider.focus();
-      expect((await countColors(page, slider)).highlight).toBeGreaterThan(before.highlight + 8);
+      await at("입력 옆").locator("input").focus();
+      expect(await at("입력 옆").getByRole("button").evaluate((element) => getComputedStyle(element).outlineStyle)).toBe("none");
     } finally { await page.close(); }
   });
 });

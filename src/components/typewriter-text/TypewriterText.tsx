@@ -106,7 +106,7 @@ export function TypewriterText({
   return (
     <span>
       {/* 읽어 주는 글은 처음부터 다 있다. 역할이 없는 span에는 aria-label이 통하지 않는다. */}
-      <span className="sr-only">{text}</span>
+      <span className="sr-only select-none">{text}</span>
       <span aria-hidden="true">{text.slice(0, visibleLength)}</span>
       {isTyping ? (
         <motion.span

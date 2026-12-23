@@ -33,7 +33,7 @@ export const getSelectVariantClasses = (
       ].join(" ");
     }
     if (hasError) {
-      return [BOX_BASE, "bg-bg-surface border-border-danger"].join(" ");
+      return [BOX_BASE, "bg-bg-surface border-border-danger focus-within:ring-control focus-within:ring-focus-danger"].join(" ");
     }
     return [
       BOX_BASE,

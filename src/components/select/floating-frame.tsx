@@ -83,7 +83,7 @@ export function SelectFloatingFrame({
   if (!enabled) return children;
 
   const outlineColorClass = hasError
-    ? "border-border-danger"
+    ? cn("border-border-danger", !disabled && "group-focus-within/floating:border-2")
     : cn(
         "border-border-subtle",
         !disabled && "group-focus-within/floating:border-border-primary",

@@ -25,10 +25,12 @@
 - 마우스로 시트를 한 번 끌었다 놓으면 다음부터 끌리지 않던 것을 고쳤다.
 - `Select`에서 고르자마자 모달을 열면 포커스가 모달 밖에 남던 것을 고쳤다. 모달을 닫으면 `Select`로 돌아온다.
 - `Tooltip`의 설명(`aria-describedby`)이 감싼 `span`이 아니라 안쪽 버튼에 이어져, 포커스하면 스크린리더가 읽는다. 원래 있던 설명은 남긴다.
+- Firefox에서 `Slider`가 `snapPoints`에 붙었다가 손을 떼면 떨어지던 것과, 밖에서 손을 떼도 값 툴팁이 남던 것을 고쳤다.
 - 비활성 `Checkbox`가 활성과 똑같이 보이던 것을 고쳤다. 상자와 라벨이 옅어진다.
+- 오류 상태의 입력칸(`Input`, `Select`, `Textarea`, `NumberInput`, `SegmentedCodeInput`)도 포커스를 표시한다.
 - 기본 테마의 글자 대비를 모두 4.5:1 이상으로 맞췄다. 라이트의 힌트, 성공, 주의 글자가 진해지고 다크의 보조 글자가 밝아졌다. `success`와 `warning`으로 채운 배지의 글자는 흰색에서 짙은 색으로 바뀌었다.
 - `carrot` 테마의 `Toolbar` 요약 항목도 배지처럼 파스텔 바탕 없이 테두리와 글자로 상태를 나타낸다.
-- `Carousel`과 가로로 넘치는 표를 키보드로 스크롤할 수 있다. 표의 "페이지당 개수"와 검색 조건의 선택 상자에 이름이 붙었다. `TypewriterText`의 전체 글이 보통 글자로 읽힌다.
+- `Carousel`과 `virtualized` 표를 키보드로 스크롤할 수 있다. 표의 "페이지당 개수"와 검색 조건의 선택 상자에 이름이 붙었다. `TypewriterText`의 전체 글이 보통 글자로 읽힌다.
 - 움직임 감소를 켜도 대화의 "맨 아래로"가 부드럽게 스크롤되던 것을 고쳤다.
 
 ### 앱에서 바꿀 것
@@ -48,6 +50,7 @@
 - 테마 토큰 `--carousel-steps`는 `--motion-steps`로 바꾼다.
 - `Tooltip`의 설명을 읽히려고 버튼에 `aria-describedby`나 숨긴 글을 따로 넣었다면 지운다. 두 번 읽힌다.
 - `Select`에서 고른 뒤 모달을 여는 곳에 `setTimeout`이나 수동 `focus()`로 막아 둔 것이 있으면 지운다.
+- `@floating-ui/react`는 0.26.28 이상이어야 한다.
 - `success`, `warning`, `info` 색으로 채운 자리에 흰 글자를 직접 적었다면 `text-fg-on-success`, `text-fg-on-warning`, `text-fg-on-info`로 바꾼다.
 - `thewrong-ui theme`과 `buildThemeCss`가 상태 색과 툴팁, 토스트, 옅은 바탕 위 보조 글자의 대비도 검사한다. 직접 만든 테마에 경고가 새로 나올 수 있다.
 

@@ -276,7 +276,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             "pointer-events-none absolute -top-[5px] -right-px -bottom-px -left-px m-0 min-w-0 overflow-hidden rounded-[inherit] border-control bg-transparent transition-colors",
             FLOATING_OUTLINE_PADDING_CLASS[inputSize],
             hasError
-              ? "border-border-danger"
+              ? cn("border-border-danger", !disabled && "group-focus-within/floating:border-2")
               : cn(
                   "border-border-subtle",
                   !disabled && "group-focus-within/floating:border-border-primary",

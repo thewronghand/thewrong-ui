@@ -16,8 +16,7 @@
     outline-offset: 2px !important;
   }
   /* 실제 입력을 숨기고 옆이나 바깥에 그리는 자리 */
-  input:focus-visible + [data-ui],
-  input:focus-visible + [data-ui="switch"],
+  input:focus-visible + :is([data-ui="checkbox"], [data-ui="checkbox-group-box"], [data-ui="table-checkbox"], [data-ui="radio"], [data-ui="switch"], [data-ui="segmented-control-option"]),
   [data-ui="rating"] label:has(:focus-visible),
   [data-ui="file-input"]:has(> input:focus-visible),
   li:focus-visible > [data-ui="tree-view-item"],
@@ -50,7 +49,8 @@
     outline: 2px solid Highlight !important;
     outline-offset: 1px !important;
   }
-  :is([data-ui="autocomplete"], [data-ui="tag-input"], [data-ui="time-input"], [data-ui="number-input"], [data-ui="input"], [data-ui="select"], [data-ui="textarea"], [data-ui="date-input"], [data-ui="search-box-field"], [data-ui="chat-composer"], [data-ui="command-palette"], [data-ui="select-panel"], [data-ui="transfer-list-pane"]) :is(input:not([type="checkbox"]), textarea) {
+  :is([data-ui="autocomplete"], [data-ui="tag-input"], [data-ui="time-input"], [data-ui="number-input"], [data-ui="input"], [data-ui="select"], [data-ui="textarea"], [data-ui="date-input"], [data-ui="search-box-field"], [data-ui="chat-composer"], [data-ui="command-palette"], [data-ui="select-panel"], [data-ui="transfer-list-pane"]) :is(input:not([type="checkbox"]), textarea),
+  [data-ui="number-input"] [data-ui="input"]:has(input:focus-visible) {
     outline: none !important;
   }
 
@@ -67,6 +67,18 @@
   [data-ui="timeline-item"] .bg-border-default {
     forced-color-adjust: none !important;
     background: CanvasText !important;
+  }
+
+  [data-ui] .bg-current {
+    forced-color-adjust: none !important;
+    background: CanvasText !important;
+  }
+  /* 브라우저가 mark의 글자를 형광펜 색으로 바꾸는데 바탕은 투명해 묻힌다. */
+  [data-ui="code-diff"] mark {
+    forced-color-adjust: none !important;
+    background: Canvas !important;
+    color: CanvasText !important;
+    text-decoration-color: currentColor !important;
   }
 
   /* ── 글자가 없는 표시 ── */
@@ -171,24 +183,17 @@
     border-color: Highlight !important;
     background: Highlight !important;
     color: HighlightText !important;
+
+    & * {
+      border-color: currentColor !important;
+      background-color: transparent !important;
+      color: inherit !important;
+    }
+    /* 안에 놓인 다른 컴포넌트도 채운 바탕 위에서 보이게 한다. */
+    & :is([data-ui="status-dot-mark"], .bg-current) { background-color: currentColor !important; }
+    & :is([data-ui="badge"], [data-ui="avatar"], [data-ui="avatar-count"]) { outline-color: currentColor !important; }
   }
   input:checked + [data-ui="segmented-control-option"] { background: transparent !important; }
-  :is(
-    input:checked + [data-ui="segmented-control-option"],
-    [data-ui="select-option"][data-active],
-    [data-ui="suggestion-option"][data-active],
-    [data-ui="command-palette-item"][data-active],
-    [data-ui="menu-item"]:focus,
-    [data-ui="side-nav-item"][data-current],
-    [data-ui="tree-view-item"][data-selected],
-    [data-ui="toggle-button"][data-pressed],
-    [data-ui="chip"][data-selected],
-    [data-ui="pagination-button"][data-current]
-  ) * {
-    border-color: currentColor !important;
-    background-color: transparent !important;
-    color: inherit !important;
-  }
   /* 채운 자리의 포커스는 안쪽에 반대 색으로 그린다. */
   [data-ui="side-nav-item"][data-current]:focus-visible,
   [data-ui="pagination-button"][data-current]:focus-visible,
@@ -214,34 +219,43 @@
   }
   [data-ui="code-block-line"][data-highlighted] { outline: 1px solid Highlight !important; outline-offset: -1px !important; }
 
-  /* 투명한 테두리가 드러나 고르지 않은 탭에도 밑줄이 생긴다. */
-  [data-ui="tabs-tab"] { border-bottom-color: Canvas !important; }
-  [data-ui="tabs-tab"][data-selected] { border-bottom-color: Highlight !important; }
+  /* 그대로 두면 투명한 테두리가 드러나 고르지 않은 탭에도 밑줄이 생긴다. */
+  [data-ui="tabs-tab"] {
+    forced-color-adjust: none !important;
+    background: transparent !important;
+    color: CanvasText !important;
+
+    & > * { forced-color-adjust: auto !important; }
+    &:not([data-selected]) { border-color: transparent !important; }
+    &[data-selected] { border-color: transparent transparent Highlight !important; }
+  }
 
   /* ── 바탕색만으로 경계를 나타내던 상자 ── */
-  [data-ui="badge"],
-  [data-ui="avatar"],
-  [data-ui="avatar-count"],
-  [data-ui="info-tooltip"],
-  [data-ui="info-tooltip-content"],
-  [data-ui="tooltip"],
-  [data-ui="slider-tooltip"],
-  [data-ui="skeleton"],
-  [data-ui="toolbar-summary-item"],
-  [data-ui="speed-dial-trigger"],
-  [data-ui="speed-dial-action"] > :last-child,
-  [data-ui="lightbox-control"],
-  [data-ui="chat-bubble"]:not([data-plain]),
-  [data-ui="card"]:not([data-selected]),
-  [data-ui="toast"],
-  [data-ui="action-toast"],
-  [data-ui="modal"],
-  [data-ui="drawer"],
-  [data-ui="bottom-sheet"] {
+  /* 포커스된 동안에는 포커스 윤곽선에 자리를 내준다. */
+  :is(
+    [data-ui="badge"],
+    [data-ui="avatar"],
+    [data-ui="avatar-count"],
+    [data-ui="info-tooltip"],
+    [data-ui="info-tooltip-content"],
+    [data-ui="tooltip"],
+    [data-ui="slider-tooltip"],
+    [data-ui="skeleton"],
+    [data-ui="toolbar-summary-item"],
+    [data-ui="speed-dial-trigger"],
+    [data-ui="speed-dial-action"] > :last-child,
+    [data-ui="lightbox-control"],
+    [data-ui="chat-bubble"]:not([data-plain]),
+    [data-ui="card"]:not([data-selected]),
+    [data-ui="toast"],
+    [data-ui="action-toast"],
+    [data-ui="modal"],
+    [data-ui="drawer"],
+    [data-ui="bottom-sheet"]
+  ):not(:focus-visible:not([tabindex="-1"])) {
     outline: 1px solid CanvasText !important;
     outline-offset: -1px !important;
   }
-  /* 포커스가 위의 경계선보다 우선한다. */
   :is([data-ui="speed-dial-trigger"], [data-ui="lightbox-control"], [data-ui="toolbar-summary-item"]):focus-visible,
   [data-ui="speed-dial-action"]:focus-visible > :last-child {
     outline: 3px solid Highlight !important;
@@ -249,15 +263,25 @@
   }
   [data-ui="speed-dial-action"]:focus-visible { outline: none !important; }
 
-  /* ── 비활성 ── */
-  :is([data-ui], [data-ui] *):disabled,
+  /* ── 비활성. 앱이 옆이나 안에 둔 것까지 바꾸지 않도록 라이브러리의 입력만 고른다. ── */
+  [data-ui]:disabled,
+  [data-ui] :disabled,
   [data-ui][data-disabled]:not([data-active]),
   [data-ui][data-disabled]:not([data-active]) *,
-  input:disabled ~ [data-ui],
-  input:disabled ~ [data-ui] *,
-  label:has(:disabled),
-  label:has(:disabled) :not([data-ui]) {
+  input:disabled + :is([data-ui="checkbox"], [data-ui="checkbox-group-box"], [data-ui="table-checkbox"], [data-ui="radio"], [data-ui="switch"], [data-ui="segmented-control-option"]),
+  input:disabled + :is([data-ui="checkbox"], [data-ui="checkbox-group-box"], [data-ui="table-checkbox"], [data-ui="radio"], [data-ui="switch"], [data-ui="segmented-control-option"]) *,
+  label:has(> span > input:disabled + :is([data-ui="checkbox"], [data-ui="checkbox-group-box"], [data-ui="table-checkbox"], [data-ui="radio"], [data-ui="switch"], [data-ui="segmented-control-option"])),
+  label:has(> span > input:disabled + :is([data-ui="checkbox"], [data-ui="checkbox-group-box"], [data-ui="table-checkbox"], [data-ui="radio"], [data-ui="switch"], [data-ui="segmented-control-option"])) * {
     border-color: GrayText !important;
     color: GrayText !important;
+  }
+  [data-ui="tabs-tab"]:disabled { border-color: transparent !important; }
+  /* 고른 채 비활성인 항목은 채우지 않고 굵은 테두리로 남긴다. */
+  :is([data-ui="toggle-button"][data-pressed], [data-ui="chip"][data-selected], [data-ui="pagination-button"][data-current]):disabled,
+  :is([data-ui="chip"], [data-ui="side-nav-item"], [data-ui="tree-view-item"])[data-disabled]:is([data-selected], [data-current]),
+  [data-ui="segmented-control"]:has(input:checked:disabled) [data-ui="segmented-control-indicator"] {
+    background: Canvas !important;
+    outline: 2px solid GrayText !important;
+    outline-offset: -2px !important;
   }
 }

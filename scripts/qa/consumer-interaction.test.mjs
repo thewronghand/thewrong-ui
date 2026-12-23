@@ -259,7 +259,8 @@ describe("실제 컴포넌트 상태 전이", () => {
       try {
         await page.mouse.click(at(-20), y);
         await page.keyboard.press("a");
-        expect(await slider.evaluate((node) => node.matches(":focus-visible"))).toBe(true);
+        // 브라우저가 :focus-visible을 켜는 경우를 본다. Firefox는 켜지 않는다.
+        if (engine !== "firefox") expect(await slider.evaluate((node) => node.matches(":focus-visible"))).toBe(true);
         await page.mouse.move(at(-20), box.y - 60);
         expect(await tooltip()).toBeNull();
         await switchWindow();
@@ -1317,7 +1318,7 @@ describe("EditableText", () => {
     const { page, section } = await openSection();
     try {
       const errors = [];
-      page.on("pageerror", (error) => errors.push(error.message));
+      page.on("pageerror", (error) => errors.push(error.message.replace(/^Error: /, ""))); // WebKit은 앞에 종류를 붙인다.
       await section.getByRole("button", { name: /^오류 곡/ }).click();
       const input = section.getByRole("textbox", { name: "오류 곡" });
       await input.fill("고친 제목");
@@ -1696,10 +1697,14 @@ describe("Select 키보드로 열 때 시작 위치", () => {
       await expect.poll(() => shown("30번")).toBe(true);
       const box = await page.getByRole("listbox").boundingBox();
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-      await page.mouse.wheel(0, -5000);
-      await expect.poll(() => shown("0번")).toBe(true);
-      await page.mouse.wheel(0, 5000);
-      await expect.poll(() => shown("39번")).toBe(true);
+      // Firefox는 휠 한 번에 한 화면까지만 움직인다.
+      const wheelTo = (delta, name) => expect.poll(async () => {
+        if (await shown(name)) return true;
+        await page.mouse.wheel(0, delta);
+        return false;
+      }, { interval: 300 }).toBe(true);
+      await wheelTo(-5000, "0번");
+      await wheelTo(5000, "39번");
     } finally { await page.close(); }
   });
 
