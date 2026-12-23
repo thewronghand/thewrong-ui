@@ -129,10 +129,7 @@ function Names() {
     onValueChange: (value: unknown) => setLog((entries) => [...entries, `${name}:new:${JSON.stringify(value)}`]),
     onChange: (value: unknown) => setLog((entries) => [...entries, `${name}:old:${JSON.stringify(value)}`]),
   });
-  const apply = (name: string) => {
-    const { onValueChange, onChange } = both(name);
-    return { onValueChange, onApply: onChange };
-  };
+  const only = (name: string) => ({ onValueChange: both(name).onValueChange });
   const [overlay, setOverlay] = useState<string | null>(null);
   const overlayProps = (name: string) => ({
     open: overlay === name,
@@ -147,13 +144,13 @@ function Names() {
     <Region name="이름 규칙">
       <Select aria-label="선택" options={options} value="" {...both("select")} />
       <MultiSelect aria-label="다중 선택" options={options} value={[]} {...both("multi")} />
-      <DateInput ariaLabel="날짜 입력" value="" {...both("date")} />
-      <TimeInput ariaLabel="시각 입력" value="" precision="minute" {...both("time")} />
+      <DateInput aria-label="날짜 입력" value="" {...only("date")} />
+      <TimeInput aria-label="시각 입력" value="" precision="minute" {...only("time")} />
       <SegmentedCodeInput aria-label="코드" value="" {...both("code")} />
       <SegmentedControl aria-label="주기" value="a" options={options} {...both("segmented")} />
-      <DatePicker value="2026-11-10" {...apply("date-picker")}><Button>날짜 열기</Button></DatePicker>
-      <DateRangePicker value={{ from: "2026-11-10", to: "2026-11-12" }} {...apply("range")}><Button>범위 열기</Button></DateRangePicker>
-      <MonthPicker value={{ year: 2026, month: 11 }} {...both("month")}><Button>월 열기</Button></MonthPicker>
+      <DatePicker value="2026-11-10" {...only("date-picker")}><Button>날짜 열기</Button></DatePicker>
+      <DateRangePicker value={{ from: "2026-11-10", to: "2026-11-12" }} {...only("range")}><Button>범위 열기</Button></DateRangePicker>
+      <MonthPicker value={{ year: 2026, month: 11 }} {...only("month")}><Button>월 열기</Button></MonthPicker>
       <TableCheckbox
         ariaLabel="행 선택"
         checked={false}

@@ -67,7 +67,7 @@ const INVERTED = {
 const FRAME: [string, string] = ["#1c1b19", "#ffb000"];
 const frame = (line: string): [string, string] => [`${line} ${FRAME[0]}`, `${line} ${FRAME[1]}`];
 const TOAST_FRAME = "1px solid #ffb000";
-const BRACKETED = { base: { "::before": { content: '"["' }, "::after": { content: '"]"' } } };
+const BRACKETED = { "::before": { content: '"["' }, "::after": { content: '"]"' } };
 /** 도트로 찍은 음영(░▒). 색 하나로 글자 화면의 회색을 흉내 낸다. */
 const shade = (color: string) => `repeating-conic-gradient(${color} 0 25%, transparent 0 50%) 0 0 / 4px 4px`;
 const SHADED_BACKDROP = { base: { background: `${shade("var(--color-bg-page)")}, var(--color-bg-overlay)` } };
@@ -167,7 +167,7 @@ export const terminal = defineTheme({
       ...Object.fromEntries(
         (["filled", "outlined", "transparent"] as const).map((appearance) => [
           `appearance:${appearance}`,
-          { borderColor: "transparent", ...BRACKETED.base, ":disabled": { backgroundColor: "transparent" } },
+          { borderColor: "transparent", ...BRACKETED, ":disabled": { backgroundColor: "transparent" } },
         ]),
       ),
       ...Object.fromEntries(
@@ -187,7 +187,7 @@ export const terminal = defineTheme({
       "appearance:outlined": { borderColor: "transparent", background: brackets("var(--color-icon-secondary)"), ":hover": { background: FRAME_BRACKETS } },
     },
     badge: {
-      base: BRACKETED.base,
+      base: BRACKETED,
       "variant:weak": { backgroundColor: "transparent", borderColor: "transparent" },
     },
     card: { base: { border: "1px solid var(--color-border-subtle)", backgroundColor: "var(--color-bg-surface)" } },
@@ -272,8 +272,6 @@ export const terminal = defineTheme({
     popover: { base: { border: frame("1px solid") } },
     "picker-panel": { base: { border: frame("1px solid") } },
     "picker-day-marker": SQUARE,
-    "picker-cancel": BRACKETED,
-    "picker-apply": BRACKETED,
     "tabs-tab": { selected: { ...INVERTED, borderColor: "var(--color-primary)" } },
     "segmented-control-indicator": { base: { backgroundColor: "var(--color-primary)" } },
     "segmented-control-option": { base: { ":checked": { color: "var(--color-fg-on-primary)" } } },

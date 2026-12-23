@@ -172,8 +172,10 @@ describe("실제 컴포넌트 상태 전이", () => {
       try {
         for (const target of [-25, -3, -0.5, 0.5, 5]) {
           await page.mouse.move(at(target), y);
+          // 느린 화면에서는 두 프레임 안에 툴팁이 오지 않는다.
+          const center = at(Math.abs(target) < 1 ? 0 : target);
+          await expect.poll(async () => Math.abs((await tooltip())?.center - center)).toBeLessThan(1.5);
           const shown = await tooltip();
-          expect(Math.abs(shown.center - at(Math.abs(target) < 1 ? 0 : target))).toBeLessThan(1.5);
           expect(shown.bottom).toBeLessThanOrEqual(box.y);
           await page.mouse.down();
           await page.mouse.up();

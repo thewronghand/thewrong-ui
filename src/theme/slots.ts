@@ -143,15 +143,12 @@ export const SLOTS = {
 
   "copyable-text": { of: "copyable-text", states: ["copied"] },
 
-  "date-input": { of: "date-input", values: { size: ["mini", "small"] }, states: ["invalid"] },
-  "picker-panel": { of: "date-picker", states: ["sheet"] },
-  "picker-backdrop": { of: "date-picker" },
+  "date-input": { of: "date-input", values: { size: ["mini", "small"] }, states: ["invalid", "disabled"] },
+  "picker-panel": { of: "date-picker" },
   "picker-navigation": { of: "date-picker" },
-  "picker-day": { of: "date-picker", states: ["selected", "outside", "between"] },
-  "picker-day-marker": { of: "date-picker" },
-  "picker-month": { of: "date-picker", states: ["selected", "current", "between"] },
-  "picker-cancel": { of: "date-picker" },
-  "picker-apply": { of: "date-picker" },
+  "picker-day": { of: "date-picker", states: ["selected", "outside", "between", "current", "disabled"] },
+  "picker-day-marker": { of: "date-picker", states: ["selected"] },
+  "picker-month": { of: "date-picker", states: ["selected", "current", "between", "disabled"] },
 
   "description-list": { of: "description-list", values: { orientation: ORIENTATIONS }, states: ["divided"] },
   "description-list-term": { of: "description-list" },

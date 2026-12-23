@@ -13,10 +13,6 @@ const EXCEPTIONS = [
     reason: "carrot의 주황 바탕과 흰 글자는 2.9:1을 알고 정한 색이다. 대비를 높인 설정에서는 더 진한 주황을 쓴다.",
     matches: ({ theme, example, rule, colors }) => (theme === "carrot" || example === "theme-scope/basic") && rule === "color-contrast" && colors === "#ffffff/#ff6600",
   },
-  {
-    reason: "날짜, 시간, 월 선택은 다시 만드는 중이다.",
-    matches: ({ example, rule }) => /^(date-|time-|month-)/.test(example) && ["aria-allowed-attr", "label"].includes(rule),
-  },
 ];
 
 let fixture;
