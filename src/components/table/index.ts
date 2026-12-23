@@ -8,6 +8,10 @@ export { MiniTable } from "./mini-table";
 export type { MiniTableProps } from "./mini-table";
 export { PaginatedMiniTable } from "./paginated-mini-table";
 export type { PaginatedMiniTableProps } from "./paginated-mini-table";
+export { InfiniteTable } from "./infinite-table";
+export type { InfiniteTableProps } from "./infinite-table";
+export { MergedTable } from "./merged-table";
+export type { MergedTableProps } from "./merged-table";
 export { AccordionTable } from "./accordion-table";
 export type {
   AccordionTableProps,

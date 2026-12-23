@@ -5,6 +5,8 @@ import { cn } from "@/lib/utils";
 import {
   getHoverableRowClasses,
   getSelectedRowClasses,
+  getStickyCellClasses,
+  getStickyHeaderCellClasses,
   getStripedRowClasses,
   getTableCellClasses,
   getTableHeaderCellClasses,
@@ -32,12 +34,12 @@ describe("테이블 토큰 클래스 합성", () => {
     const header = cn(
       getTableHeaderCellClasses(),
       "relative",
-      "sticky left-0 z-20 bg-bg-table-header",
+      getStickyHeaderCellClasses(),
     );
     const cell = cn(
       getTableCellClasses(),
       "border-r-0",
-      "sticky left-0 z-10 bg-inherit",
+      getStickyCellClasses(),
     );
     expect(header).toContain("border-border-table-header");
     expect(header).toContain("sticky");
