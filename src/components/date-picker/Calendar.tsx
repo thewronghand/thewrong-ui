@@ -5,7 +5,7 @@ import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 import { formatDate, getInitialDay, getWeeks, moveDay, WEEKDAYS, type DateRules } from "./calendar-date";
 import { MonthGrid } from "./MonthGrid";
-import { toMonthValue, type MonthValue } from "./month-value";
+import { compareMonths, toMonthValue, type MonthValue } from "./month-value";
 import { CELL_FOCUS, PanelHeader, useCellFocus } from "./picker-parts";
 
 interface CalendarProps {
@@ -59,10 +59,10 @@ export function Calendar({ monthCount = 1, from, to = null, rules, onSelect, ini
     const offset = differenceInCalendarMonths(focused, next);
     if (offset < 0 || offset >= monthCount) setFocused(rules.clamp(addMonths(focused, amount)));
   };
-  const selectMonth = ({ year, month }: MonthValue, index: number) => {
-    const picked = new Date(year, month - 1);
-    setFirstMonth(addMonths(picked, -index));
-    setFocused(rules.clamp(addMonths(focused, differenceInCalendarMonths(picked, focused))));
+  const selectMonth = (picked: MonthValue, index: number) => {
+    const day = addMonths(focused, compareMonths(picked, toMonthValue(focused)));
+    setFirstMonth(addMonths(startOfMonth(day), -index));
+    setFocused(rules.clamp(day));
     setMonthPanel(null);
     focusCell();
   };

@@ -30,8 +30,8 @@ import { DateInput } from "@thewrong/ui/date-input";
 |---|---|---|---|
 | `value` (필수) | `string` |  | yyyy-MM-dd 또는 빈 문자열. |
 | `onValueChange` | `(value: string) => void` |  | 직접 입력하거나 달력에서 고르면 새 날짜(yyyy-MM-dd, 지우면 빈 문자열)로 호출한다. |
-| `min` | `string` |  | 고를 수 있는 가장 이른 날(yyyy-MM-dd). 직접 친 날짜는 막지 않고 브라우저의 폼 검사에서 오류가 된다. |
-| `max` | `string` |  | 고를 수 있는 가장 늦은 날(yyyy-MM-dd). 직접 친 날짜는 막지 않고 브라우저의 폼 검사에서 오류가 된다. |
+| `min` | `string` | `"1900-01-01"` | 고를 수 있는 가장 이른 날(yyyy-MM-dd). 직접 친 날짜는 막지 않고 브라우저의 폼 검사에서 오류가 된다. |
+| `max` | `string` | `"9999-12-31"` | 고를 수 있는 가장 늦은 날(yyyy-MM-dd). 직접 친 날짜는 막지 않고 브라우저의 폼 검사에서 오류가 된다. |
 | `isDateDisabled` | `(date: string) => boolean` |  | 고를 수 없는 날이면 true를 돌려준다. 직접 친 날짜는 막지 않고 브라우저의 폼 검사에서 오류가 된다. |
 | `name` | `string` |  | 폼을 제출할 때 쓰는 이름. 값은 yyyy-MM-dd로 보낸다. |
 | `disabled` | `boolean` | `false` | 입력과 달력을 막는다. 폼을 제출할 때 값도 빠진다. |

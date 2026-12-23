@@ -52,6 +52,7 @@ function Page() {
       <Held name="하루" initial="2026-12-24">{(value, onValueChange) => <DatePicker {...{ value, onValueChange }}><Button>하루</Button></DatePicker>}</Held>
       <Held name="제한" initial="2026-12-24">{(value, onValueChange) => <DatePicker {...{ value, onValueChange, ...LIMITS }}><Button>제한</Button></DatePicker>}</Held>
       <OwnTrigger />
+      <DatePicker value="0026-12-24"><Button>두 자리 해</Button></DatePicker>
       <DateRangePicker value={{ from: "2026-12-24", to: null }} max="2026-12-31"><Button>끝난 기간</Button></DateRangePicker>
       <MonthRangePicker value={{ from: { year: 2026, month: 12 }, to: null }} max={{ year: 2026, month: 12 }}><Button>끝난 월 기간</Button></MonthRangePicker>
       <DatePicker value="2026-12-25" {...LIMITS}><Button>막힌 값</Button></DatePicker>

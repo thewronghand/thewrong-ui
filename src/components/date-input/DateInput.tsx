@@ -13,9 +13,9 @@ export interface DateInputProps
   value: string;
   /** 직접 입력하거나 달력에서 고르면 새 날짜(yyyy-MM-dd, 지우면 빈 문자열)로 호출한다. */
   onValueChange?: (value: string) => void;
-  /** 고를 수 있는 가장 이른 날(yyyy-MM-dd). 직접 친 날짜는 막지 않고 브라우저의 폼 검사에서 오류가 된다. */
+  /** 고를 수 있는 가장 이른 날(yyyy-MM-dd). 직접 친 날짜는 막지 않고 브라우저의 폼 검사에서 오류가 된다. @default "1900-01-01" */
   min?: string;
-  /** 고를 수 있는 가장 늦은 날(yyyy-MM-dd). 직접 친 날짜는 막지 않고 브라우저의 폼 검사에서 오류가 된다. */
+  /** 고를 수 있는 가장 늦은 날(yyyy-MM-dd). 직접 친 날짜는 막지 않고 브라우저의 폼 검사에서 오류가 된다. @default "9999-12-31" */
   max?: string;
   /** 고를 수 없는 날이면 true를 돌려준다. 직접 친 날짜는 막지 않고 브라우저의 폼 검사에서 오류가 된다. */
   isDateDisabled?: (date: string) => boolean;
@@ -58,8 +58,9 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
     {
       value,
       onValueChange,
-      min,
-      max,
+      // 해를 치는 중의 0026년 같은 값을 브라우저가 오류로 보게 한다. 달력도 같은 범위를 쓴다.
+      min = "1900-01-01",
+      max = "9999-12-31",
       isDateDisabled,
       disabled = false,
       readOnly = false,
@@ -116,8 +117,8 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
           type="date"
           value={value}
           onChange={(event) => onValueChange?.(event.target.value)}
-          min={min ?? "1900-01-01"}
-          max={max ?? "9999-12-31"}
+          min={min}
+          max={max}
           disabled={disabled}
           readOnly={readOnly}
           className={cn(

@@ -104,6 +104,24 @@ describe("키보드", () => {
       expect(await press(page, "Enter")).toBe("2027년 11월 24일 수요일");
     }));
 
+  it("낮은 화면에서도 적용 버튼까지 내려갈 수 있다", () =>
+    onPage(
+      async (page) => {
+        await open(page, "하루");
+        await button(page, "적용").click({ timeout: 3000 });
+        await closed(page);
+      },
+      { viewport: { width: 800, height: 340 } },
+    ));
+
+  it("해가 두 자리인 날에서 월을 골라도 해가 바뀌지 않는다", () =>
+    onPage(async (page) => {
+      await open(page, "두 자리 해");
+      await button(page, "0026. 12.").click();
+      await expect.poll(() => focused(page)).toBe("26년 12월");
+      expect(await press(page, "ArrowLeft", "Enter")).toBe("0026년 11월 24일 화요일");
+    }));
+
   it("월 피커도 화살표로 옮기고 min 앞으로는 가지 않는다", () =>
     onPage(async (page) => {
       await open(page, "월");

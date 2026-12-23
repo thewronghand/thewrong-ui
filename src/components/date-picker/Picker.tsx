@@ -11,7 +11,7 @@ import {
   useMergeRefs,
   useRole,
 } from "@floating-ui/react";
-import { cloneElement, useContext, useRef, useState, version, type HTMLProps, type KeyboardEvent, type ReactElement, type ReactNode, type Ref, type RefObject } from "react";
+import { cloneElement, useContext, useRef, useState, version, type HTMLProps, type ReactElement, type ReactNode, type Ref, type RefObject } from "react";
 
 import { FloatingPortal } from "@/components/_shared/floating-portal";
 import { slot } from "@/components/_shared/slot";
@@ -55,7 +55,7 @@ const PLACEMENT = [
   offset(8),
   // DateInput의 달력 버튼은 필드 오른쪽 끝에 있다. 왼쪽으로 열면 입력을 덮으므로 오른쪽을 먼저 쓴다.
   flip({ fallbackAxisSideDirection: "end" }),
-  // 들어갈 자리가 없으면 버튼을 덮더라도 화면 안에 둔다. 아래쪽의 적용 버튼에 늘 닿을 수 있어야 한다.
+  // 들어갈 자리가 없으면 버튼을 덮더라도 화면 안에 둔다. 화면이 더 낮으면 패널 안에서 스크롤해 적용 버튼에 닿는다.
   shift({ padding: 8, crossAxis: true }),
 ];
 
@@ -115,17 +115,10 @@ export function Picker({ children, disabled = false, disableMobileSheet, title, 
                 {...slot("picker-panel")}
                 ref={refs.setFloating}
                 style={floatingStyles}
-                {...getFloatingProps({
-                  // 모달 안에서 ESC를 누르면 피커만 닫는다.
-                  onKeyDown: (event: KeyboardEvent) => {
-                    if (event.key !== "Escape" || event.defaultPrevented) return;
-                    event.stopPropagation();
-                    close();
-                  },
-                })}
+                {...getFloatingProps()}
                 aria-label={title}
                 data-picker-panel=""
-                className="z-floating max-w-[calc(100vw-16px)] rounded-2xl border border-border-subtle bg-bg-surface p-5 text-fg-default shadow-tooltip"
+                className="ui-scrollbar z-floating max-h-[calc(100dvh-16px)] max-w-[calc(100vw-16px)] overflow-y-auto rounded-2xl border border-border-subtle bg-bg-surface p-5 text-fg-default shadow-tooltip"
               >
                 {panel}
               </div>
