@@ -733,7 +733,7 @@ export const 모달_안_Popover_DatePicker: Story = {
                 </div>
               }
             />
-            <DatePicker value={date} onApply={setDate}>
+            <DatePicker value={date} onValueChange={setDate}>
               <Button variant="secondary">날짜 선택 {date}</Button>
             </DatePicker>
             <Select

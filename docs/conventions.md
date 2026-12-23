@@ -22,8 +22,7 @@
 | 이전 | 새 이름 | 컴포넌트 |
 |---|---|---|
 | `isOpen` | `open` | `Modal`, `StandardModal` |
-| `onChange(value)` | `onValueChange(value)` | `Select`, `MultiSelect`, `DecimalInput`, `DateInput`, `TimeInput`, `MonthPicker`, `SegmentedControl`, `SegmentedCodeInput` |
-| `onApply(value)` | `onValueChange(value)` | `DatePicker`, `DateRangePicker`, `TimePicker`, `MonthRangePicker` |
+| `onChange(value)` | `onValueChange(value)` | `Select`, `MultiSelect`, `DecimalInput`, `SegmentedControl`, `SegmentedCodeInput` |
 | `onChange(checked)` | `onCheckedChange(checked)` | `TableCheckbox` |
 | `inputSize`, `selectSize`, `textareaSize` | `size` | `Input` 계열, `Select`, `MultiSelect`, `Textarea`, `EditableText` |
 | `sm`, `md`, `lg` | `small`, `medium`, `large` | `LoadingSpinner`, `InlineSpinner`, `Spinner` |

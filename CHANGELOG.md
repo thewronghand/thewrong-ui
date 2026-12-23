@@ -11,6 +11,11 @@
 - `--motion-steps` 토큰: 자리를 옮기는 움직임을 몇 번에 끊을지 정한다. `Drawer`, `BottomSheet`, `ModalSubView`, 날짜 선택 시트, `Carousel`, 대화의 "맨 아래로", 표의 프리셋 표시와 컬럼 끌기가 따른다.
 - `--ease-spin`, `--ease-pulse`, `--ease-ping`, `--ease-progress` 토큰: 끝없이 도는 움직임의 속도 곡선.
 
+- `DatePicker`, `DateRangePicker`, `DateInput`의 `min`, `max`, `isDateDisabled`: 고를 수 있는 날짜를 정한다. `MonthPicker`와 `MonthRangePicker`는 `min`, `max`를 받는다.
+- 달력을 키보드로 움직인다. 화살표로 하루나 한 주, Home·End로 주의 처음과 끝, PageUp·PageDown으로 달, Shift와 함께 누르면 해를 옮긴다. Tab은 날짜 가운데 한 칸에만 멈춘다.
+- `DateInput`의 `disabled`, `readOnly`, `name`, `required`, `ref`. 나머지 입력 속성도 안쪽 `<input>`에 붙는다.
+- 달력에 오늘을 표시한다.
+
 ### `terminal` 테마
 
 - 바텀시트, 드로어, 서브뷰, 날짜 선택 시트가 여섯 번에 끊어져 여닫힌다. 시트를 덜 끌고 놓았을 때도 끊어져 돌아간다.
@@ -23,6 +28,11 @@
 - 열어 둔 채 화면 폭이 바뀌면 시트가 작아지거나 화면 밖으로 밀리던 것을 고쳤다.
 - 마우스로 시트를 한 번 끌었다 놓으면 다음부터 끌리지 않던 것을 고쳤다.
 - 움직임 감소를 켜도 대화의 "맨 아래로"가 부드럽게 스크롤되던 것을 고쳤다.
+
+- 날짜, 월, 시각 피커의 버튼을 감싸던 요소에 열림 상태가 붙어 axe에서 critical 오류가 나던 것을 고쳤다. 이제 감싸는 요소 없이 버튼에 바로 붙는다.
+- 달력을 열면 고른 날로 포커스가 옮겨 가고, 닫으면 버튼으로 돌아온다. 모바일 시트는 포커스를 가둔다.
+- `Modal` 안에서 피커를 열고 ESC를 누르면 피커만 닫힌다.
+- 달을 넘길 때 달력의 높이가 바뀌어 버튼이 움직이던 것을 고쳤다.
 
 ### 앱에서 바꿀 것
 
@@ -39,6 +49,17 @@
 - `useBottomSheetDrag`가 `dragControls`, `handleDragEnd`, `startDrag` 대신 `sheetProps`와 `handleProps`를 돌려준다. 각각 시트와 손잡이에 펼친다.
 - 테마에서 `modal-handle`, `drawer-handle` 이름표는 `bottom-sheet-handle`로 바꾼다. 바텀시트일 때는 `modal`, `drawer`가 아니라 `bottom-sheet` 이름표가 붙으므로, 시트의 모양을 바꿨다면 그 규칙도 옮긴다.
 - 테마 토큰 `--carousel-steps`는 `--motion-steps`로 바꾼다.
+- 날짜 컴포넌트의 이전 이름을 지웠다.
+
+  | 이전 | 이후 | 컴포넌트 |
+  |---|---|---|
+  | `onApply` | `onValueChange` | `DatePicker`, `DateRangePicker`, `MonthRangePicker`, `TimePicker` |
+  | `onChange` | `onValueChange` | `MonthPicker`, `DateInput`, `TimeInput` |
+  | `ariaLabel` | `aria-label` | `DateInput`, `TimeInput` |
+
+- 날짜, 월, 시각 피커의 `children`에는 버튼 하나만 넣는다. 직접 만든 버튼은 받은 props와 `ref`를 안쪽 버튼에 넘겨야 한다. 감싸는 요소가 없어졌으므로 `TimePicker`의 `referenceClassName`도 지웠다. 폭은 버튼에 준다.
+- 모바일의 날짜, 월, 시각 시트는 `BottomSheet`로 바뀌어 제목과 닫기 버튼이 보인다. 테마에서 `picker-panel`의 `sheet`와 `picker-backdrop` 이름표는 `bottom-sheet`, `bottom-sheet-backdrop`으로 바꾼다. `picker-apply`, `picker-cancel`은 없어지고 `button`을 따른다.
+- `picker-day-marker`는 고르지 않은 날에도 붙는다. 고른 날의 모양만 바꾸려면 `selected`에 적는다.
 
 ## 0.16.0
 

@@ -1,0 +1,136 @@
+import {
+  autoUpdate,
+  flip,
+  FloatingFocusManager,
+  offset,
+  shift,
+  useClick,
+  useDismiss,
+  useFloating,
+  useInteractions,
+  useMergeRefs,
+  useRole,
+} from "@floating-ui/react";
+import { cloneElement, useContext, useRef, useState, version, type HTMLProps, type KeyboardEvent, type ReactElement, type ReactNode, type Ref, type RefObject } from "react";
+
+import { FloatingPortal } from "@/components/_shared/floating-portal";
+import { slot } from "@/components/_shared/slot";
+import { BottomSheet } from "@/components/bottom-sheet";
+import { defaultModalFocusTrapContext, ModalFocusTrapContext } from "@/components/modal/ModalFocusTrapContext";
+import { useIsMobile } from "@/hooks/useMediaQuery";
+
+/** 모든 피커가 함께 받는 것. */
+export interface PickerProps {
+  /**
+   * 누르면 피커가 열리는 버튼 하나. `Button`이나 `<button>`처럼 받은 props와 ref를 실제 버튼에 넘기는 요소를 준다.
+   * 감싸는 요소 없이 이 버튼에 바로 열림 상태를 붙인다.
+   */
+  children: ReactElement;
+  /** 열지 못하게 한다. 버튼도 함께 비활성화한다. @default false */
+  disabled?: boolean;
+  /**
+   * true면 모바일에서도 바텀시트 대신 popover로 연다. 생략하면 `Modal`, `Drawer`, `BottomSheet` 안에서만 popover로 열고,
+   * false면 그 안에서도 바텀시트로 연다.
+   */
+  disableMobileSheet?: boolean;
+}
+
+interface PickerPanel {
+  close: () => void;
+  isMobile: boolean;
+  /** 열릴 때 포커스할 칸에 붙인다. */
+  initialFocusRef: RefObject<HTMLButtonElement | null>;
+}
+
+interface PickerSurfaceProps extends PickerProps {
+  /** 대화상자의 이름. 시트에서는 제목으로 보인다. */
+  title: string;
+  /** false면 popover를 열어도 포커스를 버튼에 둔다. @default true */
+  movesFocus?: boolean;
+  /** 열 때마다 새로 만드는 내용. */
+  content: (panel: PickerPanel) => ReactNode;
+}
+
+const PLACEMENT = [
+  offset(8),
+  // DateInput의 달력 버튼은 필드 오른쪽 끝에 있다. 왼쪽으로 열면 입력을 덮으므로 오른쪽을 먼저 쓴다.
+  flip({ fallbackAxisSideDirection: "end" }),
+  // 들어갈 자리가 없으면 버튼을 덮더라도 화면 안에 둔다. 아래쪽의 적용 버튼에 늘 닿을 수 있어야 한다.
+  shift({ padding: 8, crossAxis: true }),
+];
+
+/** React 19는 ref가 props에, 18은 요소에 있다. */
+const getRef = (element: ReactElement) =>
+  (Number.parseInt(version, 10) >= 19 ? (element.props as { ref?: Ref<HTMLElement> }).ref : (element as unknown as { ref?: Ref<HTMLElement> }).ref) ?? null;
+
+/** 피커의 버튼과 열린 화면. 넓으면 popover, 모바일에서는 바텀시트로 연다. */
+export function Picker({ children, disabled = false, disableMobileSheet, title, movesFocus = true, content }: PickerSurfaceProps) {
+  const trigger = children as ReactElement<HTMLProps<HTMLElement>>;
+  const isDisabled = disabled || Boolean(trigger.props.disabled);
+  const [isRequested, setIsRequested] = useState(false);
+  const isOpen = isRequested && !isDisabled;
+  const initialFocusRef = useRef<HTMLButtonElement | null>(null);
+
+  const isMobile = useIsMobile();
+  const isInOverlay = useContext(ModalFocusTrapContext) !== defaultModalFocusTrapContext;
+  const isSheet = isMobile && !(disableMobileSheet ?? isInOverlay);
+
+  const { refs, floatingStyles, context } = useFloating({
+    open: isOpen,
+    onOpenChange: setIsRequested,
+    placement: "bottom-start",
+    whileElementsMounted: autoUpdate,
+    middleware: PLACEMENT,
+  });
+  const { getReferenceProps, getFloatingProps } = useInteractions([
+    useClick(context, { enabled: !isDisabled }),
+    // 시트는 스스로 ESC와 바깥 누름을 처리한다.
+    useDismiss(context, { enabled: !isSheet }),
+    useRole(context, { role: "dialog" }),
+  ]);
+  const triggerRef = useMergeRefs([refs.setReference, getRef(trigger)]);
+
+  const close = () => setIsRequested(false);
+  const panel = isOpen && content({ close, isMobile, initialFocusRef });
+  return (
+    <>
+      {cloneElement(trigger, {
+        ...getReferenceProps(trigger.props),
+        // 시트는 id를 따로 가지므로 이어 줄 대상이 없다.
+        ...(isSheet && { "aria-controls": undefined }),
+        ...(isDisabled && { disabled: true }),
+        ref: triggerRef,
+      })}
+      {isSheet ? (
+        <BottomSheet open={isOpen} onOpenChange={setIsRequested} title={title} initialFocus={initialFocusRef} padding="medium">
+          {panel}
+        </BottomSheet>
+      ) : (
+        isOpen && (
+          <FloatingPortal>
+            <FloatingFocusManager context={context} modal={false} initialFocus={movesFocus ? initialFocusRef : -1}>
+              <div
+                {...slot("picker-panel")}
+                ref={refs.setFloating}
+                style={floatingStyles}
+                {...getFloatingProps({
+                  // 모달 안에서 ESC를 누르면 피커만 닫는다.
+                  onKeyDown: (event: KeyboardEvent) => {
+                    if (event.key !== "Escape" || event.defaultPrevented) return;
+                    event.stopPropagation();
+                    close();
+                  },
+                })}
+                aria-label={title}
+                data-picker-panel=""
+                className="z-floating max-w-[calc(100vw-16px)] rounded-2xl border border-border-subtle bg-bg-surface p-5 text-fg-default shadow-tooltip"
+              >
+                {panel}
+              </div>
+            </FloatingFocusManager>
+          </FloatingPortal>
+        )
+      )}
+    </>
+  );
+}

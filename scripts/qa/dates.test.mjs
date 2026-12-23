@@ -1,0 +1,278 @@
+import { createRequire } from "node:module";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { startFixtureBrowser } from "./fixture-browser.mjs";
+
+const AXE = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
+const DESKTOP = { width: 1000, height: 800 };
+const MOBILE = { width: 390, height: 800 };
+
+let fixture;
+beforeAll(async () => {
+  fixture = await startFixtureBrowser();
+}, 60000);
+afterAll(() => fixture?.close());
+
+/** 새 페이지에서 run을 실행한다. 페이지 오류가 있으면 실패한다. */
+async function onPage(run, { viewport = DESKTOP, ...options } = {}) {
+  const page = await fixture.browser.newPage({ viewport, reducedMotion: "reduce", ...options });
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(String(error)));
+  try {
+    await page.goto(`${fixture.base}tests/fixtures/dates.html`);
+    await page.waitForSelector("[data-ready]");
+    await run(page);
+    expect(errors).toEqual([]);
+  } finally {
+    await page.close();
+  }
+}
+
+const button = (page, name) => page.getByRole("button", { name, exact: true });
+const focused = (page) => page.evaluate(() => document.activeElement.getAttribute("aria-label") ?? document.activeElement.textContent);
+const valueOf = async (page, name) => JSON.parse(await page.getByTestId(name).textContent());
+const dialog = (page) => page.getByRole("dialog").last();
+const closed = (page) => page.getByRole("dialog").waitFor({ state: "detached" });
+async function open(page, name) {
+  await button(page, name).focus();
+  await page.keyboard.press("Enter");
+  await dialog(page).waitFor();
+}
+/** 누를 때마다 포커스가 놓인 칸을 읽는다. */
+async function press(page, ...keys) {
+  for (const key of keys) await page.keyboard.press(key);
+  return focused(page);
+}
+
+describe("키보드", () => {
+  it("고른 날에서 시작해 화살표로 옮기고 Enter로 고른다", () =>
+    onPage(async (page) => {
+      await open(page, "하루");
+      await expect.poll(() => focused(page)).toBe("2026년 12월 24일 목요일");
+      expect(await press(page, "ArrowRight")).toBe("2026년 12월 25일 금요일");
+      expect(await press(page, "ArrowDown")).toBe("2027년 1월 1일 금요일");
+      expect(await press(page, "PageUp")).toBe("2026년 12월 1일 화요일");
+      expect(await press(page, "Shift+PageDown")).toBe("2027년 12월 1일 수요일");
+      expect(await press(page, "Shift+PageUp", "Home")).toBe("2026년 11월 29일 일요일");
+      expect(await press(page, "End")).toBe("2026년 12월 5일 토요일");
+      await page.keyboard.press("Enter");
+      await button(page, "적용").click();
+      await closed(page);
+      expect(await valueOf(page, "하루")).toBe("2026-12-05");
+      await expect.poll(() => focused(page)).toBe("하루");
+    }));
+
+  it("Tab은 날짜 가운데 한 칸에만 멈춘다", () =>
+    onPage(async (page) => {
+      for (const [name, stops] of [["하루", 1], ["기간", 1], ["월", 1], ["월 기간", 1]]) {
+        await open(page, name);
+        expect(await dialog(page).locator('[role="gridcell"] [tabindex="0"]').count(), name).toBe(stops);
+        await page.keyboard.press("Escape");
+        await closed(page);
+      }
+      await open(page, "하루");
+      await expect.poll(() => focused(page)).toBe("2026년 12월 24일 목요일");
+      expect(await press(page, "Tab")).toBe("닫기");
+      expect(await press(page, "Tab")).toBe("적용");
+    }));
+
+  it("기간은 두 달 사이를 건너가고 보이는 달을 넘으면 함께 넘어간다", () =>
+    onPage(async (page) => {
+      await open(page, "기간");
+      await expect.poll(() => focused(page)).toBe("2026년 12월 24일 목요일");
+      expect(await press(page, "PageDown")).toBe("2027년 1월 24일 일요일");
+      await dialog(page).getByRole("grid", { name: "2026년 12월" }).waitFor();
+      await page.keyboard.press("Enter");
+      expect(await press(page, "PageDown")).toBe("2027년 2월 24일 수요일");
+      expect(await dialog(page).getByRole("grid", { name: "2026년 12월" }).count()).toBe(0);
+      await page.keyboard.press("Enter");
+      await button(page, "적용").click();
+      expect(await valueOf(page, "기간")).toEqual({ from: "2027-01-24", to: "2027-02-24" });
+    }));
+
+  it("제목을 눌러 월을 고르면 날짜로 돌아온다", () =>
+    onPage(async (page) => {
+      await open(page, "하루");
+      await button(page, "2026. 12.").focus();
+      await page.keyboard.press("Enter");
+      await expect.poll(() => focused(page)).toBe("2026년 12월");
+      // ESC는 달력을 닫지 않고 날짜로 돌아간다.
+      expect(await press(page, "Escape")).toBe("2026년 12월 24일 목요일");
+      await button(page, "2026. 12.").click();
+      await expect.poll(() => focused(page)).toBe("2026년 12월");
+      expect(await press(page, "PageDown", "ArrowLeft")).toBe("2027년 11월");
+      expect(await press(page, "Enter")).toBe("2027년 11월 24일 수요일");
+    }));
+
+  it("월 피커도 화살표로 옮기고 min 앞으로는 가지 않는다", () =>
+    onPage(async (page) => {
+      await open(page, "월");
+      await expect.poll(() => focused(page)).toBe("2026년 12월");
+      expect(await press(page, "ArrowRight")).toBe("2027년 1월");
+      expect(await press(page, "PageUp")).toBe("2026년 3월");
+      expect(await press(page, "ArrowLeft")).toBe("2026년 3월");
+      expect(await button(page, "이전 해").getAttribute("aria-disabled")).toBe("true");
+      await page.keyboard.press("Enter");
+      await closed(page);
+      expect(await valueOf(page, "월")).toEqual({ year: 2026, month: 3 });
+    }));
+
+  it("월 기간은 두 해를 오가며 고른다", () =>
+    onPage(async (page) => {
+      await open(page, "월 기간");
+      await expect.poll(() => focused(page)).toBe("2026년 10월");
+      await page.keyboard.press("Enter");
+      expect(await press(page, "End", "ArrowRight")).toBe("2027년 1월");
+      await dialog(page).getByRole("grid", { name: "2026년" }).waitFor();
+      await page.keyboard.press("Enter");
+      await button(page, "적용").click();
+      expect(await valueOf(page, "월 기간")).toEqual({ from: { year: 2026, month: 10 }, to: { year: 2027, month: 1 } });
+    }));
+
+  it("모달 안에서 ESC는 피커만 닫는다", () =>
+    onPage(async (page) => {
+      await button(page, "모달").click();
+      await open(page, "모달 날짜");
+      await expect.poll(() => focused(page)).toBe("2026년 12월 24일 목요일");
+      await page.keyboard.press("Escape");
+      await expect.poll(() => page.getByRole("dialog").count()).toBe(1);
+      await expect.poll(() => focused(page)).toBe("모달 날짜");
+    }));
+
+  it("열어도 페이지가 스크롤되지 않는다", () =>
+    onPage(async (page) => {
+      await button(page, "아래쪽").scrollIntoViewIfNeeded();
+      const before = await page.evaluate(() => window.scrollY);
+      expect(before).toBeGreaterThan(0);
+      await open(page, "아래쪽");
+      await expect.poll(() => focused(page)).toBe("2026년 12월 24일 목요일");
+      expect(await page.evaluate(() => window.scrollY)).toBe(before);
+    }));
+});
+
+describe("날짜 제한", () => {
+  it("min과 max 밖으로 옮기지 않고, 빠진 날은 지나가되 고르지 않는다", () =>
+    onPage(async (page) => {
+      await open(page, "제한");
+      await expect.poll(() => focused(page)).toBe("2026년 12월 24일 목요일");
+      expect(await press(page, "ArrowRight", "Enter")).toBe("2026년 12월 25일 금요일");
+      expect(await dialog(page).getByRole("gridcell", { selected: true }).textContent()).toBe("24");
+      expect(await press(page, "PageUp")).toBe("2026년 12월 10일 목요일");
+      expect(await button(page, "이전 달").getAttribute("aria-disabled")).toBe("true");
+      expect(await press(page, "PageDown", "PageDown")).toBe("2027년 1월 20일 수요일");
+      expect(await button(page, "다음 달").getAttribute("aria-disabled")).toBe("true");
+      await button(page, "2027년 1월 21일 목요일").click({ force: true });
+      await button(page, "적용").click();
+      expect(await valueOf(page, "제한")).toBe("2026-12-24");
+    }));
+
+  it("고를 수 없는 값이 들어 있으면 적용할 수 없다", () =>
+    onPage(async (page) => {
+      await open(page, "막힌 값");
+      expect(await button(page, "적용").isDisabled()).toBe(true);
+      await button(page, "2026년 12월 24일 목요일").click();
+      expect(await button(page, "적용").isDisabled()).toBe(false);
+    }));
+
+  it("disabled는 버튼도 막는다", () =>
+    onPage(async (page) => {
+      expect(await button(page, "막힌 버튼").isDisabled()).toBe(true);
+    }));
+});
+
+describe("DateInput", () => {
+  it("폼에 이름과 값을 보내고, disabled면 빠지고 readOnly면 보낸다", () =>
+    onPage(async (page) => {
+      await button(page, "보내기").click();
+      expect(await valueOf(page, "보낸 값")).toEqual({ visit: "2026-12-24", fixed: "2026-12-24" });
+      expect(await button(page, "비활성 날짜 달력에서 선택").isDisabled()).toBe(true);
+      expect(await button(page, "읽기 전용 날짜 달력에서 선택").isDisabled()).toBe(true);
+    }));
+
+  it("고를 수 없는 날을 직접 치면 제출하지 못한다", () =>
+    onPage(async (page) => {
+      const input = page.getByLabel("방문일", { exact: true });
+      for (const date of ["2026-12-25", "2026-12-09", "2027-01-21"]) {
+        await input.fill(date);
+        expect(await valueOf(page, "방문일")).toBe(date);
+        expect(await input.evaluate((node) => node.checkValidity()), date).toBe(false);
+      }
+      await button(page, "보내기").click();
+      expect(await page.getByTestId("보낸 값").textContent()).toBe("");
+      await input.fill("2026-12-26");
+      await button(page, "보내기").click();
+      expect((await valueOf(page, "보낸 값")).visit).toBe("2026-12-26");
+    }));
+
+  it("달력도 같은 제한을 따르고 고른 날을 입력에 넣는다", () =>
+    onPage(async (page) => {
+      await button(page, "달력에서 날짜 선택").click();
+      expect(await button(page, "2026년 12월 25일 금요일").getAttribute("aria-disabled")).toBe("true");
+      await button(page, "2026년 12월 28일 월요일").click();
+      await button(page, "적용").click();
+      expect(await page.getByLabel("방문일", { exact: true }).inputValue()).toBe("2026-12-28");
+    }));
+});
+
+describe("TimePicker", () => {
+  it("펼친 목록에서 ESC를 누르면 목록만 닫고, 한 번 더 누르면 피커를 닫는다", () =>
+    onPage(async (page) => {
+      await open(page, "시각");
+      await dialog(page).getByRole("combobox").first().click();
+      await page.getByRole("option", { name: "14", exact: true }).waitFor();
+      await page.keyboard.press("Escape");
+      await expect.poll(() => page.getByRole("option").count()).toBe(0);
+      expect(await button(page, "적용").count()).toBe(1);
+      await page.keyboard.press("Escape");
+      await expect.poll(() => button(page, "적용").count()).toBe(0);
+    }));
+});
+
+describe("모바일 시트", () => {
+  it("고른 날에서 시작하고 포커스를 시트 안에 가두었다가 돌려준다", () =>
+    onPage(
+      async (page) => {
+        await open(page, "하루");
+        expect(await dialog(page).getAttribute("data-ui")).toBe("bottom-sheet");
+        await expect.poll(() => focused(page)).toBe("2026년 12월 24일 목요일");
+        for (let count = 0; count < 8; count++) {
+          await page.keyboard.press("Tab");
+          expect(await page.evaluate(() => Boolean(document.activeElement.closest('[role="dialog"]')))).toBe(true);
+        }
+        await page.keyboard.press("Escape");
+        await closed(page);
+        expect(await focused(page)).toBe("하루");
+      },
+      { viewport: MOBILE },
+    ));
+});
+
+describe("axe", () => {
+  const check = async (page, name) => {
+    const violations = await page.evaluate(async () => {
+      const result = await window.axe.run(document, { rules: { region: { enabled: false } } });
+      return result.violations.map(({ id, impact, nodes }) => `${impact} ${id}: ${nodes.map((node) => node.html.slice(0, 160)).join(" | ")}`);
+    });
+    expect(violations, name).toEqual([]);
+  };
+  const names = ["하루", "제한", "기간", "월", "월 기간", "시각"];
+  for (const [label, options] of [["넓은 화면", {}], ["모바일", { viewport: MOBILE }], ["다크", { dark: true }]])
+    it(`${label}: 닫혀 있을 때와 열었을 때 걸리는 것이 없다`, () =>
+      onPage(async (page) => {
+        if (options.dark) {
+          await page.evaluate(() => document.documentElement.classList.add("dark"));
+          await page.waitForTimeout(300); // 색이 바뀌는 중에는 대비가 낮게 재진다.
+        }
+        await page.addScriptTag({ path: AXE });
+        await check(page, "닫힘");
+        for (const name of names) {
+          await open(page, name);
+          await check(page, name);
+          await page.keyboard.press("Escape");
+          await closed(page);
+        }
+        await open(page, "하루");
+        await button(page, "2026. 12.").click();
+        await check(page, "월 고르기");
+      }, options.viewport ? { viewport: options.viewport } : {}));
+});

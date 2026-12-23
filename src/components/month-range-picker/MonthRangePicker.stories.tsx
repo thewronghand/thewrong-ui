@@ -34,7 +34,7 @@ export const 연도_경계_범위: Story = {
         ? `${range.from.year}.${String(range.from.month).padStart(2, "0")} ~ ${range.to.year}.${String(range.to.month).padStart(2, "0")}`
         : "월 범위 선택";
     return (
-      <MonthRangePicker value={range} onApply={setRange}>
+      <MonthRangePicker value={range} onValueChange={setRange}>
         <Button variant="secondary">{label}</Button>
       </MonthRangePicker>
     );
@@ -57,7 +57,7 @@ export const 선택_전: Story = {
         ? `${range.from.year}.${String(range.from.month).padStart(2, "0")} ~ ${range.to.year}.${String(range.to.month).padStart(2, "0")}`
         : "월 범위 선택";
     return (
-      <MonthRangePicker value={range} onApply={setRange}>
+      <MonthRangePicker value={range} onValueChange={setRange}>
         <Button variant="secondary">{label}</Button>
       </MonthRangePicker>
     );

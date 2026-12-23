@@ -148,6 +148,7 @@
     "@vitejs/plugin-react": "^6.0.2",
     "@vitest/browser-playwright": "^4.1.8",
     "@vitest/coverage-v8": "^4.1.8",
+    "axe-core": "^4.12.0",
     "date-fns": "^4.4.0",
     "eslint": "^9.39.4",
     "eslint-plugin-react-hooks": "^5.2.0",
