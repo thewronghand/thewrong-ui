@@ -54,12 +54,13 @@ function findInstalledVersion(name, project) {
   }
 }
 
-/** peer 범위는 전부 `>=주.부` 꼴이다. */
+/** peer 범위는 전부 `>=주.부.수` 꼴이고 뒤는 생략할 수 있다. */
 function satisfies(version, range) {
   if (version === "unknown") return true;
-  const [major, minor = 0] = range.replace(">=", "").split(".").map(Number);
-  const [installedMajor, installedMinor] = version.split(".").map((part) => Number.parseInt(part, 10));
-  return installedMajor > major || (installedMajor === major && installedMinor >= minor);
+  const required = range.replace(">=", "").split(".").map(Number);
+  const installed = version.split(".").map((part) => Number.parseInt(part, 10));
+  const index = required.findIndex((part, position) => part !== installed[position]);
+  return index === -1 || installed[index] > required[index];
 }
 
 export function runDoctor([folder = "."], { manifest, packageJson, cwd }) {

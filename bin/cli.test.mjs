@@ -86,6 +86,16 @@ describe("doctor", () => {
     expect(run("doctor").status).toBe(0);
   });
 
+  it("수 버전까지 비교한다", () => {
+    write("src/main.tsx", 'import "@thewrong/ui/styles.css";\nimport { Tooltip } from "@thewrong/ui/tooltip";\n');
+    install("@floating-ui/react", "0.26.10");
+    expect(run("doctor").stderr).toContain("@floating-ui/react 0.26.10이 설치되어 있습니다. >=0.26.28이 필요합니다.");
+    for (const version of ["0.26.28", "0.27.0", "1.0.0"]) {
+      install("@floating-ui/react", version);
+      expect(run("doctor").status, version).toBe(0);
+    }
+  });
+
   it("루트에서 가져오면 모든 선택 패키지를 요구하고 폴더별 경로를 알려 준다", () => {
     write("src/main.tsx", 'import "@thewrong/ui/styles.css";\nimport {\n  Button,\n  Input as TextInput,\n} from "@thewrong/ui";\n');
     const { status, stderr } = run("doctor");
