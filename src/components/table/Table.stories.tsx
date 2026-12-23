@@ -215,6 +215,64 @@ export const DragSorting: Story = {
   },
 };
 
+export const StickyColumns: Story = {
+  name: "여러 컬럼 고정",
+  parameters: story("`sticky`인 컬럼은 가로로 스크롤해도 왼쪽에 차례로 붙어 겹치지 않는다. 너비를 바꾸거나 순서를 옮겨도 따라간다."),
+  render: () => {
+    const columns: TableColumn<Tenant>[] = [
+      { key: "id", header: "ID", accessor: (row) => row.id, width: 70, sticky: true },
+      { key: "name", header: "이름", accessor: (row) => row.name, width: 130, sticky: true },
+      { key: "bizNo", header: "사업자번호", accessor: (row) => row.bizNo, width: 300 },
+      { key: "status", header: "상태", accessor: (row) => row.status, width: 300 },
+      { key: "rate", header: "사용률", accessor: (row) => `${row.usageRate}%`, width: 300 },
+    ];
+    const data = SAMPLE.slice(0, 4);
+    const [order, setOrder] = useState(columns.map((column) => column.key));
+    const [widths, setWidths] = useState<Record<string, number>>({});
+    const columnState = {
+      columnOrder: order,
+      hiddenColumns: [],
+      columnWidths: widths,
+      onColumnOrderChange: setOrder,
+      onColumnWidthsChange: setWidths,
+    };
+    return (
+      <div className="grid max-w-lg grid-cols-[minmax(0,1fr)] gap-6">
+        <div>
+          <Button size="small" onClick={() => setWidths({ id: 120 })}>ID 너비 늘리기</Button>
+        </div>
+        <section aria-label="기본 표"><Table data={data} columns={columns} columnState={columnState} fillEmptyRows={false} /></section>
+        <section aria-label="그룹 표"><Table data={data} columns={columns} columnGroups={[{ key: "details", header: "상세", columnKeys: ["status", "rate"] }]} fillEmptyRows={false} /></section>
+        <section aria-label="펼침 표"><AccordionTable data={data} columns={columns} columnState={columnState} currentPage={1} totalPages={1} onPageChange={() => {}} fillEmptyRows={false} /></section>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const expectSideBySide = async (name: string) => {
+      const table = within(canvas.getByRole("region", { name })).getByRole("table");
+      const scroller = table.parentElement!;
+      scroller.scrollLeft = 250;
+      expect(scroller.scrollLeft).toBe(250);
+      const start = scroller.getBoundingClientRect().left;
+      for (const row of [table.querySelector("thead tr")!, table.querySelector("tbody tr")!]) {
+        await waitFor(() => {
+          const [first, second] = [...row.children].map((cell) => cell.getBoundingClientRect());
+          expect(Math.abs(first.left - start)).toBeLessThan(1);
+          expect(Math.abs(second.left - first.right)).toBeLessThan(1);
+        });
+      }
+    };
+    for (const name of ["기본 표", "그룹 표", "펼침 표"]) await expectSideBySide(name);
+    fireEvent.click(canvas.getByRole("button", { name: "ID 너비 늘리기" }));
+    await waitFor(() => {
+      const cell = within(canvas.getByRole("region", { name: "기본 표" })).getByRole("columnheader", { name: "ID" });
+      expect(cell.getBoundingClientRect().width).toBeGreaterThan(110);
+    });
+    for (const name of ["기본 표", "펼침 표"]) await expectSideBySide(name);
+  },
+};
+
 export const TableInModal: Story = {
   name: "모달 안 정렬 테이블",
   parameters: story("정렬 버튼에서 Escape와 Tab을 사용하고 Shift+Space로 컬럼을 이동한다. 같은 구성을 드로어에서도 확인할 수 있다."),

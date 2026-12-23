@@ -39,12 +39,15 @@ import { SortHeader } from "./components/SortHeader";
 import { ariaSort, columnSortValue, nextSort, sortDirectionFor } from "./hooks/sort-state";
 import { useColumnResize } from "./hooks/useColumnResize";
 import { useFillEmptyRows } from "./hooks/useFillEmptyRows";
+import { useStickyColumns } from "./hooks/useStickyColumns";
 import { useTableSort } from "./hooks/useTableSort";
 import type { PaginatedTableProps, TableColumn } from "./types";
 import {
   getColumnAlignClasses,
   getHoverableRowClasses,
   getSelectedRowClasses,
+  getStickyCellClasses,
+  getStickyHeaderCellClasses,
   getStripedRowClasses,
   getTableBaseClasses,
   getTableCellClasses,
@@ -316,6 +319,13 @@ export const AccordionTable = forwardRef<
     }
   };
 
+  const stickyStyle = useStickyColumns({
+    keys: visibleColumns.filter((column) => column.sticky).map((column) => column.key),
+    tableRef,
+    theadRef,
+    enabled: !loading && displayData.length > 0,
+  });
+
   const isRowSelected = (row: unknown) => {
     if (!enableRowSelection || selectedRows.length === 0) {
       return false;
@@ -507,14 +517,16 @@ export const AccordionTable = forwardRef<
                             as="th"
                             aria-sort={sortState(column)}
                             hasSortButton={canSort(column)}
+                            stickyKey={column.sticky ? column.key : undefined}
                             className={cn(
                               getTableHeaderCellClasses(),
                               getColumnAlignClasses("center"),
                               "relative",
-                              column.sticky && "sticky left-0 z-20 bg-bg-table-header",
+                              column.sticky && getStickyHeaderCellClasses(),
                               column.hideOnMobile && "hidden md:table-cell",
                             )}
                             style={{
+                              ...stickyStyle(column.key),
                               width: getColumnWidth(column.key, column.width),
                               minWidth: column.minWidth || 50,
                             }}
@@ -653,10 +665,11 @@ export const AccordionTable = forwardRef<
                                   getTableCellClasses(),
                                   getColumnAlignClasses(column.align),
                                   isLastColumn && "border-r-0",
-                                  column.sticky && "sticky left-0 z-10 bg-inherit",
+                                  column.sticky && getStickyCellClasses(),
                                   column.hideOnMobile && "hidden md:table-cell",
                                 )}
                                 style={{
+                                  ...stickyStyle(column.key),
                                   width: getColumnWidth(
                                     column.key,
                                     column.width,

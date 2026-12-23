@@ -33,6 +33,7 @@ import { SortHeader } from "./components/SortHeader";
 import { ariaSort, columnSortValue, nextSort, sortDirectionFor } from "./hooks/sort-state";
 import { useColumnResize } from "./hooks/useColumnResize";
 import { useFillEmptyRows } from "./hooks/useFillEmptyRows";
+import { useStickyColumns } from "./hooks/useStickyColumns";
 import { useTableDragSelection } from "./hooks/useTableDragSelection";
 import { useTableSort } from "./hooks/useTableSort";
 import type { TableColumn, TableProps } from "./types";
@@ -40,6 +41,8 @@ import {
   getColumnAlignClasses,
   getHoverableRowClasses,
   getSelectedRowClasses,
+  getStickyCellClasses,
+  getStickyHeaderCellClasses,
   getStripedRowClasses,
   getTableBaseClasses,
   getTableCellClasses,
@@ -295,6 +298,16 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
       deps: [displayData, visibleColumns],
     });
 
+    // 그룹 헤더는 colSpan 한 칸이라 하위 컬럼만 고정하면 헤더와 본문이 어긋난다. 그룹 밖 컬럼만 고정한다.
+    const stickyStyle = useStickyColumns({
+      keys: visibleSlots
+        .filter((s) => s.kind === "column" && s.leafColumns[0].sticky)
+        .map((s) => s.key),
+      tableRef,
+      theadRef,
+      enabled: !loading && displayData.length > 0,
+    });
+
     const isRowSelected = (row: unknown) => {
       if (!enableRowSelection || selectedRows.length === 0) {
         return false;
@@ -518,15 +531,17 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
                             as="th"
                             aria-sort={sortState(column)}
                             hasSortButton={canSort(column)}
+                            stickyKey={column.sticky ? column.key : undefined}
                             rowSpan={hasGroup ? 2 : 1}
                             className={cn(
                               getTableHeaderCellClasses(),
                               getColumnAlignClasses("center"),
                               "group/header-cell relative",
-                              column.sticky && "sticky left-0 z-20 bg-bg-table-header",
+                              column.sticky && getStickyHeaderCellClasses(),
                               column.hideOnMobile && "hidden md:table-cell",
                             )}
                             style={{
+                              ...stickyStyle(column.key),
                               width: getColumnWidth(column.key, column.width),
                               minWidth: column.minWidth || 50,
                             }}
@@ -670,10 +685,11 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
                               className={cn(
                                 getTableCellClasses(),
                                 getColumnAlignClasses(column.align),
-                                column.sticky && "sticky left-0 z-10 bg-inherit",
+                                stickyStyle(column.key) && getStickyCellClasses(),
                                 column.hideOnMobile && "hidden md:table-cell",
                               )}
                               style={{
+                                ...stickyStyle(column.key),
                                 width: getColumnWidth(column.key, column.width),
                                 minWidth: column.minWidth || 50,
                                 ...(rowHeight

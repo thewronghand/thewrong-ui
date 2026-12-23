@@ -92,7 +92,8 @@ export interface TableColumn<T> {
    */
   minWidth?: number;
   /**
-   * 스티키 컬럼 여부 (좌측 고정)
+   * 스티키 컬럼 여부 (좌측 고정). 여러 컬럼에 주면 차례로 옆에 붙어 고정된다.
+   * `columnGroups`에 속한 컬럼에는 적용되지 않는다.
    * @default false
    */
   sticky?: boolean;

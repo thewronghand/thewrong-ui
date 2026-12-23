@@ -39,6 +39,8 @@ interface SortableHeaderCellProps {
   rowSpan?: number;
   "aria-sort"?: "ascending" | "descending";
   hasSortButton?: boolean;
+  /** 고정 컬럼의 폭을 잴 때 이 셀을 찾는 키. */
+  stickyKey?: string;
   className?: string;
   style?: CSSProperties;
   children: ReactNode;
@@ -57,6 +59,7 @@ export function SortableHeaderCell({
   rowSpan,
   "aria-sort": ariaSort,
   hasSortButton = false,
+  stickyKey,
   className,
   style,
   children,
@@ -108,6 +111,7 @@ export function SortableHeaderCell({
       <Tag
         {...slot("table-header-cell")}
         ref={setNodeRef as never}
+        data-sticky-key={stickyKey}
         className={className}
         style={mergedStyle}
         {...tableCellAttrs}

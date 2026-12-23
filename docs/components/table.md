@@ -456,7 +456,7 @@ Table 컬럼 정의
 | `align` | `"left" \| "center" \| "right"` | `'left'` | 컬럼 정렬 정렬 |
 | `width` | `string \| number` |  | 컬럼 너비 (CSS 값 또는 숫자) |
 | `minWidth` | `number` |  | 컬럼 최소 너비 (px) |
-| `sticky` | `boolean` | `false` | 스티키 컬럼 여부 (좌측 고정) |
+| `sticky` | `boolean` | `false` | 스티키 컬럼 여부 (좌측 고정). 여러 컬럼에 주면 차례로 옆에 붙어 고정된다. `columnGroups`에 속한 컬럼에는 적용되지 않는다. |
 | `hideOnMobile` | `boolean` | `false` | 모바일에서 숨기기 여부 |
 | `hidden` | `boolean` | `false` | 컬럼 숨기기 여부 |
 | `excludeFromPreset` | `boolean` | `false` | 프리셋(순서 변경/숨김) 대상에서 제외 여부 시스템 컬럼(선택, 액션 등)에 사용해요. |
