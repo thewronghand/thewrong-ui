@@ -15,6 +15,7 @@ import { cloneElement, useContext, useRef, useState, version, type HTMLProps, ty
 
 import { FloatingPortal } from "@/components/_shared/floating-portal";
 import { slot } from "@/components/_shared/slot";
+import { useReturnFocus } from "@/components/_shared/use-return-focus";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { defaultModalFocusTrapContext, ModalFocusTrapContext } from "@/components/modal/ModalFocusTrapContext";
 import { useIsMobile } from "@/hooks/useMediaQuery";
@@ -37,6 +38,8 @@ export interface PickerProps {
 
 interface PickerPanel {
   close: () => void;
+  /** 고른 값을 알리고 닫는다. 알리는 자리에서 모달을 열 수 있게 포커스를 먼저 버튼으로 돌려준다. */
+  apply: (report: () => void) => void;
   isMobile: boolean;
   /** 열릴 때 포커스할 칸에 붙인다. */
   initialFocusRef: RefObject<HTMLButtonElement | null>;
@@ -92,8 +95,14 @@ export function Picker({ children, disabled = false, disableMobileSheet, title, 
   ]);
   const triggerRef = useMergeRefs([refs.setReference, getRef(trigger)]);
 
+  const returnFocus = useReturnFocus(context);
   const close = () => setIsRequested(false);
-  const panel = isOpen && content({ close, isMobile, initialFocusRef });
+  const apply = (report: () => void) => {
+    returnFocus.returnNow();
+    report();
+    close();
+  };
+  const panel = isOpen && content({ close, apply, isMobile, initialFocusRef });
   return (
     <>
       {cloneElement(trigger, {
@@ -110,7 +119,7 @@ export function Picker({ children, disabled = false, disableMobileSheet, title, 
       ) : (
         isOpen && (
           <FloatingPortal>
-            <FloatingFocusManager context={context} modal={false} initialFocus={movesFocus ? initialFocusRef : -1}>
+            <FloatingFocusManager context={context} modal={false} initialFocus={movesFocus ? initialFocusRef : -1} returnFocus={returnFocus.target}>
               <div
                 {...slot("picker-panel")}
                 ref={refs.setFloating}

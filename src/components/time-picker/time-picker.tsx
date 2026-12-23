@@ -68,15 +68,12 @@ export function TimePicker({ value, onValueChange, precision, ...props }: TimePi
       title="시간 선택"
       // 포커스를 받으면 목록이 바로 펼쳐지므로 열 때 옮기지 않는다.
       movesFocus={false}
-      content={({ close }) => (
+      content={({ close, apply }) => (
         <TimePanel
           initialValue={value}
           precision={precision}
           onClose={close}
-          onApply={(next) => {
-            onValueChange?.(next);
-            close();
-          }}
+          onApply={(next) => apply(() => onValueChange?.(next))}
         />
       )}
     />

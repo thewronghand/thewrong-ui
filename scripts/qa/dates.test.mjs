@@ -254,6 +254,28 @@ describe("버튼", () => {
     }));
 });
 
+describe("고르자마자 여는 모달", () => {
+  for (const [label, viewport] of [["popover", DESKTOP], ["시트", MOBILE]])
+    for (const name of ["날짜", "기간", "월", "월 기간", "시각"])
+      it(`${label}, ${name}: 포커스가 모달에 머물고, 닫으면 피커의 버튼으로 돌아온다`, () =>
+        onPage(
+          async (page) => {
+            await open(page, `${name} 고르고 모달`);
+            if (name === "월") await dialog(page).getByRole("button", { name: "2026년 12월" }).click();
+            else await button(page, "적용").click();
+            const modal = page.getByRole("dialog", { name: "고른 뒤 모달" });
+            await modal.waitFor();
+            await expect.poll(() => page.getByRole("dialog").count()).toBe(1);
+            await page.waitForTimeout(300); // 포커스를 되돌리는 일은 피커가 사라진 뒤에 일어난다.
+            expect(await modal.evaluate((node) => node.contains(document.activeElement))).toBe(true);
+            await page.keyboard.press("Escape");
+            await closed(page);
+            await expect.poll(() => focused(page)).toBe(`${name} 고르고 모달`);
+          },
+          { viewport },
+        ));
+});
+
 describe("날짜 제한", () => {
   it("min과 max 밖으로 옮기지 않고, 빠진 날은 지나가되 고르지 않는다", () =>
     onPage(async (page) => {
@@ -369,7 +391,13 @@ describe("모바일 시트", () => {
 describe("axe", () => {
   const check = async (page, name) => {
     const violations = await page.evaluate(async () => {
-      const result = await window.axe.run(document, { rules: { region: { enabled: false } } });
+      const result = await window.axe.run(document, {
+        rules: {
+          region: { enabled: false },
+          // 보이는 "24"와 이름 "24일"을 다른 낱말로 본다. 한국어 이름에는 맞지 않는 실험 규칙이다.
+          "label-content-name-mismatch": { enabled: false },
+        },
+      });
       return result.violations.map(({ id, impact, nodes }) => `${impact} ${id}: ${nodes.map((node) => node.html.slice(0, 160)).join(" | ")}`);
     });
     expect(violations, name).toEqual([]);

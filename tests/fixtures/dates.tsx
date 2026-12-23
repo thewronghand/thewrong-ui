@@ -38,6 +38,22 @@ function OwnTrigger() {
   );
 }
 
+/** 고르자마자 모달을 연다. */
+function OpensModal() {
+  const [isOpen, setIsOpen] = useState(false);
+  const show = () => setIsOpen(true);
+  return (
+    <>
+      <DatePicker value="2026-12-24" onValueChange={show}><Button>날짜 고르고 모달</Button></DatePicker>
+      <DateRangePicker value={{ from: "2026-12-24", to: "2026-12-26" }} onValueChange={show}><Button>기간 고르고 모달</Button></DateRangePicker>
+      <MonthPicker value={{ year: 2026, month: 12 }} onValueChange={show}><Button>월 고르고 모달</Button></MonthPicker>
+      <MonthRangePicker value={{ from: { year: 2026, month: 10 }, to: { year: 2026, month: 12 } }} onValueChange={show}><Button>월 기간 고르고 모달</Button></MonthRangePicker>
+      <TimePicker value="14:30" precision="minute" onValueChange={show}><Button>시각 고르고 모달</Button></TimePicker>
+      <Modal open={isOpen} onOpenChange={setIsOpen} title="고른 뒤 모달"><Button>확인</Button></Modal>
+    </>
+  );
+}
+
 function Page() {
   const [isOpen, setIsOpen] = useState(false);
   const [sent, setSent] = useState("");
@@ -52,6 +68,7 @@ function Page() {
       <Held name="하루" initial="2026-12-24">{(value, onValueChange) => <DatePicker {...{ value, onValueChange }}><Button>하루</Button></DatePicker>}</Held>
       <Held name="제한" initial="2026-12-24">{(value, onValueChange) => <DatePicker {...{ value, onValueChange, ...LIMITS }}><Button>제한</Button></DatePicker>}</Held>
       <OwnTrigger />
+      <OpensModal />
       <DatePicker value="0026-12-24"><Button>두 자리 해</Button></DatePicker>
       <DateRangePicker value={{ from: "2026-12-24", to: null }} max="2026-12-31"><Button>끝난 기간</Button></DateRangePicker>
       <MonthRangePicker value={{ from: { year: 2026, month: 12 }, to: null }} max={{ year: 2026, month: 12 }}><Button>끝난 월 기간</Button></MonthRangePicker>

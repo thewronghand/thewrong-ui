@@ -27,7 +27,7 @@ export function DatePicker({ value, onValueChange, min, max, isDateDisabled, ...
     <Picker
       {...props}
       title="날짜 선택"
-      content={({ close, initialFocusRef }) => (
+      content={({ close, apply, initialFocusRef }) => (
         <DatePickerBody
           initialValue={value}
           min={min}
@@ -35,10 +35,7 @@ export function DatePicker({ value, onValueChange, min, max, isDateDisabled, ...
           isDateDisabled={isDateDisabled}
           initialFocusRef={initialFocusRef}
           onClose={close}
-          onApply={(date) => {
-            onValueChange?.(date);
-            close();
-          }}
+          onApply={(date) => apply(() => onValueChange?.(date))}
         />
       )}
     />

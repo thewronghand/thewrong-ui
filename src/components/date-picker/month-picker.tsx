@@ -15,16 +15,13 @@ export function MonthPicker({ value, onValueChange, min, max, ...props }: MonthP
     <Picker
       {...props}
       title="월 선택"
-      content={({ close, initialFocusRef }) => (
+      content={({ apply, initialFocusRef }) => (
         <MonthGrid
           from={value ?? null}
           min={min}
           max={max}
           initialFocusRef={initialFocusRef}
-          onSelect={(month) => {
-            onValueChange?.(month);
-            close();
-          }}
+          onSelect={(month) => apply(() => onValueChange?.(month))}
         />
       )}
     />

@@ -28,17 +28,14 @@ export function DateRangePicker({ value, onValueChange, min, max, isDateDisabled
     <Picker
       {...props}
       title="기간 선택"
-      content={({ close, isMobile, initialFocusRef }) => (
+      content={({ close, apply, isMobile, initialFocusRef }) => (
         <DateRangeBody
           value={value}
           limits={{ min, max, isDateDisabled }}
           monthCount={isMobile ? 1 : 2}
           initialFocusRef={initialFocusRef}
           onClose={close}
-          onApply={(range) => {
-            onValueChange?.(range);
-            close();
-          }}
+          onApply={(range) => apply(() => onValueChange?.(range))}
         />
       )}
     />

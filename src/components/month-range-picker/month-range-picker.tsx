@@ -25,17 +25,14 @@ export function MonthRangePicker({ value, onValueChange, min, max, ...props }: M
     <Picker
       {...props}
       title="월 기간 선택"
-      content={({ close, isMobile, initialFocusRef }) => (
+      content={({ close, apply, isMobile, initialFocusRef }) => (
         <MonthRangeBody
           value={value}
           limits={{ min, max }}
           yearCount={isMobile ? 1 : 2}
           initialFocusRef={initialFocusRef}
           onClose={close}
-          onApply={(range) => {
-            onValueChange?.(range);
-            close();
-          }}
+          onApply={(range) => apply(() => onValueChange?.(range))}
         />
       )}
     />

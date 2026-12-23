@@ -32,6 +32,7 @@
 - 날짜, 월, 시각 피커의 버튼을 감싸던 요소에 열림 상태가 붙어 axe에서 critical 오류가 나던 것을 고쳤다. 이제 감싸는 요소 없이 버튼에 바로 붙는다.
 - 달력을 열면 고른 날로 포커스가 옮겨 가고, 닫으면 버튼으로 돌아온다. 모바일 시트는 포커스를 가둔다.
 - `Modal` 안에서 피커를 열고 ESC를 누르면 피커만 닫힌다.
+- 피커에서 고르자마자 모달을 열면 포커스가 모달 밖에 남거나, 모달을 닫은 뒤 사라지던 것을 고쳤다.
 - 달을 넘길 때 달력의 높이가 바뀌어 버튼이 움직이던 것을 고쳤다.
 
 ### 앱에서 바꿀 것
@@ -46,9 +47,6 @@
 
   `ResponsiveOverlay`는 이전 이름 `isOpen`을 받지 않으므로 `open`으로 적는다.
 - `Drawer`의 `children`에 넣은 `ModalSubView`는 `subView`로 옮긴다. 그대로 두면 본문과 함께 스크롤되고 머리글을 덮지 않는다.
-- `useBottomSheetDrag`가 `dragControls`, `handleDragEnd`, `startDrag` 대신 `sheetProps`와 `handleProps`를 돌려준다. 각각 시트와 손잡이에 펼친다.
-- 테마에서 `modal-handle`, `drawer-handle` 이름표는 `bottom-sheet-handle`로 바꾼다. 바텀시트일 때는 `modal`, `drawer`가 아니라 `bottom-sheet` 이름표가 붙으므로, 시트의 모양을 바꿨다면 그 규칙도 옮긴다.
-- 테마 토큰 `--carousel-steps`는 `--motion-steps`로 바꾼다.
 - 날짜 컴포넌트의 이전 이름을 지웠다.
 
   | 이전 | 이후 | 컴포넌트 |
@@ -60,6 +58,9 @@
 - 날짜, 월, 시각 피커의 `children`에는 버튼 하나만 넣는다. 직접 만든 버튼은 받은 props와 `ref`를 안쪽 버튼에 넘겨야 한다. 감싸는 요소가 없어졌으므로 `TimePicker`의 `referenceClassName`도 지웠다. 폭은 버튼에 준다.
 - 모바일의 날짜, 월, 시각 시트는 `BottomSheet`로 바뀌어 제목과 닫기 버튼이 보인다. 테마에서 `picker-panel`의 `sheet`와 `picker-backdrop` 이름표는 `bottom-sheet`, `bottom-sheet-backdrop`으로 바꾼다. `picker-apply`, `picker-cancel`은 없어지고 `button`을 따른다.
 - `picker-day-marker`는 고르지 않은 날에도 붙는다. 고른 날의 모양만 바꾸려면 `selected`에 적는다.
+- `useBottomSheetDrag`가 `dragControls`, `handleDragEnd`, `startDrag` 대신 `sheetProps`와 `handleProps`를 돌려준다. 각각 시트와 손잡이에 펼친다.
+- 테마에서 `modal-handle`, `drawer-handle` 이름표는 `bottom-sheet-handle`로 바꾼다. 바텀시트일 때는 `modal`, `drawer`가 아니라 `bottom-sheet` 이름표가 붙으므로, 시트의 모양을 바꿨다면 그 규칙도 옮긴다.
+- 테마 토큰 `--carousel-steps`는 `--motion-steps`로 바꾼다.
 
 ## 0.16.0
 
