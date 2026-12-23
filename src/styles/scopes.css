@@ -177,6 +177,12 @@
   --radius-sheet: var(--p-radius-3);
   --radius-tooltip: var(--p-radius-1);
   --radius-level-meter: var(--p-radius-full);
+  --slider-track-height: 4px;
+  --slider-track-radius: var(--p-radius-full);
+  --slider-thumb-width: 16px;
+  --slider-thumb-height: 16px;
+  --slider-thumb-radius: var(--p-radius-full);
+  --slider-mark-height: 12px;
   --text-xs: var(--p-text-xs);
   --text-xs--line-height: var(--p-text-xs--line-height);
   --text-sm: var(--p-text-sm);
@@ -300,6 +306,12 @@
   --shadow-surface-src: 0 2px 4px rgba(0, 0, 0, 0.08);
   --shadow-overlay-src: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
   --shadow-tooltip-src: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  --slider-track-filled: initial;
+  --slider-track-rest: initial;
+  --slider-track-pattern: initial;
+  --slider-thumb-border: initial;
+  --slider-thumb-background: initial;
+  --slider-mark: initial;
 }
 
 :where([data-theme] [data-theme]):where(.dark, .dark *):where(:not(.dark .light, .dark .light *), .dark .light .dark, .dark .light .dark *) {

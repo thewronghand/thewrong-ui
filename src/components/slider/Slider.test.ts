@@ -46,7 +46,7 @@ describe("Slider 컴포넌트", () => {
         ? ".ui-slider::-webkit-slider-runnable-track"
         : ".ui-slider::-moz-range-track";
       expect(rule(selector)).toMatch(
-        /background:\s*linear-gradient\(\s*to right,\s*var\(--color-primary-fg\)\s+var\(--slider-fill\),\s*var\(--color-icon-secondary\)\s+var\(--slider-fill\)\s*\)\s*;/,
+        /background:\s*linear-gradient\(\s*to right,\s*var\(--slider-track-filled, var\(--color-primary-fg\)\)\s+var\(--slider-fill\),\s*var\(--slider-track-rest, var\(--color-icon-secondary\)\)\s+var\(--slider-fill\)\s*\),/,
       );
     });
 
@@ -55,8 +55,8 @@ describe("Slider 컴포넌트", () => {
         ? ".ui-slider::-webkit-slider-thumb"
         : ".ui-slider::-moz-range-thumb";
       const thumb = rule(selector);
-      expect(thumb).toMatch(/border:\s*2px\s+solid\s+var\(--color-primary-fg\)\s*;/);
-      expect(thumb).toMatch(/background:\s*var\(--color-bg-surface\)\s*;/);
+      expect(thumb).toMatch(/border:\s*2px\s+solid\s+var\(--slider-thumb-border, var\(--color-primary-fg\)\)\s*;/);
+      expect(thumb).toMatch(/background:\s*var\(--slider-thumb-background, var\(--color-bg-surface\)\)\s*;/);
     });
   }
 });

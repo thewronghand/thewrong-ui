@@ -82,5 +82,20 @@ export const VolumeWithDecimalInput: Story = {
   },
 };
 
+/** 테마가 바꾸는 것을 한 번에 본다. 도구 모음에서 테마를 바꿔 확인한다. */
+export const 상태: Story = {
+  render: () => (
+    <div className="grid w-80 max-w-full grid-cols-[5rem_1fr] items-center gap-x-4 gap-y-3 text-sm text-fg-default">
+      <span>기본</span><Slider aria-label="기본" defaultValue={45} />
+      <span>눈금</span><Slider aria-label="눈금" defaultValue={30} snapPoints={[0, 50, 100]} />
+      <span>눈금 위</span><Slider aria-label="눈금 위" defaultValue={50} snapPoints={[50]} />
+      <span>처음</span><Slider aria-label="처음" defaultValue={0} />
+      <span>끝</span><Slider aria-label="끝" defaultValue={100} />
+      <span>좁은 폭</span><Slider aria-label="좁은 폭" className="w-12" defaultValue={60} />
+      <span>비활성</span><Slider aria-label="비활성" defaultValue={45} disabled />
+    </div>
+  ),
+};
+
 // 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
 export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };

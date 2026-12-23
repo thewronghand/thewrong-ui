@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildThemeCss, describeContrastProblem } from "@/theme";
+import { buildThemeCss, describeContrastProblem, ICONS } from "@/theme";
 
 import { contrast } from "@/theme/color";
 import type { ContrastProblem } from "@/theme/contrast";
@@ -22,5 +22,10 @@ describe("완성된 테마", () => {
     const { tokens } = themes.carrot.conditions!.find(({ when }) => when.contrast === "more")!;
     const colors = ["--color-primary", "--color-primary-hover", "--color-primary-active"] as const;
     for (const color of colors) expect(contrast("#ffffff", tokens![color] as string), color).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("terminal은 아이콘을 빠짐없이 12칸 도트 그림으로 바꾼다", () => {
+    expect(Object.keys(themes.terminal.icons!).sort()).toEqual([...ICONS].sort());
+    for (const [name, svg] of Object.entries(themes.terminal.icons!)) expect(svg, name).toContain('viewBox="0 0 12 12"');
   });
 });

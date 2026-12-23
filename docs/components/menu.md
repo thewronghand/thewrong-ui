@@ -45,7 +45,7 @@ import { Menu } from "@thewrong/ui/menu";
 | `open` | `boolean` |  | 열림(제어). |
 | `defaultOpen` | `boolean` | `false` |  |
 | `onOpenChange` | `(open: boolean) => void` |  |  |
-| `placement` | `"top" \| "bottom" \| "left" \| "right" \| "top-start" \| "top-end" \| "bottom-start" \| "bottom-end" \| "left-start" \| "left-end" \| "right-start" \| "right-end"` | `"bottom-start"` | 자리가 부족하면 반대쪽으로 뒤집는다. |
+| `placement` | `"top" \| "bottom" \| "left" \| "right" \| "top-end" \| "top-start" \| "bottom-end" \| "bottom-start" \| "left-end" \| "left-start" \| "right-end" \| "right-start"` | `"bottom-start"` | 자리가 부족하면 반대쪽으로 뒤집는다. |
 | `renderLink` | `RenderLink` |  | `href` 항목을 라우터 링크로 그린다. |
 | `className` | `string` |  | 패널에 병합하는 클래스. |
 

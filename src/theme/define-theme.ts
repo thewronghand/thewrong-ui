@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 
 import { normalizeHex } from "./color";
 import { generatedTokens } from "./declared-tokens";
-import { ICONS, type IconName } from "./icons";
+import { ICON_NAME, ICON_NAME_RULE, ICONS, type IconName } from "./icons";
 import { MOTION_PRESETS, RADIUS_PRESETS, type MotionPreset, type RadiusPreset, type TextScale } from "./shape";
 import { SLOTS, type OpenSlotName, type SlotDefinition, type SlotName, type SlotSelector } from "./slots";
 import { THEME_TOKENS, type ThemeToken } from "./tokens";
@@ -87,6 +87,8 @@ export interface ThemeInput {
   variants?: VariantStyles;
   /** 아이콘을 바꾼다. 값은 `<svg …>…</svg>` 문자열이고 글자색을 따른다. */
   icons?: { [I in IconName]?: string };
+  /** 앱이 `createIcon`으로 등록한 아이콘의 그림. 키는 `createIcon`에 준 이름이고 값은 `icons`와 같다. */
+  appIcons?: Readonly<Record<string, string>>;
   /** 화면 폭, 입력 장치, 대비 설정에 따라 덮을 값. */
   conditions?: readonly ThemeCondition[];
 }
@@ -96,7 +98,7 @@ export type Theme = Readonly<Omit<ThemeInput, "extends">> & { readonly [validate
 
 const BUILT_IN_THEMES = ["quiet", "high-contrast", "default"];
 const SEEDS = ["accent", "neutral", "success", "warning", "error", "info"] as const;
-const INPUT_KEYS = ["name", "extends", ...SEEDS, "radius", "font", "text", "motion", "tokens", "components", "variants", "icons", "conditions"];
+const INPUT_KEYS = ["name", "extends", ...SEEDS, "radius", "font", "text", "motion", "tokens", "components", "variants", "icons", "appIcons", "conditions"];
 const CONDITION_KEYS = ["when", "radius", "text", "tokens", "components"];
 
 function distance(first: string, second: string): number {
@@ -213,9 +215,14 @@ function checkVariants(variants: VariantStyles): void {
   }
 }
 
-function checkIcons(icons: object): void {
-  for (const [name, svg] of Object.entries(icons)) {
+function checkIcons(icons: object, appIcons: object): void {
+  for (const name of Object.keys(icons))
     if (!(ICONS as readonly string[]).includes(name)) throw unknown("아이콘", name, ICONS);
+  for (const name of Object.keys(appIcons)) {
+    if (!ICON_NAME.test(name)) throw new Error(`앱 아이콘 "${name}": ${ICON_NAME_RULE}`);
+    if ((ICONS as readonly string[]).includes(name)) throw new Error(`앱 아이콘 "${name}": 라이브러리에 있는 이름입니다. icons에 적습니다.`);
+  }
+  for (const [name, svg] of [...Object.entries(icons), ...Object.entries(appIcons)]) {
     if (typeof svg !== "string" || !/^\s*<svg[\s>][\s\S]*<\/svg>\s*$/.test(svg)) throw new Error(`아이콘 "${name}": <svg …>…</svg> 문자열로 적습니다.`);
     if (!/viewBox=/.test(svg)) throw new Error(`아이콘 "${name}": 크기를 맞출 수 있게 viewBox를 적습니다.`);
   }
@@ -273,6 +280,7 @@ function inherit({ extends: base, ...own }: ThemeInput): Omit<ThemeInput, "exten
     components: mergeDeep(rest.components, own.components),
     variants: mergeDeep(rest.variants, own.variants),
     icons: mergeDeep(rest.icons, own.icons),
+    appIcons: mergeDeep(rest.appIcons, own.appIcons),
     conditions: [...(rest.conditions ?? []), ...(own.conditions ?? [])],
   } as Omit<ThemeInput, "extends">;
   return Object.fromEntries(Object.entries(merged).filter(([, value]) => value !== undefined));
@@ -319,7 +327,7 @@ export function defineTheme(input: ThemeInput): Theme {
     }
   checkTokens(input.tokens ?? {});
   checkVariants(input.variants ?? {});
-  checkIcons(input.icons ?? {});
+  checkIcons(input.icons ?? {}, input.appIcons ?? {});
 
   const theme = inherit(input);
   checkComponents(theme.components ?? {}, theme.variants);

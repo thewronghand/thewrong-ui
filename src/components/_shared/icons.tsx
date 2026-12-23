@@ -45,19 +45,15 @@ import {
   type LucideIcon,
   type LucideProps,
 } from "lucide-react";
-import { forwardRef } from "react";
 
+import { createIcon } from "@/components/icon/create-icon";
 import type { IconName } from "@/theme/icons";
 
 /**
  * 컴포넌트가 쓰는 아이콘. 테마의 `icons`가 바꿀 수 있게 `data-icon`을 붙인다.
  * 새 아이콘은 src/theme/icons.ts에 이름을 등록하고 여기에 더한다. lucide-react를 직접 불러오지 않는다.
  */
-function themed(name: IconName, Icon: LucideIcon) {
-  const Themed = forwardRef<SVGSVGElement, LucideProps>((props, ref) => <Icon data-icon={name} {...props} ref={ref} />);
-  Themed.displayName = `Icon(${name})`;
-  return Themed;
-}
+const themed = (name: IconName, Icon: LucideIcon) => createIcon<LucideProps>(name, Icon);
 
 export const ArrowDown = /* @__PURE__ */ themed("arrow-down", LucideArrowDown);
 export const ArrowLeft = /* @__PURE__ */ themed("arrow-left", LucideArrowLeft);

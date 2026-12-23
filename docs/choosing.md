@@ -22,6 +22,8 @@
 | 보일 것이 없는 자리 | `EmptyState` |
 | 일반 버튼, 문장 속 링크 | `Button`, `appearance="link"` |
 | 아이콘만 있는 버튼 | `IconButton` |
+| 테마를 따르는 아이콘 | `Icon`, 목록에 없는 아이콘은 `createIcon`으로 등록 |
+| 테마를 따르는 아이콘, 앱의 아이콘 등록 | `Icon`, `createIcon` |
 | 켜고 끄는 서식·고정 버튼 | `ToggleButton`, 설정이면 `Switch` |
 | 모양을 직접 정하는 조작부 | `UnstyledButton` |
 | 폼의 한 줄 입력 | `Input` |

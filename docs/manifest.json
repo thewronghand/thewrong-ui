@@ -474,6 +474,19 @@
       ]
     },
     {
+      "name": "icon",
+      "title": "Icon",
+      "category": "표시",
+      "summary": "테마를 따르는 아이콘. 앱의 아이콘도 등록할 수 있다",
+      "specifier": "@thewrong/ui/icon",
+      "file": "docs/components/icon.md",
+      "peers": [],
+      "exports": [
+        "Icon",
+        "createIcon"
+      ]
+    },
+    {
       "name": "icon-button",
       "title": "IconButton",
       "category": "폼",
@@ -1227,6 +1240,7 @@
         "PALETTE_STEPS",
         "defineTheme",
         "ICONS",
+        "pixelIcon",
         "MOTION_PRESETS",
         "RADIUS_PRESETS"
       ]
