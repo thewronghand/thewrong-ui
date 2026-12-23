@@ -40,7 +40,7 @@ export function Calendar({ monthCount = 1, from, to = null, rules, onSelect, ini
   const [firstMonth, setFirstMonth] = useState(() => getFirstMonth(focused, monthCount, rules));
   /** 월을 고르는 중인 자리. */
   const [monthPanel, setMonthPanel] = useState<number | null>(null);
-  const { gridRef, focusCell } = useCellFocus();
+  const { gridProps, focusCell } = useCellFocus();
 
   const { min, max } = rules;
   const lastMonth = addMonths(firstMonth, monthCount - 1);
@@ -79,7 +79,7 @@ export function Calendar({ monthCount = 1, from, to = null, rules, onSelect, ini
   };
 
   return (
-    <div ref={gridRef} className="flex justify-center gap-8">
+    <div {...gridProps} className="flex justify-center gap-8">
       {Array.from({ length: monthCount }, (_, index) => {
         const month = addMonths(firstMonth, index);
         return (

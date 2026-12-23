@@ -114,6 +114,29 @@ describe("키보드", () => {
       { viewport: { width: 800, height: 340 } },
     ));
 
+  it("낮은 화면에서도 포커스한 날이 가려지지 않는다", async () => {
+    for (const viewport of [{ width: 800, height: 280 }, { width: 390, height: 340 }])
+      for (const reducedMotion of ["reduce", "no-preference"])
+        await onPage(
+          async (page) => {
+            await page.evaluate(() => window.scrollTo(0, 40));
+            await open(page, "하루");
+            const isVisible = () =>
+              page.evaluate(() => {
+                const cell = document.activeElement.getBoundingClientRect();
+                const middle = cell.top + cell.height / 2;
+                return document.activeElement.role !== "dialog" && document.activeElement.contains(document.elementFromPoint(cell.left + cell.width / 2, middle));
+              });
+            await expect.poll(() => focused(page)).toBe("2026년 12월 24일 목요일");
+            await expect.poll(isVisible).toBe(true);
+            expect(await press(page, "ArrowDown")).toBe("2026년 12월 31일 목요일");
+            await expect.poll(isVisible).toBe(true);
+            expect(await page.evaluate(() => window.scrollY)).toBe(40);
+          },
+          { viewport, reducedMotion },
+        );
+  });
+
   it("해가 두 자리인 날에서 월을 골라도 해가 바뀌지 않는다", () =>
     onPage(async (page) => {
       await open(page, "두 자리 해");

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
 
 import { ChevronDown, ChevronLeft, ChevronRight } from "@/components/_shared/icons";
 import { slot } from "@/components/_shared/slot";
@@ -18,7 +18,15 @@ export function useCellFocus() {
   useLayoutEffect(() => {
     if (request > 0) gridRef.current?.querySelector<HTMLElement>('[role="gridcell"] > [tabindex="0"]')?.focus({ preventScroll: true });
   }, [request]);
-  return { gridRef, focusCell: () => setRequest((count) => count + 1) };
+  return {
+    /** 격자를 감싸는 요소에 펼친다. */
+    gridProps: {
+      ref: gridRef,
+      // 낮은 화면에서는 패널 안이 스크롤된다. 포커스한 칸이 가려져 있으면 보이게 한다.
+      onFocus: (event: FocusEvent<HTMLElement>) => event.target.scrollIntoView({ block: "nearest" }),
+    },
+    focusCell: () => setRequest((count) => count + 1),
+  };
 }
 
 interface PanelHeaderProps {

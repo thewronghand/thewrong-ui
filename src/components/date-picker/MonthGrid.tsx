@@ -31,7 +31,7 @@ export function MonthGrid({ yearCount = 1, from, to = null, min, max, onSelect, 
     const last = max ? max.year - yearCount + 1 : focused.year;
     return Math.max(Math.min(focused.year, last), min?.year ?? -Infinity);
   });
-  const { gridRef, focusCell } = useCellFocus();
+  const { gridProps, focusCell } = useCellFocus();
 
   useLayoutEffect(() => {
     if (autoFocus) focusCell();
@@ -60,7 +60,7 @@ export function MonthGrid({ yearCount = 1, from, to = null, min, max, onSelect, 
 
   const years = Array.from({ length: yearCount }, (_, index) => firstYear + index);
   return (
-    <div ref={gridRef} className="flex justify-center gap-8">
+    <div {...gridProps} className="flex justify-center gap-8">
       {years.map((year, index) => (
         <div key={index} className={cn("w-75 min-w-0 sm:w-65", index > 0 && "relative before:absolute before:inset-y-0 before:-left-4 before:w-px before:bg-border-subtle")}>
           <PanelHeader
