@@ -113,7 +113,7 @@ function Controls() {
         </Row>
       </Col>
       <Modal open={open === "modal"} onOpenChange={close} title="Order note"><div className="p-6"><Textarea aria-label="Note" placeholder="Leave a note" /></div></Modal>
-      <Drawer open={open === "drawer"} onOpenChange={close} title="Order details"><DescriptionList items={ORDER} /></Drawer>
+      <Drawer open={open === "drawer"} onOpenChange={close} title="Order details" padding="medium"><DescriptionList items={ORDER} /></Drawer>
       <CommandPalette open={open === "palette"} onOpenChange={close} groups={[{ label: "Go to", items: [{ value: "home", label: "Home", icon: <Icon name="house" />, onSelect: noop }, { value: "set", label: "Settings", icon: <Icon name="settings" />, onSelect: noop }] }]} />
     </Card>
   );

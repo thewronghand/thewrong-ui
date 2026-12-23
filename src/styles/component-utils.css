@@ -294,6 +294,16 @@
 /* 넘긴 방향(--motion-from)에서 살짝 밀려 들어온다. */
 .ui-motion-shift { animation: ui-shift-in calc(200ms * var(--motion-scale)) var(--ease-control); }
 
+/* 토스트. 자리를 옮기는 바깥 상자의 시간은 react-hot-toast가 인라인으로 적으므로 !important로 덮는다. */
+.ui-toaster > div { transition-duration: calc(230ms * var(--motion-scale)) !important; }
+.ui-toast { animation: ui-toast-in calc(350ms * var(--motion-scale)) cubic-bezier(0.21, 1.02, 0.73, 1) forwards; }
+.ui-toast[data-closing] { animation: ui-toast-out calc(400ms * var(--motion-scale)) cubic-bezier(0.06, 0.71, 0.55, 1) forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .ui-toaster > div { transition-duration: 0s !important; }
+  .ui-toast { animation-name: ui-fade-in !important; }
+  .ui-toast[data-closing] { animation-name: ui-fade-out !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   [class*="ui-motion-"],
   [data-closing] > .ui-motion-rise { animation: none !important; }
@@ -311,5 +321,9 @@
 @keyframes ui-rise-out { to { opacity: 0; translate: 0 8px; scale: 0.9; } }
 @keyframes ui-reveal-in { from { opacity: 0; grid-template-rows: 0fr; } to { grid-template-rows: 1fr; } }
 @keyframes ui-reveal-out { from { grid-template-rows: 1fr; } to { opacity: 0; grid-template-rows: 0fr; } }
+@keyframes ui-toast-in { from { transform: translate3d(0, -200%, 0) scale(0.6); opacity: 0.5; } to { transform: translate3d(0, 0, 0) scale(1); } }
+@keyframes ui-toast-out { from { transform: translate3d(0, 0, -1px) scale(1); } to { transform: translate3d(0, -150%, -1px) scale(0.6); opacity: 0; } }
+/* 아래에서 글자 세 줄만큼 올라온다. steps(3)과 함께 쓰면 한 줄씩 움직인다. */
+@keyframes ui-lines-in { from { transform: translateY(3lh); } }
 @keyframes ui-shift-in { from { opacity: 0; translate: var(--motion-from, 24px) 0; } }
 }

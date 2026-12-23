@@ -1,5 +1,5 @@
 import { CircleCheck, CircleX, Info, Loader2 } from "@/components/_shared/icons";
-import { ToastBar, Toaster, toast } from "react-hot-toast";
+import { Toaster, resolveValue, toast } from "react-hot-toast";
 
 import { slot } from "@/components/_shared/slot";
 import { useIsMobile } from "@/hooks";
@@ -8,6 +8,14 @@ import { cn } from "@/lib/utils";
 export interface ToastProviderProps {
   children?: React.ReactNode;
 }
+
+const TYPE_ICON = { success: CircleCheck, error: CircleX, loading: Loader2, blank: Info };
+const TYPE_ICON_CLASS = {
+  success: "text-toast-tone-success",
+  error: "text-toast-tone-danger",
+  loading: "animate-spin text-fg-toast",
+  blank: "text-toast-tone-info",
+};
 
 /**
  * ToastProvider — 토스트 디자인이 적용된 react-hot-toast Toaster 래퍼.
@@ -47,98 +55,63 @@ export function ToastProvider({ children }: ToastProviderProps) {
           zIndex: "var(--z-toast)",
           ...(isMobile ? { top: "calc(16px + env(safe-area-inset-top))" } : {}),
         }}
-        toastOptions={{
-          duration: 3000,
-          style: {
-            background: "var(--color-bg-toast)",
-            color: "var(--color-fg-toast)",
-            borderRadius: "var(--radius-toast)",
-            padding: 0,
-            fontSize: isMobile ? "12px" : "14px",
-            fontWeight: 500,
-            width: "min(680px, calc(100vw - 32px))",
-            maxWidth: "none",
-          },
-        }}
+        containerClassName="ui-toaster"
+        toastOptions={{ duration: 3000 }}
       >
-        {(t) => (
-          <ToastBar toast={t} style={{ ...t.style, padding: 0, width: "100%" }}>
-            {({ message }) => {
-              const iconSizeClass = isMobile ? "w-4 h-4" : "w-4.5 h-4.5";
-              const containerPaddingClass = isMobile
-                ? "px-3 py-3"
-                : "px-3 py-3.5";
-              const messageSizeClass = isMobile ? "text-xs" : "text-sm";
-              return (
-                <div
+        {(t) => {
+          const iconSizeClass = isMobile ? "w-4 h-4" : "w-4.5 h-4.5";
+          // 직접 그리는 토스트는 여기로 오지 않는다. 타입에만 남아 있다.
+          const type = t.type === "custom" ? "blank" : t.type;
+          const Icon = TYPE_ICON[type];
+          return (
+            <div
+              {...slot("toast", { type, closing: !t.visible })}
+              className={cn(
+                "pointer-events-auto flex w-[min(680px,calc(100vw-32px))] items-center rounded-toast bg-bg-toast leading-[1.3] font-medium text-fg-toast shadow-[0_3px_10px_rgba(0,0,0,0.1),0_3px_3px_rgba(0,0,0,0.05)] will-change-transform",
+                isMobile ? "px-3 py-3 text-[12px]" : "px-3 py-3.5 text-[14px]",
+                // 높이를 재기 전에는 쌓일 자리를 모른다.
+                t.height ? "ui-toast" : "opacity-0",
+                t.className,
+              )}
+              style={t.style}
+            >
+              <div className="flex items-center justify-center gap-2 flex-1 min-w-0">
+                <Icon
+                  {...slot("toast-icon", { type })}
+                  className={cn("shrink-0", iconSizeClass, TYPE_ICON_CLASS[type])}
+                  strokeWidth={2}
+                />
+                <span
+                  {...slot("toast-message", { type })}
                   className={cn(
-                    "flex items-center w-full",
-                    containerPaddingClass,
+                    isMobile ? "text-xs" : "text-sm",
+                    "text-fg-toast whitespace-pre-line min-w-0 break-keep wrap-break-word",
                   )}
                 >
-                  <div className="flex items-center justify-center gap-2 flex-1 min-w-0">
-                    <span className="shrink-0 flex items-center">
-                      {t.type === "success" && (
-                        <CircleCheck
-                          className={cn(
-                            iconSizeClass,
-                            "text-toast-tone-success",
-                          )}
-                          strokeWidth={2}
-                        />
-                      )}
-                      {t.type === "error" && (
-                        <CircleX
-                          className={cn(iconSizeClass, "text-toast-tone-danger")}
-                          strokeWidth={2}
-                        />
-                      )}
-                      {t.type === "loading" && (
-                        <Loader2
-                          className={cn(
-                            iconSizeClass,
-                            "animate-spin text-fg-toast",
-                          )}
-                          strokeWidth={2}
-                        />
-                      )}
-                      {t.type === "blank" && (
-                        <Info
-                          className={cn(iconSizeClass, "text-toast-tone-info")}
-                          strokeWidth={2}
-                        />
-                      )}
-                    </span>
-                    <span
-                      className={cn(
-                        messageSizeClass,
-                        "text-fg-toast whitespace-pre-line min-w-0 break-keep wrap-break-word",
-                      )}
-                    >
-                      {message}
-                    </span>
+                  <div {...t.ariaProps} className="mx-2.5 my-1 flex flex-auto justify-center whitespace-pre-line">
+                    {resolveValue(t.message, t)}
                   </div>
-                  {t.type !== "loading" && (
-                    <button
-                      {...slot("toast-close")}
-                      type="button"
-                      onClick={() => toast.dismiss(t.id)}
-                      className="ml-2 shrink-0 text-fg-toast-muted hover:text-fg-toast-hover transition-colors cursor-pointer"
-                      aria-label="닫기"
-                    >
-                      <CircleX
-                        className={iconSizeClass}
-                        fill="currentColor"
-                        stroke="var(--color-bg-toast)"
-                        strokeWidth={2}
-                      />
-                    </button>
-                  )}
-                </div>
-              );
-            }}
-          </ToastBar>
-        )}
+                </span>
+              </div>
+              {t.type !== "loading" && (
+                <button
+                  {...slot("toast-close")}
+                  type="button"
+                  onClick={() => toast.dismiss(t.id)}
+                  className="ml-2 shrink-0 text-fg-toast-muted hover:text-fg-toast-hover transition-colors cursor-pointer"
+                  aria-label="닫기"
+                >
+                  <CircleX
+                    className={iconSizeClass}
+                    fill="currentColor"
+                    stroke="var(--color-bg-toast)"
+                    strokeWidth={2}
+                  />
+                </button>
+              )}
+            </div>
+          );
+        }}
       </Toaster>
     </>
   );

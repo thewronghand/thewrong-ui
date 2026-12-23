@@ -2,6 +2,8 @@ import { useState, type ComponentPropsWithoutRef } from "react";
 import { createRoot } from "react-dom/client";
 
 import { Button, type ButtonVariant } from "@/components/button";
+import { Carousel } from "@/components/carousel";
+import { Checkbox } from "@/components/checkbox";
 import { Chip } from "@/components/chip";
 import { Menu } from "@/components/menu";
 import { createIcon } from "@/components/icon";
@@ -9,6 +11,7 @@ import { Modal } from "@/components/modal";
 import { RangeSlider } from "@/components/range-slider";
 import { Slider } from "@/components/slider";
 import { ThemeScope } from "@/components/theme-scope";
+import { ToastProvider, toast } from "@/components/toast";
 import "@/styles/index.css";
 import { buildThemeCss, defineTheme, pixelIcon } from "@/theme";
 
@@ -40,6 +43,12 @@ const themes = [
     name: "slim",
     components: { slider: { base: { ...slim, ":disabled": { "--slider-track-filled": "#008800" } } }, "range-slider": { base: slim, disabled: { "--slider-track-filled": "#008800" } } },
     appIcons: { "skip-back": pixelIcon("#.\n##") },
+  }),
+  defineTheme({
+    name: "steps",
+    motion: "none",
+    components: { carousel: { base: { "--carousel-steps": "4" } }, toast: { "type:error": { letterSpacing: "2px" } } },
+    icons: { check: '<svg viewBox="0 0 24 24"><path d="M0 0h24v24H0z"/></svg>' },
   }),
   defineTheme({ name: "still", motion: "none", conditions: [{ when: { width: { below: 640 } }, text: { base: 20 } }] }),
 ];
@@ -102,6 +111,13 @@ function Page() {
         <RangeSlider id="slim-range-off" aria-label="비활성 구간" defaultValue={[20, 80]} disabled />
         <ThemeScope theme="default"><Slider id="slim-default" aria-label="기본" defaultValue={50} /></ThemeScope>
       </ThemeScope>
+      <ThemeScope theme="steps" style={{ width: 200 }}>
+        <Checkbox.Line aria-label="아이콘 테마 체크" />
+        <Carousel aria-label="끊어 넘기기"><p>하나</p><p>둘</p></Carousel>
+        <Button id="open-toast" onClick={() => toast.error("저장 실패", { id: "failed", duration: Infinity, style: { opacity: 0.9 } })}>토스트</Button>
+        <ToastProvider />
+      </ThemeScope>
+      <ThemeScope theme="still" style={{ width: 200 }}><Carousel aria-label="바로 넘기기"><p>하나</p><p>둘</p></Carousel></ThemeScope>
     </div>
   );
 }
