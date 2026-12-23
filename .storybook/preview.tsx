@@ -20,6 +20,7 @@ document.head.append(themeStyle);
 const withColorModeAndTheme: Decorator = (Story, context) => {
   const root = document.documentElement;
   root.classList.toggle("dark", context.globals.colorMode === "dark");
+  root.classList.add("ui-scrollbar"); // 캔버스의 스크롤바도 테마를 따른다.
   const theme = context.globals.theme;
   if (typeof theme === "string" && theme !== "default") {
     root.setAttribute("data-theme", theme);

@@ -274,7 +274,7 @@ export function Drawer({
                 </button>
               </div>
             )}
-            <div {...slot("drawer-body")} className={cn("flex-1 overflow-auto", PADDING_CLASS[padding])}>{children}</div>
+            <div {...slot("drawer-body")} className={cn("ui-scrollbar flex-1 overflow-auto", PADDING_CLASS[padding])}>{children}</div>
           </motion.div>
         )}
       </AnimatePresence>

@@ -231,7 +231,7 @@ export const MergedTable = forwardRef<HTMLDivElement, MergedTableProps<unknown>>
       >
         <LoadingSpinner message="" className="min-h-0" />
       </div>
-      <div ref={scrollContainerRef} className="scrollbar-table flex-1 overflow-auto bg-bg-page">
+      <div ref={scrollContainerRef} className="ui-scrollbar flex-1 overflow-auto bg-bg-page">
         {!hasRows ? (
           <TableStatus emptyMessage={emptyMessage} errorMessage={errorMessage} onRetry={onRetry} />
         ) : (

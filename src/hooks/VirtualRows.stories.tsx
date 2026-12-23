@@ -23,7 +23,7 @@ export const Default: Story = {
     return (
       <div
         ref={ref}
-        className="h-64 w-80 overflow-auto rounded-surface border border-border-subtle bg-bg-surface"
+        className="ui-scrollbar h-64 w-80 overflow-auto rounded-surface border border-border-subtle bg-bg-surface"
         aria-label="가상 행 목록"
       >
         <div style={{ height: topSpacerHeight }} />

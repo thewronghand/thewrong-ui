@@ -666,7 +666,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
                 )}
                 <div
                   ref={optionsScrollRef}
-                  className="max-h-72 overflow-y-auto py-1"
+                  className="ui-scrollbar max-h-72 overflow-y-auto py-1"
                 >
                   {filteredOptions.length === 0 ? (
                     <div className="px-3 py-4 text-center text-sm text-fg-subtle">

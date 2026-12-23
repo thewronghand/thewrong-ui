@@ -35,84 +35,6 @@
 }
 
 /*
-  ── 테이블 스크롤바 — 가운데 얇은 레일 + pill thumb ──────────────────────────
-  track: 6px 폭 중 가운데 2px 레일만 그린다. corner는 투명(다크에서 흰 코너가 튀지 않게).
-*/
-.scrollbar-table::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-.scrollbar-table::-webkit-scrollbar-track {
-  background: linear-gradient(
-    to right,
-    transparent calc(50% - 1px),
-    var(--color-bg-disabled) calc(50% - 1px),
-    var(--color-bg-disabled) calc(50% + 1px),
-    transparent calc(50% + 1px)
-  );
-  border-radius: 9999px;
-}
-
-.scrollbar-table::-webkit-scrollbar-track:horizontal {
-  background: linear-gradient(
-    to bottom,
-    transparent calc(50% - 1px),
-    var(--color-bg-disabled) calc(50% - 1px),
-    var(--color-bg-disabled) calc(50% + 1px),
-    transparent calc(50% + 1px)
-  );
-}
-
-.scrollbar-table::-webkit-scrollbar-thumb {
-  background: var(--color-border-default);
-  border-radius: 9999px;
-}
-
-.scrollbar-table::-webkit-scrollbar-thumb:hover {
-  background: var(--color-fg-subtle);
-}
-
-.scrollbar-table::-webkit-scrollbar-corner {
-  background: transparent;
-}
-
-/*
-  ── 브랜드 스크롤바 — 드롭다운 목록용 (date-picker 연·월 목록) ────────────────
-  테이블 스크롤바와 같은 레일 구조에 5px 폭, thumb는 브랜드 보더 색.
-*/
-.scrollbar-brand::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
-
-.scrollbar-brand::-webkit-scrollbar-track {
-  background: linear-gradient(
-    to right,
-    transparent calc(50% - 1px),
-    var(--color-bg-disabled) calc(50% - 1px),
-    var(--color-bg-disabled) calc(50% + 1px),
-    transparent calc(50% + 1px)
-  );
-  border-radius: 9999px;
-}
-
-.scrollbar-brand::-webkit-scrollbar-track:horizontal {
-  background: linear-gradient(
-    to bottom,
-    transparent calc(50% - 1px),
-    var(--color-bg-disabled) calc(50% - 1px),
-    var(--color-bg-disabled) calc(50% + 1px),
-    transparent calc(50% + 1px)
-  );
-}
-
-.scrollbar-brand::-webkit-scrollbar-thumb {
-  background: var(--color-primary-border);
-  border-radius: 9999px;
-}
-
-/*
   ── 테이블 density(2단) — 셀·헤더 세로 padding ───────────────────────────────
   스코프 클래스가 커스텀 프로퍼티를 재정의한다. 셀의 `paddingBlock: var(--table-cell-pad-y)`는
   가장 가까운 조상의 값을 받으므로 compact가 이긴다. default는 클래스 없음.
@@ -274,6 +196,47 @@
 .ui-range-slider .ui-slider { z-index: 1; }
 .ui-range-slider .ui-slider:focus { z-index: 2; }
 .ui-range-slider[data-disabled] { cursor: not-allowed; }
+
+/*
+ * 스크롤바. 모양은 semantic.css의 --scrollbar-* 토큰을 따른다. 색 토큰은 비어 있으면(initial) 여기 적은 색을 쓴다.
+ * scrollbar-color가 auto가 아니면 Chrome과 Safari가 ::-webkit-scrollbar를 무시한다. 물려받는 속성이라 여기서 되돌린다.
+ */
+.ui-scrollbar { scrollbar-color: auto; }
+.ui-scrollbar::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+}
+.ui-scrollbar::-webkit-scrollbar-track {
+  border-radius: var(--scrollbar-radius);
+  background: var(--scrollbar-track, transparent);
+}
+.ui-scrollbar::-webkit-scrollbar-thumb {
+  border-radius: var(--scrollbar-radius);
+  background: var(--scrollbar-thumb, var(--color-icon-secondary));
+}
+.ui-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover, var(--scrollbar-thumb, var(--color-fg-muted)));
+}
+/* 내용이 아주 길어도 잡을 수 있는 길이를 남긴다. */
+.ui-scrollbar::-webkit-scrollbar-thumb:vertical { min-height: 24px; }
+.ui-scrollbar::-webkit-scrollbar-thumb:horizontal { min-width: 24px; }
+.ui-scrollbar::-webkit-scrollbar-corner { background: transparent; }
+
+/* 고대비 모드는 배경색을 지워 막대가 사라진다. 시스템 색은 남는다. */
+@media (forced-colors: active) {
+  .ui-scrollbar {
+    --scrollbar-thumb: ButtonText;
+    --scrollbar-thumb-hover: Highlight;
+  }
+}
+
+/* Firefox는 색과 얇기만 바꿀 수 있다. */
+@supports not selector(::-webkit-scrollbar) {
+  .ui-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb, var(--color-icon-secondary)) transparent;
+  }
+}
 
 /*
  * 나타나고 사라지는 움직임. 닫히는 동안에는 use-presence가 data-closing을 붙인다.

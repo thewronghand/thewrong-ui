@@ -7,6 +7,7 @@
 | 화면의 한 부분만 다른 테마나 다크 | `ThemeScope` |
 | 회색과 상태 색, 모서리, 글꼴, 움직임, 컴포넌트 모양, 새 variant, 아이콘 | `defineTheme`. 사용법은 `npx @thewrong/ui docs theme` |
 | 토큰 몇 개 | 아래처럼 CSS 변수를 덮는다 |
+| 앱이 만든 스크롤 영역이나 페이지의 스크롤바 | `className="ui-scrollbar"`. 페이지는 `<html>`에 붙인다 |
 | 화면 하나의 폭과 여백 | `className` |
 
 강조색은 `--color-primary`만 덮지 말고 첫 번째 방법을 쓴다. hover, 포커스, 옅은 배경과 버튼 글자색까지 함께 맞춘다.

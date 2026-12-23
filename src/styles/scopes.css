@@ -183,6 +183,8 @@
   --slider-thumb-height: 16px;
   --slider-thumb-radius: var(--p-radius-full);
   --slider-mark-height: 12px;
+  --scrollbar-size: 8px;
+  --scrollbar-radius: var(--p-radius-full);
   --carousel-steps: 0;
   --text-xs: var(--p-text-xs);
   --text-xs--line-height: var(--p-text-xs--line-height);
@@ -313,6 +315,9 @@
   --slider-thumb-border: initial;
   --slider-thumb-background: initial;
   --slider-mark: initial;
+  --scrollbar-thumb: initial;
+  --scrollbar-thumb-hover: initial;
+  --scrollbar-track: initial;
 }
 
 :where([data-theme] [data-theme]):where(.dark, .dark *):where(:not(.dark .light, .dark .light *), .dark .light .dark, .dark .light .dark *) {

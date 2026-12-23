@@ -945,7 +945,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
               {/* searchable 모드는 트리거 input이 검색 역할을 하므로 패널 안 별도 검색창 없음. */}
               <div
                 ref={setOptionsScrollNode}
-                className="max-h-72 overflow-y-auto py-1"
+                className="ui-scrollbar max-h-72 overflow-y-auto py-1"
               >
                 {filteredOptions.length === 0 ? (
                   <div className="px-3 py-4 text-center text-sm text-fg-subtle">

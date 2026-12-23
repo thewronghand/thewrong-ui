@@ -353,7 +353,7 @@ export function Modal({
               <div
                 {...slot("modal-body")}
                 className={cn(
-                  "transform-[translateZ(0)] flex-1 overflow-y-auto overflow-x-hidden",
+                  "ui-scrollbar transform-[translateZ(0)] flex-1 overflow-y-auto overflow-x-hidden",
                   bodyPadded && "mx-1 sm:mx-4",
                 )}
               >
