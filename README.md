@@ -114,6 +114,8 @@ npm run test:unit  # Node와 실제 Chromium 상호작용 테스트
 
 `test:unit`의 상호작용 테스트는 기존 Playwright와 설치된 Chromium을 사용한다. 브라우저가 없으면 `npx playwright install chromium`으로 설치한다.
 
+`QA_BROWSER=firefox npm run test:browser`처럼 다른 엔진으로도 돌린다(`firefox`, `webkit`). PR에서는 세 엔진이 모두 돈다. `scripts/qa/accessibility.test.mjs`가 모든 예제를 테마마다 axe로 검사하고, 고대비 모드에서 켜진 상태와 포커스가 보이는지 본다.
+
 `llms.txt`, `docs/components/`, `docs/manifest.json`은 생성물이다. 컴포넌트를 추가하거나 props를 바꾸면 폴더의 `guide.md`와 JSDoc을 고치고 `npm run docs`를 실행한다. 소스와 다르면 `test:unit`이 실패한다.
 
 `guide.md`는 첫머리에 `title`, `category`(폼·오버레이·날짜·데이터·레이아웃·표시·내비게이션·유틸), `summary`를 적고, 본문에는 언제 쓰는지와 주의할 점만 적는다. props 표와 필요한 패키지는 코드에서 자동으로 뽑는다.

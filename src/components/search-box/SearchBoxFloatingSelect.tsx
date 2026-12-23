@@ -91,6 +91,7 @@ export function SearchBoxFloatingSelect({
         {...getReferenceProps()}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
+        aria-label={label}
         className={cn(
           "relative w-full border bg-bg-surface text-left transition-colors focus-visible:border-primary-indicator focus-visible:outline-hidden",
           heightClass,

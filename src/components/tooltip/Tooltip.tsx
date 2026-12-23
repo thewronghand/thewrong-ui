@@ -8,13 +8,14 @@ import {
   useFocus,
   useHover,
   useInteractions,
-  useRole,
 } from "@floating-ui/react";
-import { type ReactNode, useLayoutEffect, useState } from "react";
+import { type FocusEvent, type ReactNode, useId, useLayoutEffect, useState } from "react";
 
 import { FloatingPortal } from "@/components/_shared/floating-portal";
 import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
+
+const FOCUSABLE = "a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]:not([contenteditable='false'])";
 
 export interface TooltipProps {
   children: ReactNode;
@@ -27,10 +28,9 @@ export interface TooltipProps {
    * 트리거에 툴팁 연결(aria)도 붙이지 않는다. `0` 같은 숫자는 React가 그리는 값이라 내용으로 보고 연다.
    * 툴팁은 포인터를 받지 않으므로 버튼·링크 같은 상호작용 요소는 넣지 않는다(필요하면 `Popover`).
    *
-   * 설명 연결 제약: 열린 동안 `aria-describedby`는 children을 감싼 span에 붙는다. 포커스를 받는 것은
-   * children(버튼 등)이라 스크린리더가 포커스 시 이 설명을 읽는다는 보장은 없다(문자열·ReactNode 동일).
-   * 꼭 읽혀야 하는 정보는 툴팁에만 두지 말고 화면 텍스트나 children의 접근성 이름에 넣는다.
-   * 후속 과제: reference props를 children 요소에 직접 붙이는 방식(avocado의 `asChild`)으로 포커스 대상에 설명 연결.
+   * 설명은 열린 동안 `aria-describedby`로 이어진다. 붙는 곳은 children 안에서 포커스된 요소이고, 포커스가 없으면 첫 번째
+   * 포커스할 수 있는 요소다. 그런 요소가 없으면 children을 감싼 span이다. 이미 있던 설명은 남긴다.
+   * 열려야 읽히므로 꼭 알아야 하는 정보는 툴팁에만 두지 않는다.
    */
   content: ReactNode;
   /** 뜨는 방향. 공간이 부족하면 반대편으로 바뀐다. */
@@ -95,35 +95,57 @@ export function Tooltip({
   const hover = useHover(context, { delay: { open: delayMs, close: 0 } });
   const focus = useFocus(context);
   const dismiss = useDismiss(context);
-  const role = useRole(context, { role: "tooltip" });
+  const tooltipId = useId();
+  const [focused, setFocused] = useState<Element | null>(null);
+  const isShown = hasContent && isOpen;
 
   useLayoutEffect(() => {
     if (!hasContent) setIsOpen(false);
   }, [hasContent]);
 
+  // 스크린리더는 포커스된 요소의 설명만 읽는다. children이 props를 넘겨받지 않는 컴포넌트여도 이어지도록 DOM에서 잇는다.
+  useLayoutEffect(() => {
+    const wrapper = refs.domReference.current;
+    if (!isShown || !wrapper) return;
+    const target = focused && wrapper.contains(focused) ? focused : (wrapper.querySelector(FOCUSABLE) ?? wrapper);
+    const read = () => (target.getAttribute("aria-describedby") ?? "").split(/\s+/).filter((id) => id && id !== tooltipId);
+    target.setAttribute("aria-describedby", [...read(), tooltipId].join(" "));
+    return () => {
+      const rest = read();
+      if (rest.length > 0) target.setAttribute("aria-describedby", rest.join(" "));
+      else target.removeAttribute("aria-describedby");
+    };
+  }, [isShown, focused, tooltipId, refs]);
+
   const { getReferenceProps, getFloatingProps } = useInteractions([
     hover,
     focus,
     dismiss,
-    role,
   ]);
 
   return (
     <>
       <span
         ref={refs.setReference}
-        {...(hasContent ? getReferenceProps() : {})}
+        {...(hasContent
+          ? getReferenceProps({
+              onFocus: (event: FocusEvent) => setFocused(event.target),
+              onBlur: () => setFocused(null),
+            })
+          : {})}
         className="inline-flex"
       >
         {children}
       </span>
-      {hasContent && isOpen && (
+      {isShown && (
         <FloatingPortal>
           <div
             {...slot("tooltip")}
             ref={refs.setFloating}
             style={floatingStyles}
             {...getFloatingProps()}
+            id={tooltipId}
+            role="tooltip"
             className={cn(
               "z-floating pointer-events-none rounded-tooltip bg-bg-tooltip px-2 py-1 text-xs text-fg-tooltip",
               // 문자열 툴팁은 기존 한 줄 모양을 유지하고, ReactNode(불릿 목록 등)만 줄바꿈을 허용한다.

@@ -37,6 +37,7 @@ import {
 } from "@/components/_shared/form-size-tokens";
 import { slot } from "@/components/_shared/slot";
 import { useEarlyArrowFocus } from "@/components/_shared/use-early-arrow-focus";
+import { useReturnFocus } from "@/components/_shared/use-return-focus";
 import { useFieldControl } from "@/components/_shared/field-context";
 import {
   FLOATING_OUTLINE_PADDING_CLASS,
@@ -386,6 +387,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
     virtual: searchable, // 검색 input이 포커스 보유, 옵션은 가상 활성화로만
     loop: true,
   });
+  const returnFocus = useReturnFocus(context);
   const earlyArrow = useEarlyArrowFocus(context, { listRef, activeIndex, enabled: !searchable });
   // searchable이 아닐 때만 typeahead — 검색 input이 따로 있으면 typeahead와 충돌.
   const typeahead = useTypeahead(context, {
@@ -467,6 +469,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
   };
 
   const handleSelect = (optionValue: string) => {
+    returnFocus.returnNow(searchInputRef.current);
     emitChange(optionValue);
     setIsOpen(false);
   };
@@ -928,6 +931,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
             // searchable 모드에서는 -1로 두어 트리거 input이 포커스를 유지(검색 입력 가능).
             // 비-searchable에선 0으로 패널 안에 포커스를 넣는다. 시작 옵션으로 옮기는 것은 useListNavigation이다.
             initialFocus={searchable ? -1 : 0}
+            returnFocus={returnFocus.target}
           >
             <div
               {...slot("select-panel")}

@@ -491,8 +491,10 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
             </div>
             <div
               ref={setScrollContainer}
+              // 행에 누를 것이 없어도 키보드로 내린다. Safari는 넘치는 영역에 저절로 포커스를 주지 않는다.
+              tabIndex={virtualized ? 0 : undefined}
               className={cn(
-                "ui-scrollbar overflow-auto flex-1 bg-bg-page",
+                "ui-scrollbar overflow-auto flex-1 bg-bg-page outline-none focus-visible:ring-control focus-visible:ring-inset focus-visible:ring-focus-primary",
                 hasHeaderFilters && !hasRows && "flex flex-col",
               )}
             >

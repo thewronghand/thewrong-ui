@@ -178,8 +178,10 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
         <div
           ref={trackRef}
           onScroll={handleScroll}
+          // 화살표 키로도 넘긴다. Safari는 넘치는 영역에 저절로 포커스를 주지 않는다.
+          tabIndex={0}
           aria-live={isPlaying ? "off" : "polite"}
-          className="scroll-body-chrome-hidden relative flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain"
+          className="scroll-body-chrome-hidden relative flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain outline-none focus-visible:ring-control focus-visible:ring-inset focus-visible:ring-focus-primary"
         >
           {slides.map((slide, position) => {
             const isVisible = position >= current && position < current + slides.length - lastIndex;

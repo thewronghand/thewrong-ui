@@ -71,6 +71,7 @@ const TOKEN_SOURCES = [
   "component-utils.css",
   "themes/quiet.css",
   "themes/high-contrast.css",
+  "forced-colors.css",
 ];
 function emitTokensCss() {
   return {

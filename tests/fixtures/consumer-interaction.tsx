@@ -292,6 +292,21 @@ function ChangingSelects() {
   );
 }
 
+/** 고르자마자 확인 모달을 여는 셀렉트. */
+function SelectOpensModal({ searchable = false }: { searchable?: boolean }) {
+  const [value, setValue] = useState("");
+  const [pending, setPending] = useState<string | null>(null);
+  const name = searchable ? "검색해서 모달 열기" : "골라서 모달 열기";
+  return (
+    <>
+      <Select variant="box" searchable={searchable} options={FRUITS} value={value} onChange={(next) => { setValue(next); setPending(next); }} aria-label={name} />
+      <Modal open={pending !== null} onOpenChange={() => setPending(null)} title={`${name} 확인`}>
+        <input aria-label="메모" />
+      </Modal>
+    </>
+  );
+}
+
 function App() {
   const [sort, setSort] = useState<ColumnSort | null>({ key: "time", direction: "asc" });
   const [requested, setRequested] = useState<ColumnSort | null>(null);
@@ -336,6 +351,18 @@ function App() {
         <Tooltip content={0}>
           <button type="button">영 툴팁</button>
         </Tooltip>
+        <p id="own-description">원래 설명</p>
+        <Tooltip content="툴팁 설명">
+          <Button aria-describedby="own-description">설명 있는 버튼</Button>
+        </Tooltip>
+        <Tooltip content="묶음 설명">
+          <span><button type="button">묶음 첫째</button><button type="button">묶음 둘째</button></span>
+        </Tooltip>
+        <Tooltip content="글자 설명">글자만</Tooltip>
+      </section>
+      <section aria-label="셀렉트와 모달">
+        <SelectOpensModal />
+        <SelectOpensModal searchable />
       </section>
       <section aria-label="모양 없는 버튼"><UnstyledButtons /></section>
       <section aria-label="편집 글자"><EditableTexts /></section>

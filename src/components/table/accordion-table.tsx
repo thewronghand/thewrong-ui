@@ -853,6 +853,7 @@ export const AccordionTable = forwardRef<
                       size="mini"
                       value={String(pageSize)}
                       onChange={(value) => onPageSizeChange(Number(value))}
+                      aria-label="페이지당 개수"
                       options={toPageSizeSelectOptions(pageSizeOptions, pageSize)}
                       data-testid={testId ? `${testId}-page-size` : undefined}
                     />

@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { startFixtureBrowser } from "./fixture-browser.mjs";
+import { engine, startFixtureBrowser } from "./fixture-browser.mjs";
 
 let fixture;
 
@@ -183,7 +183,8 @@ describe("입력", () => {
       await expectLog('제출 [["city","파리"],["file",""]]');
     }));
 
-  it("TagInput은 한글 조합 중 Enter를 무시하고 붙여 넣기·지우기·제한을 다룬다", () =>
+  // 조합 입력은 Chromium의 CDP로만 흉내 낼 수 있다.
+  it.skipIf(engine !== "chromium")("TagInput은 한글 조합 중 Enter를 무시하고 붙여 넣기·지우기·제한을 다룬다", () =>
     withPage("input", async (page, expectLog) => {
       const input = page.getByLabel("키워드");
       await input.click();

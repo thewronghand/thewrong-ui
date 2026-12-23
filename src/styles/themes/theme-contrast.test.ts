@@ -112,11 +112,6 @@ const themeModes: readonly [Theme, Mode][] = [
   ["high-contrast", "dark"],
 ];
 
-// 기존 텍스트 대비 미달만 남긴다. 포커스의 실제 접촉면은 모두 검증한다.
-const existingFailures = new Map([
-  ["default light fg-subtle/bg-subtle", "4.393:1, 텍스트 AA 4.5:1 미달"],
-]);
-
 describe("테마 색 대비 계약", () => {
   it("별칭은 선언된 스코프에서 계산된 뒤 상속된다", () => {
     const root = resolveScope(
@@ -141,7 +136,7 @@ describe("테마 색 대비 계약", () => {
   for (const [theme, mode] of themeModes) {
     it(`${theme} ${mode} 시맨틱 색은 검증된 값과 같다`, () => {
       const expected = themeSnapshot[theme][mode];
-      expect(Object.keys(expected)).toHaveLength(78);
+      expect(Object.keys(expected)).toHaveLength(81);
       expect(Object.keys(expected)).toEqual(Object.keys(themeSnapshot.default.light));
       const tokens = effectiveTheme(theme, mode);
       const actual = Object.fromEntries(
@@ -151,18 +146,12 @@ describe("테마 색 대비 계약", () => {
     });
     for (const [foreground, background, minimum] of CONTRAST_PAIRS) {
       const label = `${theme} ${mode} ${foreground}/${background}`;
-      const check = () => {
+      it(`${label} ≥ ${minimum}:1`, () => {
         const tokens = effectiveTheme(theme, mode);
         expect(
           contrast(color(tokens, foreground), color(tokens, background)),
         ).toBeGreaterThanOrEqual(minimum);
-      };
-      const reason = existingFailures.get(label);
-      if (reason) {
-        it.skip(`${label}: ${reason}`, check);
-      } else {
-        it(`${label} ≥ ${minimum}:1`, check);
-      }
+      });
     }
     for (const role of ["primary", "error"] as const) {
       it(`${theme} ${mode} ${role} 버튼 세 상태는 구별된다`, () => {

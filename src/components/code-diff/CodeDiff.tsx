@@ -68,7 +68,7 @@ function LineText({ line, segments }: { line: DiffLine; segments?: DiffSegment[]
   );
 }
 
-const NUMBER_CLASS = "w-px px-2 text-right align-top text-fg-subtle select-none tabular-nums";
+const NUMBER_CLASS = "w-px px-2 text-right align-top text-fg-muted select-none tabular-nums";
 const CODE_CLASS = "px-2 align-top break-all whitespace-pre-wrap";
 
 /**
