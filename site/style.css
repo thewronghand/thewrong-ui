@@ -5,6 +5,10 @@ html,
 body {
   overflow-x: clip;
 }
+/* 문서를 받는 동안 페이지가 짧아져 스크롤바가 사라져도 폭이 흔들리지 않게 자리를 남긴다. */
+html {
+  scrollbar-gutter: stable;
+}
 body {
   margin: 0;
   background: var(--color-bg-page);
