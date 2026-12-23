@@ -32,7 +32,7 @@ export const 분_선택: Story = {
   render: () => {
     const [value, setValue] = useState("09:30");
     return (
-      <TimePicker value={value} onApply={setValue} precision="minute">
+      <TimePicker value={value} onValueChange={setValue} precision="minute">
         <Button variant="secondary">{value} 선택</Button>
       </TimePicker>
     );
@@ -53,9 +53,9 @@ export const 초_입력: Story = {
       <div className="w-64">
         <TimeInput
           value={value}
-          onChange={setValue}
+          onValueChange={setValue}
           precision="second"
-          ariaLabel="시작 시간"
+          aria-label="시작 시간"
         />
       </div>
     );
@@ -77,22 +77,20 @@ export const 입력_상태: Story = {
       <div className="grid w-64 gap-3">
         <TimeInput
           value={value}
-          onChange={setValue}
+          onValueChange={setValue}
           precision="minute"
-          ariaLabel="시간"
+          aria-label="시간"
         />
         <TimeInput
           value="12:30"
-          onChange={() => {}}
           precision="minute"
-          ariaLabel="조회 시간"
+          aria-label="조회 시간"
           readOnly
         />
         <TimeInput
           value="17:30"
-          onChange={() => {}}
           precision="minute"
-          ariaLabel="비활성 시간"
+          aria-label="비활성 시간"
           disabled
         />
       </div>
@@ -118,8 +116,8 @@ export const 모달_안_피커: Story = {
         <Button onClick={() => setOpen(true)}>피커 모달 열기</Button>
         <Modal isOpen={open} onClose={() => setOpen(false)} title="피커 선택">
           <div className="grid w-64 gap-4 p-4">
-            <TimeInput value={time} onChange={setTime} precision="minute" />
-            <MonthRangePicker value={range} onApply={setRange}>
+            <TimeInput value={time} onValueChange={setTime} precision="minute" />
+            <MonthRangePicker value={range} onValueChange={setRange}>
               <Button variant="secondary">월 범위 선택</Button>
             </MonthRangePicker>
           </div>

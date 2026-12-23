@@ -41,10 +41,10 @@ export function SearchBoxDateSingle({
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
       <DateInput
         value={value}
-        onChange={onChange}
+        onValueChange={onChange}
         size={size}
         className={size === "mini" ? "h-8 rounded-control-mini" : "h-10 rounded-control-small"}
-        ariaLabel={ariaLabel}
+        aria-label={ariaLabel}
         disableMobileSheet={inSearchBoxSheet}
       />
       {presetDates.length > 0 && (

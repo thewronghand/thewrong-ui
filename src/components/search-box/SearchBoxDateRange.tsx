@@ -49,19 +49,19 @@ export function SearchBoxDateRange({ value, onChange, presets, size }: Props) {
       <div className="flex items-center gap-1.5">
         <DateInput
           value={from}
-          onChange={(next) => onChange(serializeDateRangeValue(next, to))}
+          onValueChange={(next) => onChange(serializeDateRangeValue(next, to))}
           size={size}
           className={size === "mini" ? "h-8 rounded-control-mini" : "h-10 rounded-control-small"}
-          ariaLabel="시작일"
+          aria-label="시작일"
           disableMobileSheet={inSearchBoxSheet}
         />
         <span className="text-fg-subtle">~</span>
         <DateInput
           value={to}
-          onChange={(next) => onChange(serializeDateRangeValue(from, next))}
+          onValueChange={(next) => onChange(serializeDateRangeValue(from, next))}
           size={size}
           className={size === "mini" ? "h-8 rounded-control-mini" : "h-10 rounded-control-small"}
-          ariaLabel="종료일"
+          aria-label="종료일"
           disableMobileSheet={inSearchBoxSheet}
         />
       </div>
