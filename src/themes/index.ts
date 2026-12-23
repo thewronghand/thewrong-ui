@@ -64,6 +64,7 @@ const INVERTED = {
 /** 상자의 선과 제목. 라이트는 검정, 다크는 호박색이다. */
 const FRAME: [string, string] = ["#1c1b19", "#ffb000"];
 const frame = (line: string): [string, string] => [`${line} ${FRAME[0]}`, `${line} ${FRAME[1]}`];
+const TOAST_FRAME = "1px solid #ffb000";
 const BRACKETED = { base: { "::before": { content: '"["' }, "::after": { content: '"]"' } } };
 /** 도트로 찍은 음영(░▒). 색 하나로 글자 화면의 회색을 흉내 낸다. */
 const shade = (color: string) => `repeating-conic-gradient(${color} 0 25%, transparent 0 50%) 0 0 / 4px 4px`;
@@ -80,6 +81,8 @@ const CHECKBOX = {
     border: "0",
     borderRadius: "0",
     color: FRAME,
+    // 바탕을 칠하지 않으므로, 강조색 위에 놓이는 표시도 선과 같은 색으로 그린다.
+    "--color-fg-on-primary": FRAME,
     background: brackets("var(--color-icon-secondary)"),
     ":checked": { background: FRAME_BRACKETS },
   },
@@ -128,6 +131,9 @@ export const terminal = defineTheme({
     "--color-bg-muted": ["#e8e8e6", "#2a2112"],
     "--color-bg-disabled": ["#f2f2f0", "#18140c"],
     "--color-bg-toast": ["#1c1b19", "#1e180d"],
+    "--color-fg-toast": "#ffd58a",
+    "--color-fg-toast-muted": "#c99a4b",
+    "--color-fg-toast-hover": "#ffd58a",
     "--color-primary-fg": ["#8f5200", "#ffb000"],
     "--color-fg-default": ["#1c1b19", "#ffd58a"],
     "--color-fg-muted": ["#55524c", "#c99a4b"],
@@ -186,6 +192,7 @@ export const terminal = defineTheme({
         },
       ]),
     ),
+    carousel: { base: { "--carousel-steps": "6" } },
     // 넘치는 내용을 자르는 자리에서는 윗선에 끼운 제목이 잘리지 않게 자리를 비운다.
     "carousel-slide": { base: { paddingTop: "0.75em" } },
 
@@ -216,6 +223,23 @@ export const terminal = defineTheme({
     // 상태는 앞의 글자가 알려 준다.
     "alert-icon": { base: { display: "none" } },
 
+    // 토스트는 두 모드 모두 어두운 바탕이라 선도 호박색 하나로 그린다. 한 줄씩 올라오고 닫을 때는 바로 사라진다.
+    toast: {
+      base: { border: TOAST_FRAME, boxShadow: "var(--shadow-overlay-src)", animation: "ui-lines-in 210ms steps(3)" },
+      closing: { animation: "ui-fade-out 0s forwards" },
+    },
+    "toast-icon": {
+      ...Object.fromEntries((["success", "error", "blank"] as const).map((type) => [`type:${type}`, { display: "none" }])),
+      "type:loading": { animationTimingFunction: "steps(8)" },
+    },
+    "toast-message": {
+      base: { display: "flex", "::before": { fontWeight: "700", whiteSpace: "pre", marginBlock: "4px" } },
+      "type:success": { "::before": { content: '"[ OK ]"', color: "var(--color-toast-tone-success)" } },
+      "type:error": { "::before": { content: '"[FAIL]"', color: "var(--color-toast-tone-danger)" } },
+      "type:blank": { "::before": { content: '"[INFO]"', color: "var(--color-toast-tone-info)" } },
+    },
+    "action-toast": { base: { border: TOAST_FRAME, boxShadow: "var(--shadow-overlay-src)" } },
+
     modal: { base: { border: frame("3px double") } },
     "modal-title": { base: { "::before": { content: '"── "' }, "::after": { content: '" ──"' }, color: FRAME } },
     "modal-backdrop": SHADED_BACKDROP,
@@ -231,6 +255,7 @@ export const terminal = defineTheme({
     "select-option": { active: INVERTED },
     popover: { base: { border: frame("1px solid") } },
     "picker-panel": { base: { border: frame("1px solid") } },
+    "picker-day-marker": SQUARE,
     "picker-cancel": BRACKETED,
     "picker-apply": BRACKETED,
     "tabs-tab": { selected: { ...INVERTED, borderColor: "var(--color-primary)" } },

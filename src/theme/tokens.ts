@@ -214,6 +214,7 @@ const SHAPE_TOKENS = [
   "--slider-thumb-border",
   "--slider-thumb-background",
   "--slider-mark",
+  "--carousel-steps",
   "--text-xs",
   "--text-xs--line-height",
   "--text-sm",

@@ -173,3 +173,69 @@ describe("테마가 바꾸는 슬라이더", () => {
     await page.close();
   });
 });
+
+describe("테마가 바꾸는 움직임과 상태 표시", () => {
+  /** 다음 버튼을 누르고 멈출 때까지 지나간 스크롤 위치. */
+  async function slide(page, name) {
+    const carousel = page.getByRole("region", { name });
+    const track = carousel.locator("> div").first();
+    await track.evaluate((node) => {
+      window.positions = [];
+      node.addEventListener("scroll", () => window.positions.push(Math.round(node.scrollLeft)));
+    });
+    await carousel.getByRole("button", { name: "다음" }).click();
+    await expect.poll(() => track.evaluate((node) => Math.round(node.scrollLeft))).toBe(216);
+    // 넘어간 뒤에 스냅이 돌아오고, 멈춘 자리를 다른 슬라이드로 잘못 읽지 않는다.
+    await page.waitForTimeout(250);
+    expect(await track.evaluate((node) => [Math.round(node.scrollLeft), node.style.scrollSnapType])).toEqual([216, ""]);
+    expect(await carousel.getByRole("button", { name: "다음" }).isDisabled()).toBe(true);
+    return page.evaluate(() => window.positions);
+  }
+
+  it("--carousel-steps를 정하면 그 횟수로 끊어 넘긴다", async () => {
+    const page = await open();
+    const positions = await slide(page, "끊어 넘기기");
+    expect(positions.length).toBeGreaterThan(1);
+    for (const position of positions) expect([54, 108, 162, 216]).toContain(position);
+    await page.close();
+  });
+
+  it("움직임을 끈 테마와 움직임 감소 설정에서는 바로 넘긴다", async () => {
+    const page = await open();
+    expect(await slide(page, "바로 넘기기")).toEqual([216]);
+    await page.close();
+    const reduced = await open({ reducedMotion: "reduce" });
+    expect(await slide(reduced, "끊어 넘기기")).toEqual([216]);
+    await reduced.click("#open-toast");
+    const place = reduced.locator("[data-rht-toaster] > div");
+    await place.waitFor();
+    expect(await place.evaluate((node) => getComputedStyle(node).transitionDuration)).toBe("0s");
+    await reduced.close();
+  });
+
+  it("아이콘을 바꾼 테마에서도 체크를 풀면 표시가 사라진다", async () => {
+    const page = await open();
+    const checkbox = page.getByRole("checkbox", { name: "아이콘 테마 체크" });
+    const mark = page.locator('[data-ui="checkbox"] [data-icon="check"]');
+    const width = () => mark.evaluate((node) => Math.round(node.getBoundingClientRect().width));
+    await expect.poll(width).toBe(0);
+    await checkbox.check();
+    await expect.poll(width).toBe(20);
+    await checkbox.uncheck();
+    await expect.poll(width).toBe(0);
+    await page.close();
+  });
+
+  it("토스트는 종류별로 고를 수 있고 호출할 때 준 style을 지킨다", async () => {
+    const page = await open();
+    await page.click("#open-toast");
+    const toast = page.locator('[data-ui="toast"][data-type="error"]');
+    await toast.waitFor();
+    expect(await toast.getByRole("status").textContent()).toBe("저장 실패");
+    expect(await toast.evaluate((node) => [getComputedStyle(node).letterSpacing, node.style.opacity])).toEqual(["2px", "0.9"]);
+    await toast.getByRole("button", { name: "닫기" }).click();
+    await page.locator('[data-ui="toast"][data-closing]').waitFor({ state: "attached" });
+    await toast.waitFor({ state: "detached" });
+    await page.close();
+  });
+});

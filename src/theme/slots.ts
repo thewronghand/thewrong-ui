@@ -23,6 +23,7 @@ export interface SlotDefinition {
   open?: string;
 }
 
+const TOAST_TYPES = ["success", "error", "loading", "blank"] as const;
 const SIZES = ["mini", "small", "medium", "large"] as const;
 const FIELD_VARIANTS = ["box", "line", "big", "hero"] as const;
 const BUTTON_VARIANTS = ["primary", "secondary", "tertiary", "danger"] as const;
@@ -344,6 +345,9 @@ export const SLOTS = {
   "timeline-item": { of: "timeline" },
   "timeline-marker": { of: "timeline", values: { color: STATUS_COLORS }, states: ["icon"] },
 
+  toast: { of: "toast", values: { type: TOAST_TYPES }, states: ["closing"] },
+  "toast-icon": { of: "toast", values: { type: TOAST_TYPES } },
+  "toast-message": { of: "toast", values: { type: TOAST_TYPES } },
   "toast-close": { of: "toast" },
 
   "toggle-button": { of: "toggle-button", values: { size: SIZES }, states: ["pressed"] },

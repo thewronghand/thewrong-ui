@@ -9,7 +9,7 @@ export default function Example() {
   return (
     <>
       <Button size="small" variant="tertiary" onClick={() => setIsOpen(true)}>Open</Button>
-      <Drawer open={isOpen} onOpenChange={setIsOpen} title="Order details">
+      <Drawer open={isOpen} onOpenChange={setIsOpen} title="Order details" padding="medium">
         <DescriptionList items={[{ label: "Order", value: "A-1222" }, { label: "Payment", value: "$48.00" }]} />
       </Drawer>
     </>

@@ -51,6 +51,8 @@ export interface DrawerProps {
   onExitComplete?: () => void;
   /** 데스크탑(sm+) 드로어 폭(px). 기본 480. 모바일은 무관 (바텀시트). */
   widthPx?: number;
+  /** 본문 안쪽 여백. 기본은 여백 없이 내용이 끝까지 닿는다. @default "none" */
+  padding?: "none" | "small" | "medium" | "large";
   /**
    * 시트(패널) 루트에 병합되는 클래스. 인스턴스별로 배경·여백 등을 덮을 때 쓴다.
    * `cn`(tailwind-merge)으로 병합되어 같은 속성은 이 값이 이긴다. 백드롭에는 적용되지 않는다.
@@ -58,6 +60,8 @@ export interface DrawerProps {
   className?: string;
   children: React.ReactNode;
 }
+
+const PADDING_CLASS = { none: "", small: "p-3", medium: "p-4", large: "p-6" };
 
 /**
  * 데스크탑(`sm`+)에서는 화면 우측에서 슬라이드 인 하는 사이드 드로어,
@@ -89,6 +93,7 @@ export function Drawer({
   trapFocus = true,
   onExitComplete,
   widthPx = 480,
+  padding = "none",
   className,
   children,
 }: DrawerProps) {
@@ -269,7 +274,7 @@ export function Drawer({
                 </button>
               </div>
             )}
-            <div {...slot("drawer-body")} className="flex-1 overflow-auto">{children}</div>
+            <div {...slot("drawer-body")} className={cn("flex-1 overflow-auto", PADDING_CLASS[padding])}>{children}</div>
           </motion.div>
         )}
       </AnimatePresence>
