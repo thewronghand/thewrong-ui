@@ -68,31 +68,21 @@ MOBILE_MEDIA_QUERY: "(max-width: 639px)"
 
 ### useBottomSheetDrag
 
-모바일 바텀시트의 드래그-다운 닫기 훅.
+아래로 끌어 닫는 시트. `BottomSheet`가 쓰는 것과 같은 동작이며, 시트를 직접 만들 때 쓴다.
 
-Drawer/Modal/DatePicker 등 같은 패턴 4곳에서 사용. 임계는 100px 또는 velocity 500.
-핸들 영역에서만 드래그 시작하려면 motion.div에 `dragListener={false}` + 핸들에서 `startDrag` 호출.
+`sheetProps`는 시트인 `motion.div`에, `handleProps`는 손잡이에 펼친다. 손잡이에서만 끌기가 시작되므로 본문 스크롤과
+다투지 않는다. 덜 끌고 놓으면 제자리로 돌아가고, 그 움직임은 테마를 따른다.
 
 ```ts
-useBottomSheetDrag({ onDismiss, }: UseBottomSheetDragArgs): UseBottomSheetDragReturn
+useBottomSheetDrag({ onDismiss, disabled }: UseBottomSheetDragArgs): { sheetProps: { drag: false | "y"; dragListener: boolean; dragControls: DragControls; dragConstraints: { top: number; bottom: number; }; dragElastic: { top: number; bottom: number; }; dragTransition: InertiaOptions | undefined; onDragEnd: (_: PointerEvent, info: PanInfo) => void; }; handleProps: { className: string; onPointerDown: (event: ReactPointerEvent) => void; onMouseDown: (event: ReactMouseEvent) => void; }; }
 ```
 
 ```tsx
-const { dragControls, handleDragEnd, startDrag } = useBottomSheetDrag({
-  onDismiss: () => setOpen(false),
-});
+const { sheetProps, handleProps } = useBottomSheetDrag({ onDismiss: () => setOpen(false) });
 
-<motion.div
-  drag="y"
-  dragListener={false}
-  dragControls={dragControls}
-  dragConstraints={{ top: 0 }}
-  dragElastic={{ top: 0, bottom: 0.4 }}
-  onDragEnd={handleDragEnd}
->
-  <div onPointerDown={startDrag} className="cursor-grab touch-none">
-    {handle}
-  </div>
+<motion.div {...sheetProps}>
+  <div {...handleProps}>{handle}</div>
+  {children}
 </motion.div>
 ```
 

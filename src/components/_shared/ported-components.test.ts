@@ -119,7 +119,7 @@ describe("이관한 컴포넌트의 정적 마크업", () => {
     const markup = renderToStaticMarkup(
       createElement(TypewriterText, { text: "안녕하세요", animate: false }),
     );
-    expect(markup).toContain('aria-label="안녕하세요"');
+    expect(markup).toContain('class="sr-only select-none">안녕하세요');
     expect(markup).toContain('aria-hidden="true">안녕하세요');
   });
 });

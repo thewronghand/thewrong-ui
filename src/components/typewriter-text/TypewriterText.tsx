@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
-import { useStillMotion } from "@/components/_shared/themed-motion";
+import { useThemedMotion } from "@/components/_shared/themed-motion";
 import type { TypewriterTextProps } from "./types";
 
 const CHARACTER_INTERVAL_MS = 32;
@@ -42,8 +42,8 @@ export function TypewriterText({
   onComplete,
   unit = "character",
 }: TypewriterTextProps) {
-  const prefersReducedMotion = useStillMotion();
-  const shouldAnimate = animate && !prefersReducedMotion;
+  const { isStill } = useThemedMotion();
+  const shouldAnimate = animate && !isStill;
   const [visibleLength, setVisibleLength] = useState(() =>
     shouldAnimate ? 0 : text.length,
   );
@@ -104,7 +104,9 @@ export function TypewriterText({
   const isTyping = shouldAnimate && visibleLength < text.length;
 
   return (
-    <span aria-label={text}>
+    <span>
+      {/* 읽어 주는 글은 처음부터 다 있다. 역할이 없는 span에는 aria-label이 통하지 않는다. */}
+      <span className="sr-only select-none">{text}</span>
       <span aria-hidden="true">{text.slice(0, visibleLength)}</span>
       {isTyping ? (
         <motion.span

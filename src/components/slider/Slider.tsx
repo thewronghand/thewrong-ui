@@ -27,6 +27,11 @@ const VALUE_KEYS = new Set([
 /** Shift+방향키처럼 값 키와 함께 누르는 키. 이것만 눌렀을 때는 툴팁을 그대로 둔다. */
 const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta"]);
 
+function contains(element: Element, { clientX, clientY }: PointerEvent) {
+  const { left, right, top, bottom } = element.getBoundingClientRect();
+  return clientX >= left && clientX <= right && clientY >= top && clientY <= bottom;
+}
+
 /** 값 툴팁이 가리키는 것: 현재 값(끄는 중·키보드) 또는 포인터 아래의 값. */
 type TooltipTarget = "value" | { offset: number; width: number; thumb: number };
 
@@ -70,6 +75,8 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
 ) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const pressedId = useRef<number | null>(null);
+  // 포인터로 값을 고르는 중인지. Firefox는 pointerup 뒤의 mouseup에서 값을 한 번 더 알리므로 pressedId보다 늦게 끈다.
+  const isPointing = useRef(false);
   // 키보드로 값을 보는 중인지. 마우스로 초점을 준 뒤 Space 같은 키를 누르면 브라우저가 `:focus-visible`을 켜므로,
   // 초점을 받을 때와 값 키를 누를 때만 켜고 그 뒤에는 `:focus-visible`을 다시 보지 않는다.
   // 다른 키를 누르면 끈다 — 재생처럼 값이 저절로 바뀌는 동안 툴팁이 따라다니지 않게 한다.
@@ -95,13 +102,15 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
   // 네이티브 range는 입력 밖에서 손을 떼도 드래그가 이어지므로 window에서 끝을 받는다.
   // 조상이 pointerup 전파를 막아도 받도록 capture로 듣는다.
   useEffect(() => {
-    const release = () => {
+    const release = (event: Event) => {
       if (pressedId.current === null) return;
       pressedId.current = null;
-      if (!inputRef.current?.matches(":hover")) setTarget(restingTarget());
+      setTimeout(() => { if (pressedId.current === null) isPointing.current = false; });
+      // Firefox는 끄는 동안 입력 밖에 있어도 :hover로 본다.
+      if (!inputRef.current?.matches(":hover") || (event instanceof PointerEvent && !contains(inputRef.current, event))) setTarget(restingTarget());
     };
     const end = (event: PointerEvent) => {
-      if (event.pointerId === pressedId.current) release();
+      if (event.pointerId === pressedId.current) release(event);
     };
     window.addEventListener("pointerup", end, true);
     window.addEventListener("pointercancel", end, true);
@@ -146,7 +155,7 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
         onChange={(event) => {
           const input = event.currentTarget;
           const raw = normalizeSliderValue(input.valueAsNumber, min, max, step);
-          const next = pressedId.current === null ? raw : pointedValue(raw, sliderBox(input));
+          const next = !isPointing.current ? raw : pointedValue(raw, sliderBox(input));
           if (value === undefined) setInternalValue(next);
           onValueChange?.(next);
         }}
@@ -154,6 +163,7 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
           onPointerDown?.(event);
           if (event.button !== 0 || event.currentTarget.matches(":disabled")) return;
           if (event.isPrimary || pressedId.current === null) pressedId.current = event.pointerId;
+          isPointing.current = true;
           keyboard.current = false;
           show("value");
         }}
@@ -176,6 +186,7 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
             return;
           }
           pressedId.current = null;
+          isPointing.current = false;
           keyboard.current = true;
           show("value");
         }}

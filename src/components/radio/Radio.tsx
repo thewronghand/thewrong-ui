@@ -231,7 +231,7 @@ export const RadioItem = forwardRef<HTMLInputElement, RadioItemProps>(
             <span
               {...slot("radio-dot")}
               data-radio-dot
-              className="h-slot-icon-medium w-slot-icon-medium scale-0 rounded-full bg-primary-indicator transition-transform duration-control ease-control"
+              className="h-slot-icon-medium w-slot-icon-medium shrink-0 scale-0 rounded-full bg-primary-indicator transition-transform duration-control ease-control"
             />
           </span>
           <span

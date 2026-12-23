@@ -13,21 +13,22 @@ import { MonthRangePicker } from "@thewrong/ui/month-range-picker";
 ## 언제 어떻게 쓰나
 
 - 모바일에서는 한 해, 데스크톱에서는 두 해를 나란히 보인다.
+- `min`, `max`로 고를 수 있는 월을 정한다. `children`에 넣는 버튼의 조건은 `DatePicker`와 같다.
+- 화살표로 한 달이나 네 달, Home·End로 1월과 12월, PageUp·PageDown으로 해를 옮긴다.
 
 ## MonthRangePicker
 
-두 월을 선택해 범위를 적용한다. 한 월만 선택하면 시작과 끝이 같은 범위가 된다.
-모바일 시트는 포커스를 가두지 않는다. 포커스 순환이 필요하면 Modal 안에서 사용한다.
+버튼을 눌러 시작하는 월과 끝나는 월을 고른다. 넓은 화면에서는 두 해를 나란히, 모바일에서는 바텀시트에 한 해를 보인다.
 
 | 이름 | 타입 | 기본값 | 설명 |
 |---|---|---|---|
-| `children` (필수) | `ReactElement` |  |  |
-| `value` | `MonthRange` |  | 선택된 월 범위. 생략하면 미선택. |
-| `onValueChange` | `(value: MonthRange) => void` |  | 적용을 누르면 새 값으로 호출한다. |
-| `disabled` | `boolean` | `false` | 트리거로 열지 못하게 한다. |
-| `disableMobileSheet` | `boolean` |  | 이미 바텀시트 안이면 모바일에서도 popover를 사용한다. 생략하면 Modal 안에서 자동 적용되며, false를 명시하면 시트를 유지한다. |
-
-이전 이름(동작하지만 새 코드에는 쓰지 않는다): `onApply` — `onValueChange`를 쓴다. 인자는 같다.
+| `children` (필수) | `ReactElement` |  | 누르면 피커가 열리는 버튼 하나. `Button`이나 `<button>`처럼 받은 props와 ref를 실제 버튼에 넘기는 요소를 준다. 감싸는 요소 없이 이 버튼에 바로 열림 상태를 붙인다. |
+| `value` | `MonthRange` |  | 고른 월 기간. 생략하면 미선택. |
+| `onValueChange` | `(value: MonthRange) => void` |  | 적용을 누르면 새 기간으로 호출한다. 한 달만 골랐으면 시작과 끝이 같다. |
+| `disabled` | `boolean` | `false` | 열지 못하게 한다. 버튼도 함께 비활성화한다. |
+| `disableMobileSheet` | `boolean` |  | true면 모바일에서도 바텀시트 대신 popover로 연다. 생략하면 `Modal`, `Drawer`, `BottomSheet` 안에서만 popover로 열고, false면 그 안에서도 바텀시트로 연다. |
+| `min` | `MonthValue` |  | 고를 수 있는 가장 이른 월. |
+| `max` | `MonthValue` |  | 고를 수 있는 가장 늦은 월. |
 
 ## 타입
 

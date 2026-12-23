@@ -78,7 +78,7 @@
 /* 불확정 진행률은 움직임 감소 설정에서 전체 트랙의 정적인 줄무늬로 표시한다. */
 .progress-indeterminate {
   width: 40%;
-  animation: progress-indeterminate 1.4s ease-in-out infinite;
+  animation: progress-indeterminate 1.4s var(--ease-progress) infinite;
 }
 
 @keyframes progress-indeterminate {

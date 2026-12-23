@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import type { ReactNode } from "react";
 
-import { seconds, useStillMotion } from "@/components/_shared/themed-motion";
+import { useThemedMotion } from "@/components/_shared/themed-motion";
 import { slot } from "@/components/_shared/slot";
 import { AnimatedHeight } from "@/components/animated-height";
 import { cn } from "@/lib/utils";
@@ -114,8 +114,7 @@ const motionVariants = {
 };
 
 /** 단계 표시는 상태와 검증을 소유하지 않는다. 유효한 단계와 이동 검증은 호출부에서 관리하고,
- * 여러 단계를 건너뛰려면 훅과 표시 양쪽에 allowNonLinear를 지정한다.
- * 예정 라벨은 일반 대기와 같은 색이다. 기본 라이트의 bg-bg-subtle에서는 대비가 4.5:1 미만이므로 bg-bg-page 또는 bg-bg-surface 등 대비가 확보된 배경을 사용한다. */
+ * 여러 단계를 건너뛰려면 훅과 표시 양쪽에 allowNonLinear를 지정한다. */
 export function Stepper({
   steps,
   currentStep,
@@ -317,12 +316,12 @@ export function StepperContent({
   children,
   className,
 }: StepperContentProps) {
-  const reducedMotion = useStillMotion();
+  const { isStill } = useThemedMotion();
   const custom: MotionCustom = {
     direction,
     transition,
     slideDirection,
-    reducedMotion: Boolean(reducedMotion),
+    reducedMotion: isStill,
   };
 
   return (
@@ -343,6 +342,7 @@ function StepperMotionContent({
   className?: string;
   children: ReactNode;
 }) {
+  const { seconds } = useThemedMotion();
   return (
     <motion.div
       className={className}
@@ -353,7 +353,7 @@ function StepperMotionContent({
       exit="exit"
       transition={{
         duration:
-          custom.reducedMotion || custom.transition === "none" ? 0 : seconds(0.18),
+          custom.transition === "none" ? 0 : seconds(0.18),
       }}
     >
       {children}

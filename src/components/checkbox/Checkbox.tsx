@@ -52,7 +52,7 @@ const CheckboxInternal = forwardRef<
           {...slot("checkbox", { variant })}
           className={cn(
             variantClasses,
-            "peer-checked:[&_svg]:scale-100 peer-disabled:cursor-not-allowed peer-focus-visible:ring-2 peer-focus-visible:ring-focus-primary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-bg-surface",
+            "peer-checked:[&_svg]:scale-100 peer-disabled:cursor-not-allowed peer-disabled:opacity-40 peer-focus-visible:ring-2 peer-focus-visible:ring-focus-primary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-bg-surface",
             className,
           )}
           style={sizeStyle}
@@ -80,10 +80,10 @@ const CheckboxInternal = forwardRef<
     if (label) {
       return (
         <label
-          className={cn(getLabelClasses(), "has-[:disabled]:cursor-not-allowed")}
+          className={cn(getLabelClasses(), "group/checkbox has-[:disabled]:cursor-not-allowed")}
         >
           {checkboxElement}
-          <span {...slot("checkbox-label")} className="text-base text-fg-default">
+          <span {...slot("checkbox-label")} className="text-base text-fg-default group-has-[:disabled]/checkbox:text-fg-disabled">
             {label}
           </span>
         </label>

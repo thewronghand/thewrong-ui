@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useIsMobile } from "@/hooks";
 import { slot } from "@/components/_shared/slot";
 import { Button } from "@/components/button";
-import { StandardModal } from "@/components/modal";
+import { BottomSheet } from "@/components/bottom-sheet";
+import { ModalActions } from "@/components/modal";
 import { cn } from "@/lib/utils";
 
 import { ExactMatchToggle } from "./ExactMatchToggle";
@@ -107,19 +108,17 @@ export function SearchBox({
           </div>
         )}
 
-        <StandardModal
+        <BottomSheet
           open={isSheetOpen}
           onClose={() => setIsSheetOpen(false)}
           title="필터"
-          primaryAction={{
-            label: "적용",
-            onClick: applyFromSheet,
-            loading: isSubmitting,
-          }}
-          secondaryAction={{
-            label: "닫기",
-            onClick: () => setIsSheetOpen(false),
-          }}
+          padding="medium"
+          footer={
+            <ModalActions
+              primaryAction={{ label: "적용", onClick: applyFromSheet, loading: isSubmitting }}
+              secondaryAction={{ label: "닫기", onClick: () => setIsSheetOpen(false) }}
+            />
+          }
         >
           <SearchBoxSheetContext.Provider value={true}>
             <div className="flex flex-col gap-4">
@@ -146,7 +145,7 @@ export function SearchBox({
               )}
             </div>
           </SearchBoxSheetContext.Provider>
-        </StandardModal>
+        </BottomSheet>
       </div>
     );
   }

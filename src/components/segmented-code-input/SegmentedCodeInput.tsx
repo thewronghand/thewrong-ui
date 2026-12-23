@@ -166,7 +166,7 @@ export function SegmentedCodeInput({
                       "rounded-control-mini border-b-2 pb-1"
                     : "rounded-control-large border-control bg-bg-surface",
                   hasError
-                    ? "border-border-danger text-fg-danger"
+                    ? cn("border-border-danger text-fg-danger", isActive && "ring-control ring-focus-danger ring-offset-2 ring-offset-bg-surface")
                     : isActive
                       ? variant === "line"
                         ? "border-primary-indicator"

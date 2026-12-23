@@ -1,4 +1,4 @@
-import { seconds, spring, useStillMotion } from "@/components/_shared/themed-motion";
+import { useThemedMotion } from "@/components/_shared/themed-motion";
 import { ArrowLeft } from "@/components/_shared/icons";
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -52,12 +52,11 @@ export interface ModalSubViewProps {
 /**
  * 모달 본문 위에 우측에서 슬라이드 인 하는 서브뷰.
  *
- * 데스크탑/모바일 동일하게 부모 Modal의 영역을 `absolute inset-0`로 덮어 한 번에 한 화면만
- * 보이게 한다. 모바일 바텀시트에서 두 시트를 겹치는 어색함 없이 자연스러운 푸시 네비.
+ * 부모(`Modal`, `Drawer`, `BottomSheet`)의 본문 영역을 `absolute inset-0`로 덮어 한 번에 한 화면만
+ * 보이게 한다. 시트 위에 시트를 겹치는 어색함 없이 자연스러운 푸시 네비.
  * (레이어드 모달 회피)
  *
- * **부모 Modal 요구사항**: 자식이 `absolute inset-0`로 자리 잡으려면 어딘가에 `position: relative`가
- * 있어야 한다. Modal 컴포넌트 자체가 `relative` 시트라 별도 처리 불필요.
+ * 부모의 `subView`에 넘긴다. 본문의 스크롤 위치와 상관없이 본문 전체를 덮는다.
  *
  * **높이 정책 — 서브뷰 콘텐츠 ≤ 부모 모달 콘텐츠**: 서브뷰는 부모 시트 영역을 `absolute inset-0`로
  * 덮으므로 부모 시트의 높이를 그대로 물려받는다. 모달 너비를 애니메이션하지 않는 것과 같은 이유로
@@ -78,11 +77,17 @@ export interface ModalSubViewProps {
  * ```tsx
  * const [subOpen, setSubOpen] = useState(false);
  *
- * <Modal open={open} onOpenChange={setOpen} title="한도 수정">
+ * <Modal
+ *   open={open}
+ *   onOpenChange={setOpen}
+ *   title="한도 수정"
+ *   subView={
+ *     <ModalSubView open={subOpen} onOpenChange={setSubOpen} title="변경 이력">
+ *       <AuditLogList ... />
+ *     </ModalSubView>
+ *   }
+ * >
  *   <button onClick={() => setSubOpen(true)}>변경 이력 보기</button>
- *   <ModalSubView open={subOpen} onOpenChange={setSubOpen} title="변경 이력">
- *     <AuditLogList ... />
- *   </ModalSubView>
  * </Modal>
  * ```
  */
@@ -102,7 +107,7 @@ export function ModalSubView({
     onOpenChange?.(false);
   }, [onBack, onOpenChange]);
   const overlayId = useId();
-  const prefersReducedMotion = useStillMotion();
+  const { move, seconds, spring } = useThemedMotion();
   const [sheet, setSheet] = useState<HTMLDivElement | null>(null);
   const [drawerRoot, setDrawerRoot] = useState<HTMLDivElement | null>(null);
   const { isOpen: parentOpen, trapFocus, registerSubView, isTopSubView } =
@@ -191,7 +196,7 @@ export function ModalSubView({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: prefersReducedMotion ? 0 : seconds(0.2) }}
+              transition={move({ duration: seconds(0.2) })}
               onClick={goBack}
               // 시트 내부 로컬 백드롭 — 전역 bg-overlay(다크 60%)보다 약한 모드 불변 40%.
               // 이미 스크림 위에 뜬 시트를 한 번 더 덮으므로 독자 축으로 둔다(avocado와 동일).
@@ -206,16 +211,9 @@ export function ModalSubView({
               animate={{ x: 0 }}
               exit={{
                 x: "100%",
-                transition: {
-                  duration: prefersReducedMotion ? 0 : seconds(0.2),
-                  ease: [0.4, 0, 1, 1],
-                },
+                transition: move({ duration: seconds(0.2), ease: [0.4, 0, 1, 1] }),
               }}
-              transition={
-                prefersReducedMotion
-                  ? { duration: 0 }
-                  : spring(30, 320)
-              }
+              transition={move(spring(30, 320))}
               className="absolute right-0 top-0 bottom-0 flex w-[85%] max-w-md flex-col bg-bg-surface text-fg-default shadow-overlay outline-none"
             >
               {header}
@@ -237,10 +235,7 @@ export function ModalSubView({
           initial={{ x: "100%" }}
           animate={{ x: 0 }}
           exit={{ x: "100%" }}
-          transition={{
-            duration: prefersReducedMotion ? 0 : seconds(0.25),
-            ease: "easeOut",
-          }}
+          transition={move({ duration: seconds(0.25), ease: "easeOut" })}
           className="absolute inset-0 z-10 flex flex-col bg-bg-surface text-fg-default outline-none"
         >
           {header}

@@ -11,7 +11,7 @@ import {
   useRole,
 } from "@floating-ui/react";
 import { FloatingPortal } from "@/components/_shared/floating-portal";
-import { spring } from "@/components/_shared/themed-motion";
+import { useThemedMotion } from "@/components/_shared/themed-motion";
 import { Settings } from "@/components/_shared/icons";
 import { motion } from "motion/react";
 import { useId, useState } from "react";
@@ -21,7 +21,7 @@ import { useIsMobile } from "@/hooks";
 import type { PresetNumber } from "@/lib/column-preset-storage";
 import { cn } from "@/lib/utils";
 import { slot } from "@/components/_shared/slot";
-import { Modal } from "@/components/modal";
+import { BottomSheet } from "@/components/bottom-sheet";
 
 import type { TableColumn, TableColumnGroupMeta } from "../types";
 import { ColumnSettingsTable } from "./ColumnSettingsTable";
@@ -103,10 +103,11 @@ export function ColumnPresetSelector<T>({
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   const isMobile = useIsMobile();
+  const { move, spring } = useThemedMotion();
   // layoutId 충돌 방지 — 동일 페이지에 셀렉터가 여러 개 있어도 각자 슬라이드.
   const indicatorId = useId();
 
-  // 데스크톱: floating-ui Popover. 모바일: Modal(자동 바텀시트 분기) — useFloating은
+  // 데스크톱: floating-ui Popover. 모바일: BottomSheet — useFloating은
   // open 조건을 모바일에서 항상 false로 둬 비활성. 트리거 클릭은 isSettingsOpen 단순 토글.
   const { refs, floatingStyles, context } = useFloating({
     open: !isMobile && isSettingsOpen,
@@ -214,7 +215,7 @@ export function ColumnPresetSelector<T>({
         role="group"
         aria-label="컬럼 프리셋 선택"
       >
-        {/* 설정 톱니 — 데스크톱은 floating-ui interactions, 모바일은 단순 onClick으로 Modal 토글. */}
+        {/* 설정 톱니 — 데스크톱은 floating-ui interactions, 모바일은 단순 onClick으로 시트 토글. */}
         <button
           ref={refs.setReference}
           {...(isMobile
@@ -278,7 +279,7 @@ export function ColumnPresetSelector<T>({
                 <motion.span
                   layoutId={`preset-active-${indicatorId}`}
                   className="absolute inset-0 rounded-chip bg-bg-surface shadow-control"
-                  transition={spring(38, 500)}
+                  transition={move(spring(38, 500))}
                 />
               )}
               <span className="relative">
@@ -316,9 +317,8 @@ export function ColumnPresetSelector<T>({
         </FloatingPortal>
       )}
 
-      {/* 모바일: 자동 바텀시트 분기되는 Modal. */}
       {isMobile && (
-        <Modal
+        <BottomSheet
           open={isSettingsOpen}
           onClose={() => setIsSettingsOpen(false)}
           title={`프리셋 ${activePreset} 설정`}
@@ -335,7 +335,7 @@ export function ColumnPresetSelector<T>({
             onSave={handleSaveSettings}
             onReset={handleResetSettings}
           />
-        </Modal>
+        </BottomSheet>
       )}
     </div>
   );

@@ -42,14 +42,14 @@ export function SearchBoxMonth({ value, onChange, ariaLabel, size }: Props) {
   return (
     <MonthPicker
       value={monthValue}
-      onChange={(next) => onChange(formatMonthValue(next))}
+      onValueChange={(next) => onChange(formatMonthValue(next))}
       disableMobileSheet={inSearchBoxSheet}
     >
       <button
         type="button"
         aria-label={ariaLabel}
         className={cn(
-          "inline-flex w-full items-center gap-2 border border-border-subtle bg-bg-surface px-3 text-sm text-fg-default transition-colors hover:bg-bg-subtle",
+          "inline-flex cursor-pointer items-center gap-2 border border-border-subtle bg-bg-surface px-3 text-sm text-fg-default transition-colors hover:bg-bg-subtle",
           size === "mini" ? "h-8 rounded-control-mini py-1.5" : "h-10 rounded-control-small py-2",
         )}
       >

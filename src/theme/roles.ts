@@ -59,7 +59,7 @@ const visibleFill = (mode: ThemeMode, color: string, palette: Palette, surfaces:
 
 /** 기본 테마에서 회색 계열인 값. 중립색을 바꾸면 이 색들이 함께 물든다. */
 const GRAYS: ReadonlySet<string> = new Set([
-  "#f9fafb", "#f3f4f6", "#e5e7eb", "#d1d5db", "#9ca3af", "#6b7280", "#4b5563", "#374151", "#1f2937", "#111827", "#030712",
+  "#f9fafb", "#f3f4f6", "#e5e7eb", "#d1d5db", "#a9b0bb", "#9ca3af", "#6b7280", "#656c79", "#4b5563", "#374151", "#1f2937", "#111827", "#030712",
 ]);
 
 /**
@@ -84,8 +84,6 @@ export function neutralColors(mode: ThemeMode, neutral: string): Colors {
     // 흰색은 물들지 않는다. 페이지만 조금 내려 흰 카드가 떠 보이게 하고, 옅은 면은 페이지와 겹치지 않게 한 단계 더 내린다.
     colors["--color-bg-page"] = tinted("#fafafa");
     colors["--color-bg-faint"] = tinted("#f6f6f6");
-    // 기본값은 옅은 면 위에서 4.5:1에 조금 못 미친다.
-    colors["--color-fg-subtle"] = tinted("#656c79");
   } else {
     // 버튼과 비활성 칸의 면이 카드에서 덩어리처럼 떠 보이지 않게 한 단계 내린다.
     for (const name of ["bg-subtle", "bg-faint", "bg-disabled", "bg-table-row-hover"] as const) colors[`--color-${name}`] = tinted("#2d3746");

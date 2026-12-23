@@ -96,7 +96,6 @@ describe("폼 필드 className 덮어쓰기", () => {
     const markup = renderToStaticMarkup(
       createElement(DateInput, {
         value: "",
-        onChange: () => {},
         size: "small",
         className: "h-10 gap-3 bg-bg-subtle pl-4",
       }),

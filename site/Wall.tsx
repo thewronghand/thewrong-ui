@@ -25,6 +25,7 @@ import { DatePicker } from "@thewrong/ui/date-picker";
 import { DescriptionList } from "@thewrong/ui/description-list";
 import { Divider } from "@thewrong/ui/divider";
 import { Drawer } from "@thewrong/ui/drawer";
+import { BottomSheet } from "@thewrong/ui/bottom-sheet";
 import { EditableText } from "@thewrong/ui/editable-text";
 import { EmptyState } from "@thewrong/ui/empty-state";
 import { Field } from "@thewrong/ui/field";
@@ -80,7 +81,7 @@ const Col = ({ children, gap = "gap-3" }: { children: ReactNode; gap?: string })
 
 function Controls() {
   const [seg, setSeg] = useState("week");
-  const [open, setOpen] = useState<"modal" | "drawer" | "palette" | null>(null);
+  const [open, setOpen] = useState<"modal" | "drawer" | "sheet" | "palette" | null>(null);
   const close = () => setOpen(null);
   return (
     <Card>
@@ -107,6 +108,7 @@ function Controls() {
         <Row>
           <Button size="mini" variant="tertiary" onClick={() => setOpen("modal")}>Modal</Button>
           <Button size="mini" variant="tertiary" onClick={() => setOpen("drawer")}>Drawer</Button>
+          <Button size="mini" variant="tertiary" onClick={() => setOpen("sheet")}>Sheet</Button>
           <Button size="mini" variant="tertiary" onClick={() => toast.success("Saved")}>Toast</Button>
           <Button size="mini" variant="tertiary" onClick={() => showActionToast({ message: "Delete 3 products?", actions: [{ label: "Cancel", variant: "tertiary", appearance: "filled", onClick: noop }, { label: "Delete", variant: "danger", appearance: "filled", onClick: noop }] })}>Confirm</Button>
           <Button size="mini" variant="tertiary" onClick={() => setOpen("palette")} trailingIcon={<Kbd size="mini" keys="mod+k" />}>Commands</Button>
@@ -114,6 +116,7 @@ function Controls() {
       </Col>
       <Modal open={open === "modal"} onOpenChange={close} title="Order note"><div className="p-6"><Textarea aria-label="Note" placeholder="Leave a note" /></div></Modal>
       <Drawer open={open === "drawer"} onOpenChange={close} title="Order details" padding="medium"><DescriptionList items={ORDER} /></Drawer>
+      <BottomSheet open={open === "sheet"} onOpenChange={close} title="Order details" padding="medium"><DescriptionList items={ORDER} /></BottomSheet>
       <CommandPalette open={open === "palette"} onOpenChange={close} groups={[{ label: "Go to", items: [{ value: "home", label: "Home", icon: <Icon name="house" />, onSelect: noop }, { value: "set", label: "Settings", icon: <Icon name="settings" />, onSelect: noop }] }]} />
     </Card>
   );

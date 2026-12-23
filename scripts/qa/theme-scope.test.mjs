@@ -1,7 +1,7 @@
 import { PNG } from "pngjs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { startFixtureBrowser } from "./fixture-browser.mjs";
+import { engine, startFixtureBrowser } from "./fixture-browser.mjs";
 
 let fixture;
 beforeAll(async () => {
@@ -153,7 +153,8 @@ describe("테마가 바꾸는 슬라이더", () => {
     await page.mouse.move(box.x + mark, box.y + 12);
     await page.mouse.down();
     await page.mouse.up();
-    expect(await page.locator("#slim").inputValue()).toBe("25");
+    // 1px이 2.6이라 브라우저마다 반올림이 1쯤 다르다.
+    expect(Math.abs(Number(await page.locator("#slim").inputValue()) - 25)).toBeLessThanOrEqual(1);
     const tooltip = await page.locator('[data-ui="slider-tooltip"]').evaluate((node) => {
       const { left, width } = node.getBoundingClientRect();
       return left + width / 2;
@@ -175,7 +176,8 @@ describe("테마가 바꾸는 슬라이더", () => {
   });
 });
 
-describe("테마가 바꾸는 스크롤바", () => {
+// Firefox는 색과 얇기만 바꿀 수 있고, 헤드리스에서는 스크롤바가 자리를 차지하지 않는다.
+describe.skipIf(engine === "firefox")("테마가 바꾸는 스크롤바", () => {
   /** 스크롤바의 굵기와, 가운데 세로줄에서 읽은 위아래 색. */
   const bar = async (page, id) => {
     const size = await page.locator(`#${id}`).evaluate((node) => node.offsetWidth - node.clientWidth);
@@ -219,7 +221,7 @@ describe("테마가 바꾸는 움직임과 상태 표시", () => {
     return page.evaluate(() => window.positions);
   }
 
-  it("--carousel-steps를 정하면 그 횟수로 끊어 넘긴다", async () => {
+  it("--motion-steps를 정하면 그 횟수로 끊어 넘긴다", async () => {
     const page = await open();
     const positions = await slide(page, "끊어 넘기기");
     expect(positions.length).toBeGreaterThan(1);

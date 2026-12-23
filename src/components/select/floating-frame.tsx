@@ -83,7 +83,7 @@ export function SelectFloatingFrame({
   if (!enabled) return children;
 
   const outlineColorClass = hasError
-    ? "border-border-danger"
+    ? cn("border-border-danger", !disabled && "group-focus-within/floating:border-2")
     : cn(
         "border-border-subtle",
         !disabled && "group-focus-within/floating:border-border-primary",
@@ -95,7 +95,7 @@ export function SelectFloatingFrame({
       className={cn(
         variantClasses,
         // 좌우 패딩은 트리거가 갖는다(px-0) — 필드 가장자리까지 눌러도 열리게. 라벨·노치는 절대 위치라 영향 없다.
-        "group/floating relative flex min-w-0 items-center border-transparent px-0 focus-within:border-transparent focus-within:outline-hidden",
+        "group/floating relative flex min-w-0 items-center border-transparent px-0 focus-within:border-transparent focus-within:outline-none",
         className,
       )}
       data-floating-label="true"

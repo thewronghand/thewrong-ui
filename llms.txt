@@ -67,14 +67,16 @@ import { Modal } from "@thewrong/ui/modal";
 ## 오버레이
 
 - [ActionToast](docs/components/action-toast.md): 사용자의 결정을 받는 토스트. 함수로 호출. `@thewrong/ui/action-toast`
+- [BottomSheet](docs/components/bottom-sheet.md): 화면 아래에서 올라오는 시트. 끌어내려 닫을 수 있다. `@thewrong/ui/bottom-sheet`
 - [CommandPalette](docs/components/command-palette.md): 검색해서 이동하거나 동작을 실행하는 창. `@thewrong/ui/command-palette`
 - [ContextMenu](docs/components/context-menu.md): 오른쪽 클릭, 길게 누르기, Shift+F10으로 여는 메뉴. `@thewrong/ui/context-menu`
-- [Drawer](docs/components/drawer.md): 오른쪽에서 나오는 패널. 모바일에서는 바텀시트. `@thewrong/ui/drawer`
+- [Drawer](docs/components/drawer.md): 오른쪽에서 나오는 패널. `@thewrong/ui/drawer`
 - [InfoTooltip](docs/components/info-tooltip.md): 라벨 옆 물음표 도움말. `@thewrong/ui/info-tooltip`
 - [Lightbox](docs/components/lightbox.md): 이미지를 화면 가득 크게 보기. `@thewrong/ui/lightbox`
 - [Menu](docs/components/menu.md): 버튼을 누르면 펼쳐지는 동작 목록. 체크 항목과 하위 메뉴 지원. `@thewrong/ui/menu`
-- [Modal](docs/components/modal.md): 중앙 대화상자. 모바일에서는 바텀시트. `@thewrong/ui/modal`
+- [Modal](docs/components/modal.md): 화면 가운데에 뜨는 대화상자. `@thewrong/ui/modal`
 - [Popover](docs/components/popover.md): 클릭으로 여닫는 자유 콘텐츠. `@thewrong/ui/popover`
+- [ResponsiveOverlay](docs/components/responsive-overlay.md): 넓은 화면에서는 모달이나 드로어, 640px 미만에서는 바텀시트. `@thewrong/ui/responsive-overlay`
 - [SpeedDial](docs/components/speed-dial.md): 화면 구석의 둥근 버튼에서 만들기 동작 몇 가지를 펼치기. `@thewrong/ui/speed-dial`
 - [Toast](docs/components/toast.md): 자동으로 사라지는 알림. `@thewrong/ui/toast`
 - [Tooltip](docs/components/tooltip.md): 올리거나 포커스하면 뜨는 짧은 힌트. `@thewrong/ui/tooltip`

@@ -129,11 +129,27 @@ defineTheme({
 
 ### 끊어지는 움직임
 
-`Carousel`은 `--carousel-steps`에 적은 횟수만큼 멈추며 넘어간다. 기본값 0이면 부드럽게 넘어가고, `motion: "none"`인 테마에서는 바로 바뀐다. CSS로 움직이는 자리는 `animationTimingFunction: "steps(4)"`처럼 적는다.
+자리를 옮기는 움직임은 `--motion-steps`에 적은 횟수로 끊는다. `Drawer`, `BottomSheet`, `ModalSubView`, 날짜 선택 시트, `Carousel`, 대화의 "맨 아래로", 표의 프리셋 표시와 컬럼 끌기가 따른다. 한 칸에 50ms씩 머물고, 2 이상일 때만 끊는다. 컬럼 끌기는 횟수와 상관없이 세 번에 옮긴다.
+
+끝없이 도는 움직임은 속도 곡선을 `steps()`로 적어 끊는다.
 
 ```js
-defineTheme({ name: "acme", components: { carousel: { base: { "--carousel-steps": "6" } } } });
+defineTheme({
+  name: "acme",
+  motion: "none",
+  tokens: { "--motion-steps": "6", "--ease-spin": "steps(8)", "--ease-pulse": "steps(2)" },
+});
 ```
+
+| 토큰 | 정하는 것 |
+|---|---|
+| `--motion-steps` | 자리를 옮기는 횟수. 기본값 0이면 `motion`을 따른다. `motion: "none"`과 함께 쓰면 나머지는 바로 바뀌고 이 자리만 끊어 움직인다 |
+| `--ease-spin` | 도는 로딩 표시. `LoadingSpinner`, 버튼과 `Autocomplete`의 로딩, 토스트 |
+| `--ease-pulse` | `Skeleton`과 선택 목록을 불러오는 점 |
+| `--ease-ping` | `StatusDot`의 깜빡임 |
+| `--ease-progress` | 끝을 모르는 `Progress` |
+
+그 밖에 CSS로 움직이는 자리는 `animationTimingFunction: "steps(4)"`처럼 적는다. 사용자가 움직임 감소를 켜면 끊는 움직임도 멈춘다.
 
 ## 다른 테마 이어받기
 

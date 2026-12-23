@@ -48,7 +48,8 @@ const themes = [
   defineTheme({
     name: "steps",
     motion: "none",
-    components: { carousel: { base: { "--carousel-steps": "4" } }, toast: { "type:error": { letterSpacing: "2px" } } },
+    tokens: { "--motion-steps": "4" },
+    components: { toast: { "type:error": { letterSpacing: "2px" } } },
     icons: { check: '<svg viewBox="0 0 24 24"><path d="M0 0h24v24H0z"/></svg>' },
   }),
   defineTheme({ name: "still", motion: "none", conditions: [{ when: { width: { below: 640 } }, text: { base: 20 } }] }),

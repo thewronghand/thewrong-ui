@@ -13,32 +13,42 @@ import { DateInput } from "@thewrong/ui/date-input";
 ## 언제 어떻게 쓰나
 
 - 폼 안의 날짜에 쓴다. 값은 `yyyy-MM-dd` 문자열이고 비우면 빈 문자열이다.
+- `name`, `required`, `onBlur` 같은 입력 속성과 `ref`는 안쪽 `<input>`에 붙는다.
+- `min`, `max`, `isDateDisabled`는 달력에서 고르는 것을 막는다. 직접 친 날짜는 그대로 `onValueChange`로 보내고 브라우저의 폼 검사에서 오류가 된다. 화면에 바로 알리려면 `hasError`를 준다.
 
 ## DateInput
 
-단일 날짜 입력 — `<input type="date">` + 우측 trailing 캘린더 버튼(DatePicker popover).
+직접 치거나 오른쪽 버튼의 달력에서 고르는 날짜 칸. `ref`와 나머지 속성은 안쪽 `<input type="date">`에 붙는다.
 
-네이티브 캘린더 indicator는 `.search-box-date-input` 클래스 + globals CSS로 숨김.
-사용자는 직접 타이핑(브라우저가 yyyy-MM-dd 형식 강제) 또는 trailing 버튼으로 캘린더 선택.
-value 빈 값일 땐 placeholder(브라우저 기본 "연도-월-일")가 회색으로 표기.
+```tsx
+<Field label="시작일">
+  <DateInput name="start" value={start} onValueChange={setStart} min="2026-01-01" required />
+</Field>
+```
 
 | 이름 | 타입 | 기본값 | 설명 |
 |---|---|---|---|
 | `value` (필수) | `string` |  | yyyy-MM-dd 또는 빈 문자열. |
 | `onValueChange` | `(value: string) => void` |  | 직접 입력하거나 달력에서 고르면 새 날짜(yyyy-MM-dd, 지우면 빈 문자열)로 호출한다. |
+| `min` | `string` | `"1900-01-01"` | 고를 수 있는 가장 이른 날(yyyy-MM-dd). 직접 친 날짜는 막지 않고 브라우저의 폼 검사에서 오류가 된다. |
+| `max` | `string` | `"9999-12-31"` | 고를 수 있는 가장 늦은 날(yyyy-MM-dd). 직접 친 날짜는 막지 않고 브라우저의 폼 검사에서 오류가 된다. |
+| `isDateDisabled` | `(date: string) => boolean` |  | 고를 수 없는 날이면 true를 돌려준다. 직접 친 날짜는 막지 않고 브라우저의 폼 검사에서 오류가 된다. |
+| `name` | `string` |  | 폼을 제출할 때 쓰는 이름. 값은 yyyy-MM-dd로 보낸다. |
+| `disabled` | `boolean` | `false` | 입력과 달력을 막는다. 폼을 제출할 때 값도 빠진다. |
+| `readOnly` | `boolean` | `false` | 값의 대비를 유지하면서 입력과 달력을 막는다. 폼을 제출할 때 값은 보낸다. |
+| `required` | `boolean` |  | 비워 두면 폼을 제출하지 못하게 한다. |
 | `id` | `string` |  | 입력 id. 생략하면 자동으로 만들고, `Field` 안에서는 라벨과 자동으로 연결된다. |
 | `size` | `"mini" \| "small"` | `"small"` |  |
-| `ariaLabel` | `string` |  | 보이는 라벨이 없을 때 쓰는 접근성 이름. `Field` 안에서는 생략한다. |
+| `aria-label` | `string` |  | 보이는 라벨이 없을 때 쓰는 접근성 이름. `Field` 안에서는 생략한다. |
 | `hasError` | `boolean` | `false` | 오류 상태. 테두리를 오류 색으로 바꾸고 `aria-invalid`를 준다. |
-| `aria-describedby` | `string` |  | 추가로 연결할 설명 요소의 id. `FieldMessage`는 자동으로 연결된다. |
-| `label` | `string` |  | SearchBox 플로팅 라벨 패턴을 적용한다. 지정하면 상단에 작은 라벨이 부유로 떠 다른 검색 필드와 같은 톤. 값 없음 + 미포커스면 인풋 중앙 placeholder 위치, 포커스/값 있음이면 상단 보더 위. |
-| `className` | `string` | `""` | 입력 상자에 병합하는 클래스. 폭은 `w-full`처럼 정한다. |
-| `disableMobileSheet` | `boolean` |  | true면 trailing 캘린더 버튼이 모바일에서도 popover로만 떠 자체 바텀시트를 만들지 않는다. 호출부가 이미 시트(예: SearchBox 모바일 바텀시트) 안에 있을 때 시트 두 개 겹침 회피. 생략하면 Modal·Drawer 안에서 자동 적용되며, false를 명시하면 시트를 유지한다. |
+| `label` | `string` |  | 위쪽 테두리에 걸쳐 보이는 작은 라벨. `SearchBox`의 다른 칸과 같은 모양이다. |
+| `className` | `string` |  | 입력 상자에 병합하는 클래스. 폭은 `w-full`처럼 정한다. |
+| `disableMobileSheet` | `boolean` |  | true면 모바일에서도 달력을 popover로 연다. `Modal`, `Drawer`, `BottomSheet` 안에서는 자동으로 적용된다. |
 
-이전 이름(동작하지만 새 코드에는 쓰지 않는다): `onChange` — `onValueChange`를 쓴다. 인자는 같다.
+표에 없는 네이티브 HTML 속성도 그대로 전달한다.
 
 ## 테마로 바꿀 수 있는 자리
 
 | 이름 | 조건 |
 |---|---|
-| `date-input` | `size:mini \| small`, `invalid` |
+| `date-input` | `size:mini \| small`, `invalid`, `disabled` |

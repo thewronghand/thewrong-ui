@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { startFixtureBrowser } from "./fixture-browser.mjs";
+import { engine, startFixtureBrowser } from "./fixture-browser.mjs";
 
 let fixture;
 let browser;
@@ -172,8 +172,10 @@ describe("실제 컴포넌트 상태 전이", () => {
       try {
         for (const target of [-25, -3, -0.5, 0.5, 5]) {
           await page.mouse.move(at(target), y);
+          // 느린 화면에서는 두 프레임 안에 툴팁이 오지 않는다.
+          const center = at(Math.abs(target) < 1 ? 0 : target);
+          await expect.poll(async () => Math.abs((await tooltip())?.center - center)).toBeLessThan(1.5);
           const shown = await tooltip();
-          expect(Math.abs(shown.center - at(Math.abs(target) < 1 ? 0 : target))).toBeLessThan(1.5);
           expect(shown.bottom).toBeLessThanOrEqual(box.y);
           await page.mouse.down();
           await page.mouse.up();
@@ -259,7 +261,8 @@ describe("실제 컴포넌트 상태 전이", () => {
       try {
         await page.mouse.click(at(-20), y);
         await page.keyboard.press("a");
-        expect(await slider.evaluate((node) => node.matches(":focus-visible"))).toBe(true);
+        // 브라우저가 :focus-visible을 켜는 경우를 본다. Firefox는 켜지 않는다.
+        if (engine !== "firefox") expect(await slider.evaluate((node) => node.matches(":focus-visible"))).toBe(true);
         await page.mouse.move(at(-20), box.y - 60);
         expect(await tooltip()).toBeNull();
         await switchWindow();
@@ -1000,10 +1003,10 @@ describe("Tooltip 여러 줄·빈 내용", () => {
       expect(await multi.evaluate((element) => getComputedStyle(element).maxWidth)).toBe("320px");
       expect(box.items).toBe(3);
       expect(box.height).toBeGreaterThan(singleStyle.height * 2);
-      // 설명 연결은 트리거를 감싼 span(aria-describedby 보유)에 있다 — ReactNode 내용의 텍스트가 설명으로 계산된다.
-      // (포커스를 받는 버튼 자체에는 설명이 없다 — 기존 구조, 보고서 빈틈 참고)
-      await section.getByRole("button", { name: "여러 줄" }).evaluate((element) => element.parentElement.setAttribute("data-tooltip-probe", "여러 줄 래퍼"));
-      const described = await description(page, "여러 줄 래퍼");
+      // 설명은 포커스를 받은 버튼에 이어진다. ReactNode 내용의 텍스트가 설명으로 계산된다.
+      // 접근성 트리는 Chromium의 CDP로만 읽는다.
+      if (engine !== "chromium") return;
+      const described = await description(page, "여러 줄");
       for (const text of ["보컬 제거 품질이 높다", "약 900MB를 내려받는다", "GPU가 없으면 느리다"]) expect(described).toContain(text);
     } finally { await page.close(); }
   });
@@ -1018,7 +1021,7 @@ describe("Tooltip 여러 줄·빈 내용", () => {
         await button.focus();
         await page.waitForTimeout(300);
         expect(await page.getByRole("tooltip").count()).toBe(0);
-        expect(await button.evaluate((element) => element.parentElement.getAttribute("aria-describedby"))).toBeNull();
+        expect(await button.getAttribute("aria-describedby")).toBeNull();
         await page.mouse.move(0, 0);
       }
       // 대조: 내용이 있는 툴팁은 같은 조작으로 열린다.
@@ -1035,8 +1038,41 @@ describe("Tooltip 여러 줄·빈 내용", () => {
       const tooltip = page.getByRole("tooltip");
       await tooltip.waitFor();
       expect(await tooltip.textContent()).toBe("0");
-      const describedBy = await button.evaluate((element) => element.parentElement.getAttribute("aria-describedby"));
+      const describedBy = await button.getAttribute("aria-describedby");
       expect(describedBy).toBe(await tooltip.getAttribute("id"));
+    } finally { await page.close(); }
+  });
+
+  it("원래 있던 설명을 남기고, 닫히면 툴팁 설명만 뗀다", async () => {
+    const page = await open();
+    try {
+      const button = page.getByRole("region", { name: "툴팁" }).getByRole("button", { name: "설명 있는 버튼" });
+      await button.focus();
+      const id = await page.getByRole("tooltip").getAttribute("id");
+      expect(await button.getAttribute("aria-describedby")).toBe(`own-description ${id}`);
+      await page.keyboard.press("Escape");
+      await page.getByRole("tooltip").waitFor({ state: "detached" });
+      expect(await button.getAttribute("aria-describedby")).toBe("own-description");
+    } finally { await page.close(); }
+  });
+
+  it("안에 버튼이 여럿이면 포커스된 버튼에, 없으면 감싼 span에 설명을 잇는다", async () => {
+    const page = await open();
+    try {
+      const section = page.getByRole("region", { name: "툴팁" });
+      const [first, second] = [section.getByRole("button", { name: "묶음 첫째" }), section.getByRole("button", { name: "묶음 둘째" })];
+      await second.focus();
+      const tooltip = page.getByRole("tooltip");
+      expect(await second.getAttribute("aria-describedby")).toBe(await tooltip.getAttribute("id"));
+      expect(await first.getAttribute("aria-describedby")).toBeNull();
+      await second.blur();
+      await tooltip.waitFor({ state: "detached" });
+      expect(await second.getAttribute("aria-describedby")).toBeNull();
+
+      const text = section.getByText("글자만", { exact: true });
+      await text.hover();
+      await tooltip.waitFor();
+      expect(await text.getAttribute("aria-describedby")).toBe(await tooltip.getAttribute("id"));
     } finally { await page.close(); }
   });
 });
@@ -1284,7 +1320,7 @@ describe("EditableText", () => {
     const { page, section } = await openSection();
     try {
       const errors = [];
-      page.on("pageerror", (error) => errors.push(error.message));
+      page.on("pageerror", (error) => errors.push(error.message.replace(/^Error: /, ""))); // WebKit은 앞에 종류를 붙인다.
       await section.getByRole("button", { name: /^오류 곡/ }).click();
       const input = section.getByRole("textbox", { name: "오류 곡" });
       await input.fill("고친 제목");
@@ -1663,10 +1699,14 @@ describe("Select 키보드로 열 때 시작 위치", () => {
       await expect.poll(() => shown("30번")).toBe(true);
       const box = await page.getByRole("listbox").boundingBox();
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-      await page.mouse.wheel(0, -5000);
-      await expect.poll(() => shown("0번")).toBe(true);
-      await page.mouse.wheel(0, 5000);
-      await expect.poll(() => shown("39번")).toBe(true);
+      // Firefox는 휠 한 번에 한 화면까지만 움직인다.
+      const wheelTo = (delta, name) => expect.poll(async () => {
+        if (await shown(name)) return true;
+        await page.mouse.wheel(0, delta);
+        return false;
+      }, { interval: 300 }).toBe(true);
+      await wheelTo(-5000, "0번");
+      await wheelTo(5000, "39번");
     } finally { await page.close(); }
   });
 
@@ -1777,4 +1817,49 @@ describe("DecimalInput 화살표 키", () => {
       } finally { await page.close(); }
     }
   });
+});
+
+describe("고르자마자 모달을 여는 Select", () => {
+  for (const name of ["골라서 모달 열기", "검색해서 모달 열기"]) {
+    for (const by of ["마우스", "키보드"]) {
+      it(`${name}: ${by}로 골라도 포커스가 모달에 머물고 닫으면 트리거로 돌아온다`, async () => {
+        const page = await open();
+        try {
+          const trigger = page.getByRole("combobox", { name, exact: true });
+          const isOnTrigger = () => trigger.evaluate((element) => element === document.activeElement);
+          if (by === "마우스") {
+            await trigger.click();
+            await page.getByRole("option").nth(1).click();
+          } else {
+            await trigger.focus();
+            await page.keyboard.press("ArrowDown");
+            await page.getByRole("option").first().waitFor();
+            await page.keyboard.press("ArrowDown");
+            await page.keyboard.press("Enter");
+          }
+          const dialog = page.getByRole("dialog", { name: `${name} 확인` });
+          await dialog.waitFor();
+          await page.getByRole("listbox").waitFor({ state: "detached" });
+          // 포커스를 되돌리는 일은 패널이 사라진 뒤에 일어난다.
+          await page.waitForTimeout(300);
+          expect(await dialog.evaluate((element) => element.contains(document.activeElement))).toBe(true);
+          await page.keyboard.press("Escape");
+          await dialog.waitFor({ state: "detached" });
+          await expect.poll(isOnTrigger).toBe(true);
+        } finally { await page.close(); }
+      });
+    }
+
+    it(`${name}: 고르지 않고 Esc로 닫으면 트리거로 돌아온다`, async () => {
+      const page = await open();
+      try {
+        const trigger = page.getByRole("combobox", { name, exact: true });
+        await trigger.click();
+        await page.getByRole("option").first().waitFor();
+        await page.keyboard.press("Escape");
+        await page.getByRole("listbox").waitFor({ state: "detached" });
+        await expect.poll(() => trigger.evaluate((element) => element === document.activeElement)).toBe(true);
+      } finally { await page.close(); }
+    });
+  }
 });

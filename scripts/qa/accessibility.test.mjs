@@ -1,0 +1,318 @@
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { engine, startFixtureBrowser } from "./fixture-browser.mjs";
+
+const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
+const THEMES = ["default", "quiet", "high-contrast", "carrot", "harbor", "ink", "terminal"];
+
+/** 알고 남긴 것. 이유 없이 더하지 않는다. */
+const EXCEPTIONS = [
+  {
+    reason: "carrot의 주황 바탕과 흰 글자는 2.9:1을 알고 정한 색이다. 대비를 높인 설정에서는 더 진한 주황을 쓴다.",
+    matches: ({ theme, example, rule, colors }) => (theme === "carrot" || example === "theme-scope/basic") && rule === "color-contrast" && colors === "#ffffff/#ff6600",
+  },
+];
+
+let fixture;
+
+beforeAll(async () => {
+  fixture = await startFixtureBrowser();
+}, 60000);
+
+afterAll(() => fixture?.close());
+
+async function openExamples(options) {
+  const page = await fixture.browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce", ...options });
+  await page.goto(`${fixture.base}tests/fixtures/examples.html`, { timeout: 60000 });
+  await page.waitForSelector("[data-ready]", { state: "attached", timeout: 60000 });
+  await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important }" });
+  return page;
+}
+
+describe("컴포넌트 예제의 접근성", () => {
+  it.concurrent.each(THEMES)("%s 테마에서 axe가 새로 찾는 문제가 없다", async (theme) => {
+    const page = await openExamples();
+    try {
+      expect(await page.locator("[data-failed]").allTextContents()).toEqual([]);
+      await page.addScriptTag({ content: axeSource });
+      const found = [];
+      for (const mode of ["light", "dark"]) {
+        await page.evaluate(([name, isDark]) => {
+          const root = document.documentElement;
+          if (name !== "default") root.dataset.theme = name;
+          root.classList.toggle("dark", isDark);
+        }, [theme, mode === "dark"]);
+        const nodes = await page.evaluate(async () => {
+          const { violations } = await window.axe.run(document, {
+            runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+            // 아이콘과 숨긴 글자까지 이름과 견주는 실험 규칙이라 끈다.
+            rules: { "label-content-name-mismatch": { enabled: false } },
+          });
+          return violations.flatMap(({ id, nodes }) => nodes.map((node) => {
+            const data = node.any[0]?.data;
+            return {
+              rule: id,
+              example: document.querySelector(node.target[0])?.closest("[data-example]")?.dataset.example ?? "",
+              colors: data?.fgColor ? `${data.fgColor}/${data.bgColor}` : "",
+              html: node.html.slice(0, 120),
+            };
+          }));
+        });
+        found.push(...nodes.map((node) => ({ theme, mode, ...node })));
+      }
+      expect(found.filter((item) => !EXCEPTIONS.some(({ matches }) => matches(item)))).toEqual([]);
+    } finally { await page.close(); }
+  }, 120000);
+
+  it("비활성 Checkbox는 활성과 다르게 보인다", async () => {
+    const page = await openExamples();
+    try {
+      const box = await page.locator('input[type="checkbox"]:enabled + [data-ui="checkbox"]').first().elementHandle();
+      const setInput = (state) => box.evaluate((element, next) => Object.assign(element.previousElementSibling, next), state);
+      for (const checked of [false, true]) {
+        await setInput({ checked, disabled: false });
+        const enabled = await box.screenshot();
+        await setInput({ disabled: true });
+        expect((await box.screenshot()).equals(enabled)).toBe(false);
+      }
+    } finally { await page.close(); }
+  });
+});
+
+/** 예제마다 키보드로 닿는 요소를 하나씩 포커스하고, 화면이 그대로인 것을 돌려준다. */
+async function findInvisibleFocus(page) {
+  await page.keyboard.press("Shift");
+  const invisible = [];
+  let checked = 0;
+  for (const section of await page.locator("[data-example]").elementHandles()) {
+    const targets = await section.$$("a[href], button, input, select, textarea, [tabindex]");
+    if (targets.length === 0) continue;
+    await page.evaluate(() => document.activeElement?.blur());
+    const before = await section.screenshot();
+    for (const target of targets) {
+      const label = await target.evaluate((element) => {
+        if (element.tabIndex < 0 || element.matches(":disabled, [type=hidden]") || element.getClientRects().length === 0) return null;
+        // 본문으로 건너뛰는 링크는 포커스하면 예제 밖, 화면 맨 위에 뜬다.
+        if (element.matches(".sr-only")) return null;
+        element.focus({ preventScroll: true });
+        if (document.activeElement !== element) return null;
+        return `${element.closest("[data-example]").dataset.example}: ${element.outerHTML.slice(0, 120)}`;
+      });
+      if (label === null) continue;
+      checked += 1;
+      if ((await section.screenshot()).equals(before)) invisible.push(label);
+    }
+  }
+  expect(checked).toBeGreaterThan(100);
+  return invisible;
+}
+
+describe("키보드 포커스", () => {
+  it.concurrent("모든 예제에서 보인다", async () => {
+    const page = await openExamples();
+    try {
+      expect(await findInvisibleFocus(page)).toEqual([]);
+    } finally { await page.close(); }
+  }, 120000);
+
+  it.concurrent.skipIf(engine === "webkit")("고대비 모드에서도 보인다", async () => {
+    const page = await openExamples({ forcedColors: "active" });
+    try {
+      expect(await findInvisibleFocus(page)).toEqual([]);
+    } finally { await page.close(); }
+  }, 120000);
+});
+
+it("오류 상태의 입력칸은 모양마다 포커스를 표시한다", async () => {
+  const page = await fixture.browser.newPage({ reducedMotion: "reduce" });
+  try {
+    await page.goto(`${fixture.base}tests/fixtures/forced-colors.html`);
+    await page.waitForSelector("[data-ready]", { state: "attached" });
+    await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important }" });
+    await page.keyboard.press("Shift");
+    const same = [];
+    for (const field of await page.locator('[data-case^="오류"] :is(input, textarea, button):not([tabindex="-1"])').all()) {
+      const box = field.locator("xpath=ancestor::*[@data-case]");
+      await page.evaluate(() => document.activeElement?.blur());
+      const before = await box.screenshot();
+      await field.focus();
+      if ((await box.screenshot()).equals(before)) same.push(await field.evaluate((element) => element.outerHTML.slice(0, 200)));
+    }
+    expect(same).toEqual([]);
+  } finally { await page.close(); }
+}, 60000);
+
+// WebKit에는 고대비 모드가 없다.
+describe.skipIf(engine === "webkit")("고대비 모드", () => {
+  /** 보이는 픽셀을 Canvas, Highlight, 그 밖으로 나누어 센다. */
+  async function countColors(page, locator) {
+    const png = (await locator.screenshot()).toString("base64");
+    return page.evaluate(async (data) => {
+      const probe = document.createElement("i");
+      probe.style.forcedColorAdjust = "none";
+      document.body.append(probe);
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+      const rgb = (color) => {
+        probe.style.color = color;
+        context.fillStyle = getComputedStyle(probe).color;
+        context.fillRect(0, 0, 1, 1);
+        return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
+      };
+      const [base, highlight] = [rgb("Canvas"), rgb("Highlight")];
+      probe.remove();
+      const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+      canvas.width = image.width;
+      canvas.height = image.height;
+      context.drawImage(image, 0, 0);
+      const pixels = context.getImageData(0, 0, image.width, image.height).data;
+      const isNear = (index, color) => color.every((value, channel) => Math.abs(pixels[index + channel] - value) < 8);
+      const counts = { highlight: 0, other: 0 };
+      for (let index = 0; index < pixels.length; index += 4) {
+        if (isNear(index, highlight)) counts.highlight += 1;
+        else if (!isNear(index, base)) counts.other += 1;
+      }
+      return counts;
+    }, png);
+  }
+
+  const ON = {
+    "켜진 스위치": 'input:checked:enabled + [data-ui="switch"]',
+    "고른 체크박스": 'input:checked:enabled + [data-ui="checkbox"]',
+    "고른 묶음 체크박스": 'input:checked:enabled + [data-ui="checkbox-group-box"]',
+    "고른 표 체크박스": 'input:checked:enabled + [data-ui="table-checkbox"]',
+    "고른 라디오": 'input:checked:enabled + [data-ui="radio"] [data-ui="radio-dot"]',
+    "진행 막대": '[data-ui="progress"]',
+    "켜진 음량 칸": '[data-ui="level-meter-segment"][data-lit]',
+    "슬라이더": '[data-ui="slider"]',
+    "범위 슬라이더": '[data-ui="range-slider"]',
+    "지금 장": '[data-ui="carousel-indicator"][data-current]',
+    "고른 탭": '[data-ui="tabs-tab"][data-selected]',
+    "고른 칸": '[data-ui="segmented-control"]',
+    "눌린 버튼": '[data-ui="toggle-button"][data-pressed]',
+    "고른 칩": '[data-ui="chip"][data-selected]',
+    "고른 목록 항목": '[data-ui="list-item"][data-selected]',
+    "지금 메뉴": '[data-ui="side-nav-item"][data-current]',
+    "고른 가지": '[data-ui="tree-view-item"][data-selected]',
+    "지금 쪽": '[data-ui="pagination-button"][data-current]',
+    "지금 단계": '[data-ui="stepper-marker"][data-status="current"]',
+  };
+  const OFF = {
+    "꺼진 스위치": 'input:not(:checked):enabled + [data-ui="switch"]',
+    "고르지 않은 체크박스": 'input:not(:checked):enabled + [data-ui="checkbox"]',
+    "고르지 않은 라디오": 'input:not(:checked):enabled + [data-ui="radio"] [data-ui="radio-indicator"]',
+    "꺼진 음량 칸": '[data-ui="level-meter-segment"]:not([data-lit])',
+    "다른 장": '[data-ui="carousel-indicator"]:not([data-current])',
+    "자리표시": '[data-ui="skeleton"]',
+    "상태 점": '[data-ui="status-dot-mark"]',
+    "구분선": '[data-ui="divider"] > [aria-hidden]',
+  };
+
+  it.each(["light", "dark"])("켜진 것은 강조색으로, 꺼진 것은 윤곽으로 보인다 (%s)", async (colorScheme) => {
+    const page = await openExamples({ forcedColors: "active", colorScheme });
+    try {
+      const hidden = [];
+      for (const [name, selector] of Object.entries(ON)) {
+        const { highlight } = await countColors(page, page.locator(selector).first());
+        if (highlight < 8) hidden.push(name);
+      }
+      for (const [name, selector] of Object.entries(OFF)) {
+        const { highlight, other } = await countColors(page, page.locator(selector).first());
+        if (other < 8 || highlight > 0) hidden.push(name);
+      }
+      expect(hidden).toEqual([]);
+      const dot = await page.locator(ON["고른 라디오"]).first().boundingBox();
+      expect(dot.width).toBeCloseTo(dot.height, 1);
+    } finally { await page.close(); }
+  }, 60000);
+
+  it("테마가 색을 정해도 시스템 색으로 보인다", async () => {
+    const page = await openExamples({ forcedColors: "active" });
+    try {
+      const wrong = [];
+      for (const theme of THEMES.slice(1)) {
+        await page.evaluate((name) => { document.documentElement.dataset.theme = name; }, theme);
+        for (const name of ["켜진 스위치", "진행 막대", "켜진 음량 칸", "슬라이더", "고른 칸", "눌린 버튼", "지금 메뉴"]) {
+          const { highlight } = await countColors(page, page.locator(ON[name]).first());
+          if (highlight < 8) wrong.push(`${theme} ${name}`);
+        }
+      }
+      expect(wrong).toEqual([]);
+    } finally { await page.close(); }
+  }, 60000);
+
+  it.each(["light", "dark"])("함께 쓰인 상태와 겹쳐 놓은 컴포넌트도 읽힌다 (%s)", async (colorScheme) => {
+    const page = await fixture.browser.newPage({ forcedColors: "active", colorScheme, reducedMotion: "reduce" });
+    try {
+      await page.goto(`${fixture.base}tests/fixtures/forced-colors.html`);
+      await page.waitForSelector("[data-ready]", { state: "attached" });
+      const at = (name) => page.locator(`[data-case="${name}"]`);
+
+      // 고른 채 비활성이면 강조색으로 채우지 않는다. 채우면 GrayText 글자를 읽을 수 없다.
+      for (const name of ["비활성 토글", "비활성 칩", "비활성 세그먼트", "비활성 가지"]) {
+        const { highlight, other } = await countColors(page, at(name));
+        expect(highlight, name).toBe(0);
+        expect(other, name).toBeGreaterThan(50);
+      }
+      for (const name of ["점", "로딩 점", "가린 번호", "시트 손잡이"]) expect((await countColors(page, at(name))).other, name).toBeGreaterThan(4);
+
+      // 채운 바탕 위의 상태 점은 글자와 같은 색으로 남는다.
+      const [fill, text] = await at("고른 항목의 점").locator('[data-ui="status-dot-mark"]')
+        .evaluate((element) => [getComputedStyle(element).backgroundColor, getComputedStyle(element.closest('[data-ui="side-nav-item"]')).color]);
+      expect(fill).toBe(text);
+
+      // 지금 프리셋만 채우고, 저장하지 않은 변경은 점으로 남긴다.
+      const presets = at("프리셋").locator("[aria-pressed]");
+      expect((await countColors(page, presets.nth(0))).highlight).toBe(0);
+      expect((await countColors(page, presets.nth(1))).highlight).toBeGreaterThan(50);
+      expect((await countColors(page, at("프리셋").locator(".bg-error"))).other).toBeGreaterThan(8);
+
+      // 포커스가 없을 때는 윤곽선이 없어야 포커스와 구분된다.
+      for (const trigger of await at("띄운 라벨").getByRole("combobox").all())
+        expect(await trigger.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe("none");
+      for (const slot of ["chat-typing", "modal-sub-view", "app-shell-navigation"])
+        expect(await at("그림자로만 떠 있던 판").locator(`[data-ui="${slot}"]`).evaluate((element) => getComputedStyle(element).outlineStyle), slot).toBe("solid");
+
+      // 포커스하면 누르는 자리에만 강조색 윤곽선이 생긴다. 둘레의 틀까지 그리면 강조색을 덮는다.
+      await page.keyboard.press("Shift");
+      const floating = at("띄운 라벨").getByRole("combobox").first();
+      await floating.focus();
+      expect(await floating.evaluate((element) => [element, element.closest("[data-floating-label]")].map((node) => getComputedStyle(node).outlineStyle))).toEqual(["solid", "none"]);
+
+      const dial = at("펼치는 버튼");
+      await dial.getByRole("button", { name: "만들기" }).focus();
+      await page.keyboard.press("Enter");
+      const items = dial.getByRole("menuitem");
+      await expect.poll(() => items.nth(0).evaluate((element) => element === document.activeElement)).toBe(true);
+      const outlineOf = (item) => item.locator('[data-ui="speed-dial-action"]').evaluate((element) => getComputedStyle(element).outlineStyle);
+      expect([await outlineOf(items.nth(0)), await outlineOf(items.nth(1))]).toEqual(["solid", "none"]);
+      await page.keyboard.press("Escape");
+
+      const [ink, paper] = await at("바뀐 낱말").locator("mark").first()
+        .evaluate((element) => [getComputedStyle(element).color, getComputedStyle(element).backgroundColor]);
+      expect(ink).not.toBe(paper);
+
+      // 고른 값이 고를 수 없는 날이면 강조색으로 채우지 않는다.
+      for (const [name, cell] of [["지난 날", "picker-day"], ["지난 달", "picker-month"]]) {
+        await page.getByRole("button", { name, exact: true }).click();
+        const chosen = page.locator(`[data-ui="${cell}"][data-selected]`);
+        await chosen.waitFor();
+        expect((await countColors(page, chosen)).highlight, name).toBe(0);
+        await page.keyboard.press("Escape");
+        await page.getByRole("dialog").waitFor({ state: "detached" });
+      }
+
+      // 앱의 입력 옆에 둔 활성 버튼과, 한쪽 버튼만 비활성인 입력의 라벨은 그대로다.
+      const colorOf = (locator) => locator.evaluate((element) => getComputedStyle(element).color);
+      const plain = await colorOf(at("보통 글자").locator("span"));
+      expect(await colorOf(at("비활성 입력 옆").getByRole("button"))).toBe(await colorOf(at("활성 버튼").getByRole("button")));
+      expect(await colorOf(at("숫자 라벨").getByText("수량"))).toBe(plain);
+      expect(await colorOf(at("비활성 체크박스").getByText("라벨"))).not.toBe(plain);
+      await page.keyboard.press("Shift");
+      await at("입력 옆").locator("input").focus();
+      expect(await at("입력 옆").getByRole("button").evaluate((element) => getComputedStyle(element).outlineStyle)).toBe("none");
+    } finally { await page.close(); }
+  });
+});

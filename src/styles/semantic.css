@@ -68,7 +68,7 @@
   /* 무채색 선택 배경(bg-muted) 위 강조 텍스트. [대비쌍] bg-subtle ↔ fg-accent */
   --color-fg-accent: var(--p-color-violet-800);
   --color-fg-muted: var(--p-color-gray-600); /* 보조 */
-  --color-fg-subtle: var(--p-color-gray-500); /* 힌트·플레이스홀더 */
+  --color-fg-subtle: var(--p-color-gray-550); /* 힌트·플레이스홀더 */
   --color-fg-disabled: var(--p-color-gray-500);
   --color-fg-inverse: var(--p-color-white); /* 진한 배경 위 텍스트 */
   --color-fg-danger: var(--p-color-rose-danger);
@@ -117,10 +117,10 @@
   --color-error: var(--p-color-rose-danger);
   --color-warning: var(--p-color-yellow-primary);
   --color-info: var(--p-color-violet-600);
-  /* 상태 색 채움 위의 글자. 테마가 밝은 상태 색을 고르면 어두운 글자로 바뀐다. */
-  --color-fg-on-success: var(--color-fg-inverse);
+  /* 상태 색 채움 위의 글자. 밝은 채움에는 같은 색조의 짙은 글자를 쓴다. */
+  --color-fg-on-success: var(--p-color-green-950);
   --color-fg-on-error: var(--color-fg-inverse);
-  --color-fg-on-warning: var(--color-fg-inverse);
+  --color-fg-on-warning: var(--p-color-yellow-950);
   --color-fg-on-info: var(--color-fg-inverse);
 
   /* error 스케일 (danger 버튼 등) */
@@ -134,12 +134,12 @@
 
   /* success 스케일 */
   --color-success-subtle: var(--p-color-green-50);
-  --color-success-fg: var(--p-color-green-600);
+  --color-success-fg: var(--p-color-green-700);
   --color-success-border: var(--p-color-green-300);
 
   /* warning 스케일 */
   --color-warning-subtle: var(--p-color-yellow-50);
-  --color-warning-fg: var(--p-color-yellow-600);
+  --color-warning-fg: var(--p-color-yellow-700);
   --color-warning-border: var(--p-color-yellow-300);
 
   /* info 스케일 */
@@ -187,9 +187,6 @@
   /* 색은 아래 :root의 --scrollbar-*다. */
   --scrollbar-size: 8px;
   --scrollbar-radius: var(--p-radius-full);
-
-  /* Carousel이 넘어가는 동안 멈추는 횟수. 0이면 부드럽게 움직인다. */
-  --carousel-steps: 0;
 
   /* ── 그림자 (역할별) ────────────────────────────────────────────────────── */
   /*
@@ -293,6 +290,13 @@
   --duration-slow: var(--p-duration-slow);
   /* 정해진 시간이 없는 움직임에 곱하는 배율. 0이면 움직이지 않는다. */
   --motion-scale: 1;
+  /* 자리를 옮기는 움직임을 몇 번에 끊을지. 0이면 부드럽게 움직이고, 정하면 --motion-scale이 0이어도 끊어 움직인다. */
+  --motion-steps: 0;
+  /* 끝없이 도는 움직임의 속도 곡선. steps(n)으로 적으면 끊어 움직인다. */
+  --ease-spin: linear;
+  --ease-pulse: cubic-bezier(0.4, 0, 0.6, 1);
+  --ease-ping: cubic-bezier(0, 0, 0.2, 1);
+  --ease-progress: ease-in-out;
 
   /* ── 컨트롤 상태 역할 ───────────────────────────────────────────────────── */
 
@@ -328,9 +332,6 @@
   --opacity-button-loading-label: var(--p-opacity-0);
   --opacity-button-disabled: var(--p-opacity-60);
   --opacity-icon-button-disabled: var(--p-opacity-40);
-  --animate-button-spinner: button-spinner var(--p-duration-spinner)
-    var(--p-ease-linear) infinite;
-
   /*
    * ── 폼 컨트롤 사이즈 ────────────────────────────────────────────────────
    * 값은 직접 px — 전역 --spacing과 무관하게 컨트롤 크기만 따로 바꿀 수 있다.
@@ -409,10 +410,18 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --animate-button-spinner: none;
+@utility animate-button-spinner {
+  animation: button-spinner var(--p-duration-spinner) var(--ease-spin) infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
   }
+}
+
+/* inline이라 곡선을 쓰는 자리에서 읽는다. 그래야 ThemeScope로 감싼 곳만 다르게 돌 수 있다. */
+@theme inline {
+  --animate-spin: spin 1s var(--ease-spin) infinite;
+  --animate-pulse: pulse 2s var(--ease-pulse) infinite;
+  --animate-ping: ping 1s var(--ease-ping) infinite;
 }
 
 /* 그림자 중간층 — 위 @theme 그림자 주석 참조. .dark는 이 -src만 재정의한다. */
@@ -484,7 +493,7 @@
 
   대비쌍 (함께 뒤집혀야 한다):
     bg-page(gray-900) ↔ fg-default(gray-100)
-    bg-surface(gray-800) ↔ fg-muted(gray-400)
+    bg-surface(gray-800) ↔ fg-muted(gray-350)
     bg-subtle(gray-700) ↔ fg-subtle(gray-300)
     primary(violet-600) ↔ fg-on-primary(= fg-inverse, white)
     error-subtle(gray-700) ↔ error-fg(rose-300)
@@ -516,7 +525,7 @@
   /* 전경 */
   --color-fg-default: var(--p-color-gray-100);
   --color-fg-accent: var(--p-color-violet-300);
-  --color-fg-muted: var(--p-color-gray-400);
+  --color-fg-muted: var(--p-color-gray-350);
   --color-fg-subtle: var(--p-color-gray-300);
   --color-fg-disabled: var(--p-color-gray-400);
   --color-fg-inverse: var(--p-color-white);
@@ -555,11 +564,11 @@
   --color-success: var(--p-color-green-label);
   --color-error: var(--p-color-rose-danger);
   --color-warning: var(--p-color-yellow-primary);
-  --color-info: var(--p-color-violet-500);
-  --color-fg-on-success: var(--color-fg-inverse);
+  --color-info: var(--p-color-violet-400);
+  --color-fg-on-success: var(--p-color-green-950);
   --color-fg-on-error: var(--color-fg-inverse);
-  --color-fg-on-warning: var(--color-fg-inverse);
-  --color-fg-on-info: var(--color-fg-inverse);
+  --color-fg-on-warning: var(--p-color-yellow-950);
+  --color-fg-on-info: var(--p-color-violet-950);
 
   --color-error-hover: var(--p-color-rose-600);
   --color-error-active: var(--p-color-rose-700);

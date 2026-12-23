@@ -33,7 +33,7 @@ export const getSelectVariantClasses = (
       ].join(" ");
     }
     if (hasError) {
-      return [BOX_BASE, "bg-bg-surface border-border-danger"].join(" ");
+      return [BOX_BASE, "bg-bg-surface border-border-danger focus-within:ring-control focus-within:ring-focus-danger"].join(" ");
     }
     return [
       BOX_BASE,
@@ -138,11 +138,11 @@ export const FLOATING_LABEL_LEFT_CLASS: Record<SelectSize, string> = {
  * 필드 전체(가장자리 패딩 포함)가 트리거 영역이 된다.
  */
 export const FLOATING_TRIGGER_CLASS: Record<SelectSize, string> = {
-  mini: "flex h-full w-full min-w-0 items-center border-0 bg-transparent px-control-pad-mini py-0 outline-hidden",
+  mini: "flex h-full w-full min-w-0 items-center border-0 bg-transparent px-control-pad-mini py-0 outline-none",
   small:
-    "flex h-full w-full min-w-0 items-center border-0 bg-transparent px-control-pad-small py-0 outline-hidden",
+    "flex h-full w-full min-w-0 items-center border-0 bg-transparent px-control-pad-small py-0 outline-none",
   medium:
-    "flex h-full w-full min-w-0 items-center border-0 bg-transparent px-control-pad-medium py-0 outline-hidden",
+    "flex h-full w-full min-w-0 items-center border-0 bg-transparent px-control-pad-medium py-0 outline-none",
   large:
-    "flex h-full w-full min-w-0 items-center border-0 bg-transparent px-control-pad-large py-0 outline-hidden",
+    "flex h-full w-full min-w-0 items-center border-0 bg-transparent px-control-pad-large py-0 outline-none",
 };

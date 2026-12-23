@@ -58,6 +58,7 @@
   --color-icon-secondary: #475569;
   --color-icon-tertiary: #64748b;
   --color-info: #1d4ed8;
+  --color-fg-on-info: #ffffff;
   --color-info-border: #93c5fd;
   --color-info-fg: #1d4ed8;
   --color-info-subtle: #eff6ff;
@@ -136,6 +137,7 @@
   --color-icon-secondary: #64748b;
   --color-icon-tertiary: #d1d5db;
   --color-info: #2563eb;
+  --color-fg-on-info: #ffffff;
   --color-info-border: #1e40af;
   --color-info-fg: #60a5fa;
   --color-info-subtle: #0c1b44;

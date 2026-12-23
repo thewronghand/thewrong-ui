@@ -43,7 +43,7 @@ export function LevelMeter({
           {...slot("level-meter-segment", { lit: index < lit })}
           data-lit={index < lit || undefined}
           className={cn(
-            "min-w-0 flex-1 rounded-level-meter transition-colors duration-100 motion-reduce:transition-none",
+            "min-w-0 flex-1 rounded-level-meter transition-colors duration-[calc(100ms*var(--motion-scale))] motion-reduce:transition-none",
             index < lit ? segmentTone(index, segments) : "bg-bg-muted",
           )}
         />

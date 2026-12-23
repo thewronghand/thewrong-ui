@@ -24,10 +24,7 @@ const FIXED_RADIUS_SLOTS: ComponentStyles = {
   "chat-composer": { base: { borderRadius: "var(--radius-surface)" } },
   "chat-typing": { base: { borderRadius: "var(--radius-surface)" } },
   "date-input": { base: { borderRadius: "var(--radius-control-medium)" } },
-  "picker-panel": {
-    base: { borderRadius: "var(--radius-surface)" },
-    sheet: { borderRadius: "var(--radius-sheet) var(--radius-sheet) 0 0" },
-  },
+  "picker-panel": { base: { borderRadius: "var(--radius-surface)" } },
   "picker-navigation": { base: { borderRadius: "var(--radius-control-small)" } },
   "picker-month": { base: { borderRadius: "var(--radius-control-medium)" } },
   "table-page-layout-card": { base: { borderRadius: "var(--radius-surface)" } },
