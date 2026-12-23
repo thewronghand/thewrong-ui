@@ -187,7 +187,7 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
     "고른 체크박스": 'input:checked:enabled + [data-ui="checkbox"]',
     "고른 묶음 체크박스": 'input:checked:enabled + [data-ui="checkbox-group-box"]',
     "고른 표 체크박스": 'input:checked:enabled + [data-ui="table-checkbox"]',
-    "고른 라디오": 'input:checked:enabled + [data-ui="radio"] [data-ui="radio-indicator"]',
+    "고른 라디오": 'input:checked:enabled + [data-ui="radio"] [data-ui="radio-dot"]',
     "진행 막대": '[data-ui="progress"]',
     "켜진 음량 칸": '[data-ui="level-meter-segment"][data-lit]',
     "슬라이더": '[data-ui="slider"]',
