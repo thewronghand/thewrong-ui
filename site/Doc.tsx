@@ -1,9 +1,9 @@
 import { Badge } from "@thewrong/ui/badge";
 import { Button } from "@thewrong/ui/button";
+import { Icon } from "@thewrong/ui/icon";
 import { SideNav } from "@thewrong/ui/side-nav";
 import { Skeleton } from "@thewrong/ui/skeleton";
 import { Heading, Text } from "@thewrong/ui/text";
-import { Paintbrush } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { FRAMED, Frame } from "./Frame";
@@ -97,7 +97,7 @@ export function ComponentPage({ entry, section }: { entry: Entry; section: strin
             <Badge variant="weak">{category}</Badge>
           </div>
           {styleable.some((item) => item.name === name) && (
-            <Button as="a" href={`#editor--${name}`} size="small" appearance="outlined" leadingIcon={<Paintbrush size={16} />}>Edit style</Button>
+            <Button as="a" href={`#editor--${name}`} size="small" appearance="outlined" leadingIcon={<Icon name="paintbrush" size={16} />}>Edit style</Button>
           )}
         </div>
         <Text color="muted" lang="ko">{summary}</Text>

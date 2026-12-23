@@ -1,5 +1,5 @@
+import { Icon } from "@thewrong/ui/icon";
 import { TreeView } from "@thewrong/ui/tree-view";
-import { FileText, Folder, Image } from "lucide-react";
 
 /** Folders and files */
 export default function Example() {
@@ -9,8 +9,8 @@ export default function Example() {
       defaultValue="cover"
       defaultExpanded={["photos"]}
       items={[
-        { value: "photos", label: "Photo", icon: <Folder />, children: [{ value: "cover", label: "cover.png", icon: <Image /> }] },
-        { value: "readme", label: "readme.md", icon: <FileText /> },
+        { value: "photos", label: "Photo", icon: <Icon name="folder" />, children: [{ value: "cover", label: "cover.png", icon: <Icon name="image" /> }] },
+        { value: "readme", label: "readme.md", icon: <Icon name="file-text" /> },
       ]}
     />
   );

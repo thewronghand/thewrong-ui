@@ -1,7 +1,3 @@
-import {
-  Archive, ArrowRight, Bell, Bold, CalendarDays, Copy, FileText, Folder, Home, Image as ImageIcon, Inbox, Italic, Link2, Mic,
-  MoreHorizontal, Package, Pencil, Plus, Search, Settings, Share2, Trash2, Truck, Underline, Users,
-} from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Accordion } from "@thewrong/ui/accordion";
 import { showActionToast } from "@thewrong/ui/action-toast";
@@ -33,6 +29,7 @@ import { EditableText } from "@thewrong/ui/editable-text";
 import { EmptyState } from "@thewrong/ui/empty-state";
 import { Field } from "@thewrong/ui/field";
 import { FileInput } from "@thewrong/ui/file-input";
+import { Icon } from "@thewrong/ui/icon";
 import { IconButton } from "@thewrong/ui/icon-button";
 import { InfoTooltip } from "@thewrong/ui/info-tooltip";
 import { Input } from "@thewrong/ui/input";
@@ -89,11 +86,11 @@ function Controls() {
     <Card>
       <Col>
         <Row>
-          <Button size="small" trailingIcon={<ArrowRight size={16} />}>Get started</Button>
+          <Button size="small" trailingIcon={<Icon name="arrow-right" size={16} />}>Get started</Button>
           <Button size="small" variant="secondary">Preview</Button>
           <Button size="small" appearance="outlined">Share</Button>
         </Row>
-        <Input size="small" aria-label="Search" placeholder="Search products, orders, customers" trailingIcon={<Search size={16} />} />
+        <Input size="small" aria-label="Search" placeholder="Search products, orders, customers" trailingIcon={<Icon name="search" size={16} />} />
         <Row className="justify-between">
           <Row><Badge color="primary">New</Badge><Badge color="success" variant="weak">Done</Badge><Badge color="error" variant="weak">Sold out</Badge></Row>
           <Row><Checkbox.Line aria-label="Select" checked onCheckedChange={noop} /><Switch defaultChecked aria-label="Auto-save" /></Row>
@@ -101,9 +98,9 @@ function Controls() {
         <Row className="justify-between">
           <SegmentedControl aria-label="Period" value={seg} onValueChange={setSeg} options={[{ value: "day", label: "Day" }, { value: "week", label: "Week" }, { value: "month", label: "Month" }]} />
           <ButtonGroup aria-label="Formatting">
-            <ToggleButton size="small" aria-label="Bold" defaultPressed><Bold size={16} /></ToggleButton>
-            <ToggleButton size="small" aria-label="Italic"><Italic size={16} /></ToggleButton>
-            <ToggleButton size="small" aria-label="Underline"><Underline size={16} /></ToggleButton>
+            <ToggleButton size="small" aria-label="Bold" defaultPressed><Icon name="bold" size={16} /></ToggleButton>
+            <ToggleButton size="small" aria-label="Italic"><Icon name="italic" size={16} /></ToggleButton>
+            <ToggleButton size="small" aria-label="Underline"><Icon name="underline" size={16} /></ToggleButton>
           </ButtonGroup>
         </Row>
         <Divider />
@@ -117,7 +114,7 @@ function Controls() {
       </Col>
       <Modal open={open === "modal"} onOpenChange={close} title="Order note"><div className="p-6"><Textarea aria-label="Note" placeholder="Leave a note" /></div></Modal>
       <Drawer open={open === "drawer"} onOpenChange={close} title="Order details"><DescriptionList items={ORDER} /></Drawer>
-      <CommandPalette open={open === "palette"} onOpenChange={close} groups={[{ label: "Go to", items: [{ value: "home", label: "Home", icon: <Home />, onSelect: noop }, { value: "set", label: "Settings", icon: <Settings />, onSelect: noop }] }]} />
+      <CommandPalette open={open === "palette"} onOpenChange={close} groups={[{ label: "Go to", items: [{ value: "home", label: "Home", icon: <Icon name="house" />, onSelect: noop }, { value: "set", label: "Settings", icon: <Icon name="settings" />, onSelect: noop }] }]} />
     </Card>
   );
 }
@@ -189,7 +186,7 @@ function Schedule() {
         <TagInput size="small" aria-label="Attendees" defaultValue={["Maya", "Leo"]} />
         <Row className="justify-between">
           <AvatarGroup max={3} size="small">{PERSON.map((name) => <Avatar key={name} name={name} size="small" />)}</AvatarGroup>
-          <DatePicker value={date} onValueChange={setDate}><Button size="small" variant="tertiary" leadingIcon={<CalendarDays size={16} />}>Calendar</Button></DatePicker>
+          <DatePicker value={date} onValueChange={setDate}><Button size="small" variant="tertiary" leadingIcon={<Icon name="calendar-days" size={16} />}>Calendar</Button></DatePicker>
         </Row>
       </Col>
     </Card>
@@ -201,7 +198,7 @@ function Player() {
   return (
     <Card variant="filled">
       <Col>
-        <Row className="justify-between"><Row><IconButton aria-label="Record" variant="primary" appearance="filled" shape="circle" size="small"><Mic /></IconButton><Text size="small" weight="semibold">Meeting recording</Text></Row><Text size="small" color="muted">12:08</Text></Row>
+        <Row className="justify-between"><Row><IconButton aria-label="Record" variant="primary" appearance="filled" shape="circle" size="small"><Icon name="mic" /></IconButton><Text size="small" weight="semibold">Meeting recording</Text></Row><Text size="small" color="muted">12:08</Text></Row>
         <LevelMeter value={62} aria-label="Input level" />
         <Slider aria-label="Position" value={v} onValueChange={setV} />
       </Col>
@@ -210,12 +207,12 @@ function Player() {
 }
 
 const NAV = [
-  { label: "Operations", items: [{ value: "home", label: "Home", icon: <Home /> }, { value: "order", label: "Orders", icon: <Inbox />, badge: <Badge size="small" color="primary">8</Badge> }, { value: "goods", label: "Products", icon: <Package /> }] },
+  { label: "Operations", items: [{ value: "home", label: "Home", icon: <Icon name="house" /> }, { value: "order", label: "Orders", icon: <Icon name="inbox" />, badge: <Badge size="small" color="primary">8</Badge> }, { value: "goods", label: "Products", icon: <Icon name="package" /> }] },
 ];
 const NAV2 = [
-  { label: "Settings", items: [{ value: "team", label: "Team", icon: <Users /> }, { value: "noti", label: "Notifications", icon: <Bell /> }, { value: "etc", label: "Preferences", icon: <Settings /> }] },
+  { label: "Settings", items: [{ value: "team", label: "Team", icon: <Icon name="users" /> }, { value: "noti", label: "Notifications", icon: <Icon name="bell" /> }, { value: "etc", label: "Preferences", icon: <Icon name="settings" /> }] },
 ];
-const MENU = [{ label: "Rename", icon: <Pencil />, onSelect: noop }, { label: "Duplicate", icon: <Copy />, onSelect: noop }, { label: "Archive", icon: <Archive />, onSelect: noop }];
+const MENU = [{ label: "Rename", icon: <Icon name="pencil" />, onSelect: noop }, { label: "Duplicate", icon: <Icon name="copy" />, onSelect: noop }, { label: "Archive", icon: <Icon name="archive" />, onSelect: noop }];
 
 /** 컴포넌트를 조합한 카드와 메뉴를 높이가 제각각인 채로 쌓는다. */
 export function Wall() {
@@ -238,7 +235,7 @@ export function Wall() {
       <Card padding="none">
         <List isDivided size="small">
           <ListItem leading={<Avatar name="Maya Chen" size="small" indicator={<StatusDot color="success" size="mini" aria-label="Online" />} />} description="Design" trailing={<Badge size="small" variant="weak" color="info">Admin</Badge>}>Maya Chen</ListItem>
-          <ListItem leading={<Avatar name="Leo Park" size="small" />} description="Engineering" trailing={<Menu trigger={<IconButton aria-label="More" size="mini"><MoreHorizontal /></IconButton>} items={MENU} />}>Leo Park</ListItem>
+          <ListItem leading={<Avatar name="Leo Park" size="small" />} description="Engineering" trailing={<Menu trigger={<IconButton aria-label="More" size="mini"><Icon name="ellipsis" /></IconButton>} items={MENU} />}>Leo Park</ListItem>
           <ListItem leading={<Avatar name="Nora Diaz" size="small" />} description="Operations" onClick={noop} isSelected>Nora Diaz</ListItem>
         </List>
       </Card>
@@ -250,7 +247,7 @@ export function Wall() {
       </Pair>
       <Card title="Delivery">
         <Timeline items={[
-          { title: "Shipped", time: "Today, 9:20 AM", color: "primary", icon: <Truck /> },
+          { title: "Shipped", time: "Today, 9:20 AM", color: "primary", icon: <Icon name="truck" /> },
           { title: "Packed", time: "Yesterday, 6:02 PM", color: "success" },
           { title: "Ordered", time: "Yesterday, 11:40 AM" },
         ]} />
@@ -294,9 +291,9 @@ export function Wall() {
       </Card>
       <Card padding="small">
         <TreeView aria-label="Files" defaultValue="cover" defaultExpanded={["shop", "photo"]} items={[
-          { value: "shop", label: "Shop", icon: <Folder />, children: [
-            { value: "photo", label: "Photo", icon: <Folder />, children: [{ value: "cover", label: "cover.png", icon: <ImageIcon /> }] },
-            { value: "readme", label: "readme.md", icon: <FileText /> },
+          { value: "shop", label: "Shop", icon: <Icon name="folder" />, children: [
+            { value: "photo", label: "Photo", icon: <Icon name="folder" />, children: [{ value: "cover", label: "cover.png", icon: <Icon name="image" /> }] },
+            { value: "readme", label: "readme.md", icon: <Icon name="file-text" /> },
           ] },
         ]} />
       </Card>
@@ -307,16 +304,16 @@ export function Wall() {
         { value: "ship", title: "How long does shipping take?", content: "Usually two days." },
         { value: "back", title: "Can I return it?", content: "Yes, within 7 days." },
       ]} /></Card>
-      <Card><EmptyState size="small" icon={<Inbox />} title="No new messages" description="They will show up here." actions={<Button size="small" appearance="outlined">Past messages</Button>} /></Card>
+      <Card><EmptyState size="small" icon={<Icon name="inbox" />} title="No new messages" description="They will show up here." actions={<Button size="small" appearance="outlined">Past messages</Button>} /></Card>
       <CodeDiff title="price.ts" before={"const fee = 3000;\nconst free = 50000;"} after={"const fee = 2500;\nconst free = 50000;"} />
       <Card variant="filled" padding="small">
         <Col>
           <Breadcrumbs items={[{ label: "Home", href: "#" }, { label: "Products", href: "#" }, { label: "Canvas bag" }]} />
           <Row className="justify-between">
             <Row>
-              <Tooltip content="Copy link"><IconButton aria-label="Link" size="small" appearance="outlined"><Link2 /></IconButton></Tooltip>
-              <IconButton aria-label="Share" size="small" appearance="outlined"><Share2 /></IconButton>
-              <IconButton aria-label="Delete" size="small" variant="danger"><Trash2 /></IconButton>
+              <Tooltip content="Copy link"><IconButton aria-label="Link" size="small" appearance="outlined"><Icon name="link" /></IconButton></Tooltip>
+              <IconButton aria-label="Share" size="small" appearance="outlined"><Icon name="share" /></IconButton>
+              <IconButton aria-label="Delete" size="small" variant="danger"><Icon name="trash" /></IconButton>
             </Row>
             <Popover trigger={<Button size="small" variant="secondary">Options</Button>} content={<div className="p-3"><Text size="small">Anything goes here</Text></div>} />
           </Row>
@@ -325,7 +322,7 @@ export function Wall() {
       <Card>
         <Col>
           <Autocomplete size="small" aria-label="City" placeholder="City name" options={["Seoul", "Busan", "Daegu", "Gwangju"]} />
-          <MonthRangePicker value={{ from: { year: 2026, month: 10 }, to: { year: 2026, month: 12 } }} onValueChange={noop}><Button size="small" appearance="outlined" display="block" leadingIcon={<CalendarDays size={16} />}>2026.10 ~ 2026.12</Button></MonthRangePicker>
+          <MonthRangePicker value={{ from: { year: 2026, month: 10 }, to: { year: 2026, month: 12 } }} onValueChange={noop}><Button size="small" appearance="outlined" display="block" leadingIcon={<Icon name="calendar-days" size={16} />}>2026.10 ~ 2026.12</Button></MonthRangePicker>
           <ContextMenu items={MENU}><div className="rounded-surface border border-dashed border-border-subtle p-4 text-center text-sm text-fg-muted">Right-click me</div></ContextMenu>
         </Col>
       </Card>
@@ -334,16 +331,16 @@ export function Wall() {
       </Card>
       <TransferList aria-label="Assignees" sourceLabel="Available" targetLabel="Selected" listHeight={130} options={PERSON.map((p) => ({ value: p, label: p }))} defaultValue={["Maya Chen"]} />
       <Card><Carousel aria-label="News">{["Winter sale is on", "A new store opens"].map((t) => <div key={t} className="rounded-surface bg-bg-page p-6"><Text weight="semibold">{t}</Text><Text size="small" color="muted">Fourth week of December</Text></div>)}</Carousel></Card>
-      <div className="flex h-14 items-end justify-end"><SpeedDial isFixed={false} aria-label="Create new" icon={<Plus />} actions={[{ label: "Document", icon: <FileText />, onSelect: noop }, { label: "Photo", icon: <ImageIcon />, onSelect: noop }]} /></div>
-      <Card media={<div className="flex h-36 items-center justify-center bg-primary-subtle text-primary-fg"><Package size={48} strokeWidth={1.25} /></div>} title="Canvas bag" description="A light, sturdy everyday bag" footer={<Row className="w-full justify-between"><Text weight="semibold">$24.00</Text><Button size="small">Add to cart</Button></Row>} />
+      <div className="flex h-14 items-end justify-end"><SpeedDial isFixed={false} aria-label="Create new" icon={<Icon name="plus" />} actions={[{ label: "Document", icon: <Icon name="file-text" />, onSelect: noop }, { label: "Photo", icon: <Icon name="image" />, onSelect: noop }]} /></div>
+      <Card media={<div className="flex h-36 items-center justify-center bg-primary-subtle text-primary-fg"><Icon name="package" size={48} strokeWidth={1.25} /></div>} title="Canvas bag" description="A light, sturdy everyday bag" footer={<Row className="w-full justify-between"><Text weight="semibold">$24.00</Text><Button size="small">Add to cart</Button></Row>} />
       <Card padding="small">
         <List size="small">
-          <ListItem leading={<Pencil size={16} />} trailing={<Kbd size="mini" keys="mod+e" />} onClick={noop}>Rename</ListItem>
-          <ListItem leading={<Copy size={16} />} trailing={<Kbd size="mini" keys="mod+d" />} onClick={noop}>Duplicate</ListItem>
-          <ListItem leading={<Share2 size={16} />} onClick={noop}>Share</ListItem>
+          <ListItem leading={<Icon name="pencil" size={16} />} trailing={<Kbd size="mini" keys="mod+e" />} onClick={noop}>Rename</ListItem>
+          <ListItem leading={<Icon name="copy" size={16} />} trailing={<Kbd size="mini" keys="mod+d" />} onClick={noop}>Duplicate</ListItem>
+          <ListItem leading={<Icon name="share" size={16} />} onClick={noop}>Share</ListItem>
         </List>
         <Divider className="my-1" />
-        <List size="small"><ListItem leading={<Trash2 size={16} />} onClick={noop}>Delete</ListItem></List>
+        <List size="small"><ListItem leading={<Icon name="trash" size={16} />} onClick={noop}>Delete</ListItem></List>
       </Card>
       <Card title="Uploading" headerAction={<Text size="small" color="muted">2/3</Text>}>
         <Col>

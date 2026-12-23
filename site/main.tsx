@@ -4,11 +4,11 @@ import "@fontsource/caprasimo/latin-400.css";
 
 import { Button } from "@thewrong/ui/button";
 import { CommandPalette } from "@thewrong/ui/command-palette";
+import { Icon } from "@thewrong/ui/icon";
 import { IconButton } from "@thewrong/ui/icon-button";
 import { SegmentedControl } from "@thewrong/ui/segmented-control";
 import { Select } from "@thewrong/ui/select";
 import { ToastProvider } from "@thewrong/ui/toast";
-import { Moon, Search, Sun } from "lucide-react";
 import { lazy, StrictMode, Suspense, useDeferredValue, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 
@@ -48,11 +48,11 @@ function Header() {
         <a href="https://github.com/thewronghand/thewrong-ui" className="hover:text-fg-default">GitHub</a>
       </nav>
       <div className="ml-auto flex min-w-0 items-center gap-2">
-        <IconButton aria-label="Search" size="small" onClick={() => setIsFinding(true)}><Search /></IconButton>
+        <IconButton aria-label="Search" size="small" onClick={() => setIsFinding(true)}><Icon name="search" /></IconButton>
         <SegmentedControl className="hidden lg:flex" aria-label="Theme" value={theme} onValueChange={setTheme} options={options} />
         <div className="w-28 lg:hidden"><Select aria-label="Theme" size="small" value={theme} onValueChange={setTheme} options={options} /></div>
         <IconButton aria-label={mode === "dark" ? "Switch to light" : "Switch to dark"} size="small" appearance="outlined" onClick={() => setMode(mode === "dark" ? "light" : "dark")}>
-          {mode === "dark" ? <Sun /> : <Moon />}
+          {mode === "dark" ? <Icon name="sun" /> : <Icon name="moon" />}
         </IconButton>
       </div>
       <CommandPalette open={isFinding} onOpenChange={setIsFinding} groups={COMMANDS} hotkey="mod+k" placeholder="Search components and docs" />

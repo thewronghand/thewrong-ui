@@ -1,5 +1,5 @@
+import { Icon } from "@thewrong/ui/icon";
 import { SideNav } from "@thewrong/ui/side-nav";
-import { Home, Inbox, Package } from "lucide-react";
 
 /** App menu */
 export default function Example() {
@@ -10,9 +10,9 @@ export default function Example() {
       sections={[
         {
           items: [
-            { value: "home", label: "Home", icon: <Home /> },
-            { value: "orders", label: "Orders", icon: <Inbox /> },
-            { value: "goods", label: "Products", icon: <Package /> },
+            { value: "home", label: "Home", icon: <Icon name="house" /> },
+            { value: "orders", label: "Orders", icon: <Icon name="inbox" /> },
+            { value: "goods", label: "Products", icon: <Icon name="package" /> },
           ],
         },
       ]}

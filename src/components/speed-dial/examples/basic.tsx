@@ -1,5 +1,5 @@
+import { Icon } from "@thewrong/ui/icon";
 import { SpeedDial } from "@thewrong/ui/speed-dial";
-import { FileText, Image, Plus } from "lucide-react";
 
 /**
  * Create new
@@ -11,10 +11,10 @@ export default function Example() {
     <SpeedDial
       isFixed={false}
       aria-label="Create new"
-      icon={<Plus />}
+      icon={<Icon name="plus" />}
       actions={[
-        { label: "Document", icon: <FileText />, onSelect: () => {} },
-        { label: "Photo", icon: <Image />, onSelect: () => {} },
+        { label: "Document", icon: <Icon name="file-text" />, onSelect: () => {} },
+        { label: "Photo", icon: <Icon name="image" />, onSelect: () => {} },
       ]}
     />
   );

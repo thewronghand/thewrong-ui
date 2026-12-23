@@ -115,7 +115,7 @@ export function compareSlots(recorded, current) {
 }
 
 /** 예제가 가져올 수 있는 것. 앱에 그대로 복사해 쓸 수 있어야 한다. */
-const EXAMPLE_IMPORTS = /^(@thewrong\/ui\/[\w-]+|react|react-hot-toast|lucide-react)$/;
+const EXAMPLE_IMPORTS = /^(@thewrong\/ui\/[\w-]+|react|react-hot-toast)$/;
 
 /** 예제 파일 하나가 복사해서 쓸 수 있고 제목이 있는지 본다. */
 export function findExampleProblems(text) {

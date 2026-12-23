@@ -3,6 +3,7 @@ import { Badge } from "@thewrong/ui/badge";
 import { Button } from "@thewrong/ui/button";
 import { Card } from "@thewrong/ui/card";
 import { Checkbox } from "@thewrong/ui/checkbox";
+import { Icon } from "@thewrong/ui/icon";
 import { IconButton } from "@thewrong/ui/icon-button";
 import { Input } from "@thewrong/ui/input";
 import { Progress } from "@thewrong/ui/progress";
@@ -13,7 +14,6 @@ import { Tabs } from "@thewrong/ui/tabs";
 import { Heading, Text } from "@thewrong/ui/text";
 import type { ContrastProblem } from "@thewrong/ui/theme";
 import { ThemeScope } from "@thewrong/ui/theme-scope";
-import { Plus } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { FRAMED, Frame } from "./Frame";
@@ -41,7 +41,7 @@ function Sample() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Heading level={3}>Orders</Heading>
-        <IconButton aria-label="Add order" appearance="outlined" size="small"><Plus /></IconButton>
+        <IconButton aria-label="Add order" appearance="outlined" size="small"><Icon name="plus" /></IconButton>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Button size="small">Save</Button>

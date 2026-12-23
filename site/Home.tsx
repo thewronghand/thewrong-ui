@@ -1,6 +1,6 @@
 import { Button } from "@thewrong/ui/button";
+import { Icon } from "@thewrong/ui/icon";
 import { Heading, Text } from "@thewrong/ui/text";
-import { Paintbrush } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Board } from "./Board";
@@ -52,7 +52,7 @@ export function Home() {
           </Heading>
           <Text color="muted">{components.length} React components, ready to use. Pick a theme and watch the whole page change.</Text>
           <div className="flex flex-wrap gap-2">
-            <Button as="a" href="#editor" size="small" leadingIcon={<Paintbrush size={16} />}>Open the style editor</Button>
+            <Button as="a" href="#editor" size="small" leadingIcon={<Icon name="paintbrush" size={16} />}>Open the style editor</Button>
             <Button as="a" href="#choosing" size="small" appearance="outlined">Choose a component</Button>
           </div>
         </div>

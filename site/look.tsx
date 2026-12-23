@@ -2,8 +2,6 @@ import { buildThemeCss, defineTheme, type Theme, type ThemeInput } from "@thewro
 import * as themes from "@thewrong/ui/themes";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
-import { pixelIcons } from "./pixel-icons";
-
 export const MY_THEME = "my-theme";
 export const THEME_NAMES = ["default", ...Object.keys(themes)];
 export type Mode = "light" | "dark";
@@ -17,12 +15,10 @@ export const EMPTY_DRAFT: Draft = { base: "", input: {} };
 export const isEmptyDraft = ({ base, input }: Draft) => base === "" && Object.keys(input).length === 0;
 
 export const getBase = (name: string): Theme | undefined => (name === "" ? undefined : themes[name as keyof typeof themes]);
-/** 앱의 아이콘은 테마와 따로 더한다. 라이브러리를 쓰는 앱도 이렇게 한다. */
-const buildAppIcons = (name: string) => buildThemeCss(defineTheme({ name, appIcons: pixelIcons })).css;
 export const buildDraft = ({ base, input }: Draft) => buildThemeCss(defineTheme({ name: MY_THEME, extends: getBase(base), ...input }));
 
 const style = document.createElement("style");
-style.textContent = Object.values(themes).map((theme) => buildThemeCss(theme).css).concat(buildAppIcons("terminal")).join("\n");
+style.textContent = Object.values(themes).map((theme) => buildThemeCss(theme).css).join("\n");
 document.head.append(style);
 
 const DRAFT_KEY = "thewrong-ui:draft";
@@ -65,7 +61,7 @@ export function useLook(): Look {
 export function LookProvider({ children }: { children: ReactNode }) {
   const [{ theme, mode }, setLook] = useState(readLook);
   const [draft, setDraft] = useState(readDraft);
-  const css = useMemo(() => buildDraft(draft).css + (draft.base === "terminal" ? buildAppIcons(MY_THEME) : ""), [draft]);
+  const css = useMemo(() => buildDraft(draft).css, [draft]);
 
   useEffect(() => {
     const root = document.documentElement;
