@@ -244,13 +244,17 @@ export const terminal = defineTheme({
     "progress-bar": { base: { borderRadius: "0", backgroundColor: "var(--color-primary)" } },
     slider: { base: { ...SLIDER, ":disabled": SLIDER_OFF } },
     "range-slider": { base: SLIDER, disabled: SLIDER_OFF },
-    skeleton: { base: { background: shade("var(--color-border-subtle)") } },
+    skeleton: { base: { borderRadius: "0", background: shade("var(--color-border-subtle)") } },
+    // 움직임을 모두 껐지만 기다리는 표시는 남긴다. 부드럽게 돌지 않고 칸 단위로 끊어 돈다.
+    spinner: { base: { animationTimingFunction: "steps(8)" } },
     "table-header-cell": { base: { ...INVERTED, fontWeight: "700" } },
     "pagination-button": { base: { fontFamily: "var(--font-control)" }, current: INVERTED },
 
     avatar: SQUARE,
     "avatar-count": SQUARE,
     "status-dot-mark": SQUARE,
+    "info-tooltip": SQUARE,
+    "empty-state-icon": SQUARE,
     "timeline-marker": SQUARE,
     "stepper-marker": SQUARE,
     "chat-scroll-button": SQUARE,
