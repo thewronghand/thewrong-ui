@@ -36,15 +36,19 @@ import { PageJumpInput } from "./components/PageJumpInput";
 import { Pagination } from "./components/Pagination";
 import { SortableHeaderCell } from "./components/SortableHeaderCell";
 import { SortHeader } from "./components/SortHeader";
+import { TableStatus } from "./components/TableStatus";
 import { ariaSort, columnSortValue, nextSort, sortDirectionFor } from "./hooks/sort-state";
 import { useColumnResize } from "./hooks/useColumnResize";
 import { useFillEmptyRows } from "./hooks/useFillEmptyRows";
+import { useStickyColumns } from "./hooks/useStickyColumns";
 import { useTableSort } from "./hooks/useTableSort";
 import type { PaginatedTableProps, TableColumn } from "./types";
 import {
   getColumnAlignClasses,
   getHoverableRowClasses,
   getSelectedRowClasses,
+  getStickyCellClasses,
+  getStickyHeaderCellClasses,
   getStripedRowClasses,
   getTableBaseClasses,
   getTableCellClasses,
@@ -80,7 +84,17 @@ export interface AccordionExpandable<T> {
   stickyDetail?: boolean;
 }
 
-export interface AccordionTableProps<T> extends PaginatedTableProps<T> {
+export interface AccordionTableProps<T>
+  extends Omit<
+    PaginatedTableProps<T>,
+    | "collapsedGroupKeys"
+    | "defaultCollapsedGroupKeys"
+    | "onCollapsedGroupKeysChange"
+    | "showHeaderFilters"
+    | "virtualized"
+    | "scrollRef"
+    | "scrollEndSlot"
+  > {
   /**
    * 행 펼침 설정. 미지정 시 PaginatedTable과 동일하게 동작 (토글 컬럼/펼침 행 없음).
    */
@@ -105,6 +119,8 @@ export const AccordionTable = forwardRef<
     rowHeight,
     loading = false,
     emptyMessage = "데이터가 없어요",
+    errorMessage,
+    onRetry,
     onRowClick,
     selectedRows = [],
     onRowSelect,
@@ -316,6 +332,13 @@ export const AccordionTable = forwardRef<
     }
   };
 
+  const stickyStyle = useStickyColumns({
+    keys: visibleColumns.filter((column) => column.sticky).map((column) => column.key),
+    tableRef,
+    theadRef,
+    enabled: !loading && displayData.length > 0,
+  });
+
   const isRowSelected = (row: unknown) => {
     if (!enableRowSelection || selectedRows.length === 0) {
       return false;
@@ -421,11 +444,7 @@ export const AccordionTable = forwardRef<
           className="overflow-auto flex-1 bg-bg-page"
         >
           {displayData.length === 0 ? (
-            <div className="flex items-center justify-center p-8 h-full">
-              <p className="text-fg-muted">
-                {emptyMessage}
-              </p>
-            </div>
+            <TableStatus emptyMessage={emptyMessage} errorMessage={errorMessage} onRetry={onRetry} />
           ) : (
             <DndContext
               sensors={dragSensors}
@@ -507,14 +526,16 @@ export const AccordionTable = forwardRef<
                             as="th"
                             aria-sort={sortState(column)}
                             hasSortButton={canSort(column)}
+                            stickyKey={column.sticky ? column.key : undefined}
                             className={cn(
                               getTableHeaderCellClasses(),
                               getColumnAlignClasses("center"),
                               "relative",
-                              column.sticky && "sticky left-0 z-20 bg-bg-table-header",
+                              column.sticky && getStickyHeaderCellClasses(),
                               column.hideOnMobile && "hidden md:table-cell",
                             )}
                             style={{
+                              ...stickyStyle(column.key),
                               width: getColumnWidth(column.key, column.width),
                               minWidth: column.minWidth || 50,
                             }}
@@ -653,10 +674,11 @@ export const AccordionTable = forwardRef<
                                   getTableCellClasses(),
                                   getColumnAlignClasses(column.align),
                                   isLastColumn && "border-r-0",
-                                  column.sticky && "sticky left-0 z-10 bg-inherit",
+                                  column.sticky && getStickyCellClasses(),
                                   column.hideOnMobile && "hidden md:table-cell",
                                 )}
                                 style={{
+                                  ...stickyStyle(column.key),
                                   width: getColumnWidth(
                                     column.key,
                                     column.width,

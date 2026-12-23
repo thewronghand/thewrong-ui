@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import type { ComponentPropsWithoutRef, ReactNode, RefObject } from "react";
 
 /**
  * Table 컴포넌트의 스타일 변형 타입
@@ -92,7 +92,8 @@ export interface TableColumn<T> {
    */
   minWidth?: number;
   /**
-   * 스티키 컬럼 여부 (좌측 고정)
+   * 스티키 컬럼 여부 (좌측 고정). 여러 컬럼에 주면 차례로 옆에 붙어 고정된다.
+   * `columnGroups`에 속한 컬럼에는 적용되지 않는다.
    * @default false
    */
   sticky?: boolean;
@@ -112,6 +113,11 @@ export interface TableColumn<T> {
    * @default false
    */
   excludeFromPreset?: boolean;
+  /**
+   * 헤더 아래 필터 행에 그릴 입력. `showHeaderFilters`가 true일 때 보인다.
+   * 값과 조회는 호출부가 맡고, 입력에는 `aria-label`을 준다. `AccordionTable`과 `MiniTable`은 그리지 않는다.
+   */
+  headerFilter?: ReactNode;
 }
 
 /**
@@ -136,6 +142,11 @@ export interface TableColumnGroupMeta {
   columnKeys: string[];
   /** 모바일에서 그룹 전체 숨기기. */
   hideOnMobile?: boolean;
+  /**
+   * 그룹을 접는 버튼을 보인다. 접으면 첫 컬럼만 남는다. 컬럼이 둘 이상일 때만 동작한다.
+   * @default false
+   */
+  collapsible?: boolean;
 }
 
 /**
@@ -187,6 +198,14 @@ export interface TableCommonProps<T> {
    * @default "데이터가 없어요"
    */
   emptyMessage?: string;
+  /**
+   * 조회 실패 메시지. 보여 줄 행이 없을 때 `emptyMessage` 대신 나온다.
+   */
+  errorMessage?: string;
+  /**
+   * 다시 시도 버튼을 눌렀을 때. `errorMessage`와 함께 준다.
+   */
+  onRetry?: () => void;
   /**
    * 행 클릭 핸들러
    */
@@ -389,6 +408,26 @@ export interface TableProps<T>
    * 순서/숨김을 다루게 한다. 옵션 2 정책: 그룹은 묶음 고정(내부 컬럼 customization 불가).
    */
   columnGroups?: TableColumnGroupMeta[];
+  /** 접힌 그룹의 키. 주면 호출부가 접힘을 관리한다. 컬럼 프리셋에는 저장되지 않는다. */
+  collapsedGroupKeys?: string[];
+  /** 처음에 접어 둘 그룹의 키. */
+  defaultCollapsedGroupKeys?: string[];
+  /** 그룹을 접거나 펼치면 새 목록으로 호출한다. */
+  onCollapsedGroupKeysChange?: (keys: string[]) => void;
+  /**
+   * 컬럼의 `headerFilter`를 헤더 아래 행에 보인다. 필터가 있는 표는 결과가 없거나 불러오는 중에도 헤더를 남긴다.
+   * @default false
+   */
+  showHeaderFilters?: boolean;
+  /**
+   * 화면에 보이는 행만 그린다. 행이 수백 개를 넘을 때 켠다. `height`나 `maxHeight`가 필요하고 `fillEmptyRows`는 꺼진다.
+   * @default false
+   */
+  virtualized?: boolean;
+  /** 스크롤되는 요소의 ref. 스크롤 위치를 읽거나 옮길 때 쓴다. */
+  scrollRef?: RefObject<HTMLDivElement | null>;
+  /** 마지막 행 아래에서 함께 스크롤되는 영역. 가로로 스크롤해도 제자리에 있다. */
+  scrollEndSlot?: ReactNode;
 }
 
 /**

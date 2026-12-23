@@ -131,6 +131,20 @@ export const getTableCellClassesNoTruncate = (): string => {
 };
 
 /**
+ * 고정 컬럼 셀. `left`는 useStickyColumns가 정한다.
+ * 합쳐진 표 보더(border-collapse)는 고정된 셀을 따라오지 않아, 구분선이 사라지고 그 1px로 뒤의 글자가 비친다.
+ * 그래서 오른쪽 보더를 빼고 셀 안에 구분선을 그린다. 이 표에서는 box-shadow가 셀에 그려지지 않는다.
+ */
+const STICKY_CELL_DIVIDER =
+  "border-r-0 after:absolute after:inset-y-0 after:right-0 after:w-px after:content-['']";
+
+export const getStickyHeaderCellClasses = (): string =>
+  `sticky z-20 bg-bg-table-header ${STICKY_CELL_DIVIDER} after:bg-border-table-header`;
+
+export const getStickyCellClasses = (): string =>
+  `sticky z-10 bg-inherit ${STICKY_CELL_DIVIDER} after:bg-border-table-cell`;
+
+/**
  * 스트라이프 행 스타일
  * 첫 번째(index 0): row-even(라이트 흰색), 두 번째(index 1): row-odd — avocado와 같은 위상
  */

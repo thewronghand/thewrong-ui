@@ -290,7 +290,7 @@
 .ui-motion-rise { animation: ui-rise-in var(--duration-fast) var(--ease-control) var(--motion-delay, 0ms) backwards; }
 [data-closing] > .ui-motion-rise { animation: ui-rise-out calc(100ms * var(--motion-scale)) var(--ease-control) forwards; }
 .ui-motion-reveal { animation: ui-reveal-in calc(200ms * var(--motion-scale)) var(--ease-control); }
-.ui-motion-reveal[data-closing] { animation: ui-reveal-out calc(200ms * var(--motion-scale)) var(--ease-control) forwards; }
+.ui-motion-reveal[data-closing], [data-closing] > td > .ui-motion-reveal { animation: ui-reveal-out calc(200ms * var(--motion-scale)) var(--ease-control) forwards; }
 /* 넘긴 방향(--motion-from)에서 살짝 밀려 들어온다. */
 .ui-motion-shift { animation: ui-shift-in calc(200ms * var(--motion-scale)) var(--ease-control); }
 

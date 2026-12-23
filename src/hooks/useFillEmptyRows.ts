@@ -160,6 +160,8 @@ export function useFillEmptyRows({
       });
     });
     ro.observe(container);
+    // 필터 행처럼 헤더 높이가 바뀌면 본문에 남는 자리도 달라진다.
+    ro.observe(thead);
     if (observeTbody) {
       ro.observe(tbody);
     }

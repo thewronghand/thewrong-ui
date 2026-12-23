@@ -4,6 +4,7 @@ import { slot } from "@/components/_shared/slot";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { cn } from "@/lib/utils";
 
+import { TableStatus } from "./components/TableStatus";
 import { useFillEmptyRows } from "./hooks/useFillEmptyRows";
 import type { TableColumn } from "./types";
 import {
@@ -33,6 +34,10 @@ export interface MiniTableProps<T>
   isFetching?: boolean;
   /** 행이 없을 때의 문구. */
   emptyMessage?: string;
+  /** 조회 실패 메시지. 보여 줄 행이 없을 때 `emptyMessage` 대신 나온다. */
+  errorMessage?: string;
+  /** 다시 시도 버튼을 눌렀을 때. `errorMessage`와 함께 준다. */
+  onRetry?: () => void;
   /** 행 높이(px). */
   rowHeight?: number;
   /** 표 영역의 높이. */
@@ -84,6 +89,8 @@ export const MiniTable = forwardRef<
       loading = false,
       isFetching = false,
       emptyMessage = "데이터가 없어요",
+      errorMessage,
+      onRetry,
       rowHeight,
       height,
       variant = "default",
@@ -178,11 +185,7 @@ export const MiniTable = forwardRef<
               className="scrollbar-table overflow-x-auto overflow-y-hidden flex-1 bg-bg-page"
             >
               {data.length === 0 ? (
-                <div className="flex items-center justify-center p-8 h-full">
-                  <p className="text-fg-muted">
-                    {emptyMessage}
-                  </p>
-                </div>
+                <TableStatus emptyMessage={emptyMessage} errorMessage={errorMessage} onRetry={onRetry} />
               ) : (
                 <table
                   {...slot("table", { variant, size })}

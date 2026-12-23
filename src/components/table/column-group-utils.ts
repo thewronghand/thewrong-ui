@@ -18,6 +18,8 @@ export interface ColumnSlot<T> {
   hideOnMobile?: boolean;
   /** 그룹 메타 원본 (그룹일 때만). */
   group?: TableColumnGroupMeta;
+  /** 접을 수 있는 그룹일 때만 있다. hiddenCount는 접으면 숨는 컬럼 수. */
+  collapse?: { collapsed: boolean; hiddenCount: number };
 }
 
 /**
@@ -131,6 +133,25 @@ export function applyColumnState<T>(
     // 단일 컬럼이 정의 시점에 hidden:true면 제거.
     if (s.kind === "column" && s.leafColumns[0].hidden) return false;
     return true;
+  });
+}
+
+/**
+ * 접힌 그룹은 첫 컬럼 하나만 남긴다. `collapsible`이고 컬럼이 둘 이상인 그룹만 접을 수 있다.
+ * 순서와 숨김을 적용한 뒤에 부른다. 저장된 컬럼 상태는 바꾸지 않는다.
+ */
+export function applyColumnGroupCollapse<T>(
+  visibleSlots: ColumnSlot<T>[],
+  collapsedGroupKeys: readonly string[],
+): ColumnSlot<T>[] {
+  return visibleSlots.map((slot) => {
+    if (!slot.group?.collapsible || slot.leafColumns.length < 2) return slot;
+    const collapsed = collapsedGroupKeys.includes(slot.key);
+    return {
+      ...slot,
+      leafColumns: collapsed ? slot.leafColumns.slice(0, 1) : slot.leafColumns,
+      collapse: { collapsed, hiddenCount: slot.leafColumns.length - 1 },
+    };
   });
 }
 
