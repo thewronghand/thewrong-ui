@@ -15,6 +15,8 @@ afterEach(() => Promise.all(fixture.browser.contexts().map((context) => context.
 
 async function open(viewport, options) {
   const page = await fixture.browser.newPage({ viewport, ...options });
+  // 멈춘 곳이 어디인지 오류에 남도록 테스트 제한 시간보다 짧게 기다린다.
+  page.setDefaultTimeout(8000);
   await page.goto(`${fixture.base}tests/fixtures/overlays.html`);
   await page.waitForSelector("[data-ready]");
   // 화면을 그릴 때마다 대화상자의 자리를 적는다. 같은 자리는 한 번만 적는다.

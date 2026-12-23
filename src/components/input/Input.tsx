@@ -184,7 +184,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             : cn(
                 inputClasses,
                 variantClasses,
-                hasError && "border-border-danger focus:border-border-danger focus:ring-focus-danger",
+                hasError && "border-border-danger focus:border-border-danger focus:ring-control focus:ring-focus-danger",
                 disabled && "opacity-50",
                 className,
               )

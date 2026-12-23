@@ -129,6 +129,25 @@ describe("키보드 포커스", () => {
   }, 120000);
 });
 
+it("오류 상태의 입력칸은 모양마다 포커스를 표시한다", async () => {
+  const page = await fixture.browser.newPage({ reducedMotion: "reduce" });
+  try {
+    await page.goto(`${fixture.base}tests/fixtures/forced-colors.html`);
+    await page.waitForSelector("[data-ready]", { state: "attached" });
+    await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important }" });
+    await page.keyboard.press("Shift");
+    const same = [];
+    for (const field of await page.locator('[data-case^="오류"] :is(input, textarea, button):not([tabindex="-1"])').all()) {
+      const box = field.locator("xpath=ancestor::*[@data-case]");
+      await page.evaluate(() => document.activeElement?.blur());
+      const before = await box.screenshot();
+      await field.focus();
+      if ((await box.screenshot()).equals(before)) same.push(await field.evaluate((element) => element.outerHTML.slice(0, 200)));
+    }
+    expect(same).toEqual([]);
+  } finally { await page.close(); }
+}, 60000);
+
 // WebKit에는 고대비 모드가 없다.
 describe.skipIf(engine === "webkit")("고대비 모드", () => {
   /** 보이는 픽셀을 Canvas, Highlight, 그 밖으로 나누어 센다. */
@@ -239,12 +258,28 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
         expect(highlight, name).toBe(0);
         expect(other, name).toBeGreaterThan(50);
       }
-      for (const name of ["점", "로딩 점"]) expect((await countColors(page, at(name))).other, name).toBeGreaterThan(4);
+      for (const name of ["점", "로딩 점", "가린 번호"]) expect((await countColors(page, at(name))).other, name).toBeGreaterThan(4);
 
       // 채운 바탕 위의 상태 점은 글자와 같은 색으로 남는다.
       const [fill, text] = await at("고른 항목의 점").locator('[data-ui="status-dot-mark"]')
         .evaluate((element) => [getComputedStyle(element).backgroundColor, getComputedStyle(element.closest('[data-ui="side-nav-item"]')).color]);
       expect(fill).toBe(text);
+
+      // 지금 프리셋만 채우고, 저장하지 않은 변경은 점으로 남긴다.
+      const presets = at("프리셋").locator("[aria-pressed]");
+      expect((await countColors(page, presets.nth(0))).highlight).toBe(0);
+      expect((await countColors(page, presets.nth(1))).highlight).toBeGreaterThan(50);
+      expect((await countColors(page, at("프리셋").locator(".bg-error"))).other).toBeGreaterThan(8);
+
+      await page.keyboard.press("Shift");
+      const dial = at("펼치는 버튼");
+      await dial.getByRole("button", { name: "만들기" }).focus();
+      await page.keyboard.press("Enter");
+      const items = dial.getByRole("menuitem");
+      await expect.poll(() => items.nth(0).evaluate((element) => element === document.activeElement)).toBe(true);
+      const outlineOf = (item) => item.locator('[data-ui="speed-dial-action"]').evaluate((element) => getComputedStyle(element).outlineStyle);
+      expect([await outlineOf(items.nth(0)), await outlineOf(items.nth(1))]).toEqual(["solid", "none"]);
+      await page.keyboard.press("Escape");
 
       const [ink, paper] = await at("바뀐 낱말").locator("mark").first()
         .evaluate((element) => [getComputedStyle(element).color, getComputedStyle(element).backgroundColor]);

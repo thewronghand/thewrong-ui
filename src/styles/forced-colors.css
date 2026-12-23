@@ -69,7 +69,8 @@
     background: CanvasText !important;
   }
 
-  [data-ui] .bg-current {
+  /* 이름표가 없는 점: 로딩과 입력 중, 가린 인증 번호, 바뀐 것이 있다는 표시 */
+  :where([data-ui]) :is(.bg-current, [data-code-mask], .bg-error:empty, .bg-primary-indicator:empty) {
     forced-color-adjust: none !important;
     background: CanvasText !important;
   }
@@ -178,6 +179,7 @@
   [data-ui="toggle-button"][data-pressed],
   [data-ui="chip"][data-selected],
   [data-ui="pagination-button"][data-current],
+  [data-ui="table-column-settings"] [aria-pressed="true"],
   [data-ui="stepper-marker"][data-status="current"] {
     forced-color-adjust: none !important;
     border-color: Highlight !important;
@@ -198,8 +200,11 @@
   [data-ui="side-nav-item"][data-current]:focus-visible,
   [data-ui="pagination-button"][data-current]:focus-visible,
   [data-ui="toggle-button"][data-pressed]:focus-visible,
+  [data-ui="table-column-settings"] [aria-pressed="true"]:focus-visible,
+  [data-ui="chip"][data-selected] :focus-visible,
   li:focus-visible > [data-ui="tree-view-item"][data-selected] {
     outline-color: HighlightText !important;
+    outline-offset: -3px !important;
   }
   [data-ui="menu-item"]:focus-visible,
   [data-ui="select-option"]:focus-visible { outline: none !important; }
@@ -207,6 +212,11 @@
   :is([data-ui="select-option"], [data-ui="list-item"], [data-ui="table-row"], [data-ui="card"])[data-selected] {
     outline: 2px solid Highlight !important;
     outline-offset: -2px !important;
+  }
+  /* 고른 행의 포커스는 테두리를 두껍게 해 구분한다. */
+  [data-ui="table-row"][data-selected]:focus-visible {
+    outline-width: 5px !important;
+    outline-offset: -5px !important;
   }
   /* 고른 항목에 커서가 놓이면 채운 바탕 안쪽에 반대 색 테두리로 남긴다. */
   [data-ui="select-option"][data-active][data-selected] {
@@ -243,7 +253,6 @@
     [data-ui="skeleton"],
     [data-ui="toolbar-summary-item"],
     [data-ui="speed-dial-trigger"],
-    [data-ui="speed-dial-action"] > :last-child,
     [data-ui="lightbox-control"],
     [data-ui="chat-bubble"]:not([data-plain]),
     [data-ui="card"]:not([data-selected]),
@@ -257,11 +266,10 @@
     outline-offset: -1px !important;
   }
   :is([data-ui="speed-dial-trigger"], [data-ui="lightbox-control"], [data-ui="toolbar-summary-item"]):focus-visible,
-  [data-ui="speed-dial-action"]:focus-visible > :last-child {
+  :focus-visible > [data-ui="speed-dial-action"] {
     outline: 3px solid Highlight !important;
     outline-offset: 2px !important;
   }
-  [data-ui="speed-dial-action"]:focus-visible { outline: none !important; }
 
   /* ── 비활성. 앱이 옆이나 안에 둔 것까지 바꾸지 않도록 라이브러리의 입력만 고른다. ── */
   [data-ui]:disabled,

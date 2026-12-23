@@ -5,15 +5,23 @@ import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 import { Chip } from "@/components/chip";
 import { CodeDiff } from "@/components/code-diff";
+import { Input } from "@/components/input";
 import { NumberInput } from "@/components/number-input";
 import { SegmentedControl } from "@/components/segmented-control";
+import { SegmentedCodeInput } from "@/components/segmented-code-input";
+import { Select } from "@/components/select";
 import { LoadingDots } from "@/components/select/loading-dots";
 import { SideNav } from "@/components/side-nav";
+import { SpeedDial } from "@/components/speed-dial";
 import { StatusDot } from "@/components/status-dot";
+import { ColumnPresetSelector } from "@/components/table/components/ColumnPresetSelector";
+import { Textarea } from "@/components/textarea";
 import { ToggleButton } from "@/components/toggle-button";
 import { TreeView } from "@/components/tree-view";
 import { TypingDots } from "@/components/typing-dots";
 import "@/styles/index.css";
+
+const nothing = () => {};
 
 // 예제에는 없는, 상태가 겹치거나 앱의 요소와 나란히 놓인 자리.
 function Case({ name, children }: { name: string; children: ReactNode }) {
@@ -39,6 +47,28 @@ createRoot(document.getElementById("root")!).render(
     <Case name="입력 옆"><input aria-label="앱 입력 둘" /><Button>저장</Button></Case>
     <Case name="숫자 라벨"><label><span>수량</span><NumberInput defaultValue={1} min={1} /></label></Case>
     <Case name="비활성 체크박스"><Checkbox.Line label="라벨" disabled /></Case>
+    <Case name="가린 번호"><SegmentedCodeInput aria-label="비밀번호" value="12" onChange={nothing} masked /></Case>
+    <Case name="프리셋">
+      <ColumnPresetSelector columns={[]} activePreset={2} columnOrder={[]} hiddenColumns={[]} columnWidths={{}} isDirty hasPreset={() => true}
+        onApplyPreset={nothing} onSaveActivePreset={() => true} onResetActivePreset={nothing} onColumnOrderChange={nothing} onHiddenColumnsChange={nothing} onSetColumnWidth={nothing} />
+    </Case>
+    <Case name="펼치는 버튼">
+      <div style={{ paddingTop: 140, width: 200 }}>
+        <SpeedDial isFixed={false} aria-label="만들기" actions={[{ label: "문서", icon: <i />, onSelect: nothing }, { label: "사진", icon: <i />, onSelect: nothing }]} />
+      </div>
+    </Case>
+    {(["box", "line", "big", "hero"] as const).map((variant) => (
+      <Case key={variant} name={`오류 ${variant}`}>
+        <Input variant={variant} hasError aria-label="오류 입력" defaultValue="값" />
+        <Select variant={variant} hasError aria-label="오류 선택" options={[{ value: "a", label: "가" }]} value="a" onChange={nothing} />
+      </Case>
+    ))}
+    <Case name="오류 그 밖">
+      <Input variant="box" label="이름" labelMode="floating" hasError defaultValue="값" />
+      <Textarea hasError aria-label="오류 긴 글" defaultValue="값" />
+      <NumberInput hasError aria-label="오류 숫자" defaultValue={1} />
+      <SegmentedCodeInput hasError aria-label="오류 번호" value="1" onChange={nothing} />
+    </Case>
     <Case name="보통 글자"><span>글자</span></Case>
   </div>,
 );
