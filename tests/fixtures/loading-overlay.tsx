@@ -12,13 +12,15 @@ import { terminal } from "@/themes";
 declare global {
   interface Window {
     setLoading: (loading: boolean | undefined) => void;
+    setFailed: (failed: boolean) => void;
+    setConfirming: (confirming: boolean) => void;
   }
 }
 
 type Kind = "form" | "edit" | "action" | "history" | "focus" | "auto" | "long" | "sub" | null;
 
 function Page() {
-  const [loading, setLoading] = useState<boolean | undefined>(false);
+  const [loading, setLoading] = useState<boolean | undefined>(location.search === "?loading");
   const [kind, setKind] = useState<Kind>(null);
   const [isGone, setIsGone] = useState(false);
   const [saved, setSaved] = useState(0);
@@ -26,7 +28,11 @@ function Page() {
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const memo = useRef<HTMLInputElement>(null);
   const action = useRef<HTMLButtonElement>(null);
+  const [isFailed, setIsFailed] = useState(false);
+  const [isConfirming, setIsConfirming] = useState(false);
   window.setLoading = setLoading;
+  window.setFailed = setIsFailed;
+  window.setConfirming = setIsConfirming;
   const close = () => setKind(null);
   return (
     <div data-ready="">
@@ -34,6 +40,9 @@ function Page() {
         <Button key={name} onClick={() => setKind(name)}>{`모달 ${name}`}</Button>
       ))}
       <Button onClick={() => setIsGone(true)}>필드 없애기</Button>
+      <button type="button" disabled={loading} onClick={() => { setLoading(true); setKind("form"); }}>꺼지는 열기</button>
+      {!loading && <button type="button" onClick={() => { setLoading(true); setKind("form"); }}>사라지는 열기</button>}
+      {!loading && <button type="button" onClick={() => setLoading(true)}>불러오기</button>}
       <LoadingOverlay loading={loading ?? false} data-testid="page" className="rounded-surface">
         <input aria-label="첫 칸" />
         {!isGone && <input aria-label="둘째 칸" />}
@@ -51,10 +60,19 @@ function Page() {
         primaryAction={{ label: "저장", onClick: () => setSaved(saved + 1), ref: action }}
         secondaryAction={{ label: "취소", onClick: close }}
       >
-        <input aria-label="이름" autoFocus={kind === "auto"} />
-        <input aria-label="메모" ref={memo} />
+        {isFailed ? (
+          <button type="button">다시 시도</button>
+        ) : (
+          <>
+            <input aria-label="이름" autoFocus={kind === "auto"} />
+            <input aria-label="메모" ref={memo} />
+          </>
+        )}
         {kind === "long" && <div style={{ height: 2000 }} />}
       </StandardModal>
+      <Modal open={isConfirming} onOpenChange={setIsConfirming} title="확인">
+        <button type="button" onClick={() => setIsConfirming(false)}>계속</button>
+      </Modal>
       <Modal open={kind === "edit"} onOpenChange={close} title="수정">
         <button type="button" onClick={() => { close(); setLoading(true); }}>저장하고 닫기</button>
       </Modal>

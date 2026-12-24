@@ -275,8 +275,11 @@
     outline-offset: 2px !important;
   }
 
-  /* 흐림은 옆에 있는 대화상자의 테두리까지 지운다. */
-  [data-ui="loading-overlay"] { backdrop-filter: none !important; }
+  /* 배경과 흐림이 안쪽에 그린 대화상자의 테두리까지 덮어 지운다. */
+  [data-ui="loading-overlay"] {
+    background: none !important;
+    backdrop-filter: none !important;
+  }
   /* 덮개가 비쳐 뒤의 글자와 겹치므로 표시를 불투명한 상자에 담는다. */
   [data-ui="loading-overlay-indicator"] {
     padding: 8px 16px !important;

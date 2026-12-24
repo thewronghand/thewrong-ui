@@ -9,10 +9,10 @@ beforeAll(async () => {
 afterAll(() => fixture?.close());
 afterEach(() => Promise.all(fixture.browser.contexts().map((context) => context.close())));
 
-async function open(options) {
+async function open(options, search = "") {
   const page = await fixture.browser.newPage({ viewport: { width: 1000, height: 700 }, ...options });
   page.setDefaultTimeout(8000);
-  await page.goto(`${fixture.base}tests/fixtures/loading-overlay.html`);
+  await page.goto(`${fixture.base}tests/fixtures/loading-overlay.html${search}`);
   await page.waitForSelector("[data-ready]");
   return page;
 }
@@ -165,8 +165,7 @@ it("기다리다 덮인 칸을 눌러도 끝난 뒤 갈 자리로 간다", async
   const page = await open();
   const dialog = await openModal(page, "focus");
   await cover(dialog).waitFor();
-  const name = await page.locator('[aria-label="이름"]').boundingBox();
-  await page.mouse.click(name.x + 5, name.y + 5);
+  await clickAt(page, "이름");
   const header = await dialog.locator('[data-ui="modal-header"]').boundingBox();
   await page.mouse.click(header.x + header.width / 2, header.y + 5);
   await setLoading(page, false);
@@ -177,8 +176,7 @@ it("기다리다 덮인 칸을 눌러도 끝난 뒤 갈 자리로 간다", async
   await page.getByLabel("둘째 칸").focus();
   await setLoading(page, true);
   await cover(page.getByTestId("page")).waitFor();
-  const first = await page.locator('[aria-label="첫 칸"]').boundingBox();
-  await page.mouse.click(first.x + 5, first.y + 5);
+  await clickAt(page, "첫 칸");
   expect(await focused(page)).toBe("덮개");
   await setLoading(page, false);
   await expect.poll(() => focused(page)).toBe("둘째 칸");
@@ -208,6 +206,82 @@ it("포커스가 아무 데도 없었으면 옮기지 않는다", async () => {
   await setLoading(page, false);
   await cover(page.getByTestId("page")).waitFor({ state: "detached" });
   expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+});
+
+/** 누른 자리가 덮여 있어도 그 칸이 있는 곳을 누른다. */
+async function clickAt(page, label) {
+  const box = await page.locator(`[aria-label="${label}"]`).boundingBox();
+  await page.mouse.click(box.x + 5, box.y + 5);
+}
+/** 로딩을 끝내고, 포커스가 간 자리와 거기서 Tab을 누른 자리를 본다. */
+async function expectAfterLoading(page, first, next) {
+  await setLoading(page, false);
+  await expect.poll(() => focused(page)).toBe(first);
+  await expect.poll(() => cover(page).count()).toBe(0);
+  await page.keyboard.press("Tab");
+  expect(await focused(page)).toBe(next);
+}
+
+it("돌아갈 자리 없이 덮인 칸을 누르면 끝난 뒤 첫 칸으로 간다", async () => {
+  const page = await open();
+  const dialog = await openModal(page, "form");
+  await cover(dialog).waitFor();
+  await clickAt(page, "이름");
+  expect(await focused(page)).toBe("덮개");
+  await expectAfterLoading(page, "이름", "메모");
+
+  const loadingPage = await open(undefined, "?loading");
+  await cover(loadingPage).waitFor();
+  await clickAt(loadingPage, "첫 칸");
+  expect(await focused(loadingPage)).toBe("덮개");
+  await expectAfterLoading(loadingPage, "첫 칸", "둘째 칸");
+});
+
+it.each(["꺼지는 열기", "사라지는 열기"])("%s 버튼으로 연 모달도 닫기에서 시작해 폼으로 이어진다", async (opener) => {
+  const page = await open();
+  await page.getByRole("button", { name: opener }).click();
+  await cover(page.getByRole("dialog")).waitFor();
+  expect(await focused(page)).toBe("닫기");
+  await expectAfterLoading(page, "닫기", "이름");
+});
+
+it("불러오지 못해 initialFocus가 사라지면 대신 나온 버튼으로 간다", async () => {
+  const page = await open();
+  const dialog = await openModal(page, "focus");
+  await cover(dialog).waitFor();
+  await page.evaluate(() => window.setFailed(true));
+  await expectAfterLoading(page, "다시 시도", "취소");
+});
+
+it("덮개 밖의 시작 버튼이 로딩과 함께 사라지면 끝난 뒤 첫 칸으로 간다", async () => {
+  const page = await open();
+  await page.getByRole("button", { name: "불러오기" }).click();
+  await cover(page.getByTestId("page")).waitFor();
+  await expectAfterLoading(page, "첫 칸", "둘째 칸");
+});
+
+it("덮개에 포커스가 있을 때 연 확인 창이 로딩이 끝난 뒤에 닫혀도 갈 자리로 간다", async () => {
+  const page = await open();
+  const dialog = await openModal(page, "focus");
+  await cover(dialog).waitFor();
+  expect(await focused(page)).toBe("덮개");
+  await page.evaluate(() => window.setConfirming(true));
+  await expect.poll(() => focused(page)).toBe("닫기");
+  await setLoading(page, false);
+  await expect.poll(() => cover(page).count()).toBe(0);
+  await page.getByRole("button", { name: "계속" }).click();
+  await expect.poll(() => focused(page)).toBe("메모");
+});
+
+it("고대비 모드에서 덮개가 대화상자의 테두리를 가리지 않는다", async () => {
+  const page = await open({ forcedColors: "active" });
+  const dialog = await openModal(page, "form");
+  const style = await cover(dialog).evaluate((element) => {
+    const { backgroundColor, backgroundImage, backdropFilter } = getComputedStyle(element);
+    // 고대비 모드는 투명한 배경에도 바탕색을 넣으므로 투명도만 본다.
+    return { isTransparent: backgroundColor.endsWith(", 0)"), backgroundImage, backdropFilter };
+  });
+  expect(style).toEqual({ isTransparent: true, backgroundImage: "none", backdropFilter: "none" });
 });
 
 it("금방 끝나면 덮개를 그리지 않고, 한 번 그리면 바로 지우지 않는다", async () => {
