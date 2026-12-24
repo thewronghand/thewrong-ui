@@ -3,6 +3,7 @@ import { TriangleAlert, CircleX, Info } from "@/components/_shared/icons";
 import { motion } from "motion/react";
 import {
   useEffect,
+  useId,
   useRef,
   useState,
   type ComponentProps,
@@ -11,7 +12,7 @@ import {
 import { createPortal } from "react-dom";
 import toast, { type Toast } from "react-hot-toast";
 
-import { useIsMobile } from "@/hooks";
+import { useFocusTrap, useIsMobile } from "@/hooks";
 import { ThemedPortalContent } from "@/lib/theme-scope";
 import { slot } from "@/components/_shared/slot";
 import { Button } from "@/components/button";
@@ -91,6 +92,9 @@ interface ShowActionToastArgs {
   widthPx?: number;
   /**
    * 백드롭 노출 여부. 기본 true(모달 위 결정 강제용).
+   * true면 열릴 때 포커스가 입력칸이나 첫 버튼으로 오고 Tab이 토스트 안에서 돈다. 닫히면 원래 자리로 돌아간다.
+   * 바로 Enter를 눌러도 잃는 것이 없도록 `actions`의 첫 버튼에 취소를 둔다.
+   * false면 하던 일을 막지 않도록 포커스를 가져가지 않는다(`input`이 있으면 입력칸으로 옮긴다).
    * 단순 알림(예: 새 버전 안내)처럼 사용자 동작을 막을 필요 없을 때 false.
    * false면 클릭-아웃 dismiss도 비활성.
    */
@@ -165,10 +169,13 @@ export function isActionToastActive(): boolean {
   return isActive;
 }
 
-/** 토스트 시트 위의 tertiary 버튼은 전용 배경으로 구분한다. */
+/** 어두운 시트 위에서 tertiary 버튼은 전용 배경으로, 포커스 링은 글자색으로 구분한다. */
 function variantOverrideClass(variant: ButtonVisualProps["variant"]) {
-  if (variant !== "tertiary") return undefined;
-  return "bg-bg-toast-tertiary hover:bg-bg-toast-tertiary-hover active:bg-bg-toast-tertiary-active text-fg-toast";
+  return cn(
+    "focus-visible:ring-fg-toast",
+    variant === "tertiary" &&
+      "bg-bg-toast-tertiary hover:bg-bg-toast-tertiary-hover active:bg-bg-toast-tertiary-active text-fg-toast",
+  );
 }
 
 interface ActionToastViewProps {
@@ -250,6 +257,14 @@ function ActionToastView({
     };
   }, [generation]);
 
+  // 백드롭이 있으면 뒤의 화면을 쓸 수 없으므로 모달처럼 포커스를 가둔다.
+  const [sheet, setSheet] = useState<HTMLDivElement | null>(null);
+  const messageId = useId();
+  const { focusInside, restoreFocus } = useFocusTrap(sheet, {
+    enabled: backdrop && toastInstance.visible,
+    canTrap: () => overlayStack.isTop(ACTION_TOAST_OVERLAY_ID),
+  });
+
   // ESC로 토스트 닫기. action-toast는 overlayStack에서 항상 최상위(priority)이므로
   // Modal/Drawer의 ESC 핸들러는 isTop 가드에 막혀 양보된다 — 여기서 직접 dismiss를 책임진다.
   // (레이어드 회피: 각 오버레이가 자기 dismiss를 소유)
@@ -285,6 +300,12 @@ function ActionToastView({
   }, [message]);
   const stackOnMobile = isMobile && isMultiLine && !input;
 
+  // 다른 토스트로 바뀌거나 세로 배치로 바뀌면 포커스된 버튼이 사라진다.
+  useEffect(() => {
+    focusInside();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [generation, stackOnMobile]);
+
   // 같은 ACTION_TOAST_ID로 덮어쓰면 react-hot-toast가 동일 React 트리를 재사용해
   // useState 초기값이 갱신되지 않는다. defaultValue가 바뀌거나 input 자체가 추가/제거될 때 동기화.
   useEffect(() => {
@@ -296,6 +317,8 @@ function ActionToastView({
     if (close) {
       toast.dismiss(toastInstance.id);
       setActionToastActive(false);
+      // 동작이 모달을 열면 모달은 이때의 포커스를 기억했다가 돌려준다. 사라질 버튼 대신 원래 자리를 남긴다.
+      if (backdrop) restoreFocus();
     }
     action.onClick(inputValue);
   };
@@ -389,6 +412,7 @@ function ActionToastView({
         시트도 visible=false 동안 pointer-events-none.
       */}
       <motion.div
+        ref={setSheet}
         {...slot("action-toast", { tone })}
         initial={isStill ? false : { opacity: 0, scale: 0.98 }}
         animate={
@@ -409,6 +433,7 @@ function ActionToastView({
         data-ui-action-toast=""
         aria-modal={backdrop ? "true" : undefined}
         aria-label="확인이 필요한 알림"
+        aria-describedby={messageId}
       >
         {input ? (
           // 입력 모드: 메시지(아이콘+텍스트) → 입력 → 입력 우측 하단에 액션 버튼
@@ -418,6 +443,7 @@ function ActionToastView({
             <div className={`flex items-start ${gapClass}`}>
               {resolvedIcon}
               <div
+                id={messageId}
                 className={`min-w-0 flex-1 ${textSizeClass} leading-relaxed whitespace-pre-line break-keep wrap-break-word`}
               >
                 {message}
@@ -475,6 +501,7 @@ function ActionToastView({
                 )}
                 <div className="flex justify-center">{resolvedIcon}</div>
                 <div
+                  id={messageId}
                   className={`${textSizeClass} leading-relaxed text-center whitespace-pre-line break-keep wrap-break-word`}
                 >
                   {message}
@@ -488,6 +515,7 @@ function ActionToastView({
               >
                 {resolvedIcon}
                 <div
+                  id={messageId}
                   className={`min-w-0 flex-1 ${textSizeClass} leading-relaxed whitespace-pre-line break-keep wrap-break-word`}
                 >
                   {message}

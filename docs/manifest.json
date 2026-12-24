@@ -519,7 +519,9 @@
       "summary": "라벨 옆 물음표 도움말",
       "specifier": "@thewrong/ui/info-tooltip",
       "file": "docs/components/info-tooltip.md",
-      "peers": [],
+      "peers": [
+        "@floating-ui/react"
+      ],
       "exports": [
         "InfoTooltip"
       ]

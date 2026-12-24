@@ -216,6 +216,9 @@ function stepFrom(
  * 마지막으로 포커스됐던 요소, 컨테이너 첫 tabbable 순으로 되돌린다. 포커스 이동 도중에는
  * 잠시 body가 활성 요소가 되므로, 복구는 다음 태스크에서도 body일 때만 한다.
  *
+ * 열려 있는 채로 내용이 바뀌어 포커스가 사라졌으면 돌려받은 `focusInside`로 다시 넣는다(안에 있으면 그대로 둔다).
+ * 닫히기를 기다리지 않고 바로 돌려줘야 하면 `restoreFocus`를 부른다.
+ *
  * @example
  * const [sheet, setSheet] = useState<HTMLDivElement | null>(null);
  * useFocusTrap(sheet, { enabled: open });
@@ -254,40 +257,43 @@ export function useFocusTrap(
     if (!container && !enabled) previousFocusRef.current = null;
   }, [container, enabled]);
 
+  const restoreFocus = () => {
+    // 여기서 비우지 않는다 — StrictMode(dev)의 이중 effect가 가짜 cleanup을 먼저 부르고
+    // 렌더 단계 기억은 다시 돌지 않으므로, 비우면 실제로 닫힐 때 복원할 요소가 없다.
+    const previous = previousFocusRef.current;
+    const active = document.activeElement;
+    const current = containerRef.current;
+    if (
+      active &&
+      active !== document.body &&
+      active.isConnected &&
+      !current?.contains(active) &&
+      !isFloatingLayer(active)
+    ) {
+      return;
+    }
+
+    const parentDialog = parentDialogRef.current;
+    if (
+      parentDialog?.isConnected &&
+      (!previous?.isConnected || !parentDialog.contains(previous))
+    ) {
+      const first = getTabbableElements(parentDialog).find(
+        (element) => !current?.contains(element),
+      );
+      (first ?? parentDialog).focus({ preventScroll: true });
+    } else if (previous?.isConnected) {
+      previous.focus({ preventScroll: true });
+    }
+  };
+
   useEffect(() => {
     if (!enabled) return;
-    return () => {
-      // 여기서 비우지 않는다 — StrictMode(dev)의 이중 effect가 가짜 cleanup을 먼저 부르고
-      // 렌더 단계 기억은 다시 돌지 않으므로, 비우면 실제로 닫힐 때 복원할 요소가 없다.
-      const previous = previousFocusRef.current;
-      const active = document.activeElement;
-      const current = containerRef.current;
-      if (
-        active &&
-        active !== document.body &&
-        active.isConnected &&
-        !current?.contains(active) &&
-        !isFloatingLayer(active)
-      ) {
-        return;
-      }
-
-      const parentDialog = parentDialogRef.current;
-      if (
-        parentDialog?.isConnected &&
-        (!previous?.isConnected || !parentDialog.contains(previous))
-      ) {
-        const first = getTabbableElements(parentDialog).find(
-          (element) => !current?.contains(element),
-        );
-        (first ?? parentDialog).focus({ preventScroll: true });
-      } else if (previous?.isConnected) {
-        previous.focus({ preventScroll: true });
-      }
-    };
+    return restoreFocus;
+    // 읽는 값이 모두 ref라 어느 렌더의 함수여도 같다.
   }, [enabled]);
 
-  useEffect(() => {
+  const focusInside = () => {
     if (!enabled || !container) return;
 
     const target = initialFocusRef.current?.current;
@@ -312,6 +318,11 @@ export function useFocusTrap(
         container.focus({ preventScroll: true });
       }
     }
+  };
+
+  useEffect(() => {
+    focusInside();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 컨테이너가 열릴 때 한 번만 옮긴다.
   }, [container, enabled]);
 
   useEffect(() => {
@@ -647,4 +658,6 @@ export function useFocusTrap(
       clearTimeout(intentTimer);
     };
   }, [container, enabled, trapFocus, cover]);
+
+  return { focusInside, restoreFocus };
 }

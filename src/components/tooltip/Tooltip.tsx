@@ -3,6 +3,7 @@ import {
   flip,
   offset,
   shift,
+  useClick,
   useDismiss,
   useFloating,
   useFocus,
@@ -16,6 +17,17 @@ import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
 const FOCUSABLE = ":is(a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]:not([contenteditable='false'])):not([tabindex='-1'], [type='hidden'], :disabled)";
+const OFF = ":is(button, input, select, textarea):disabled, a[aria-disabled='true']";
+
+/** 감싼 것이 모두 꺼져 포커스할 곳이 없으면 그 이름을, 아니면 null을 준다. 여럿이면 이름은 비운다. */
+function findOffName(wrapper: Element): string | null {
+  const controls = wrapper.querySelectorAll<HTMLElement>(OFF);
+  if (controls.length === 0 || wrapper.querySelector(FOCUSABLE)) return null;
+  if (controls.length > 1) return "";
+  const [control] = controls;
+  const label = "labels" in control ? (control as HTMLInputElement).labels?.[0] : undefined;
+  return (control.getAttribute("aria-label") ?? (label ?? control).textContent ?? "").trim();
+}
 
 export interface TooltipProps {
   children: ReactNode;
@@ -31,6 +43,8 @@ export interface TooltipProps {
    * 설명은 열린 동안 `aria-describedby`로 이어진다. 붙는 곳은 children 안에서 포커스된 요소이고, 포커스가 없으면 첫 번째
    * 포커스할 수 있는 요소다. 그런 요소가 없으면 children을 감싼 span이다. 이미 있던 설명은 남긴다.
    * 열려야 읽히므로 꼭 알아야 하는 정보는 툴팁에만 두지 않는다.
+   *
+   * 감싼 것이 꺼져 있으면(`disabled`) 닫혀 있어도 읽히도록 숨긴 사본을 함께 그리므로 `id`를 넣지 않는다.
    */
   content: ReactNode;
   /** 뜨는 방향. 공간이 부족하면 반대편으로 바뀐다. */
@@ -47,6 +61,8 @@ export interface TooltipProps {
  * - **스크롤/resize 자동 추적**: trigger가 움직여도 따라감
  * - **Portal 렌더**: 부모 overflow:hidden에 잘리지 않음
  * - **focus/keyboard 접근성** 내장
+ * - **꺼진 컨트롤의 이유**: 감싼 버튼이나 입력칸이 `disabled`라 포커스할 곳이 없으면 감싼 요소가 대신 포커스를 받는다.
+ *   마우스를 올리거나, Tab으로 옮겨 가거나, 터치로 누르면 이유가 열린다
  *
  * hover/focus로 뜨는 짧은 힌트에 쓴다. 문자열은 한 줄, 불릿 목록 같은 ReactNode는 최대 폭 20rem 안에서
  * 여러 줄로 그린다. 툴팁은 포인터를 받지 않는 설명 전용이므로 안에서 클릭·선택이 필요한
@@ -56,6 +72,9 @@ export interface TooltipProps {
  * ```tsx
  * <Tooltip content="최근 30일 기준">
  *   <InfoIcon />
+ * </Tooltip>
+ * <Tooltip content={reason}>
+ *   <Button disabled={reason !== null}>내보내기</Button>
  * </Tooltip>
  * ```
  */
@@ -92,8 +111,15 @@ export function Tooltip({
     ],
   });
 
-  const hover = useHover(context, { delay: { open: delayMs, close: 0 } });
+  // 감싼 것이 꺼져 있을 때의 이름. 켜져 있으면 null이다.
+  const [offName, setOffName] = useState<string | null>(null);
+  const isOff = offName !== null;
+  const descriptionId = useId();
+
+  // 터치에서 흉내 낸 mouseenter가 먼저 열면 누른 것이 닫는 동작이 된다.
+  const hover = useHover(context, { delay: { open: delayMs, close: 0 }, mouseOnly: isOff });
   const focus = useFocus(context);
+  const click = useClick(context, { enabled: isOff, ignoreMouse: true });
   const dismiss = useDismiss(context);
   const tooltipId = useId();
   const [focused, setFocused] = useState<Element | null>(null);
@@ -103,10 +129,27 @@ export function Tooltip({
     if (!hasContent) setIsOpen(false);
   }, [hasContent]);
 
+  // 꺼졌는지는 children이 정하므로 DOM에서 읽는다. <fieldset disabled>처럼 바깥에서 꺼지는 것은 다시 그릴 때 읽는다.
+  useLayoutEffect(() => {
+    const wrapper = refs.domReference.current;
+    if (!wrapper) return;
+    const read = () => {
+      const name = hasContent ? findOffName(wrapper) : null;
+      // 이유를 읽는 사이에 켜지면 감싼 요소가 포커스를 잃기 전에 켜진 컨트롤로 넘긴다.
+      if (name === null && document.activeElement === wrapper) wrapper.querySelector<HTMLElement>(FOCUSABLE)?.focus({ preventScroll: true });
+      setOffName(name);
+    };
+    read();
+    if (!hasContent) return;
+    const observer = new MutationObserver(read);
+    observer.observe(wrapper, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["disabled", "aria-disabled", "aria-label", "tabindex", "href"] });
+    return () => observer.disconnect();
+  });
+
   // 스크린리더는 포커스된 요소의 설명만 읽는다. children이 props를 넘겨받지 않는 컴포넌트여도 이어지도록 DOM에서 잇는다.
   useLayoutEffect(() => {
     const wrapper = refs.domReference.current;
-    if (!isShown || !wrapper) return;
+    if (!isShown || isOff || !wrapper) return;
     let target: Element | null = null;
     const idsOf = (element: Element) => (element.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean);
     const disconnect = () => {
@@ -129,11 +172,12 @@ export function Tooltip({
       observer.disconnect();
       disconnect();
     };
-  }, [isShown, focused, tooltipId, refs]);
+  }, [isShown, isOff, focused, tooltipId, refs]);
 
   const { getReferenceProps, getFloatingProps } = useInteractions([
     hover,
     focus,
+    click,
     dismiss,
   ]);
 
@@ -147,9 +191,17 @@ export function Tooltip({
               onBlur: () => setFocused(null),
             })
           : {})}
-        className="inline-flex"
+        {...(isOff
+          ? { role: "group", tabIndex: 0, "aria-disabled": true, "aria-label": offName || undefined, "aria-describedby": descriptionId }
+          : {})}
+        className={cn(
+          "inline-flex",
+          // 꺼진 컨트롤은 브라우저마다 포인터 이벤트를 삼키므로 감싼 요소가 직접 받는다.
+          isOff && "cursor-not-allowed rounded-control-medium *:pointer-events-none focus-visible:outline-hidden focus-visible:ring-button focus-visible:ring-focus-primary",
+        )}
       >
         {children}
+        {isOff && <span id={descriptionId} hidden>{content}</span>}
       </span>
       {isShown && (
         <FloatingPortal>
