@@ -125,8 +125,9 @@ async function launchBrowser() {
   }
 }
 
-async function waitForStory(page) {
-  await page.waitForFunction(
+/** 스토리나 오류 화면이 뜰 때까지 기다린다. 이때 미리보기의 전역 CSS도 들어와 있다. */
+const waitForPreview = (page) =>
+  page.waitForFunction(
     () =>
       document.body.classList.contains("sb-show-main") ||
       document.body.classList.contains("sb-show-errordisplay") ||
@@ -134,6 +135,9 @@ async function waitForStory(page) {
     null,
     { timeout: 20000 },
   );
+
+async function waitForStory(page) {
+  await waitForPreview(page);
   const failed = await page.evaluate(
     () =>
       document.body.classList.contains("sb-show-errordisplay") ||
@@ -172,7 +176,7 @@ async function resolveThemes(browser, base, story, requested) {
       waitUntil: "load",
       timeout: 30000,
     });
-    await waitForStory(page);
+    await waitForPreview(page); // 첫 스토리가 깨져도 테마는 읽힌다. 실패는 촬영할 때 기록한다.
     const css = await page.evaluate(() =>
       [...document.styleSheets]
         .flatMap((sheet) => {

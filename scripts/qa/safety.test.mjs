@@ -81,21 +81,21 @@ describe("스크린샷 보존", () => {
 });
 
 describe("테마별 스크린샷", () => {
-  /** quiet와 terminal만 있는 Storybook 흉내. 연 화면의 globals를 모은다. */
-  async function snapThemes(theme, out) {
+  /** quiet와 terminal만 있는 Storybook 흉내. broken 스토리는 오류 화면을 낸다. 연 화면의 globals를 모은다. */
+  async function snapThemes(theme, out, { ids = ["one"], extra = [] } = {}) {
     const opened = [];
     const server = createServer((req, res) => {
       const url = new URL(req.url, "http://localhost");
       if (url.pathname === "/index.json")
-        return res.end(JSON.stringify({ entries: { one: { type: "story", id: "one", title: "One" } } }));
+        return res.end(JSON.stringify({ entries: ids.map((id) => ({ type: "story", id, title: id })) }));
       if (url.pathname === "/iframe.html") opened.push(url.searchParams.get("globals"));
       res.writeHead(200, { "content-type": "text/html" });
       res.end(`<style>[data-theme="quiet"] { color: red } @media all { [data-theme=terminal] p { color: red } }</style>
-        <body class="sb-show-main"><div id="storybook-root"><p>one</p></div></body>`);
+        <body class="${url.searchParams.get("id") === "broken" ? "sb-show-errordisplay" : "sb-show-main"}"><div id="storybook-root"><p>one</p></div></body>`);
     });
     await new Promise((resolve) => server.listen(0, resolve));
     try {
-      return { ...(await run(snapshotArgs(server.address().port, out, ["--theme", theme]))), opened };
+      return { ...(await run(snapshotArgs(server.address().port, out, ["--theme", theme, ...extra]))), opened };
     } finally {
       await new Promise((resolve) => server.close(resolve));
     }
@@ -119,6 +119,15 @@ describe("테마별 스크린샷", () => {
     expect(result.code).toBe(0);
     expect(result.opened.slice(1)).toEqual(["default", "quiet", "terminal"].map((name) => `colorMode:light;theme:${name}`));
     for (const dir of ["", "quiet", "terminal"]) expect(existsSync(join(out, dir, "light", "desktop", "one.png"))).toBe(true);
+  }, 30000);
+
+  it("첫 스토리가 깨져도 테마를 확인하고 나머지를 찍는다", async () => {
+    const out = join(temp, "snaps");
+    const result = await snapThemes("terminal", out, { ids: ["broken", "one"], extra: ["--allow-failures"] });
+    expect(result.code).toBe(0);
+    expect(existsSync(join(out, "terminal", "light", "desktop", "one.png"))).toBe(true);
+    const failures = JSON.parse(readFileSync(join(out, "failures-terminal-light-desktop.json"), "utf8"));
+    expect(failures.map(({ id }) => id)).toEqual(["broken"]);
   }, 30000);
 
   it("열린 Storybook에 없는 테마는 기존 PNG를 지우기 전에 거부한다", async () => {
