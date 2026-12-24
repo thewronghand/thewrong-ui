@@ -28,7 +28,7 @@ const description = (locator) => locator.evaluate((element) =>
   (element.getAttribute("aria-describedby") ?? "").split(/\s+/).map((id) => document.getElementById(id)?.textContent ?? "").join(" ").trim());
 
 describe("Tooltip으로 알리는 꺼진 이유", () => {
-  it.each(["내보내기", "삭제", "가사 포함", "목록", "메뉴"])("꺼진 %s에 마우스를 올리거나 Tab으로 옮겨 가면 이유가 열린다", async (name) => {
+  it.each(["내보내기", "삭제", "가사 포함", "목록", "사진", "메뉴"])("꺼진 %s에 마우스를 올리거나 Tab으로 옮겨 가면 이유가 열린다", async (name) => {
     const page = await open();
     const group = page.getByRole("group", { name, exact: true });
     expect(await group.getAttribute("aria-disabled")).toBe("true");
@@ -43,7 +43,7 @@ describe("Tooltip으로 알리는 꺼진 이유", () => {
     await gone(page);
 
     await button(page, "앞").focus();
-    for (let step = 0; step < 6 && (await focusedText(page)) !== name; step++) await page.keyboard.press("Tab");
+    for (let step = 0; step < 12 && (await focusedText(page)) !== name; step++) await page.keyboard.press("Tab");
     expect(await group.evaluate((element) => element === document.activeElement)).toBe(true);
     // 빠르게 지나온 자리의 툴팁이 닫히기를 기다린다.
     await expect.poll(() => tooltip(page).count()).toBe(1);
@@ -74,6 +74,19 @@ describe("Tooltip으로 알리는 꺼진 이유", () => {
       await gone(page);
     }
     expect(await page.getByLabel("누른 횟수").textContent()).toBe("0");
+  });
+
+  it.skipIf(engine === "firefox")("꺼진 묶음의 어디를 터치해도 이유가 열린다", async () => {
+    const page = await open({ hasTouch: true });
+    const parts = [page.getByText("긴 묶음"), page.getByRole("textbox", { name: "묶음의 긴 글" }), page.getByTestId("scroll-box"), page.getByRole("textbox", { name: "묶음의 칸" })];
+    for (const part of parts) {
+      await part.tap({ force: true });
+      await tooltip(page).waitFor();
+      await page.waitForTimeout(300);
+      expect(await tooltip(page).textContent()).toBe(REASON);
+      await part.tap({ force: true });
+      await gone(page);
+    }
   });
 
   it("마우스로 누른 뒤 치우면 남지 않는다", async () => {
@@ -119,9 +132,9 @@ describe("Tooltip으로 알리는 꺼진 이유", () => {
     expect(await wrapper.getAttribute("aria-label")).toBeNull();
   });
 
-  it("꺼진 Textarea의 긴 글을 스크롤할 수 있다", async () => {
+  it.each(["긴 글", "묶음의 긴 글", "묶음의 상자"])("스크롤할 수 있다: 꺼진 %s", async (name) => {
     const page = await open();
-    const area = page.getByRole("textbox", { name: "긴 글" });
+    const area = name === "묶음의 상자" ? page.getByTestId("scroll-box") : page.getByRole("textbox", { name, exact: true });
     await area.hover();
     await tooltip(page).waitFor();
     await page.mouse.wheel(0, 200);
@@ -328,6 +341,49 @@ describe("ActionToast의 포커스", () => {
     await expectFocus(page, "새 버전 알림");
     await toast(page).getByRole("button", { name: "취소" }).click();
     await toast(page).waitFor({ state: "detached" });
+  });
+
+  it("백드롭이 없는 알림도 안에서 닫으면 들어오기 전 자리로 돌아간다", async () => {
+    const page = await open();
+    const inToast = (name) => toast(page).getByRole("button", { name });
+    for (const close of [
+      () => inToast("취소").press("Enter"),
+      () => inToast("닫기").press("Enter"),
+      () => page.keyboard.press("Escape"),
+    ]) {
+      await button(page, "새 버전 알림").focus();
+      await page.keyboard.press("Enter");
+      await toast(page).waitFor();
+      await inToast("취소").focus();
+      await close();
+      await expectFocus(page, "새 버전 알림");
+      await toast(page).waitFor({ state: "detached" });
+    }
+    // 띄운 뒤 다른 곳에서 일하다 들어왔으면 그 자리로 돌아간다.
+    await page.keyboard.press("Enter");
+    await toast(page).waitFor();
+    await page.getByLabel("다른 칸").focus();
+    await inToast("취소").focus();
+    await page.keyboard.press("Escape");
+    await expectFocus(page, "다른 칸");
+    await toast(page).waitFor({ state: "detached" });
+    // 밖에 있던 포커스는 닫혀도 그대로다.
+    await button(page, "새 버전 알림").press("Enter");
+    await toast(page).waitFor();
+    await page.evaluate(() => document.activeElement.blur());
+    await page.keyboard.press("Escape");
+    await toast(page).waitFor({ state: "detached" });
+    expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+  });
+
+  it("떠 있던 알림이 확인으로 바뀌면 확인을 연 자리로 돌아간다", async () => {
+    const page = await open();
+    await button(page, "새 버전 알림").press("Enter");
+    await toast(page).waitFor();
+    await button(page, "지우기 확인").press("Enter");
+    await expectFocus(page, "취소");
+    await page.keyboard.press("Escape");
+    await expectFocus(page, "지우기 확인");
   });
 
   it("백드롭이 없어도 입력칸으로 옮긴 포커스는 닫을 때 돌려주고, 가두지는 않는다", async () => {

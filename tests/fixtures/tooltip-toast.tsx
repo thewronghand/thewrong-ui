@@ -23,6 +23,7 @@ import { Tooltip } from "@/components/tooltip";
 import "@/styles/index.css";
 
 const REASON = "먼저 곡을 고르세요";
+const LONG = Array.from({ length: 40 }, (_, index) => `${index}번째 줄`).join("\n");
 
 function SelfToggling() {
   const [isOff, setIsOff] = useState(true);
@@ -50,6 +51,7 @@ function Reasons() {
       <Tooltip content={REASON}><IconButton aria-label="삭제" disabled onClick={press}><Icon name="trash" /></IconButton></Tooltip>
       <Tooltip content={REASON}><label className="flex items-center gap-2"><Checkbox.Line disabled />가사 포함</label></Tooltip>
       <Tooltip content={REASON}><Button as="a" href="#moved" disabled>목록</Button></Tooltip>
+      <Tooltip content={REASON}><button type="button" disabled><img alt="사진" src="data:," /></button></Tooltip>
       <Tooltip content={null}><Button disabled>이유 없음</Button></Tooltip>
       <Tooltip content={REASON}><span><Button disabled>묶음 꺼짐</Button><Button>묶음 켜짐</Button></span></Tooltip>
       <Tooltip content={REASON}><Menu trigger={<Button disabled>메뉴</Button>} items={[{ label: "항목", onSelect: press }]} /></Tooltip>
@@ -76,7 +78,15 @@ function DisabledFields() {
       <Tooltip content={REASON}><Input aria-labelledby="outer-name" disabled /></Tooltip>
       <label>요율 <InfoTooltip aria-label="요율 도움말" content="VAT 별도" /><Tooltip content={REASON}><Input disabled /></Tooltip></label>
       <Tooltip content={REASON}><span data-testid="two"><Input aria-label="시작" disabled /><Input aria-label="끝" disabled /></span></Tooltip>
-      <Tooltip content={REASON}><Textarea aria-label="긴 글" rows={3} disabled value={Array.from({ length: 40 }, (_, index) => `${index}번째 줄`).join("\n")} readOnly /></Tooltip>
+      <Tooltip content={REASON}><Textarea aria-label="긴 글" rows={3} disabled value={LONG} readOnly /></Tooltip>
+      <Tooltip content={REASON}>
+        <fieldset disabled>
+          <legend>긴 묶음</legend>
+          <Textarea aria-label="묶음의 긴 글" rows={3} value={LONG} readOnly />
+          <div data-testid="scroll-box" style={{ height: 60, overflow: "auto", whiteSpace: "pre" }}>{LONG}</div>
+          <Input aria-label="묶음의 칸" />
+        </fieldset>
+      </Tooltip>
     </section>
   );
 }

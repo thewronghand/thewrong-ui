@@ -225,7 +225,7 @@ useStepper({ stepCount, initialStep, allowNonLinear, }: UseStepperOptions): Step
 | `canTrap` | `() => boolean` |  |  |
 | `trapFocus` | `boolean` |  |  |
 | `cover` | `HTMLElement \| null` |  |  |
-| `initialFocus` | `RefObject<HTMLElement \| null>` |  | 열 때 지정한 컨테이너 내부 요소에 우선 포커스한다. |
+| `initialFocus` | `RefObject<HTMLElement \| null> \| false` |  | 열 때 지정한 컨테이너 내부 요소에 우선 포커스한다. `false`면 포커스를 옮기지 않는다. 사용자가 안으로 들어오면 들어오기 직전 요소를 기억했다가, 포커스가 안에 있는 채로 닫힐 때만 돌려준다. |
 
 ### UseInfiniteScrollOptions
 

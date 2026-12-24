@@ -23,6 +23,7 @@ const OFF = ":is(button, input, select, textarea):disabled, a[aria-disabled='tru
 function visibleText(element: Element): string {
   const copy = element.cloneNode(true) as Element;
   copy.querySelectorAll("[hidden], [aria-hidden='true'], [role='button'], select, textarea").forEach((node) => node.remove());
+  copy.querySelectorAll("img").forEach((image) => image.replaceWith(image.alt));
   return (copy.textContent ?? "").replace(/\s+/g, " ").trim();
 }
 
@@ -224,8 +225,8 @@ export function Tooltip({
           : {})}
         className={cn(
           "inline-flex",
-          // 꺼진 컨트롤은 포인터 이벤트를 삼키므로 감싼 요소가 직접 받는다. textarea는 긴 글을 스크롤해야 하므로 뺀다.
-          isOff && "cursor-not-allowed rounded-control-medium [&_:disabled:not(textarea)]:pointer-events-none focus-visible:outline-hidden focus-visible:ring-button focus-visible:ring-focus-primary",
+          // 꺼진 컨트롤은 포인터 이벤트를 삼키므로 감싼 요소가 직접 받는다. 안을 스크롤할 수 있는 textarea와 fieldset은 뺀다.
+          isOff && "cursor-not-allowed rounded-control-medium [&_:is(button,input,select):disabled]:pointer-events-none focus-visible:outline-hidden focus-visible:ring-button focus-visible:ring-focus-primary",
         )}
       >
         {children}

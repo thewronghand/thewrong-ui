@@ -158,8 +158,11 @@ export interface UseFocusTrapOptions {
   canTrap?: () => boolean;
   trapFocus?: boolean;
   cover?: HTMLElement | null;
-  /** 열 때 지정한 컨테이너 내부 요소에 우선 포커스한다. */
-  initialFocus?: RefObject<HTMLElement | null>;
+  /**
+   * 열 때 지정한 컨테이너 내부 요소에 우선 포커스한다. `false`면 포커스를 옮기지 않는다. 사용자가 안으로 들어오면
+   * 들어오기 직전 요소를 기억했다가, 포커스가 안에 있는 채로 닫힐 때만 돌려준다.
+   */
+  initialFocus?: RefObject<HTMLElement | null> | false;
 }
 
 /** 고리에서 `reference` 다음(backward면 이전) DOM 위치의 요소. 그 방향에 없으면 처음·끝으로 감는다. */
@@ -256,19 +259,30 @@ export function useFocusTrap(
   const containerRef = useRef<HTMLElement | null>(null);
   const parentDialogRef = useRef<HTMLElement | null>(null);
   const wasEnabledRef = useRef(false);
+  const isPassive = initialFocus === false;
+  const wasPassiveRef = useRef(isPassive);
   const canTrapRef = useRef(canTrap);
   canTrapRef.current = canTrap;
   const initialFocusRef = useRef(initialFocus);
   initialFocusRef.current = initialFocus;
 
   // 자식의 autoFocus가 커밋 중 실행되기 전에 열기 직전 포커스를 기억한다.
-  if (enabled && !wasEnabledRef.current && typeof document !== "undefined") {
+  // 포커스를 옮기지 않던 것이 열린 채 옮기는 것으로 바뀌면 그때가 새로 여는 때다.
+  if (
+    enabled &&
+    typeof document !== "undefined" &&
+    (!wasEnabledRef.current ||
+      (wasPassiveRef.current &&
+        !isPassive &&
+        !containerRef.current?.contains(document.activeElement)))
+  ) {
     previousFocusRef.current =
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
   }
   wasEnabledRef.current = enabled;
+  wasPassiveRef.current = isPassive;
 
   useEffect(() => {
     // 컨테이너가 빠지면 함께 비워 분리된 시트 DOM을 다음 열림까지 쥐고 있지 않는다.
@@ -285,6 +299,7 @@ export function useFocusTrap(
     const current = containerRef.current;
     const previous = resolveReturnTarget(previousFocusRef.current);
     const active = document.activeElement;
+    if (initialFocusRef.current === false && !current?.contains(active)) return;
     if (
       active &&
       active !== document.body &&
@@ -325,7 +340,7 @@ export function useFocusTrap(
   }, [enabled]);
 
   const focusInside = () => {
-    if (!enabled || !container) return;
+    if (!enabled || !container || initialFocusRef.current === false) return;
 
     const target = initialFocusRef.current?.current;
     if (
@@ -355,6 +370,15 @@ export function useFocusTrap(
     focusInside();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 컨테이너가 열릴 때 한 번만 옮긴다.
   }, [container, enabled]);
+
+  useEffect(() => {
+    if (!enabled || !container || !isPassive) return;
+    const rememberOutside = ({ relatedTarget }: FocusEvent) => {
+      if (relatedTarget instanceof HTMLElement && !container.contains(relatedTarget)) previousFocusRef.current = relatedTarget;
+    };
+    container.addEventListener("focusin", rememberOutside);
+    return () => container.removeEventListener("focusin", rememberOutside);
+  }, [container, enabled, isPassive]);
 
   useEffect(() => {
     if (!enabled || !container || !trapFocus) return;
