@@ -187,7 +187,7 @@ const closedContainers = new WeakMap<HTMLElement, HTMLElement | null>();
 /** 요소를 품은 채 닫혀 포커스를 받지 못하는 컨테이너. 닫은 뒤에도 화면에서 계속 쓰는 컨테이너는 치지 않는다. */
 function findClosedContainer(element: Element | null): HTMLElement | null {
   for (let node = element; node instanceof HTMLElement; node = node.parentElement) {
-    if (closedContainers.has(node) && (node.inert || !node.isConnected)) return node;
+    if (closedContainers.has(node) && (!node.isConnected || node.closest("[inert]"))) return node;
   }
   return null;
 }
