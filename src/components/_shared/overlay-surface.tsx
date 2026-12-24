@@ -40,6 +40,7 @@ export interface OverlayProps {
    * 본문을 불러오는 중인지. 빈 폼을 그려 둔 채 `true`를 주면 본문만 덮고 조작을 막는다.
    * 머리글의 닫기 버튼과 `footer`는 그대로 쓸 수 있다. 덮는 규칙은 `LoadingOverlay`와 같다.
    * 끝나면 `initialFocus`나 덮이기 전에 포커스하던 요소로 포커스가 간다.
+   * `initialFocus`는 빈 폼에도 있는 요소를 가리켜야 한다. 값이 온 뒤에야 나타나는 요소로는 가지 않는다.
    */
   loading?: boolean;
   /** 본문을 덮는 동안 보일 문구. 빈 문자열이면 스크린리더만 "불러오는 중"으로 읽는다. @default "불러오는 중" */

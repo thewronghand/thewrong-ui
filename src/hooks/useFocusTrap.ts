@@ -460,9 +460,7 @@ export function useFocusTrap(
             ? lastContainerFocus
             : null;
         const target = [restore, fallback].find(canFocus);
-        (target ?? getTabbableElements(container)[0] ?? container).focus({
-          preventScroll: true,
-        });
+        returnFocus(target ?? getTabbableElements(container)[0] ?? container);
       });
     });
     const handleFocusIn = (event: FocusEvent) => {

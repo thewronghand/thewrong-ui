@@ -94,11 +94,13 @@ export function LoadingCover({ loading, message = "불러오는 중", content, i
     const remember = (event: FocusEvent) => {
       lastInside.current = event.target as HTMLElement;
     };
-    // 대화상자가 열리며 옮기려던 포커스와, 모달이나 서브뷰가 닫히며 돌려준 포커스를 걷힐 때까지 맡아 둔다.
+    // 대화상자가 열리며 옮기려던 포커스와, 모달·서브뷰·팝오버·토스트가 닫히며 돌려준 포커스를 걷힐 때까지 맡아 둔다.
     const hold = (event: Event) => {
       const target = event.target as HTMLElement;
       if (!region.inert || !(region.contains(target) || target === initialFocusRef.current?.current)) return;
-      returnTo.current = () => target;
+      // 값이 오면서 폼이 새로 만들어지면 `initialFocus`도 새 요소를 가리키므로 걷힐 때 읽는다.
+      const isInitial = target === initialFocusRef.current?.current;
+      returnTo.current = isInitial ? () => initialFocusRef.current?.current ?? null : () => target;
       status.focus({ preventScroll: true });
     };
     region.addEventListener("focusin", remember);

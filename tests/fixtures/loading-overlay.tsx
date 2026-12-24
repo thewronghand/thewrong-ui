@@ -1,6 +1,8 @@
-import { StrictMode, useEffect, useRef, useState } from "react";
+import { Fragment, StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { Toaster } from "react-hot-toast";
 
+import { showActionToast } from "@/components/action-toast";
 import { Button } from "@/components/button";
 import { LoadingOverlay } from "@/components/loading-overlay";
 import { Modal, ModalSubView, StandardModal } from "@/components/modal";
@@ -12,13 +14,15 @@ import { terminal } from "@/themes";
 declare global {
   interface Window {
     setLoading: (loading: boolean | undefined) => void;
+    /** 불러온 값으로 비제어 폼을 새로 만들며 로딩을 끝낸다. */
+    finishWithNewForm: () => void;
     setFailed: (failed: boolean) => void;
     redraw: () => void;
     setConfirming: (confirming: boolean) => void;
   }
 }
 
-type Kind = "form" | "edit" | "action" | "history" | "focus" | "effect" | "effect-action" | "fresh" | "auto" | "long" | "sub" | null;
+type Kind = "form" | "edit" | "action" | "history" | "focus" | "effect" | "effect-action" | "fresh" | "filter" | "auto" | "long" | "sub" | null;
 
 function Page() {
   const [loading, setLoading] = useState<boolean | undefined>(location.search === "?loading");
@@ -32,6 +36,11 @@ function Page() {
   const [isFailed, setIsFailed] = useState(false);
   const [isConfirming, setIsConfirming] = useState(false);
   window.setLoading = setLoading;
+  const [revision, setRevision] = useState(0);
+  window.finishWithNewForm = () => {
+    setRevision((current) => current + 1);
+    setLoading(false);
+  };
   window.setFailed = setIsFailed;
   window.setConfirming = setIsConfirming;
   const [, redraw] = useState(0);
@@ -43,7 +52,7 @@ function Page() {
   const close = () => setKind(null);
   return (
     <div data-ready="">
-      {(["form", "action", "history", "focus", "effect", "effect-action", "fresh", "auto", "long", "sub"] as const).map((name) => (
+      {(["form", "action", "history", "focus", "effect", "effect-action", "fresh", "filter", "auto", "long", "sub"] as const).map((name) => (
         <Button key={name} onClick={() => setKind(name)}>{`모달 ${name}`}</Button>
       ))}
       <Button onClick={() => setIsGone(true)}>필드 없애기</Button>
@@ -75,10 +84,16 @@ function Page() {
         {isFailed ? (
           <button type="button">다시 시도</button>
         ) : (
-          <>
+          <Fragment key={revision}>
             <input aria-label="이름" autoFocus={kind === "auto"} />
             <input aria-label="메모" ref={memo} />
-          </>
+          </Fragment>
+        )}
+        {kind === "filter" && (
+          <Popover content={(closePanel) => <button type="button" onClick={() => { closePanel(); setLoading(true); }}>적용</button>} trigger={<button type="button">모달 필터</button>} />
+        )}
+        {kind === "filter" && (
+          <button type="button" onClick={() => showActionToast({ message: "값을 다시 불러올까요?", actions: [{ label: "확인", onClick: () => setLoading(true) }] })}>다시 불러오기</button>
         )}
         {kind === "long" && <div style={{ height: 2000 }} />}
       </StandardModal>
@@ -100,6 +115,7 @@ function Page() {
       <Modal open={kind === "sub"} onOpenChange={close} title="서브뷰" loading={loading} subView={<ModalSubView open title="안쪽"><input aria-label="안쪽 칸" /></ModalSubView>}>
         <div style={{ height: 300 }}><input aria-label="바깥 칸" /></div>
       </Modal>
+      <Toaster />
     </div>
   );
 }

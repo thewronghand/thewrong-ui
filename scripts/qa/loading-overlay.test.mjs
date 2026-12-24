@@ -300,6 +300,31 @@ it("initialFocus에 매번 새 객체를 넘겨도 다시 그릴 때 옮긴 포�
   expect(await focused(page)).toBe("취소");
 });
 
+it("값이 오면서 폼이 새로 만들어져도 끝나면 새 initialFocus로 간다", async () => {
+  const page = await open();
+  const dialog = await openModal(page, "focus");
+  await cover(dialog).waitFor();
+  expect(await focused(page)).toBe("덮개");
+  await dialog.getByLabel("메모").evaluate((element) => element.setAttribute("data-old", ""));
+  await page.evaluate(() => window.finishWithNewForm());
+  await expect.poll(() => focused(page)).toBe("메모");
+  expect(await page.locator("[data-old]").count()).toBe(0);
+});
+
+// 닫히는 패널이 사라진 뒤에 로딩이 끝나야 덮인 버튼으로 포커스를 돌려주는 경로를 지난다.
+it.each([["팝오버", "모달 필터", "적용"], ["액션 토스트", "다시 불러오기", "확인"]])("모달 안에서 연 %s가 닫히며 로딩이 시작돼도 끝나면 연 버튼으로 돌아온다", async (_, opener, action) => {
+  const page = await open();
+  await page.getByRole("button", { name: "모달 filter", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "고객" });
+  await dialog.getByRole("button", { name: opener }).click();
+  await page.getByRole("button", { name: action, exact: true }).click();
+  await cover(dialog).waitFor();
+  await page.getByRole("button", { name: action, exact: true }).waitFor({ state: "detached" });
+  await expect.poll(() => focused(page)).toBe("덮개");
+  await setLoading(page, false);
+  await expect.poll(() => focused(page)).toBe(opener);
+});
+
 it("덮개 밖의 요소에서 스스로 뺀 포커스는 되돌리지 않는다", async () => {
   const page = await open();
   const outside = page.getByRole("button", { name: "필드 없애기" });
