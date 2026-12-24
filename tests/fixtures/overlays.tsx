@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { BottomSheet } from "@/components/bottom-sheet";
@@ -6,7 +6,7 @@ import { ChatMessage, ChatMessageList } from "@/components/chat";
 import { Button } from "@/components/button";
 import { DatePicker } from "@/components/date-picker";
 import { Drawer } from "@/components/drawer";
-import { Modal, ModalSubView } from "@/components/modal";
+import { Modal, ModalSubView, StandardModal } from "@/components/modal";
 import { ResponsiveOverlay } from "@/components/responsive-overlay";
 import { ThemeScope } from "@/components/theme-scope";
 import "@/styles/index.css";
@@ -43,6 +43,35 @@ function Overlays({ theme }: { theme: string }) {
   );
 }
 
+/** 폼 위에 확인을 띄우고 둘을 한꺼번에 닫는다. 확인을 폼의 앞, 뒤, 안에 두면 닫는 순서가 달라진다. */
+function Discard({ place }: { place: "앞" | "뒤" | "안" }) {
+  const [open, setOpen] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const keepRef = useRef<HTMLButtonElement>(null);
+  const confirm = (
+    <StandardModal
+      open={asking}
+      onOpenChange={setAsking}
+      title="버리기 확인"
+      initialFocus={keepRef}
+      primaryAction={{ label: "버리기", variant: "danger", onClick: () => { setAsking(false); setOpen(false); } }}
+      secondaryAction={{ label: "계속 편집", onClick: () => setAsking(false), ref: keepRef }}
+    >
+      사라집니다.
+    </StandardModal>
+  );
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>{`확인이 ${place}에 있는 폼`}</Button>
+      {place === "앞" && confirm}
+      <StandardModal open={open} onOpenChange={setOpen} title="폼" primaryAction={{ label: "그만두기", onClick: () => setAsking(true) }}>
+        내용{place === "안" && confirm}
+      </StandardModal>
+      {place === "뒤" && confirm}
+    </>
+  );
+}
+
 function Page() {
   const [isSubOpen, setIsSubOpen] = useState(false);
   return (
@@ -60,6 +89,7 @@ function Page() {
           {(overlay) => <ResponsiveOverlay variant={variant} {...overlay} title={variant}><input aria-label="메모" /></ResponsiveOverlay>}
         </Opener>
       ))}
+      {(["앞", "뒤", "안"] as const).map((place) => <Discard key={place} place={place} />)}
       <Opener name="서브뷰 드로어">
         {(overlay) => (
           <Drawer {...overlay} title="드로어" subView={<ModalSubView open={isSubOpen} onOpenChange={setIsSubOpen} title="서브뷰">안쪽</ModalSubView>}>

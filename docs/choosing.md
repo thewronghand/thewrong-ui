@@ -11,7 +11,8 @@
 | 아래에서 올라오는 짧은 선택지나 폼 | `BottomSheet` |
 | 넓은 화면에서는 모달·드로어, 모바일에서는 바텀시트 | `ResponsiveOverlay` |
 | 모달·드로어·시트의 저장·취소 줄 | `ModalActions` |
-| 삭제처럼 짧은 재확인 | `ActionToast` |
+| 삭제처럼 잃는 것이 있는 재확인 | `StandardModal`, 다른 모달 위라도 |
+| 잃는 것이 없는 짧은 질문, 실행 취소 | `ActionToast` |
 | 저장됨 같은 알림 | `Toast` |
 | 읽기만 하는 짧은 힌트 | `Tooltip` |
 | 라벨 옆 물음표 도움말 | `InfoTooltip` |

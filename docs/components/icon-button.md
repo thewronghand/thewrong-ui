@@ -14,6 +14,7 @@ import { IconButton } from "@thewrong/ui/icon-button";
 
 - `aria-label`에 동작을 적는다. "휴지통 아이콘"이 아니라 "삭제"처럼 쓴다.
 - 뜻이 낯선 아이콘이면 `Tooltip`으로 감싸거나 글자가 있는 `Button`을 쓴다.
+- 편집기처럼 도구가 많은 화면은 모두 `Tooltip`으로 감싸고 이름, 하는 일, 단축키를 적는다. 자주 쓰는 주된 동작에는 글자를 남긴다.
 - `loading` 중에는 포커스를 잃지 않으면서 눌리지 않는다.
 
 ## IconButton

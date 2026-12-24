@@ -181,6 +181,29 @@ function stepFrom(
   return ring[ring.length - 1];
 }
 
+/** 닫힌 컨테이너와 그 열기 직전 요소. */
+const closedContainers = new WeakMap<HTMLElement, HTMLElement | null>();
+
+/** 요소를 품은 채 닫혀 포커스를 받지 못하는 컨테이너. 닫은 뒤에도 화면에서 계속 쓰는 컨테이너는 치지 않는다. */
+function findClosedContainer(element: Element | null): HTMLElement | null {
+  for (let node = element; node instanceof HTMLElement; node = node.parentElement) {
+    if (closedContainers.has(node) && (node.inert || !node.isConnected)) return node;
+  }
+  return null;
+}
+
+/** 돌아갈 요소가 닫힌 컨테이너 안이면 그 컨테이너를 열기 직전 요소로 거슬러 올라간다. */
+function resolveReturnTarget(target: HTMLElement | null): HTMLElement | null {
+  const seen = new Set<HTMLElement>();
+  let element = target;
+  for (;;) {
+    const closed = findClosedContainer(element);
+    if (!closed || seen.has(closed)) return element;
+    seen.add(closed);
+    element = closedContainers.get(closed) ?? null;
+  }
+}
+
 /**
  * 열린 컨테이너 안에서 Tab 포커스를 순환하고 닫힐 때 이전 포커스를 복원한다.
  * Portal처럼 노드가 늦게 연결되면 `container`에 연결된 노드를 전달한다.
@@ -189,6 +212,7 @@ function stepFrom(
  * 닫힐 때 포커스가 컨테이너·부유 레이어 안이거나 body이면 열기 직전 요소로 복원하고,
  * 소비자가 배경의 다른 요소로 옮겨 둔 포커스는 그대로 둔다. 컨테이너가 부모 dialog 안에 있고
  * 열기 직전 요소가 그 부모 밖이면(부모와 함께 열린 서브뷰 등) 부모의 첫 tabbable로 복원한다.
+ * 겹친 컨테이너가 한꺼번에 닫히면 맨 아래 것을 열기 직전 요소로 복원한다.
  * `trapFocus`가 false여도 초기 포커스와 이 복원 규칙은 유지한다.
  * `cover`는 부모 dialog 시트의 일부만 덮는 서브뷰용이다. 덮는 요소를 전달하면 Tab 고리는
  * 부모 시트에서 덮인 영역을 뺀 나머지(헤더·footer 등)와 컨테이너를 DOM 순서로 잇는다.
@@ -258,17 +282,17 @@ export function useFocusTrap(
   }, [container, enabled]);
 
   const restoreFocus = () => {
-    // 여기서 비우지 않는다 — StrictMode(dev)의 이중 effect가 가짜 cleanup을 먼저 부르고
-    // 렌더 단계 기억은 다시 돌지 않으므로, 비우면 실제로 닫힐 때 복원할 요소가 없다.
-    const previous = previousFocusRef.current;
-    const active = document.activeElement;
     const current = containerRef.current;
+    const previous = resolveReturnTarget(previousFocusRef.current);
+    const active = document.activeElement;
     if (
       active &&
       active !== document.body &&
       active.isConnected &&
       !current?.contains(active) &&
-      !isFloatingLayer(active)
+      !isFloatingLayer(active) &&
+      // 함께 닫힌 컨테이너에 남은 포커스는 곧 사라진다.
+      !findClosedContainer(active)
     ) {
       return;
     }
@@ -289,8 +313,15 @@ export function useFocusTrap(
 
   useEffect(() => {
     if (!enabled) return;
-    return restoreFocus;
-    // 읽는 값이 모두 ref라 어느 렌더의 함수여도 같다.
+    // 사라지는 도중에 다시 열렸거나 StrictMode의 가짜 cleanup이 지나갔으면 닫힌 것이 아니다.
+    if (containerRef.current) closedContainers.delete(containerRef.current);
+    return () => {
+      // 여기서 비우지 않는다 — StrictMode(dev)의 이중 effect가 가짜 cleanup을 먼저 부르고
+      // 렌더 단계 기억은 다시 돌지 않으므로, 비우면 실제로 닫힐 때 복원할 요소가 없다.
+      const current = containerRef.current;
+      if (current) closedContainers.set(current, previousFocusRef.current);
+      restoreFocus();
+    };
   }, [enabled]);
 
   const focusInside = () => {
