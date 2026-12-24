@@ -105,6 +105,37 @@ describe("모양", () => {
   });
 });
 
+describe("모달 위의 확인", () => {
+  // Safari는 버튼을 눌러도 포커스하지 않으므로 키보드로 누른다.
+  const press = async (page, name) => {
+    await page.getByRole("button", { name, exact: true }).focus();
+    await page.keyboard.press("Enter");
+  };
+  const focused = (page) => page.evaluate(() => document.activeElement?.textContent);
+
+  for (const place of ["앞", "뒤", "안"])
+    it(`확인이 폼의 ${place}에 있어도 취소는 폼으로, 한꺼번에 닫으면 처음 버튼으로 포커스가 돌아간다`, async () => {
+      const page = await open(DESKTOP);
+      const opener = `확인이 ${place}에 있는 폼`;
+      // 두 번째는 닫힌 기록이 남아 있어도 다시 연 폼으로 돌아가는지 본다.
+      for (let round = 0; round < 2; round += 1) {
+        await press(page, opener);
+        await press(page, "그만두기");
+        await expect.poll(() => focused(page)).toBe("계속 편집");
+        await page.keyboard.press("Escape");
+        await expect.poll(() => page.getByRole("dialog").count()).toBe(1);
+        expect(await focused(page)).toBe("그만두기");
+        await page.keyboard.press("Enter");
+        await expect.poll(() => focused(page)).toBe("계속 편집");
+        // 확인이 폼에 가려졌으면 누르지 못한다.
+        await click(page, "버리기");
+        await expect.poll(() => page.getByRole("dialog").count()).toBe(0);
+        expect(await focused(page)).toBe(opener);
+      }
+      await page.close();
+    });
+});
+
 describe("움직임", () => {
   // 다섯 칸으로 나눈다. 여는 첫 칸은 누르자마자 옮긴다.
   it("--motion-steps를 정한 테마에서는 시트, 드로어, 날짜 시트가 끊어져 여닫힌다", async () => {
