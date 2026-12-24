@@ -152,6 +152,15 @@ function isFloatingLayer(element: Element): boolean {
   );
 }
 
+/** 돌려받을 요소가 로딩 덮개에 덮여 포커스하지 못했을 때 그 요소에서 보내는 이벤트. */
+export const FOCUS_BLOCKED = "thewrong-ui:focus-blocked";
+
+/** 포커스를 돌려준다. 받지 못하면 덮고 있는 쪽이 맡았다가 나중에 돌려주도록 알린다. */
+function returnFocus(element: HTMLElement) {
+  element.focus({ preventScroll: true });
+  if (document.activeElement !== element) element.dispatchEvent(new CustomEvent(FOCUS_BLOCKED, { bubbles: true }));
+}
+
 type TrapScope = { parent: HTMLElement; covered: HTMLElement } | null;
 
 export interface UseFocusTrapOptions {
@@ -283,7 +292,7 @@ export function useFocusTrap(
         );
         (first ?? parentDialog).focus({ preventScroll: true });
       } else if (previous?.isConnected) {
-        previous.focus({ preventScroll: true });
+        returnFocus(previous);
       }
     };
   }, [enabled]);

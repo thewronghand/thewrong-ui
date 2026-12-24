@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { Button } from "@/components/button";
 import { LoadingOverlay } from "@/components/loading-overlay";
 import { Modal, ModalSubView, StandardModal } from "@/components/modal";
+import { Popover } from "@/components/popover";
 import "@/styles/index.css";
 import { buildThemeCss } from "@/theme";
 import { terminal } from "@/themes";
@@ -14,19 +15,22 @@ declare global {
   }
 }
 
-type Kind = "form" | "focus" | "auto" | "long" | "sub" | null;
+type Kind = "form" | "edit" | "action" | "history" | "focus" | "auto" | "long" | "sub" | null;
 
 function Page() {
   const [loading, setLoading] = useState<boolean | undefined>(false);
   const [kind, setKind] = useState<Kind>(null);
   const [isGone, setIsGone] = useState(false);
   const [saved, setSaved] = useState(0);
+  const [isSubOpen, setIsSubOpen] = useState(false);
+  const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const memo = useRef<HTMLInputElement>(null);
+  const action = useRef<HTMLButtonElement>(null);
   window.setLoading = setLoading;
   const close = () => setKind(null);
   return (
     <div data-ready="">
-      {(["form", "focus", "auto", "long", "sub"] as const).map((name) => (
+      {(["form", "action", "history", "focus", "auto", "long", "sub"] as const).map((name) => (
         <Button key={name} onClick={() => setKind(name)}>{`모달 ${name}`}</Button>
       ))}
       <Button onClick={() => setIsGone(true)}>필드 없애기</Button>
@@ -34,21 +38,35 @@ function Page() {
         <input aria-label="첫 칸" />
         {!isGone && <input aria-label="둘째 칸" />}
         <button type="button" disabled={loading}>제출</button>
+        <button type="button" onClick={() => setKind("edit")}>수정</button>
+        <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen} content={<button type="button" onClick={() => { setIsPopoverOpen(false); setLoading(true); }}>적용</button>} trigger={<button type="button">필터</button>} />
         <div style={{ height: 3000 }} />
       </LoadingOverlay>
       <StandardModal
-        open={kind !== null && kind !== "sub"}
+        open={kind !== null && !["sub", "edit", "history"].includes(kind)}
         onOpenChange={close}
         title="고객"
         loading={loading}
-        initialFocus={kind === "focus" ? memo : undefined}
-        primaryAction={{ label: "저장", onClick: () => setSaved(saved + 1) }}
+        initialFocus={kind === "focus" ? memo : kind === "action" ? action : undefined}
+        primaryAction={{ label: "저장", onClick: () => setSaved(saved + 1), ref: action }}
         secondaryAction={{ label: "취소", onClick: close }}
       >
         <input aria-label="이름" autoFocus={kind === "auto"} />
         <input aria-label="메모" ref={memo} />
         {kind === "long" && <div style={{ height: 2000 }} />}
       </StandardModal>
+      <Modal open={kind === "edit"} onOpenChange={close} title="수정">
+        <button type="button" onClick={() => { close(); setLoading(true); }}>저장하고 닫기</button>
+      </Modal>
+      <Modal
+        open={kind === "history"}
+        onOpenChange={close}
+        title="이력"
+        loading={loading}
+        subView={<ModalSubView open={isSubOpen} onOpenChange={setIsSubOpen} title="변경 이력"><button type="button" onClick={() => { setIsSubOpen(false); setLoading(true); }}>복원</button></ModalSubView>}
+      >
+        <div style={{ height: 300 }}><button type="button" onClick={() => setIsSubOpen(true)}>이력 보기</button></div>
+      </Modal>
       <Modal open={kind === "sub"} onOpenChange={close} title="서브뷰" loading={loading} subView={<ModalSubView open title="안쪽"><input aria-label="안쪽 칸" /></ModalSubView>}>
         <div style={{ height: 300 }}><input aria-label="바깥 칸" /></div>
       </Modal>

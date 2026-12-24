@@ -3,7 +3,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "re
 import { slot } from "@/components/_shared/slot";
 import { usePresence } from "@/components/_shared/use-presence";
 import { Spinner } from "@/components/loading-spinner";
-import { getTabbableElements } from "@/hooks/useFocusTrap";
+import { FOCUS_BLOCKED, getTabbableElements } from "@/hooks/useFocusTrap";
+import { cn } from "@/lib/utils";
 
 /** 이보다 빨리 끝나는 로딩은 덮개를 그리지 않는다. */
 const SHOW_DELAY = 200;
@@ -31,7 +32,7 @@ export interface LoadingCoverProps {
   message?: string;
   /** 덮을 내용. 덮인 동안 `inert`가 된다. 덮개보다 앞에 놓인 형제여야 한다. */
   content: RefObject<HTMLElement | null>;
-  /** 처음부터 덮인 채로 나타날 때, 끝난 뒤 포커스할 `content` 안의 요소. */
+  /** 처음부터 덮인 채로 나타날 때, 끝난 뒤 포커스할 요소. */
   initialFocus?: RefObject<HTMLElement | null>;
 }
 
@@ -45,40 +46,87 @@ export function LoadingCover({ loading, message = "불러오는 중", content, i
   const { isMounted, ref } = usePresence(isShown);
   const isCovered = loading || isShown;
   const cover = useRef<HTMLDivElement>(null);
+  /** 걷힌 뒤 돌아갈 자리. */
   const returnTo = useRef<HTMLElement | null>(null);
+  /** 내용 안에서 마지막으로 포커스한 요소. 내용에서 연 패널이 닫힐 때 돌아올 자리다. */
+  const lastInside = useRef<HTMLElement | null>(null);
+  /** 처음부터 덮여 `initialFocus`로 아직 가지 못했다. */
+  const isInitialPending = useRef(false);
   const isFirst = useRef(true);
+  const wasCovered = useRef(false);
+
+  // 덮으면서 사라지거나 비활성이 되는 요소도 알 수 있게 화면이 바뀌기 전에 읽는다.
+  if (isCovered && !wasCovered.current && typeof document !== "undefined") {
+    const active = document.activeElement;
+    if (active !== cover.current) returnTo.current = active instanceof HTMLElement && active !== document.body ? active : null;
+  }
+  wasCovered.current = isCovered;
 
   useLayoutEffect(() => {
     const region = content.current;
     const status = cover.current;
     if (!region || !status) return;
-    const active = document.activeElement;
-    if (isCovered) {
-      // inert가 되면 안쪽 포커스가 사라지므로 먼저 덮개로 옮겨 둔다. Tab은 이 자리에서 이어진다.
-      if (active !== status) {
-        const from = region.contains(active) ? (active as HTMLElement) : isFirst.current ? initialFocus?.current : null;
-        returnTo.current = from && region.contains(from) ? from : null;
-        if (returnTo.current) status.focus({ preventScroll: true });
-      }
-      region.inert = true;
-    } else {
-      region.inert = false;
-      // 기다리는 동안 닫기 버튼 등으로 옮긴 포커스는 건드리지 않는다.
-      if (active === status) {
-        returnTo.current?.focus({ preventScroll: true });
-        // 있던 자리가 사라졌거나 비활성이면 덮었던 내용의 처음으로 간다.
-        if (document.activeElement === status) getTabbableElements(region)[0]?.focus({ preventScroll: true });
-      }
-    }
-    isFirst.current = false;
+    const remember = (event: FocusEvent) => {
+      lastInside.current = event.target as HTMLElement;
+    };
+    // 모달이나 서브뷰가 닫히며 돌려준 포커스를 걷힐 때까지 맡아 둔다.
+    const hold = (event: Event) => {
+      if (!region.inert) return;
+      returnTo.current = event.target as HTMLElement;
+      status.focus({ preventScroll: true });
+    };
+    region.addEventListener("focusin", remember);
+    region.addEventListener(FOCUS_BLOCKED, hold);
     return () => {
+      region.removeEventListener("focusin", remember);
+      region.removeEventListener(FOCUS_BLOCKED, hold);
       region.inert = false;
     };
+  }, [content]);
+
+  useLayoutEffect(() => {
+    const region = content.current;
+    const status = cover.current;
+    if (!region || !status) return;
+    // 대화상자를 덮었으면 그 밖으로 포커스를 내보내지 않는다.
+    const scope = status.closest<HTMLElement>('[role="dialog"]') ?? document.body;
+
+    if (isCovered) {
+      if (isFirst.current) {
+        const active = document.activeElement;
+        if (active !== document.body && scope.contains(active)) returnTo.current = active as HTMLElement;
+        else if (initialFocus) {
+          // 덮개 뒤에 놓인 푸터의 버튼은 아직 ref에 없으므로 걷힐 때 읽는다.
+          isInitialPending.current = true;
+          status.focus({ preventScroll: true });
+        }
+      }
+      const from = returnTo.current;
+      if (from && document.activeElement !== status && (region.contains(from) || !from.isConnected || from.matches(":disabled")))
+        // inert나 disabled가 되면 포커스가 사라지므로 덮개로 옮겨 둔다. Tab은 이 자리에서 이어진다.
+        status.focus({ preventScroll: true });
+    } else if (!isFirst.current) {
+      const from = isInitialPending.current ? initialFocus?.current : returnTo.current;
+      // 덮개, 대화상자 자체, body에 있으면 갈 곳을 잃은 것이다. 닫기 버튼 등으로 옮긴 포커스는 건드리지 않는다.
+      if (from && document.activeElement?.contains(status)) {
+        region.inert = false;
+        const candidates = [from, lastInside.current];
+        if (lastInside.current || region.contains(from)) candidates.push(getTabbableElements(region)[0]);
+        for (const element of candidates) {
+          if (!element || !scope.contains(element)) continue;
+          element.focus({ preventScroll: true });
+          if (document.activeElement === element) break;
+        }
+      }
+      isInitialPending.current = false;
+    }
+    region.inert = isCovered;
+    isFirst.current = false;
   }, [isCovered, content, initialFocus]);
 
   return (
     // 스크린리더가 문구를 읽도록 상태 영역은 늘 두고 안쪽만 바꾼다.
-    <div ref={cover} role="status" tabIndex={-1} className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] outline-none">
+    <div ref={cover} role="status" tabIndex={-1} className={cn("absolute inset-0 z-10 rounded-[inherit] outline-none", !isCovered && "pointer-events-none")}>
       {isMounted && (
         <div
           ref={ref}
