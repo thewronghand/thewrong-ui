@@ -18,7 +18,8 @@
  *   오버레이 계열(모달·드로어·토스트·셀렉트 패널 등)은 닫힌 상태만 찍히므로,
  *   스토리 루트의 첫 버튼/트리거를 한 번 클릭한 열린 상태를 <story-id>-open.png로 추가 저장한다.
  *
- * 테마: --theme을 주지 않으면 default만 찍는다. all은 default와 모든 테마를 찍는다.
+ * 테마: --theme을 주지 않으면 default만 찍는다. all은 default와 열린 Storybook에 있는 모든 테마를 찍는다.
+ *   없는 이름은 기본 모양으로 찍히므로, 열린 Storybook에 없으면 기존 PNG를 지우기 전에 실패한다.
  *
  * 다크: URL globals(colorMode:dark)로 `.dark` 클래스를 켠다.
  *   --emulate-scheme을 주면 prefers-color-scheme: dark도 함께 에뮬레이트한다
@@ -39,39 +40,11 @@ import {
   existsSync,
   mkdirSync,
   readdirSync,
-  readFileSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-/** Storybook의 테마 도구 막대에 있는 이름. 없는 이름은 기본 모양으로 찍히므로 미리 막는다. */
-function themeNames() {
-  const src = fileURLToPath(new URL("../../src/", import.meta.url));
-  const css = readdirSync(join(src, "styles/themes"))
-    .filter((name) => name.endsWith(".css") && name !== "index.css")
-    .map((name) => name.slice(0, -".css".length));
-  const defined = [
-    ...readFileSync(join(src, "themes/index.ts"), "utf8").matchAll(
-      /^export const (\w+) = defineTheme\(/gm,
-    ),
-  ].map((match) => match[1]);
-  return ["default", ...css, ...defined];
-}
-
-function parseThemes(value) {
-  const known = themeNames();
-  if (value === "all") return known;
-  const names = [...new Set((value ?? "").split(","))];
-  const unknown = names.filter((name) => !known.includes(name));
-  if (unknown.length > 0)
-    throw new Error(
-      `--theme에 없는 테마: ${unknown.join(", ") || "(빈 값)"}. 쓸 수 있는 이름: all, ${known.join(", ")}`,
-    );
-  return names;
-}
 
 function parseArgs(argv) {
   const args = {
@@ -93,7 +66,7 @@ function parseArgs(argv) {
     else if (a === "--out") args.out = next();
     else if (a === "--mode") args.mode = next();
     else if (a === "--viewport") args.viewport = next();
-    else if (a === "--theme") args.themes = parseThemes(next());
+    else if (a === "--theme") args.themes = (next() ?? "").split(",");
     else if (a === "--filter") args.filter = next();
     else if (a === "--emulate-scheme") args.emulateScheme = true;
     else if (a === "--concurrency") args.concurrency = Number(next());
@@ -187,11 +160,56 @@ async function waitForStory(page) {
   await page.waitForTimeout(300);
 }
 
+const storyUrl = (base, story, mode, theme) =>
+  `${base}/iframe.html?id=${encodeURIComponent(story.id)}&viewMode=story&globals=colorMode:${mode};theme:${theme}`;
+
+/** 고른 테마의 이름. 열린 Storybook의 CSS에 그 테마의 규칙이 있는지 확인한다. */
+async function resolveThemes(browser, base, story, requested) {
+  if (requested.every((name) => name === "default")) return ["default"];
+  const page = await browser.newPage();
+  try {
+    await page.goto(storyUrl(base, story, "light", "default"), {
+      waitUntil: "load",
+      timeout: 30000,
+    });
+    await waitForStory(page);
+    const css = await page.evaluate(() =>
+      [...document.styleSheets]
+        .flatMap((sheet) => {
+          try {
+            return [...sheet.cssRules].map((rule) => rule.cssText);
+          } catch {
+            return []; // 다른 출처의 스타일시트는 읽을 수 없다.
+          }
+        })
+        .join("\n"),
+    );
+    const known = [
+      ...new Set([
+        "default",
+        ...[...css.matchAll(/\[data-theme="([^"]+)"\]/g)].map((m) => m[1]),
+      ]),
+    ];
+    const unknown = requested.filter(
+      (name) => name !== "all" && !known.includes(name),
+    );
+    if (unknown.length > 0)
+      throw new Error(
+        `이 Storybook에 없는 테마: ${unknown.map((name) => name || "(빈 이름)").join(", ")}. 쓸 수 있는 이름: all, ${known.join(", ")}`,
+      );
+    return requested.includes("all") ? known : [...new Set(requested)];
+  } finally {
+    await page.close();
+  }
+}
+
 async function snapOne(context, base, story, { mode, theme }, outDir, isOverlay) {
   const page = await context.newPage();
   try {
-    const url = `${base}/iframe.html?id=${encodeURIComponent(story.id)}&viewMode=story&globals=colorMode:${mode};theme:${theme}`;
-    await page.goto(url, { waitUntil: "load", timeout: 30000 });
+    await page.goto(storyUrl(base, story, mode, theme), {
+      waitUntil: "load",
+      timeout: 30000,
+    });
     await page.addStyleTag({ content: FREEZE_CSS });
     await waitForStory(page);
     await page.screenshot({
@@ -235,17 +253,6 @@ async function main() {
   const modes = args.mode === "both" ? ["light", "dark"] : [args.mode];
   const viewports =
     args.viewport === "both" ? ["desktop", "mobile"] : [args.viewport];
-  const shots = args.themes.flatMap((theme) =>
-    modes.flatMap((mode) =>
-      viewports.map((vp) => ({
-        theme,
-        mode,
-        vp,
-        outDir: join(args.out, theme === "default" ? "" : theme, mode, vp),
-        label: [theme === "default" ? [] : theme, mode, vp].flat(),
-      })),
-    ),
-  );
   const base = `http://localhost:${args.port}`;
   const res = await fetch(`${base}/index.json`);
   if (!res.ok) throw new Error(`index.json 응답 ${res.status}`);
@@ -265,6 +272,15 @@ async function main() {
     const selectedPngs = new Set(
       stories.flatMap(({ id }) => [`${id}.png`, `${id}-open.png`]),
     );
+    const themes = await resolveThemes(browser, base, stories[0], args.themes);
+    const shots = themes.flatMap((theme) =>
+      modes.flatMap((mode) =>
+        viewports.map((vp) => {
+          const place = theme === "default" ? [mode, vp] : [theme, mode, vp];
+          return { theme, mode, vp, place, outDir: join(args.out, ...place) };
+        }),
+      ),
+    );
     for (const { outDir } of shots) {
       mkdirSync(outDir, { recursive: true });
       if (args.keep) continue;
@@ -280,7 +296,7 @@ async function main() {
     console.log(
       "[snap] 주의: 다른 테마·모드·뷰포트의 이전 failures JSON은 남는다.",
     );
-    for (const { theme, mode, vp, outDir, label } of shots) {
+    for (const { theme, mode, vp, place, outDir } of shots) {
       const context = await browser.newContext({
         viewport: VIEWPORTS[vp],
         deviceScaleFactor: 1,
@@ -316,12 +332,12 @@ async function main() {
       await context.close();
       failures.sort((a, b) => a.id.localeCompare(b.id));
       writeFileSync(
-        join(args.out, `failures-${label.join("-")}.json`),
+        join(args.out, `failures-${place.join("-")}.json`),
         JSON.stringify(failures, null, 2),
       );
       failedTotal += failures.length;
       console.log(
-        `[snap] ${label.join("/")}: 스토리 ${stories.length}개 중 실패 ${failures.length}`,
+        `[snap] ${place.join("/")}: 스토리 ${stories.length}개 중 실패 ${failures.length}`,
       );
       for (const f of failures) console.log(`  - 실패 ${f.id}: ${f.error}`);
     }
