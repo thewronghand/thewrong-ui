@@ -158,7 +158,7 @@ export const terminal = defineTheme({
     "--ease-ping": "steps(3)",
     "--ease-progress": "steps(12)",
     "--shadow-overlay-src": BLOCK_SHADOW,
-    "--shadow-tooltip-src": BLOCK_SHADOW, // 팝오버와 날짜·월·시각 피커가 쓴다.
+    "--shadow-tooltip-src": BLOCK_SHADOW, // 팝오버, 날짜·월·시각 피커, 스피드 다이얼의 이름표가 쓴다.
   },
   components: {
     heading: {
