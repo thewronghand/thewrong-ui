@@ -29,6 +29,12 @@ function useSteadyLoading(loading: boolean) {
 
 const getDialog = (element: HTMLElement) => element.closest<HTMLElement>('[role="dialog"]');
 
+/** `region`을 가리며 열려 있는 서브뷰. */
+function getCoveringSubView(region: HTMLElement) {
+  const subView = getDialog(region)?.querySelector<HTMLElement>('[data-ui="modal-sub-view"]:not([inert])');
+  return subView && !subView.contains(region) ? subView : null;
+}
+
 export interface LoadingCoverProps {
   loading: boolean;
   message?: string;
@@ -79,10 +85,13 @@ export function LoadingCover({ loading, message = "불러오는 중", content, i
     returnTo.current = null;
     region.inert = false;
     const dialog = getDialog(region);
-    const candidates = [from, lastInside.current, getTabbableElements(region)[0], dialog && getTabbableElements(dialog)[0], dialog];
+    const subView = getCoveringSubView(region);
+    const candidates = [from, lastInside.current, getTabbableElements(subView ?? region)[0], dialog && getTabbableElements(dialog)[0], dialog];
     for (const element of candidates) {
-      element?.focus({ preventScroll: true });
-      if (element && document.activeElement === element) return;
+      // 서브뷰에 가린 내용으로는 보내지 않는다.
+      if (!element || (subView && region.contains(element))) continue;
+      element.focus({ preventScroll: true });
+      if (document.activeElement === element) return;
     }
     status.blur();
   };
@@ -97,19 +106,19 @@ export function LoadingCover({ loading, message = "불러오는 중", content, i
     // 대화상자가 열리며 옮기려던 포커스와, 모달·서브뷰·팝오버·토스트가 닫히며 돌려준 포커스를 걷힐 때까지 맡아 둔다.
     const hold = (event: Event) => {
       const target = event.target as HTMLElement;
-      if (!region.inert || !(region.contains(target) || target === initialFocusRef.current?.current)) return;
+      // 푸터의 버튼처럼 내용 밖에 있어도 불러오는 동안만 비활성이면 맡는다. 다른 대화상자의 요소는 맡지 않는다.
+      const isDisabledNearby = target.matches(":disabled") && getDialog(target) === getDialog(region);
+      if (!region.inert || !(region.contains(target) || isDisabledNearby)) return;
       // 값이 오면서 폼이 새로 만들어지면 `initialFocus`도 새 요소를 가리키므로 걷힐 때 읽는다.
       const isInitial = target === initialFocusRef.current?.current;
       returnTo.current = isInitial ? () => initialFocusRef.current?.current ?? null : () => target;
       status.focus({ preventScroll: true });
     };
     region.addEventListener("focusin", remember);
-    // `initialFocus`는 푸터의 버튼처럼 내용 밖에 있을 수 있다.
-    const scope = getDialog(region) ?? region;
-    scope.addEventListener(FOCUS_BLOCKED, hold);
+    document.addEventListener(FOCUS_BLOCKED, hold);
     return () => {
       region.removeEventListener("focusin", remember);
-      scope.removeEventListener(FOCUS_BLOCKED, hold);
+      document.removeEventListener(FOCUS_BLOCKED, hold);
       region.inert = false;
     };
   }, [content]);

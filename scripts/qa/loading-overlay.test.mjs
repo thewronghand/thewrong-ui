@@ -312,17 +312,44 @@ it("값이 오면서 폼이 새로 만들어져도 끝나면 새 initialFocus로
 });
 
 // 닫히는 패널이 사라진 뒤에 로딩이 끝나야 덮인 버튼으로 포커스를 돌려주는 경로를 지난다.
-it.each([["팝오버", "모달 필터", "적용"], ["액션 토스트", "다시 불러오기", "확인"]])("모달 안에서 연 %s가 닫히며 로딩이 시작돼도 끝나면 연 버튼으로 돌아온다", async (_, opener, action) => {
+it.each([
+  ["팝오버", "filter", "모달 필터", "적용"],
+  ["불러오는 동안 비활성인 버튼의 팝오버", "filter", "꺼지는 필터", "적용"],
+  ["액션 토스트", "filter", "다시 불러오기", "확인"],
+  ["주 액션의 확인 모달", "ask-modal", "저장", "확인"],
+  ["주 액션의 액션 토스트", "ask-toast", "저장", "확인"],
+])("모달 안에서 연 창이 닫히며 로딩이 시작돼도 끝나면 연 버튼으로 돌아온다 (%s)", async (_, kind, opener, action) => {
   const page = await open();
-  await page.getByRole("button", { name: "모달 filter", exact: true }).click();
+  await page.getByRole("button", { name: `모달 ${kind}`, exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "고객" });
-  await dialog.getByRole("button", { name: opener }).click();
+  await dialog.getByRole("button", { name: opener, exact: true }).click();
   await page.getByRole("button", { name: action, exact: true }).click();
   await cover(dialog).waitFor();
   await page.getByRole("button", { name: action, exact: true }).waitFor({ state: "detached" });
   await expect.poll(() => focused(page)).toBe("덮개");
   await setLoading(page, false);
   await expect.poll(() => focused(page)).toBe(opener);
+});
+
+it("덮개 밖의 비활성 버튼에서 연 확인 창을 거쳐도 끝나면 그 버튼으로 돌아온다", async () => {
+  const page = await open();
+  await page.getByRole("button", { name: "모두 저장" }).click();
+  await page.getByRole("button", { name: "확인", exact: true }).click();
+  await page.getByRole("dialog").waitFor({ state: "detached" });
+  await cover(page.getByTestId("page")).waitFor();
+  await setLoading(page, false);
+  await expect.poll(() => focused(page)).toBe("모두 저장");
+});
+
+it("열린 서브뷰에 가린 내용으로는 포커스를 보내지 않는다", async () => {
+  const page = await open();
+  await page.getByRole("button", { name: "모달 history", exact: true }).click();
+  await page.getByRole("button", { name: "이력 보기" }).click();
+  await page.getByRole("button", { name: "새로고침" }).click();
+  await cover(page.getByRole("dialog")).waitFor();
+  await page.getByRole("button", { name: "새로고침" }).evaluate((element) => element.setAttribute("hidden", ""));
+  await setLoading(page, false);
+  await expect.poll(() => focused(page)).toBe("뒤로 가기");
 });
 
 it("덮개 밖의 요소에서 스스로 뺀 포커스는 되돌리지 않는다", async () => {

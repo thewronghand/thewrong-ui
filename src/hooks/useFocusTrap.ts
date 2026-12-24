@@ -159,10 +159,16 @@ function announceBlocked(element: HTMLElement) {
   element.dispatchEvent(new CustomEvent(FOCUS_BLOCKED, { bubbles: true }));
 }
 
-/** 포커스를 돌려준다. 받지 못하면 덮고 있는 쪽이 맡았다가 나중에 돌려주도록 알린다. */
-function returnFocus(element: HTMLElement) {
+/**
+ * 포커스를 돌려준다. 받지 못하면 덮고 있는 쪽이 맡았다가 나중에 돌려주도록 알린다.
+ * 요소가 받았거나 덮개가 맡았으면 true다.
+ */
+function returnFocus(element: HTMLElement): boolean {
   element.focus({ preventScroll: true });
-  if (document.activeElement !== element) announceBlocked(element);
+  if (document.activeElement === element) return true;
+  const before = document.activeElement;
+  announceBlocked(element);
+  return document.activeElement !== before;
 }
 
 type TrapScope = { parent: HTMLElement; covered: HTMLElement } | null;
@@ -434,11 +440,6 @@ export function useFocusTrap(
     let lostFocus: { element: HTMLElement; restore: HTMLElement | null } | null =
       null;
     let restoreTimer: ReturnType<typeof setTimeout> | undefined;
-    const canFocus = (element: HTMLElement | null): element is HTMLElement =>
-      !!element &&
-      element.isConnected &&
-      !element.matches(":disabled") &&
-      element.getClientRects().length > 0;
     // 포커스된 레이어나 토스트가 제거되어 body로 유실된 경우만 복원한다.
     const observer = new MutationObserver(() => {
       if (!lostFocus || lostFocus.element.isConnected) return;
@@ -459,8 +460,11 @@ export function useFocusTrap(
           lastContainerFocus && makeInScope(getScope())(lastContainerFocus)
             ? lastContainerFocus
             : null;
-        const target = [restore, fallback].find(canFocus);
-        returnFocus(target ?? getTabbableElements(container)[0] ?? container);
+        // 비활성 버튼도 덮개가 맡을 수 있으므로 미리 거르지 않고 차례로 돌려줘 본다.
+        for (const element of [restore, fallback]) {
+          if (element?.isConnected && returnFocus(element)) return;
+        }
+        returnFocus(getTabbableElements(container)[0] ?? container);
       });
     });
     const handleFocusIn = (event: FocusEvent) => {
