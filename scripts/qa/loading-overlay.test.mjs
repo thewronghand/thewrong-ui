@@ -341,6 +341,41 @@ it("덮개 밖의 비활성 버튼에서 연 확인 창을 거쳐도 끝나면 �
   await expect.poll(() => focused(page)).toBe("모두 저장");
 });
 
+// B가 먼저 불러오는 중일 때 A의 로딩을 켠다. 어느 덮개가 먼저 걷혀도 연 버튼으로 돌아와야 한다.
+for (const opener of ["안의 저장", "밖의 저장"]) {
+  it.each([[["A", "B"]], [["B", "A"]]])(`덮개가 둘이어도 ${opener} 버튼으로 돌아온다 (%s 순서로 끝남)`, async (order) => {
+    const page = await open(undefined, "?two");
+    await page.evaluate(() => window.setLoadingB(true));
+    await page.getByRole("button", { name: opener }).click();
+    await page.getByRole("button", { name: "확인", exact: true }).click();
+    await page.getByRole("dialog").waitFor({ state: "detached" });
+    await cover(page.getByTestId("a")).waitFor();
+    expect(await focused(page)).toBe("덮개");
+    for (const name of order) {
+      await page.evaluate((key) => window[key](false), `setLoading${name}`);
+      await cover(page.getByTestId(name.toLowerCase())).waitFor({ state: "detached" });
+      // A가 끝나 버튼을 쓸 수 있게 되면 B를 기다리지 않는다.
+      expect(await focused(page)).toBe(name === "A" || order[0] === "A" ? opener : "덮개");
+    }
+  });
+}
+
+it("기다리는 동안 뜬 액션 토스트를 로딩이 끝난 뒤에 닫아도 쓰던 칸으로 간다", async () => {
+  const page = await open();
+  await page.getByRole("button", { name: "모달 form", exact: true }).click();
+  await page.getByLabel("메모").focus();
+  await setLoading(page, true);
+  await cover(page.getByRole("dialog")).waitFor();
+  await page.evaluate(() => window.showNotice());
+  await page.getByRole("button", { name: "알겠습니다" }).focus();
+  await setLoading(page, false);
+  await expect.poll(() => cover(page).count()).toBe(0);
+  expect(await focused(page)).toBe("알겠습니다");
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "알겠습니다" }).waitFor({ state: "detached" });
+  await expect.poll(() => focused(page)).toBe("메모");
+});
+
 it("열린 서브뷰에 가린 내용으로는 포커스를 보내지 않는다", async () => {
   const page = await open();
   await page.getByRole("button", { name: "모달 history", exact: true }).click();

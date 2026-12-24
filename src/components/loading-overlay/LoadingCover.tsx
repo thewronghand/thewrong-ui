@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "re
 import { slot } from "@/components/_shared/slot";
 import { usePresence } from "@/components/_shared/use-presence";
 import { Spinner } from "@/components/loading-spinner";
-import { FOCUS_BLOCKED, getTabbableElements } from "@/hooks/useFocusTrap";
+import { FOCUS_BLOCKED, getTabbableElements, returnFocus } from "@/hooks/useFocusTrap";
 import { cn } from "@/lib/utils";
 
 /** 이보다 빨리 끝나는 로딩은 덮개를 그리지 않는다. */
@@ -26,6 +26,9 @@ function useSteadyLoading(loading: boolean) {
   }, [loading, isShown]);
   return isShown;
 }
+
+/** 덮개 하나가 걷힐 때마다 `document`에 보내는 이벤트. */
+const UNCOVERED = "thewrong-ui:uncovered";
 
 const getDialog = (element: HTMLElement) => element.closest<HTMLElement>('[role="dialog"]');
 
@@ -90,8 +93,8 @@ export function LoadingCover({ loading, message = "불러오는 중", content, i
     for (const element of candidates) {
       // 서브뷰에 가린 내용으로는 보내지 않는다.
       if (!element || (subView && region.contains(element))) continue;
-      element.focus({ preventScroll: true });
-      if (document.activeElement === element) return;
+      // 다른 덮개에 아직 덮여 있거나 비활성이면 그 덮개가 이어서 맡는다.
+      if (returnFocus(element)) return;
     }
     status.blur();
   };
@@ -106,19 +109,25 @@ export function LoadingCover({ loading, message = "불러오는 중", content, i
     // 대화상자가 열리며 옮기려던 포커스와, 모달·서브뷰·팝오버·토스트가 닫히며 돌려준 포커스를 걷힐 때까지 맡아 둔다.
     const hold = (event: Event) => {
       const target = event.target as HTMLElement;
-      // 푸터의 버튼처럼 내용 밖에 있어도 불러오는 동안만 비활성이면 맡는다. 다른 대화상자의 요소는 맡지 않는다.
-      const isDisabledNearby = target.matches(":disabled") && getDialog(target) === getDialog(region);
+      // 푸터의 버튼처럼 내용 밖에 있어도 불러오는 동안만 비활성이면 맡는다. 다른 덮개나 대화상자 안의 요소는 맡지 않는다.
+      const isDisabledNearby = target.matches(":disabled") && !target.closest("[inert]") && getDialog(target) === getDialog(region);
       if (!region.inert || !(region.contains(target) || isDisabledNearby)) return;
       // 값이 오면서 폼이 새로 만들어지면 `initialFocus`도 새 요소를 가리키므로 걷힐 때 읽는다.
       const isInitial = target === initialFocusRef.current?.current;
       returnTo.current = isInitial ? () => initialFocusRef.current?.current ?? null : () => target;
       status.focus({ preventScroll: true });
     };
+    // 맡은 버튼이 다른 덮개의 로딩 때문에 비활성이었으면 그 덮개가 걷힐 때 바로 돌려준다.
+    const retry = () => {
+      if (region.inert && document.activeElement === status) returnTo.current?.()?.focus({ preventScroll: true });
+    };
     region.addEventListener("focusin", remember);
     document.addEventListener(FOCUS_BLOCKED, hold);
+    document.addEventListener(UNCOVERED, retry);
     return () => {
       region.removeEventListener("focusin", remember);
       document.removeEventListener(FOCUS_BLOCKED, hold);
+      document.removeEventListener(UNCOVERED, retry);
       region.inert = false;
     };
   }, [content]);
@@ -143,6 +152,7 @@ export function LoadingCover({ loading, message = "불러오는 중", content, i
       releaseFocus();
     }
     region.inert = isCovered;
+    if (wasCovered.current && !isCovered) document.dispatchEvent(new Event(UNCOVERED));
     wasCovered.current = isCovered;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 덮이거나 걷힐 때만 돈다.
   }, [isCovered]);

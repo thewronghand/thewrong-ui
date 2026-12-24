@@ -14,6 +14,10 @@ import { terminal } from "@/themes";
 declare global {
   interface Window {
     setLoading: (loading: boolean | undefined) => void;
+    /** `?two`의 덮개 두 개. */
+    setLoadingA: (loading: boolean) => void;
+    setLoadingB: (loading: boolean) => void;
+    showNotice: () => void;
     /** 불러온 값으로 비제어 폼을 새로 만들며 로딩을 끝낸다. */
     finishWithNewForm: () => void;
     setFailed: (failed: boolean) => void;
@@ -42,6 +46,7 @@ function Page() {
     setRevision((current) => current + 1);
     setLoading(false);
   };
+  window.showNotice = () => showActionToast({ message: "새 값이 있습니다.", actions: [{ label: "알겠습니다", onClick: () => {} }] });
   window.setFailed = setIsFailed;
   window.setConfirming = setIsConfirming;
   const [, redraw] = useState(0);
@@ -136,7 +141,33 @@ function Page() {
   );
 }
 
+/** 덮개가 둘인 화면. A의 로딩은 확인 모달을 거쳐 시작한다. */
+function TwoOverlays() {
+  const [isLoadingA, setIsLoadingA] = useState(false);
+  const [isLoadingB, setIsLoadingB] = useState(false);
+  const [isAsking, setIsAsking] = useState(false);
+  window.setLoadingA = setIsLoadingA;
+  window.setLoadingB = setIsLoadingB;
+  return (
+    <div data-ready="">
+      <button type="button" disabled={isLoadingA} onClick={() => setIsAsking(true)}>밖의 저장</button>
+      <LoadingOverlay loading={isLoadingA} data-testid="a">
+        <input aria-label="A 칸" />
+        <button type="button" disabled={isLoadingA} onClick={() => setIsAsking(true)}>안의 저장</button>
+        <div style={{ height: 80 }} />
+      </LoadingOverlay>
+      <LoadingOverlay loading={isLoadingB} data-testid="b">
+        <input aria-label="B 칸" />
+        <div style={{ height: 80 }} />
+      </LoadingOverlay>
+      <Modal open={isAsking} onOpenChange={setIsAsking} title="저장 확인">
+        <button type="button" onClick={() => { setIsAsking(false); setIsLoadingA(true); }}>확인</button>
+      </Modal>
+    </div>
+  );
+}
+
 const style = document.createElement("style");
 style.textContent = buildThemeCss(terminal).css;
 document.head.append(style);
-createRoot(document.getElementById("root")!).render(<StrictMode><Page /></StrictMode>);
+createRoot(document.getElementById("root")!).render(<StrictMode>{location.search === "?two" ? <TwoOverlays /> : <Page />}</StrictMode>);
