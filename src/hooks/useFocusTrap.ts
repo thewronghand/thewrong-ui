@@ -15,7 +15,8 @@ const TABBABLE_SELECTOR = [
   "[tabindex]",
 ].join(",");
 
-function getTabbableElements(
+/** Tab으로 갈 수 있는 요소를 Tab 순서로 돌려준다. */
+export function getTabbableElements(
   container: HTMLElement,
   floatingLayer = false,
 ): HTMLElement[] {

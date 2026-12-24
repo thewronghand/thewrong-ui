@@ -1,0 +1,203 @@
+import { afterAll, afterEach, beforeAll, expect, it } from "vitest";
+
+import { startFixtureBrowser } from "./fixture-browser.mjs";
+
+let fixture;
+beforeAll(async () => {
+  fixture = await startFixtureBrowser();
+}, 60000);
+afterAll(() => fixture?.close());
+afterEach(() => Promise.all(fixture.browser.contexts().map((context) => context.close())));
+
+async function open(options) {
+  const page = await fixture.browser.newPage({ viewport: { width: 1000, height: 700 }, ...options });
+  page.setDefaultTimeout(8000);
+  await page.goto(`${fixture.base}tests/fixtures/loading-overlay.html`);
+  await page.waitForSelector("[data-ready]");
+  return page;
+}
+const setLoading = (page, loading) => page.evaluate((value) => window.setLoading(value), loading);
+/** 불러오는 중으로 만들고 모달을 연다. */
+async function openModal(page, kind) {
+  await setLoading(page, true);
+  await page.getByRole("button", { name: `모달 ${kind}`, exact: true }).click();
+  return page.getByRole("dialog");
+}
+/** 지금 포커스한 요소의 이름. 덮개면 "덮개"다. */
+const focused = (page) => page.evaluate(() => {
+  const active = document.activeElement;
+  return active.getAttribute("role") === "status" ? "덮개" : active.getAttribute("aria-label") ?? active.textContent;
+});
+const cover = (scope) => scope.locator('[data-ui="loading-overlay"]');
+
+it("덮개가 그려지기 전부터 본문을 누르거나 칠 수 없다", async () => {
+  const page = await open();
+  const dialog = await openModal(page, "form");
+  const name = page.locator('[aria-label="이름"]');
+  const box = await name.boundingBox();
+  await page.mouse.click(box.x + 5, box.y + 5);
+  await page.keyboard.type("가나다");
+  expect(await name.inputValue()).toBe("");
+  await cover(dialog).waitFor();
+  await page.mouse.click(box.x + 5, box.y + 5);
+  await page.keyboard.type("가나다");
+  expect(await name.inputValue()).toBe("");
+  expect(await dialog.getByRole("status").textContent()).toBe("불러오는 중");
+});
+
+it("덮인 동안 Tab은 닫기와 취소만 돌고 저장은 비활성이다", async () => {
+  const page = await open();
+  const dialog = await openModal(page, "form");
+  await cover(dialog).waitFor();
+  expect(await focused(page)).toBe("닫기");
+  const stops = [];
+  for (let index = 0; index < 4; index++) {
+    await page.keyboard.press("Tab");
+    stops.push(await focused(page));
+  }
+  expect(stops).toEqual(["취소", "닫기", "취소", "닫기"]);
+  expect(await dialog.getByRole("button", { name: "저장" }).isDisabled()).toBe(true);
+  await setLoading(page, false);
+  await expect.poll(() => dialog.getByRole("button", { name: "저장" }).isDisabled()).toBe(false);
+  await cover(dialog).waitFor({ state: "detached" });
+  // 기다리는 동안 있던 자리를 빼앗지 않는다.
+  expect(await focused(page)).toBe("닫기");
+  await page.keyboard.press("Tab");
+  expect(await focused(page)).toBe("이름");
+});
+
+it("덮인 동안에도 닫기 버튼과 ESC로 닫힌다", async () => {
+  const page = await open();
+  for (const close of [(dialog) => dialog.getByRole("button", { name: "닫기" }).click(), () => page.keyboard.press("Escape")]) {
+    const dialog = await openModal(page, "focus");
+    await cover(dialog).waitFor();
+    await close(dialog);
+    await dialog.waitFor({ state: "detached" });
+    expect(await focused(page)).toBe("모달 focus");
+    await setLoading(page, false);
+    await page.waitForTimeout(450);
+  }
+});
+
+for (const [kind, target] of [["focus", "메모"], ["auto", "이름"]])
+  it(`${kind === "focus" ? "initialFocus" : "autoFocus"}는 다 불러온 뒤에 포커스한다`, async () => {
+    const page = await open();
+    const dialog = await openModal(page, kind);
+    await cover(dialog).waitFor();
+    expect(await focused(page)).toBe("덮개");
+    await setLoading(page, false);
+    await expect.poll(() => focused(page)).toBe(target);
+  });
+
+it("기다리다 닫기 버튼으로 옮긴 포커스는 initialFocus가 빼앗지 않는다", async () => {
+  const page = await open();
+  const dialog = await openModal(page, "focus");
+  await cover(dialog).waitFor();
+  await page.keyboard.press("Shift+Tab");
+  expect(await focused(page)).toBe("닫기");
+  await setLoading(page, false);
+  await cover(dialog).waitFor({ state: "detached" });
+  expect(await focused(page)).toBe("닫기");
+});
+
+it("쓰던 칸이 덮이면 끝난 뒤 돌아오고, 그 칸이 사라졌으면 첫 칸으로 간다", async () => {
+  const page = await open();
+  const region = page.getByTestId("page");
+  await page.getByLabel("둘째 칸").focus();
+  await setLoading(page, true);
+  await cover(region).waitFor();
+  expect(await focused(page)).toBe("덮개");
+  await setLoading(page, false);
+  await expect.poll(() => focused(page)).toBe("둘째 칸");
+  await cover(region).waitFor({ state: "detached" });
+
+  await setLoading(page, true);
+  await cover(region).waitFor();
+  await page.getByRole("button", { name: "필드 없애기" }).evaluate((node) => node.click());
+  await setLoading(page, false);
+  await expect.poll(() => focused(page)).toBe("첫 칸");
+});
+
+it("불러오는 동안 비활성이 되는 버튼에서 시작해도 끝나면 그 버튼으로 돌아온다", async () => {
+  const page = await open();
+  await page.getByRole("button", { name: "제출" }).focus();
+  await setLoading(page, true);
+  await cover(page.getByTestId("page")).waitFor();
+  await setLoading(page, false);
+  await expect.poll(() => focused(page)).toBe("제출");
+});
+
+it("금방 끝나면 덮개를 그리지 않고, 한 번 그리면 바로 지우지 않는다", async () => {
+  const page = await open();
+  // 화면 안에서 재어 테스트와 브라우저 사이의 지연이 섞이지 않게 한다.
+  const watch = (duration) => page.evaluate((ms) => new Promise((resolve) => {
+    let shownAt;
+    const start = performance.now();
+    const region = document.querySelector('[data-testid="page"]');
+    const observer = new MutationObserver(() => {
+      const isShown = Boolean(region.querySelector('[data-ui="loading-overlay"]'));
+      if (isShown && shownAt === undefined) shownAt = performance.now();
+      if (!isShown && shownAt !== undefined) finish({ delay: shownAt - start, visible: performance.now() - shownAt });
+    });
+    const finish = (result) => { observer.disconnect(); resolve(result); };
+    observer.observe(region, { childList: true, subtree: true });
+    window.setLoading(true);
+    setTimeout(() => {
+      window.setLoading(false);
+      setTimeout(() => shownAt === undefined && finish(null), 600);
+    }, ms);
+  }), duration);
+  expect(await watch(80)).toBe(null);
+  const { delay, visible } = await watch(260);
+  expect(delay).toBeGreaterThanOrEqual(190);
+  expect(visible).toBeGreaterThanOrEqual(390);
+});
+
+it("본문이 길면 모달은 보이는 본문의 가운데에, 페이지는 화면 안에 스피너를 둔다", async () => {
+  const page = await open();
+  await setLoading(page, true);
+  const indicator = page.getByTestId("page").locator('[data-ui="loading-overlay-indicator"]');
+  await indicator.waitFor();
+  for (const top of [0, 900, 2400]) {
+    await page.evaluate((y) => window.scrollTo(0, y), top);
+    const { y, height } = await indicator.boundingBox();
+    expect(y, `${top}`).toBeGreaterThanOrEqual(0);
+    expect(y + height, `${top}`).toBeLessThanOrEqual(700);
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
+
+  const dialog = await openModal(page, "long");
+  const inModal = dialog.locator('[data-ui="loading-overlay-indicator"]');
+  await inModal.waitFor();
+  const middle = ({ y, height }) => Math.round(y + height / 2);
+  const body = dialog.locator('[data-ui="modal-body"]');
+  await expect.poll(async () => Math.abs(middle(await inModal.boundingBox()) - middle(await body.boundingBox()))).toBeLessThanOrEqual(1);
+});
+
+it("열린 서브뷰의 포커스를 빼앗지 않고, loading을 없애면 조작이 풀린다", async () => {
+  const page = await open();
+  await openModal(page, "sub");
+  await expect.poll(() => focused(page)).toBe("뒤로 가기");
+  await setLoading(page, false);
+  await page.waitForTimeout(500);
+  expect(await focused(page)).toBe("뒤로 가기");
+  await page.reload();
+  await page.waitForSelector("[data-ready]");
+  const dialog = await openModal(page, "form");
+  await cover(dialog).waitFor();
+  await setLoading(page, undefined);
+  await cover(dialog).waitFor({ state: "detached" });
+  await dialog.getByLabel("이름").fill("값");
+});
+
+it("terminal은 흐리지 않고 점무늬로 덮는다", async () => {
+  const page = await open();
+  await page.evaluate(() => { document.documentElement.dataset.theme = "terminal"; });
+  await setLoading(page, true);
+  const style = await cover(page.getByTestId("page")).evaluate((node) => {
+    const { backdropFilter, webkitBackdropFilter, backgroundImage } = getComputedStyle(node);
+    return { blur: backdropFilter ?? webkitBackdropFilter, backgroundImage };
+  });
+  expect(style.blur).toBe("none");
+  expect(style.backgroundImage).toContain("repeating-conic-gradient");
+});

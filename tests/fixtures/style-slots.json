@@ -289,6 +289,8 @@
   "list-item selected",
   "list-item size:medium",
   "list-item size:small",
+  "loading-overlay",
+  "loading-overlay-indicator",
   "loading-spinner",
   "menu",
   "menu-item",

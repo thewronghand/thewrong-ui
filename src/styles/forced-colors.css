@@ -275,6 +275,13 @@
     outline-offset: 2px !important;
   }
 
+  /* 덮개가 비쳐 뒤의 글자와 겹치므로 표시를 불투명한 상자에 담는다. */
+  [data-ui="loading-overlay-indicator"] {
+    padding: 8px 16px !important;
+    background: Canvas !important;
+    outline: 1px solid CanvasText !important;
+  }
+
   /* ── 비활성. 앱이 옆이나 안에 둔 것까지 바꾸지 않도록 라이브러리의 입력만 고른다. ── */
   [data-ui]:disabled,
   [data-ui] :disabled,

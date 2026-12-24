@@ -1,5 +1,16 @@
 # 변경 기록
 
+## 다음 버전
+
+### 새로 생긴 것
+
+- `LoadingOverlay`: 빈 폼을 그려 둔 채 그 위를 반투명한 덮개와 스피너로 덮는다. 덮인 동안 내용을 누르거나 포커스할 수 없고, 0.2초 안에 끝나면 덮개를 그리지 않는다.
+- `Modal`, `StandardModal`, `Drawer`, `BottomSheet`, `ResponsiveOverlay`의 `loading`과 `loadingMessage`: 본문만 덮는다. 닫기 버튼과 취소는 그대로 쓸 수 있고, `StandardModal`의 주 액션은 비활성이 된다.
+
+### `terminal` 테마
+
+- 로딩 덮개는 흐림 대신 점무늬로 덮고, 테두리 있는 상자에 스피너와 문구를 담는다.
+
 ## 0.16.1
 
 ### 새로 생긴 것

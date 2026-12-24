@@ -590,6 +590,18 @@
       ]
     },
     {
+      "name": "loading-overlay",
+      "title": "LoadingOverlay",
+      "category": "표시",
+      "summary": "그려 둔 내용을 반투명하게 덮는 로딩 표시",
+      "specifier": "@thewrong/ui/loading-overlay",
+      "file": "docs/components/loading-overlay.md",
+      "peers": [],
+      "exports": [
+        "LoadingOverlay"
+      ]
+    },
+    {
       "name": "loading-spinner",
       "title": "LoadingSpinner",
       "category": "표시",

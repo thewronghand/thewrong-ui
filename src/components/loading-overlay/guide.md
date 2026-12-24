@@ -1,0 +1,13 @@
+---
+title: LoadingOverlay
+category: 표시
+summary: 그려 둔 내용을 반투명하게 덮는 로딩 표시
+---
+
+- 불러온 값으로 채울 폼에 쓴다. 빈 폼을 먼저 그려 두면 값이 와도 자리가 움직이지 않는다.
+- 미리 그릴 내용이 없으면 `LoadingSpinner`, 모양만 알면 `Skeleton`을 쓴다. 덮개 안에 `Skeleton`을 넣지 않는다.
+- `Modal`, `Drawer`, `BottomSheet`, `ResponsiveOverlay`의 본문에는 감싸지 말고 `loading`을 준다. 본문이 길어도 스피너가 가운데에 있고 닫기 버튼은 계속 쓸 수 있다.
+- `Modal`의 `footer`를 직접 만들었으면 저장 버튼을 직접 비활성으로 둔다. `StandardModal`은 `loading`이면 주 액션을 비활성으로 둔다.
+- 불러오지 못했으면 `loading`을 끄고 `Alert`와 다시 시도 버튼을 보인다. 덮인 내용은 누를 수 없다.
+- 덮개는 0.2초 뒤에 그리고, 그린 뒤에는 적어도 0.4초 남긴다. 조작은 `loading`이 되는 즉시 막는다.
+- 덮개가 여백까지 덮어야 하면 `className="-m-3 p-3 rounded-surface"`처럼 감싸는 상자를 넓힌다.

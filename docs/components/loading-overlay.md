@@ -1,0 +1,54 @@
+<!-- npm run docs가 만드는 파일이다. 직접 고치지 말고 guide.md와 JSDoc을 고친다. -->
+
+# LoadingOverlay
+
+그려 둔 내용을 반투명하게 덮는 로딩 표시.
+
+```tsx
+import { LoadingOverlay } from "@thewrong/ui/loading-overlay";
+```
+
+추가로 설치할 패키지가 없다.
+
+## 언제 어떻게 쓰나
+
+- 불러온 값으로 채울 폼에 쓴다. 빈 폼을 먼저 그려 두면 값이 와도 자리가 움직이지 않는다.
+- 미리 그릴 내용이 없으면 `LoadingSpinner`, 모양만 알면 `Skeleton`을 쓴다. 덮개 안에 `Skeleton`을 넣지 않는다.
+- `Modal`, `Drawer`, `BottomSheet`, `ResponsiveOverlay`의 본문에는 감싸지 말고 `loading`을 준다. 본문이 길어도 스피너가 가운데에 있고 닫기 버튼은 계속 쓸 수 있다.
+- `Modal`의 `footer`를 직접 만들었으면 저장 버튼을 직접 비활성으로 둔다. `StandardModal`은 `loading`이면 주 액션을 비활성으로 둔다.
+- 불러오지 못했으면 `loading`을 끄고 `Alert`와 다시 시도 버튼을 보인다. 덮인 내용은 누를 수 없다.
+- 덮개는 0.2초 뒤에 그리고, 그린 뒤에는 적어도 0.4초 남긴다. 조작은 `loading`이 되는 즉시 막는다.
+- 덮개가 여백까지 덮어야 하면 `className="-m-3 p-3 rounded-surface"`처럼 감싸는 상자를 넓힌다.
+
+## LoadingOverlay
+
+내용을 그대로 둔 채 그 위를 덮는 로딩 표시. 빈 폼을 먼저 그려 두면 값이 와도 자리가 움직이지 않는다.
+
+- `loading`이 되는 즉시 내용을 누르거나 포커스할 수 없다. 덮개는 200ms 뒤에 그리므로 금방 끝나면 보이지 않고,
+  한 번 그리면 적어도 400ms 동안 남는다.
+- 안에 있던 포커스는 끝난 뒤 제자리로 돌아온다. 그 요소가 사라졌으면 내용의 첫 조작부로 간다.
+- 내용이 화면보다 길어도 스피너는 보이는 곳에 머문다.
+- 덮개의 모서리는 `className`에 준 둥글기를 따른다.
+
+`Modal`, `Drawer`, `BottomSheet`, `ResponsiveOverlay`의 본문은 이 컴포넌트로 감싸지 않고 `loading`을 준다.
+
+```tsx
+<LoadingOverlay loading={query.isLoading} className="rounded-surface">
+  <ProfileForm value={query.data ?? EMPTY_PROFILE} />
+</LoadingOverlay>
+```
+
+| 이름 | 타입 | 기본값 | 설명 |
+|---|---|---|---|
+| `loading` (필수) | `boolean` |  | 불러오는 중인지. `true`인 동안 내용을 누르거나 포커스할 수 없다. |
+| `children` (필수) | `ReactNode` |  | 덮을 내용. 불러오는 동안에도 빈 값으로 그대로 그린다. |
+| `message` | `string` | `"불러오는 중"` | 스피너 아래 문구. 빈 문자열이면 스크린리더만 "불러오는 중"으로 읽는다. |
+
+표에 없는 네이티브 HTML 속성도 그대로 전달한다.
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `loading-overlay` |  |
+| `loading-overlay-indicator` |  |
