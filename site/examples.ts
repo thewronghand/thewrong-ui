@@ -23,7 +23,7 @@ const CATEGORIES: Record<string, string> = {
 };
 const TITLES: Record<string, string> = {
   text: "Text and Heading", hooks: "Hooks", lib: "Utilities", theme: "Making a theme",
-  conventions: "Naming", choosing: "Choosing a component", theming: "Styling and themes",
+  conventions: "Naming", choosing: "Choosing a component", patterns: "Composing a screen", theming: "Styling and themes",
 };
 
 export const entries: readonly Entry[] = manifest.entries.map((entry) => ({
