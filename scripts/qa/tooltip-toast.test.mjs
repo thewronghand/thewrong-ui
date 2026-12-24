@@ -102,6 +102,52 @@ describe("Tooltip으로 알리는 꺼진 이유", () => {
     expect(parents).toEqual([null, null]);
   });
 
+  it.each(["숫자", "날짜", "별점", "구간", "주기", "방식", "묶음 칸", "바깥 이름", "요율", "긴 글"])("꺼진 입력 컨트롤 %s의 이름과 이유를 함께 알린다", async (name) => {
+    const page = await open();
+    // 스스로 묶음 역할을 가진 컨트롤이 안에 하나 더 있을 수 있다.
+    const group = page.locator(`[role="group"][aria-disabled="true"][tabindex="0"][aria-label="${name}"]`);
+    expect(await group.count()).toBe(1);
+    expect(await description(group)).toBe(REASON);
+    await group.hover();
+    await tooltip(page).waitFor();
+  });
+
+  it("입력칸이 여럿이면 하나의 이름으로 부르지 않는다", async () => {
+    const page = await open();
+    const wrapper = page.getByTestId("two").locator("..");
+    expect(await wrapper.getAttribute("tabindex")).toBe("0");
+    expect(await wrapper.getAttribute("aria-label")).toBeNull();
+  });
+
+  it("꺼진 Textarea의 긴 글을 스크롤할 수 있다", async () => {
+    const page = await open();
+    const area = page.getByRole("textbox", { name: "긴 글" });
+    await area.hover();
+    await tooltip(page).waitFor();
+    await page.mouse.wheel(0, 200);
+    await expect.poll(() => area.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  });
+
+  it("누를 수 있는 행 안에서 이유나 도움말을 열어도 행은 눌리지 않는다", async () => {
+    const page = await open(engine === "firefox" ? {} : { hasTouch: true });
+    const targets = [...["행 버튼", "행 체크", "행 입력"].map((name) => page.locator(`[role="group"][aria-label="${name}"]`)), button(page, "행 도움말")];
+    for (const target of targets) {
+      await target.click({ force: true });
+      if (engine !== "firefox") {
+        await page.mouse.move(0, 0);
+        await page.touchscreen.tap(5, 5);
+        await gone(page);
+        await target.tap({ force: true });
+      }
+      await tooltip(page).waitFor();
+      await page.keyboard.press("Escape");
+      await gone(page);
+    }
+    expect(await page.getByLabel("행이 눌린 수").textContent()).toBe("0");
+    await page.getByTestId("row").click({ position: { x: 2, y: 2 } });
+    expect(await page.getByLabel("행이 눌린 수").textContent()).toBe("1");
+  });
+
   it("컴포넌트가 스스로 꺼지고 켜져도 따라간다", async () => {
     const page = await open();
     const wrapper = page.getByTestId("own").locator("..");
@@ -147,7 +193,8 @@ describe("InfoTooltip", () => {
     await button(page, "스스로 꺼짐").focus();
     for (let step = 0; step < 4 && (await focusedText(page)) !== "도움말"; step++) await page.keyboard.press("Tab");
     await expectFocus(page, "도움말");
-    await tooltip(page).waitFor();
+    // 지나온 자리의 이유가 닫히고 도움말만 남는다.
+    await expect.poll(() => tooltip(page).allTextContents()).toEqual(["영업일 기준 D+2"]);
     await page.keyboard.press("Escape");
     await gone(page);
     await page.keyboard.press("Enter");
@@ -281,6 +328,27 @@ describe("ActionToast의 포커스", () => {
     await expectFocus(page, "새 버전 알림");
     await toast(page).getByRole("button", { name: "취소" }).click();
     await toast(page).waitFor({ state: "detached" });
+  });
+
+  it("백드롭이 없어도 입력칸으로 옮긴 포커스는 닫을 때 돌려주고, 가두지는 않는다", async () => {
+    const page = await open();
+    const placeholder = () => page.evaluate(() => document.activeElement.getAttribute("placeholder"));
+    for (const close of [() => page.keyboard.press("Escape"), () => toast(page).getByRole("button", { name: "취소" }).click()]) {
+      await button(page, "메모 알림").focus();
+      await page.keyboard.press("Enter");
+      await expect.poll(placeholder).toBe("메모");
+      await close();
+      await expectFocus(page, "메모 알림");
+      await toast(page).waitFor({ state: "detached" });
+    }
+    await page.keyboard.press("Enter");
+    await expect.poll(placeholder).toBe("메모");
+    await page.getByLabel("다른 칸").click();
+    await page.keyboard.type("쓰던 글");
+    await page.keyboard.press("Escape");
+    await toast(page).waitFor({ state: "detached" });
+    await expectFocus(page, "다른 칸");
+    expect(await page.getByLabel("다른 칸").inputValue()).toBe("쓰던 글");
   });
 
   it("이어서 연 토스트로 포커스가 옮겨 가고, 닫으면 처음 버튼으로 돌아간다", async () => {

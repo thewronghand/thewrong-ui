@@ -10,7 +10,7 @@ import {
   useHover,
   useInteractions,
 } from "@floating-ui/react";
-import { type FocusEvent, type ReactNode, useId, useLayoutEffect, useState } from "react";
+import { type FocusEvent, type MouseEvent, type ReactNode, useId, useLayoutEffect, useState } from "react";
 
 import { FloatingPortal } from "@/components/_shared/floating-portal";
 import { slot } from "@/components/_shared/slot";
@@ -19,14 +19,34 @@ import { cn } from "@/lib/utils";
 const FOCUSABLE = ":is(a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]:not([contenteditable='false'])):not([tabindex='-1'], [type='hidden'], :disabled)";
 const OFF = ":is(button, input, select, textarea):disabled, a[aria-disabled='true']";
 
-/** 감싼 것이 모두 꺼져 포커스할 곳이 없으면 그 이름을, 아니면 null을 준다. 여럿이면 이름은 비운다. */
+/** 눈에 보이는 글자만 모은다. 안에 숨긴 설명이나 아이콘 도움말은 이름이 아니다. */
+function visibleText(element: Element): string {
+  const copy = element.cloneNode(true) as Element;
+  copy.querySelectorAll("[hidden], [aria-hidden='true'], [role='button'], select, textarea").forEach((node) => node.remove());
+  return (copy.textContent ?? "").replace(/\s+/g, " ").trim();
+}
+
+function nameOf(element: Element): string {
+  const labels = (element.getAttribute("aria-labelledby") ?? "").split(/\s+/).filter(Boolean)
+    .map((id) => document.getElementById(id)).filter((label) => label !== null);
+  if (labels.length > 0) return labels.map(visibleText).join(" ");
+  const own = element.getAttribute("aria-label");
+  if (own) return own;
+  const label = (element as Partial<HTMLInputElement>).labels?.[0];
+  if (label) return visibleText(label);
+  const text = element.matches("fieldset") ? element.querySelector(":scope > legend") : element.matches("button, a") ? element : null;
+  return text ? visibleText(text) : "";
+}
+
+/** 감싼 것이 모두 꺼져 포커스할 곳이 없으면 그 이름을, 아니면 null을 준다. 하나로 부를 이름이 없으면 비운다. */
 function findOffName(wrapper: Element): string | null {
-  const controls = wrapper.querySelectorAll<HTMLElement>(OFF);
+  const controls = [...wrapper.querySelectorAll(OFF)];
   if (controls.length === 0 || wrapper.querySelector(FOCUSABLE)) return null;
-  if (controls.length > 1) return "";
-  const [control] = controls;
-  const label = "labels" in control ? (control as HTMLInputElement).labels?.[0] : undefined;
-  return (control.getAttribute("aria-label") ?? (label ?? control).textContent ?? "").trim();
+  // 라디오 묶음이나 구간 슬라이더는 모두를 감싼 요소가, 숫자나 날짜 입력처럼 버튼이 딸린 것은 입력칸이 이름을 가진다.
+  const group = [...wrapper.querySelectorAll("[aria-label], [aria-labelledby], fieldset")].find((item) => controls.every((control) => item.contains(control)));
+  const inputs = controls.filter((control) => !control.matches("button"));
+  const [main, another] = group ? [group] : inputs.length > 0 ? inputs : controls;
+  return another ? "" : nameOf(main);
 }
 
 export interface TooltipProps {
@@ -142,7 +162,7 @@ export function Tooltip({
     read();
     if (!hasContent) return;
     const observer = new MutationObserver(read);
-    observer.observe(wrapper, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["disabled", "aria-disabled", "aria-label", "tabindex", "href"] });
+    observer.observe(wrapper, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["disabled", "aria-disabled", "aria-label", "aria-labelledby", "tabindex", "href"] });
     return () => observer.disconnect();
   });
 
@@ -189,6 +209,8 @@ export function Tooltip({
           ? getReferenceProps({
               onFocus: (event: FocusEvent) => setFocused(event.target),
               onBlur: () => setFocused(null),
+              // 꺼진 버튼을 누른 것이므로 이유만 열고, 누를 수 있는 행이나 카드에는 알리지 않는다.
+              onClick: isOff ? (event: MouseEvent) => event.stopPropagation() : undefined,
             })
           : {})}
         {...(isOff
@@ -196,8 +218,8 @@ export function Tooltip({
           : {})}
         className={cn(
           "inline-flex",
-          // 꺼진 컨트롤은 브라우저마다 포인터 이벤트를 삼키므로 감싼 요소가 직접 받는다.
-          isOff && "cursor-not-allowed rounded-control-medium *:pointer-events-none focus-visible:outline-hidden focus-visible:ring-button focus-visible:ring-focus-primary",
+          // 꺼진 컨트롤은 포인터 이벤트를 삼키므로 감싼 요소가 직접 받는다. textarea는 긴 글을 스크롤해야 하므로 뺀다.
+          isOff && "cursor-not-allowed rounded-control-medium [&_:disabled:not(textarea)]:pointer-events-none focus-visible:outline-hidden focus-visible:ring-button focus-visible:ring-focus-primary",
         )}
       >
         {children}

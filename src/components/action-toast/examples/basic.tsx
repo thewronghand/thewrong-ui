@@ -2,16 +2,17 @@ import { showActionToast } from "@thewrong/ui/action-toast";
 import { Button } from "@thewrong/ui/button";
 import toast from "react-hot-toast";
 
-const confirmDelete = () =>
+const askToReload = () =>
   showActionToast({
-    message: "Delete this item?",
+    message: "A new version is ready. Reload now?",
+    tone: "info",
     actions: [
-      { label: "Cancel", variant: "tertiary", appearance: "filled", onClick: () => {} },
-      { label: "Delete", variant: "danger", appearance: "filled", onClick: () => toast.success("Deleted") },
+      { label: "Later", variant: "tertiary", appearance: "filled", onClick: () => {} },
+      { label: "Reload", variant: "primary", appearance: "filled", onClick: () => toast.success("Reloaded") },
     ],
   });
 
-/** Ask before deleting */
+/** Ask a short question */
 export default function Example() {
-  return <Button size="small" variant="tertiary" onClick={confirmDelete}>Delete</Button>;
+  return <Button size="small" variant="tertiary" onClick={askToReload}>Check for updates</Button>;
 }

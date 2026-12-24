@@ -4,11 +4,20 @@ import { createRoot } from "react-dom/client";
 import { dismissActionToast, showActionToast, type ActionToastInput } from "@/components/action-toast";
 import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
+import { DateInput } from "@/components/date-input";
+import { Field } from "@/components/field";
 import { Icon } from "@/components/icon";
 import { IconButton } from "@/components/icon-button";
 import { InfoTooltip } from "@/components/info-tooltip";
+import { Input } from "@/components/input";
 import { Menu } from "@/components/menu";
 import { Modal } from "@/components/modal";
+import { NumberInput } from "@/components/number-input";
+import { Radio } from "@/components/radio";
+import { RangeSlider } from "@/components/range-slider";
+import { Rating } from "@/components/rating";
+import { SegmentedControl } from "@/components/segmented-control";
+import { Textarea } from "@/components/textarea";
 import { ToastProvider } from "@/components/toast";
 import { Tooltip } from "@/components/tooltip";
 import "@/styles/index.css";
@@ -51,6 +60,43 @@ function Reasons() {
   );
 }
 
+/** 이름을 주는 방법이 서로 다른 꺼진 입력 컨트롤. */
+function DisabledFields() {
+  const options = [{ value: "day", label: "일" }, { value: "week", label: "주" }];
+  return (
+    <section aria-label="꺼진 입력" className="flex flex-wrap gap-4 p-4">
+      <Tooltip content={REASON}><NumberInput aria-label="숫자" disabled /></Tooltip>
+      <Field label="날짜"><Tooltip content={REASON}><DateInput value="2026-12-24" disabled /></Tooltip></Field>
+      <Tooltip content={REASON}><Rating aria-label="별점" disabled /></Tooltip>
+      <Tooltip content={REASON}><RangeSlider aria-label="구간" disabled style={{ width: 120 }} /></Tooltip>
+      <Tooltip content={REASON}><SegmentedControl aria-label="주기" disabled value="day" onValueChange={() => {}} options={options} /></Tooltip>
+      <Tooltip content={REASON}><Radio.Group aria-label="방식"><Radio.Item name="way" disabled>일</Radio.Item><Radio.Item name="way" disabled>주</Radio.Item></Radio.Group></Tooltip>
+      <Tooltip content={REASON}><fieldset disabled><legend>묶음 칸</legend><Input aria-label="하나" /><Input aria-label="둘" /></fieldset></Tooltip>
+      <span id="outer-name">바깥 이름</span>
+      <Tooltip content={REASON}><Input aria-labelledby="outer-name" disabled /></Tooltip>
+      <label>요율 <InfoTooltip aria-label="요율 도움말" content="VAT 별도" /><Tooltip content={REASON}><Input disabled /></Tooltip></label>
+      <Tooltip content={REASON}><span data-testid="two"><Input aria-label="시작" disabled /><Input aria-label="끝" disabled /></span></Tooltip>
+      <Tooltip content={REASON}><Textarea aria-label="긴 글" rows={3} disabled value={Array.from({ length: 40 }, (_, index) => `${index}번째 줄`).join("\n")} readOnly /></Tooltip>
+    </section>
+  );
+}
+
+/** 누를 수 있는 행 안에 둔 것. */
+function PressableRow() {
+  const [count, setCount] = useState(0);
+  return (
+    <section aria-label="누르는 행">
+      <div data-testid="row" onClick={() => setCount((value) => value + 1)} className="flex gap-4 p-4">
+        <Tooltip content={REASON}><Button disabled>행 버튼</Button></Tooltip>
+        <Tooltip content={REASON}><Checkbox.Line aria-label="행 체크" disabled /></Tooltip>
+        <Tooltip content={REASON}><Input aria-label="행 입력" disabled /></Tooltip>
+        <InfoTooltip aria-label="행 도움말" content="행 설명" />
+      </div>
+      <output aria-label="행이 눌린 수">{count}</output>
+    </section>
+  );
+}
+
 function Help() {
   const [isOpen, setIsOpen] = useState(false);
   return (
@@ -88,6 +134,8 @@ function Toasts() {
       <Button onClick={() => confirm({ message: long })}>긴 확인</Button>
       <Button onClick={() => confirm({ input: { type: "text", placeholder: "까닭" } })}>입력 확인</Button>
       <Button onClick={() => confirm({ backdrop: false })}>새 버전 알림</Button>
+      <Button onClick={() => confirm({ backdrop: false, input: { type: "text", placeholder: "메모" } })}>메모 알림</Button>
+      <input aria-label="다른 칸" />
       <Button onClick={() => confirm({ onDelete: () => setIsNextOpen(true) })}>모달로 이어짐</Button>
       <Button onClick={() => confirm({ onDelete: () => confirm({ message: "정말 지울까요?" }) })}>두 번 확인</Button>
       <Button onClick={() => { confirm(); setTimeout(dismissActionToast, 800); }}>저절로 닫힘</Button>
@@ -105,6 +153,6 @@ function Toasts() {
 
 createRoot(document.getElementById("root")!).render(
   <ToastProvider>
-    <div data-ready=""><Reasons /><Help /><Toasts /></div>
+    <div data-ready=""><Reasons /><Help /><Toasts /><DisabledFields /><PressableRow /></div>
   </ToastProvider>,
 );

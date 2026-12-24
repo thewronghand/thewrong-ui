@@ -93,8 +93,8 @@ interface ShowActionToastArgs {
   /**
    * 백드롭 노출 여부. 기본 true(모달 위 결정 강제용).
    * true면 열릴 때 포커스가 입력칸이나 첫 버튼으로 오고 Tab이 토스트 안에서 돈다. 닫히면 원래 자리로 돌아간다.
-   * 바로 Enter를 눌러도 잃는 것이 없도록 `actions`의 첫 버튼에 취소를 둔다.
-   * false면 하던 일을 막지 않도록 포커스를 가져가지 않는다(`input`이 있으면 입력칸으로 옮긴다).
+   * 바로 Enter를 눌러도 하던 일이 바뀌지 않도록 `actions`의 첫 버튼에 취소를 둔다.
+   * false면 하던 일을 막지 않도록 `input`이 있을 때만 입력칸으로 옮기고, 가두지 않는다. 닫을 때 안에 있던 포커스는 돌려준다.
    * 단순 알림(예: 새 버전 안내)처럼 사용자 동작을 막을 필요 없을 때 false.
    * false면 클릭-아웃 dismiss도 비활성.
    */
@@ -257,11 +257,12 @@ function ActionToastView({
     };
   }, [generation]);
 
-  // 백드롭이 있으면 뒤의 화면을 쓸 수 없으므로 모달처럼 포커스를 가둔다.
+  // 백드롭이 있으면 뒤의 화면을 쓸 수 없으므로 모달처럼 포커스를 가둔다. 없으면 입력칸이 있을 때만 옮겼다가 돌려준다.
   const [sheet, setSheet] = useState<HTMLDivElement | null>(null);
   const messageId = useId();
   const { focusInside, restoreFocus } = useFocusTrap(sheet, {
-    enabled: backdrop && toastInstance.visible,
+    enabled: toastInstance.visible && (backdrop || input !== undefined),
+    trapFocus: backdrop,
     canTrap: () => overlayStack.isTop(ACTION_TOAST_OVERLAY_ID),
   });
 
@@ -318,7 +319,7 @@ function ActionToastView({
       toast.dismiss(toastInstance.id);
       setActionToastActive(false);
       // 동작이 모달을 열면 모달은 이때의 포커스를 기억했다가 돌려준다. 사라질 버튼 대신 원래 자리를 남긴다.
-      if (backdrop) restoreFocus();
+      restoreFocus();
     }
     action.onClick(inputValue);
   };

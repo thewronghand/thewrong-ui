@@ -88,8 +88,11 @@ export function InfoTooltip({ content, position = "top", "aria-label": ariaLabel
         aria-label={ariaLabel}
         aria-describedby={descriptionId}
         {...getReferenceProps({
-          // 라벨 안에 있어도 라벨이 가리키는 입력칸을 누르지 않는다.
-          onClick: (event: MouseEvent) => event.preventDefault(),
+          // 라벨 안에 있어도 라벨이 가리키는 입력칸을 누르지 않고, 누를 수 있는 행이나 제목 안에서도 도움말만 연다.
+          onClick: (event: MouseEvent) => {
+            event.preventDefault();
+            event.stopPropagation();
+          },
         })}
         // 보이는 크기는 14px로 두고 누르는 자리만 24px로 넓힌다.
         className="relative inline-flex size-3.5 shrink-0 cursor-help items-center justify-center rounded-full bg-primary transition-colors outline-none select-none before:absolute before:-inset-[5px] hover:bg-primary-hover focus-visible:ring-button focus-visible:ring-focus-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-surface"
