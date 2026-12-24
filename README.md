@@ -43,7 +43,7 @@ TypeScript 선언은 ESM용이다. `moduleResolution: "bundler"` 또는 `"nodene
 
 - [소개 사이트](https://thewronghand.github.io/thewrong-ui/): 전체 컴포넌트, 예제와 코드, 스타일 편집기
 - [llms.txt](llms.txt): 전체 컴포넌트 목록과 문서 링크
-- [이름 규칙](docs/conventions.md) · [컴포넌트 고르기](docs/choosing.md) · [스타일과 테마](docs/theming.md)
+- [이름 규칙](docs/conventions.md) · [컴포넌트 고르기](docs/choosing.md) · [화면 구성](docs/patterns.md) · [스타일과 테마](docs/theming.md)
 - `docs/components/`: 컴포넌트별 사용법과 props. 설치된 프로젝트에서는 CLI로 같은 버전의 문서를 본다.
 
 ```bash

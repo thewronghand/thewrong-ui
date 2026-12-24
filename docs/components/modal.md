@@ -14,7 +14,8 @@ import { Modal, ModalSubView, StandardModal, ModalActions } from "@thewrong/ui/m
 
 - 저장·취소 버튼이 있는 폼에는 `StandardModal`, 자유로운 구성에는 `Modal`을 쓴다.
 - 모바일에서도 가운데에 뜬다. 바텀시트로 바꾸려면 `ResponsiveOverlay`를 쓴다.
-- 모달 위에 모달을 쌓지 않는다. 더 깊은 화면은 `ModalSubView`, 재확인은 `ActionToast`로 푼다.
+- 편집 화면을 모달 위에 쌓지 않는다. 더 깊은 화면은 `ModalSubView`로 넘긴다.
+- 삭제나 버리기처럼 잃는 것이 있는 확인은 모달 위라도 `StandardModal`로 묻는다. 처음 포커스는 취소에 둔다. `secondaryAction.ref`와 `initialFocus`에 같은 ref를 준다.
 - 너비는 애니메이션하지 않는다. 내용에 따라 폭이 바뀌면 `widthPx`로 고정한다.
 - 높이가 바뀌는 본문은 `AnimatedHeight`로 감싼다.
 - `ModalSubView`의 내용은 부모 본문보다 길지 않게 한다.
@@ -39,7 +40,7 @@ import { Modal, ModalSubView, StandardModal, ModalActions } from "@thewrong/ui/m
 
 **레이어드 오버레이**: ESC/백드롭은 `overlayStack`에서 자신이 top일 때만 반응한다.
 ActionToast나 열린 ModalSubView가 위에 떠 있으면 자동으로 양보된다.
-모달 위에 또 모달을 쌓는 대신 ModalSubView(푸시 네비)나 ActionToast(재확인)로 푸는 것을 권장.
+편집 화면은 모달 위에 쌓지 않고 ModalSubView로 넘긴다. 잃는 것이 있는 확인만 모달 위에 StandardModal로 띄운다.
 
 **포커스 트랩**: `aria-controls`로 연결된 Floating UI 포털 또는 `data-focus-trap-layer`가
 붙은 포털만 부유 레이어로 인정한다. 연결을 알 수 없는 포털의 Tab은 모달로 돌아오므로

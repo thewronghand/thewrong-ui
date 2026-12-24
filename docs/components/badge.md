@@ -12,6 +12,7 @@ import { Badge } from "@thewrong/ui/badge";
 
 ## 언제 어떻게 쓰나
 
+- 눈에 띄어야 하는 상태에만 단다. 모든 행에 "정상"을 달지 않고, 기간이나 개수는 글자로 적는다.
 - 상태 색은 `color`로 고른다.
 
 ## Badge

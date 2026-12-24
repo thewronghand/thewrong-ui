@@ -218,10 +218,11 @@ export const Standard_단일액션: Story = {
 export const Standard_삭제_danger: Story = {
   args: { isOpen: false, onClose: () => {}, children: null },
   parameters: story(
-    "위험 액션은 primaryAction에 variant='danger'. 추가로 한 번 더 확인이 필요하면 액션토스트로 재확인을 띄운다(아래 레이어드 케이스 참고).",
+    "위험 액션은 primaryAction에 variant='danger'. 이 모달이 곧 확인이므로 한 번 더 묻지 않는다. 폼 모달 위에서 물을 때는 아래 '레이어드 모달 재확인'을 따른다.",
   ),
   render: () => {
     const [open, setOpen] = useState(false);
+    const cancelRef = useRef<HTMLButtonElement>(null);
     return (
       <>
         <Button variant="danger" onClick={() => setOpen(true)}>
@@ -231,15 +232,17 @@ export const Standard_삭제_danger: Story = {
           isOpen={open}
           onClose={() => setOpen(false)}
           title="역할 삭제"
+          initialFocus={cancelRef}
+          describedBy="delete-role-result"
           primaryAction={{
             label: "삭제",
             variant: "danger",
             leadingIcon: <Trash2 className="h-4 w-4" />,
             onClick: () => setOpen(false),
           }}
-          secondaryAction={{ label: "취소", onClick: () => setOpen(false) }}
+          secondaryAction={{ label: "취소", onClick: () => setOpen(false), ref: cancelRef }}
         >
-          <span className="text-sm text-fg-default">
+          <span id="delete-role-result" className="text-sm text-fg-default">
             이 역할을 삭제하면 되돌릴 수 없어요.
           </span>
         </StandardModal>
@@ -411,10 +414,59 @@ export const 레이어드_SubView: Story = {
   },
 };
 
-export const 레이어드_ActionToast_재확인: Story = {
+export const 레이어드_모달_재확인: Story = {
   args: { isOpen: false, onClose: () => {}, children: null },
   parameters: story(
-    "모달 위 추가 확인을 모달 중첩 없이 액션토스트로 처리. 토스트가 떠 있는 동안 ESC·백드롭은 토스트만 닫고 모달은 유지된다 — Modal이 action-toast를 직접 알지 않고 overlayStack 우선순위로 자동 성립.",
+    "잃는 것이 있는 확인은 폼 모달 위라도 가운데 모달로 묻는다. 처음 포커스는 취소에 있고, ESC는 확인 모달만 닫는다. 버튼에는 하는 일을 적는다.",
+  ),
+  render: () => {
+    const [open, setOpen] = useState(false);
+    const [confirming, setConfirming] = useState(false);
+    const [name, setName] = useState("");
+    const keepRef = useRef<HTMLButtonElement>(null);
+    const close = () => (name ? setConfirming(true) : setOpen(false));
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>이름 바꾸기</Button>
+        <StandardModal
+          open={open}
+          onClose={close}
+          title="이름 바꾸기"
+          primaryAction={{ label: "저장", onClick: () => setOpen(false) }}
+          secondaryAction={{ label: "닫기", onClick: close }}
+        >
+          <Input variant="box" aria-label="새 이름" placeholder="새 이름" value={name} onValueChange={setName} />
+        </StandardModal>
+        <StandardModal
+          open={confirming}
+          onOpenChange={setConfirming}
+          title="바꾼 내용 버리기"
+          initialFocus={keepRef}
+          describedBy="discard-result"
+          primaryAction={{
+            label: "버리기",
+            variant: "danger",
+            onClick: () => {
+              setConfirming(false);
+              setOpen(false);
+              setName("");
+            },
+          }}
+          secondaryAction={{ label: "계속 편집", onClick: () => setConfirming(false), ref: keepRef }}
+        >
+          <p id="discard-result" className="text-sm text-fg-default">
+            입력한 이름이 저장되지 않고 사라집니다.
+          </p>
+        </StandardModal>
+      </>
+    );
+  },
+};
+
+export const 레이어드_ActionToast_질문: Story = {
+  args: { isOpen: false, onClose: () => {}, children: null },
+  parameters: story(
+    "잃는 것은 없지만 답이 필요한 짧은 질문은 모달 위에서 액션토스트로 묻는다. 토스트가 떠 있는 동안 ESC·백드롭은 토스트만 닫고 모달은 유지된다 — Modal이 action-toast를 직접 알지 않고 overlayStack 우선순위로 자동 성립.",
   ),
   render: () => {
     const [open, setOpen] = useState(false);
@@ -424,34 +476,31 @@ export const 레이어드_ActionToast_재확인: Story = {
         <StandardModal
           isOpen={open}
           onClose={() => setOpen(false)}
-          title="삭제 확인"
+          title="파일 올리기"
           primaryAction={{
-            label: "삭제",
-            variant: "danger",
+            label: "닫기",
             onClick: () =>
               showActionToast({
-                message: "정말 삭제할까요? 되돌릴 수 없어요.",
-                tone: "danger",
+                message: "아직 올리는 중입니다.\n창을 닫아도 계속 올립니다.",
+                tone: "info",
                 actions: [
                   {
-                    label: "취소",
+                    label: "계속 보기",
                     variant: "tertiary",
                     appearance: "filled",
                     onClick: () => {},
                   },
                   {
-                    label: "삭제",
-                    variant: "danger",
+                    label: "창 닫기",
                     appearance: "filled",
                     onClick: () => setOpen(false),
                   },
                 ],
               }),
           }}
-          secondaryAction={{ label: "닫기", onClick: () => setOpen(false) }}
         >
           <span className="text-sm text-fg-default">
-            삭제를 누르면 액션토스트로 한 번 더 확인해요. ESC로 토스트를 닫아도
+            닫기를 누르면 액션토스트로 한 번 더 물어요. ESC로 토스트를 닫아도
             모달은 그대로입니다.
           </span>
         </StandardModal>
@@ -757,7 +806,7 @@ export const 모달_위_모달: Story = {
   name: "모달 위 모달",
   args: { isOpen: false, onClose: () => {}, children: null },
   parameters: story(
-    "안쪽 모달의 Tab 순환과 각 모달을 닫은 뒤의 포커스 복원을 확인한다. 실제 화면에서는 모달 위 모달 대신 ModalSubView(푸시 네비)나 ActionToast(재확인)를 권장한다.",
+    "안쪽 모달의 Tab 순환과 각 모달을 닫은 뒤의 포커스 복원을 확인한다. 실제 화면에서는 잃는 것이 있는 확인만 모달 위에 띄우고, 편집 화면은 ModalSubView(푸시 네비)로 넘긴다.",
   ),
   render: () => {
     const [outerOpen, setOuterOpen] = useState(false);

@@ -110,7 +110,7 @@ function Controls() {
           <Button size="mini" variant="tertiary" onClick={() => setOpen("drawer")}>Drawer</Button>
           <Button size="mini" variant="tertiary" onClick={() => setOpen("sheet")}>Sheet</Button>
           <Button size="mini" variant="tertiary" onClick={() => toast.success("Saved")}>Toast</Button>
-          <Button size="mini" variant="tertiary" onClick={() => showActionToast({ message: "Delete 3 products?", actions: [{ label: "Cancel", variant: "tertiary", appearance: "filled", onClick: noop }, { label: "Delete", variant: "danger", appearance: "filled", onClick: noop }] })}>Confirm</Button>
+          <Button size="mini" variant="tertiary" onClick={() => showActionToast({ message: "3 products archived", tone: "info", backdrop: false, duration: 5000, actions: [{ label: "Undo", variant: "tertiary", appearance: "filled", onClick: noop }] })}>Undo</Button>
           <Button size="mini" variant="tertiary" onClick={() => setOpen("palette")} trailingIcon={<Kbd size="mini" keys="mod+k" />}>Commands</Button>
         </Row>
       </Col>

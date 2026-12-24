@@ -11,6 +11,7 @@ UI를 만들거나 고칠 때는 이 라이브러리의 컴포넌트를 먼저 �
 - \`npx @thewrong/ui docs\`: 컴포넌트 목록
 - \`npx @thewrong/ui docs Button Modal\`: 사용법과 props
 - \`npx @thewrong/ui docs choosing\`: 비슷한 컴포넌트 중 고르기
+- \`npx @thewrong/ui docs patterns\`: 화면을 짜기 전에 읽는 설명 글, 버튼, 재확인, 로딩의 기준
 - \`npx @thewrong/ui doctor\`: 빠진 스타일과 패키지 검사. 컴포넌트를 새로 쓴 뒤 실행한다
 
 컴포넌트는 \`@thewrong/ui/button\`처럼 폴더별 경로에서 가져온다.

@@ -13,6 +13,12 @@
       "file": "docs/choosing.md"
     },
     {
+      "name": "patterns",
+      "title": "화면 구성",
+      "summary": "설명 글, 버튼, 재확인, 안내 메시지, 배지, 로딩을 화면에 놓는 기준",
+      "file": "docs/patterns.md"
+    },
+    {
       "name": "theming",
       "title": "스타일과 테마",
       "summary": "테마 만들기, 토큰 덮어쓰기, 다크 모드, 내장 테마, 내 Tailwind에서 쓰기",
