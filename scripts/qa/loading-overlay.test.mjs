@@ -253,6 +253,66 @@ it("불러오지 못해 initialFocus가 사라지면 대신 나온 버튼으로 
   await expectAfterLoading(page, "다시 시도", "취소");
 });
 
+it.each([["effect", "메모"], ["effect-action", "저장"]])("모달이 열린 뒤에 로딩을 켜도 끝나면 initialFocus로 간다 (%s)", async (kind, target) => {
+  const page = await open();
+  await page.getByRole("button", { name: `모달 ${kind}`, exact: true }).click();
+  await cover(page.getByRole("dialog")).waitFor();
+  expect(await focused(page)).toBe("덮개");
+  await setLoading(page, false);
+  await expect.poll(() => focused(page)).toBe(target);
+});
+
+it("로딩 중에 닫았다가 닫히는 사이에 다시 열어도 끝나면 initialFocus로 간다", async () => {
+  const page = await open();
+  const dialog = await openModal(page, "focus");
+  await cover(dialog).waitFor();
+  await page.evaluate(async () => {
+    const frame = () => new Promise(requestAnimationFrame);
+    document.querySelector('[role="dialog"]').setAttribute("data-first", "");
+    document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await frame();
+    await frame();
+    [...document.querySelectorAll("button")].find((button) => button.textContent === "모달 focus").click();
+  });
+  // 새로 나타난 것이 아니라 닫히던 대화상자가 다시 열린 것이어야 한다.
+  expect(await page.locator("[data-first]").count()).toBe(1);
+  await expect.poll(() => focused(page)).toBe("덮개");
+  await setLoading(page, false);
+  await expect.poll(() => focused(page)).toBe("메모");
+});
+
+it("initialFocus에 매번 새 객체를 넘겨도 다시 그릴 때 옮긴 포커스를 빼앗지 않는다", async () => {
+  const page = await open();
+  await page.getByRole("button", { name: "모달 fresh", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("메모").focus();
+  await setLoading(page, true);
+  await cover(dialog).waitFor();
+  expect(await focused(page)).toBe("덮개");
+  await dialog.getByRole("button", { name: "취소" }).focus();
+  await page.evaluate(() => window.redraw());
+  await page.waitForTimeout(100);
+  expect(await focused(page)).toBe("취소");
+  await setLoading(page, false);
+  await cover(dialog).waitFor({ state: "detached" });
+  await page.evaluate(() => window.redraw());
+  await page.waitForTimeout(100);
+  expect(await focused(page)).toBe("취소");
+});
+
+it("덮개 밖의 요소에서 스스로 뺀 포커스는 되돌리지 않는다", async () => {
+  const page = await open();
+  const outside = page.getByRole("button", { name: "필드 없애기" });
+  await outside.focus();
+  await setLoading(page, true);
+  await cover(page.getByTestId("page")).waitFor();
+  expect(await focused(page)).toBe("필드 없애기");
+  await outside.evaluate((element) => element.blur());
+  await setLoading(page, false);
+  await cover(page.getByTestId("page")).waitFor({ state: "detached" });
+  expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+});
+
 it("덮개 밖의 시작 버튼이 로딩과 함께 사라지면 끝난 뒤 첫 칸으로 간다", async () => {
   const page = await open();
   await page.getByRole("button", { name: "불러오기" }).click();

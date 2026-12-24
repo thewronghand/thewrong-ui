@@ -34,7 +34,7 @@ export interface LoadingCoverProps {
   message?: string;
   /** 덮을 내용. 덮인 동안 `inert`가 된다. 덮개보다 앞에 놓인 형제여야 한다. */
   content: RefObject<HTMLElement | null>;
-  /** 처음부터 덮인 채로 나타날 때, 끝난 뒤 포커스할 요소. */
+  /** 대화상자가 열릴 때 포커스할 요소. 덮여 있거나 비활성이면 덮개가 맡았다가 끝난 뒤에 보낸다. */
   initialFocus?: RefObject<HTMLElement | null>;
 }
 
@@ -49,11 +49,10 @@ export function LoadingCover({ loading, message = "불러오는 중", content, i
   const isCovered = loading || isShown;
   const cover = useRef<HTMLDivElement>(null);
   const wasCovered = useRef(false);
-  const isFirst = useRef(true);
   const initialFocusRef = useRef(initialFocus);
   initialFocusRef.current = initialFocus;
-  /** 걷힌 뒤 돌아갈 자리. `initialFocus`는 덮개보다 늦게 붙을 수 있어 걷힐 때 읽는다. */
-  const returnTo = useRef<(() => HTMLElement | null | undefined) | null>(null);
+  /** 걷힌 뒤 돌아갈 자리. 걷힐 때 읽는다. */
+  const returnTo = useRef<(() => HTMLElement | null) | null>(null);
   /** 내용 안에서 마지막으로 포커스한 요소. 내용에서 연 패널이 닫힐 때 돌아올 자리다. */
   const lastInside = useRef<HTMLElement | null>(null);
 
@@ -61,7 +60,7 @@ export function LoadingCover({ loading, message = "불러오는 중", content, i
   const rememberFocus = () => {
     const region = content.current;
     const active = document.activeElement;
-    const isTarget = region && active instanceof HTMLElement && !active.contains(region) && (getDialog(region) ?? document.body).contains(active);
+    const isTarget = region && active instanceof HTMLElement && active !== cover.current && !active.contains(region) && (getDialog(region) ?? document.body).contains(active);
     returnTo.current = isTarget ? () => active : null;
   };
 
@@ -95,18 +94,20 @@ export function LoadingCover({ loading, message = "불러오는 중", content, i
     const remember = (event: FocusEvent) => {
       lastInside.current = event.target as HTMLElement;
     };
-    // 모달이나 서브뷰가 닫히며 돌려준 포커스를 걷힐 때까지 맡아 둔다.
+    // 대화상자가 열리며 옮기려던 포커스와, 모달이나 서브뷰가 닫히며 돌려준 포커스를 걷힐 때까지 맡아 둔다.
     const hold = (event: Event) => {
-      if (!region.inert) return;
       const target = event.target as HTMLElement;
+      if (!region.inert || !(region.contains(target) || target === initialFocusRef.current?.current)) return;
       returnTo.current = () => target;
       status.focus({ preventScroll: true });
     };
     region.addEventListener("focusin", remember);
-    region.addEventListener(FOCUS_BLOCKED, hold);
+    // `initialFocus`는 푸터의 버튼처럼 내용 밖에 있을 수 있다.
+    const scope = getDialog(region) ?? region;
+    scope.addEventListener(FOCUS_BLOCKED, hold);
     return () => {
       region.removeEventListener("focusin", remember);
-      region.removeEventListener(FOCUS_BLOCKED, hold);
+      scope.removeEventListener(FOCUS_BLOCKED, hold);
       region.inert = false;
     };
   }, [content]);
@@ -117,22 +118,21 @@ export function LoadingCover({ loading, message = "불러오는 중", content, i
     const status = cover.current;
     if (!region || !status) return;
     if (isCovered) {
-      if (isFirst.current && !returnTo.current) {
-        rememberFocus();
-        if (!returnTo.current && initialFocusRef.current) {
-          returnTo.current = () => initialFocusRef.current?.current;
-          status.focus({ preventScroll: true });
-        }
-      }
+      // 함께 나타났으면 그리는 동안에는 내용이 아직 없었다.
+      if (!returnTo.current) rememberFocus();
       const from = returnTo.current?.();
-      // inert나 disabled가 되면 포커스가 사라지므로 덮개로 옮겨 둔다. Tab은 이 자리에서 이어진다.
-      if (from && (region.contains(from) || !from.isConnected || from.matches(":disabled"))) status.focus({ preventScroll: true });
-    } else if (!isFirst.current) {
+      if (from && (region.contains(from) || !from.isConnected || from.matches(":disabled"))) {
+        // inert나 disabled가 되면 포커스가 사라지므로 덮개로 옮겨 둔다. Tab은 이 자리에서 이어진다.
+        status.focus({ preventScroll: true });
+      } else if (from) {
+        // 덮개와 상관없는 요소라 사용자가 포커스를 빼도 되돌리지 않는다. 닫히는 팝오버처럼 사라졌을 때만 갈 곳을 찾는다.
+        returnTo.current = () => (from.isConnected ? null : from);
+      }
+    } else {
       releaseFocus();
     }
     region.inert = isCovered;
     wasCovered.current = isCovered;
-    isFirst.current = false;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 덮이거나 걷힐 때만 돈다.
   }, [isCovered]);
 

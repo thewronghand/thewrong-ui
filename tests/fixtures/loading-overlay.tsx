@@ -1,4 +1,4 @@
-import { StrictMode, useRef, useState } from "react";
+import { StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 
 import { Button } from "@/components/button";
@@ -13,11 +13,12 @@ declare global {
   interface Window {
     setLoading: (loading: boolean | undefined) => void;
     setFailed: (failed: boolean) => void;
+    redraw: () => void;
     setConfirming: (confirming: boolean) => void;
   }
 }
 
-type Kind = "form" | "edit" | "action" | "history" | "focus" | "auto" | "long" | "sub" | null;
+type Kind = "form" | "edit" | "action" | "history" | "focus" | "effect" | "effect-action" | "fresh" | "auto" | "long" | "sub" | null;
 
 function Page() {
   const [loading, setLoading] = useState<boolean | undefined>(location.search === "?loading");
@@ -33,10 +34,16 @@ function Page() {
   window.setLoading = setLoading;
   window.setFailed = setIsFailed;
   window.setConfirming = setIsConfirming;
+  const [, redraw] = useState(0);
+  window.redraw = () => redraw((count) => count + 1);
+  // 열고 나서 불러오기를 시작하는 앱. 덮개는 덮이지 않은 채 나타났다가 첫 포커스보다 먼저 덮인다.
+  useEffect(() => {
+    if (kind?.startsWith("effect")) setLoading(true);
+  }, [kind]);
   const close = () => setKind(null);
   return (
     <div data-ready="">
-      {(["form", "action", "history", "focus", "auto", "long", "sub"] as const).map((name) => (
+      {(["form", "action", "history", "focus", "effect", "effect-action", "fresh", "auto", "long", "sub"] as const).map((name) => (
         <Button key={name} onClick={() => setKind(name)}>{`모달 ${name}`}</Button>
       ))}
       <Button onClick={() => setIsGone(true)}>필드 없애기</Button>
@@ -56,7 +63,12 @@ function Page() {
         onOpenChange={close}
         title="고객"
         loading={loading}
-        initialFocus={kind === "focus" ? memo : kind === "action" ? action : undefined}
+        initialFocus={
+          kind === "focus" || kind === "effect" ? memo
+          : kind === "action" || kind === "effect-action" ? action
+          : kind === "fresh" ? { current: memo.current }
+          : undefined
+        }
         primaryAction={{ label: "저장", onClick: () => setSaved(saved + 1), ref: action }}
         secondaryAction={{ label: "취소", onClick: close }}
       >

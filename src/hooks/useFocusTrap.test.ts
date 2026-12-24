@@ -21,6 +21,7 @@ class FocusElement {
   closest() { return this.hidden ? this : null; }
   getClientRects() { return this.hidden || this.noRect ? [] : [{}]; }
   hasAttribute() { return false; }
+  dispatchEvent() { return true; }
   querySelectorAll() { return this.children; }
   focus() { Object.assign(document, { activeElement: this }); }
 }
