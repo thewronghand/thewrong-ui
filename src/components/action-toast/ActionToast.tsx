@@ -302,8 +302,10 @@ function ActionToastView({
   }, [message]);
   const stackOnMobile = isMobile && isMultiLine && !input;
 
-  // 다른 토스트로 바뀌거나 세로 배치로 바뀌면 포커스된 버튼이 사라진다.
+  // 다른 토스트로 바뀌거나 세로 배치로 바뀌면 포커스된 버튼이 사라지거나 꺼진다.
   useEffect(() => {
+    // 버튼이 모두 꺼진 동안 시트가 대신 받던 포커스는 다시 켜진 버튼으로 옮긴다.
+    if (sheet && document.activeElement === sheet) sheet.blur();
     focusInside();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [generation, stackOnMobile]);
@@ -354,7 +356,8 @@ function ActionToastView({
       <div className={wrapperClassName}>
         {actions.map((action, idx) => (
           <Button
-            key={idx}
+            // 다른 토스트로 바뀌면 새 버튼으로 그린다. 앞 질문의 버튼에 있던 포커스가 새 질문의 답에 남지 않는다.
+            key={typeof action.label === "string" ? `${idx}-${action.label}` : idx}
             variant={action.variant}
             appearance={action.appearance}
             size={action.size ?? buttonSize}

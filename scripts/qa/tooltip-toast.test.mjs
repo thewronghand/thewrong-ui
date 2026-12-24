@@ -402,6 +402,21 @@ describe("ActionToast의 포커스", () => {
     await expectFocus(page, name);
   });
 
+  it.each([["처리 중", "취소"], ["처리 중 알림", "취소"], ["모두 꺼짐", null]])("%s: 누른 버튼이 꺼져도 포커스가 토스트에 남고, 다음 질문의 첫 버튼으로 옮겨 간다", async (name, next) => {
+    const page = await open();
+    await button(page, name).press("Enter");
+    await toast(page).getByRole("button", { name: "올리기" }).press("Enter");
+    await toast(page).getByText("올리는 중").last().waitFor();
+    // 브라우저는 꺼진 버튼의 포커스를 조금 뒤에 뺀다.
+    await page.waitForTimeout(200);
+    if (next) await expectFocus(page, next);
+    else expect(await toast(page).evaluate((element) => element.contains(document.activeElement))).toBe(true);
+    await toast(page).getByText("새로 고칠까요?").last().waitFor();
+    await expectFocus(page, "나중에");
+    await page.keyboard.press("Escape");
+    await expectFocus(page, name);
+  });
+
   it("바깥에서 일하는 동안 알림이 바뀌면 포커스를 가져가지 않는다", async () => {
     const page = await open();
     await button(page, "알림 뒤 알림").press("Enter");

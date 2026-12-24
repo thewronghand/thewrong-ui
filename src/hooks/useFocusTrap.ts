@@ -356,7 +356,9 @@ export function useFocusTrap(
       if (document.activeElement === target) return;
     }
 
-    if (!container.contains(document.activeElement)) {
+    // 방금 꺼진 요소는 아직 activeElement여도 곧 포커스를 잃는다.
+    const active = document.activeElement;
+    if (!container.contains(active) || active?.matches(":disabled")) {
       const first = getTabbableElements(container)[0];
       if (first) {
         first.focus({ preventScroll: true });

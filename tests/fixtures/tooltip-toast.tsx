@@ -154,12 +154,36 @@ function Toasts() {
         },
       ],
     });
+  // 누른 버튼이 꺼진 채 남아 있다가 다음 질문으로 바뀐다.
+  const busy = ({ keepsCancel, backdrop }: { keepsCancel: boolean; backdrop?: boolean }) => {
+    const show = (isBusy: boolean) =>
+      showActionToast({
+        message: isBusy ? "올리는 중" : "올릴까요?",
+        backdrop,
+        actions: [
+          { label: "취소", variant: "tertiary", disabled: isBusy && !keepsCancel, onClick: () => {} },
+          {
+            label: "올리기",
+            closeOnClick: false,
+            disabled: isBusy,
+            onClick: () => {
+              show(true);
+              setTimeout(() => showActionToast({ message: "새로 고칠까요?", backdrop, actions: [{ label: "나중에", onClick: () => {} }, { label: "새로 고침", onClick: () => setLog("새로 고침") }] }), 2000);
+            },
+          },
+        ],
+      });
+    show(false);
+  };
   const long = "지운 뒤에는 되돌릴 수 없습니다. 이 곡으로 만든 영상과 가사, 연습 기록도 함께 지워집니다. 계속할까요?";
   return (
     <section aria-label="확인" className="flex flex-wrap gap-4 p-4">
       <Button onClick={() => confirm()}>지우기 확인</Button>
       <Button onClick={() => confirm({ message: long })}>긴 확인</Button>
       <Button onClick={() => confirm({ input: { type: "text", placeholder: "까닭" } })}>입력 확인</Button>
+      <Button onClick={() => busy({ keepsCancel: true })}>처리 중</Button>
+      <Button onClick={() => busy({ keepsCancel: true, backdrop: false })}>처리 중 알림</Button>
+      <Button onClick={() => busy({ keepsCancel: false })}>모두 꺼짐</Button>
       <Button onClick={() => work({})}>올리기 확인</Button>
       <Button onClick={() => work({ input: { type: "text", placeholder: "제목" } })}>입력 뒤 알림</Button>
       <Button onClick={() => work({ backdrop: false })}>알림 뒤 알림</Button>
