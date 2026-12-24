@@ -52,6 +52,9 @@ function Reasons() {
       <Tooltip content={REASON}><label className="flex items-center gap-2"><Checkbox.Line disabled />가사 포함</label></Tooltip>
       <Tooltip content={REASON}><Button as="a" href="#moved" disabled>목록</Button></Tooltip>
       <Tooltip content={REASON}><button type="button" disabled><img alt="사진" src="data:," /></button></Tooltip>
+      <Tooltip content={<>{REASON} <a href="#moved">안내</a></>}><Button disabled>링크가 든 이유</Button></Tooltip>
+      <div style={{ width: 400 }}><Tooltip content={REASON} className="w-full"><Input aria-label="채우는 칸" disabled /></Tooltip></div>
+      <Tooltip content={REASON}><Input placeholder="자리 글" disabled /></Tooltip>
       <Tooltip content={null}><Button disabled>이유 없음</Button></Tooltip>
       <Tooltip content={REASON}><span><Button disabled>묶음 꺼짐</Button><Button>묶음 켜짐</Button></span></Tooltip>
       <Tooltip content={REASON}><Menu trigger={<Button disabled>메뉴</Button>} items={[{ label: "항목", onSelect: press }]} /></Tooltip>
@@ -137,12 +140,29 @@ function Toasts() {
         { label: "지우기", variant: "danger", onClick: () => { setLog("지움"); options.onDelete?.(); } },
       ],
     });
+  // 누른 뒤에도 남아 있다가 결과 알림으로 바뀐다.
+  const work = (options: { input?: ActionToastInput; backdrop?: boolean }) =>
+    showActionToast({
+      ...options,
+      message: "올릴까요?",
+      actions: [
+        { label: "취소", variant: "tertiary", onClick: () => {} },
+        {
+          label: "올리기",
+          closeOnClick: false,
+          onClick: () => setTimeout(() => showActionToast({ message: "올렸어요", backdrop: false, actions: [{ label: "실행 취소", onClick: () => {} }] }), 300),
+        },
+      ],
+    });
   const long = "지운 뒤에는 되돌릴 수 없습니다. 이 곡으로 만든 영상과 가사, 연습 기록도 함께 지워집니다. 계속할까요?";
   return (
     <section aria-label="확인" className="flex flex-wrap gap-4 p-4">
       <Button onClick={() => confirm()}>지우기 확인</Button>
       <Button onClick={() => confirm({ message: long })}>긴 확인</Button>
       <Button onClick={() => confirm({ input: { type: "text", placeholder: "까닭" } })}>입력 확인</Button>
+      <Button onClick={() => work({})}>올리기 확인</Button>
+      <Button onClick={() => work({ input: { type: "text", placeholder: "제목" } })}>입력 뒤 알림</Button>
+      <Button onClick={() => work({ backdrop: false })}>알림 뒤 알림</Button>
       <Button onClick={() => confirm({ backdrop: false })}>새 버전 알림</Button>
       <Button onClick={() => confirm({ backdrop: false, input: { type: "text", placeholder: "메모" } })}>메모 알림</Button>
       <input aria-label="다른 칸" />

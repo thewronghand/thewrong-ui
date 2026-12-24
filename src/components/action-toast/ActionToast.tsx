@@ -257,13 +257,13 @@ function ActionToastView({
     };
   }, [generation]);
 
-  // 백드롭이 있으면 뒤의 화면을 쓸 수 없으므로 모달처럼 포커스를 가둔다. 없으면 입력칸이 있을 때만 옮긴다.
+  // 백드롭이 있으면 뒤의 화면을 쓸 수 없으므로 모달처럼 포커스를 가둔다. 없으면 위에서 입력칸에만 옮긴다.
   const [sheet, setSheet] = useState<HTMLDivElement | null>(null);
   const messageId = useId();
   const { focusInside, restoreFocus } = useFocusTrap(sheet, {
     enabled: toastInstance.visible,
     trapFocus: backdrop,
-    initialFocus: backdrop || input ? undefined : false,
+    initialFocus: backdrop ? undefined : false,
     canTrap: () => overlayStack.isTop(ACTION_TOAST_OVERLAY_ID),
   });
 

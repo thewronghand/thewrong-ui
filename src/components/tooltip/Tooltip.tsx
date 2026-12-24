@@ -10,20 +10,21 @@ import {
   useHover,
   useInteractions,
 } from "@floating-ui/react";
-import { type FocusEvent, type MouseEvent, type PointerEvent, type ReactNode, useId, useLayoutEffect, useState } from "react";
+import { type FocusEvent, type MouseEvent, type PointerEvent, type ReactNode, type TouchEvent, useId, useLayoutEffect, useState } from "react";
 
 import { FloatingPortal } from "@/components/_shared/floating-portal";
 import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
-const FOCUSABLE = ":is(a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]:not([contenteditable='false'])):not([tabindex='-1'], [type='hidden'], :disabled)";
-const OFF = ":is(button, input, select, textarea):disabled, a[aria-disabled='true']";
+const SHOWN = ":not([hidden], [hidden] *)";
+const FOCUSABLE = ":is(a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]:not([contenteditable='false'])):not([tabindex='-1'], [type='hidden'], :disabled)" + SHOWN;
+const OFF = ":is(:is(button, input, select, textarea):disabled, a[aria-disabled='true'])" + SHOWN;
 
 /** 눈에 보이는 글자만 모은다. 안에 숨긴 설명이나 아이콘 도움말은 이름이 아니다. */
 function visibleText(element: Element): string {
   const copy = element.cloneNode(true) as Element;
   copy.querySelectorAll("[hidden], [aria-hidden='true'], [role='button'], select, textarea").forEach((node) => node.remove());
-  copy.querySelectorAll("img").forEach((image) => image.replaceWith(image.alt));
+  copy.querySelectorAll("img, svg[aria-label]").forEach((node) => node.replaceWith(node.getAttribute("aria-label") ?? node.getAttribute("alt") ?? ""));
   return (copy.textContent ?? "").replace(/\s+/g, " ").trim();
 }
 
@@ -36,7 +37,8 @@ function nameOf(element: Element): string {
   const label = (element as Partial<HTMLInputElement>).labels?.[0];
   if (label) return visibleText(label);
   const text = element.matches("fieldset") ? element.querySelector(":scope > legend") : element.matches("button, a") ? element : null;
-  return text ? visibleText(text) : "";
+  const spare = element.matches("input:is([type='submit'], [type='button'])") ? "value" : "title";
+  return (text && visibleText(text)) || element.getAttribute(spare) || element.getAttribute("placeholder") || "";
 }
 
 /** 감싼 것이 모두 꺼져 포커스할 곳이 없으면 그 이름을, 아니면 null을 준다. 하나로 부를 이름이 없으면 비운다. */
@@ -72,6 +74,8 @@ export interface TooltipProps {
   position?: "top" | "bottom" | "left" | "right";
   /** hover/focus 후 노출까지 딜레이(ms). 기본 100. */
   delayMs?: number;
+  /** children을 감싼 요소에 병합되는 클래스. 폭을 채우는 입력칸을 감쌀 때는 `w-full`을 준다. */
+  className?: string;
 }
 
 /**
@@ -104,6 +108,7 @@ export function Tooltip({
   content,
   position = "top",
   delayMs = 100,
+  className,
 }: TooltipProps) {
   const [isOpen, setIsOpen] = useState(false);
   // React가 그리지 않는 값(null·undefined·boolean)과 공백뿐인 문자열만 내용 없음으로 본다.
@@ -218,6 +223,12 @@ export function Tooltip({
                     if (event.pointerType === "touch" && (event.target as Element).matches("textarea")) setIsOpen((open) => !open);
                   }
                 : undefined,
+              // 뒤따르는 흉내 마우스 이벤트가 방금 여닫은 것을 hover로 되돌리지 않게 막는다.
+              onTouchEnd: isOff
+                ? (event: TouchEvent) => {
+                    if (event.cancelable && (event.target as Element).matches("textarea")) event.preventDefault();
+                  }
+                : undefined,
             })
           : {})}
         {...(isOff
@@ -227,6 +238,7 @@ export function Tooltip({
           "inline-flex",
           // 꺼진 컨트롤은 포인터 이벤트를 삼키므로 감싼 요소가 직접 받는다. 안을 스크롤할 수 있는 textarea와 fieldset은 뺀다.
           isOff && "cursor-not-allowed rounded-control-medium [&_:is(button,input,select):disabled]:pointer-events-none focus-visible:outline-hidden focus-visible:ring-button focus-visible:ring-focus-primary",
+          className,
         )}
       >
         {children}

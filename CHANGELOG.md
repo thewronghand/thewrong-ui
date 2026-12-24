@@ -6,6 +6,7 @@
 
 - 문서 [화면 구성](docs/patterns.md): 설명 글, 버튼, 쓸 수 없는 설정, 재확인, 안내 메시지, 배지, 로딩을 화면에 놓는 기준. `npx @thewrong/ui docs patterns`로도 본다.
 - `Tooltip`으로 꺼진 버튼이나 입력칸을 감싸면 꺼진 이유를 알릴 수 있다. 마우스를 올리거나, Tab으로 옮겨 가거나, 터치로 누르면 열리고 스크린리더도 읽는다.
+- `Tooltip`의 `className`: 감싼 요소의 클래스. 폭을 채우는 입력칸을 감쌀 때 `w-full`을 준다.
 - `InfoTooltip`의 `aria-label`: 물음표의 이름. 기본값은 "도움말"이다.
 - `useFocusTrap`이 `focusInside`와 `restoreFocus`를 돌려준다.
 - `useFocusTrap`의 `initialFocus: false`: 포커스를 옮기지 않고, 사용자가 안으로 들어왔다가 닫을 때만 돌려준다.

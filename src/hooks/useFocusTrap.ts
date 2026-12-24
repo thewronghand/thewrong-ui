@@ -261,6 +261,8 @@ export function useFocusTrap(
   const wasEnabledRef = useRef(false);
   const isPassive = initialFocus === false;
   const wasPassiveRef = useRef(isPassive);
+  // 포커스가 안으로 들어온 뒤 사용자가 밖으로 나가지 않았는지. 포커스된 요소가 사라져 body가 되어도 참으로 남는다.
+  const isInsideRef = useRef(false);
   const canTrapRef = useRef(canTrap);
   canTrapRef.current = canTrap;
   const initialFocusRef = useRef(initialFocus);
@@ -272,9 +274,7 @@ export function useFocusTrap(
     enabled &&
     typeof document !== "undefined" &&
     (!wasEnabledRef.current ||
-      (wasPassiveRef.current &&
-        !isPassive &&
-        !containerRef.current?.contains(document.activeElement)))
+      (wasPassiveRef.current && !isPassive && !isInsideRef.current))
   ) {
     previousFocusRef.current =
       document.activeElement instanceof HTMLElement
@@ -299,7 +299,7 @@ export function useFocusTrap(
     const current = containerRef.current;
     const previous = resolveReturnTarget(previousFocusRef.current);
     const active = document.activeElement;
-    if (initialFocusRef.current === false && !current?.contains(active)) return;
+    if (initialFocusRef.current === false && !isInsideRef.current) return;
     if (
       active &&
       active !== document.body &&
@@ -340,9 +340,10 @@ export function useFocusTrap(
   }, [enabled]);
 
   const focusInside = () => {
-    if (!enabled || !container || initialFocusRef.current === false) return;
+    if (!enabled || !container) return;
+    if (initialFocusRef.current === false && !isInsideRef.current) return;
 
-    const target = initialFocusRef.current?.current;
+    const target = initialFocusRef.current ? initialFocusRef.current.current : null;
     if (
       target &&
       container.contains(target) &&
@@ -372,13 +373,30 @@ export function useFocusTrap(
   }, [container, enabled]);
 
   useEffect(() => {
-    if (!enabled || !container || !isPassive) return;
-    const rememberOutside = ({ relatedTarget }: FocusEvent) => {
-      if (relatedTarget instanceof HTMLElement && !container.contains(relatedTarget)) previousFocusRef.current = relatedTarget;
+    if (!enabled || !container) return;
+    isInsideRef.current = container.contains(document.activeElement);
+    const trackFocus = ({ target, relatedTarget }: FocusEvent) => {
+      isInsideRef.current = container.contains(target as Node);
+      if (
+        initialFocusRef.current === false &&
+        isInsideRef.current &&
+        relatedTarget instanceof HTMLElement &&
+        !container.contains(relatedTarget)
+      ) {
+        previousFocusRef.current = relatedTarget;
+      }
     };
-    container.addEventListener("focusin", rememberOutside);
-    return () => container.removeEventListener("focusin", rememberOutside);
-  }, [container, enabled, isPassive]);
+    const trackPointer = ({ target }: PointerEvent) => {
+      if (!container.contains(target as Node)) isInsideRef.current = false;
+    };
+    document.addEventListener("focusin", trackFocus);
+    document.addEventListener("pointerdown", trackPointer, true);
+    return () => {
+      isInsideRef.current = false;
+      document.removeEventListener("focusin", trackFocus);
+      document.removeEventListener("pointerdown", trackPointer, true);
+    };
+  }, [container, enabled]);
 
   useEffect(() => {
     if (!enabled || !container || !trapFocus) return;

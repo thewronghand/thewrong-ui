@@ -43,7 +43,7 @@ describe("Tooltip으로 알리는 꺼진 이유", () => {
     await gone(page);
 
     await button(page, "앞").focus();
-    for (let step = 0; step < 12 && (await focusedText(page)) !== name; step++) await page.keyboard.press("Tab");
+    for (let step = 0; step < 16 && (await focusedText(page)) !== name; step++) await page.keyboard.press("Tab");
     expect(await group.evaluate((element) => element === document.activeElement)).toBe(true);
     // 빠르게 지나온 자리의 툴팁이 닫히기를 기다린다.
     await expect.poll(() => tooltip(page).count()).toBe(1);
@@ -78,15 +78,31 @@ describe("Tooltip으로 알리는 꺼진 이유", () => {
 
   it.skipIf(engine === "firefox")("꺼진 묶음의 어디를 터치해도 이유가 열린다", async () => {
     const page = await open({ hasTouch: true });
-    const parts = [page.getByText("긴 묶음"), page.getByRole("textbox", { name: "묶음의 긴 글" }), page.getByTestId("scroll-box"), page.getByRole("textbox", { name: "묶음의 칸" })];
-    for (const part of parts) {
-      await part.tap({ force: true });
-      await tooltip(page).waitFor();
-      await page.waitForTimeout(300);
-      expect(await tooltip(page).textContent()).toBe(REASON);
-      await part.tap({ force: true });
-      await gone(page);
+    const parts = [page.getByRole("textbox", { name: "긴 글", exact: true }), page.getByText("긴 묶음"), page.getByRole("textbox", { name: "묶음의 긴 글" }), page.getByTestId("scroll-box"), page.getByRole("textbox", { name: "묶음의 칸" })];
+    // 마우스와 터치를 함께 쓰는 기기에서는 앞서 쓴 마우스가 남아 있다.
+    for (const usesMouse of [false, true]) {
+      if (usesMouse) await button(page, "앞").click();
+      for (const part of parts) {
+        for (const count of [1, 0]) {
+          await part.tap({ force: true });
+          // 늦게 도착하는 hover 흉내가 방금 여닫은 것을 되돌리지 않는다.
+          await page.waitForTimeout(350);
+          expect(await tooltip(page).count()).toBe(count);
+        }
+      }
     }
+  });
+
+  it("이유에 링크가 들어 있어도 오류 없이 그린다", async () => {
+    const page = await open();
+    expect(await description(page.getByRole("group", { name: "링크가 든 이유" }))).toBe(`${REASON} 안내`);
+  });
+
+  it("className으로 폭을 채우고, 다른 이름이 없으면 자리 글로 부른다", async () => {
+    const page = await open();
+    // 입력칸 자체는 테두리 상자의 안쪽 여백만큼 좁다.
+    expect((await page.getByRole("textbox", { name: "채우는 칸" }).boundingBox()).width).toBeGreaterThan(360);
+    expect(await page.getByRole("group", { name: "자리 글" }).count()).toBe(1);
   });
 
   it("마우스로 누른 뒤 치우면 남지 않는다", async () => {
@@ -376,6 +392,26 @@ describe("ActionToast의 포커스", () => {
     expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
   });
 
+  it.each(["올리기 확인", "입력 뒤 알림", "알림 뒤 알림"])("%s: 누른 버튼이 사라지면 새 알림의 버튼으로, 닫으면 처음 버튼으로 돌아간다", async (name) => {
+    const page = await open();
+    await button(page, name).press("Enter");
+    await toast(page).getByRole("button", { name: "올리기" }).press("Enter");
+    await toast(page).getByText("올렸어요").last().waitFor();
+    await expectFocus(page, "실행 취소");
+    await page.keyboard.press("Escape");
+    await expectFocus(page, name);
+  });
+
+  it("바깥에서 일하는 동안 알림이 바뀌면 포커스를 가져가지 않는다", async () => {
+    const page = await open();
+    await button(page, "알림 뒤 알림").press("Enter");
+    await toast(page).getByRole("button", { name: "올리기" }).press("Enter");
+    await page.getByLabel("다른 칸").click();
+    await toast(page).getByText("올렸어요").last().waitFor();
+    await page.waitForTimeout(100);
+    await expectFocus(page, "다른 칸");
+  });
+
   it("떠 있던 알림이 확인으로 바뀌면 확인을 연 자리로 돌아간다", async () => {
     const page = await open();
     await button(page, "새 버전 알림").press("Enter");
@@ -401,6 +437,8 @@ describe("ActionToast의 포커스", () => {
     await expect.poll(placeholder).toBe("메모");
     await page.getByLabel("다른 칸").click();
     await page.keyboard.type("쓰던 글");
+    // 다른 칸에 갔다가 돌아와 닫으면 그 칸으로 돌아간다.
+    await toast(page).getByRole("button", { name: "취소" }).focus();
     await page.keyboard.press("Escape");
     await toast(page).waitFor({ state: "detached" });
     await expectFocus(page, "다른 칸");
