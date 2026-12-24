@@ -6,10 +6,21 @@
 
 - `LoadingOverlay`: 빈 폼을 그려 둔 채 그 위를 반투명한 덮개와 스피너로 덮는다. 덮인 동안 내용을 누르거나 포커스할 수 없고, 0.2초 안에 끝나면 덮개를 그리지 않는다.
 - `Modal`, `StandardModal`, `Drawer`, `BottomSheet`, `ResponsiveOverlay`의 `loading`과 `loadingMessage`: 본문만 덮는다. 닫기 버튼과 취소는 그대로 쓸 수 있고, `StandardModal`의 주 액션은 비활성이 된다.
+- 문서 [화면 구성](docs/patterns.md): 설명 글, 버튼, 쓸 수 없는 설정, 재확인, 안내 메시지, 배지, 로딩을 화면에 놓는 기준. `npx @thewrong/ui docs patterns`로도 본다.
 
 ### `terminal` 테마
 
 - 로딩 덮개는 흐림 대신 점무늬로 덮고, 테두리 있는 상자에 스피너와 문구를 담는다.
+
+### 고친 것
+
+- 모달 위에 띄운 확인에서 두 모달을 한꺼번에 닫으면 포커스가 사라지던 것을 고쳤다. 처음에 모달을 연 버튼으로 돌아간다. `ModalSubView`와 그 위의 확인을 함께 닫을 때도 같다.
+
+### 앱에서 바꿀 것
+
+꼭 바꿔야 하는 것은 없다. 권하는 방법이 하나 달라졌다.
+
+- 지우거나 버리는 확인은 모달 위라도 `ActionToast` 대신 `StandardModal`로 묻는다. `ActionToast`는 잃는 것이 없는 짧은 질문에 쓴다.
 
 ## 0.16.1
 

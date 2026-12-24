@@ -27,13 +27,15 @@ import { Modal } from "@thewrong/ui/modal";
 - 상태 prop은 `open`과 `onOpenChange`, `value`와 `onValueChange`, `checked`와 `onCheckedChange`다.
 - 폼을 제출하는 `Button`에는 `type="submit"`을 준다. 기본값은 `"button"`이다.
 - 라벨과 오류 메시지는 `Field`와 `FieldMessage`로 붙인다. `id`를 직접 잇지 않아도 된다.
-- 모달 위에 모달을 쌓지 않는다. `ModalSubView`나 `ActionToast`를 쓴다.
+- 지우거나 버리는 확인은 `StandardModal`로 묻는다. 모달 위에는 이 확인만 띄우고, 편집 화면은 `ModalSubView`로 넘긴다.
+- 화면을 짜기 전에 [화면 구성](docs/patterns.md)을 읽는다. 설명 글을 어디에 둘지, 꺼진 버튼을 어떻게 알릴지가 있다.
 - 강조색과 컴포넌트 모양은 `npx @thewrong/ui theme`으로, 그 밖의 색은 토큰을 덮어써서 바꾼다. 컴포넌트 하나의 폭과 여백만 `className`으로 바꾼다.
 
 ## 공통 문서
 
 - [이름 규칙](docs/conventions.md): 상태·값·크기 prop의 공통 이름과 이전 이름
 - [컴포넌트 고르기](docs/choosing.md): 비슷한 컴포넌트 중 무엇을 쓸지와 지켜야 할 제약
+- [화면 구성](docs/patterns.md): 설명 글, 버튼, 재확인, 안내 메시지, 배지, 로딩을 화면에 놓는 기준
 - [스타일과 테마](docs/theming.md): 테마 만들기, 토큰 덮어쓰기, 다크 모드, 내장 테마, 내 Tailwind에서 쓰기
 
 ## 폼

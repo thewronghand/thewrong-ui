@@ -63,7 +63,7 @@ export const modalSurface = ({ isOpen, open = isOpen, bodyPadded = false, ...pro
  *
  * **레이어드 오버레이**: ESC/백드롭은 `overlayStack`에서 자신이 top일 때만 반응한다.
  * ActionToast나 열린 ModalSubView가 위에 떠 있으면 자동으로 양보된다.
- * 모달 위에 또 모달을 쌓는 대신 ModalSubView(푸시 네비)나 ActionToast(재확인)로 푸는 것을 권장.
+ * 편집 화면은 모달 위에 쌓지 않고 ModalSubView로 넘긴다. 잃는 것이 있는 확인만 모달 위에 StandardModal로 띄운다.
  *
  * **포커스 트랩**: `aria-controls`로 연결된 Floating UI 포털 또는 `data-focus-trap-layer`가
  * 붙은 포털만 부유 레이어로 인정한다. 연결을 알 수 없는 포털의 Tab은 모달로 돌아오므로
