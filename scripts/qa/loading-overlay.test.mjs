@@ -360,6 +360,69 @@ for (const opener of ["안의 저장", "밖의 저장"]) {
   });
 }
 
+// 저장한 뒤 바뀐 것이 없으면 버튼은 로딩이 끝나도 비활성이다. 상관없는 B가 가져가면 안 된다.
+for (const opener of ["안의 한 번 저장", "밖의 한 번 저장"]) {
+  it.each([[["A", "B"]], [["B", "A"]]])(`${opener} 버튼이 끝난 뒤에도 비활성이면 A의 첫 칸으로 간다 (%s 순서로 끝남)`, async (order) => {
+    const page = await open(undefined, "?two");
+    await page.evaluate(() => window.setLoadingB(true));
+    await cover(page.getByTestId("b")).waitFor();
+    await page.getByRole("button", { name: opener }).click();
+    await cover(page.getByTestId("a")).waitFor();
+    for (const name of order) {
+      await page.evaluate((key) => window[key](false), `setLoading${name}`);
+      await cover(page.getByTestId(name.toLowerCase())).waitFor({ state: "detached" });
+    }
+    expect(await focused(page)).toBe("A 칸");
+  });
+}
+
+it.each([
+  ["비활성으로 남으면", "?two"],
+  ["비활성으로 남으면", "?two&b-first"],
+  ["사라지면", "?two&gone"],
+  ["사라지면", "?two&gone&b-first"],
+])("함께 켠 두 덮개가 끝난 뒤 누른 버튼이 %s 그 버튼이 있던 A의 첫 칸으로 간다 (%s)", async (_, search) => {
+  const page = await open(undefined, search);
+  await page.getByRole("button", { name: "모두 한 번 저장" }).click();
+  await cover(page.getByTestId("a")).waitFor();
+  await page.evaluate(() => {
+    window.setLoadingA(false);
+    window.setLoadingB(false);
+  });
+  await expect.poll(() => cover(page).count()).toBe(0);
+  expect(await focused(page)).toBe("A 칸");
+});
+
+it.each(["?two", "?two&b-first"])("함께 켠 두 로딩 가운데 버튼을 막은 쪽이 끝나면 그 버튼으로 돌아온다 (%s)", async (search) => {
+  const page = await open(undefined, search);
+  const opener = page.getByRole("button", { name: "둘 다 불러오기" });
+  for (const order of [["A", "B"], ["B", "A"]]) {
+    await opener.press("Enter");
+    await cover(page.getByTestId("b")).waitFor();
+    for (const name of order) {
+      await page.evaluate((key) => window[key](false), `setLoading${name}`);
+      await cover(page.getByTestId(name.toLowerCase())).waitFor({ state: "detached" });
+      expect(await focused(page)).toBe(name === "B" || order[0] === "B" ? "둘 다 불러오기" : "덮개");
+    }
+  }
+});
+
+it("모달의 주 액션이 끝난 뒤에도 비활성이면 본문의 첫 칸으로 가고, 안쪽 덮개가 끝나도 그대로다", async () => {
+  const page = await open(undefined, "?two");
+  await page.getByRole("button", { name: "모달", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await page.evaluate(() => window.setLoadingB(true));
+  await cover(dialog.getByTestId("b")).waitFor();
+  await dialog.getByRole("button", { name: "모달 저장" }).click();
+  await expect.poll(() => cover(dialog).count()).toBe(2);
+  await setLoading(page, false);
+  await expect.poll(() => cover(dialog).count()).toBe(1);
+  expect(await focused(page)).toBe("이름");
+  await page.evaluate(() => window.setLoadingB(false));
+  await expect.poll(() => cover(dialog).count()).toBe(0);
+  expect(await focused(page)).toBe("이름");
+});
+
 it("기다리는 동안 뜬 액션 토스트를 로딩이 끝난 뒤에 닫아도 쓰던 칸으로 간다", async () => {
   const page = await open();
   await page.getByRole("button", { name: "모달 form", exact: true }).click();

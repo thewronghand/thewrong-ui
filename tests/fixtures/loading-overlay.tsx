@@ -141,25 +141,56 @@ function Page() {
   );
 }
 
-/** 덮개가 둘인 화면. A의 로딩은 확인 모달을 거쳐 시작한다. */
+/** 덮개가 둘인 화면. "저장"은 확인 모달을 거치고, "한 번 저장"은 끝난 뒤에도 비활성이거나(`?two`) 사라진다(`?two&gone`). */
 function TwoOverlays() {
   const [isLoadingA, setIsLoadingA] = useState(false);
   const [isLoadingB, setIsLoadingB] = useState(false);
+  const [isLoadingModal, setIsLoadingModal] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
   const [isAsking, setIsAsking] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
   window.setLoadingA = setIsLoadingA;
   window.setLoadingB = setIsLoadingB;
+  window.setLoading = (next) => setIsLoadingModal(!!next);
+  const saveOnce = (hasB = false) => {
+    setIsSaved(true);
+    setIsLoadingA(true);
+    if (hasB) setIsLoadingB(true);
+  };
+  // 함께 덮일 때 앞에 놓인 덮개부터 처리된다.
+  const isBFirst = location.search.includes("b-first");
+  const isGone = isSaved && location.search.includes("gone");
+  const b = (
+    <LoadingOverlay loading={isLoadingB} data-testid="b">
+      <input aria-label="B 칸" />
+      <div style={{ height: 80 }} />
+    </LoadingOverlay>
+  );
   return (
     <div data-ready="">
+      <button type="button" onClick={() => setIsOpen(true)}>모달</button>
       <button type="button" disabled={isLoadingA} onClick={() => setIsAsking(true)}>밖의 저장</button>
+      <button type="button" disabled={isLoadingA || isSaved} onClick={() => saveOnce()}>밖의 한 번 저장</button>
+      <button type="button" disabled={isLoadingB} onClick={() => { setIsLoadingA(true); setIsLoadingB(true); }}>둘 다 불러오기</button>
+      {!isOpen && isBFirst && b}
       <LoadingOverlay loading={isLoadingA} data-testid="a">
         <input aria-label="A 칸" />
         <button type="button" disabled={isLoadingA} onClick={() => setIsAsking(true)}>안의 저장</button>
+        {!isGone && <button type="button" disabled={isLoadingA || isSaved} onClick={() => saveOnce()}>안의 한 번 저장</button>}
+        {!isGone && <button type="button" disabled={isLoadingA || isSaved} onClick={() => saveOnce(true)}>모두 한 번 저장</button>}
         <div style={{ height: 80 }} />
       </LoadingOverlay>
-      <LoadingOverlay loading={isLoadingB} data-testid="b">
-        <input aria-label="B 칸" />
-        <div style={{ height: 80 }} />
-      </LoadingOverlay>
+      {!isOpen && !isBFirst && b}
+      <StandardModal
+        open={isOpen}
+        onOpenChange={setIsOpen}
+        title="고객"
+        loading={isLoadingModal}
+        primaryAction={{ label: "모달 저장", disabled: isSaved, onClick: () => { setIsSaved(true); setIsLoadingModal(true); } }}
+      >
+        <input aria-label="이름" />
+        {isOpen && b}
+      </StandardModal>
       <Modal open={isAsking} onOpenChange={setIsAsking} title="저장 확인">
         <button type="button" onClick={() => { setIsAsking(false); setIsLoadingA(true); }}>확인</button>
       </Modal>
@@ -170,4 +201,4 @@ function TwoOverlays() {
 const style = document.createElement("style");
 style.textContent = buildThemeCss(terminal).css;
 document.head.append(style);
-createRoot(document.getElementById("root")!).render(<StrictMode>{location.search === "?two" ? <TwoOverlays /> : <Page />}</StrictMode>);
+createRoot(document.getElementById("root")!).render(<StrictMode>{location.search.startsWith("?two") ? <TwoOverlays /> : <Page />}</StrictMode>);

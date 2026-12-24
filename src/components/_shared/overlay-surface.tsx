@@ -226,7 +226,7 @@ export function OverlaySurface({
                   {children}
                 </div>
                 {/* 스크롤 영역 밖에 두어 본문이 길어도 스피너가 보이는 영역의 가운데에 놓인다. */}
-                {loading !== undefined && <LoadingCover loading={loading} message={loadingMessage} content={body} initialFocus={initialFocus} />}
+                {loading !== undefined && <LoadingCover loading={loading} message={loadingMessage} content={body} coversDialog initialFocus={initialFocus} />}
                 {subView}
               </div>
               {footer && <div {...form.slots.footer} className="shrink-0">{footer}</div>}

@@ -163,7 +163,7 @@ function announceBlocked(element: HTMLElement) {
  * 포커스를 돌려준다. 받지 못하면 덮고 있는 쪽이 맡았다가 나중에 돌려주도록 알린다.
  * 요소가 받았거나, 받은 요소가 다른 곳으로 넘겼거나, 덮개가 맡았으면 true다.
  */
-export function returnFocus(element: HTMLElement): boolean {
+function returnFocus(element: HTMLElement): boolean {
   const before = document.activeElement;
   element.focus({ preventScroll: true });
   if (document.activeElement === element || document.activeElement !== before) return true;
