@@ -59,7 +59,7 @@ describe("Tooltip으로 알리는 꺼진 이유", () => {
   it.skipIf(engine === "firefox")("터치로 누르면 열리고 다시 누르거나 바깥을 누르면 닫힌다", async () => {
     const page = await open({ hasTouch: true });
     // Playwright는 aria-disabled인 요소가 켜지기를 기다리므로 force로 누른다.
-    for (const name of ["내보내기", "가사 포함", "목록"]) {
+    for (const name of ["내보내기", "가사 포함", "목록", "긴 글"]) {
       const group = page.getByRole("group", { name, exact: true });
       await group.tap({ force: true });
       await tooltip(page).waitFor();

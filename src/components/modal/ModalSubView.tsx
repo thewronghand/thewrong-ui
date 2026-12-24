@@ -114,6 +114,11 @@ export function ModalSubView({
     useContext(ModalFocusTrapContext);
   const enabled = open && parentOpen;
 
+  // 퇴장 모션으로 남은 시트로 포커스가 돌아가면 시트와 함께 사라진다.
+  useLayoutEffect(() => {
+    if (sheet) sheet.inert = !open;
+  }, [sheet, open]);
+
   // 표시 전에 부모 설명 연결을 해제하고 포커스 소유권도 서브뷰에 넘긴다.
   useLayoutEffect(() => {
     if (!enabled) return;

@@ -10,7 +10,7 @@ import KindsExample from "./examples/kinds";
  *
  * - `toast.success` / `toast.error` / `toast.loading` / `toast`(blank=info)
  * - 데스크탑 bottom-center / 모바일 top-center, 3초 자동 dismiss
- * - **사용자 결정이 필요한 토스트**(확인/취소·입력)는 Toast가 아니라 `ActionToast`를 쓸 것.
+ * - **답이 필요한 짧은 질문**(선택·입력)은 `ActionToast`, 지우거나 버리는 확인은 `StandardModal`을 쓸 것.
  *
  * (Storybook preview에 ToastProvider가 마운트돼 있어 바로 동작한다.)
  */

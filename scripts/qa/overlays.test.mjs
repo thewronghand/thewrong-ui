@@ -134,6 +134,20 @@ describe("모달 위의 확인", () => {
       }
       await page.close();
     });
+
+  for (const place of ["앞", "뒤"])
+    for (const variant of ["full", "drawer"])
+      it(`확인이 ${place}에 있는 ${variant} 서브뷰를 확인과 함께 닫으면 서브뷰를 연 버튼으로 포커스가 돌아간다`, async () => {
+        const page = await open(DESKTOP);
+        await press(page, `확인이 ${place}에 있는 ${variant} 서브뷰`);
+        await press(page, "편집하기");
+        await press(page, "그만두기");
+        await click(page, "버리기");
+        await page.locator('[data-ui="modal-sub-view"]').waitFor({ state: "detached" });
+        await expect.poll(() => page.getByRole("dialog").count()).toBe(1);
+        expect(await focused(page)).toBe("편집하기");
+        await page.close();
+      });
 });
 
 describe("움직임", () => {

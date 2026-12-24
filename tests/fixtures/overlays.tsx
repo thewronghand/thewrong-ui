@@ -72,6 +72,42 @@ function Discard({ place }: { place: "앞" | "뒤" | "안" }) {
   );
 }
 
+/** 서브뷰 위에 확인을 띄우고 둘만 닫는다. 바깥 모달은 남는다. */
+function DiscardSubView({ place, variant }: { place: "앞" | "뒤"; variant: "full" | "drawer" }) {
+  const [open, setOpen] = useState(false);
+  const [isSubOpen, setIsSubOpen] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const confirm = (
+    <StandardModal
+      open={asking}
+      onOpenChange={setAsking}
+      title="버리기 확인"
+      primaryAction={{ label: "버리기", variant: "danger", onClick: () => { setAsking(false); setIsSubOpen(false); } }}
+    >
+      사라집니다.
+    </StandardModal>
+  );
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>{`확인이 ${place}에 있는 ${variant} 서브뷰`}</Button>
+      {place === "앞" && confirm}
+      <Modal
+        open={open}
+        onOpenChange={setOpen}
+        title="바깥"
+        subView={
+          <ModalSubView open={isSubOpen} onOpenChange={setIsSubOpen} title="편집" variant={variant}>
+            <Button onClick={() => setAsking(true)}>그만두기</Button>
+          </ModalSubView>
+        }
+      >
+        <div style={{ height: 200 }}><Button onClick={() => setIsSubOpen(true)}>편집하기</Button></div>
+      </Modal>
+      {place === "뒤" && confirm}
+    </>
+  );
+}
+
 function Page() {
   const [isSubOpen, setIsSubOpen] = useState(false);
   return (
@@ -90,6 +126,7 @@ function Page() {
         </Opener>
       ))}
       {(["앞", "뒤", "안"] as const).map((place) => <Discard key={place} place={place} />)}
+      {(["앞", "뒤"] as const).flatMap((place) => (["full", "drawer"] as const).map((variant) => <DiscardSubView key={place + variant} place={place} variant={variant} />))}
       <Opener name="서브뷰 드로어">
         {(overlay) => (
           <Drawer {...overlay} title="드로어" subView={<ModalSubView open={isSubOpen} onOpenChange={setIsSubOpen} title="서브뷰">안쪽</ModalSubView>}>

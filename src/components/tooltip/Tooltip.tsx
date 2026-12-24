@@ -10,7 +10,7 @@ import {
   useHover,
   useInteractions,
 } from "@floating-ui/react";
-import { type FocusEvent, type MouseEvent, type ReactNode, useId, useLayoutEffect, useState } from "react";
+import { type FocusEvent, type MouseEvent, type PointerEvent, type ReactNode, useId, useLayoutEffect, useState } from "react";
 
 import { FloatingPortal } from "@/components/_shared/floating-portal";
 import { slot } from "@/components/_shared/slot";
@@ -211,6 +211,12 @@ export function Tooltip({
               onBlur: () => setFocused(null),
               // 꺼진 버튼을 누른 것이므로 이유만 열고, 누를 수 있는 행이나 카드에는 알리지 않는다.
               onClick: isOff ? (event: MouseEvent) => event.stopPropagation() : undefined,
+              // 스크롤하도록 남긴 꺼진 textarea에서는 click이 오지 않는다. 스크롤하면 pointercancel이 온다.
+              onPointerUp: isOff
+                ? (event: PointerEvent) => {
+                    if (event.pointerType === "touch" && (event.target as Element).matches("textarea")) setIsOpen((open) => !open);
+                  }
+                : undefined,
             })
           : {})}
         {...(isOff

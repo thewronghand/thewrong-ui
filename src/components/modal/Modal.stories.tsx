@@ -222,6 +222,7 @@ export const Standard_삭제_danger: Story = {
   ),
   render: () => {
     const [open, setOpen] = useState(false);
+    const cancelRef = useRef<HTMLButtonElement>(null);
     return (
       <>
         <Button variant="danger" onClick={() => setOpen(true)}>
@@ -231,15 +232,17 @@ export const Standard_삭제_danger: Story = {
           isOpen={open}
           onClose={() => setOpen(false)}
           title="역할 삭제"
+          initialFocus={cancelRef}
+          describedBy="delete-role-result"
           primaryAction={{
             label: "삭제",
             variant: "danger",
             leadingIcon: <Trash2 className="h-4 w-4" />,
             onClick: () => setOpen(false),
           }}
-          secondaryAction={{ label: "취소", onClick: () => setOpen(false) }}
+          secondaryAction={{ label: "취소", onClick: () => setOpen(false), ref: cancelRef }}
         >
-          <span className="text-sm text-fg-default">
+          <span id="delete-role-result" className="text-sm text-fg-default">
             이 역할을 삭제하면 되돌릴 수 없어요.
           </span>
         </StandardModal>
