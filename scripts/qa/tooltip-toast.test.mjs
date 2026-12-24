@@ -417,6 +417,30 @@ describe("ActionToast의 포커스", () => {
     await expectFocus(page, name);
   });
 
+  it("버튼의 글만 바뀌면 포커스와 누르던 것이 그대로 이어진다", async () => {
+    const page = await open();
+    const undo = (left) => toast(page).getByRole("button", { name: `실행 취소 (${left})` });
+    const picked = page.getByLabel("고른 것");
+    await button(page, "줄어드는 글").press("Enter");
+    await undo(2).focus();
+    await undo(1).waitFor();
+    await expectFocus(page, "실행 취소 (1)");
+    await page.keyboard.press("Enter");
+    await expect.poll(() => picked.textContent()).toBe("실행 취소");
+    await toast(page).waitFor({ state: "detached" });
+
+    await button(page, "지우기 확인").press("Enter");
+    await toast(page).getByRole("button", { name: "취소" }).click();
+    await expect.poll(() => picked.textContent()).toBe("취소");
+    await toast(page).waitFor({ state: "detached" });
+    await button(page, "줄어드는 글").press("Enter");
+    await undo(2).hover();
+    await page.mouse.down();
+    await undo(1).waitFor();
+    await page.mouse.up();
+    await expect.poll(() => picked.textContent()).toBe("실행 취소");
+  });
+
   it("바깥에서 일하는 동안 알림이 바뀌면 포커스를 가져가지 않는다", async () => {
     const page = await open();
     await button(page, "알림 뒤 알림").press("Enter");

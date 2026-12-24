@@ -356,8 +356,7 @@ function ActionToastView({
       <div className={wrapperClassName}>
         {actions.map((action, idx) => (
           <Button
-            // 다른 토스트로 바뀌면 새 버튼으로 그린다. 앞 질문의 버튼에 있던 포커스가 새 질문의 답에 남지 않는다.
-            key={typeof action.label === "string" ? `${idx}-${action.label}` : idx}
+            key={idx}
             variant={action.variant}
             appearance={action.appearance}
             size={action.size ?? buttonSize}

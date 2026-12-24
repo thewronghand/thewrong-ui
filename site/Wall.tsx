@@ -138,7 +138,7 @@ function Checkout() {
   const [pay, setPay] = useState("card");
   const [area, setArea] = useState("seoul");
   return (
-    <Card title="Payment" description="Choose where to ship and how to pay." headerAction={<InfoTooltip content="We never store payment details." />} footer={<Button display="block">Pay $48.00</Button>}>
+    <Card title="Payment" description="Choose where to ship and how to pay." headerAction={<InfoTooltip aria-label="Payment help" content="We never store payment details." />} footer={<Button display="block">Pay $48.00</Button>}>
       <Col gap="gap-4">
         <Field label="Ship to"><Select options={[{ value: "seoul", label: "10 Seongsui-ro, Seoul" }, { value: "busan", label: "5 Centum-ro, Busan" }]} value={area} onValueChange={(v) => setArea(String(v))} size="small" /></Field>
         <Radio.Group aria-label="Payment method">

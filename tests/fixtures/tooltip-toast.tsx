@@ -175,6 +175,19 @@ function Toasts() {
       });
     show(false);
   };
+  /** 떠 있는 동안 버튼의 글만 바뀐다. */
+  const countDown = () => {
+    const show = (left: number) =>
+      showActionToast({
+        message: "보관함으로 옮겼습니다.",
+        actions: [
+          { label: "닫기", variant: "tertiary", onClick: () => {} },
+          { label: `실행 취소 (${left})`, onClick: () => setLog("실행 취소") },
+        ],
+      });
+    show(2);
+    setTimeout(() => show(1), 1500);
+  };
   const long = "지운 뒤에는 되돌릴 수 없습니다. 이 곡으로 만든 영상과 가사, 연습 기록도 함께 지워집니다. 계속할까요?";
   return (
     <section aria-label="확인" className="flex flex-wrap gap-4 p-4">
@@ -184,6 +197,7 @@ function Toasts() {
       <Button onClick={() => busy({ keepsCancel: true })}>처리 중</Button>
       <Button onClick={() => busy({ keepsCancel: true, backdrop: false })}>처리 중 알림</Button>
       <Button onClick={() => busy({ keepsCancel: false })}>모두 꺼짐</Button>
+      <Button onClick={() => countDown()}>줄어드는 글</Button>
       <Button onClick={() => work({})}>올리기 확인</Button>
       <Button onClick={() => work({ input: { type: "text", placeholder: "제목" } })}>입력 뒤 알림</Button>
       <Button onClick={() => work({ backdrop: false })}>알림 뒤 알림</Button>

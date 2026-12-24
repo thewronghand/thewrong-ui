@@ -17,6 +17,7 @@ import { showActionToast, dismissActionToast, isActionToastActive } from "@thewr
 - 앱 루트에 `ToastProvider`가 있어야 한다.
 - 안에 `Select`, `Popover`, `DatePicker` 같은 떠 있는 패널을 넣지 않는다. 시트 아래로 깔린다.
 - 열리면 포커스가 입력칸이나 첫 버튼으로 가고, 닫히면 원래 자리로 돌아온다. 바로 Enter를 눌러도 하던 일이 바뀌지 않도록 첫 버튼에 취소를 둔다.
+- 떠 있는 토스트를 다시 불러 글을 바꾸면 포커스는 누른 버튼의 자리에 남는다. 다른 질문으로 이어 갈 때는 `closeOnClick`을 끄지 않는다. 앞 토스트가 닫히고 새 질문의 첫 버튼으로 포커스가 간다.
 - `backdrop: false`는 하던 일을 막지 않는 알림이라, 입력칸이 있을 때만 포커스를 옮기고 가두지 않는다. 사용자가 들어와 닫으면 들어오기 전 자리로 돌아간다.
 - `Popover` 안에서 열면 팝오버가 닫힐 때 돌아갈 자리도 사라진다. `Menu`에서 열면 메뉴 버튼으로 돌아간다.
 
