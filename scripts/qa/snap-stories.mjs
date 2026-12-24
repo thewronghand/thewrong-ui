@@ -8,13 +8,17 @@
  * 사용:
  *   node scripts/qa/snap-stories.mjs --port 6108 --out <dir> \
  *     [--mode light|dark|both] [--viewport desktop|mobile|both] [--filter <substr>] \
+ *     [--theme <이름>[,<이름>...]|all] \
  *     [--emulate-scheme] [--concurrency 4] [--allow-failures] [--keep]
  *
  * 저장 위치: <out>/<mode>/<viewport>/<story-id>.png
+ *   기본(default)이 아닌 테마는 <out>/<theme>/<mode>/<viewport>/에 저장한다.
  *   index.json 확인 후 선택된 출력 폴더의 기존 PNG를 지운다. --filter를 주면 해당 스토리만 지우고,
  *   --keep을 주면 보존한다.
  *   오버레이 계열(모달·드로어·토스트·셀렉트 패널 등)은 닫힌 상태만 찍히므로,
  *   스토리 루트의 첫 버튼/트리거를 한 번 클릭한 열린 상태를 <story-id>-open.png로 추가 저장한다.
+ *
+ * 테마: --theme을 주지 않으면 default만 찍는다. all은 default와 모든 테마를 찍는다.
  *
  * 다크: URL globals(colorMode:dark)로 `.dark` 클래스를 켠다.
  *   --emulate-scheme을 주면 prefers-color-scheme: dark도 함께 에뮬레이트한다
@@ -23,8 +27,8 @@
  * 안정화: prefers-reduced-motion: reduce 에뮬레이트, CSS transition·animation 정지,
  *   캐럿 숨김, 웹폰트 로드(document.fonts.ready) 대기 후 촬영.
  *
- * 실패한 스토리는 건너뛰고 <out>/failures-<mode>-<viewport>.json에 남긴 뒤 종료 코드 1을
- * 반환한다. 실패를 허용하려면 --allow-failures를 명시한다.
+ * 실패한 스토리는 건너뛰고 <out>/failures-<mode>-<viewport>.json(default가 아닌 테마는
+ * failures-<theme>-<mode>-<viewport>.json)에 남긴 뒤 종료 코드 1을 반환한다. 실패를 허용하려면 --allow-failures를 명시한다.
  *
  * 브라우저: 레포 playwright가 요구하는 빌드가 없으면
  *   ~/Library/Caches/ms-playwright/chromium_headless_shell-* 중 최신을 executablePath로 쓴다.
@@ -35,11 +39,39 @@ import {
   existsSync,
   mkdirSync,
   readdirSync,
+  readFileSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+/** Storybook의 테마 도구 막대에 있는 이름. 없는 이름은 기본 모양으로 찍히므로 미리 막는다. */
+function themeNames() {
+  const src = fileURLToPath(new URL("../../src/", import.meta.url));
+  const css = readdirSync(join(src, "styles/themes"))
+    .filter((name) => name.endsWith(".css") && name !== "index.css")
+    .map((name) => name.slice(0, -".css".length));
+  const defined = [
+    ...readFileSync(join(src, "themes/index.ts"), "utf8").matchAll(
+      /^export const (\w+) = defineTheme\(/gm,
+    ),
+  ].map((match) => match[1]);
+  return ["default", ...css, ...defined];
+}
+
+function parseThemes(value) {
+  const known = themeNames();
+  if (value === "all") return known;
+  const names = [...new Set((value ?? "").split(","))];
+  const unknown = names.filter((name) => !known.includes(name));
+  if (unknown.length > 0)
+    throw new Error(
+      `--theme에 없는 테마: ${unknown.join(", ") || "(빈 값)"}. 쓸 수 있는 이름: all, ${known.join(", ")}`,
+    );
+  return names;
+}
 
 function parseArgs(argv) {
   const args = {
@@ -47,6 +79,7 @@ function parseArgs(argv) {
     out: null,
     mode: "both",
     viewport: "both",
+    themes: ["default"],
     filter: null,
     emulateScheme: false,
     concurrency: 4,
@@ -60,6 +93,7 @@ function parseArgs(argv) {
     else if (a === "--out") args.out = next();
     else if (a === "--mode") args.mode = next();
     else if (a === "--viewport") args.viewport = next();
+    else if (a === "--theme") args.themes = parseThemes(next());
     else if (a === "--filter") args.filter = next();
     else if (a === "--emulate-scheme") args.emulateScheme = true;
     else if (a === "--concurrency") args.concurrency = Number(next());
@@ -153,10 +187,10 @@ async function waitForStory(page) {
   await page.waitForTimeout(300);
 }
 
-async function snapOne(context, base, story, mode, outDir, isOverlay) {
+async function snapOne(context, base, story, { mode, theme }, outDir, isOverlay) {
   const page = await context.newPage();
   try {
-    const url = `${base}/iframe.html?id=${encodeURIComponent(story.id)}&viewMode=story&globals=colorMode:${mode}`;
+    const url = `${base}/iframe.html?id=${encodeURIComponent(story.id)}&viewMode=story&globals=colorMode:${mode};theme:${theme}`;
     await page.goto(url, { waitUntil: "load", timeout: 30000 });
     await page.addStyleTag({ content: FREEZE_CSS });
     await waitForStory(page);
@@ -201,6 +235,17 @@ async function main() {
   const modes = args.mode === "both" ? ["light", "dark"] : [args.mode];
   const viewports =
     args.viewport === "both" ? ["desktop", "mobile"] : [args.viewport];
+  const shots = args.themes.flatMap((theme) =>
+    modes.flatMap((mode) =>
+      viewports.map((vp) => ({
+        theme,
+        mode,
+        vp,
+        outDir: join(args.out, theme === "default" ? "" : theme, mode, vp),
+        label: [theme === "default" ? [] : theme, mode, vp].flat(),
+      })),
+    ),
+  );
   const base = `http://localhost:${args.port}`;
   const res = await fetch(`${base}/index.json`);
   if (!res.ok) throw new Error(`index.json 응답 ${res.status}`);
@@ -220,70 +265,65 @@ async function main() {
     const selectedPngs = new Set(
       stories.flatMap(({ id }) => [`${id}.png`, `${id}-open.png`]),
     );
-    for (const mode of modes) {
-      for (const vp of viewports) {
-        const outDir = join(args.out, mode, vp);
-        mkdirSync(outDir, { recursive: true });
-        if (!args.keep) {
-          for (const entry of readdirSync(outDir, { withFileTypes: true })) {
-            if (
-              entry.isFile() &&
-              entry.name.endsWith(".png") &&
-              (!args.filter || selectedPngs.has(entry.name))
-            )
-              unlinkSync(join(outDir, entry.name));
-          }
-        }
+    for (const { outDir } of shots) {
+      mkdirSync(outDir, { recursive: true });
+      if (args.keep) continue;
+      for (const entry of readdirSync(outDir, { withFileTypes: true })) {
+        if (
+          entry.isFile() &&
+          entry.name.endsWith(".png") &&
+          (!args.filter || selectedPngs.has(entry.name))
+        )
+          unlinkSync(join(outDir, entry.name));
       }
     }
-    console.log("[snap] 주의: 다른 모드·뷰포트의 이전 failures JSON은 남는다.");
-    for (const mode of modes) {
-      for (const vp of viewports) {
-        const outDir = join(args.out, mode, vp);
-        const context = await browser.newContext({
-          viewport: VIEWPORTS[vp],
-          deviceScaleFactor: 1,
-          reducedMotion: "reduce",
-          colorScheme: mode === "dark" && args.emulateScheme ? "dark" : "light",
-        });
-        const failures = [];
-        let cursor = 0;
-        const worker = async () => {
-          while (cursor < stories.length) {
-            const story = stories[cursor++];
-            try {
-              await snapOne(
-                context,
-                base,
-                story,
-                mode,
-                outDir,
-                OVERLAY_TITLE.test(story.title),
-              );
-              total++;
-            } catch (err) {
-              failures.push({
-                id: story.id,
-                error: String(err?.message ?? err).split("\n")[0],
-              });
-            }
+    console.log(
+      "[snap] 주의: 다른 테마·모드·뷰포트의 이전 failures JSON은 남는다.",
+    );
+    for (const { theme, mode, vp, outDir, label } of shots) {
+      const context = await browser.newContext({
+        viewport: VIEWPORTS[vp],
+        deviceScaleFactor: 1,
+        reducedMotion: "reduce",
+        colorScheme: mode === "dark" && args.emulateScheme ? "dark" : "light",
+      });
+      const failures = [];
+      let cursor = 0;
+      const worker = async () => {
+        while (cursor < stories.length) {
+          const story = stories[cursor++];
+          try {
+            await snapOne(
+              context,
+              base,
+              story,
+              { mode, theme },
+              outDir,
+              OVERLAY_TITLE.test(story.title),
+            );
+            total++;
+          } catch (err) {
+            failures.push({
+              id: story.id,
+              error: String(err?.message ?? err).split("\n")[0],
+            });
           }
-        };
-        await Promise.all(
-          Array.from({ length: Math.max(1, args.concurrency) }, worker),
-        );
-        await context.close();
-        failures.sort((a, b) => a.id.localeCompare(b.id));
-        writeFileSync(
-          join(args.out, `failures-${mode}-${vp}.json`),
-          JSON.stringify(failures, null, 2),
-        );
-        failedTotal += failures.length;
-        console.log(
-          `[snap] ${mode}/${vp}: 스토리 ${stories.length}개 중 실패 ${failures.length}`,
-        );
-        for (const f of failures) console.log(`  - 실패 ${f.id}: ${f.error}`);
-      }
+        }
+      };
+      await Promise.all(
+        Array.from({ length: Math.max(1, args.concurrency) }, worker),
+      );
+      await context.close();
+      failures.sort((a, b) => a.id.localeCompare(b.id));
+      writeFileSync(
+        join(args.out, `failures-${label.join("-")}.json`),
+        JSON.stringify(failures, null, 2),
+      );
+      failedTotal += failures.length;
+      console.log(
+        `[snap] ${label.join("/")}: 스토리 ${stories.length}개 중 실패 ${failures.length}`,
+      );
+      for (const f of failures) console.log(`  - 실패 ${f.id}: ${f.error}`);
     }
   } finally {
     await browser.close();

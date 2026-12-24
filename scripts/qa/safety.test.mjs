@@ -1,9 +1,10 @@
 import { createServer } from "node:http";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import * as themes from "@/themes";
 
 let temp;
 beforeEach(() => { temp = mkdtempSync(join(tmpdir(), "ui-snap-test-")); });
@@ -77,6 +78,45 @@ describe("스크린샷 보존", () => {
     expect(failed.code).toBe(1);
     expect(failed.output).toContain("browser launch test");
     expect(readFileSync(file, "utf8")).toBe("원본");
+  }, 30000);
+});
+
+describe("테마별 스크린샷", () => {
+  const entries = { one: { type: "story", id: "one", title: "One" } };
+
+  it("고른 테마로 열어 테마 폴더에 저장하고 기본 테마의 자리는 그대로 둔다", async () => {
+    const opened = [];
+    const server = createServer((req, res) => {
+      const url = new URL(req.url, "http://localhost");
+      if (url.pathname === "/index.json") return res.end(JSON.stringify({ entries }));
+      if (url.pathname === "/iframe.html") opened.push(url.searchParams.get("globals"));
+      res.writeHead(200, { "content-type": "text/html" });
+      res.end('<body class="sb-show-main"><div id="storybook-root"><p>one</p></div></body>');
+    });
+    await new Promise((resolve) => server.listen(0, resolve));
+    const out = join(temp, "snaps");
+    try {
+      const result = await run(snapshotArgs(server.address().port, out, ["--theme", "default,terminal"]));
+      expect(result.output).toContain("스토리 2건 촬영, 실패 0건");
+      expect(result.code).toBe(0);
+    } finally {
+      await new Promise((resolve) => server.close(resolve));
+    }
+    expect(opened).toEqual(["colorMode:light;theme:default", "colorMode:light;theme:terminal"]);
+    expect(existsSync(join(out, "light", "desktop", "one.png"))).toBe(true);
+    expect(existsSync(join(out, "terminal", "light", "desktop", "one.png"))).toBe(true);
+    expect(existsSync(join(out, "failures-terminal-light-desktop.json"))).toBe(true);
+  }, 30000);
+
+  it("없는 테마는 찍기 전에 거부하고 쓸 수 있는 이름을 모두 알린다", async () => {
+    const { out, file } = sentinel();
+    for (const value of ["terminl", "terminal,", ""]) {
+      const result = await serveIndex(entries, (port) => run(snapshotArgs(port, out, ["--theme", value])));
+      expect(result.code).toBe(1);
+      expect(result.output).toContain("--theme에 없는 테마");
+      for (const name of ["default", "quiet", "high-contrast", ...Object.keys(themes)]) expect(result.output).toContain(name);
+      expect(readFileSync(file, "utf8")).toBe("원본");
+    }
   }, 30000);
 });
 
