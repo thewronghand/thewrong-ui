@@ -95,4 +95,4 @@
 - **`ModalSubView`의 내용은 부모 모달 본문보다 길지 않게 한다.** 서브뷰는 부모 시트를 덮는다.
 - **테이블을 여백 있는 상자에 넣지 않는다.** 테이블 자체 여백과 테두리가 겹친다. `bg-bg-surface rounded-lg overflow-hidden`으로만 감싼다.
 - **모달 안의 스크롤 영역이 Chrome에서 비어 보이면 `transform-[translateZ(0)]`를 준다.** Tailwind v4의 `transform-gpu`는 대체값으로 바뀔 수 있어 쓰지 않는다.
-- **떠 있는 컴포넌트(`Tooltip`, 피커)는 `className`을 받지 않는다.** 위치가 깨지지 않도록 막았다. 색은 토큰으로 바꾼다.
+- **떠 있는 상자(`Tooltip`, 피커)에는 `className`을 줄 수 없다.** 위치가 깨지지 않도록 막았다. 색은 토큰으로 바꾼다. `Tooltip`의 `className`은 감싼 요소에 붙는다.

@@ -103,17 +103,17 @@ export const 자동닫기와_직접해제: Story = {
 };
 
 export const 톤_danger: Story = {
-  parameters: story("위험 액션. tone='danger'면 좌측 아이콘이 빨간 경고로."),
+  parameters: story("급한 질문. tone='danger'면 좌측 아이콘이 빨간 경고로. 지우거나 버리는 확인은 `StandardModal`로 묻는다."),
   render: () => (
     <Button
       variant="danger"
       onClick={() =>
         showActionToast({
-          message: "정말 삭제할까요? 되돌릴 수 없어요.",
+          message: "연결이 끊겼어요. 다시 연결할까요?",
           tone: "danger",
           actions: [
-            { label: "취소", variant: "tertiary", appearance: "filled", onClick: () => {} },
-            { label: "삭제", variant: "danger", appearance: "filled", onClick: () => {} },
+            { label: "나중에", variant: "tertiary", appearance: "filled", onClick: () => {} },
+            { label: "다시 연결", variant: "primary", appearance: "filled", onClick: () => {} },
           ],
         })
       }

@@ -10,3 +10,4 @@ summary: 저장·취소·삭제 같은 일반 버튼과 버튼 모양 링크
 - 페이지 이동은 `as="a"`와 `href`로 쓴다.
 - 문장 속 링크 모양은 `appearance="link"`이며 `size`와 `display`를 무시한다. 기본 `<button>`은 줄 끝에서 통째로 넘어가므로 짧게 쓴다.
 - 결제·전송처럼 되돌릴 수 없는 작업에는 `clickThrottleMs`로 더블클릭을 막는다.
+- 꺼진 이유는 `Tooltip`으로 감싸 알린다.

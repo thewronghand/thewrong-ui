@@ -158,8 +158,11 @@ export interface UseFocusTrapOptions {
   canTrap?: () => boolean;
   trapFocus?: boolean;
   cover?: HTMLElement | null;
-  /** 열 때 지정한 컨테이너 내부 요소에 우선 포커스한다. */
-  initialFocus?: RefObject<HTMLElement | null>;
+  /**
+   * 열 때 지정한 컨테이너 내부 요소에 우선 포커스한다. `false`면 포커스를 옮기지 않는다. 사용자가 안으로 들어오면
+   * 들어오기 직전 요소를 기억했다가, 포커스가 안에 있는 채로 닫힐 때만 돌려준다.
+   */
+  initialFocus?: RefObject<HTMLElement | null> | false;
 }
 
 /** 고리에서 `reference` 다음(backward면 이전) DOM 위치의 요소. 그 방향에 없으면 처음·끝으로 감는다. */
@@ -240,6 +243,9 @@ function resolveReturnTarget(target: HTMLElement | null): HTMLElement | null {
  * 마지막으로 포커스됐던 요소, 컨테이너 첫 tabbable 순으로 되돌린다. 포커스 이동 도중에는
  * 잠시 body가 활성 요소가 되므로, 복구는 다음 태스크에서도 body일 때만 한다.
  *
+ * 열려 있는 채로 내용이 바뀌어 포커스가 사라졌으면 돌려받은 `focusInside`로 다시 넣는다(안에 있으면 그대로 둔다).
+ * 닫히기를 기다리지 않고 바로 돌려줘야 하면 `restoreFocus`를 부른다.
+ *
  * @example
  * const [sheet, setSheet] = useState<HTMLDivElement | null>(null);
  * useFocusTrap(sheet, { enabled: open });
@@ -253,19 +259,30 @@ export function useFocusTrap(
   const containerRef = useRef<HTMLElement | null>(null);
   const parentDialogRef = useRef<HTMLElement | null>(null);
   const wasEnabledRef = useRef(false);
+  const isPassive = initialFocus === false;
+  const wasPassiveRef = useRef(isPassive);
+  // 포커스가 안으로 들어온 뒤 사용자가 밖으로 나가지 않았는지. 포커스된 요소가 사라져 body가 되어도 참으로 남는다.
+  const isInsideRef = useRef(false);
   const canTrapRef = useRef(canTrap);
   canTrapRef.current = canTrap;
   const initialFocusRef = useRef(initialFocus);
   initialFocusRef.current = initialFocus;
 
   // 자식의 autoFocus가 커밋 중 실행되기 전에 열기 직전 포커스를 기억한다.
-  if (enabled && !wasEnabledRef.current && typeof document !== "undefined") {
+  // 포커스를 옮기지 않던 것이 열린 채 옮기는 것으로 바뀌면 그때가 새로 여는 때다.
+  if (
+    enabled &&
+    typeof document !== "undefined" &&
+    (!wasEnabledRef.current ||
+      (wasPassiveRef.current && !isPassive && !isInsideRef.current))
+  ) {
     previousFocusRef.current =
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
   }
   wasEnabledRef.current = enabled;
+  wasPassiveRef.current = isPassive;
 
   useEffect(() => {
     // 컨테이너가 빠지면 함께 비워 분리된 시트 DOM을 다음 열림까지 쥐고 있지 않는다.
@@ -278,6 +295,37 @@ export function useFocusTrap(
     if (!container && !enabled) previousFocusRef.current = null;
   }, [container, enabled]);
 
+  const restoreFocus = () => {
+    const current = containerRef.current;
+    const previous = resolveReturnTarget(previousFocusRef.current);
+    const active = document.activeElement;
+    if (initialFocusRef.current === false && !isInsideRef.current) return;
+    if (
+      active &&
+      active !== document.body &&
+      active.isConnected &&
+      !current?.contains(active) &&
+      !isFloatingLayer(active) &&
+      // 함께 닫힌 컨테이너에 남은 포커스는 곧 사라진다.
+      !findClosedContainer(active)
+    ) {
+      return;
+    }
+
+    const parentDialog = parentDialogRef.current;
+    if (
+      parentDialog?.isConnected &&
+      (!previous?.isConnected || !parentDialog.contains(previous))
+    ) {
+      const first = getTabbableElements(parentDialog).find(
+        (element) => !current?.contains(element),
+      );
+      (first ?? parentDialog).focus({ preventScroll: true });
+    } else if (previous?.isConnected) {
+      previous.focus({ preventScroll: true });
+    }
+  };
+
   useEffect(() => {
     if (!enabled) return;
     // 사라지는 도중에 다시 열렸거나 StrictMode의 가짜 cleanup이 지나갔으면 닫힌 것이 아니다.
@@ -287,39 +335,15 @@ export function useFocusTrap(
       // 렌더 단계 기억은 다시 돌지 않으므로, 비우면 실제로 닫힐 때 복원할 요소가 없다.
       const current = containerRef.current;
       if (current) closedContainers.set(current, previousFocusRef.current);
-      const previous = resolveReturnTarget(previousFocusRef.current);
-      const active = document.activeElement;
-      if (
-        active &&
-        active !== document.body &&
-        active.isConnected &&
-        !current?.contains(active) &&
-        !isFloatingLayer(active) &&
-        // 함께 닫힌 컨테이너에 남은 포커스는 곧 사라진다.
-        !findClosedContainer(active)
-      ) {
-        return;
-      }
-
-      const parentDialog = parentDialogRef.current;
-      if (
-        parentDialog?.isConnected &&
-        (!previous?.isConnected || !parentDialog.contains(previous))
-      ) {
-        const first = getTabbableElements(parentDialog).find(
-          (element) => !current?.contains(element),
-        );
-        (first ?? parentDialog).focus({ preventScroll: true });
-      } else if (previous?.isConnected) {
-        previous.focus({ preventScroll: true });
-      }
+      restoreFocus();
     };
   }, [enabled]);
 
-  useEffect(() => {
+  const focusInside = () => {
     if (!enabled || !container) return;
+    if (initialFocusRef.current === false && !isInsideRef.current) return;
 
-    const target = initialFocusRef.current?.current;
+    const target = initialFocusRef.current ? initialFocusRef.current.current : null;
     if (
       target &&
       container.contains(target) &&
@@ -332,7 +356,9 @@ export function useFocusTrap(
       if (document.activeElement === target) return;
     }
 
-    if (!container.contains(document.activeElement)) {
+    // 방금 꺼진 요소는 아직 activeElement여도 곧 포커스를 잃는다.
+    const active = document.activeElement;
+    if (!container.contains(active) || active?.matches(":disabled")) {
       const first = getTabbableElements(container)[0];
       if (first) {
         first.focus({ preventScroll: true });
@@ -341,6 +367,37 @@ export function useFocusTrap(
         container.focus({ preventScroll: true });
       }
     }
+  };
+
+  useEffect(() => {
+    focusInside();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 컨테이너가 열릴 때 한 번만 옮긴다.
+  }, [container, enabled]);
+
+  useEffect(() => {
+    if (!enabled || !container) return;
+    isInsideRef.current = container.contains(document.activeElement);
+    const trackFocus = ({ target, relatedTarget }: FocusEvent) => {
+      isInsideRef.current = container.contains(target as Node);
+      if (
+        initialFocusRef.current === false &&
+        isInsideRef.current &&
+        relatedTarget instanceof HTMLElement &&
+        !container.contains(relatedTarget)
+      ) {
+        previousFocusRef.current = relatedTarget;
+      }
+    };
+    const trackPointer = ({ target }: PointerEvent) => {
+      if (!container.contains(target as Node)) isInsideRef.current = false;
+    };
+    document.addEventListener("focusin", trackFocus);
+    document.addEventListener("pointerdown", trackPointer, true);
+    return () => {
+      isInsideRef.current = false;
+      document.removeEventListener("focusin", trackFocus);
+      document.removeEventListener("pointerdown", trackPointer, true);
+    };
   }, [container, enabled]);
 
   useEffect(() => {
@@ -676,4 +733,6 @@ export function useFocusTrap(
       clearTimeout(intentTimer);
     };
   }, [container, enabled, trapFocus, cover]);
+
+  return { focusInside, restoreFocus };
 }
