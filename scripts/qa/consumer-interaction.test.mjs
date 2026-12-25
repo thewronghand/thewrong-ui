@@ -1700,16 +1700,16 @@ describe("Select 키보드로 열 때 시작 위치", () => {
       await expect.poll(() => shown("30번")).toBe(true);
       const box = await page.getByRole("listbox").boundingBox();
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-      // Firefox는 휠 한 번에 한 화면까지만 움직인다.
+      // Firefox는 휠 한 번에 한 화면까지만 움직여 열 번 가까이 굴려야 한다. 느린 CI에서는 기본 5초를 넘긴다.
       const wheelTo = (delta, name) => expect.poll(async () => {
         if (await shown(name)) return true;
         await page.mouse.wheel(0, delta);
         return false;
-      }, { interval: 300 }).toBe(true);
+      }, { interval: 300, timeout: 20000 }).toBe(true);
       await wheelTo(-5000, "0번");
       await wheelTo(5000, "39번");
     } finally { await page.close(); }
-  });
+  }, 60000);
 
   it("고른 항목이 비활성이면 고를 수 있는 첫 항목에서 시작한다", async () => {
     const { page } = await openSection("고른 비활성");
