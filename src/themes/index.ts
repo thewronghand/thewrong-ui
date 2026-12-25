@@ -112,6 +112,8 @@ const SLIDER_OFF = {
   "--slider-mark": "var(--color-border-subtle)",
 };
 const SQUARE = { base: { borderRadius: "0" } };
+/** 떠 있는 상자의 그림자. 번지지 않는 네모를 오른쪽 아래로 민다. */
+const BLOCK_SHADOW: [string, string] = ["10px 10px 0 #00000026", "10px 10px 0 #ffb00026"];
 /** 호박색 단말기 화면(TUI). 크기가 하나인 고정폭 글자, 대괄호 버튼, 반전된 선택, 선 상자에 끼운 제목. 개발 도구와 로그 화면에 맞는다. */
 export const terminal = defineTheme({
   name: "terminal",
@@ -155,7 +157,8 @@ export const terminal = defineTheme({
     "--ease-pulse": "steps(2)",
     "--ease-ping": "steps(3)",
     "--ease-progress": "steps(12)",
-    "--shadow-overlay-src": ["10px 10px 0 #00000026", "10px 10px 0 #ffb00026"],
+    "--shadow-overlay-src": BLOCK_SHADOW,
+    "--shadow-tooltip-src": BLOCK_SHADOW, // 팝오버, 날짜·월·시각 피커, 스피드 다이얼의 이름표가 쓴다.
   },
   components: {
     heading: {
