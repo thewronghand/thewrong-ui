@@ -120,7 +120,8 @@ interface ButtonMetrics {
 function contentWidth(element: HTMLElement): number {
   const px = (value: string) => Number.parseFloat(value) || 0;
   const { boxSizing, width, paddingLeft, paddingRight, borderLeftWidth, borderRightWidth } = getComputedStyle(element);
-  return px(width) - (boxSizing === "border-box" ? px(paddingLeft) + px(paddingRight) + px(borderLeftWidth) + px(borderRightWidth) : 0);
+  if (boxSizing === "content-box") return px(width);
+  return px(width) - px(paddingLeft) - px(paddingRight) - px(borderLeftWidth) - px(borderRightWidth);
 }
 
 /**
