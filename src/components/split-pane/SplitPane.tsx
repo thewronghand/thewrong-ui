@@ -21,7 +21,7 @@ export interface SplitPaneProps extends Omit<ComponentPropsWithoutRef<"div">, "c
   panelSide?: "start" | "end";
   /** 칸의 크기(px, 제어). 자리가 모자라면 화면에서만 줄여 그리고, 이 값은 그대로 둔다. */
   panelSize?: number;
-  /** 처음 크기(px). 경계를 두 번 누르거나 Enter를 누르면 이 크기로 돌아온다. @default 280 */
+  /** 처음 크기(px). 경계를 두 번 누르거나 Enter를 누르면 이 크기로 돌아온다. 최소와 최대를 넘으면 그 안으로 맞춘다. @default 280 */
   defaultPanelSize?: number;
   /** 끄는 동안 크기가 바뀔 때마다 부른다. */
   onPanelSizeChange?: (size: number) => void;
@@ -73,7 +73,8 @@ export const SplitPane = forwardRef<HTMLDivElement, SplitPaneProps>(function Spl
   },
   ref,
 ) {
-  const [settledSize, setSize] = useControllable(panelSize, defaultPanelSize, onPanelSizeChange);
+  const initialSize = Math.max(minPanelSize, Math.min(defaultPanelSize, maxPanelSize));
+  const [settledSize, setSize] = useControllable(panelSize, initialSize, onPanelSizeChange);
   /** 끄는 동안의 크기. `panelSize`를 놓은 뒤에만 바꾸는 앱에서도 경계가 포인터를 따라간다. */
   const [draftSize, setDraftSize] = useState<number | null>(null);
   const size = draftSize ?? settledSize;
@@ -144,7 +145,7 @@ export const SplitPane = forwardRef<HTMLDivElement, SplitPaneProps>(function Spl
     onPanelSizeCommit?.(next);
   };
   const reset = () => {
-    if (size !== defaultPanelSize) commit(defaultPanelSize);
+    if (size !== initialSize) commit(initialSize);
   };
 
   const startDrag = (event: PointerEvent<HTMLDivElement>) => {

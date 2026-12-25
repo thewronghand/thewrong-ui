@@ -97,6 +97,15 @@ describe("SplitPane", () => {
     await expectText(page, "왼쪽 저장", "260,200,216,200");
   });
 
+  it("처음 크기가 최대를 넘으면 최대로 돌아간다", async () => {
+    const page = await open("panes");
+    const target = handle(page, "기본이 최대를 넘는");
+    expect(await valueOf(target)).toBe(240);
+    await target.press("ArrowLeft");
+    await target.dblclick();
+    await expectText(page, "기본이 최대를 넘는 저장", "224,240");
+  });
+
   it("키보드로 옮기고 끝에 닿으면 더 저장하지 않는다", async () => {
     const page = await open("panes");
     const left = handle(page, "왼쪽");
@@ -424,6 +433,13 @@ describe("TruncatedText", () => {
     const found = await group(page, `${name} 여러 줄`).locator(".line-clamp-2").evaluateAll((texts) =>
       texts.map((text) => [Math.round(text.clientHeight / parseFloat(getComputedStyle(text).lineHeight)), text.scrollWidth <= text.clientWidth]));
     expect(found).toEqual(Array(4).fill([2, true]));
+  });
+
+  it("줄바꿈 문자를 살리는 자리에서는 여러 줄로 제한해도 그대로 줄을 바꾼다", async () => {
+    const page = await open("texts");
+    const lines = await group(page, "줄바꿈 문자").locator(".line-clamp-4").evaluateAll((texts) =>
+      texts.map((text) => Math.round(text.clientHeight / parseFloat(getComputedStyle(text).lineHeight))));
+    expect(lines).toEqual([3, 3, 3, 3]);
   });
 
   it("툴팁이 열린 채 글이 짧아지면 닫힌다", async () => {

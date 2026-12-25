@@ -27,6 +27,7 @@ import { StatusText } from "@thewrong/ui/status-text";
 - `error`와 `warning`은 하던 말을 끊고 바로 읽고(`role="alert"`), 나머지는 기다렸다 읽는다(`role="status"`).
 - 숫자처럼 계속 바뀌는 글에는 `role="none"`을 준다. 바뀔 때마다 읽으면 다른 것을 들을 수 없다.
 - 좁은 자리에서 한 줄을 지키려면 안에 `TruncatedText`를 넣는다. 그러지 않으면 줄을 바꾼다.
+  표의 셀과 `List` 안에서는 줄이 바뀌지 않고 잘리므로 꼭 넣는다.
 
 ```tsx
 <StatusText color="success">저장됨</StatusText>

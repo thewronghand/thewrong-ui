@@ -46,7 +46,7 @@ import { SplitPane } from "@thewrong/ui/split-pane";
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | `horizontal`은 옆으로, `vertical`은 위아래로 나눈다. |
 | `panelSide` | `"start" \| "end"` | `"start"` | 크기를 바꾸는 칸의 자리. `start`는 왼쪽이나 위, `end`는 오른쪽이나 아래다. |
 | `panelSize` | `number` |  | 칸의 크기(px, 제어). 자리가 모자라면 화면에서만 줄여 그리고, 이 값은 그대로 둔다. |
-| `defaultPanelSize` | `number` | `280` | 처음 크기(px). 경계를 두 번 누르거나 Enter를 누르면 이 크기로 돌아온다. |
+| `defaultPanelSize` | `number` | `280` | 처음 크기(px). 경계를 두 번 누르거나 Enter를 누르면 이 크기로 돌아온다. 최소와 최대를 넘으면 그 안으로 맞춘다. |
 | `onPanelSizeChange` | `(size: number) => void` |  | 끄는 동안 크기가 바뀔 때마다 부른다. |
 | `onPanelSizeCommit` | `(size: number) => void` |  | 손을 뗐을 때, 키보드로 옮겼을 때, 처음 크기로 되돌렸을 때 한 번 부른다. 저장은 여기서 한다. |
 | `minPanelSize` | `number` | `160` | 칸의 최소 크기(px). |

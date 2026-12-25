@@ -2,6 +2,7 @@ import { StrictMode, useEffect, useState, type ComponentProps, type ReactNode } 
 import { createRoot } from "react-dom/client";
 
 import { Button } from "@/components/button";
+import { ChatMessage } from "@/components/chat";
 import { ConfirmDialog, useConfirm, type ConfirmOptions } from "@/components/confirm-dialog";
 import { List, ListItem } from "@/components/list";
 import { Modal } from "@/components/modal";
@@ -20,6 +21,7 @@ document.head.append(style);
 
 const LONG = "강변 공연장 둘째 날 앙코르까지 모두 담은 실황 녹음 최종본.wav";
 const FILE = "vocals_take_12_final_mixdown_48khz_stereo_master_2026.wav";
+const LINES = "첫 줄\n둘째 줄\n셋째 줄";
 const noop = () => {};
 
 /** 마지막으로 알린 크기와 저장한 횟수를 화면에 적는다. */
@@ -166,6 +168,7 @@ const PARTS: Record<string, ReactNode> = {
       <Folding />
       <Fixed />
       <Remembering />
+      <Pane name="기본이 최대를 넘는" maxPanelSize={240} defaultPanelSize={280} />
       <Pane name="여백 있는" className="p-4" defaultPanelSize={500} />
     </Group>
   ),
@@ -190,6 +193,10 @@ const PARTS: Record<string, ReactNode> = {
           <List><ListItem description={<Part maxLines={2}>{LONG}</Part>}><Part maxLines={2}>{LONG}</Part></ListItem></List>
         </div>
       ))}
+      <div role="group" aria-label="줄바꿈 문자" style={{ width: 300 }}>
+        {[Text, HeadingTwo, TruncatedText].map((Part) => <div key={Part.displayName} style={{ whiteSpace: "pre-line" }}><Part maxLines={4}>{LINES}</Part></div>)}
+        <ChatMessage author="나"><Text maxLines={4}>{LINES}</Text></ChatMessage>
+      </div>
       <div role="group" aria-label="목록의 제목" style={{ width: 160 }}><List><ListItem><TruncatedText maxLines={2}>{LONG}</TruncatedText></ListItem></List></div>
       <Changing />
       <div style={{ width: 220 }}><StatusText data-testid="한 줄 상태" color="success"><TruncatedText>{LONG}</TruncatedText></StatusText></div>
