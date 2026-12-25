@@ -490,19 +490,17 @@ describe("움직임", () => {
     await withPage("input", async (page) => {
       const input = page.getByLabel("키워드");
       await input.fill("하나");
-      // 짧은 움직임이라 누르기 전부터 프레임마다 살핀다.
-      const isSeen = input.evaluate((node) => new Promise((resolve) => {
-        const start = performance.now();
-        const look = () => {
-          const animations = node.parentElement.getAnimations({ subtree: true });
-          if (animations.some((animation) => animation.effect.getKeyframes().some((frame) => frame.scale === "0.85"))) resolve(true);
-          else if (performance.now() - start > 3000) resolve(false);
-          else requestAnimationFrame(look);
+      // 짧은 움직임이라 화면에서 찾으면 프레임이 밀릴 때 놓친다. 시작할 때 적어 둔다.
+      await input.evaluate((node) => {
+        const box = node.parentElement;
+        const animate = Element.prototype.animate;
+        Element.prototype.animate = function (keyframes, options) {
+          if (box.contains(this) && keyframes[0].scale === 0.85 && options.duration > 0) box.dataset.moved = "";
+          return animate.call(this, keyframes, options);
         };
-        look();
-      }));
+      });
       await press(page, "Enter");
-      expect(await isSeen).toBe(true);
+      await expect.poll(() => page.locator("[data-moved]").count()).toBe(1);
     });
     await withPage("shell", async (page) => {
       expect(await page.locator(".ui-motion-reveal").count()).toBe(0);
