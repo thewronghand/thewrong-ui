@@ -9,6 +9,12 @@ import { Modal } from "@/components/modal";
 import { MonthRangePicker } from "@/components/month-range-picker";
 import { TimeInput, TimePicker } from "@/components/time-picker";
 import "@/styles/index.css";
+import { buildThemeCss } from "@/theme";
+import * as themes from "@/themes";
+
+const style = document.createElement("style");
+style.textContent = Object.values(themes).map((theme) => buildThemeCss(theme).css).join("\n");
+document.head.append(style);
 
 const LIMITS = { min: "2026-12-10", max: "2027-01-20", isDateDisabled: (date: string) => date === "2026-12-25" };
 
@@ -79,6 +85,7 @@ function Page() {
       <Held name="기간" initial={{ from: "2026-12-24", to: "2026-12-26" } as { from: string | null; to: string | null }}>
         {(value, onValueChange) => <DateRangePicker {...{ value, onValueChange }}><Button>기간</Button></DateRangePicker>}
       </Held>
+      <DateRangePicker value={{ from: "2026-12-24", to: "2027-01-05" }}><Button>달을 넘는 기간</Button></DateRangePicker>
       <Held name="월" initial={{ year: 2026, month: 12 }}>
         {(value, onValueChange) => <MonthPicker {...{ value, onValueChange }} min={{ year: 2026, month: 3 }}><Button>월</Button></MonthPicker>}
       </Held>
