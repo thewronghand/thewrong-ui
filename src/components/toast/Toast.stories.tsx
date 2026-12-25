@@ -21,7 +21,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "react-hot-toast 기반 단순 알림. 버튼을 눌러 각 타입을 확인하세요. 결정형은 ActionToast로 분리돼 있습니다.",
+          "react-hot-toast 기반 단순 알림. 버튼을 눌러 각 타입을 확인하세요. 답이 필요한 짧은 질문은 ActionToast, 지우거나 버리는 확인은 StandardModal을 씁니다.",
       },
     },
   },

@@ -136,8 +136,11 @@ Tab 이동으로 범위·편입 레이어·토스트 밖(배경, 서브뷰에 �
 마지막으로 포커스됐던 요소, 컨테이너 첫 tabbable 순으로 되돌린다. 포커스 이동 도중에는
 잠시 body가 활성 요소가 되므로, 복구는 다음 태스크에서도 body일 때만 한다.
 
+열려 있는 채로 내용이 바뀌어 포커스가 사라졌으면 돌려받은 `focusInside`로 다시 넣는다(안에 있으면 그대로 둔다).
+닫히기를 기다리지 않고 바로 돌려줘야 하면 `restoreFocus`를 부른다.
+
 ```ts
-useFocusTrap(container: HTMLElement | null, { enabled, canTrap, trapFocus, cover, initialFocus }: UseFocusTrapOptions): void
+useFocusTrap(container: HTMLElement | null, { enabled, canTrap, trapFocus, cover, initialFocus }: UseFocusTrapOptions): { focusInside: () => void; restoreFocus: () => void; }
 ```
 
 ```tsx
@@ -222,7 +225,7 @@ useStepper({ stepCount, initialStep, allowNonLinear, }: UseStepperOptions): Step
 | `canTrap` | `() => boolean` |  |  |
 | `trapFocus` | `boolean` |  |  |
 | `cover` | `HTMLElement \| null` |  |  |
-| `initialFocus` | `RefObject<HTMLElement \| null>` |  | 열 때 지정한 컨테이너 내부 요소에 우선 포커스한다. |
+| `initialFocus` | `RefObject<HTMLElement \| null> \| false` |  | 열 때 지정한 컨테이너 내부 요소에 우선 포커스한다. `false`면 포커스를 옮기지 않는다. 사용자가 안으로 들어오면 들어오기 직전 요소를 기억했다가, 포커스가 안에 있는 채로 닫힐 때만 돌려준다. |
 
 ### UseInfiniteScrollOptions
 
