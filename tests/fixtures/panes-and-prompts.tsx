@@ -1,0 +1,151 @@
+import { StrictMode, useEffect, useState, type ComponentProps, type ReactNode } from "react";
+import { createRoot } from "react-dom/client";
+
+import { Button } from "@/components/button";
+import { ConfirmDialog, useConfirm, type ConfirmOptions } from "@/components/confirm-dialog";
+import { Modal } from "@/components/modal";
+import { SplitPane, type SplitPaneProps } from "@/components/split-pane";
+import { StatusText, type StatusTextProps } from "@/components/status-text";
+import { TruncatedText } from "@/components/truncated-text";
+import "@/styles/index.css";
+
+const LONG = "강변 공연장 둘째 날 앙코르까지 모두 담은 실황 녹음 최종본.wav";
+const noop = () => {};
+
+/** 마지막으로 알린 크기와 저장한 횟수를 화면에 적는다. */
+function Pane({ name, style, dir, ...props }: Partial<SplitPaneProps> & { name: string }) {
+  const [changes, setChanges] = useState<number[]>([]);
+  const [commits, setCommits] = useState<number[]>([]);
+  return (
+    <section aria-label={name}>
+      <div dir={dir} style={{ width: 600, height: 200, ...style }}>
+        <SplitPane panel="칸" handleLabel={`${name} 경계`} defaultPanelSize={200} minPanelSize={100} minMainSize={150}
+          onPanelSizeChange={(size) => setChanges((list) => [...list, size])} onPanelSizeCommit={(size) => setCommits((list) => [...list, size])} {...props}>
+          {props.children ?? "본문"}
+        </SplitPane>
+      </div>
+      <output aria-label={`${name} 바뀜`}>{changes.join(",")}</output>
+      <output aria-label={`${name} 저장`}>{commits.join(",")}</output>
+    </section>
+  );
+}
+
+function Resizing() {
+  const [width, setWidth] = useState(600);
+  return (
+    <>
+      <Button onClick={() => setWidth(320)}>좁히기</Button>
+      <Button onClick={() => setWidth(600)}>넓히기</Button>
+      <Pane name="좁아지는" style={{ width }} defaultPanelSize={300} />
+    </>
+  );
+}
+
+function Folding() {
+  const [isShown, setIsShown] = useState(true);
+  return (
+    <>
+      <Button onClick={() => setIsShown((value) => !value)}>접기</Button>
+      <Button onClick={() => setTimeout(() => setIsShown(false), 300)}>곧 접기</Button>
+      <Pane name="접는" panel={isShown && "칸"}><input aria-label="본문 입력" /></Pane>
+    </>
+  );
+}
+
+/** 크기를 앱이 정하고 바꾸지 않는다. */
+const Fixed = () => <Pane name="고정한" panelSize={200} />;
+
+const REMOVE: ConfirmOptions = { title: "곡 삭제", description: "녹음 3개도 함께 지워집니다.", confirmLabel: "삭제" };
+let finish: (error?: Error) => void = noop;
+const pending = () => new Promise<void>((resolve, reject) => { finish = (error) => (error ? reject(error) : resolve()); });
+
+function Ask({ name, onAnswer, options }: { name: string; onAnswer: (answer: string) => void; options?: Partial<ConfirmOptions> }) {
+  const { confirm, cancel, isOpen, dialog } = useConfirm();
+  useEffect(() => {
+    Object.assign(window, { cancelAsk: cancel, askAgain: () => confirm(REMOVE).then((answer) => onAnswer(`두 번째 ${answer}`)) });
+  });
+  return (
+    <>
+      <Button onClick={() => void confirm({ ...REMOVE, ...options }).then((answer) => onAnswer(`${name} ${answer}`))}>{name}</Button>
+      <output aria-label={`${name} 열림`}>{String(isOpen)}</output>
+      {dialog}
+    </>
+  );
+}
+
+/** 앞의 답을 받자마자 이어서 묻는다. */
+function AskTwice({ onAnswer }: { onAnswer: (answer: string) => void }) {
+  const { confirm, dialog } = useConfirm();
+  const ask = async () => {
+    const first = await confirm(REMOVE);
+    onAnswer(`이어서 ${first} ${await confirm({ ...REMOVE, title: "휴지통 비우기", confirmLabel: "비우기" })}`);
+  };
+  return <><Button onClick={() => void ask()}>이어서 묻기</Button>{dialog}</>;
+}
+
+function Prompts() {
+  const [answers, setAnswers] = useState<string[]>([]);
+  const [isShown, setIsShown] = useState(true);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isAsking, setIsAsking] = useState(false);
+  const add = (answer: string) => setAnswers((list) => [...list, answer]);
+  Object.assign(window, { hideAsk: () => setIsShown(false), finishAsk: (message?: string) => finish(message ? new Error(message) : undefined) });
+  return (
+    <>
+      {isShown && <Ask name="지우기" onAnswer={add} />}
+      {isShown && <Ask name="기다려 지우기" onAnswer={add} options={{ onConfirm: pending, errorMessage: (error) => `실패: ${(error as Error).message}` }} />}
+      <Ask name="바로 실패" onAnswer={add} options={{ onConfirm: () => { throw new Error("막힘"); } }} />
+      <AskTwice onAnswer={add} />
+      <Button onClick={() => setIsAsking(true)}>직접 열기</Button>
+      <ConfirmDialog {...REMOVE} open={isAsking} onOpenChange={setIsAsking} onConfirm={() => add("직접 실행")} />
+      <Button onClick={() => setIsFormOpen(true)}>폼 열기</Button>
+      <Modal open={isFormOpen} onOpenChange={setIsFormOpen} title="폼"><Ask name="모달 위에서" onAnswer={add} /></Modal>
+      <output aria-label="답">{answers.join(",")}</output>
+    </>
+  );
+}
+
+function Clipped({ name, width, ...props }: ComponentProps<typeof TruncatedText> & { name: string; width: number }) {
+  return <div role="group" aria-label={name} style={{ width, fontSize: 14 }}><TruncatedText {...props} /></div>;
+}
+
+const STATES: StatusTextProps[] = [{}, { loading: true, color: "error", children: "저장하는 중…" }, { color: "success", children: "저장됨" }, { color: "error", children: "연결 끊김" }, { color: "warning", icon: null, children: "오프라인" }];
+function Changing() {
+  const [step, setStep] = useState(0);
+  return <><Button onClick={() => setStep((value) => value + 1)}>다음 상태</Button><StatusText data-testid="status" {...STATES[step % STATES.length]} /></>;
+}
+
+const Group = ({ children }: { children: ReactNode }) => <div style={{ padding: 40, display: "grid", gap: 16, justifyItems: "start" }}>{children}</div>;
+
+const PARTS: Record<string, ReactNode> = {
+  panes: (
+    <Group>
+      <Pane name="왼쪽" />
+      <Pane name="오른쪽" panelSide="end" maxPanelSize={300} />
+      <Pane name="아래" orientation="vertical" panelSide="end" style={{ height: 300 }} defaultPanelSize={100} minPanelSize={60} minMainSize={60} />
+      <Pane name="오른쪽부터 쓰는" dir="rtl" />
+      <Pane name="반으로 줄인" style={{ zoom: 1, transform: "scale(0.5)", transformOrigin: "0 0" }} />
+      <Pane name="끊어지는" style={{ ["--motion-steps" as string]: 6 }} />
+      <Pane name="겹친"><SplitPane panel="안쪽" orientation="vertical" defaultPanelSize={80} minPanelSize={40} minMainSize={40} handleLabel="안쪽 경계">남은 자리</SplitPane></Pane>
+      <Resizing />
+      <Folding />
+      <Fixed />
+    </Group>
+  ),
+  prompts: <Group><Prompts /></Group>,
+  texts: (
+    <Group>
+      <Clipped name="긴 글" width={160}>{LONG}</Clipped>
+      <Clipped name="짧은 글" width={160}>데모.wav</Clipped>
+      <Clipped name="두 줄로 잘림" width={120} maxLines={2}>{LONG}</Clipped>
+      <Clipped name="두 줄에 맞음" width={400} maxLines={2}>{LONG}</Clipped>
+      <Clipped name="Tab이 멈추는 글" width={160} tabIndex={0}>{LONG}</Clipped>
+      <div role="group" aria-label="남은 폭" style={{ display: "flex", width: 200 }}><TruncatedText className="flex-1">{LONG}</TruncatedText><span>끝</span></div>
+      <Changing />
+    </Group>
+  ),
+};
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode><div data-ready="">{PARTS[new URLSearchParams(location.search).get("part") ?? "panes"]}</div></StrictMode>,
+);

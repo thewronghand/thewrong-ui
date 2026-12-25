@@ -10,7 +10,7 @@ import KindsExample from "./examples/kinds";
  *
  * - `toast.success` / `toast.error` / `toast.loading` / `toast`(blank=info)
  * - 데스크탑 bottom-center / 모바일 top-center, 3초 자동 dismiss
- * - **답이 필요한 짧은 질문**(선택·입력)은 `ActionToast`, 지우거나 버리는 확인은 `StandardModal`을 쓸 것.
+ * - **답이 필요한 짧은 질문**(선택·입력)은 `ActionToast`, 지우거나 버리는 확인은 `useConfirm`을 쓸 것.
  *
  * (Storybook preview에 ToastProvider가 마운트돼 있어 바로 동작한다.)
  */
@@ -21,7 +21,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "react-hot-toast 기반 단순 알림. 버튼을 눌러 각 타입을 확인하세요. 답이 필요한 짧은 질문은 ActionToast, 지우거나 버리는 확인은 StandardModal을 씁니다.",
+          "react-hot-toast 기반 단순 알림. 버튼을 눌러 각 타입을 확인하세요. 답이 필요한 짧은 질문은 ActionToast, 지우거나 버리는 확인은 useConfirm을 씁니다.",
       },
     },
   },

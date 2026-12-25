@@ -12,6 +12,7 @@ import { Alert } from "@thewrong/ui/alert";
 
 ## 언제 어떻게 쓰나
 
+- 버튼 옆에 놓는 한 줄이면 `StatusText`를 쓴다.
 - 방금 한 동작의 결과를 잠깐 알리면 `toast`, 확인을 받아야 하면 `StandardModal`을 쓴다.
 - `error`와 `warning`은 나타나는 즉시 읽힌다. 처음부터 화면에 있는 안내에는 `color="info"`나 `"neutral"`을 쓴다.
 
@@ -19,7 +20,7 @@ import { Alert } from "@thewrong/ui/alert";
 
 페이지 안에 계속 남는 안내. 점검 공지, 폼 제출 실패, 권한 부족처럼 읽고 나서 행동해야 하는 내용에 쓴다.
 
-- 잠깐 알리고 사라지면 `Toast`, 잃는 것이 있는 확인은 `StandardModal`, 그 밖의 짧은 질문은 `ActionToast`, 입력칸 하나의 오류는 `FieldMessage`를 쓴다.
+- 잠깐 알리고 사라지면 `Toast`, 잃는 것이 있는 확인은 `useConfirm`, 그 밖의 짧은 질문은 `ActionToast`, 입력칸 하나의 오류는 `FieldMessage`를 쓴다.
 - `error`·`warning`은 `role="alert"`, 나머지는 `role="status"`다. 처음부터 화면에 있는 안내는 읽어 주지 않으며,
   나중에 나타날 때 읽는다. 읽을 필요가 없으면 `role="note"`로 바꾼다.
 

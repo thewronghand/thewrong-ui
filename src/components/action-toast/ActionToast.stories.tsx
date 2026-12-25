@@ -103,7 +103,7 @@ export const 자동닫기와_직접해제: Story = {
 };
 
 export const 톤_danger: Story = {
-  parameters: story("급한 질문. tone='danger'면 좌측 아이콘이 빨간 경고로. 지우거나 버리는 확인은 `StandardModal`로 묻는다."),
+  parameters: story("급한 질문. tone='danger'면 좌측 아이콘이 빨간 경고로. 지우거나 버리는 확인은 `useConfirm`으로 묻는다."),
   render: () => (
     <Button
       variant="danger"

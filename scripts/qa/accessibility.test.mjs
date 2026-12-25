@@ -258,6 +258,16 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
       }
       for (const name of ["점", "로딩 점", "가린 번호", "시트 손잡이"]) expect((await countColors(page, at(name))).other, name).toBeGreaterThan(4);
 
+      // 창을 나누는 선은 늘 보이고, 포커스하면 강조색이 붙는다.
+      for (const name of ["옆으로 나눈 경계", "위아래로 나눈 경계"]) {
+        const handle = at(name).getByRole("separator");
+        expect((await countColors(page, handle)).other, name).toBeGreaterThan(30);
+        expect((await countColors(page, at(name))).highlight, name).toBe(0);
+        await handle.focus();
+        expect((await countColors(page, at(name))).highlight, name).toBeGreaterThan(30);
+        await handle.blur();
+      }
+
       // 채운 바탕 위의 상태 점은 글자와 같은 색으로 남는다.
       const [fill, text] = await at("고른 항목의 점").locator('[data-ui="status-dot-mark"]')
         .evaluate((element) => [getComputedStyle(element).backgroundColor, getComputedStyle(element.closest('[data-ui="side-nav-item"]')).color]);

@@ -11,9 +11,10 @@
 | 아래에서 올라오는 짧은 선택지나 폼 | `BottomSheet` |
 | 넓은 화면에서는 모달·드로어, 모바일에서는 바텀시트 | `ResponsiveOverlay` |
 | 모달·드로어·시트의 저장·취소 줄 | `ModalActions` |
-| 삭제처럼 잃는 것이 있는 재확인 | `StandardModal`, 다른 모달 위라도 |
+| 삭제처럼 잃는 것이 있는 재확인 | `ConfirmDialog`(`useConfirm`), 다른 모달 위라도 |
 | 잃는 것이 없는 짧은 질문, 실행 취소 | `ActionToast` |
-| 저장됨 같은 알림 | `Toast` |
+| 하던 화면과 떨어져 잠깐 뜨는 알림 | `Toast` |
+| 버튼 옆이나 패널에 남는 저장됨, 연결 끊김 | `StatusText` |
 | 읽기만 하는 짧은 힌트 | `Tooltip` |
 | 라벨 옆 물음표 도움말 | `InfoTooltip` |
 | 버튼을 눌러 여는 동작 목록 | `Menu` |
@@ -54,6 +55,7 @@
 | 하나만 접기, 여러 개 묶어 접기 | `Collapsible`, `Accordion` |
 | 화면 이동 메뉴, 같은 화면의 내용 전환 | `SideNav`, `Tabs` |
 | 앱 전체 틀 | `AppShell` |
+| 끌어서 크기를 바꾸는 옆 패널, 아래 패널 | `SplitPane` |
 | 지금 화면까지의 경로 | `Breadcrumbs` |
 
 ## 자리마다 쓰는 것
@@ -64,6 +66,7 @@
 | 표 위의 제목·요약·버튼 줄 | `Toolbar` |
 | 조건 여러 개로 찾는 검색 바 | `SearchBox` |
 | 본문 글자와 제목 | `Text`, `Heading` |
+| 길면 잘리는 이름과 경로 | `TruncatedText` |
 | 한 방향으로 늘어놓기, 같은 폭으로 나누기 | `Stack`, `Grid` |
 | 묶음 하나를 담는 상자, 나란히 넘겨 보기 | `Card`, `Carousel` |
 | 묶음 사이의 선 | `Divider` |
