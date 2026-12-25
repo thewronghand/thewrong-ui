@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 
 import { DateInput } from "@/components/date-input";
 import { Input } from "@/components/input";
+import { SearchBox } from "@/components/search-box";
 import { MultiSelect, Select } from "@/components/select";
 import { buildThemeCss } from "@/theme";
 import { rpg } from "@/themes";
@@ -24,5 +25,6 @@ createRoot(document.getElementById("root")!).render(
     <Input {...floating} defaultValue="값" />
     <Select {...floating} options={OPTIONS} value="a" onChange={nothing} />
     <MultiSelect {...floating} options={OPTIONS} value={["a"]} onChange={nothing} />
+    <SearchBox fields={[{ type: "dateRange", key: "period", label: "기간" }]} values={{ period: "2026-12-01~2026-12-24" }} onSearch={nothing} />
   </div>,
 );

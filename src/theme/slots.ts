@@ -145,6 +145,7 @@ export const SLOTS = {
   "copyable-text": { of: "copyable-text", states: ["copied"] },
 
   "date-input": { of: "date-input", values: { size: ["mini", "small"] }, states: ["invalid", "disabled"] },
+  "date-input-label": { of: "date-input" },
   "picker-panel": { of: "date-picker" },
   "picker-navigation": { of: "date-picker" },
   "picker-day": { of: "date-picker", states: ["selected", "outside", "between", "current", "disabled"] },

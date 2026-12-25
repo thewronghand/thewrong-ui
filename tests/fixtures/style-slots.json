@@ -177,6 +177,7 @@
   "date-input invalid",
   "date-input size:mini",
   "date-input size:small",
+  "date-input-label",
   "description-list",
   "description-list divided",
   "description-list orientation:horizontal",

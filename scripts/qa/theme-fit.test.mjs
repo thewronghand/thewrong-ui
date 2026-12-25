@@ -19,12 +19,13 @@ describe("rpg의 16px 글자", () => {
       })).toBeGreaterThan(0);
 
       // 날짜 칸은 넘친 글자를 알려 주지 않으므로 같은 글꼴로 잰 폭과 견준다. 한국어 표기가 가장 길다.
+      // 브라우저는 연, 월, 일의 양옆을 1px씩 띄운다.
       const dates = await page.locator('input[type="date"]').evaluateAll((inputs) => inputs.map((input) => {
         const context = document.createElement("canvas").getContext("2d");
         context.font = getComputedStyle(input).font;
-        return { name: input.ariaLabel, room: input.clientWidth - context.measureText("2026. 12. 24.").width };
+        return { name: input.ariaLabel, room: input.clientWidth - context.measureText("2026. 12. 24.").width - 6 };
       }));
-      expect(dates).toHaveLength(2);
+      expect(dates).toHaveLength(4);
       expect(dates.filter(({ room }) => room < 0)).toEqual([]);
 
       // 떠오른 라벨과 값은 가운데 사이의 거리가 글자 크기보다 가까우면 겹친다.
@@ -37,6 +38,26 @@ describe("rpg의 16px 글자", () => {
       }));
       expect(labels).toHaveLength(3);
       expect(labels.filter(({ room }) => room < 0)).toEqual([]);
+    } finally { await page.close(); }
+  }, 60000);
+
+  it("좁은 화면의 검색 필터에서 날짜 범위의 두 칸이 시트 안에 들어간다", async () => {
+    const page = await fixture.browser.newPage({ viewport: { width: 360, height: 640 }, reducedMotion: "reduce" });
+    try {
+      await page.goto(`${fixture.base}tests/fixtures/theme-fit.html`);
+      await page.waitForSelector("[data-ready]");
+      await page.evaluate(() => { document.documentElement.dataset.theme = "rpg"; });
+      await page.getByRole("button", { name: "필터" }).click();
+      const body = page.locator('[data-ui="bottom-sheet-body"]');
+      await body.getByLabel("종료일", { exact: true }).waitFor();
+      const [room, ends] = await body.evaluate((element) => {
+        const { right } = element.getBoundingClientRect();
+        const end = right - parseFloat(getComputedStyle(element).paddingRight);
+        return [element.clientWidth - element.scrollWidth, [...element.querySelectorAll('[data-ui="date-input"]')].map((input) => end - input.getBoundingClientRect().right)];
+      });
+      expect(room).toBe(0);
+      expect(ends).toHaveLength(2);
+      for (const left of ends) expect(left).toBeGreaterThanOrEqual(0);
     } finally { await page.close(); }
   }, 60000);
 });

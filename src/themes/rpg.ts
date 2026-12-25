@@ -298,13 +298,15 @@ export const rpg = defineTheme({
     autocomplete: FIELD,
     "tag-input": FIELD,
     "date-input": {
-      // 라벨은 surface를 바탕으로 윗선을 가린다. 칸의 바탕과 같게 맞춘다.
-      base: { ...FIELD_BOX, "--color-bg-surface": "var(--color-bg-page)" },
+      // 16px 글자로 적은 "2026. 12. 24."이 들어가게 여백을 줄이고 모자란 만큼만 넓힌다. 더 넓히면 360px 화면에서 두 칸이 나란히 들어가지 않는다.
+      base: { ...FIELD_BOX, gap: "0", paddingLeft: "6px", paddingRight: "2px" },
       invalid: INVALID,
-      // 기본 폭에는 16px 글자로 적은 "2026. 12. 24."이 다 들어가지 않는다.
-      "size:mini": { minWidth: "156px" },
-      "size:small": { minWidth: "168px" },
+      "size:mini": { minWidth: "min(142px, 100%)" },
+      "size:small": { minWidth: "min(146px, 100%)" },
+      disabled: { backgroundColor: "var(--color-bg-disabled)", "--color-bg-page": "var(--color-bg-disabled)" },
     },
+    // 라벨은 윗선보다 6px 위에서 시작한다. 선부터 아래만 칸의 색으로 칠한다.
+    "date-input-label": { base: { background: "linear-gradient(transparent 6px, var(--color-bg-page) 0)" } },
     "time-input": { base: FIELD_BOX },
     // 라벨이 창과 같은 바탕색으로 윗선을 가린다.
     "search-box-field": { base: { ...FIELD_BOX, backgroundColor: "var(--color-bg-surface)" } },
