@@ -30,6 +30,7 @@ import { SplitPane } from "@thewrong/ui/split-pane";
 - **크기는 px로 정한다.** 창이 넓어져도 옆 패널은 그대로이고 본문이 늘어난다. 비율로 나누려면 `Grid`를 쓴다.
 - **키보드**: 경계에서 화살표로 16px, Shift와 함께 64px 옮긴다. Home과 End는 최소와 최대, Enter는 처음 크기다.
 - **기억하기**: `onPanelSizeCommit`에서 저장하고 `panelSize`로 돌려준다. 저장한 값이 없으면 `undefined`로 둔다.
+  끄는 동안에는 `panelSize`가 그대로여도 경계가 포인터를 따라가고, 놓으면 `panelSize`를 따른다.
 - 끊어 움직이는 테마(`--motion-steps`)에서는 16px씩 끊어져 끌린다.
 
 ```tsx

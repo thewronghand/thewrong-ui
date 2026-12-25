@@ -38,7 +38,7 @@ import { StatusText } from "@thewrong/ui/status-text";
 | `color` | `"neutral" \| "success" \| "warning" \| "error" \| "info"` | `"neutral"` | 상태의 뜻. `neutral`은 아이콘 없는 흐린 글자다. |
 | `size` | `"mini" \| "small"` | `"small"` | mini 12px, small 14px. |
 | `loading` | `boolean` | `false` | 진행 중임을 도는 표시로 알린다. 그동안 `color`와 `icon`은 쓰지 않고 `neutral`로 그린다. |
-| `icon` | `ReactNode` |  | 기본 아이콘을 바꾼다. `null`이면 숨긴다. |
+| `icon` | `ReactNode` |  | 기본 아이콘을 바꾼다. `null`이면 숨긴다. `terminal` 테마에서는 `[ OK ]` 같은 글자가 아이콘을 대신하며 `null`이어도 남는다. |
 | `children` | `ReactNode` |  | 상태를 알리는 짧은 글. 비우면 자리만 남고 아무것도 보이지 않는다. |
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
@@ -48,5 +48,5 @@ import { StatusText } from "@thewrong/ui/status-text";
 | 이름 | 조건 |
 |---|---|
 | `status-text` | `color:neutral \| success \| warning \| error \| info`, `size:mini \| small` |
-| `status-text-icon` | `busy` |
+| `status-text-icon` | `color:neutral \| success \| warning \| error \| info` |
 | `status-text-message` | `color:neutral \| success \| warning \| error \| info` |

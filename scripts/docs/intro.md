@@ -27,6 +27,6 @@ import { Modal } from "@thewrong/ui/modal";
 - 상태 prop은 `open`과 `onOpenChange`, `value`와 `onValueChange`, `checked`와 `onCheckedChange`다.
 - 폼을 제출하는 `Button`에는 `type="submit"`을 준다. 기본값은 `"button"`이다.
 - 라벨과 오류 메시지는 `Field`와 `FieldMessage`로 붙인다. `id`를 직접 잇지 않아도 된다.
-- 지우거나 버리는 확인은 `StandardModal`로 묻는다. 모달 위에는 이 확인만 띄우고, 편집 화면은 `ModalSubView`로 넘긴다.
+- 지우거나 버리는 확인은 `useConfirm`으로 묻는다. 모달 위에는 이 확인만 띄우고, 편집 화면은 `ModalSubView`로 넘긴다.
 - 화면을 짜기 전에 [화면 구성](docs/patterns.md)을 읽는다. 설명 글을 어디에 둘지, 꺼진 버튼을 어떻게 알릴지가 있다.
 - 강조색과 컴포넌트 모양은 `npx @thewrong/ui theme`으로, 그 밖의 색은 토큰을 덮어써서 바꾼다. 컴포넌트 하나의 폭과 여백만 `className`으로 바꾼다.

@@ -15,7 +15,7 @@ export interface StatusTextProps extends Omit<ComponentPropsWithoutRef<"div">, "
   size?: "mini" | "small";
   /** 진행 중임을 도는 표시로 알린다. 그동안 `color`와 `icon`은 쓰지 않고 `neutral`로 그린다. @default false */
   loading?: boolean;
-  /** 기본 아이콘을 바꾼다. `null`이면 숨긴다. */
+  /** 기본 아이콘을 바꾼다. `null`이면 숨긴다. `terminal` 테마에서는 `[ OK ]` 같은 글자가 아이콘을 대신하며 `null`이어도 남는다. */
   icon?: ReactNode;
   /** 상태를 알리는 짧은 글. 비우면 자리만 남고 아무것도 보이지 않는다. */
   children?: ReactNode;
@@ -60,14 +60,17 @@ export const StatusText = forwardRef<HTMLDivElement, StatusTextProps>(
               // 상태가 바뀌면 새 아이콘이 튀어나온다.
               <span
                 key={loading ? "busy" : look}
-                {...slot("status-text-icon", { busy: loading })}
+                {...slot("status-text-icon", { color: look })}
                 aria-hidden="true"
                 className={cn("ui-motion-pop flex h-lh shrink-0 items-center", size === "mini" ? "[&_svg]:size-3.5" : "[&_svg]:size-4")}
               >
                 {mark}
               </span>
             )}
-            <span {...slot("status-text-message", { color: look })} className="min-w-0 flex-1 wrap-break-word break-keep">{children}</span>
+            {/* 테마가 앞에 붙이는 글자는 바깥에 놓인다. 안에 TruncatedText가 있어도 한 줄을 지킨다. */}
+            <span {...slot("status-text-message", { color: look })} className="flex min-w-0 flex-1">
+              <span className="min-w-0 flex-1 wrap-break-word break-keep">{children}</span>
+            </span>
           </>
         )}
       </div>

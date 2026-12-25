@@ -84,7 +84,7 @@ return <>{dialog}<Button onClick={close}>닫기</Button></>;
 
 | 이름 | 타입 | 기본값 | 설명 |
 |---|---|---|---|
-| `confirm` (필수) | `(options: ConfirmOptions) => Promise<boolean>` |  | 묻고 답을 기다린다. 실행하면 `true`, 그만두면 `false`다. `onConfirm`을 주면 그 일이 끝난 뒤에 `true`가 된다. 이미 묻고 있으면 새로 묻지 않고 바로 `false`를 돌려준다. |
+| `confirm` (필수) | `(options: ConfirmOptions) => Promise<boolean>` |  | 묻고 답을 기다린다. 실행하면 `true`, 그만두면 `false`다. `onConfirm`을 주면 그 일이 끝난 뒤에 `true`가 된다. 이미 묻고 있거나 이 훅을 쓰는 컴포넌트가 사라졌으면 묻지 않고 바로 `false`를 돌려준다. |
 | `cancel` (필수) | `() => void` |  | 묻던 것을 거둔다. 물을 이유가 사라졌을 때 부르며 답은 `false`가 된다. `onConfirm`을 처리하는 동안에는 아무 일도 하지 않는다. |
 | `isOpen` (필수) | `boolean` |  | 지금 묻고 있는지. |
 | `dialog` (필수) | `ReactNode` |  | 화면 어딘가에 그려 둔다. 누를 수 있는 행이나 카드 안에 두면 창을 누른 것이 그 행에도 전해지므로 바깥에 둔다. |

@@ -8,8 +8,15 @@ import { SplitPane, type SplitPaneProps } from "@/components/split-pane";
 import { StatusText, type StatusTextProps } from "@/components/status-text";
 import { TruncatedText } from "@/components/truncated-text";
 import "@/styles/index.css";
+import { buildThemeCss } from "@/theme";
+import { terminal } from "@/themes";
+
+const style = document.createElement("style");
+style.textContent = buildThemeCss(terminal).css;
+document.head.append(style);
 
 const LONG = "강변 공연장 둘째 날 앙코르까지 모두 담은 실황 녹음 최종본.wav";
+const FILE = "vocals_take_12_final_mixdown_48khz_stereo_master_2026.wav";
 const noop = () => {};
 
 /** 마지막으로 알린 크기와 저장한 횟수를 화면에 적는다. */
@@ -52,6 +59,12 @@ function Folding() {
   );
 }
 
+/** 문서가 권하는 대로 저장할 때만 상태를 바꾸고 `panelSize`로 돌려준다. */
+function Remembering() {
+  const [saved, setSaved] = useState<number>();
+  return <section aria-label="기억하는"><div style={{ width: 600, height: 100 }}><SplitPane panel="칸" handleLabel="기억하는 경계" panelSize={saved} onPanelSizeCommit={setSaved} defaultPanelSize={200}>본문</SplitPane></div></section>;
+}
+
 /** 크기를 앱이 정하고 바꾸지 않는다. */
 const Fixed = () => <Pane name="고정한" panelSize={200} />;
 
@@ -71,6 +84,16 @@ function Ask({ name, onAnswer, options }: { name: string; onAnswer: (answer: str
       {dialog}
     </>
   );
+}
+
+/** 다른 일을 기다린 뒤에 묻는다. */
+function AskLate({ onAnswer }: { onAnswer: (answer: string) => void }) {
+  const { confirm, dialog } = useConfirm();
+  const ask = async () => {
+    await pending();
+    onAnswer(`늦게 ${await confirm(REMOVE)}`);
+  };
+  return <><Button onClick={() => void ask()}>늦게 묻기</Button>{dialog}</>;
 }
 
 /** 앞의 답을 받자마자 이어서 묻는다. */
@@ -96,10 +119,11 @@ function Prompts() {
       {isShown && <Ask name="기다려 지우기" onAnswer={add} options={{ onConfirm: pending, errorMessage: (error) => `실패: ${(error as Error).message}` }} />}
       <Ask name="바로 실패" onAnswer={add} options={{ onConfirm: () => { throw new Error("막힘"); } }} />
       <AskTwice onAnswer={add} />
+      {isShown && <AskLate onAnswer={add} />}
       <Button onClick={() => setIsAsking(true)}>직접 열기</Button>
       <ConfirmDialog {...REMOVE} open={isAsking} onOpenChange={setIsAsking} onConfirm={() => add("직접 실행")} />
       <Button onClick={() => setIsFormOpen(true)}>폼 열기</Button>
-      <Modal open={isFormOpen} onOpenChange={setIsFormOpen} title="폼"><Ask name="모달 위에서" onAnswer={add} /></Modal>
+      <Modal open={isFormOpen} onOpenChange={setIsFormOpen} title="폼"><Ask name="모달 위에서" onAnswer={add} /><Ask name="모달 위에서 기다려" onAnswer={add} options={{ onConfirm: pending }} /></Modal>
       <output aria-label="답">{answers.join(",")}</output>
     </>
   );
@@ -107,6 +131,11 @@ function Prompts() {
 
 function Clipped({ name, width, ...props }: ComponentProps<typeof TruncatedText> & { name: string; width: number }) {
   return <div role="group" aria-label={name} style={{ width, fontSize: 14 }}><TruncatedText {...props} /></div>;
+}
+
+function Shrinking() {
+  const [text, setText] = useState(LONG);
+  return <><Button onClick={() => setTimeout(() => setText("짧은 이름"), 600)}>곧 줄이기</Button><Clipped name="짧아지는 글" width={160}>{text}</Clipped></>;
 }
 
 const STATES: StatusTextProps[] = [{}, { loading: true, color: "error", children: "저장하는 중…" }, { color: "success", children: "저장됨" }, { color: "error", children: "연결 끊김" }, { color: "warning", icon: null, children: "오프라인" }];
@@ -130,6 +159,8 @@ const PARTS: Record<string, ReactNode> = {
       <Resizing />
       <Folding />
       <Fixed />
+      <Remembering />
+      <Pane name="여백 있는" className="p-4" defaultPanelSize={500} />
     </Group>
   ),
   prompts: <Group><Prompts /></Group>,
@@ -141,7 +172,10 @@ const PARTS: Record<string, ReactNode> = {
       <Clipped name="두 줄에 맞음" width={400} maxLines={2}>{LONG}</Clipped>
       <Clipped name="Tab이 멈추는 글" width={160} tabIndex={0}>{LONG}</Clipped>
       <div role="group" aria-label="남은 폭" style={{ display: "flex", width: 200 }}><TruncatedText className="flex-1">{LONG}</TruncatedText><span>끝</span></div>
+      <Clipped name="띄어쓰기 없는 파일 이름" width={160} maxLines={2}>{FILE}</Clipped>
+      <Shrinking />
       <Changing />
+      <div style={{ width: 220 }}><StatusText data-testid="한 줄 상태" color="success"><TruncatedText>{LONG}</TruncatedText></StatusText></div>
     </Group>
   ),
 };

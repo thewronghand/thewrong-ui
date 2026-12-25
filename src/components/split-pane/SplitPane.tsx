@@ -44,6 +44,7 @@ export interface SplitPaneProps extends Omit<ComponentPropsWithoutRef<"div">, "c
  * - **크기는 px로 정한다.** 창이 넓어져도 옆 패널은 그대로이고 본문이 늘어난다. 비율로 나누려면 `Grid`를 쓴다.
  * - **키보드**: 경계에서 화살표로 16px, Shift와 함께 64px 옮긴다. Home과 End는 최소와 최대, Enter는 처음 크기다.
  * - **기억하기**: `onPanelSizeCommit`에서 저장하고 `panelSize`로 돌려준다. 저장한 값이 없으면 `undefined`로 둔다.
+ *   끄는 동안에는 `panelSize`가 그대로여도 경계가 포인터를 따라가고, 놓으면 `panelSize`를 따른다.
  * - 끊어 움직이는 테마(`--motion-steps`)에서는 16px씩 끊어져 끌린다.
  *
  * @example
@@ -72,10 +73,13 @@ export const SplitPane = forwardRef<HTMLDivElement, SplitPaneProps>(function Spl
   },
   ref,
 ) {
-  const [size, setSize] = useControllable(panelSize, defaultPanelSize, onPanelSizeChange);
+  const [settledSize, setSize] = useControllable(panelSize, defaultPanelSize, onPanelSizeChange);
+  /** 끄는 동안의 크기. `panelSize`를 놓은 뒤에만 바꾸는 앱에서도 경계가 포인터를 따라간다. */
+  const [draftSize, setDraftSize] = useState<number | null>(null);
+  const size = draftSize ?? settledSize;
   const rootRef = useRef<HTMLDivElement | null>(null);
   const handleRef = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ pointer: number; from: number; start: number; latest: number; moved: boolean } | null>(null);
+  const drag = useRef<{ pointer: number; from: number; size: number; start: number; latest: number; moved: boolean; changed: boolean } | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   /** 전체 크기와 경계의 두께. 재기 전에는 null이다. */
   const [box, setBox] = useState<{ total: number; handle: number } | null>(null);
@@ -91,7 +95,10 @@ export const SplitPane = forwardRef<HTMLDivElement, SplitPaneProps>(function Spl
     const handle = handleRef.current;
     if (!root || !handle) return;
     const read = () => {
-      const [total, thickness] = isHorizontal ? [root.clientWidth, handle.offsetWidth] : [root.clientHeight, handle.offsetHeight];
+      const { paddingLeft, paddingRight, paddingTop, paddingBottom } = getComputedStyle(root);
+      const [total, thickness] = isHorizontal
+        ? [root.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight), handle.offsetWidth]
+        : [root.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom), handle.offsetHeight];
       setBox((previous) => (previous?.total === total && previous.handle === thickness ? previous : { total, handle: thickness }));
     };
     read();
@@ -106,6 +113,7 @@ export const SplitPane = forwardRef<HTMLDivElement, SplitPaneProps>(function Spl
     if (hasPanel) return;
     drag.current = null;
     setIsDragging(false);
+    setDraftSize(null);
   }, [hasPanel]);
 
   const setRoot = useCallback(
@@ -134,7 +142,7 @@ export const SplitPane = forwardRef<HTMLDivElement, SplitPaneProps>(function Spl
   const startDrag = (event: PointerEvent<HTMLDivElement>) => {
     if (drag.current || event.button !== 0) return;
     event.currentTarget.setPointerCapture(event.pointerId);
-    drag.current = { pointer: event.pointerId, from: position(event), start: shown, latest: shown, moved: false };
+    drag.current = { pointer: event.pointerId, from: position(event), size, start: shown, latest: shown, moved: false, changed: false };
     setIsDragging(true);
   };
   const moveDrag = (event: PointerEvent<HTMLDivElement>) => {
@@ -150,6 +158,8 @@ export const SplitPane = forwardRef<HTMLDivElement, SplitPaneProps>(function Spl
     const next = clamp(state.start + (motionSteps(root) > 0 ? Math.round(distance / KEY_STEP) * KEY_STEP : distance));
     if (next === state.latest) return;
     state.latest = next;
+    state.changed = true;
+    setDraftSize(next);
     setSize(next);
   };
   const endDrag = (event: PointerEvent<HTMLDivElement>) => {
@@ -157,11 +167,14 @@ export const SplitPane = forwardRef<HTMLDivElement, SplitPaneProps>(function Spl
     if (!state || state.pointer !== event.pointerId) return;
     drag.current = null;
     setIsDragging(false);
-    // 움직이지 않았으면 저장하지 않는다. 창이 좁아 줄여 그린 크기가 저장한 크기를 덮지 않는다.
+    setDraftSize(null);
+    // 제자리에 놓았으면 저장하지 않고 끌기 전의 크기로 되돌린다. 창이 좁아 줄여 그린 크기가 정한 크기를 덮지 않는다.
     if (state.latest !== state.start) onPanelSizeCommit?.(state.latest);
+    else if (state.changed) setSize(state.size);
   };
   const pressKey = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (drag.current) return;
+    // 뒤로 가기 같은 브라우저 단축키는 넘긴다.
+    if (drag.current || event.altKey || event.ctrlKey || event.metaKey) return;
     const step = (event.shiftKey ? LARGE_KEY_STEP : KEY_STEP) * direction();
     const [back, forward] = isHorizontal ? ["ArrowLeft", "ArrowRight"] : ["ArrowUp", "ArrowDown"];
     const targets: Partial<Record<string, number>> = { [back]: shown - step, [forward]: shown + step, Home: minPanelSize, End: limit };

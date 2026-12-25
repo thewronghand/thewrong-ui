@@ -5,7 +5,8 @@ import { slot } from "@/components/_shared/slot";
 import { Tooltip, type TooltipProps } from "@/components/tooltip";
 import { cn } from "@/lib/utils";
 
-const CLAMP_CLASS = { 1: "truncate", 2: "line-clamp-2", 3: "line-clamp-3", 4: "line-clamp-4" };
+/** 여러 줄이면 띄어쓰기 없는 파일 이름과 경로도 낱말 안에서 줄을 바꾼다. */
+const CLAMP_CLASS = { 1: "block truncate", 2: "line-clamp-2 wrap-break-word", 3: "line-clamp-3 wrap-break-word", 4: "line-clamp-4 wrap-break-word" };
 
 export interface TruncatedTextProps extends Omit<ComponentPropsWithoutRef<"span">, "children"> {
   /** 보일 글. 잘리면 툴팁에도 그대로 그리므로 글자와 아이콘만 넣는다. */
@@ -20,8 +21,8 @@ export interface TruncatedTextProps extends Omit<ComponentPropsWithoutRef<"span"
 
 /** 말줄임으로 가려진 글이 있는지. 글꼴에 따라 글자가 줄보다 조금 클 수 있어 세로는 반 줄 넘게 넘칠 때만 본다. */
 function isClipped(element: HTMLElement, maxLines: number): boolean {
-  if (maxLines === 1) return element.scrollWidth > element.clientWidth;
-  return element.scrollHeight - element.clientHeight > element.clientHeight / maxLines / 2;
+  if (element.scrollWidth > element.clientWidth) return true;
+  return maxLines > 1 && element.scrollHeight - element.clientHeight > element.clientHeight / maxLines / 2;
 }
 
 /**
@@ -45,10 +46,11 @@ export const TruncatedText = forwardRef<HTMLSpanElement, TruncatedTextProps>(
     const textRef = useRef<HTMLSpanElement>(null);
     const canFocus = tabIndex !== undefined;
 
-    // 포커스를 받는 글은 미리 잰다. 포커스한 뒤에 툴팁을 만들면 그 포커스로는 열리지 않는다. 글만 바뀌어도 다시 재도록 그릴 때마다 잇는다.
+    // 포커스를 받는 글은 미리 잰다. 포커스한 뒤에 툴팁을 만들면 그 포커스로는 열리지 않는다.
+    // 잘렸던 글은 짧아지면 열린 툴팁을 닫도록 지켜본다. 크기가 그대로인 채 글만 바뀌어도 재도록 그릴 때마다 잇는다.
     useLayoutEffect(() => {
       const text = textRef.current;
-      if (!canFocus || !text) return;
+      if (!text || (!canFocus && !clipped)) return;
       const observer = new ResizeObserver(() => setClipped(isClipped(text, maxLines)));
       observer.observe(text);
       return () => observer.disconnect();
@@ -69,7 +71,6 @@ export const TruncatedText = forwardRef<HTMLSpanElement, TruncatedTextProps>(
             onPointerEnter={measure}
             className={cn(
               CLAMP_CLASS[maxLines],
-              maxLines === 1 && "block",
               canFocus && "rounded-control-mini outline-none focus-visible:ring-button focus-visible:ring-inset focus-visible:ring-focus-primary",
             )}
           >

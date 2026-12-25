@@ -306,7 +306,7 @@ export const SLOTS = {
   "status-dot-mark": { of: "status-dot", values: { color: STATUS_COLORS } },
 
   "status-text": { of: "status-text", values: { color: STATUS_TEXT_COLORS, size: ["mini", "small"] } },
-  "status-text-icon": { of: "status-text", states: ["busy"] },
+  "status-text-icon": { of: "status-text", values: { color: STATUS_TEXT_COLORS } },
   "status-text-message": { of: "status-text", values: { color: STATUS_TEXT_COLORS } },
 
   stepper: { of: "stepper", values: { orientation: ORIENTATIONS } },

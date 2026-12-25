@@ -133,6 +133,57 @@ describe("SplitPane", () => {
     await expectText(page, "좁아지는 저장", "");
   });
 
+  it("줄여 그린 칸을 끌었다가 제자리에 놓으면 정한 크기를 지킨다", async () => {
+    const page = await open("panes");
+    await button(page, "좁히기").click();
+    const target = handle(page, "좁아지는");
+    await expect.poll(() => valueOf(target)).toBe(169);
+    const box = await target.boundingBox();
+    await page.mouse.move(box.x, box.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(box.x - 30, box.y + 20);
+    await expect.poll(() => valueOf(target)).toBe(139);
+    await page.mouse.move(box.x, box.y + 20);
+    await page.mouse.up();
+    await button(page, "넓히기").click();
+    await expect.poll(() => panelSize(page, "좁아지는")).toBe(300);
+    await expectText(page, "좁아지는 저장", "");
+  });
+
+  it("저장한 크기만 돌려줘도 끄는 동안 포인터를 따라간다", async () => {
+    const page = await open("panes");
+    const target = handle(page, "기억하는");
+    await target.scrollIntoViewIfNeeded();
+    for (const expected of [260, 320]) {
+      const box = await target.boundingBox();
+      await page.mouse.move(box.x, box.y + 20);
+      await page.mouse.down();
+      await page.mouse.move(box.x + 60, box.y + 20);
+      await expect.poll(() => panelSize(page, "기억하는")).toBe(expected);
+      await page.mouse.up();
+      await expect.poll(() => valueOf(target)).toBe(expected);
+      await expect.poll(() => panelSize(page, "기억하는")).toBe(expected);
+    }
+  });
+
+  it("브라우저 단축키로 쓰는 화살표는 넘긴다", async () => {
+    const page = await open("panes");
+    await handle(page, "왼쪽").focus();
+    // 브라우저가 실제로 뒤로 가지 않도록 이벤트만 보낸다.
+    const prevented = await handle(page, "왼쪽").evaluate((element) =>
+      ["altKey", "ctrlKey", "metaKey"].map((modifier) => !element.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", [modifier]: true, bubbles: true, cancelable: true }))));
+    expect(prevented).toEqual([false, false, false]);
+    await expectText(page, "왼쪽 바뀜", "");
+    await expectText(page, "왼쪽 저장", "");
+  });
+
+  it("안쪽 여백을 빼고 남은 크기를 센다", async () => {
+    const page = await open("panes");
+    // 600에서 여백 32, 경계 1, 본문 150을 뺀다.
+    await expect.poll(() => panelSize(page, "여백 있는")).toBe(417);
+    expect(await valueOf(handle(page, "여백 있는"))).toBe(417);
+  });
+
   it("칸을 비우면 경계가 사라지고 본문의 상태는 남는다", async () => {
     const page = await open("panes");
     await output(page, "본문 입력").fill("쓰던 글");
@@ -170,11 +221,11 @@ describe("SplitPane", () => {
     await expectText(page, "겹친 저장", "");
   });
 
-  it("크기를 앱이 정하면 알리기만 하고 그대로 둔다", async () => {
+  it("크기를 앱이 정하면 놓은 뒤에는 그 크기를 따른다", async () => {
     const page = await open("panes");
     await drag(page, handle(page, "고정한"), 60);
     await expectText(page, "고정한 저장", "260");
-    expect(await panelSize(page, "고정한")).toBe(200);
+    await expect.poll(() => panelSize(page, "고정한")).toBe(200);
   });
 });
 
@@ -280,13 +331,32 @@ describe("useConfirm", () => {
 
   it("거두면 false로 끝나고, 처리하는 동안에는 거두지 않는다", async () => {
     const page = await open("prompts");
-    // cancelAsk는 마지막에 그려진 훅의 것이다.
+    // cancelAsk는 묻는 훅의 것이다.
     await button(page, "폼 열기").click();
     await button(page, "모달 위에서").click();
     await dialog(page).waitFor();
     await page.evaluate(() => window.cancelAsk());
     await closed(page);
     await expectText(page, "답", "모달 위에서 false");
+
+    await button(page, "모달 위에서 기다려").click();
+    await button(page, "삭제").click();
+    await expect.poll(() => button(page, "취소").isDisabled()).toBe(true);
+    await page.evaluate(() => window.cancelAsk());
+    await page.waitForTimeout(300);
+    expect(await dialog(page).count()).toBe(1);
+    await page.evaluate(() => window.finishAsk());
+    await closed(page);
+    await expectText(page, "답", "모달 위에서 false,모달 위에서 기다려 true");
+  });
+
+  it("사라진 뒤에 물으면 바로 false로 끝난다", async () => {
+    const page = await open("prompts");
+    await button(page, "늦게 묻기").click();
+    await page.evaluate(() => { window.hideAsk(); });
+    await button(page, "늦게 묻기").waitFor({ state: "detached" });
+    await page.evaluate(() => window.finishAsk());
+    await expectText(page, "답", "늦게 false");
   });
 
   it("묻던 컴포넌트가 사라지면 false, 처리하던 중이면 그 결과로 끝난다", async () => {
@@ -325,11 +395,11 @@ describe("TruncatedText", () => {
   const group = (page, name) => page.getByRole("group", { name, exact: true });
   const tooltip = (page) => page.getByRole("tooltip");
 
-  it.each(["긴 글", "두 줄로 잘림", "남은 폭"])("%s에 올리면 전체를 툴팁으로 보인다", async (name) => {
+  it.each([["긴 글", "최종본.wav"], ["두 줄로 잘림", "최종본.wav"], ["남은 폭", "최종본.wav"], ["띄어쓰기 없는 파일 이름", "2026.wav"]])("%s에 올리면 전체를 툴팁으로 보인다", async (name, end) => {
     const page = await open("texts");
     await group(page, name).locator('[data-ui="truncated-text"]').hover();
     await tooltip(page).waitFor();
-    expect(await tooltip(page).textContent()).toContain("실황 녹음 최종본.wav");
+    expect(await tooltip(page).textContent()).toContain(end);
   });
 
   it.each(["짧은 글", "두 줄에 맞음"])("%s에는 툴팁이 뜨지 않는다", async (name) => {
@@ -337,6 +407,25 @@ describe("TruncatedText", () => {
     await group(page, name).locator('[data-ui="truncated-text"]').hover();
     await page.waitForTimeout(500);
     expect(await tooltip(page).count()).toBe(0);
+  });
+
+  it("띄어쓰기 없는 글도 정한 줄 수까지 채우고 옆으로 넘치지 않는다", async () => {
+    const page = await open("texts");
+    const [height, scrollWidth, width] = await group(page, "띄어쓰기 없는 파일 이름").evaluate((element) => {
+      const text = element.querySelector(".line-clamp-2");
+      return [text.clientHeight / parseFloat(getComputedStyle(text).lineHeight), text.scrollWidth, text.clientWidth];
+    });
+    expect(Math.round(height)).toBe(2);
+    expect(scrollWidth).toBeLessThanOrEqual(width);
+  });
+
+  it("툴팁이 열린 채 글이 짧아지면 닫힌다", async () => {
+    const page = await open("texts");
+    await button(page, "곧 줄이기").click();
+    await group(page, "짧아지는 글").locator('[data-ui="truncated-text"]').hover();
+    await tooltip(page).waitFor();
+    await tooltip(page).waitFor({ state: "detached" });
+    await group(page, "짧아지는 글").getByText("짧은 이름").waitFor();
   });
 
   it("남은 폭만 쓰고 옆의 글을 밀어내지 않는다", async () => {
@@ -372,5 +461,16 @@ describe("StatusText", () => {
       ["alert", "warning", "오프라인", false],
     ]);
     expect(await status.evaluate((element) => element === window.first)).toBe(true);
+  });
+
+  it("terminal에서 앞에 글자가 붙어도 안의 TruncatedText와 한 줄을 지킨다", async () => {
+    const page = await open("texts");
+    const line = page.getByTestId("한 줄 상태");
+    const height = () => line.evaluate((element) => element.clientHeight / parseFloat(getComputedStyle(element).lineHeight));
+    expect(await height()).toBeCloseTo(1, 1);
+    await page.evaluate(() => { document.documentElement.dataset.theme = "terminal"; });
+    expect(await line.locator('[data-ui="status-text-message"]').evaluate((element) => getComputedStyle(element, "::before").content)).toContain("[ OK ]");
+    expect(await height()).toBeCloseTo(1, 1);
+    expect(await line.locator(".truncate").evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
   });
 });

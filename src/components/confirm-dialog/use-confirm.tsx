@@ -6,7 +6,7 @@ import { ConfirmDialog, type ConfirmOptions } from "./ConfirmDialog";
 export interface ConfirmHandle {
   /**
    * 묻고 답을 기다린다. 실행하면 `true`, 그만두면 `false`다. `onConfirm`을 주면 그 일이 끝난 뒤에 `true`가 된다.
-   * 이미 묻고 있으면 새로 묻지 않고 바로 `false`를 돌려준다.
+   * 이미 묻고 있거나 이 훅을 쓰는 컴포넌트가 사라졌으면 묻지 않고 바로 `false`를 돌려준다.
    */
   confirm: (options: ConfirmOptions) => Promise<boolean>;
   /** 묻던 것을 거둔다. 물을 이유가 사라졌을 때 부르며 답은 `false`가 된다. `onConfirm`을 처리하는 동안에는 아무 일도 하지 않는다. */
@@ -37,7 +37,7 @@ export function useConfirm(): ConfirmHandle {
   const [controller] = useState(() => createAwaitableOverlayController<void>());
   /** 묻는 중(asking), `onConfirm`을 처리하는 중(running), 실행하기로 함(confirmed). */
   const phase = useRef<"idle" | "asking" | "running" | "confirmed">("idle");
-  const isMounted = useRef(false);
+  const isUnmounted = useRef(false);
 
   const close = useCallback(() => {
     const isConfirmed = phase.current === "confirmed";
@@ -50,16 +50,17 @@ export function useConfirm(): ConfirmHandle {
   }, [close]);
 
   useEffect(() => {
-    isMounted.current = true;
+    isUnmounted.current = false;
     return () => {
-      isMounted.current = false;
+      isUnmounted.current = true;
       cancel();
     };
   }, [cancel]);
 
   const confirm = useCallback(
     async (options: ConfirmOptions) => {
-      if (phase.current !== "idle") return false;
+      // 다른 일을 기다리는 사이에 컴포넌트가 사라졌으면 물을 창이 없다.
+      if (phase.current !== "idle" || isUnmounted.current) return false;
       phase.current = "asking";
       setRequest((previous) => ({ id: (previous?.id ?? 0) + 1, options }));
       setIsOpen(true);
@@ -82,7 +83,7 @@ export function useConfirm(): ConfirmHandle {
       (error: unknown) => {
         phase.current = "asking";
         // 다시 시도할 창이 없으면 답을 기다리게 두지 않는다.
-        if (!isMounted.current) close();
+        if (isUnmounted.current) close();
         throw error;
       },
     );
