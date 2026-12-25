@@ -76,6 +76,14 @@
     background: CanvasText !important;
   }
 
+  /* 창을 나누는 선. 잡거나 포커스하면 굵게 덮는다. */
+  [data-ui="split-pane-handle"] {
+    forced-color-adjust: none !important;
+    background: CanvasText !important;
+
+    &::after { background: Highlight !important; }
+  }
+
   /* 이름표가 없는 점: 로딩과 입력 중, 가린 인증 번호, 바뀐 것이 있다는 표시 */
   :where([data-ui] :is(.bg-current, [data-code-mask], .bg-error:empty, .bg-primary-indicator:empty)) {
     forced-color-adjust: none !important;

@@ -372,6 +372,13 @@ export const rpg = defineTheme({
     skeleton: { base: { borderRadius: "0", background: dither("var(--color-border-subtle)") } },
     "table-header-cell": { base: { color: TITLE } },
 
+    // 창의 테두리와 같은 굵기로 나누고, 잡으면 ▶와 같은 색이 된다. 가리키면 반투명하게 덮이므로 두 색으로 갈라지지 않게 가운데 선을 지운다.
+    "split-pane-handle": {
+      base: { backgroundColor: LINE, ":hover": { backgroundColor: "transparent" }, "::after": { backgroundColor: CURSOR } },
+      "orientation:horizontal": { width: `${DOT}px` },
+      "orientation:vertical": { height: `${DOT}px` },
+    },
+
     // 32px 칸에는 16px 한글 두 글자가 들어가지 않는다.
     avatar: { base: { ...box(LINE), borderRadius: "0" }, "size:small": { fontSize: "12px" } },
     "avatar-count": SQUARE,

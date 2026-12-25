@@ -310,6 +310,21 @@
       ]
     },
     {
+      "name": "confirm-dialog",
+      "title": "ConfirmDialog",
+      "category": "오버레이",
+      "summary": "지우거나 버리기 전에 한 줄로 묻는 대화상자",
+      "specifier": "@thewrong/ui/confirm-dialog",
+      "file": "docs/components/confirm-dialog.md",
+      "peers": [
+        "motion"
+      ],
+      "exports": [
+        "ConfirmDialog",
+        "useConfirm"
+      ]
+    },
+    {
       "name": "context-menu",
       "title": "ContextMenu",
       "category": "오버레이",
@@ -872,6 +887,18 @@
       ]
     },
     {
+      "name": "split-pane",
+      "title": "SplitPane",
+      "category": "레이아웃",
+      "summary": "경계를 끌어 크기를 바꾸는 두 칸",
+      "specifier": "@thewrong/ui/split-pane",
+      "file": "docs/components/split-pane.md",
+      "peers": [],
+      "exports": [
+        "SplitPane"
+      ]
+    },
+    {
       "name": "stack",
       "title": "Stack",
       "category": "레이아웃",
@@ -905,6 +932,18 @@
       "peers": [],
       "exports": [
         "StatusDot"
+      ]
+    },
+    {
+      "name": "status-text",
+      "title": "StatusText",
+      "category": "표시",
+      "summary": "저장됨, 연결 끊김 같은 한 줄 상태 글",
+      "specifier": "@thewrong/ui/status-text",
+      "file": "docs/components/status-text.md",
+      "peers": [],
+      "exports": [
+        "StatusText"
       ]
     },
     {
@@ -1166,6 +1205,20 @@
       "peers": [],
       "exports": [
         "TreeView"
+      ]
+    },
+    {
+      "name": "truncated-text",
+      "title": "TruncatedText",
+      "category": "표시",
+      "summary": "잘렸을 때만 툴팁이 뜨는 말줄임 글자",
+      "specifier": "@thewrong/ui/truncated-text",
+      "file": "docs/components/truncated-text.md",
+      "peers": [
+        "@floating-ui/react"
+      ],
+      "exports": [
+        "TruncatedText"
       ]
     },
     {

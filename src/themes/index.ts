@@ -113,6 +113,12 @@ const SLIDER_OFF = {
   "--slider-thumb-background": "var(--color-border-subtle)",
   "--slider-mark": "var(--color-border-subtle)",
 };
+/** 나란한 두 줄. 3px 가운데 1px을 비운다. */
+const doubleRule = (angle: string): [string, string] => {
+  const draw = (color: string) => `linear-gradient(${angle}, ${color} 1px, transparent 1px 2px, ${color} 2px)`;
+  return [draw(FRAME[0]), draw(FRAME[1])];
+};
+const HIDDEN = { display: "none" };
 const SQUARE = { base: { borderRadius: "0" } };
 /** 떠 있는 상자의 그림자. 번지지 않는 네모를 오른쪽 아래로 민다. */
 const BLOCK_SHADOW: [string, string] = ["10px 10px 0 #00000026", "10px 10px 0 #ffb00026"];
@@ -291,6 +297,23 @@ export const terminal = defineTheme({
     skeleton: { base: { borderRadius: "0", background: shade("var(--color-border-subtle)") } },
     "table-header-cell": { base: { ...INVERTED, fontWeight: "700" } },
     "pagination-button": { base: { fontFamily: "var(--font-control)" }, current: INVERTED },
+
+    // 한 줄 상태 글도 같다. 뜻이 없는 neutral의 아이콘과 도는 표시는 그대로 둔다.
+    "status-text-icon": { "color:success": HIDDEN, "color:warning": HIDDEN, "color:error": HIDDEN, "color:info": HIDDEN },
+    "status-text-message": {
+      base: { "::before": { flexShrink: "0", marginRight: "1ch", fontWeight: "700", whiteSpace: "pre" } },
+      "color:success": { "::before": { content: '"[ OK ]"' } },
+      "color:warning": { "::before": { content: '"[WARN]"' } },
+      "color:error": { "::before": { content: '"[FAIL]"' } },
+      "color:info": { "::before": { content: '"[INFO]"' } },
+    },
+    // 창을 나누는 선(│)은 잡으면 두 줄(║)이 된다. 두 줄 사이가 비도록 가운데 선을 지운다.
+    "split-pane-handle": {
+      base: { ":hover": { background: "transparent" }, ":focus-visible": { background: "transparent" } },
+      dragging: { background: "transparent" },
+      "orientation:horizontal": { "::after": { background: doubleRule("90deg") } },
+      "orientation:vertical": { "::after": { background: doubleRule("0deg") } },
+    },
 
     avatar: SQUARE,
     "avatar-count": SQUARE,
