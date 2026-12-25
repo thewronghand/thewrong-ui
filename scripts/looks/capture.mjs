@@ -43,8 +43,12 @@ const LAYOUT = `
   .wall > * { width: 340px; margin: 0 !important; }
 `;
 
-/** 이 옵션이 없으면 같은 글꼴의 높이를 페이지에 따라 다르게 반올림해, 글자가 가끔 1px씩 오르내린다. */
-export const launchCamera = () => launchBrowser({ args: ["--disable-font-subpixel-positioning"] });
+/** 바뀌지 않은 글자가 다르게 찍히지 않게 하는 옵션. */
+const CAMERA_ARGS = [
+  "--disable-font-subpixel-positioning", // 없으면 같은 글꼴의 높이를 페이지에 따라 다르게 반올림해, 글자가 가끔 1px씩 오르내린다.
+  "--disable-lcd-text", // 없으면 놓인 자리에 따라 글자 가장자리에 색이 번지기도 하고 안 번지기도 한다.
+];
+export const launchCamera = () => launchBrowser({ args: CAMERA_ARGS });
 
 /** 지금 모양에 쓰는 글꼴을 다 받을 때까지 기다린다. 배치를 먼저 시켜야 새로 필요한 글꼴을 받기 시작한다. */
 const waitForFonts = (page) =>

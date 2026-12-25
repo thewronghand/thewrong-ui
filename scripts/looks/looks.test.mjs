@@ -1,8 +1,8 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { build } from "vite";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { launchCamera, openUnits, UNITS } from "./capture.mjs";
 import { compareSites, pairUnits } from "./compare.mjs";
@@ -94,7 +94,12 @@ describe("소개 사이트 비교", () => {
   beforeAll(async () => {
     sites.before = await openSite("before", "");
     sites.after = await openSite("after", '[data-ui="badge"] { padding-block: 5px !important; } [data-ui="alert"] { box-shadow: 0 8px 40px red !important; } .wall > :last-child { min-height: 400px; } [data-theme="rpg"] [data-ui="menu"] { padding: 20px !important; } [data-cell="popover"] button { pointer-events: none; }');
+    // GitHub의 리눅스처럼 글자 가장자리에 색을 넣는 설정에서도 바뀌지 않은 글자는 똑같이 찍혀야 한다.
+    const fonts = join(folder, "fonts.conf");
+    writeFileSync(fonts, '<fontconfig><include ignore_missing="yes">/etc/fonts/fonts.conf</include><match target="font"><edit name="rgba" mode="assign"><const>rgb</const></edit></match><match target="pattern"><edit name="rgba" mode="assign"><const>rgb</const></edit></match></fontconfig>');
+    vi.stubEnv("FONTCONFIG_FILE", fonts);
     browser = await launchCamera();
+    vi.unstubAllEnvs();
     cleanups.unshift(() => browser.close());
   }, 90000);
   afterAll(async () => {
