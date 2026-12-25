@@ -29,19 +29,35 @@ describe("완성된 테마", () => {
     for (const color of colors) expect(contrast("#ffffff", tokens![color] as string), color).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("terminal은 아이콘을 빠짐없이 12칸 도트 그림으로 바꾼다", () => {
-    expect(Object.keys(themes.terminal.icons!).sort()).toEqual([...ICONS].sort());
-    for (const [name, svg] of Object.entries(themes.terminal.icons!)) expect(svg, name).toContain('viewBox="0 0 12 12"');
+  it.each(["terminal", "rpg"] as const)("%s은 아이콘을 빠짐없이 12칸 도트 그림으로 바꾼다", (theme) => {
+    const { icons } = themes[theme];
+    expect(Object.keys(icons!).sort()).toEqual([...ICONS].sort());
+    for (const [name, svg] of Object.entries(icons!)) expect(svg, name).toContain('viewBox="0 0 12 12"');
   });
 
-  it("terminal은 그림자 토큰을 하나도 빠뜨리지 않고 번지지 않게 정한다", () => {
-    const { tokens } = themes.terminal;
+  it.each(["terminal", "rpg"] as const)("%s은 그림자 토큰을 하나도 빠뜨리지 않고 번지지 않게 정한다", (theme) => {
+    const { tokens } = themes[theme];
     const shadows = [...THEME_TOKENS].filter((name) => /^--shadow-.*-src$/.test(name)) as ThemeToken[];
     expect(shadows).toContain("--shadow-tooltip-src");
     for (const name of shadows) {
       const value = tokens![name];
       expect(value, name).toBeDefined();
       for (const shadow of [value!].flat()) expect(shadow, name).toMatch(/^\S+ \S+ (0 )?#/);
+    }
+  });
+
+  it("rpg는 글자 크기 토큰을 하나도 빠뜨리지 않고 도트가 어긋나지 않는 16px의 배수로 정한다", () => {
+    const sizes = [...THEME_TOKENS].filter((name) => /^--text-(?!.*--line-height$)/.test(name)) as ThemeToken[];
+    expect(sizes).toContain("--text-sm");
+    for (const name of sizes) expect(["16px", "32px"], name).toContain(themes.rpg.tokens![name]);
+  });
+
+  it("rpg가 그림으로 넣은 도트는 CSS 주소에 그대로 쓸 수 있다", () => {
+    const images = [...buildThemeCss(themes.rpg).css.matchAll(/url\("data:image\/svg\+xml,([^"]*)"\)/g)].map(([, image]) => image!);
+    expect(images.length).toBeGreaterThan(0);
+    for (const image of new Set(images)) {
+      expect(image).not.toMatch(/[#<>\n]/);
+      expect(decodeURIComponent(image)).toMatch(/^<svg [^<>]*>(<path [^<>]*>)+.*<\/svg>$/);
     }
   });
 });

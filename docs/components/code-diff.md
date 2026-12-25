@@ -47,3 +47,4 @@ import { CodeDiff } from "@thewrong/ui/code-diff";
 |---|---|
 | `code-diff` |  |
 | `code-diff-header` |  |
+| `code-diff-lines` |  |

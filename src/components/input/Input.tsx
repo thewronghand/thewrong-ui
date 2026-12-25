@@ -170,7 +170,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         )}
       </>
     );
-    const fieldSlot = slot("input", { variant, size: inputSize, invalid: hasError, disabled });
+    const fieldSlot = slot("input", { variant, size: inputSize, invalid: hasError, disabled, floating: isFloating });
     const inputControl = (
       <input
         {...(isBox ? {} : fieldSlot)}

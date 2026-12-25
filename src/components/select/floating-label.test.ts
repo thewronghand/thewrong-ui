@@ -34,6 +34,17 @@ const noUnnamedGroup = (markup: string) => {
 };
 
 describe("플로팅 라벨(labelMode) 마크업", () => {
+  it("테마가 윗선을 끊을 수 있도록 플로팅일 때만 data-floating을 붙인다", () => {
+    const noop = () => {};
+    const fields = (labelMode?: "floating") => [
+      single({ labelMode }),
+      renderToStaticMarkup(createElement(MultiSelect, { variant: "box", options, value: [], onChange: noop, label: "모델", labelMode })),
+      renderToStaticMarkup(createElement(Input, { variant: "box", value: "", onChange: noop, label: "모델", labelMode })),
+    ];
+    for (const markup of fields("floating")) expect(markup).toMatch(/data-ui="(input|select)"[^>]* data-floating=""/);
+    for (const markup of fields()) expect(markup).not.toContain("data-floating=");
+  });
+
   it("Select floating은 노치 프레임 안에서 라벨을 트리거 앞에 for로 연결하고 노치 legend를 aria-hidden으로 둔다", () => {
     for (const searchable of [false, true]) {
       const markup = single({ labelMode: "floating", searchable });

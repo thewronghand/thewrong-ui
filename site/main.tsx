@@ -1,4 +1,5 @@
 import "./style.css";
+import "@/themes/fonts/rpg.css";
 import "@/themes/fonts/terminal.css";
 import "@fontsource/caprasimo/latin-400.css";
 
