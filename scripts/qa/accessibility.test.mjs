@@ -152,12 +152,14 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
       await page.evaluate(() => { document.documentElement.dataset.theme = "rpg"; });
       const { images, bars, rows } = await page.evaluate(() => {
         const canvas = getComputedStyle(document.body).backgroundColor;
-        const style = (selector) => [...document.querySelectorAll(selector)].map((element) => [element.dataset.ui, getComputedStyle(element)]);
-        const items = style(':is([data-ui="side-nav-item"]:not([data-current]), [data-ui="tree-view-item"]:not([data-selected]))');
+        const rows = [...document.querySelectorAll(':is([data-ui="side-nav-item"]:not([data-current]), [data-ui="tree-view-item"]:not([data-selected]))')];
         return {
-          images: style("[data-ui]").filter(([, { borderImageSource }]) => borderImageSource !== "none").map(([name]) => name),
-          bars: items.filter(([, { borderLeftColor }]) => borderLeftColor !== canvas).map(([name]) => name),
-          rows: items.filter(([, { borderLeftWidth }]) => borderLeftWidth === "14px").length,
+          images: [...document.querySelectorAll("[data-ui]")].filter((element) => getComputedStyle(element).borderImageSource !== "none").map((element) => element.dataset.ui),
+          bars: [false, true].flatMap((isDisabled) => {
+            for (const element of rows) element.toggleAttribute("data-disabled", isDisabled);
+            return rows.filter((element) => getComputedStyle(element).borderLeftColor !== canvas).map((element) => `${element.dataset.ui} ${isDisabled}`);
+          }),
+          rows: rows.filter((element) => getComputedStyle(element).borderLeftWidth === "14px").length,
         };
       });
       expect(images).toEqual([]);
