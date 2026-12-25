@@ -102,8 +102,17 @@ describe("표의 페이지 이동 줄", () => {
   };
   /** 폭을 차례로 바꾸며 줄 밖으로 나간 것과 그때의 번호 개수를 모은다. */
   const sweep = (page, widths) => page.evaluate(async (list) => {
-    const settle = async () => { for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame); };
     const rows = [...document.querySelectorAll("[data-paging]")];
+    // 번호의 개수와 자리가 네 프레임 동안 그대로일 때까지. 느린 엔진에서는 한 번 재는 데 여러 프레임이 걸린다.
+    const settle = async () => {
+      let last = "";
+      for (let frame = 0, same = 0; frame < 60 && same < 4; frame++) {
+        await new Promise(requestAnimationFrame);
+        const now = rows.map((row) => { const buttons = row.querySelectorAll("[data-ui=pagination] button"); return `${buttons.length} ${buttons[0].getBoundingClientRect().left}`; }).join();
+        same = now === last ? same + 1 : 0;
+        last = now;
+      }
+    };
     const overflowing = [];
     const counts = {};
     for (const width of list) {
@@ -133,7 +142,7 @@ describe("표의 페이지 이동 줄", () => {
       expect(Object.keys(counts)).toHaveLength(14);
       expect(overflowing).toEqual([]);
     } finally { await page.close(); }
-  }, 60000);
+  }, 120000);
 
   it("자리가 있으면 번호를 모두 보이고, 좁혔다 넓히면 다시 늘어난다", async () => {
     const page = await openPaging("");
@@ -145,6 +154,32 @@ describe("표의 페이지 이동 줄", () => {
         const some = { grow: 9, inline: 9, beside: 7 }[name.split(" ")[1]] ?? 11;
         expect([name, first, again, wide]).toEqual([name, some, some, 11]);
         expect(narrow).toBeLessThan(some);
+      }
+    } finally { await page.close(); }
+  }, 60000);
+
+  it("옆에 요소가 생기거나 넓어지면 번호를 줄이고, 없어지면 되돌린다", async () => {
+    const page = await openPaging("");
+    try {
+      for (const name of ["ko beside", "ko grow", "ko shrink"]) {
+        const row = page.locator(`[data-paging="${name}"]`);
+        const read = async () => {
+          await page.waitForTimeout(200);
+          return row.evaluate((element) => ({
+            isOut: [...element.querySelectorAll("button, [data-late]")].some((item) => item.getBoundingClientRect().right > element.getBoundingClientRect().right + 0.5),
+            count: element.querySelectorAll("[data-ui=pagination] button").length - 4,
+          }));
+        };
+        const before = await read();
+        await row.evaluate((element) => element.insertAdjacentHTML("beforeend", '<span data-late style="flex: none; width: 90px">3개 선택</span>'));
+        const added = await read();
+        await row.locator("[data-late]").evaluate((element) => { element.style.width = "180px"; });
+        const widened = await read();
+        await row.locator("[data-late]").evaluate((element) => element.remove());
+        expect([name, before.isOut, added.isOut, widened.isOut]).toEqual([name, false, false, false]);
+        expect(added.count).toBeLessThan(before.count);
+        expect(widened.count).toBeLessThan(added.count);
+        expect((await read()).count).toBe(before.count);
       }
     } finally { await page.close(); }
   }, 60000);

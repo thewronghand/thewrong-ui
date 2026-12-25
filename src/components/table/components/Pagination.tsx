@@ -116,6 +116,13 @@ interface ButtonMetrics {
   gap: number;
 }
 
+/** 안쪽 여백을 뺀 폭. */
+function contentWidth(element: HTMLElement): number {
+  const px = (value: string) => Number.parseFloat(value) || 0;
+  const { boxSizing, width, paddingLeft, paddingRight, borderLeftWidth, borderRightWidth } = getComputedStyle(element);
+  return px(width) - (boxSizing === "border-box" ? px(paddingLeft) + px(paddingRight) + px(borderLeftWidth) + px(borderRightWidth) : 0);
+}
+
 /**
  * `element`를 줄 안에 잠깐 넣었을 때의 폭. 번호가 많아 이미 눌린 줄에서도 눌리지 않은 폭을 잰다.
  * 여는 중인 `Modal`처럼 줄이거나 늘려 그린 자리에서도 같은 값이 나오게 레이아웃의 폭을 읽는다.
@@ -166,27 +173,6 @@ function estimateRowWidth(pages: number[], totalPages: number, metrics: ButtonMe
 function pickStep(available: number, currentPage: number, totalPages: number, maxStep: number, metrics: ButtonMetrics): number {
   const fits = (step: number) => estimateRowWidth(getVisiblePages(currentPage, totalPages, step), totalPages, metrics) <= available;
   return STEP_OPTIONS.find((step) => step <= maxStep && fits(step)) ?? 1;
-}
-
-/**
- * 이 줄이 `wanted`만큼 원할 때 실제로 받는 폭.
- *
- * 지금 줄의 폭을 재면, 내용에 맞춰지는 부모는 번호를 줄인 만큼 함께 줄어 번호가 하나만 남는다.
- * 그래서 번호 대신 "`wanted`까지 원하지만 얼마든지 줄어드는" 칸을 잠깐 넣고, 부모와 형제에 맞춰
- * 브라우저가 나눠 준 폭을 읽은 뒤 되돌린다. 그 사이에는 화면이 그려지지 않는다.
- */
-function measureAvailableWidth(row: HTMLElement, wanted: number): number {
-  const children = [...row.children] as HTMLElement[];
-  const saved = children.map((child) => child.style.position);
-  const probe = document.createElement("span");
-  // 높이를 그대로 두어야 문서가 짧아져 스크롤이 움직이는 일이 없다.
-  probe.style.cssText = `display:grid;flex:1 1 auto;min-width:0;height:${getComputedStyle(row).height};grid-template-columns:minmax(0,${Math.ceil(wanted)}px)`;
-  for (const child of children) child.style.position = "absolute";
-  row.append(probe);
-  const width = Number.parseFloat(getComputedStyle(probe).width) || 0;
-  probe.remove();
-  children.forEach((child, index) => { child.style.position = saved[index]; });
-  return width;
 }
 
 interface PageButtonsProps {
@@ -285,36 +271,28 @@ export function Pagination({
 }: PaginationProps) {
   const messages = useMessages();
   const containerRef = useRef<HTMLDivElement>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState<number>(maxPageButtons);
+  /** 번호를 줄이지 않았을 때의 폭. 재기 전에는 모른다. */
+  const [fullWidth, setFullWidth] = useState<number>();
 
   useLayoutEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const parent = el.parentElement;
-    if (!parent) return;
+    const container = containerRef.current;
+    const row = rowRef.current;
+    if (!container || !row) return;
     const recalc = () => {
-      const metrics = readMetrics(el);
+      const metrics = readMetrics(row);
       if (!metrics) return;
-      const widest = estimateRowWidth(getVisiblePages(currentPage, totalPages, maxPageButtons), totalPages, metrics);
-      const next = pickStep(measureAvailableWidth(el, widest), currentPage, totalPages, maxPageButtons, metrics);
-      setStep((prev) => (prev === next ? prev : next));
+      setFullWidth(Math.ceil(estimateRowWidth(getVisiblePages(currentPage, totalPages, maxPageButtons), totalPages, metrics)));
+      setStep(pickStep(contentWidth(container), currentPage, totalPages, maxPageButtons, metrics));
     };
     recalc();
-    // 관찰하는 도중에 번호를 바꾸면 이미 알린 조상의 높이까지 변해 브라우저가 "ResizeObserver loop" 오류를 낸다.
-    let frame = 0;
-    const ro = new ResizeObserver(() => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(recalc);
-    });
-    // 내용에 맞춰지는 부모는 바깥이 넓어져도 폭이 그대로라 조상까지 지켜본다.
-    for (let node: HTMLElement | null = parent; node; node = node.parentElement) ro.observe(node);
-    // 옆의 키보드 안내가 펼쳐지거나 글꼴이 늦게 와서 폭이 변해도 다시 잰다.
-    for (const child of parent.children) ro.observe(child);
-    return () => {
-      cancelAnimationFrame(frame);
-      ro.disconnect();
-    };
-  }, [currentPage, totalPages, maxPageButtons]);
+    const ro = new ResizeObserver(recalc);
+    ro.observe(container);
+    // 글꼴이 늦게 오거나 테마가 바뀌면 버튼의 폭만 변한다.
+    for (const button of row.children) ro.observe(button);
+    return () => ro.disconnect();
+  }, [currentPage, totalPages, maxPageButtons, step]);
 
   if (totalPages < 1) return null;
 
@@ -348,53 +326,61 @@ export function Pagination({
       data-testid={testId}
       {...restProps}
     >
-      {/* 첫 페이지로 */}
-      <PageButton
-        disabled={currentPage === 1}
-        onClick={() => onPageChange(1)}
-        data-testid={testId ? `${testId}-first` : undefined}
-        aria-label={messages.firstPage}
-      >
-        <ChevronsLeft className="h-3.5 w-3.5" aria-hidden="true" />
-      </PageButton>
+      {/*
+        번호를 줄이기 전의 폭을 원하지만 얼마든지 줄어드는 칸. 안의 번호는 칸의 폭에 영향을 주지 않는다.
+        이것이 없으면 내용에 맞춰지는 부모가 줄인 번호만큼 함께 줄어, 자리가 생겨도 다시 늘지 않는다.
+      */}
+      <div className="grid min-w-0" style={{ alignItems: "inherit", justifyContent: "inherit", gap: "inherit", gridTemplateColumns: `minmax(0, ${fullWidth === undefined ? "max-content" : `${fullWidth}px`})` }}>
+        <div ref={rowRef} className="flex min-w-0" style={{ alignItems: "inherit", justifyContent: "inherit", gap: "inherit" }}>
+          {/* 첫 페이지로 */}
+          <PageButton
+            disabled={currentPage === 1}
+            onClick={() => onPageChange(1)}
+            data-testid={testId ? `${testId}-first` : undefined}
+            aria-label={messages.firstPage}
+          >
+            <ChevronsLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          </PageButton>
 
-      {/* 이전 페이지 — hasPreviousPage가 미지정(undefined)이면 currentPage===1만으로 판정. */}
-      <PageButton
-        disabled={hasPreviousPage === false || currentPage === 1}
-        onClick={() => onPageChange(currentPage - 1)}
-        data-testid={testId ? `${testId}-prev` : undefined}
-        aria-label={messages.previousPage}
-      >
-        <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-      </PageButton>
+          {/* 이전 페이지 — hasPreviousPage가 미지정(undefined)이면 currentPage===1만으로 판정. */}
+          <PageButton
+            disabled={hasPreviousPage === false || currentPage === 1}
+            onClick={() => onPageChange(currentPage - 1)}
+            data-testid={testId ? `${testId}-prev` : undefined}
+            aria-label={messages.previousPage}
+          >
+            <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          </PageButton>
 
-      <PageButtonGroup
-        currentPage={currentPage}
-        totalPages={totalPages}
-        pages={pages}
-        onPageChange={onPageChange}
-        testId={testId}
-      />
+          <PageButtonGroup
+            currentPage={currentPage}
+            totalPages={totalPages}
+            pages={pages}
+            onPageChange={onPageChange}
+            testId={testId}
+          />
 
-      {/* 다음 페이지 — hasNextPage가 미지정(undefined)이면 currentPage===totalPages만으로 판정. */}
-      <PageButton
-        disabled={hasNextPage === false || currentPage === totalPages}
-        onClick={() => onPageChange(currentPage + 1)}
-        data-testid={testId ? `${testId}-next` : undefined}
-        aria-label={messages.nextPage}
-      >
-        <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-      </PageButton>
+          {/* 다음 페이지 — hasNextPage가 미지정(undefined)이면 currentPage===totalPages만으로 판정. */}
+          <PageButton
+            disabled={hasNextPage === false || currentPage === totalPages}
+            onClick={() => onPageChange(currentPage + 1)}
+            data-testid={testId ? `${testId}-next` : undefined}
+            aria-label={messages.nextPage}
+          >
+            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </PageButton>
 
-      {/* 마지막 페이지로 */}
-      <PageButton
-        disabled={currentPage === totalPages}
-        onClick={() => onPageChange(totalPages)}
-        data-testid={testId ? `${testId}-last` : undefined}
-        aria-label={messages.lastPage}
-      >
-        <ChevronsRight className="h-3.5 w-3.5" aria-hidden="true" />
-      </PageButton>
+          {/* 마지막 페이지로 */}
+          <PageButton
+            disabled={currentPage === totalPages}
+            onClick={() => onPageChange(totalPages)}
+            data-testid={testId ? `${testId}-last` : undefined}
+            aria-label={messages.lastPage}
+          >
+            <ChevronsRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </PageButton>
+        </div>
+      </div>
     </div>
   );
 }

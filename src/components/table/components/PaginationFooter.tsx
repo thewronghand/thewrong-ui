@@ -144,6 +144,7 @@ export function PaginationFooter({
           onPageChange={onPageChange}
           hasPreviousPage={canPrev}
           hasNextPage={canNext}
+          className="@min-[640px]/pagebar:justify-end"
           data-testid={testId ? `${testId}-pagination` : undefined}
         />
       </div>
