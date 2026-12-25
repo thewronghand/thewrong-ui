@@ -50,4 +50,4 @@
   - Chrome 111 미만, Safari 16.2 미만, Firefox 113 미만은 `color-mix`를 지원하지 않아 배포 CSS의 `high-contrast` 보조 버튼 상태·입력 지우기 링에 기본 테마 폴백 색이 적용된다(avocado와 같은 구조). `--color-icon-button-primary-active`에는 정적 폴백이 없으므로 지원 브라우저를 쓰거나 명시적 색을 덮어쓴다.
   - `tokens.css`는 소비자 variant를 강제하지 않으므로 `@custom-variant dark`를 포함하지 않는다. 소비자 Tailwind의 `dark:`는 기본적으로 `prefers-color-scheme`을 따르며, `.dark`로 바꾸려면 자기 CSS에 `@custom-variant dark (&:where(.dark, .dark *));`를 넣는다.
 - **인스턴스별 스타일 = `className` prop** (이 컴포넌트 하나만 폭·여백·배경 다르게). 많은 컴포넌트가 className을 받아 tailwind-merge로 병합. 오버레이(Modal·Drawer·ActionToast·Popover)는 className이 백드롭이 아니라 **시트/카드**에 병합된다.
-- floating·고정좌표 컴포넌트(Tooltip·DatePicker 등)는 className 미개방(위치 깨짐 방지) — 색은 토큰 오버라이드로 바꾼다.
+- floating·고정좌표 컴포넌트(Tooltip·DatePicker 등)의 떠 있는 상자에는 className을 줄 수 없다(위치 깨짐 방지). 색은 토큰 오버라이드로 바꾼다. `Tooltip`의 `className`은 감싼 요소에 붙는다.
