@@ -1,6 +1,6 @@
 # 변경 기록
 
-## 다음 버전
+## 0.18.0
 
 ### 새로 생긴 것
 
@@ -29,7 +29,7 @@
 
 - 화면 글이나 `aria-label`로 요소를 찾는 앱의 테스트도 같은 `LocaleProvider`로 감싸서 그린다.
 - `Toolbar.Summary`의 `totalUnit`은 기본값이 없다. 한국어에서만 "건"이 붙는다.
-- `DEFAULT_DATE_RANGE_PRESETS`의 `label`이 영어다. `SearchBox`에 그대로 넘기면 `LocaleProvider`의 언어로 보이고, `label`을 직접 읽어 쓰던 곳만 고친다.
+- `DEFAULT_DATE_RANGE_PRESETS`의 `label`이 영어다. `SearchBox`에 그대로 넘기면 `LocaleProvider`의 언어로 보이고, `label`을 직접 읽어 쓰던 곳만 고친다. 프리셋을 펼쳐 `range`만 바꾼 앱은 `LocaleProvider`로 감싸도 영어 `label`이 그대로 보이므로 `label`도 함께 적는다.
 - `motion: "none"`인 테마에서도 `TypingDots`가 `Skeleton`처럼 움직인다. 끊어 움직이게 하려면 `--ease-pulse`를 `steps(2)`로 둔다. 사용자가 움직임 줄이기를 켜면 멈춘다.
 
 ## 0.17.0
