@@ -89,28 +89,60 @@ describe("rpg의 16px 글자", () => {
 });
 
 describe("표의 페이지 이동 줄", () => {
-  it.each([["", 700], ["rpg", 760]])("테마 '%s'에서 폭이 어중간해도 번호가 밖으로 넘치지 않고, 키보드 안내가 펼쳐져도 그대로다", async (theme, focusedWidth) => {
+  const openPaging = async (theme) => {
     const page = await fixture.browser.newPage({ viewport: { width: 1300, height: 900 }, reducedMotion: "reduce" });
-    try {
-      await page.goto(`${fixture.base}tests/fixtures/theme-fit.html`);
-      await page.waitForSelector("[data-ready]");
-      await page.evaluate(async (name) => {
-        if (name) document.documentElement.dataset.theme = name;
-        await document.fonts.load(getComputedStyle(document.querySelector("[data-paging]")).font, "1");
-      }, theme);
-      const overflowing = () => page.locator("[data-paging]").evaluateAll((rows) => rows.map((row) => {
-        const { left, right } = row.getBoundingClientRect();
-        const boxes = [...row.querySelectorAll("button, input, label")].map((element) => element.getBoundingClientRect()).filter(({ width }) => width > 0);
-        return { name: row.dataset.paging, left: Math.min(...boxes.map((box) => box.left)) - left, right: right - Math.max(...boxes.map((box) => box.right)) };
-      }).filter((row) => row.left < -0.5 || row.right < -0.5));
-      expect(await page.locator("[data-paging]").count()).toBe(16);
-      await expect.poll(overflowing).toEqual([]);
+    await page.goto(`${fixture.base}tests/fixtures/theme-fit.html`);
+    await page.waitForSelector("[data-ready]");
+    await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important }" });
+    await page.evaluate(async (name) => {
+      if (name) document.documentElement.dataset.theme = name;
+      await document.fonts.load(getComputedStyle(document.querySelector("[data-paging]")).font, "1");
+    }, theme);
+    return page;
+  };
+  /** 폭을 차례로 바꾸며 줄 밖으로 나간 것과 그때의 번호 개수를 모은다. */
+  const sweep = (page, widths) => page.evaluate(async (list) => {
+    const settle = async () => { for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame); };
+    const rows = [...document.querySelectorAll("[data-paging]")];
+    const overflowing = [];
+    const counts = {};
+    for (const width of list) {
+      for (const row of rows) row.style.width = `${width}px`;
+      await settle();
+      for (const isFocused of [false, true])
+        for (const row of rows) {
+          const hint = [...row.querySelectorAll("button[title]")].find((button) => button.offsetWidth > 0);
+          if (isFocused && !hint) continue;
+          if (isFocused) { hint.focus({ preventScroll: true }); await settle(); }
+          const { left, right } = row.getBoundingClientRect();
+          const boxes = [...row.querySelectorAll("nav button, nav input, nav label, [data-ui=pagination] button")].map((element) => element.getBoundingClientRect()).filter((box) => box.width > 0);
+          const out = Math.max(left - Math.min(...boxes.map((box) => box.left)), Math.max(...boxes.map((box) => box.right)) - right);
+          if (out > 0.5) overflowing.push(`${row.dataset.paging} ${width}${isFocused ? " 포커스" : ""}: ${out}`);
+          // 처음·이전·다음·끝을 뺀 번호.
+          if (!isFocused) (counts[row.dataset.paging] ??= []).push(row.querySelectorAll("[data-ui=pagination] button").length - 4);
+        }
+      document.activeElement.blur();
+    }
+    return { overflowing, counts };
+  }, widths);
 
-      // 글자가 큰 rpg는 700px에서 번호를 하나만 남겨도 펼친 안내가 다 들어가지 않는다.
-      for (const language of ["ko", "en"]) {
-        await page.locator(`[data-paging="${language} ${focusedWidth}"] button[title]:visible`).focus();
-        await page.waitForTimeout(400); // 안내가 다 펼쳐질 때까지.
-        expect(await overflowing()).toEqual([]);
+  it.each(["", "rpg", "terminal"])("테마 '%s'에서 어떤 폭이든, 키보드 안내가 펼쳐져도 밖으로 넘치지 않는다", async (theme) => {
+    const page = await openPaging(theme);
+    try {
+      const { overflowing, counts } = await sweep(page, Array.from({ length: 29 }, (_, i) => 620 + i * 10));
+      expect(Object.keys(counts)).toHaveLength(6);
+      expect(overflowing).toEqual([]);
+    } finally { await page.close(); }
+  }, 60000);
+
+  it("자리가 있으면 번호를 모두 보이고, 좁혔다 넓히면 다시 늘어난다", async () => {
+    const page = await openPaging("");
+    try {
+      const { counts } = await sweep(page, [600, 340, 600, 1200]);
+      // 가운데 9개와 양 끝 2개.
+      for (const [name, [first, narrow, again, wide]] of Object.entries(counts)) {
+        expect([name, first, again, wide]).toEqual([name, 11, 11, 11]);
+        expect(narrow).toBeLessThan(11);
       }
     } finally { await page.close(); }
   }, 60000);

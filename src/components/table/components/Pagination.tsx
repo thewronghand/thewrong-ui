@@ -41,7 +41,6 @@ export interface PaginationProps extends Omit<
 }
 
 const STEP_OPTIONS = [9, 7, 5, 3, 1];
-const ELLIPSIS_PADDING_PX = 8; // COMPACT_ELLIPSIS의 px-1
 const COMPACT_ELLIPSIS =
   "px-0.5 text-xs text-fg-subtle font-mono @min-[640px]/pagebar:px-1 @min-[640px]/pagebar:text-sm";
 
@@ -113,34 +112,48 @@ interface ButtonMetrics {
   /** 번호 버튼에서 숫자를 뺀 좌우 여백과 테두리 */
   padding: number;
   minWidth: number;
+  ellipsis: number;
   gap: number;
+}
+
+/** `element`에 `text`를 적어 줄 안에 잠깐 넣었을 때의 폭. */
+function measureInRow(row: HTMLElement, element: HTMLElement, text: string): number {
+  element.textContent = text;
+  row.append(element);
+  const { width } = element.getBoundingClientRect();
+  element.remove();
+  return width;
 }
 
 function readMetrics(row: HTMLElement): ButtonMetrics | undefined {
   const current = row.querySelector<HTMLElement>("[aria-current=page]");
-  if (!current?.textContent || !row.firstElementChild) return undefined;
-  const text = document.createRange();
-  text.selectNodeContents(current);
-  const style = getComputedStyle(current);
+  if (!current || !row.firstElementChild) return undefined;
   const px = (value: string) => Number.parseFloat(value) || 0;
+  const button = current.cloneNode() as HTMLElement;
+  const wide = measureInRow(row, button, "00000000");
+  const digit = (wide - measureInRow(row, button, "0000")) / 4;
+  // 지금 줄임표가 없어도 번호를 줄이면 생기므로 늘 잰다.
+  const ellipsis = document.createElement("span");
+  ellipsis.className = COMPACT_ELLIPSIS;
   return {
     arrow: row.firstElementChild.getBoundingClientRect().width,
-    digit: text.getBoundingClientRect().width / current.textContent.length,
-    padding: px(style.paddingLeft) + px(style.paddingRight) + px(style.borderLeftWidth) + px(style.borderRightWidth),
-    minWidth: px(style.minWidth),
+    digit,
+    padding: wide - digit * 8,
+    minWidth: px(getComputedStyle(current).minWidth),
+    ellipsis: measureInRow(row, ellipsis, "…"),
     gap: px(getComputedStyle(row).columnGap),
   };
 }
 
 /** 가운데 번호가 `pages`일 때 양 끝 번호와 줄임표, 화살표까지 더한 한 줄의 폭. */
 function estimateRowWidth(pages: number[], totalPages: number, metrics: ButtonMetrics): number {
-  const { arrow, digit, padding, minWidth, gap } = metrics;
+  const { arrow, digit, padding, minWidth, ellipsis, gap } = metrics;
   const first = pages[0];
   const last = pages[pages.length - 1];
   const numbers = [...(first > 1 ? [1] : []), ...pages, ...(last < totalPages ? [totalPages] : [])];
   const ellipses = (first > 2 ? 1 : 0) + (last < totalPages - 1 ? 1 : 0);
   const buttons = numbers.reduce((sum, page) => sum + Math.max(minWidth, padding + String(page).length * digit), 0);
-  return arrow * 4 + buttons + ellipses * (digit + ELLIPSIS_PADDING_PX) + gap * (3 + numbers.length + ellipses);
+  return arrow * 4 + buttons + ellipses * ellipsis + gap * (3 + numbers.length + ellipses);
 }
 
 /** 들어가는 것 중 가장 많은 번호 개수를 고른다. 단계: 9 → 7 → 5 → 3 → 1(현재 페이지만). */
@@ -149,17 +162,21 @@ function pickStep(available: number, currentPage: number, totalPages: number, ma
   return STEP_OPTIONS.find((step) => step <= maxStep && fits(step)) ?? 1;
 }
 
-/** 같은 줄에 나란히 놓인 형제(페이지 입력 등)가 차지하는 폭. 위아래로 놓인 형제는 세지 않는다. */
-function measureSameRowSiblings(element: HTMLElement, parent: HTMLElement): number {
-  const row = element.getBoundingClientRect();
-  const gap = Number.parseFloat(getComputedStyle(parent).columnGap) || 0;
-  let taken = 0;
-  for (const sibling of parent.children) {
-    if (sibling === element) continue;
-    const box = sibling.getBoundingClientRect();
-    if (box.width > 0 && box.top < row.bottom && box.bottom > row.top) taken += box.width + gap;
-  }
-  return taken;
+/**
+ * 부모 안에서 이 줄이 가장 넓게 차지할 수 있는 폭. 옆의 페이지 입력과 여백은 브라우저가 뺀다.
+ *
+ * 부모의 폭을 바로 재면, 내용에 맞춰지는 부모는 번호를 줄인 만큼 함께 줄어 번호가 하나만 남는다.
+ * 그래서 잠깐 아주 넓혀 놓고 잰 뒤 되돌린다. 그 사이에는 화면이 그려지지 않는다.
+ */
+function measureAvailableWidth(row: HTMLElement): number {
+  const saved = row.style.cssText;
+  const { maxWidth, paddingLeft, paddingRight } = getComputedStyle(row);
+  const padding = (Number.parseFloat(paddingLeft) || 0) + (Number.parseFloat(paddingRight) || 0);
+  const limit = maxWidth === "none" ? "100%" : `min(100%, ${maxWidth})`;
+  row.style.cssText += `;width:100000px;min-width:0;max-width:${limit};flex:0 1 auto;overflow:hidden`;
+  const width = row.clientWidth - padding;
+  row.style.cssText = saved;
+  return width;
 }
 
 interface PageButtonsProps {
@@ -263,21 +280,18 @@ export function Pagination({
   useLayoutEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    // 자기 자신은 콘텐츠 폭을 따라 늘어나(auto) 측정값이 항상 9개 들어간 폭이 되어 의미가 없다.
-    // 부모(가용 폭의 진실 원천)를 측정 — flex/grid 자식이라 부모 폭이 자식의 max 가용 폭.
     const parent = el.parentElement;
     if (!parent) return;
     const recalc = () => {
       const metrics = readMetrics(el);
       if (!metrics) return;
-      const { paddingLeft, paddingRight } = getComputedStyle(parent);
-      const width = parent.clientWidth - Number.parseFloat(paddingLeft) - Number.parseFloat(paddingRight);
-      const next = pickStep(width - measureSameRowSiblings(el, parent), currentPage, totalPages, maxPageButtons, metrics);
+      const next = pickStep(measureAvailableWidth(el), currentPage, totalPages, maxPageButtons, metrics);
       setStep((prev) => (prev === next ? prev : next));
     };
     recalc();
     const ro = new ResizeObserver(recalc);
-    ro.observe(parent);
+    // 내용에 맞춰지는 부모는 바깥이 넓어져도 폭이 그대로라 조상까지 지켜본다.
+    for (let node: HTMLElement | null = parent; node; node = node.parentElement) ro.observe(node);
     // 옆의 키보드 안내가 펼쳐지거나 글꼴이 늦게 와서 폭이 변해도 다시 잰다.
     for (const child of parent.children) ro.observe(child);
     return () => ro.disconnect();

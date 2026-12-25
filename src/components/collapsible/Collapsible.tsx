@@ -60,7 +60,8 @@ export function Collapsible({
         visibility: open ? undefined : "hidden",
         transition: [
           `grid-template-rows ${duration} ${ease}`,
-          `visibility ${duration} ${ease}`,
+          // 펼칠 때는 바로 보여야 여는 순간 안쪽으로 포커스를 옮길 수 있다.
+          open ? null : `visibility ${duration} ${ease}`,
           fade ? `opacity ${duration} ${ease}` : null,
         ]
           .filter(Boolean)

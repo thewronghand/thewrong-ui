@@ -118,7 +118,7 @@ export function PaginationFooter({
           )}
         </div>
       </div>
-      {/* max-w-full이 없으면 이 줄이 번호 폭만큼 늘어나, Pagination이 줄여야 할 폭을 재지 못한다. */}
+      {/* max-w-full이 없으면 이 묶음이 번호 폭만큼 늘어나 줄 밖으로 나간다. */}
       <div className="flex max-w-full items-center gap-3 @min-[640px]/pagebar:flex-1 @min-[640px]/pagebar:justify-end @max-[639px]/pagebar:w-full @max-[639px]/pagebar:justify-center">
         <div className="hidden shrink-0 items-center gap-3 whitespace-nowrap @min-[640px]/pagebar:flex">
           {enablePageJump && totalPages > 1 && (

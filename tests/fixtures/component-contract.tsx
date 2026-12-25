@@ -1,4 +1,4 @@
-import { forwardRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { forwardRef, useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { Accordion } from "@/components/accordion";
@@ -207,6 +207,36 @@ function Collapsed() {
   );
 }
 
+// 펼치자마자 안쪽 입력칸으로 포커스를 옮기는 앱.
+function FocusOnOpen() {
+  const [opened, setOpened] = useState("");
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (opened) root.current?.querySelector<HTMLElement>(`[aria-label="${opened}"]`)?.focus(); }, [opened]);
+  const field = (name: string) => <input aria-label={name} />;
+  return (
+    <Region name="펼치며 포커스">
+      <div ref={root}>
+        {["영역", "안쪽 영역", "행", "아코디언"].map((name) => (
+          <button key={name} type="button" onClick={() => setOpened(`${name} 칸`)}>{name} 펼치기</button>
+        ))}
+        <button type="button" onClick={() => setOpened("")}>모두 접기</button>
+        <Collapsible open={opened === "영역 칸"}>{field("영역 칸")}</Collapsible>
+        <Collapsible open={opened === "안쪽 영역 칸"}><Collapsible open={opened === "안쪽 영역 칸"}>{field("안쪽 영역 칸")}</Collapsible></Collapsible>
+        <AccordionTable
+          data={[{ id: "1" }]}
+          columns={[{ key: "id", header: "번호", accessor: (row: { id: string }) => row.id }]}
+          expandable={{ renderRow: () => field("행 칸"), expandedIds: new Set(opened === "행 칸" ? ["1"] : []), onToggle: () => {}, getRowId: (row) => row.id }}
+          currentPage={1}
+          totalPages={1}
+          onPageChange={() => {}}
+          fillEmptyRows={false}
+        />
+        <Accordion value={opened === "아코디언 칸" ? ["a"] : []} items={[{ value: "a", title: "제목", content: field("아코디언 칸") }]} />
+      </div>
+    </Region>
+  );
+}
+
 createRoot(document.getElementById("root")!).render(
   <LocaleProvider messages={ko}>
     <main>
@@ -215,6 +245,7 @@ createRoot(document.getElementById("root")!).render(
       <Popovers />
       <Names />
       <Collapsed />
+      <FocusOnOpen />
     </main>
   </LocaleProvider>,
 );

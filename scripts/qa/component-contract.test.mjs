@@ -274,6 +274,13 @@ describe("접힌 내용", () => {
       expect((await tabThrough(page, region)).filter((name) => HIDDEN.includes(name))).toEqual(["조건 지우기"]);
     }));
 
+  it.each(["영역", "안쪽 영역", "행", "아코디언"])("%s을 펼치자마자 안쪽으로 포커스를 옮길 수 있다", (name) =>
+    inRegion("펼치며 포커스", async ({ page, region }) => {
+      await region.getByLabel(`${name} 칸`, { exact: true }).waitFor({ state: "hidden" });
+      await region.getByRole("button", { name: `${name} 펼치기`, exact: true }).click();
+      expect(await page.evaluate(() => document.activeElement.getAttribute("aria-label"))).toBe(`${name} 칸`);
+    }));
+
   it("넓은 화면에서는 접힌 요약도 모두 보인다", () =>
     inRegion("접힌 내용", async ({ region }) => {
       await region.getByRole("button", { name: "조건 지우기" }).waitFor();

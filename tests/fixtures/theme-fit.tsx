@@ -7,7 +7,7 @@ import { Input } from "@/components/input";
 import { LocaleProvider, en, ko } from "@/components/locale-provider";
 import { SearchBox } from "@/components/search-box";
 import { MultiSelect, Select } from "@/components/select";
-import { ColumnPresetSelector } from "@/components/table";
+import { AccordionTable, ColumnPresetSelector, Pagination } from "@/components/table";
 import { PaginationFooter } from "@/components/table/components/PaginationFooter";
 import { buildThemeCss } from "@/theme";
 import { rpg } from "@/themes";
@@ -22,6 +22,8 @@ const nothing = () => {};
 const OPTIONS = [{ value: "a", label: "가방" }];
 const COLUMNS = [{ key: "name", header: "Name", accessor: () => "" }];
 const floating = { size: "mini", variant: "box", labelMode: "floating", label: "이름" } as const;
+
+const PAGING = { currentPage: 12, totalPages: 4000, totalElements: 123400, pageSize: 30, onPageChange: nothing, onPageSizeChange: nothing };
 
 // 글자 크기를 바꾸는 테마에서 칸이 좁아지기 쉬운 자리.
 createRoot(document.getElementById("root")!).render(
@@ -64,14 +66,18 @@ createRoot(document.getElementById("root")!).render(
           />
         </div>
       </LocaleProvider>
-      {/* 페이지 입력이 번호 옆으로 올라오는 폭(640px) 언저리. */}
-      {[["ko", ko], ["en", en]].map(([name, messages]) => (
-        <LocaleProvider key={name as string} messages={messages as typeof ko}>
-          {[600, 640, 660, 700, 760, 820, 900, 1200].map((width) => (
-            <div key={width} data-paging={`${name as string} ${width}`} style={{ width }}>
-              <PaginationFooter currentPage={12} totalPages={4000} totalElements={123400} pageSize={30} onPageChange={nothing} onPageSizeChange={nothing} />
-            </div>
-          ))}
+      {/* 테스트가 폭을 바꿔 가며 본다. 내용에 맞춰지는 부모에 바로 넣은 Pagination도 같은 폭을 쓴다. */}
+      {([["ko", ko], ["en", en]] as const).map(([name, messages]) => (
+        <LocaleProvider key={name} messages={messages}>
+          <div data-paging={`${name} footer`} style={{ width: 640 }}>
+            <PaginationFooter {...PAGING} />
+          </div>
+          <div data-paging={`${name} accordion`} style={{ width: 640 }}>
+            <AccordionTable data={[]} columns={COLUMNS} fillEmptyRows={false} {...PAGING} />
+          </div>
+          <div data-paging={`${name} shrink`} style={{ width: 640, display: "flex", justifyContent: "flex-end" }}>
+            <div style={{ minWidth: 0 }}><Pagination currentPage={12} totalPages={4000} onPageChange={nothing} /></div>
+          </div>
         </LocaleProvider>
       ))}
     </div>

@@ -28,13 +28,10 @@ import {
 import { slot } from "@/components/_shared/slot";
 import { Checkbox } from "@/components/checkbox";
 import { LoadingSpinner } from "@/components/loading-spinner";
-import { Select } from "@/components/select";
 import { cn } from "@/lib/utils";
 import { useMessages } from "@/locale/context";
 
-import { KeyboardNavButton } from "./components/KeyboardNavButton";
-import { PageJumpInput } from "./components/PageJumpInput";
-import { Pagination } from "./components/Pagination";
+import { PaginationFooter } from "./components/PaginationFooter";
 import { SortableHeaderCell } from "./components/SortableHeaderCell";
 import { SortHeader } from "./components/SortHeader";
 import { TableStatus } from "./components/TableStatus";
@@ -57,10 +54,8 @@ import {
   getTableHeaderClasses,
   getTableSizeClasses,
   getTableVariantClasses,
-  toPageSizeSelectOptions,
 } from "./utils";
 
-const DEFAULT_PAGE_SIZES: number[] = [30, 50, 100];
 const TOGGLE_COL_WIDTH = 36;
 
 export type ExpandedRowId = string | number;
@@ -145,13 +140,17 @@ export const AccordionTable = forwardRef<
     totalPages,
     onPageChange,
     pageSize,
-    pageSizeOptions = DEFAULT_PAGE_SIZES,
+    pageSizeOptions,
     onPageSizeChange,
     totalElements,
     storageKey,
     columnState,
     fillEmptyRows = true,
-    enableKeyboardPagination = true,
+    hasPreviousPage,
+    hasNextPage,
+    showTotalCount,
+    enablePageJump,
+    enableKeyboardPagination,
     expandable,
     className = "",
     "data-testid": testId,
@@ -320,19 +319,6 @@ export const AccordionTable = forwardRef<
     ro.observe(container);
     return () => ro.disconnect();
   }, [stickyDetail, expandableEnabled]);
-
-  const handlePaginationKeyDown = (
-    e: React.KeyboardEvent<HTMLButtonElement>,
-  ) => {
-    if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
-    if (e.key === "ArrowLeft" && currentPage > 1) {
-      e.preventDefault();
-      onPageChange(currentPage - 1);
-    } else if (e.key === "ArrowRight" && currentPage < totalPages) {
-      e.preventDefault();
-      onPageChange(currentPage + 1);
-    }
-  };
 
   const stickyStyle = useStickyColumns({
     keys: visibleColumns.filter((column) => column.sticky).map((column) => column.key),
@@ -731,7 +717,7 @@ export const AccordionTable = forwardRef<
                                 }
                               >
                                 <div
-                                  className={cn("grid transition-[grid-template-rows,opacity,visibility] duration-control ease-out", !isExpanded && "invisible")}
+                                  className={cn("grid duration-control ease-out", isExpanded ? "transition-[grid-template-rows,opacity]" : "invisible transition-[grid-template-rows,opacity,visibility]")}
                                   style={{
                                     gridTemplateRows: isExpanded ? "1fr" : "0fr",
                                     opacity: isExpanded ? 1 : 0,
@@ -836,87 +822,23 @@ export const AccordionTable = forwardRef<
         </div>
 
         {showFooter && (
-          <nav
-            {...slot("table-footer")}
-            aria-label={messages.pagination}
-            className="@container/pagebar group/footer flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border-subtle px-4 py-2 shrink-0"
-          >
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-fg-muted">
-              {totalElements !== undefined && (
-                <span>{messages.totalCount(totalElements)}</span>
-              )}
-              {onPageSizeChange && pageSize !== undefined && (
-                <div className="flex items-center gap-1">
-                  <span className="text-fg-muted">{messages.perPage}</span>
-                  <div className="w-20">
-                    <Select
-                      variant="box"
-                      size="mini"
-                      value={String(pageSize)}
-                      onChange={(value) => onPageSizeChange(Number(value))}
-                      aria-label={messages.rowsPerPage}
-                      options={toPageSizeSelectOptions(pageSizeOptions, pageSize)}
-                      data-testid={testId ? `${testId}-page-size` : undefined}
-                    />
-                  </div>
-                </div>
-              )}
-              <div className="contents @min-[640px]/pagebar:hidden">
-                {totalPages !== undefined &&
-                  currentPage !== undefined &&
-                  onPageChange &&
-                  totalPages > 1 && (
-                    <>
-                      <PageJumpInput
-                        currentPage={currentPage}
-                        totalPages={totalPages}
-                        onPageChange={onPageChange}
-                        data-testid={
-                          testId ? `${testId}-page-jump` : undefined
-                        }
-                      />
-                      {enableKeyboardPagination && (
-                        <KeyboardNavButton onKeyDown={handlePaginationKeyDown} />
-                      )}
-                    </>
-                  )}
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="hidden @min-[640px]/pagebar:contents">
-                {totalPages !== undefined &&
-                  currentPage !== undefined &&
-                  onPageChange &&
-                  totalPages > 1 && (
-                    <>
-                      <PageJumpInput
-                        currentPage={currentPage}
-                        totalPages={totalPages}
-                        onPageChange={onPageChange}
-                        data-testid={
-                          testId ? `${testId}-page-jump` : undefined
-                        }
-                      />
-                      {enableKeyboardPagination && (
-                        <KeyboardNavButton onKeyDown={handlePaginationKeyDown} />
-                      )}
-                    </>
-                  )}
-              </div>
-              {totalPages !== undefined &&
-                currentPage !== undefined &&
-                onPageChange && (
-                  <Pagination
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    onPageChange={onPageChange}
-                    hasPreviousPage={currentPage > 1}
-                    hasNextPage={currentPage < totalPages}
-                    data-testid={testId ? `${testId}-pagination` : undefined}
-                  />
-                )}
-            </div>
-          </nav>
+          <div className="border-t border-border-subtle px-4 py-2 shrink-0">
+            <PaginationFooter
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={onPageChange}
+              pageSize={pageSize}
+              pageSizeOptions={pageSizeOptions}
+              onPageSizeChange={onPageSizeChange}
+              hasPreviousPage={hasPreviousPage}
+              hasNextPage={hasNextPage}
+              totalElements={totalElements}
+              showTotalCount={showTotalCount}
+              enablePageJump={enablePageJump}
+              enableKeyboardPagination={enableKeyboardPagination}
+              data-testid={testId}
+            />
+          </div>
         )}
       </div>
     </div>

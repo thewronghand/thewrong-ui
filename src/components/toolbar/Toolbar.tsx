@@ -237,8 +237,8 @@ function ToolbarSummary({
           <div
             key={key}
             className={cn(
-              "grid transition-[grid-template-rows,opacity,margin,visibility] duration-control ease-out sm:grid-rows-[1fr]! sm:opacity-100!",
-              collapsed ? "grid-rows-[0fr] opacity-0 -my-1 max-sm:invisible" : "grid-rows-[1fr] opacity-100",
+              "grid duration-control ease-out sm:grid-rows-[1fr]! sm:opacity-100!",
+              collapsed ? "grid-rows-[0fr] opacity-0 -my-1 transition-[grid-template-rows,opacity,margin,visibility] max-sm:invisible" : "grid-rows-[1fr] opacity-100 transition-[grid-template-rows,opacity,margin]",
             )}
           >
             <div className="overflow-hidden min-h-0">{child}</div>
