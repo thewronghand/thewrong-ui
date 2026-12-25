@@ -13,6 +13,7 @@
 ### 앱에서 바꿀 것
 
 - `AccordionTable`의 `data-ui="table-footer"`가 테두리와 여백이 있는 바깥 상자에서 그 안의 줄로 옮겨졌다. `PaginatedTable`과 같은 자리다. 이 이름표로 테두리나 배경을 바꾸던 앱만 확인한다.
+- `Pagination`의 버튼이 `data-ui="pagination"`의 바로 아래가 아니라 두 칸 안쪽에 있다. `> button`으로 고르던 앱의 CSS만 고친다. `className`으로 준 간격과 정렬은 그대로 듣는다.
 
 ## 0.18.0
 
