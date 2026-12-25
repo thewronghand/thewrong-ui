@@ -8,6 +8,7 @@ import { LocaleProvider, en, ko } from "@/components/locale-provider";
 import { SearchBox } from "@/components/search-box";
 import { MultiSelect, Select } from "@/components/select";
 import { ColumnPresetSelector } from "@/components/table";
+import { PaginationFooter } from "@/components/table/components/PaginationFooter";
 import { buildThemeCss } from "@/theme";
 import { rpg } from "@/themes";
 import "@/styles/index.css";
@@ -63,6 +64,16 @@ createRoot(document.getElementById("root")!).render(
           />
         </div>
       </LocaleProvider>
+      {/* 페이지 입력이 번호 옆으로 올라오는 폭(640px) 언저리. */}
+      {[["ko", ko], ["en", en]].map(([name, messages]) => (
+        <LocaleProvider key={name as string} messages={messages as typeof ko}>
+          {[600, 640, 660, 700, 760, 820, 900, 1200].map((width) => (
+            <div key={width} data-paging={`${name as string} ${width}`} style={{ width }}>
+              <PaginationFooter currentPage={12} totalPages={4000} totalElements={123400} pageSize={30} onPageChange={nothing} onPageSizeChange={nothing} />
+            </div>
+          ))}
+        </LocaleProvider>
+      ))}
     </div>
   </LocaleProvider>,
 );

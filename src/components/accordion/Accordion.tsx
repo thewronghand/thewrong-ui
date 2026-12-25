@@ -88,7 +88,7 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
                 aria-labelledby={buttonId}
                 className={cn(
                   "grid transition-[grid-template-rows,visibility] duration-control ease-out motion-reduce:transition-none",
-                  isExpanded ? "visible grid-rows-[1fr]" : "invisible grid-rows-[0fr]",
+                  isExpanded ? "grid-rows-[1fr]" : "invisible grid-rows-[0fr]",
                 )}
               >
                 <div className="min-h-0 overflow-hidden">

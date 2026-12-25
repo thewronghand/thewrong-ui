@@ -41,7 +41,7 @@ export interface PaginationProps extends Omit<
 }
 
 const STEP_OPTIONS = [9, 7, 5, 3, 1];
-const ELLIPSIS_PX = 16;
+const ELLIPSIS_PADDING_PX = 8; // COMPACT_ELLIPSIS의 px-1
 const COMPACT_ELLIPSIS =
   "px-0.5 text-xs text-fg-subtle font-mono @min-[640px]/pagebar:px-1 @min-[640px]/pagebar:text-sm";
 
@@ -104,45 +104,62 @@ function getVisiblePages(
   return pages;
 }
 
-/**
- * 페이지 자릿수에 따라 한 버튼이 차지하는 폭이 달라진다 — 1자리 ~28px, 2자리 ~32px, 3자리 ~40px (mini).
- * 9개 윈도우의 자릿수를 분석해 필요한 폭을 추정.
- */
-function estimatePagesWidthPx(pages: number[], buttonHeightPx: number): number {
-  const gap = buttonHeightPx <= 28 ? 4 : 8; // gap-1 / sm:gap-2
-  // 모노 + px-1.5(mini) / px-2(small). 1자리 base = min-w(24/28) + 2*pad. 자릿수 추가는 폰트 char width.
-  const isMini = buttonHeightPx <= 28;
-  const base = isMini ? 24 : 28; // min-w-6 / min-w-7
-  const charWidth = isMini ? 7 : 8; // mono char ~ 0.6em
-  const buttons = pages.reduce((sum, p) => {
-    const digits = String(p).length;
-    return sum + Math.max(base, base + (digits - 1) * charWidth);
-  }, 0);
-  // ellipsis 양쪽 + 안전 여유 24px (가용 폭 추정의 보수 마진 — 살짝 일찍 단계가 줄어들어 시각적 여백 확보).
-  return buttons + gap * Math.max(0, pages.length - 1) + ELLIPSIS_PX * 2 + 24;
+/** 버튼 한 줄의 폭을 셈하는 데 쓰는 값. 테마가 글꼴과 여백을 바꾸므로 그려진 버튼에서 잰다. */
+interface ButtonMetrics {
+  /** 처음·이전·다음·끝 버튼 하나의 폭 */
+  arrow: number;
+  /** 숫자 한 자리의 폭 */
+  digit: number;
+  /** 번호 버튼에서 숫자를 뺀 좌우 여백과 테두리 */
+  padding: number;
+  minWidth: number;
+  gap: number;
 }
 
-/**
- * 가용 폭 + 페이지 자릿수 + (현재 화면 단계) 를 종합해 표시할 페이지 버튼 개수를 결정.
- * 단계: 9 → 7 → 5 → 3 → 1 (currentPage만).
- */
-function pickStep(
-  containerWidthPx: number,
-  currentPage: number,
-  totalPages: number,
-  fixedButtonsPx: number,
-  buttonHeightPx: number,
-  maxStep: number,
-): number {
-  const available = containerWidthPx - fixedButtonsPx;
-  const candidates = STEP_OPTIONS.filter((s) => s <= maxStep);
-  for (const step of candidates) {
-    const pages = getVisiblePages(currentPage, totalPages, step);
-    if (estimatePagesWidthPx(pages, buttonHeightPx) <= available) {
-      return step;
-    }
+function readMetrics(row: HTMLElement): ButtonMetrics | undefined {
+  const current = row.querySelector<HTMLElement>("[aria-current=page]");
+  if (!current?.textContent || !row.firstElementChild) return undefined;
+  const text = document.createRange();
+  text.selectNodeContents(current);
+  const style = getComputedStyle(current);
+  const px = (value: string) => Number.parseFloat(value) || 0;
+  return {
+    arrow: row.firstElementChild.getBoundingClientRect().width,
+    digit: text.getBoundingClientRect().width / current.textContent.length,
+    padding: px(style.paddingLeft) + px(style.paddingRight) + px(style.borderLeftWidth) + px(style.borderRightWidth),
+    minWidth: px(style.minWidth),
+    gap: px(getComputedStyle(row).columnGap),
+  };
+}
+
+/** 가운데 번호가 `pages`일 때 양 끝 번호와 줄임표, 화살표까지 더한 한 줄의 폭. */
+function estimateRowWidth(pages: number[], totalPages: number, metrics: ButtonMetrics): number {
+  const { arrow, digit, padding, minWidth, gap } = metrics;
+  const first = pages[0];
+  const last = pages[pages.length - 1];
+  const numbers = [...(first > 1 ? [1] : []), ...pages, ...(last < totalPages ? [totalPages] : [])];
+  const ellipses = (first > 2 ? 1 : 0) + (last < totalPages - 1 ? 1 : 0);
+  const buttons = numbers.reduce((sum, page) => sum + Math.max(minWidth, padding + String(page).length * digit), 0);
+  return arrow * 4 + buttons + ellipses * (digit + ELLIPSIS_PADDING_PX) + gap * (3 + numbers.length + ellipses);
+}
+
+/** 들어가는 것 중 가장 많은 번호 개수를 고른다. 단계: 9 → 7 → 5 → 3 → 1(현재 페이지만). */
+function pickStep(available: number, currentPage: number, totalPages: number, maxStep: number, metrics: ButtonMetrics): number {
+  const fits = (step: number) => estimateRowWidth(getVisiblePages(currentPage, totalPages, step), totalPages, metrics) <= available;
+  return STEP_OPTIONS.find((step) => step <= maxStep && fits(step)) ?? 1;
+}
+
+/** 같은 줄에 나란히 놓인 형제(페이지 입력 등)가 차지하는 폭. 위아래로 놓인 형제는 세지 않는다. */
+function measureSameRowSiblings(element: HTMLElement, parent: HTMLElement): number {
+  const row = element.getBoundingClientRect();
+  const gap = Number.parseFloat(getComputedStyle(parent).columnGap) || 0;
+  let taken = 0;
+  for (const sibling of parent.children) {
+    if (sibling === element) continue;
+    const box = sibling.getBoundingClientRect();
+    if (box.width > 0 && box.top < row.bottom && box.bottom > row.top) taken += box.width + gap;
   }
-  return 1;
+  return taken;
 }
 
 interface PageButtonsProps {
@@ -251,26 +268,18 @@ export function Pagination({
     const parent = el.parentElement;
     if (!parent) return;
     const recalc = () => {
-      const width = parent.offsetWidth;
-      // 모바일/데스크톱 폰트 사이즈 분기 (footer container query가 아닌 viewport 기준 — 충분히 근사).
-      const isCompact = width < 640;
-      const buttonHeightPx = isCompact ? 28 : 32;
-      const gap = isCompact ? 4 : 8;
-      // 처음/이전/다음/끝 4버튼 + 가운데 PageButtonGroup과의 gap(2칸 추가).
-      const fixedButtonsPx = buttonHeightPx * 4 + gap * 5;
-      const next = pickStep(
-        width,
-        currentPage,
-        totalPages,
-        fixedButtonsPx,
-        buttonHeightPx,
-        maxPageButtons,
-      );
+      const metrics = readMetrics(el);
+      if (!metrics) return;
+      const { paddingLeft, paddingRight } = getComputedStyle(parent);
+      const width = parent.clientWidth - Number.parseFloat(paddingLeft) - Number.parseFloat(paddingRight);
+      const next = pickStep(width - measureSameRowSiblings(el, parent), currentPage, totalPages, maxPageButtons, metrics);
       setStep((prev) => (prev === next ? prev : next));
     };
     recalc();
     const ro = new ResizeObserver(recalc);
     ro.observe(parent);
+    // 옆의 키보드 안내가 펼쳐지거나 글꼴이 늦게 와서 폭이 변해도 다시 잰다.
+    for (const child of parent.children) ro.observe(child);
     return () => ro.disconnect();
   }, [currentPage, totalPages, maxPageButtons]);
 

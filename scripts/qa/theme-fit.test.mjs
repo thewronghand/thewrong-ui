@@ -87,3 +87,31 @@ describe("rpg의 16px 글자", () => {
     } finally { await page.close(); }
   }, 60000);
 });
+
+describe("표의 페이지 이동 줄", () => {
+  it.each([["", 700], ["rpg", 760]])("테마 '%s'에서 폭이 어중간해도 번호가 밖으로 넘치지 않고, 키보드 안내가 펼쳐져도 그대로다", async (theme, focusedWidth) => {
+    const page = await fixture.browser.newPage({ viewport: { width: 1300, height: 900 }, reducedMotion: "reduce" });
+    try {
+      await page.goto(`${fixture.base}tests/fixtures/theme-fit.html`);
+      await page.waitForSelector("[data-ready]");
+      await page.evaluate(async (name) => {
+        if (name) document.documentElement.dataset.theme = name;
+        await document.fonts.load(getComputedStyle(document.querySelector("[data-paging]")).font, "1");
+      }, theme);
+      const overflowing = () => page.locator("[data-paging]").evaluateAll((rows) => rows.map((row) => {
+        const { left, right } = row.getBoundingClientRect();
+        const boxes = [...row.querySelectorAll("button, input, label")].map((element) => element.getBoundingClientRect()).filter(({ width }) => width > 0);
+        return { name: row.dataset.paging, left: Math.min(...boxes.map((box) => box.left)) - left, right: right - Math.max(...boxes.map((box) => box.right)) };
+      }).filter((row) => row.left < -0.5 || row.right < -0.5));
+      expect(await page.locator("[data-paging]").count()).toBe(16);
+      await expect.poll(overflowing).toEqual([]);
+
+      // 글자가 큰 rpg는 700px에서 번호를 하나만 남겨도 펼친 안내가 다 들어가지 않는다.
+      for (const language of ["ko", "en"]) {
+        await page.locator(`[data-paging="${language} ${focusedWidth}"] button[title]:visible`).focus();
+        await page.waitForTimeout(400); // 안내가 다 펼쳐질 때까지.
+        expect(await overflowing()).toEqual([]);
+      }
+    } finally { await page.close(); }
+  }, 60000);
+});

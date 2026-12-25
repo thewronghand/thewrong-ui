@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { startFixtureBrowser } from "./fixture-browser.mjs";
+import { engine, startFixtureBrowser } from "./fixture-browser.mjs";
 
 let fixture;
 
@@ -241,4 +241,41 @@ describe("이름 규칙", () => {
         }
       }));
   }
+});
+
+describe("접힌 내용", () => {
+  /** 처음 버튼에서 Tab을 눌러 "마지막" 버튼에 닿을 때까지 지나는 것들의 이름. */
+  const tabThrough = async (page, region) => {
+    await region.getByRole("button", { name: "영역 여닫기" }).focus();
+    const names = [];
+    for (let i = 0; i < 20; i++) {
+      await page.keyboard.press("Tab");
+      const name = await page.evaluate(() => document.activeElement.getAttribute("aria-label") ?? document.activeElement.textContent);
+      if (name === "마지막") return names;
+      names.push(name);
+    }
+    throw new Error(`"마지막" 버튼에 닿지 않습니다: ${names.join(", ")}`);
+  };
+  const HIDDEN = ["영역 입력", "안쪽 입력", "아코디언 입력", "펼친 행 입력", "조건 지우기"];
+
+  // WebKit은 Tab으로 버튼을 지나지 않아 "마지막" 버튼에 닿지 않는다.
+  it.skipIf(engine === "webkit")("접혀 있으면 Tab이 가지 않고, 펼치면 간다", () =>
+    inRegion("접힌 내용", async ({ page, region }) => {
+      await page.setViewportSize({ width: 400, height: 800 });
+      await region.getByText("조건 지우기").waitFor({ state: "hidden" });
+      expect((await tabThrough(page, region)).filter((name) => HIDDEN.includes(name))).toEqual([]);
+      await region.getByRole("button", { name: "영역 여닫기" }).click();
+      await region.locator("[data-ui=toolbar-summary] button").first().click();
+      await region.getByLabel("펼친 행 입력").waitFor();
+      expect((await tabThrough(page, region)).filter((name) => HIDDEN.includes(name))).toEqual(HIDDEN);
+      // 다시 접으면 접히는 동안에는 보이다가 끝나면 빠진다.
+      await region.getByRole("button", { name: "영역 여닫기" }).click();
+      for (const name of HIDDEN.slice(0, 4)) await region.getByLabel(name).waitFor({ state: "hidden" });
+      expect((await tabThrough(page, region)).filter((name) => HIDDEN.includes(name))).toEqual(["조건 지우기"]);
+    }));
+
+  it("넓은 화면에서는 접힌 요약도 모두 보인다", () =>
+    inRegion("접힌 내용", async ({ region }) => {
+      await region.getByRole("button", { name: "조건 지우기" }).waitFor();
+    }));
 });

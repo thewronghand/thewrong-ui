@@ -1,7 +1,9 @@
 import { forwardRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
+import { Accordion } from "@/components/accordion";
 import { Button } from "@/components/button";
+import { Collapsible } from "@/components/collapsible";
 import { DateInput } from "@/components/date-input";
 import { DatePicker, DateRangePicker, MonthPicker } from "@/components/date-picker";
 import { Drawer } from "@/components/drawer";
@@ -13,9 +15,11 @@ import { Popover } from "@/components/popover";
 import { SegmentedCodeInput } from "@/components/segmented-code-input";
 import { SegmentedControl } from "@/components/segmented-control";
 import { MultiSelect, Select } from "@/components/select";
+import { AccordionTable } from "@/components/table";
 import { TableCheckbox } from "@/components/table-checkbox";
 import { Textarea } from "@/components/textarea";
 import { TimeInput } from "@/components/time-picker";
+import { Toolbar } from "@/components/toolbar";
 import "@/styles/index.css";
 
 const options = [
@@ -170,6 +174,39 @@ function Names() {
   );
 }
 
+// 접힌 내용 안의 입력칸. 안쪽에 펼친 영역이 있어도 바깥이 접혀 있으면 함께 숨어야 한다.
+function Collapsed() {
+  const [open, setOpen] = useState(false);
+  return (
+    <Region name="접힌 내용">
+      <button type="button" onClick={() => setOpen((value) => !value)}>영역 여닫기</button>
+      <Collapsible open={open}>
+        <input aria-label="영역 입력" />
+        <Collapsible open><input aria-label="안쪽 입력" /></Collapsible>
+        <Accordion defaultValue={["a"]} items={[{ value: "a", title: "안쪽 제목", content: <input aria-label="아코디언 입력" /> }]} />
+      </Collapsible>
+      <AccordionTable
+        data={[{ id: "1" }]}
+        columns={[{ key: "id", header: "번호", accessor: (row: { id: string }) => row.id }]}
+        expandable={{
+          renderRow: () => <input aria-label="펼친 행 입력" />,
+          expandedIds: open ? new Set(["1"]) : new Set(),
+          onToggle: () => setOpen((value) => !value),
+          getRowId: (row) => row.id,
+        }}
+        currentPage={1}
+        totalPages={1}
+        onPageChange={() => {}}
+        fillEmptyRows={false}
+      />
+      <Toolbar.Summary collapsible totalElements={3}>
+        <button type="button">조건 지우기</button>
+      </Toolbar.Summary>
+      <button type="button">마지막</button>
+    </Region>
+  );
+}
+
 createRoot(document.getElementById("root")!).render(
   <LocaleProvider messages={ko}>
     <main>
@@ -177,6 +214,7 @@ createRoot(document.getElementById("root")!).render(
       <Fields />
       <Popovers />
       <Names />
+      <Collapsed />
     </main>
   </LocaleProvider>,
 );

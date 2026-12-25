@@ -731,7 +731,7 @@ export const AccordionTable = forwardRef<
                                 }
                               >
                                 <div
-                                  className="grid transition-[grid-template-rows,opacity] duration-control ease-out"
+                                  className={cn("grid transition-[grid-template-rows,opacity,visibility] duration-control ease-out", !isExpanded && "invisible")}
                                   style={{
                                     gridTemplateRows: isExpanded ? "1fr" : "0fr",
                                     opacity: isExpanded ? 1 : 0,
