@@ -1,6 +1,6 @@
 {
   "name": "@thewrong/ui",
-  "version": "0.17.0",
+  "version": "0.17.1",
   "description": "90+ React components with themes that go all the way, from a plain app to a terminal or an old RPG",
   "type": "module",
   "main": "dist/index.cjs",
