@@ -6,6 +6,9 @@ import { startFixtureBrowser } from "./fixture-browser.mjs";
 const AXE = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 const DESKTOP = { width: 1000, height: 800 };
 const MOBILE = { width: 390, height: 800 };
+/** 페이지의 오늘. fixture의 기간 가운데에 두어, 언제 돌려도 기간 안의 오늘을 검사한다. */
+const TODAY = "2026-12-25T12:00:00";
+const THEMES = ["default", "quiet", "high-contrast", "carrot", "harbor", "ink", "terminal"];
 
 let fixture;
 beforeAll(async () => {
@@ -19,6 +22,7 @@ async function onPage(run, { viewport = DESKTOP, ...options } = {}) {
   const errors = [];
   page.on("pageerror", (error) => errors.push(String(error)));
   try {
+    await page.clock.setFixedTime(TODAY);
     await page.goto(`${fixture.base}tests/fixtures/dates.html`);
     await page.waitForSelector("[data-ready]");
     await run(page);
@@ -435,4 +439,31 @@ describe("axe", () => {
         await button(page, "2026. 12.").click();
         await check(page, "월 고르기");
       }, options.viewport ? { viewport: options.viewport } : {}));
+
+  it("모든 테마에서 기간 안의 오늘과 앞뒤 달의 날짜를 읽을 수 있다", () =>
+    onPage(async (page) => {
+      await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important }" });
+      await page.addScriptTag({ path: AXE });
+      await open(page, "달을 넘는 기간");
+      const inRange = dialog(page).locator('[data-ui="picker-day"][data-between]');
+      expect(await inRange.and(page.locator("[data-current]:not([data-outside])")).allTextContents()).toEqual(["25"]);
+      // 12월 끝의 1, 2일과 1월 앞의 27~31일.
+      expect(await inRange.and(page.locator("[data-outside]")).allTextContents()).toEqual(["1", "2", "27", "28", "29", "30", "31"]);
+      const found = [];
+      for (const theme of THEMES)
+        for (const isDark of [false, true]) {
+          const nodes = await page.evaluate(async ([name, dark]) => {
+            const root = document.documentElement;
+            if (name !== "default") root.dataset.theme = name;
+            root.classList.toggle("dark", dark);
+            // 그대로 두면 axe가 한 자리 날짜와, 구분선을 ::before로 그린 둘째 달을 재지 않고 넘어간다.
+            const checks = { "color-contrast": { options: { ignoreLength: true, ignorePseudo: true } } };
+            const { violations, incomplete } = await window.axe.run('[role="grid"]', { runOnly: ["color-contrast"], checks });
+            return [...violations, ...incomplete].flatMap(({ nodes }) => nodes.map((node) => ({ text: node.html.replace(/<[^>]*>/g, ""), ...node.any[0].data })));
+          }, [theme, isDark]);
+          found.push(...nodes.map(({ text, fgColor, bgColor }) => `${theme} ${isDark ? "dark" : "light"} ${text}: ${fgColor}/${bgColor}`));
+        }
+      // carrot의 주황 바탕과 흰 글자는 알고 정한 색이다(accessibility.test.mjs의 EXCEPTIONS).
+      expect(found.filter((item) => !(item.startsWith("carrot") && item.endsWith("#ffffff/#ff6600")))).toEqual([]);
+    }));
 });
