@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { buildThemeCss, describeContrastProblem, ICONS } from "@/theme";
 
 import { contrast } from "@/theme/color";
+import { THEME_TOKENS, type ThemeToken } from "@/theme/tokens";
 import type { ContrastProblem } from "@/theme/contrast";
 
 import * as themes from "./index";
@@ -31,5 +32,16 @@ describe("완성된 테마", () => {
   it("terminal은 아이콘을 빠짐없이 12칸 도트 그림으로 바꾼다", () => {
     expect(Object.keys(themes.terminal.icons!).sort()).toEqual([...ICONS].sort());
     for (const [name, svg] of Object.entries(themes.terminal.icons!)) expect(svg, name).toContain('viewBox="0 0 12 12"');
+  });
+
+  it("terminal은 그림자 토큰을 하나도 빠뜨리지 않고 번지지 않게 정한다", () => {
+    const { tokens } = themes.terminal;
+    const shadows = [...THEME_TOKENS].filter((name) => /^--shadow-.*-src$/.test(name)) as ThemeToken[];
+    expect(shadows).toContain("--shadow-tooltip-src");
+    for (const name of shadows) {
+      const value = tokens![name];
+      expect(value, name).toBeDefined();
+      for (const shadow of [value!].flat()) expect(shadow, name).toMatch(/^\S+ \S+ (0 )?#/);
+    }
   });
 });

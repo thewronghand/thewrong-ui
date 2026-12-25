@@ -1474,10 +1474,11 @@ describe("EditableText", () => {
 
 describe("Select 키보드로 열 때 시작 위치", () => {
   // 초점(활성) 옵션의 글자. 일반형은 DOM 포커스, 검색형은 aria-activedescendant 대상을 본다.
+  // 일반형도 aria-activedescendant가 먼저 바뀌고 포커스는 다음 프레임에 옮겨 간다. 그 사이에 누른 Enter는 옵션에 닿지 않는다.
   const activeLabel = (page, name) => page.evaluate((label) => {
     const trigger = document.querySelector(`[role=combobox][aria-label="${label}"]`);
     const focused = document.activeElement?.getAttribute("role") === "option" ? document.activeElement : null;
-    const id = trigger.getAttribute("aria-activedescendant");
+    const id = trigger.matches("input") ? trigger.getAttribute("aria-activedescendant") : null;
     return (focused ?? (id ? document.getElementById(id) : null))?.textContent ?? null;
   }, name);
   const openSection = async (name, region = "고른 값") => {
