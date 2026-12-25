@@ -1,0 +1,70 @@
+name: Looks
+
+# 소개 화면을 main과 비교해 모양이 바뀐 곳을 전후 사진으로 알린다. 바뀐 것은 실패가 아니다.
+on:
+  pull_request:
+    paths:
+      - "src/**"
+      - "site/**"
+      - "docs/manifest.json"
+      - "scripts/looks/**"
+      - "scripts/qa/browser.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.alias.ts"
+      - ".github/workflows/looks.yml"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: looks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  looks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      # PR을 main에 합친 커밋과 그 첫 부모인 main을 함께 받는다.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run looks -- HEAD^1
+      - id: report
+        if: hashFiles('looks/looks.html') != ''
+        # 압축하지 않은 HTML 한 장은 브라우저에서 바로 열린다.
+        uses: actions/upload-artifact@v7
+        with:
+          path: looks/looks.html
+          archive: false
+          retention-days: 30
+      - name: Summary
+        env:
+          REPORT: ${{ steps.report.outputs.artifact-url }}
+        run: |
+          if [ -n "$REPORT" ]; then printf '\n[전후 사진 보기](%s)\n' "$REPORT" >> looks/summary.md; fi
+          cat looks/summary.md >> "$GITHUB_STEP_SUMMARY"
+      # 처음 바뀌었을 때 댓글을 달고, 그 뒤로는 그 댓글을 고친다. 포크에서 온 PR은 댓글을 달 권한이 없다.
+      - name: Comment
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMENTS: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments
+          REPORT: ${{ steps.report.outputs.artifact-url }}
+        run: |
+          { echo '<!-- looks -->'; cat looks/summary.md; } > comment.md
+          id=$(gh api "$COMMENTS?per_page=100" --jq '[.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- looks -->")))][0].id // empty')
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@comment.md --silent
+          elif [ -n "$REPORT" ]; then
+            gh api "$COMMENTS" -F body=@comment.md --silent
+          fi

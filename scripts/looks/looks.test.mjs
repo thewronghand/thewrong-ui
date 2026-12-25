@@ -1,0 +1,120 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { build } from "vite";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { launchCamera } from "./capture.mjs";
+import { compareSites, pairUnits } from "./compare.mjs";
+import { copy, isSame, readPng, trim, writePng } from "./pixels.mjs";
+import { describeLooks, writeReport, writeSummary } from "./report.mjs";
+import { serveSite } from "./serve.mjs";
+
+const root = resolve(import.meta.dirname, "../..");
+const paint = (width, height, boxes) => {
+  const image = copy({ width: 0, height: 0 }, 0, 0, width, height);
+  image.data.fill(255);
+  for (const [x, y, w, h] of boxes) for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) image.data.set([0, 0, 0, 255], (j * width + i) * 4);
+  return image;
+};
+
+describe("그림 비교", () => {
+  it("뜬 자리가 옮겨져도 모양이 같으면 같고, 1px만 달라도 다르다", () => {
+    const [a, moved, taller] = [paint(60, 60, [[10, 10, 20, 8]]), paint(60, 60, [[25, 31, 20, 8]]), paint(60, 60, [[10, 10, 20, 9]])].map((image) => trim(image, 4));
+    expect([a.width, a.height]).toEqual([28, 16]);
+    expect(isSame(a, moved)).toBe(true);
+    expect(isSame(a, taller)).toBe(false);
+  });
+});
+
+describe("칸 짝짓기", () => {
+  const card = (name) => ({ place: "카드", name });
+  const names = (pairs) => pairs.map(({ before, after }) => [before?.name, after?.name]);
+
+  it("글이 바뀐 카드는 차례대로 짝짓는다", () => {
+    expect(names(pairUnits([card("a"), card("b"), card("c")], [card("a"), card("B"), card("c")]))).toEqual([["a", "a"], ["b", "B"], ["c", "c"]]);
+  });
+
+  it("사이에 새 카드가 끼어도 나머지는 제 짝을 찾는다", () => {
+    expect(names(pairUnits([card("a"), card("b")], [card("a"), card("new"), card("b")]))).toEqual([["a", "a"], [undefined, "new"], ["b", "b"]]);
+  });
+
+  it("이름이 바뀐 컴포넌트는 다른 컴포넌트와 짝짓지 않는다", () => {
+    const cell = (name) => ({ place: "전체 목록", name });
+    expect(names(pairUnits([cell("old")], [cell("new")]))).toEqual([[undefined, "new"], ["old", undefined]]);
+  });
+});
+
+describe("알림", () => {
+  const looks = ["default", "rpg"].flatMap((theme) => ["light", "dark"].map((mode) => ({ theme, mode })));
+  const empty = { looks, changes: [], unopened: [], addedThemes: [], removedThemes: [] };
+  const image = writePng(paint(4, 4, []));
+  const change = (look, name = "button") => ({ place: "전체 목록", name, look, before: image, after: image });
+
+  it("바뀐 테마를 짧게 적는다", () => {
+    expect(describeLooks(looks.map((look) => change(look)), looks)).toBe("모든 테마");
+    expect(describeLooks([looks[1], looks[2], looks[3]].map((look) => change(look)), looks)).toBe("default 다크, rpg");
+  });
+
+  it("바뀐 곳이 없거나 열지 못한 것이 있으면 그대로 적는다", () => {
+    expect(writeSummary(empty)).toBe("### 모양이 바뀐 곳 없음\n");
+    expect(writeSummary({ ...empty, unopened: [{ name: "menu", sides: ["PR"] }], addedThemes: ["neon"] })).toMatch(/비교하지 않음: neon\n- menu: PR에서 눌러도 열리지 않아/);
+  });
+
+  it("카드의 글이 표나 HTML을 깨뜨리지 않는다", () => {
+    const result = { ...empty, changes: [change(looks[0], "a | <b>")] };
+    expect(writeSummary(result)).toContain("| 전체 목록 | a &#124; &#60;b&#62; | 바뀜 | default 라이트 |");
+    expect(writeReport(result)).toContain("a | &#60;b&#62;");
+  });
+});
+
+describe("소개 사이트 비교", () => {
+  const folder = mkdtempSync(join(tmpdir(), "looks-test-"));
+  const cleanups = [() => rmSync(folder, { recursive: true, force: true })];
+  const sites = {};
+  let browser;
+
+  /** 소개 사이트를 빌드해 연다. css는 컴포넌트를 고친 것을 흉내 낸다. */
+  async function openSite(name, css) {
+    const outDir = join(folder, name);
+    const edit = { name: "edit", enforce: "pre", transform: (code, id) => (id.endsWith("/site/style.css") ? `${code}\n${css}` : undefined) };
+    await build({ configFile: join(root, "site/vite.config.ts"), build: { outDir }, plugins: [edit], logLevel: "silent" });
+    const site = await serveSite(outDir);
+    cleanups.unshift(site.close);
+    return site.url;
+  }
+
+  beforeAll(async () => {
+    sites.before = await openSite("before", "");
+    sites.after = await openSite("after", '[data-ui="badge"] { padding-block: 5px !important; } [data-theme="rpg"] [data-ui="menu"] { padding: 20px !important; } [data-cell="popover"] button { pointer-events: none; }');
+    browser = await launchCamera();
+    cleanups.unshift(() => browser.close());
+  }, 90000);
+  afterAll(async () => {
+    for (const cleanup of cleanups) await cleanup();
+  });
+
+  it("고친 것이 든 칸과 카드, 열린 모양만 고친 테마에서 나온다", { timeout: 90000 }, async () => {
+    const result = await compareSites(browser, sites, { only: { themes: ["default", "rpg"], modes: ["light"], open: ["menu", "select", "popover"] } });
+    const names = (place) => [...new Set(result.changes.filter((change) => change.place === place).map(({ name }) => name))];
+    const looksOf = (place, name) => result.changes.filter((change) => change.place === place && change.name === name).map(({ look }) => `${look.theme} ${look.mode}`);
+
+    expect(result.unopened).toEqual([{ name: "popover", sides: ["PR"] }]);
+    expect(looksOf("전체 목록", "badge")).toEqual(["default light", "rpg light"]);
+    // 옆 칸이 커져 자리가 밀려도 배지가 없는 칸은 나오지 않는다. stack의 예제는 배지를 쌓는다.
+    expect(names("전체 목록")).toEqual(["badge", "stack"]);
+    expect(names("카드").map((name) => name.split(" · ")[0])).toEqual(["Get started", "Operations", "MC", "Product"]);
+    expect(names("열린 모양")).toEqual(["menu"]);
+    expect(looksOf("열린 모양", "menu")).toEqual(["rpg light"]);
+
+    const badge = result.changes.find(({ name }) => name === "badge");
+    expect(readPng(badge.after).height).toBeGreaterThan(readPng(badge.before).height);
+  });
+
+  it("고친 것이 없으면 아무것도 나오지 않는다", { timeout: 90000 }, async () => {
+    const { changes, unopened, looks } = await compareSites(browser, { before: sites.before, after: sites.before }, { only: { themes: ["rpg"], modes: ["dark"], open: ["modal", "speed-dial"] } });
+    expect(looks).toEqual([{ theme: "rpg", mode: "dark" }]);
+    expect(changes.map(({ place, name, look }) => `${place} ${name} ${look.theme} ${look.mode}`)).toEqual([]);
+    expect(unopened).toEqual([]);
+  });
+});
