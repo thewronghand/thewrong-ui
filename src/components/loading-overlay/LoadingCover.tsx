@@ -33,9 +33,7 @@ export interface LoadingCoverProps {
   message?: string;
   /** 덮을 내용. 덮인 동안 `inert`가 된다. 덮개보다 앞에 놓인 형제여야 한다. */
   content: RefObject<HTMLElement | null>;
-  /** 대화상자의 본문을 덮는지. 로딩 때문에 비활성이 된 푸터의 버튼도 끝난 뒤 돌려줄 자리로 본다. */
-  coversDialog?: boolean;
-  /** 대화상자가 열릴 때 포커스할 요소. 덮여 있거나 비활성이면 덮개가 맡았다가 끝난 뒤에 보낸다. */
+  /** 대화상자가 열릴 때 포커스할 요소. 덮여 있으면 덮개가 맡았다가 끝난 뒤에 보낸다. */
   initialFocus?: RefObject<HTMLElement | null>;
 }
 
@@ -44,12 +42,12 @@ export interface LoadingCoverProps {
  *
  * 조작은 바로 막고 그림만 늦게 그린다. 늦게 막으면 그 사이에 친 값이 불러온 값에 덮인다.
  */
-export function LoadingCover({ loading, message = "불러오는 중", content, coversDialog, initialFocus }: LoadingCoverProps) {
+export function LoadingCover({ loading, message = "불러오는 중", content, initialFocus }: LoadingCoverProps) {
   const isShown = useSteadyLoading(loading);
   const { isMounted, ref } = usePresence(isShown);
   const isCovered = loading || isShown;
   const cover = useRef<HTMLDivElement>(null);
-  const releaseFocus = useCoverFocus({ isCovered, content, cover, coversDialog, initialFocus });
+  const releaseFocus = useCoverFocus({ isCovered, content, cover, initialFocus });
 
   return (
     // 스크린리더가 문구를 읽도록 상태 영역은 늘 두고 안쪽만 바꾼다.

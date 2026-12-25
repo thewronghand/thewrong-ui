@@ -45,7 +45,7 @@ import { ResponsiveOverlay } from "@thewrong/ui/responsive-overlay";
 | `footer` | `ReactNode` |  | 푸터 영역. 스크롤 영역 밖에 고정되고 본문만 스크롤된다. |
 | `title` | `string` |  | 머리글 제목이자 대화상자의 접근성 이름. |
 | `className` | `string` |  | 패널 루트에 병합되는 클래스. 인스턴스별로 배경·여백 등을 덮을 때 쓴다. `cn`(tailwind-merge)으로 병합되어 같은 속성은 이 값이 이긴다. 백드롭에는 적용되지 않는다. |
-| `loading` | `boolean` |  | 본문을 불러오는 중인지. 빈 폼을 그려 둔 채 `true`를 주면 본문만 덮고 조작을 막는다. 머리글의 닫기 버튼과 `footer`는 그대로 쓸 수 있다. 덮는 규칙은 `LoadingOverlay`와 같다. 끝나면 `initialFocus`나 덮이기 전에 포커스하던 요소로 포커스가 간다. `initialFocus`는 빈 폼에도 있는 요소를 가리켜야 한다. 값이 온 뒤에야 나타나는 요소로는 가지 않는다. |
+| `loading` | `boolean` |  | 본문을 불러오는 중인지. 빈 폼을 그려 둔 채 `true`를 주면 본문만 덮고 조작을 막는다. 머리글의 닫기 버튼과 `footer`는 그대로 쓸 수 있다. 덮는 규칙은 `LoadingOverlay`와 같다. 끝나면 `initialFocus`나 덮이기 전에 포커스하던 본문의 요소로 포커스가 간다. 푸터는 본문이 아니다. `initialFocus`는 빈 폼에도 있는 요소를 가리켜야 한다. 값이 온 뒤에야 나타나는 요소로는 가지 않는다. |
 | `onClose` | `() => void` |  | 닫아야 할 때 호출한다. `onOpenChange`와 함께 주면 둘 다 호출한다. |
 | `bodyPadded` | `boolean` | `false` | 바디 스크롤 컨테이너 자체에 좌우 여백을 줘 스크롤바가 가장자리가 아니라 안쪽에 떠 있게 한다. 이 옵션을 켜면 본문에서는 좌우 패딩을 빼고 세로만 둔다. |
 | `widthPx` | `number` | `480` | 고정 폭(px). 지정하지 않으면 내용 폭에 맞춘다. 화면보다 넓으면 화면에 맞게 줄어든다. 모달은 너비를 애니메이션하지 않으므로, 조작하는 동안 내용의 폭이 바뀌면 이 값으로 고정해 흔들림을 막는다. |

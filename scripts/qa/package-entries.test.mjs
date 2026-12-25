@@ -50,7 +50,7 @@ describe("빌드한 진입점", () => {
   it("완성된 테마를 CSS와 객체로 함께 낸다", () => {
     const files = readdirSync(join(dist, "themes")).filter((file) => file.endsWith(".css")).map((file) => file.slice(0, -4));
     const names = files.filter((file) => !file.endsWith("-fonts"));
-    const declared = [...readFileSync(join(dist, "themes/index.d.ts"), "utf8").matchAll(/export declare const (\w+)/g)].map(([, name]) => name);
+    const declared = [...readFileSync(join(dist, "themes/index.d.ts"), "utf8").matchAll(/export (?:declare const|\{) (\w+)/g)].map(([, name]) => name);
     expect(names.sort()).toEqual(declared.sort());
     expect(readFileSync(join(dist, "themes/carrot.css"), "utf8")).toContain('[data-theme="carrot"][data-theme],');
 

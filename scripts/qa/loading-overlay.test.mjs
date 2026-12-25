@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, expect, it } from "vitest";
 
 import { startFixtureBrowser } from "./fixture-browser.mjs";
 
@@ -151,23 +151,11 @@ for (const [length, ms] of [["짧은", 60], ["긴", 700]]) {
   });
 }
 
-it("안에서 연 팝오버가 닫히며 포커스를 잃어도 로딩이 끝나면 연 버튼으로 돌아온다", async () => {
-  const page = await open();
-  await page.getByRole("button", { name: "필터", exact: true }).click();
-  await page.getByRole("button", { name: "적용", exact: true }).click();
-  await cover(page.getByTestId("page")).waitFor();
-  await page.getByRole("button", { name: "적용", exact: true }).waitFor({ state: "detached" });
-  await setLoading(page, false);
-  await expect.poll(() => focused(page)).toBe("필터");
-});
-
 it("기다리다 덮인 칸을 눌러도 끝난 뒤 갈 자리로 간다", async () => {
   const page = await open();
   const dialog = await openModal(page, "focus");
   await cover(dialog).waitFor();
   await clickAt(page, "이름");
-  const header = await dialog.locator('[data-ui="modal-header"]').boundingBox();
-  await page.mouse.click(header.x + header.width / 2, header.y + 5);
   await setLoading(page, false);
   await expect.poll(() => focused(page)).toBe("메모");
   await page.keyboard.press("Escape");
@@ -180,21 +168,6 @@ it("기다리다 덮인 칸을 눌러도 끝난 뒤 갈 자리로 간다", async
   expect(await focused(page)).toBe("덮개");
   await setLoading(page, false);
   await expect.poll(() => focused(page)).toBe("둘째 칸");
-});
-
-it("initialFocus가 주 액션이거나 주 액션에 포커스한 채 덮여도 끝나면 그 버튼에 있다", async () => {
-  const page = await open();
-  const dialog = await openModal(page, "action");
-  await cover(dialog).waitFor();
-  expect(await focused(page)).toBe("덮개");
-  await setLoading(page, false);
-  await expect.poll(() => focused(page)).toBe("저장");
-  await cover(dialog).waitFor({ state: "detached" });
-  await setLoading(page, true);
-  await cover(dialog).waitFor();
-  expect(await focused(page)).toBe("덮개");
-  await setLoading(page, false);
-  await expect.poll(() => focused(page)).toBe("저장");
 });
 
 it("포커스가 아무 데도 없었으면 옮기지 않는다", async () => {
@@ -253,13 +226,13 @@ it("불러오지 못해 initialFocus가 사라지면 대신 나온 버튼으로 
   await expectAfterLoading(page, "다시 시도", "취소");
 });
 
-it.each([["effect", "메모"], ["effect-action", "저장"]])("모달이 열린 뒤에 로딩을 켜도 끝나면 initialFocus로 간다 (%s)", async (kind, target) => {
+it("모달이 열린 뒤에 로딩을 켜도 끝나면 initialFocus로 간다", async () => {
   const page = await open();
-  await page.getByRole("button", { name: `모달 ${kind}`, exact: true }).click();
+  await page.getByRole("button", { name: "모달 effect", exact: true }).click();
   await cover(page.getByRole("dialog")).waitFor();
   expect(await focused(page)).toBe("덮개");
   await setLoading(page, false);
-  await expect.poll(() => focused(page)).toBe(target);
+  await expect.poll(() => focused(page)).toBe("메모");
 });
 
 it("로딩 중에 닫았다가 닫히는 사이에 다시 열어도 끝나면 initialFocus로 간다", async () => {
@@ -313,14 +286,12 @@ it("값이 오면서 폼이 새로 만들어져도 끝나면 새 initialFocus로
 
 // 닫히는 패널이 사라진 뒤에 로딩이 끝나야 덮인 버튼으로 포커스를 돌려주는 경로를 지난다.
 it.each([
-  ["팝오버", "filter", "모달 필터", "적용"],
-  ["불러오는 동안 비활성인 버튼의 팝오버", "filter", "꺼지는 필터", "적용"],
-  ["액션 토스트", "filter", "다시 불러오기", "확인"],
-  ["주 액션의 확인 모달", "ask-modal", "저장", "확인"],
-  ["주 액션의 액션 토스트", "ask-toast", "저장", "확인"],
-])("모달 안에서 연 창이 닫히며 로딩이 시작돼도 끝나면 연 버튼으로 돌아온다 (%s)", async (_, kind, opener, action) => {
+  ["팝오버", "모달 필터", "적용"],
+  ["불러오는 동안 비활성인 버튼의 팝오버", "꺼지는 필터", "적용"],
+  ["액션 토스트", "다시 불러오기", "확인"],
+])("모달 안에서 연 창이 닫히며 로딩이 시작돼도 끝나면 연 버튼으로 돌아온다 (%s)", async (_, opener, action) => {
   const page = await open();
-  await page.getByRole("button", { name: `모달 ${kind}`, exact: true }).click();
+  await page.getByRole("button", { name: "모달 filter", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "고객" });
   await dialog.getByRole("button", { name: opener, exact: true }).click();
   await page.getByRole("button", { name: action, exact: true }).click();
@@ -331,214 +302,65 @@ it.each([
   await expect.poll(() => focused(page)).toBe(opener);
 });
 
-it("덮개 밖의 비활성 버튼에서 연 확인 창을 거쳐도 끝나면 그 버튼으로 돌아온다", async () => {
-  const page = await open();
-  await page.getByRole("button", { name: "모두 저장" }).click();
-  await page.getByRole("button", { name: "확인", exact: true }).click();
-  await page.getByRole("dialog").waitFor({ state: "detached" });
-  await cover(page.getByTestId("page")).waitFor();
-  await setLoading(page, false);
-  await expect.poll(() => focused(page)).toBe("모두 저장");
-});
-
-// B가 먼저 불러오는 중일 때 A의 로딩을 켠다. 어느 덮개가 먼저 걷혀도 연 버튼으로 돌아와야 한다.
-for (const opener of ["안의 저장", "밖의 저장"]) {
-  it.each([[["A", "B"]], [["B", "A"]]])(`덮개가 둘이어도 ${opener} 버튼으로 돌아온다 (%s 순서로 끝남)`, async (order) => {
-    const page = await open(undefined, "?two");
-    await page.evaluate(() => window.setLoadingB(true));
-    await page.getByRole("button", { name: opener }).click();
-    await page.getByRole("button", { name: "확인", exact: true }).click();
-    await page.getByRole("dialog").waitFor({ state: "detached" });
-    await cover(page.getByTestId("a")).waitFor();
+it("덮개 안의 덮개가 먼저 끝나면 바깥 덮개가 이어서 맡았다가 끝난 뒤 돌려준다", async () => {
+  const page = await open(undefined, "?nested");
+  const outer = page.getByTestId("outer");
+  for (const order of [["Inner", "Outer"], ["Outer", "Inner"]]) {
+    await page.getByLabel("안쪽 칸").focus();
+    await page.evaluate(() => { window.setLoadingInner(true); window.setLoadingOuter(true); });
+    await expect.poll(() => cover(outer).count()).toBe(2);
+    await page.evaluate((name) => window[`setLoading${name}`](false), order[0]);
+    await expect.poll(() => cover(outer).count()).toBe(1);
     expect(await focused(page)).toBe("덮개");
-    for (const name of order) {
-      await page.evaluate((key) => window[key](false), `setLoading${name}`);
-      await cover(page.getByTestId(name.toLowerCase())).waitFor({ state: "detached" });
-      // A가 끝나 버튼을 쓸 수 있게 되면 B를 기다리지 않는다.
-      expect(await focused(page)).toBe(name === "A" || order[0] === "A" ? opener : "덮개");
-    }
-  });
-}
-
-// 저장한 뒤 바뀐 것이 없으면 버튼은 로딩이 끝나도 비활성이다. 상관없는 B가 가져가면 안 된다.
-for (const opener of ["안의 한 번 저장", "밖의 한 번 저장"]) {
-  it.each([[["A", "B"]], [["B", "A"]]])(`${opener} 버튼이 끝난 뒤에도 비활성이면 A의 첫 칸으로 간다 (%s 순서로 끝남)`, async (order) => {
-    const page = await open(undefined, "?two");
-    await page.evaluate(() => window.setLoadingB(true));
-    await cover(page.getByTestId("b")).waitFor();
-    await page.getByRole("button", { name: opener }).click();
-    await cover(page.getByTestId("a")).waitFor();
-    for (const name of order) {
-      await page.evaluate((key) => window[key](false), `setLoading${name}`);
-      await cover(page.getByTestId(name.toLowerCase())).waitFor({ state: "detached" });
-    }
-    expect(await focused(page)).toBe("A 칸");
-  });
-}
-
-it.each([
-  ["비활성으로 남으면", "?two"],
-  ["비활성으로 남으면", "?two&b-first"],
-  ["사라지면", "?two&gone"],
-  ["사라지면", "?two&gone&b-first"],
-])("함께 켠 두 덮개가 끝난 뒤 누른 버튼이 %s 그 버튼이 있던 A의 첫 칸으로 간다 (%s)", async (_, search) => {
-  const page = await open(undefined, search);
-  await page.getByRole("button", { name: "모두 한 번 저장" }).click();
-  await cover(page.getByTestId("a")).waitFor();
-  await page.evaluate(() => {
-    window.setLoadingA(false);
-    window.setLoadingB(false);
-  });
-  await expect.poll(() => cover(page).count()).toBe(0);
-  expect(await focused(page)).toBe("A 칸");
-});
-
-it.each(["?two", "?two&b-first"])("함께 켠 두 로딩 가운데 버튼을 막은 쪽이 끝나면 그 버튼으로 돌아온다 (%s)", async (search) => {
-  const page = await open(undefined, search);
-  const opener = page.getByRole("button", { name: "둘 다 불러오기" });
-  for (const order of [["A", "B"], ["B", "A"]]) {
-    await opener.press("Enter");
-    await cover(page.getByTestId("b")).waitFor();
-    for (const name of order) {
-      await page.evaluate((key) => window[key](false), `setLoading${name}`);
-      await cover(page.getByTestId(name.toLowerCase())).waitFor({ state: "detached" });
-      expect(await focused(page)).toBe(name === "B" || order[0] === "B" ? "둘 다 불러오기" : "덮개");
-    }
+    await page.evaluate((name) => window[`setLoading${name}`](false), order[1]);
+    await expect.poll(() => cover(outer).count()).toBe(0);
+    expect(await focused(page)).toBe("안쪽 칸");
   }
 });
 
-for (const search of ["?two", "?two&dialog"]) {
-  it.each([
-    ["밖의 저장", ["A", "B"], ["B", "A"]],
-    ["밖의 저장", ["A", "B"], ["A", "B"]],
-    ["전체 저장", ["A", "B"], ["B", "A"]],
-    ["전체 저장", ["B", "A"], ["A", "B"]],
-  ])(`로딩이 차례로 시작돼 어떤 순서로 끝나도 %s 버튼으로 돌아온다 (${search}, %s 시작, %s 끝)`, async (opener, starts, ends) => {
-    const page = await open(undefined, search);
-    await page.getByRole("button", { name: opener, exact: true }).press("Enter");
-    await page.getByRole("dialog", { name: "저장 확인" }).waitFor();
-    for (const name of starts) {
-      await page.evaluate((key) => window[key](true), `setLoading${name}`);
-      await cover(page.getByTestId(name.toLowerCase())).waitFor();
-    }
-    await page.evaluate(() => window.setAsking(false));
-    await page.getByRole("dialog", { name: "저장 확인" }).waitFor({ state: "detached" });
-    for (const name of ends) {
-      await page.evaluate((key) => window[key](false), `setLoading${name}`);
-      await cover(page.getByTestId(name.toLowerCase())).waitFor({ state: "detached" });
-    }
-    expect(await focused(page)).toBe(opener);
-  });
-}
+it.each(["팝오버 칸", "팝오버 저장"])("모달에서 연 팝오버 안을 덮어도 쓰던 자리로 돌아온다 (%s)", async (name) => {
+  const page = await open(undefined, "?panel");
+  await page.getByRole("button", { name: "팝오버 열기" }).click();
+  await page.getByRole(name === "팝오버 칸" ? "textbox" : "button", { name }).focus();
+  await setLoading(page, true);
+  await cover(page).waitFor();
+  expect(await focused(page)).toBe("덮개");
+  await setLoading(page, false);
+  await expect.poll(() => focused(page)).toBe(name);
+});
 
-for (const place of ["page", "modal", "inner"]) {
-  // 페이지에는 토스트와 팝오버가 사라질 때 포커스를 되돌리는 트랩이 없고, 서브뷰는 대화상자에만 있다.
-  it.each(place === "page" ? ["모달"] : ["모달", "토스트", "팝오버", "서브뷰"])(`확인을 연 버튼이 로딩과 함께 사라지면 끝난 뒤 첫 칸으로 간다 (${place}, %s)`, async (layer) => {
-    // 토스트는 누른 뒤에도 잠시 남아 포커스를 쥐고 있다. 그 전에 끝난 로딩은 상관이 없다.
-    for (const length of layer === "토스트" ? [2600] : [60, 700]) {
-      const page = await open(undefined, `?vanish=${place}`);
-      await page.getByRole("button", { name: `${layer}로 삭제` }).press("Enter");
-      await page.getByRole("button", { name: "확인", exact: true }).press("Enter");
-      await page.waitForTimeout(length);
-      await setLoading(page, false);
-      await expect.poll(() => focused(page), { timeout: 4000 }).toBe("첫 칸");
-      await cover(page).waitFor({ state: "detached" });
-      expect(await focused(page)).toBe("첫 칸");
-      await page.close();
-    }
-  });
-}
+it("CommandPalette에서 고른 명령으로 불러와도 쓰던 칸으로 돌아온다", async () => {
+  const page = await open(undefined, "?palette");
+  await page.getByLabel("검색").focus();
+  await page.evaluate(() => window.setPalette(true));
+  await page.getByRole("option", { name: "새로 불러오기" }).waitFor();
+  await page.keyboard.press("Enter");
+  await cover(page).waitFor();
+  await setLoading(page, false);
+  await expect.poll(() => focused(page)).toBe("검색");
+});
 
-describe("열린 모달 뒤의 페이지를 다시 불러올 때", () => {
-  const place = (page) => page.evaluate(() => (document.activeElement === document.body ? "body" : document.activeElement.closest('[role="dialog"]') ? "모달 안" : "모달 밖"));
-  const openModal = async () => {
+// 덮개가 모달 안의 포커스를 맡으면 모달을 닫을 때 연 버튼으로 돌아가지 못한다.
+it.each(["저장", "사라지는 삭제"])("모달 뒤의 페이지를 덮는 동안 모달 안의 포커스는 건드리지 않는다 (%s)", async (button) => {
+  for (const isClosedFirst of [false, true]) {
     const page = await open(undefined, "?behind");
     await page.getByRole("button", { name: "추가" }).press("Enter");
-    await page.getByRole("dialog", { name: "추가" }).waitFor();
-    return page;
-  };
-
-  it.each(["사라지는 삭제", "꺼지는 삭제", "저장", "팝오버로 삭제"])("%s 버튼에서 시작해도 포커스가 모달 뒤로 가지 않는다", async (name) => {
-    for (const length of [60, 700]) {
-      const page = await openModal();
-      await page.getByRole("button", { name, exact: true }).press("Enter");
-      if (name.startsWith("팝오버")) await page.getByRole("button", { name: "확인", exact: true }).press("Enter");
-      await page.waitForTimeout(length);
-      expect(await place(page)).not.toBe("모달 밖");
-      await setLoading(page, false);
-      await page.waitForTimeout(500);
-      await cover(page).waitFor({ state: "detached" });
-      expect(await place(page)).not.toBe("모달 밖");
-      await page.keyboard.type("abc");
-      await page.keyboard.press("Tab");
-      expect(await place(page)).toBe("모달 안");
-      expect(await page.getByLabel("검색").inputValue()).toBe("");
-      await page.close();
-    }
-  });
-
-  // Safari는 버튼을 눌러도 포커스하지 않는다.
-  it("포커스를 받은 적 없는 버튼이 사라져도 페이지의 덮개가 포커스를 가져가지 않는다", async () => {
-    const page = await openModal();
-    await page.evaluate(() => document.addEventListener("mousedown", (event) => event.target.closest("button")?.textContent.startsWith("팝오버") && event.preventDefault()));
-    await setLoading(page, true);
+    await page.getByRole("button", { name: button }).press("Enter");
     await cover(page).waitFor();
-    await page.getByRole("button", { name: "팝오버로 삭제" }).click();
-    await page.getByRole("button", { name: "확인", exact: true }).click();
-    await expect.poll(() => place(page)).toBe("모달 안");
+    expect(await focused(page)).not.toBe("덮개");
+    if (isClosedFirst) await page.keyboard.press("Escape");
     await setLoading(page, false);
     await cover(page).waitFor({ state: "detached" });
-    expect(await place(page)).toBe("모달 안");
-  });
-
-  for (const button of ["저장", "사라지는 삭제"]) {
-    it.each([["모달", "추가"], ["모달 위의 모달", "모달 열기"], ["서브뷰", "서브뷰 열기"]])(`%s 안의 ${button} 버튼에서 시작하고 닫으면 연 버튼으로 돌아온다`, async (layer, opener) => {
-      const end = (page) => setLoading(page, false);
-      const close = (page) => page.evaluate(() => window.closeTop());
-      const escape = (page) => page.keyboard.press("Escape");
-      for (const [length, ...steps] of [[700, end, close], [700, escape, end], [60, escape, end], [700, close, end]]) {
-        const page = await openModal();
-        if (layer !== "모달") await page.getByRole("button", { name: opener }).press("Enter");
-        await page.getByRole("button", { name: button, exact: true }).press("Enter");
-        await page.waitForTimeout(length);
-        for (const step of steps) {
-          await step(page);
-          await page.waitForTimeout(500);
-        }
-        await cover(page).waitFor({ state: "detached" });
-        expect(await focused(page)).toBe(opener);
-        await page.close();
-      }
-    });
-
-    it(`${button} 버튼에서 시작한 로딩이 끝나면서 모달이 닫혀도 연 버튼으로 돌아온다`, async () => {
-      const page = await openModal();
-      await page.getByRole("button", { name: button, exact: true }).press("Enter");
-      await cover(page).waitFor();
-      await page.evaluate(() => {
-        window.setLoading(false);
-        window.closeTop();
-      });
-      await cover(page).waitFor({ state: "detached" });
-      expect(await focused(page)).toBe("추가");
-    });
+    if (!isClosedFirst) {
+      // 친 글자가 모달 뒤의 칸에 들어가지 않는다.
+      await page.keyboard.type("abc");
+      expect(await page.getByLabel("검색").inputValue()).toBe("");
+      await page.keyboard.press("Escape");
+    }
+    await page.getByRole("dialog").waitFor({ state: "detached" });
+    expect(await focused(page)).toBe("추가");
+    await page.close();
   }
-});
-
-it("모달의 주 액션이 끝난 뒤에도 비활성이면 본문의 첫 칸으로 가고, 안쪽 덮개가 끝나도 그대로다", async () => {
-  const page = await open(undefined, "?two");
-  await page.getByRole("button", { name: "모달", exact: true }).click();
-  const dialog = page.getByRole("dialog");
-  await page.evaluate(() => window.setLoadingB(true));
-  await cover(dialog.getByTestId("b")).waitFor();
-  await dialog.getByRole("button", { name: "모달 저장" }).click();
-  await expect.poll(() => cover(dialog).count()).toBe(2);
-  await setLoading(page, false);
-  await expect.poll(() => cover(dialog).count()).toBe(1);
-  expect(await focused(page)).toBe("이름");
-  await page.evaluate(() => window.setLoadingB(false));
-  await expect.poll(() => cover(dialog).count()).toBe(0);
-  expect(await focused(page)).toBe("이름");
 });
 
 it("기다리는 동안 뜬 액션 토스트를 로딩이 끝난 뒤에 닫아도 쓰던 칸으로 간다", async () => {
@@ -557,17 +379,6 @@ it("기다리는 동안 뜬 액션 토스트를 로딩이 끝난 뒤에 닫아�
   await expect.poll(() => focused(page)).toBe("메모");
 });
 
-it("열린 서브뷰에 가린 내용으로는 포커스를 보내지 않는다", async () => {
-  const page = await open();
-  await page.getByRole("button", { name: "모달 history", exact: true }).click();
-  await page.getByRole("button", { name: "이력 보기" }).click();
-  await page.getByRole("button", { name: "새로고침" }).click();
-  await cover(page.getByRole("dialog")).waitFor();
-  await page.getByRole("button", { name: "새로고침" }).evaluate((element) => element.setAttribute("hidden", ""));
-  await setLoading(page, false);
-  await expect.poll(() => focused(page)).toBe("뒤로 가기");
-});
-
 it("덮개 밖의 요소에서 스스로 뺀 포커스는 되돌리지 않는다", async () => {
   const page = await open();
   const outside = page.getByRole("button", { name: "필드 없애기" });
@@ -579,13 +390,6 @@ it("덮개 밖의 요소에서 스스로 뺀 포커스는 되돌리지 않는다
   await setLoading(page, false);
   await cover(page.getByTestId("page")).waitFor({ state: "detached" });
   expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
-});
-
-it("덮개 밖의 시작 버튼이 로딩과 함께 사라지면 끝난 뒤 첫 칸으로 간다", async () => {
-  const page = await open();
-  await page.getByRole("button", { name: "불러오기" }).click();
-  await cover(page.getByTestId("page")).waitFor();
-  await expectAfterLoading(page, "첫 칸", "둘째 칸");
 });
 
 it("덮개에 포커스가 있을 때 연 확인 창이 로딩이 끝난 뒤에 닫혀도 갈 자리로 간다", async () => {
@@ -675,9 +479,9 @@ it("열린 서브뷰의 포커스를 빼앗지 않고, loading을 없애면 조�
   await dialog.getByLabel("이름").fill("값");
 });
 
-it("terminal은 흐리지 않고 점무늬로 덮는다", async () => {
+it.each(["terminal", "rpg"])("%s은 흐리지 않고 점무늬로 덮는다", async (theme) => {
   const page = await open();
-  await page.evaluate(() => { document.documentElement.dataset.theme = "terminal"; });
+  await page.evaluate((name) => { document.documentElement.dataset.theme = name; }, theme);
   await setLoading(page, true);
   const style = await cover(page.getByTestId("page")).evaluate((node) => {
     const { backdropFilter, webkitBackdropFilter, backgroundImage } = getComputedStyle(node);

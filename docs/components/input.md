@@ -132,7 +132,7 @@ decimalPlaces보다 긴 제어 값은 이때 그 자릿수로 잘린다.
 
 | 이름 | 조건 |
 |---|---|
-| `input` | `variant:box \| line \| big \| hero`, `size:mini \| small \| medium \| large`, `invalid`, `disabled` |
+| `input` | `variant:box \| line \| big \| hero`, `size:mini \| small \| medium \| large`, `invalid`, `disabled`, `floating` |
 | `input-label` |  |
 | `input-help` |  |
 

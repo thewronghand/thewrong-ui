@@ -151,7 +151,7 @@ export const CodeDiff = forwardRef<HTMLDivElement, CodeDiffProps>(
             style={{ maxHeight }}
             className="ui-scrollbar overflow-auto outline-none focus-visible:ring-button focus-visible:ring-inset focus-visible:ring-focus-primary"
           >
-            <table className={cn("w-full border-collapse font-mono text-xs leading-5", view === "split" && "table-fixed")}>
+            <table {...slot("code-diff-lines")} className={cn("w-full border-collapse font-mono text-xs leading-5", view === "split" && "table-fixed")}>
               {view === "split" && (
                 <colgroup>
                   <col className="w-12" />

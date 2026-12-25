@@ -142,7 +142,7 @@ import { Select, MultiSelect } from "@thewrong/ui/select";
 
 | 이름 | 조건 |
 |---|---|
-| `select` | `variant:box \| line \| big \| hero`, `size:mini \| small \| medium \| large`, `multiple`, `open`, `invalid`, `disabled` |
+| `select` | `variant:box \| line \| big \| hero`, `size:mini \| small \| medium \| large`, `multiple`, `open`, `invalid`, `disabled`, `floating` |
 | `select-label` |  |
 | `select-help` |  |
 | `select-panel` |  |

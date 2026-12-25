@@ -288,5 +288,13 @@
 @keyframes ui-toast-out { from { transform: translate3d(0, 0, -1px) scale(1); } to { transform: translate3d(0, -150%, -1px) scale(0.6); opacity: 0; } }
 /* 아래에서 글자 세 줄만큼 올라온다. steps(3)과 함께 쓰면 한 줄씩 움직인다. */
 @keyframes ui-lines-in { from { transform: translateY(3lh); } }
+/* 움직임 감소를 켜면 정의가 사라져 멈춘다. */
+@media (prefers-reduced-motion: no-preference) {
+  /* 가운데에서 펼쳐지는 창. 바깥으로 지는 그림자까지 드러나도록 끝은 상자보다 넓게 잡는다. */
+  @keyframes ui-window-open { from { clip-path: inset(50%); } to { clip-path: inset(-12px); } }
+  /* 배경으로 그린 ▶가 앞뒤로 까딱인다. */
+  @keyframes ui-cursor { from { background-position-x: 6px; } to { background-position-x: 2px; } }
+  @keyframes ui-blink { to { visibility: hidden; } }
+}
 @keyframes ui-shift-in { from { opacity: 0; translate: var(--motion-from, 24px) 0; } }
 }

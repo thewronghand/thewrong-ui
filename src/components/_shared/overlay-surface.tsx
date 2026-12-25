@@ -39,7 +39,7 @@ export interface OverlayProps {
   /**
    * 본문을 불러오는 중인지. 빈 폼을 그려 둔 채 `true`를 주면 본문만 덮고 조작을 막는다.
    * 머리글의 닫기 버튼과 `footer`는 그대로 쓸 수 있다. 덮는 규칙은 `LoadingOverlay`와 같다.
-   * 끝나면 `initialFocus`나 덮이기 전에 포커스하던 요소로 포커스가 간다.
+   * 끝나면 `initialFocus`나 덮이기 전에 포커스하던 본문의 요소로 포커스가 간다. 푸터는 본문이 아니다.
    * `initialFocus`는 빈 폼에도 있는 요소를 가리켜야 한다. 값이 온 뒤에야 나타나는 요소로는 가지 않는다.
    */
   loading?: boolean;
@@ -226,7 +226,7 @@ export function OverlaySurface({
                   {children}
                 </div>
                 {/* 스크롤 영역 밖에 두어 본문이 길어도 스피너가 보이는 영역의 가운데에 놓인다. */}
-                {loading !== undefined && <LoadingCover loading={loading} message={loadingMessage} content={body} coversDialog initialFocus={initialFocus} />}
+                {loading !== undefined && <LoadingCover loading={loading} message={loadingMessage} content={body} initialFocus={initialFocus} />}
                 {subView}
               </div>
               {footer && <div {...form.slots.footer} className="shrink-0">{footer}</div>}

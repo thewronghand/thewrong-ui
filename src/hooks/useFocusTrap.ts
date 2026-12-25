@@ -152,46 +152,18 @@ function isFloatingLayer(element: Element): boolean {
   );
 }
 
-/** 덮이거나 비활성이거나 사라져서 요소에 포커스하지 못했을 때 보내는 이벤트. */
+/** 로딩 덮개에 덮여 포커스하지 못한 요소에서 보내는 이벤트. 덮개가 맡았다가 걷힐 때 그 요소로 돌려준다. */
 export const FOCUS_BLOCKED = "thewrong-ui:focus-blocked";
 
-export interface FocusBlockedDetail {
-  /** 포커스하지 못한 요소. */
-  element: HTMLElement;
-  /** 끝내 그 요소를 쓸 수 없을 때 대신 갈 내용. */
-  home?: HTMLElement;
-}
-
-/** 돌아갈 요소가 있던 대화상자. 요소가 사라지면 DOM으로는 알 수 없어 미리 적어 둔다. */
-const homeDialogs = new WeakMap<HTMLElement, HTMLElement | null>();
-
-function rememberDialog(element: HTMLElement) {
-  homeDialogs.set(element, element.closest<HTMLElement>('[role="dialog"]'));
-}
-
-/**
- * 포커스하지 못한 요소를 로딩 덮개에 알린다. 사라진 요소는 있던 대화상자에서, 대화상자 밖이었으면 body에서 알린다.
- * 어디 있었는지 모르면 엉뚱한 덮개가 맡지 않게 알리지 않는다.
- */
-export function announceBlocked(element: HTMLElement, home?: HTMLElement) {
-  const dialog = homeDialogs.get(element);
-  const source = element.isConnected ? element : dialog === null ? document.body : dialog;
-  source?.dispatchEvent(
-    new CustomEvent<FocusBlockedDetail>(FOCUS_BLOCKED, { bubbles: true, detail: { element, home } }),
-  );
-}
-
-/**
- * 포커스를 돌려준다. 받지 못하면 덮고 있는 쪽이 맡았다가 나중에 돌려주도록 알린다.
- * 요소가 받았거나, 받은 요소가 다른 곳으로 넘겼거나, 덮개가 맡았으면 true다.
- */
-function returnFocus(element: HTMLElement): boolean {
-  const before = document.activeElement;
+export function focusOrHold(element: HTMLElement) {
   element.focus({ preventScroll: true });
-  if (document.activeElement === element || document.activeElement !== before) return true;
-  announceBlocked(element);
-  return document.activeElement !== before;
+  if (document.activeElement !== element && element.closest("[inert]")) {
+    element.dispatchEvent(new Event(FOCUS_BLOCKED, { bubbles: true }));
+  }
 }
+
+/** 지금 비활성인지. 덮인 동안만 비활성일 수 있으므로 덮인 요소는 덮개에 맡긴다. */
+const isDisabled = (element: HTMLElement) => element.matches(":disabled") && !element.closest("[inert]");
 
 type TrapScope = { parent: HTMLElement; covered: HTMLElement } | null;
 
@@ -322,7 +294,6 @@ export function useFocusTrap(
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
-    if (previousFocusRef.current) rememberDialog(previousFocusRef.current);
   }
   wasEnabledRef.current = enabled;
   wasPassiveRef.current = isPassive;
@@ -355,8 +326,6 @@ export function useFocusTrap(
       return;
     }
 
-    // 연 요소가 로딩과 함께 사라졌으면 그 자리를 덮은 덮개가 맡는다.
-    if (previous && !previous.isConnected && returnFocus(previous)) return;
     const parentDialog = parentDialogRef.current;
     if (
       parentDialog?.isConnected &&
@@ -367,7 +336,7 @@ export function useFocusTrap(
       );
       (first ?? parentDialog).focus({ preventScroll: true });
     } else if (previous?.isConnected) {
-      returnFocus(previous);
+      focusOrHold(previous);
     }
   };
 
@@ -392,18 +361,13 @@ export function useFocusTrap(
     if (
       target &&
       container.contains(target) &&
+      !isDisabled(target) &&
+      !target.closest("[hidden], [aria-hidden='true']") &&
+      target.getClientRects().length > 0 &&
       (!canTrapRef.current || canTrapRef.current())
     ) {
-      if (
-        !target.matches(":disabled") &&
-        !target.closest("[hidden], [inert], [aria-hidden='true']") &&
-        target.getClientRects().length > 0
-      ) {
-        target.focus({ preventScroll: true });
-        if (document.activeElement === target) return;
-      }
-      // 로딩 덮개에 덮였으면 덮개가 포커스를 맡았다가 걷힐 때 이 요소로 보낸다.
-      announceBlocked(target);
+      focusOrHold(target);
+      if (document.activeElement === target) return;
     }
 
     // 방금 꺼진 요소는 아직 activeElement여도 곧 포커스를 잃는다.
@@ -436,7 +400,6 @@ export function useFocusTrap(
         !container.contains(relatedTarget)
       ) {
         previousFocusRef.current = relatedTarget;
-        rememberDialog(relatedTarget);
       }
     };
     const trackPointer = ({ target }: PointerEvent) => {
@@ -523,6 +486,11 @@ export function useFocusTrap(
     let lostFocus: { element: HTMLElement; restore: HTMLElement | null } | null =
       null;
     let restoreTimer: ReturnType<typeof setTimeout> | undefined;
+    const canFocus = (element: HTMLElement | null): element is HTMLElement =>
+      !!element &&
+      element.isConnected &&
+      !isDisabled(element) &&
+      element.getClientRects().length > 0;
     // 포커스된 레이어나 토스트가 제거되어 body로 유실된 경우만 복원한다.
     const observer = new MutationObserver(() => {
       if (!lostFocus || lostFocus.element.isConnected) return;
@@ -540,15 +508,11 @@ export function useFocusTrap(
         )
           return;
         const fallback =
-          lastContainerFocus &&
-          (!lastContainerFocus.isConnected || makeInScope(getScope())(lastContainerFocus))
+          lastContainerFocus && makeInScope(getScope())(lastContainerFocus)
             ? lastContainerFocus
             : null;
-        // 비활성이거나 사라진 버튼도 덮개가 맡을 수 있으므로 미리 거르지 않고 차례로 돌려줘 본다.
-        for (const element of [restore, fallback]) {
-          if (element && returnFocus(element)) return;
-        }
-        returnFocus(getTabbableElements(container)[0] ?? container);
+        const target = [restore, fallback].find(canFocus);
+        focusOrHold(target ?? getTabbableElements(container)[0] ?? container);
       });
     });
     const handleFocusIn = (event: FocusEvent) => {
@@ -560,7 +524,6 @@ export function useFocusTrap(
       const inScope = makeInScope(scope);
       if (inScope(target)) {
         lastContainerFocus = target;
-        rememberDialog(target);
         lostFocus = null;
         if (document.hasFocus()) reentry = false;
       } else if (target.closest("[data-ui-action-toast]")) {
@@ -573,7 +536,6 @@ export function useFocusTrap(
         lostFocus = layer
           ? { element: target, restore: getLayerTrigger(root, layer, inScope) }
           : null;
-        if (lostFocus?.restore) rememberDialog(lostFocus.restore);
         // Tab 이동이 범위·편입 레이어 밖(배경, 덮인 본문 등)에 떨어졌으면 고리로 되돌린다.
         // keydown 예측이 빗나가는 경로(라디오 그룹, 스크롤 컨테이너 등)를 여기서 받는다.
         if (!layer && (tabIntent || reentry) && !redirecting && isTrapping()) {

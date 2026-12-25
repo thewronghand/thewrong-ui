@@ -6,6 +6,9 @@
 
 - `LoadingOverlay`: 빈 폼을 그려 둔 채 그 위를 반투명한 덮개와 스피너로 덮는다. 덮인 동안 내용을 누르거나 포커스할 수 없고, 0.2초 안에 끝나면 덮개를 그리지 않는다.
 - `Modal`, `StandardModal`, `Drawer`, `BottomSheet`, `ResponsiveOverlay`의 `loading`과 `loadingMessage`: 본문만 덮는다. 닫기 버튼과 취소는 그대로 쓸 수 있고, `StandardModal`의 주 액션은 비활성이 된다.
+- `rpg` 테마: 옛날 RPG의 메뉴창. 한글과 영문을 도트 글꼴(Neo둥근모)로 적고, 창에 이중 테두리를 두르고, 고른 항목 앞에서 ▶가 까딱인다. 다크는 남색 창, 라이트는 흰 창이다. 글꼴은 `@kfonts/neodgm`을 설치하고 `themes/rpg-fonts.css`로 불러온다.
+- 테마의 `input`, `select` 이름표에 `floating` 상태: `labelMode="floating"`일 때만 모양을 바꾼다. 테두리를 그림으로 그리는 테마가 라벨 자리의 선을 비울 때 쓴다.
+- 테마의 이름표 `code-diff-lines`(`CodeDiff`의 줄번호와 코드)와 `date-input-label`(`DateInput`의 라벨).
 - 문서 [화면 구성](docs/patterns.md): 설명 글, 버튼, 쓸 수 없는 설정, 재확인, 안내 메시지, 배지, 로딩을 화면에 놓는 기준. `npx @thewrong/ui docs patterns`로도 본다.
 - `Tooltip`으로 꺼진 버튼이나 입력칸을 감싸면 꺼진 이유를 알릴 수 있다. 마우스를 올리거나, Tab으로 옮겨 가거나, 터치로 누르면 열리고 스크린리더도 읽는다.
 - `Tooltip`의 `className`: 감싼 요소의 클래스. 폭을 채우는 입력칸을 감쌀 때 `w-full`을 준다.
@@ -20,6 +23,7 @@
 
 ### 고친 것
 
+- Windows 고대비 모드에서 아이콘을 바꾼 테마(`terminal`)의 고른 메뉴와 눌린 버튼의 아이콘이 사라지던 것을 고쳤다.
 - 모달 위에 띄운 확인에서 두 모달을 한꺼번에 닫으면 포커스가 사라지던 것을 고쳤다. 처음에 모달을 연 버튼으로 돌아간다. `ModalSubView`와 그 위의 확인을 함께 닫을 때도 같다.
 - `InfoTooltip`이 마우스를 올려야만 열리던 것을 고쳤다. 누르거나 키보드로 포커스해도 열린다. 화면 끝이나 넘친 부분을 자르는 상자 안에서도 잘리지 않는다.
 - `ActionToast`가 떠도 키보드 포커스가 뒤의 화면에 남던 것을 고쳤다. 입력칸이나 첫 버튼으로 옮겨 가고, Tab이 토스트 안에서 돌고, 닫으면 원래 자리로 돌아온다. `backdrop: false`이면 하던 일을 막지 않도록 입력칸이 있을 때만 옮기고 가두지 않는다. 사용자가 들어와 닫으면 들어오기 전 자리로 돌아간다.

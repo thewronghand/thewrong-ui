@@ -8,7 +8,7 @@ const DESKTOP = { width: 1000, height: 800 };
 const MOBILE = { width: 390, height: 800 };
 /** 페이지의 오늘. fixture의 기간 가운데에 두어, 언제 돌려도 기간 안의 오늘을 검사한다. */
 const TODAY = "2026-12-25T12:00:00";
-const THEMES = ["default", "quiet", "high-contrast", "carrot", "harbor", "ink", "terminal"];
+const THEMES = ["default", "quiet", "high-contrast", "carrot", "harbor", "ink", "terminal", "rpg"];
 
 let fixture;
 beforeAll(async () => {
@@ -442,7 +442,8 @@ describe("axe", () => {
 
   it("모든 테마에서 기간 안의 오늘과 앞뒤 달의 날짜를 읽을 수 있다", () =>
     onPage(async (page) => {
-      await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important }" });
+      // rpg의 창은 그러데이션이라 axe가 재지 못한다. 바탕의 단색으로 잰다.
+      await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important } [data-ui="picker-panel"] { background-image: none !important }' });
       await page.addScriptTag({ path: AXE });
       await open(page, "달을 넘는 기간");
       const inRange = dialog(page).locator('[data-ui="picker-day"][data-between]');
