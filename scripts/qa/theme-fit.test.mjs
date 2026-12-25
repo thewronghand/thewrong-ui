@@ -89,8 +89,8 @@ describe("rpg의 16px 글자", () => {
 });
 
 describe("표의 페이지 이동 줄", () => {
-  const openPaging = async (theme) => {
-    const page = await fixture.browser.newPage({ viewport: { width: 1300, height: 900 }, reducedMotion: "reduce" });
+  const openPaging = async (theme, width = 1300) => {
+    const page = await fixture.browser.newPage({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
     await page.goto(`${fixture.base}tests/fixtures/theme-fit.html`);
     await page.waitForSelector("[data-ready]");
     await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important }" });
@@ -130,7 +130,7 @@ describe("표의 페이지 이동 줄", () => {
     const page = await openPaging(theme);
     try {
       const { overflowing, counts } = await sweep(page, Array.from({ length: 29 }, (_, i) => 620 + i * 10));
-      expect(Object.keys(counts)).toHaveLength(6);
+      expect(Object.keys(counts)).toHaveLength(10);
       expect(overflowing).toEqual([]);
     } finally { await page.close(); }
   }, 60000);
@@ -141,9 +141,52 @@ describe("표의 페이지 이동 줄", () => {
       const { counts } = await sweep(page, [600, 340, 600, 1200]);
       // 가운데 9개와 양 끝 2개.
       for (const [name, [first, narrow, again, wide]] of Object.entries(counts)) {
-        expect([name, first, again, wide]).toEqual([name, 11, 11, 11]);
-        expect(narrow).toBeLessThan(11);
+        // 네 자리 번호만 있는 줄은 600px에 11개가 들어가지 않는다.
+        const some = / (grow|inline)$/.test(name) ? 9 : 11;
+        expect([name, first, again, wide]).toEqual([name, some, some, 11]);
+        expect(narrow).toBeLessThan(some);
       }
+    } finally { await page.close(); }
+  }, 60000);
+
+  it("폭이 변해 번호를 바꿔도 ResizeObserver 오류를 내지 않는다", async () => {
+    const page = await openPaging("");
+    try {
+      const errors = await page.evaluate(async () => {
+        const found = [];
+        window.addEventListener("error", (event) => found.push(event.message));
+        for (const row of document.querySelectorAll('[data-paging$="footer"], [data-paging$="accordion"]'))
+          for (let width = 300; width < 1250; width += 25) {
+            row.style.width = `${width}px`;
+            for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+          }
+        return found;
+      });
+      expect(errors).toEqual([]);
+    } finally { await page.close(); }
+  }, 60000);
+
+  it.each(["", "rpg"])("테마 '%s'의 좁은 화면에서도 번호의 글자가 버튼을 넘어 옆 번호와 붙지 않는다", async (theme) => {
+    // 처음부터 좁아야 번호가 눌린 채로 시작한다.
+    const page = await openPaging(theme, 320);
+    try {
+      await page.waitForTimeout(200);
+      const rows = await page.locator("[data-narrow]").evaluateAll((elements) => elements.map((element) => {
+        const buttons = [...element.querySelectorAll("button")].filter((button) => button.textContent);
+        const range = document.createRange();
+        const spill = Math.max(...buttons.map((button) => { range.selectNodeContents(button); return range.getBoundingClientRect().width - button.getBoundingClientRect().width; }));
+        return { name: element.dataset.narrow, spill };
+      }));
+      expect(rows).toHaveLength(3);
+      expect(rows.filter(({ spill }) => spill > 0)).toEqual([]);
+      if (theme) return;
+      // 자리가 있으면 그만큼 보인다.
+      const numbers = await page.locator('[data-narrow="12/40"]').evaluate(async (element) => {
+        element.style.width = "328px";
+        await new Promise((done) => setTimeout(done, 200));
+        return [...element.querySelectorAll("button")].map((button) => button.textContent).filter(Boolean);
+      });
+      expect(numbers).toEqual(["1", "11", "12", "13", "40"]);
     } finally { await page.close(); }
   }, 60000);
 });

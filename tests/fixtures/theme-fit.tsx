@@ -78,7 +78,19 @@ createRoot(document.getElementById("root")!).render(
           <div data-paging={`${name} shrink`} style={{ width: 640, display: "flex", justifyContent: "flex-end" }}>
             <div style={{ minWidth: 0 }}><Pagination currentPage={12} totalPages={4000} onPageChange={nothing} /></div>
           </div>
+          {/* 안의 내용만큼 끝없이 늘어나는 부모. */}
+          <div data-paging={`${name} grow`} style={{ width: 640, display: "flex" }}>
+            <div><Pagination currentPage={3990} totalPages={4000} onPageChange={nothing} /></div>
+          </div>
+          <div data-paging={`${name} inline`} style={{ width: 640 }}>
+            <div style={{ display: "inline-block" }}><Pagination currentPage={3990} totalPages={4000} onPageChange={nothing} /></div>
+          </div>
         </LocaleProvider>
+      ))}
+      {[[1234, 5000], [12345, 50000], [12, 40]].map(([page, total]) => (
+        <div key={total} data-narrow={`${page}/${total}`} style={{ width: 288 }}>
+          <Pagination currentPage={page} totalPages={total} onPageChange={nothing} />
+        </div>
       ))}
     </div>
   </LocaleProvider>,

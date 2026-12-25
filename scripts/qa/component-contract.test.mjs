@@ -262,27 +262,29 @@ describe("접힌 내용", () => {
   it.skipIf(engine === "webkit")("접혀 있으면 Tab이 가지 않고, 펼치면 간다", () =>
     inRegion("접힌 내용", async ({ page, region }) => {
       await page.setViewportSize({ width: 400, height: 800 });
-      await region.getByText("조건 지우기").waitFor({ state: "hidden" });
+      // 화면이 좁아진 것을 컴포넌트가 알아챌 때까지.
+      await region.locator("[inert]").getByText("조건 지우기").waitFor({ state: "attached" });
       expect((await tabThrough(page, region)).filter((name) => HIDDEN.includes(name))).toEqual([]);
       await region.getByRole("button", { name: "영역 여닫기" }).click();
       await region.locator("[data-ui=toolbar-summary] button").first().click();
       await region.getByLabel("펼친 행 입력").waitFor();
       expect((await tabThrough(page, region)).filter((name) => HIDDEN.includes(name))).toEqual(HIDDEN);
-      // 다시 접으면 접히는 동안에는 보이다가 끝나면 빠진다.
+      // 다시 접으면 바로 빠진다.
       await region.getByRole("button", { name: "영역 여닫기" }).click();
-      for (const name of HIDDEN.slice(0, 4)) await region.getByLabel(name).waitFor({ state: "hidden" });
       expect((await tabThrough(page, region)).filter((name) => HIDDEN.includes(name))).toEqual(["조건 지우기"]);
     }));
 
   it.each(["영역", "안쪽 영역", "행", "아코디언"])("%s을 펼치자마자 안쪽으로 포커스를 옮길 수 있다", (name) =>
     inRegion("펼치며 포커스", async ({ page, region }) => {
-      await region.getByLabel(`${name} 칸`, { exact: true }).waitFor({ state: "hidden" });
+      expect(await region.getByLabel(`${name} 칸`, { exact: true }).evaluate((element) => Boolean(element.closest("[inert]")))).toBe(true);
       await region.getByRole("button", { name: `${name} 펼치기`, exact: true }).click();
       expect(await page.evaluate(() => document.activeElement.getAttribute("aria-label"))).toBe(`${name} 칸`);
     }));
 
   it("넓은 화면에서는 접힌 요약도 모두 보인다", () =>
     inRegion("접힌 내용", async ({ region }) => {
-      await region.getByRole("button", { name: "조건 지우기" }).waitFor();
+      const button = region.getByRole("button", { name: "조건 지우기" });
+      await button.focus();
+      expect(await button.evaluate((element) => element === document.activeElement)).toBe(true);
     }));
 });

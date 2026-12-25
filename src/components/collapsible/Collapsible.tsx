@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { inertProps } from "@/components/_shared/inert";
 import { cn } from "@/lib/utils";
 
 export interface CollapsibleProps {
@@ -56,18 +57,15 @@ export function Collapsible({
       style={{
         gridTemplateRows: open ? "1fr" : "0fr",
         opacity: fade ? (open ? 1 : 0) : undefined,
-        // 접힌 내용으로 Tab이 가지 않게 한다. 다 접힌 뒤에 숨는다.
-        visibility: open ? undefined : "hidden",
         transition: [
           `grid-template-rows ${duration} ${ease}`,
-          // 펼칠 때는 바로 보여야 여는 순간 안쪽으로 포커스를 옮길 수 있다.
-          open ? null : `visibility ${duration} ${ease}`,
           fade ? `opacity ${duration} ${ease}` : null,
         ]
           .filter(Boolean)
           .join(", "),
       }}
       aria-hidden={!open}
+      {...inertProps(!open)}
     >
       <div className="overflow-hidden">{children}</div>
     </div>

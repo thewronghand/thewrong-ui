@@ -1,6 +1,7 @@
 import { ChevronDown } from "@/components/_shared/icons";
 import { createElement, forwardRef, useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
+import { inertProps } from "@/components/_shared/inert";
 import { slot } from "@/components/_shared/slot";
 import { useControllable } from "@/components/_shared/use-controllable";
 import { cn } from "@/lib/utils";
@@ -81,14 +82,14 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
                   />
                 </button>,
               )}
-              {/* visibility도 함께 전환해 접힌 내용이 Tab 순서와 접근성 트리에서 빠진다. 펼칠 때는 바로 보여야 안쪽으로 포커스를 옮길 수 있다. */}
-              <div
+                            <div
                 id={panelId}
                 role="region"
                 aria-labelledby={buttonId}
+                {...inertProps(!isExpanded)}
                 className={cn(
-                  "grid duration-control ease-out motion-reduce:transition-none",
-                  isExpanded ? "grid-rows-[1fr] transition-[grid-template-rows]" : "invisible grid-rows-[0fr] transition-[grid-template-rows,visibility]",
+                  "grid transition-[grid-template-rows] duration-control ease-out motion-reduce:transition-none",
+                  isExpanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
                 )}
               >
                 <div className="min-h-0 overflow-hidden">

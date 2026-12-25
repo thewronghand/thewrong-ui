@@ -408,7 +408,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
   // 첫 마운트 시 useEffect(isOpen)이 isOpen=false 분기로 한 번 발화하면서 외부 검색 모드에 onSearchChange("")를
   // 부르면, 부모가 마운트 즉시 fetch를 시작해 트리거에 스피너가 떠있는 부작용이 생긴다. 첫 발화는 스킵.
   const hasOpenedOnceRef = useRef(false);
-  const shouldSelectQueryRef = useRef(false);
+  const [selectAllRequest, setSelectAllRequest] = useState(0);
 
   // open/close 시 검색어/active 동기화.
   // - 열릴 때: searchable일 땐 selected.label로 초기화(전체 옵션 노출 + 사용자가 편집 시작하면 자유 검색).
@@ -422,10 +422,9 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
       if (searchable) {
         const label = selectedLabelRef.current;
         setSearchQuery(label);
-        shouldSelectQueryRef.current = label !== "";
+        if (label !== "") setSelectAllRequest((count) => count + 1);
       }
     } else {
-      shouldSelectQueryRef.current = false;
       setSearchQuery("");
       setActiveIndex(null);
       // 닫힐 때 빈 query 즉시 emit (디바운스 우회) — 부모 옵션 리셋 race 방지.
@@ -435,10 +434,8 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
   }, [isOpen, searchable, isExternalSearch]);
 
   useLayoutEffect(() => {
-    if (!shouldSelectQueryRef.current || searchQuery === "") return;
-    shouldSelectQueryRef.current = false;
-    searchInputRef.current?.select();
-  }, [searchQuery]);
+    if (selectAllRequest > 0) searchInputRef.current?.select();
+  }, [selectAllRequest]);
 
   // 무한스크롤: sentinel이 옵션 리스트 스크롤 컨테이너 안에서 가시 진입 시 onLoadMore 호출.
   // isSearchLoading 중에는 중복 호출 방지(부모가 다음 페이지 fetch 중).

@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { forwardRef, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { Accordion } from "@/components/accordion";
@@ -207,15 +207,19 @@ function Collapsed() {
   );
 }
 
-// 펼치자마자 안쪽 입력칸으로 포커스를 옮기는 앱.
+// 펼치는 렌더에서 스스로 포커스를 받는 칸. line은 transition-all이라 숨김이 풀리는 것도 늦어질 수 있다.
+function SelfFocusing({ name, active }: { name: string; active: boolean }) {
+  const ref = useRef<HTMLInputElement>(null);
+  useLayoutEffect(() => { if (active) ref.current?.focus(); }, [active]);
+  return <Input ref={ref} variant="line" aria-label={name} />;
+}
+
 function FocusOnOpen() {
   const [opened, setOpened] = useState("");
-  const root = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (opened) root.current?.querySelector<HTMLElement>(`[aria-label="${opened}"]`)?.focus(); }, [opened]);
-  const field = (name: string) => <input aria-label={name} />;
+  const field = (name: string) => <SelfFocusing name={name} active={opened === name} />;
   return (
     <Region name="펼치며 포커스">
-      <div ref={root}>
+      <div>
         {["영역", "안쪽 영역", "행", "아코디언"].map((name) => (
           <button key={name} type="button" onClick={() => setOpened(`${name} 칸`)}>{name} 펼치기</button>
         ))}

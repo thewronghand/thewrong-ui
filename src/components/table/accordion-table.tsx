@@ -25,6 +25,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { inertProps } from "@/components/_shared/inert";
 import { slot } from "@/components/_shared/slot";
 import { Checkbox } from "@/components/checkbox";
 import { LoadingSpinner } from "@/components/loading-spinner";
@@ -717,12 +718,13 @@ export const AccordionTable = forwardRef<
                                 }
                               >
                                 <div
-                                  className={cn("grid duration-control ease-out", isExpanded ? "transition-[grid-template-rows,opacity]" : "invisible transition-[grid-template-rows,opacity,visibility]")}
+                                  className="grid transition-[grid-template-rows,opacity] duration-control ease-out"
                                   style={{
                                     gridTemplateRows: isExpanded ? "1fr" : "0fr",
                                     opacity: isExpanded ? 1 : 0,
                                   }}
                                   aria-hidden={!isExpanded}
+                                  {...inertProps(!isExpanded)}
                                 >
                                   <div className="overflow-hidden">
                                     {expandable!.renderRow(row)}

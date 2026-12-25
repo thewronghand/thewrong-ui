@@ -116,9 +116,9 @@ interface ButtonMetrics {
   gap: number;
 }
 
-/** `element`에 `text`를 적어 줄 안에 잠깐 넣었을 때의 폭. */
-function measureInRow(row: HTMLElement, element: HTMLElement, text: string): number {
-  element.textContent = text;
+/** `element`를 줄 안에 잠깐 넣었을 때의 폭. 번호가 많아 이미 눌린 줄에서도 눌리지 않은 폭을 잰다. */
+function measureInRow(row: HTMLElement, element: HTMLElement): number {
+  element.style.flexShrink = "0";
   row.append(element);
   const { width } = element.getBoundingClientRect();
   element.remove();
@@ -130,17 +130,20 @@ function readMetrics(row: HTMLElement): ButtonMetrics | undefined {
   if (!current || !row.firstElementChild) return undefined;
   const px = (value: string) => Number.parseFloat(value) || 0;
   const button = current.cloneNode() as HTMLElement;
-  const wide = measureInRow(row, button, "00000000");
-  const digit = (wide - measureInRow(row, button, "0000")) / 4;
+  button.textContent = "00000000";
+  const wide = measureInRow(row, button);
+  button.textContent = "0000";
+  const digit = (wide - measureInRow(row, button)) / 4;
   // 지금 줄임표가 없어도 번호를 줄이면 생기므로 늘 잰다.
   const ellipsis = document.createElement("span");
   ellipsis.className = COMPACT_ELLIPSIS;
+  ellipsis.textContent = "…";
   return {
-    arrow: row.firstElementChild.getBoundingClientRect().width,
+    arrow: measureInRow(row, row.firstElementChild.cloneNode(true) as HTMLElement),
     digit,
     padding: wide - digit * 8,
     minWidth: px(getComputedStyle(current).minWidth),
-    ellipsis: measureInRow(row, ellipsis, "…"),
+    ellipsis: measureInRow(row, ellipsis),
     gap: px(getComputedStyle(row).columnGap),
   };
 }
@@ -163,18 +166,39 @@ function pickStep(available: number, currentPage: number, totalPages: number, ma
 }
 
 /**
- * 부모 안에서 이 줄이 가장 넓게 차지할 수 있는 폭. 옆의 페이지 입력과 여백은 브라우저가 뺀다.
+ * 이 줄이 가장 넓게 차지할 수 있는 폭. 옆의 페이지 입력과 여백은 브라우저가 뺀다.
  *
  * 부모의 폭을 바로 재면, 내용에 맞춰지는 부모는 번호를 줄인 만큼 함께 줄어 번호가 하나만 남는다.
  * 그래서 잠깐 아주 넓혀 놓고 잰 뒤 되돌린다. 그 사이에는 화면이 그려지지 않는다.
+ * 줄을 따라 끝없이 늘어나는 부모(`inline-block` 등)는, 늘어나지 않은 바깥 상자를 넘은 만큼 뺀다.
  */
 function measureAvailableWidth(row: HTMLElement): number {
+  const ancestors: [HTMLElement, number][] = [];
+  for (let node = row.parentElement; node; node = node.parentElement) ancestors.push([node, node.offsetWidth]);
   const saved = row.style.cssText;
   const { maxWidth, paddingLeft, paddingRight } = getComputedStyle(row);
-  const padding = (Number.parseFloat(paddingLeft) || 0) + (Number.parseFloat(paddingRight) || 0);
+  const px = (value: string) => Number.parseFloat(value) || 0;
   const limit = maxWidth === "none" ? "100%" : `min(100%, ${maxWidth})`;
   row.style.cssText += `;width:100000px;min-width:0;max-width:${limit};flex:0 1 auto;overflow:hidden`;
-  const width = row.clientWidth - padding;
+
+  let outer = row;
+  let box: HTMLElement = document.documentElement;
+  for (const [node, before] of ancestors) {
+    if (node.offsetWidth === before) {
+      box = node;
+      break;
+    }
+    outer = node;
+    // 띄운 상자는 문서에서 감싼 요소보다 넓을 수 있어 화면까지 쓴다.
+    if (["absolute", "fixed"].includes(getComputedStyle(node).position)) break;
+  }
+  const style = getComputedStyle(box);
+  const left = box.getBoundingClientRect().left + box.clientLeft;
+  const inner = { left: left + px(style.paddingLeft), right: left + box.clientWidth - px(style.paddingRight) };
+  const grown = outer.getBoundingClientRect();
+  const overflow = Math.max(0, inner.left - grown.left) + Math.max(0, grown.right - inner.right);
+  const width = row.clientWidth - px(paddingLeft) - px(paddingRight) - overflow;
+
   row.style.cssText = saved;
   return width;
 }
@@ -289,12 +313,20 @@ export function Pagination({
       setStep((prev) => (prev === next ? prev : next));
     };
     recalc();
-    const ro = new ResizeObserver(recalc);
+    // 관찰하는 도중에 번호를 바꾸면 이미 알린 조상의 높이까지 변해 브라우저가 "ResizeObserver loop" 오류를 낸다.
+    let frame = 0;
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(recalc);
+    });
     // 내용에 맞춰지는 부모는 바깥이 넓어져도 폭이 그대로라 조상까지 지켜본다.
     for (let node: HTMLElement | null = parent; node; node = node.parentElement) ro.observe(node);
     // 옆의 키보드 안내가 펼쳐지거나 글꼴이 늦게 와서 폭이 변해도 다시 잰다.
     for (const child of parent.children) ro.observe(child);
-    return () => ro.disconnect();
+    return () => {
+      cancelAnimationFrame(frame);
+      ro.disconnect();
+    };
   }, [currentPage, totalPages, maxPageButtons]);
 
   if (totalPages < 1) return null;
