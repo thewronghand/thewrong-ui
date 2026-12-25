@@ -265,6 +265,17 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
     } finally { await page.close(); }
   }, 60000);
 
+  it.each(["terminal", "rpg"])("아이콘을 바꾼 %s 테마에서도 고른 항목의 아이콘이 남는다", async (theme) => {
+    const page = await openExamples({ forcedColors: "active" });
+    try {
+      await page.evaluate((name) => { document.documentElement.dataset.theme = name; }, theme);
+      const icons = await page.locator('[data-ui="toggle-button"][data-pressed] [data-icon], [data-ui="side-nav-item"][data-current] [data-icon]')
+        .evaluateAll((elements) => elements.map((element) => [getComputedStyle(element).backgroundColor, getComputedStyle(element.closest("[data-ui]:not([data-icon])")).color]));
+      expect(icons.length).toBeGreaterThan(1);
+      for (const [fill, text] of icons) expect(fill).toBe(text);
+    } finally { await page.close(); }
+  }, 60000);
+
   it.each(["light", "dark"])("함께 쓰인 상태와 겹쳐 놓은 컴포넌트도 읽힌다 (%s)", async (colorScheme) => {
     const page = await fixture.browser.newPage({ forcedColors: "active", colorScheme, reducedMotion: "reduce" });
     try {

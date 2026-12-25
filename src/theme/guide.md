@@ -27,7 +27,7 @@ import "@thewrong/ui/themes/rpg-fonts.css"; // npm i @kfonts/neodgm
 import "@thewrong/ui/themes/rpg.css";
 ```
 
-Neo둥근모는 16px의 배수에서만 도트가 화면의 점과 맞는다. `rpg`의 글자는 모두 16px이나 32px이므로 앱에서 직접 정하는 크기도 여기에 맞춘다. 굵은 글꼴은 없다.
+Neo둥근모는 16px의 배수에서만 도트가 화면의 점과 맞는다. `rpg`의 글자 크기 토큰은 모두 16px이나 32px이므로 앱에서 직접 정하는 크기도 여기에 맞춘다. 좁은 칸에 넣는 아바타의 이름과 `InfoTooltip`의 물음표처럼 이보다 작은 글자도 몇 군데 있다. 굵은 글꼴은 없다.
 
 `carrot`의 주황 위 흰 글자는 대비가 2.9:1로 WCAG AA 기준(4.5:1)보다 낮다. 기기에서 높은 대비를 고르면 5:1을 넘는 짙은 주황으로 바뀐다. 항상 기준을 지켜야 하면 `extends: carrot`으로 이어받아 `accent`를 `#c24100`으로 적는다.
 

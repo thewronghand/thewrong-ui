@@ -196,9 +196,10 @@
 
     & * {
       border-color: currentColor !important;
-      background-color: transparent !important;
       color: inherit !important;
     }
+    /* 아이콘을 바꾼 테마는 아이콘을 배경색에 마스크를 씌워 그린다. 지우면 아이콘이 사라진다. */
+    & :not([data-icon]) { background-color: transparent !important; }
     /* 안에 놓인 다른 컴포넌트도 채운 바탕 위에서 보이게 한다. */
     & :is([data-ui="status-dot-mark"], .bg-current) { background-color: currentColor !important; }
     & :is([data-ui="badge"], [data-ui="avatar"], [data-ui="avatar-count"]) { outline-color: currentColor !important; }

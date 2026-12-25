@@ -114,6 +114,7 @@ const pointing = (color: string | Pair): StyleRule => ({
 /** 목록의 한 줄. ▶가 놓일 자리를 언제나 비워 두어 고를 때 글자가 밀리지 않는다. */
 const ROW: StyleRule = { borderLeft: "14px solid transparent" };
 const PICKED: StyleRule = { ...pointing(CURSOR), color: TITLE, "--color-fg-muted": TITLE, "--color-fg-subtle": TITLE, "--color-icon-secondary": TITLE };
+const DANGER: StyleRule = { ...PICKED, color: "var(--color-error-fg)", "--color-icon-secondary": "var(--color-error-fg)" };
 const HOVER_ROW = { base: { ...ROW, ":hover": PICKED, ":focus-visible": PICKED } };
 
 /** 바둑판으로 찍은 음영. */
@@ -290,12 +291,20 @@ export const rpg = defineTheme({
     "radio-dot": { base: { borderRadius: "0", backgroundColor: CURSOR, ":disabled": { backgroundColor: DIM } } },
     switch: { base: { ...box(LINE), borderRadius: "0", ":disabled": recolor(DIM) } },
     "switch-thumb": { base: { borderRadius: "0", backgroundColor: LINE, boxShadow: "none", ":checked": { backgroundColor: "var(--color-fg-on-primary)" }, ":disabled": { backgroundColor: DIM } } },
-    input: FIELD_VARIANTS,
-    select: FIELD_VARIANTS,
+    // 라벨과 값이 모두 16px이라 가장 작은 칸에서는 겹친다. 라벨의 절반이 들어갈 만큼 키운다.
+    input: { ...FIELD_VARIANTS, "size:mini floating": { height: "36px" } },
+    select: { ...FIELD_VARIANTS, "size:mini floating": { height: "36px" } },
     textarea: FIELD,
     autocomplete: FIELD,
     "tag-input": FIELD,
-    "date-input": FIELD,
+    "date-input": {
+      // 라벨은 surface를 바탕으로 윗선을 가린다. 칸의 바탕과 같게 맞춘다.
+      base: { ...FIELD_BOX, "--color-bg-surface": "var(--color-bg-page)" },
+      invalid: INVALID,
+      // 기본 폭에는 16px 글자로 적은 "2026. 12. 24."이 다 들어가지 않는다.
+      "size:mini": { minWidth: "156px" },
+      "size:small": { minWidth: "168px" },
+    },
     "time-input": { base: FIELD_BOX },
     // 라벨이 창과 같은 바탕색으로 윗선을 가린다.
     "search-box-field": { base: { ...FIELD_BOX, backgroundColor: "var(--color-bg-surface)" } },
@@ -334,7 +343,7 @@ export const rpg = defineTheme({
     "action-toast-backdrop": BACKDROP,
     "lightbox-backdrop": { base: { background: "#0a0f33f2" } },
 
-    "menu-item": HOVER_ROW,
+    "menu-item": { ...HOVER_ROW, danger: { ":hover": DANGER, ":focus-visible": DANGER } },
     "menu-label": LABEL,
     "select-option": { base: ROW, active: PICKED },
     "suggestion-option": { base: ROW, active: PICKED },
