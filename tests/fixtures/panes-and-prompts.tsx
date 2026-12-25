@@ -8,6 +8,7 @@ import { Modal } from "@/components/modal";
 import { SplitPane, type SplitPaneProps } from "@/components/split-pane";
 import { StatusText, type StatusTextProps } from "@/components/status-text";
 import { Table } from "@/components/table";
+import { Heading, Text, type TextProps } from "@/components/text";
 import { TruncatedText } from "@/components/truncated-text";
 import "@/styles/index.css";
 import { buildThemeCss } from "@/theme";
@@ -135,6 +136,9 @@ function Clipped({ name, width, ...props }: ComponentProps<typeof TruncatedText>
   return <div role="group" aria-label={name} style={{ width, fontSize: 14 }}><TruncatedText {...props} /></div>;
 }
 
+const HeadingTwo = ({ children, maxLines }: Pick<TextProps, "children" | "maxLines">) => <Heading level={2} size="mini" maxLines={maxLines}>{children}</Heading>;
+HeadingTwo.displayName = "Heading";
+
 function Shrinking() {
   const [text, setText] = useState(LONG);
   return <><Button onClick={() => setTimeout(() => setText("짧은 이름"), 600)}>곧 줄이기</Button><Clipped name="짧아지는 글" width={160}>{text}</Clipped></>;
@@ -179,6 +183,13 @@ const PARTS: Record<string, ReactNode> = {
       <div role="group" aria-label="표의 셀" style={{ width: 160 }}>
         <Table data={[{ id: "1", name: FILE }]} columns={[{ key: "name", header: "이름", width: 160, accessor: () => <TruncatedText maxLines={2}>{FILE}</TruncatedText> }]} />
       </div>
+      {[Text, HeadingTwo].map((Part) => (
+        <div key={Part.displayName} role="group" aria-label={`${Part.displayName} 여러 줄`} style={{ width: 160 }}>
+          <Part maxLines={2}>{FILE}</Part>
+          <Table data={[{ id: "1" }]} columns={[{ key: "name", header: "이름", width: 160, accessor: () => <Part maxLines={2}>{FILE}</Part> }]} />
+          <List><ListItem description={<Part maxLines={2}>{LONG}</Part>}><Part maxLines={2}>{LONG}</Part></ListItem></List>
+        </div>
+      ))}
       <div role="group" aria-label="목록의 제목" style={{ width: 160 }}><List><ListItem><TruncatedText maxLines={2}>{LONG}</TruncatedText></ListItem></List></div>
       <Changing />
       <div style={{ width: 220 }}><StatusText data-testid="한 줄 상태" color="success"><TruncatedText>{LONG}</TruncatedText></StatusText></div>

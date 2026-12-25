@@ -419,6 +419,13 @@ describe("TruncatedText", () => {
     expect(scrollWidth).toBeLessThanOrEqual(width);
   });
 
+  it.each(["Text", "Heading"])("%s의 maxLines도 상자, 표의 셀, 목록에서 같은 줄 수를 채운다", async (name) => {
+    const page = await open("texts");
+    const found = await group(page, `${name} 여러 줄`).locator(".line-clamp-2").evaluateAll((texts) =>
+      texts.map((text) => [Math.round(text.clientHeight / parseFloat(getComputedStyle(text).lineHeight)), text.scrollWidth <= text.clientWidth]));
+    expect(found).toEqual(Array(4).fill([2, true]));
+  });
+
   it("툴팁이 열린 채 글이 짧아지면 닫힌다", async () => {
     const page = await open("texts");
     await button(page, "곧 줄이기").click();

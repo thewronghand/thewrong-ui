@@ -1,12 +1,10 @@
 import { forwardRef, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 
+import { LINE_CLAMP_CLASS } from "@/components/_shared/line-clamp";
 import { slot } from "@/components/_shared/slot";
 import { Tooltip, type TooltipProps } from "@/components/tooltip";
 import { cn } from "@/lib/utils";
-
-/** 여러 줄이면 줄바꿈을 막아 둔 표의 셀과 목록 안에서도, 띄어쓰기 없는 파일 이름과 경로도 줄을 바꾼다. */
-const CLAMP_CLASS = { 1: "block truncate", 2: "line-clamp-2 whitespace-normal wrap-break-word", 3: "line-clamp-3 whitespace-normal wrap-break-word", 4: "line-clamp-4 whitespace-normal wrap-break-word" };
 
 export interface TruncatedTextProps extends Omit<ComponentPropsWithoutRef<"span">, "children"> {
   /** 보일 글. 잘리면 툴팁에도 그대로 그리므로 글자와 아이콘만 넣는다. */
@@ -70,7 +68,7 @@ export const TruncatedText = forwardRef<HTMLSpanElement, TruncatedTextProps>(
             tabIndex={tabIndex}
             onPointerEnter={measure}
             className={cn(
-              CLAMP_CLASS[maxLines],
+              LINE_CLAMP_CLASS[maxLines],
               canFocus && "rounded-control-mini outline-none focus-visible:ring-button focus-visible:ring-inset focus-visible:ring-focus-primary",
             )}
           >
