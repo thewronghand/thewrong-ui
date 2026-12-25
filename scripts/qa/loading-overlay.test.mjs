@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeAll, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { startFixtureBrowser } from "./fixture-browser.mjs";
 
@@ -448,6 +448,45 @@ for (const place of ["page", "modal", "inner"]) {
     }
   });
 }
+
+describe("열린 모달 뒤의 페이지를 다시 불러올 때", () => {
+  const isInModal = (page) => page.evaluate(() => !!document.activeElement.closest('[role="dialog"]'));
+  const openEditor = async () => {
+    const page = await open(undefined, "?behind");
+    await page.getByRole("button", { name: "수정" }).press("Enter");
+    await page.getByRole("dialog", { name: "수정" }).waitFor();
+    return page;
+  };
+
+  it.each(["사라지는 삭제", "꺼지는 삭제", "저장", "팝오버로 삭제"])("%s 버튼에서 시작해도 끝난 뒤 포커스가 모달 안에 있다", async (name) => {
+    for (const length of [60, 700]) {
+      const page = await openEditor();
+      await page.getByRole("button", { name, exact: true }).press("Enter");
+      if (name.startsWith("팝오버")) await page.getByRole("button", { name: "확인", exact: true }).press("Enter");
+      await page.waitForTimeout(length);
+      await setLoading(page, false);
+      await expect.poll(() => isInModal(page)).toBe(true);
+      await cover(page).waitFor({ state: "detached" });
+      // 다시 쓸 수 있는 버튼이면 그 버튼으로 돌아온다.
+      expect(await focused(page)).toBe(name === "저장" ? "저장" : "닫기");
+      await page.close();
+    }
+  });
+
+  // Safari는 버튼을 눌러도 포커스하지 않는다.
+  it("포커스를 받은 적 없는 버튼이 사라져도 페이지의 덮개가 포커스를 가져가지 않는다", async () => {
+    const page = await openEditor();
+    await page.evaluate(() => document.addEventListener("mousedown", (event) => event.target.closest("button")?.textContent.startsWith("팝오버") && event.preventDefault()));
+    await setLoading(page, true);
+    await cover(page).waitFor();
+    await page.getByRole("button", { name: "팝오버로 삭제" }).click();
+    await page.getByRole("button", { name: "확인", exact: true }).click();
+    await expect.poll(() => isInModal(page)).toBe(true);
+    await setLoading(page, false);
+    await cover(page).waitFor({ state: "detached" });
+    expect(await isInModal(page)).toBe(true);
+  });
+});
 
 it("모달의 주 액션이 끝난 뒤에도 비활성이면 본문의 첫 칸으로 가고, 안쪽 덮개가 끝나도 그대로다", async () => {
   const page = await open(undefined, "?two");

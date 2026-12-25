@@ -48,6 +48,13 @@ function getCoveringSubView(region: HTMLElement) {
   return subView && !subView.contains(region) ? subView : null;
 }
 
+/** `region`을 품지 않은 채 맨 위에 열려 있는 모달. */
+function getModalAbove(region: HTMLElement) {
+  const modals = document.querySelectorAll<HTMLElement>('[role="dialog"][aria-modal="true"]');
+  const top = Array.from(modals).filter((modal) => !modal.closest("[inert]")).pop();
+  return top && !top.contains(region) ? top : null;
+}
+
 function tryFocus(element: HTMLElement | null | undefined): boolean {
   element?.focus({ preventScroll: true });
   return !!element && document.activeElement === element;
@@ -112,6 +119,12 @@ export function useCoverFocus({ isCovered, content, cover, coversDialog = false,
     if (next) {
       announceBlocked(from, place);
       if (document.activeElement !== active) return;
+    }
+    // 열린 모달에서 누른 버튼이 사라졌을 수 있다. 모달 뒤로는 보내지 않는다.
+    const modal = getModalAbove(region);
+    if (modal) {
+      if (![getTabbableElements(modal)[0], modal].some(tryFocus)) status.blur();
+      return;
     }
     const last = lastInside.current;
     const dialog = getDialog(region);

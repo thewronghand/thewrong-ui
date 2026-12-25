@@ -241,8 +241,38 @@ function VanishingOpener() {
   );
 }
 
+/** 목록에서 연 모달을 열어 둔 채 뒤의 목록을 다시 불러온다. */
+function LoadingBehindModal() {
+  const [loading, setLoading] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const [isDone, setIsDone] = useState(false);
+  window.setLoading = (next) => setLoading(!!next);
+  const reload = () => {
+    setIsDone(true);
+    setLoading(true);
+  };
+  return (
+    <div data-ready="">
+      <LoadingOverlay loading={loading} data-testid="page">
+        <input aria-label="검색" />
+        <button type="button" onClick={() => setIsOpen(true)}>수정</button>
+      </LoadingOverlay>
+      <Modal open={isOpen} onOpenChange={setIsOpen} title="수정">
+        <input aria-label="이름" />
+        {!isDone && <button type="button" onClick={reload}>사라지는 삭제</button>}
+        <button type="button" disabled={isDone} onClick={reload}>꺼지는 삭제</button>
+        <button type="button" disabled={loading} onClick={() => setLoading(true)}>저장</button>
+        {!isDone && <Popover content={(closePanel) => <button type="button" onClick={() => { closePanel(); reload(); }}>확인</button>} trigger={<button type="button">팝오버로 삭제</button>} />}
+      </Modal>
+    </div>
+  );
+}
+
 const style = document.createElement("style");
 style.textContent = buildThemeCss(terminal).css;
 document.head.append(style);
-const Screen = location.search.startsWith("?two") ? TwoOverlays : location.search.startsWith("?vanish") ? VanishingOpener : Page;
+const Screen = location.search.startsWith("?two") ? TwoOverlays
+  : location.search.startsWith("?vanish") ? VanishingOpener
+  : location.search === "?behind" ? LoadingBehindModal
+  : Page;
 createRoot(document.getElementById("root")!).render(<StrictMode><Screen /></StrictMode>);
