@@ -1,6 +1,8 @@
 import { createRoot } from "react-dom/client";
 
+import { Button } from "@/components/button";
 import { DateInput } from "@/components/date-input";
+import { Field } from "@/components/field";
 import { Input } from "@/components/input";
 import { SearchBox } from "@/components/search-box";
 import { MultiSelect, Select } from "@/components/select";
@@ -22,6 +24,17 @@ createRoot(document.getElementById("root")!).render(
   <div data-ready="" style={{ display: "grid", gap: 24, justifyItems: "start", padding: 24 }}>
     <DateInput size="mini" aria-label="작은 날짜" value="2026-12-24" onValueChange={nothing} />
     <DateInput size="small" aria-label="날짜" value="2026-12-24" onValueChange={nothing} />
+    <div style={{ display: "flex" }}>
+      <Field label="시작"><DateInput size="mini" value="2026-12-24" onValueChange={nothing} /></Field>
+      <Field label="끝"><DateInput size="small" value="2026-12-24" onValueChange={nothing} /></Field>
+    </div>
+    <div data-case="묶음 옆" style={{ display: "flex" }}>
+      <div style={{ display: "flex" }}>
+        <DateInput size="mini" aria-label="묶은 시작일" value="2026-12-24" onValueChange={nothing} />
+        <DateInput size="mini" aria-label="묶은 종료일" value="2026-12-24" onValueChange={nothing} />
+      </div>
+      <Button size="mini">찾기</Button>
+    </div>
     <Input {...floating} defaultValue="값" />
     <Select {...floating} options={OPTIONS} value="a" onChange={nothing} />
     <MultiSelect {...floating} options={OPTIONS} value={["a"]} onChange={nothing} />

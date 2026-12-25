@@ -25,8 +25,15 @@ describe("rpg의 16px 글자", () => {
         context.font = getComputedStyle(input).font;
         return { name: input.ariaLabel, room: input.clientWidth - context.measureText("2026. 12. 24.").width - 6 };
       }));
-      expect(dates).toHaveLength(4);
+      expect(dates).toHaveLength(8);
       expect(dates.filter(({ room }) => room < 0)).toEqual([]);
+
+      // 칸이 부모가 잡은 폭보다 넓으면 옆 버튼을 덮는다.
+      const [end, button] = await page.locator('[data-case="묶음 옆"]').evaluate((row) => [
+        [...row.querySelectorAll('[data-ui="date-input"]')].at(-1).getBoundingClientRect().right,
+        row.querySelector('[data-ui="button"]').getBoundingClientRect().left,
+      ]);
+      expect(end).toBeLessThanOrEqual(button);
 
       // 떠오른 라벨과 값은 가운데 사이의 거리가 글자 크기보다 가까우면 겹친다.
       const labels = await page.locator('[data-floated="true"]').evaluateAll((frames) => frames.map((frame) => {

@@ -301,8 +301,8 @@ export const rpg = defineTheme({
       // 16px 글자로 적은 "2026. 12. 24."이 들어가게 여백을 줄이고 모자란 만큼만 넓힌다. 더 넓히면 360px 화면에서 두 칸이 나란히 들어가지 않는다.
       base: { ...FIELD_BOX, gap: "0", paddingLeft: "6px", paddingRight: "2px" },
       invalid: INVALID,
-      "size:mini": { minWidth: "min(142px, 100%)" },
-      "size:small": { minWidth: "min(146px, 100%)" },
+      "size:mini": { minWidth: "142px" },
+      "size:small": { minWidth: "146px" },
       disabled: { backgroundColor: "var(--color-bg-disabled)", "--color-bg-page": "var(--color-bg-disabled)" },
     },
     // 라벨은 윗선보다 6px 위에서 시작한다. 선부터 아래만 칸의 색으로 칠한다.
