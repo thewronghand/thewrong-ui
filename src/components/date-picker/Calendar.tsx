@@ -170,6 +170,7 @@ function DayCell({ day, from, to, rules, isOutside, isFocused, initialFocusRef, 
   const isTo = Boolean(to && isSameDay(day, to));
   const isEdge = isFrom || isTo;
   const isBetween = Boolean(from && to && isAfter(day, from) && isBefore(day, to));
+  const hasBand = isBetween || Boolean(isEdge && to && !(isFrom && isTo));
   const isDisabled = rules.isDisabled(day);
   // 두 달을 나란히 보이면 같은 날이 양쪽에 나온다. 그 달의 칸에만 멈춘다.
   const isTabStop = isFocused && !isOutside;
@@ -190,9 +191,9 @@ function DayCell({ day, from, to, rules, isOutside, isFocused, initialFocusRef, 
           isDisabled ? "cursor-not-allowed" : "cursor-pointer",
         )}
       >
-        {/* 기간의 띠가 칸 사이에서 끊기지 않게 양 끝에서는 반쪽만 칠한다. */}
-        {(isBetween || (isEdge && to && !(isFrom && isTo))) && (
-          <span aria-hidden className={cn("absolute inset-y-0 bg-bg-muted forced-colors:border-y-2 forced-colors:border-[Highlight]", isFrom ? "left-1/2" : "left-0", isTo ? "right-1/2" : "right-0")} />
+        {/* 기간의 띠가 칸 사이에서 끊기지 않게 양 끝에서는 반쪽만 칠한다. 앞뒤 달은 흐린 글자가 읽히게 띠도 옅게 칠한다. */}
+        {hasBand && (
+          <span aria-hidden className={cn("absolute inset-y-0 forced-colors:border-y-2 forced-colors:border-[Highlight]", isOutside ? "bg-bg-subtle" : "bg-bg-muted", isFrom ? "left-1/2" : "left-0", isTo ? "right-1/2" : "right-0")} />
         )}
         <span
           {...slot("picker-day-marker", { selected: isEdge })}
@@ -201,7 +202,7 @@ function DayCell({ day, from, to, rules, isOutside, isFocused, initialFocusRef, 
             "absolute left-1/2 top-1/2 h-9 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full",
             isEdge
               ? "bg-primary forced-colors:bg-[Highlight] forced-colors:forced-color-adjust-none"
-              : !isDisabled && "transition-colors duration-control group-hover:bg-bg-subtle",
+              : !isDisabled && cn("transition-colors duration-control", hasBand && isOutside ? "group-hover:bg-bg-surface" : "group-hover:bg-bg-subtle"),
           )}
         />
         <span
@@ -212,7 +213,7 @@ function DayCell({ day, from, to, rules, isOutside, isFocused, initialFocusRef, 
               : isOutside
                 ? "text-fg-subtle"
                 : isToday(day)
-                  ? "font-bold text-primary-fg"
+                  ? cn("font-bold", hasBand ? "text-fg-default" : "text-primary-fg") // 띠 위에서는 강조색의 대비가 모자란다.
                   : "text-fg-default",
             isDisabled && "opacity-40 forced-colors:text-[GrayText] forced-colors:opacity-100",
             // 범위 밖은 이어진 날 전체라 흐리게만 두고, 사이사이 빠진 날은 줄을 긋는다.
