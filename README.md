@@ -79,7 +79,7 @@ To change shapes, fonts, motion, icons or single components, use `defineTheme`. 
 - **Forms**: Button, Input, Select, Autocomplete, Checkbox, Switch, Slider, TagInput, FileInput and more
 - **Dates**: DateInput, DatePicker, MonthRangePicker, TimePicker
 - **Overlays**: Modal, Drawer, BottomSheet, Popover, Menu, CommandPalette, Toast, ConfirmDialog and more
-- **Data**: Table, List, TreeView, SearchBox, Chat
+- **Data**: Table, List, TreeView, SearchBox, Chat and more
 - **Layout and navigation**: AppShell, Card, SplitPane, SideNav, Tabs, Stepper and more
 - **Display**: Badge, Progress, Skeleton, Timeline, CodeBlock, CodeDiff, Carousel and more
 
@@ -91,8 +91,8 @@ They work with a keyboard and in Windows high contrast mode. In Next.js you can 
 
 This started as one person's library for side projects, and it still is one. You're welcome to use it. A few things to know first:
 
-- **Some built-in text is Korean.** You'll see it in the calendar's weekday names, the table's page controls, the empty message in Select, some button labels and placeholders, and many screen reader labels. Props can change some of it, but not all of it yet. The page controls can't be translated, for one.
-- **The written docs and command-line messages are in Korean.** On the demo site, the pages and examples are in English, but the usage notes and prop tables under them are Korean too.
+- **Some built-in text is Korean.** You'll see it in the calendar's weekday names, the table's page controls and loading message, the empty message in Select, some button labels and placeholders, and many screen reader labels. Props can change some of it, but not all of it yet. The page controls can't be translated, for one.
+- **The written docs and command-line messages are in Korean.** On the demo site, the menus and examples are in English, but the component descriptions, usage notes and prop tables are Korean too.
 - **Types are ESM only.** Set `moduleResolution` to `"bundler"` or `"nodenext"`. `require` works at runtime, without types.
 - **It's 0.x.** Things can change between minor versions. The [changelog](https://github.com/thewronghand/thewrong-ui/blob/main/CHANGELOG.md) (in Korean) lists what to update in your app.
 

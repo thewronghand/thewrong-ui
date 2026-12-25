@@ -79,7 +79,7 @@ npx @thewrong/ui theme --accent "#0f766e" --out theme.css
 - **폼**: Button, Input, Select, Autocomplete, Checkbox, Switch, Slider, TagInput, FileInput 등
 - **날짜**: DateInput, DatePicker, MonthRangePicker, TimePicker
 - **오버레이**: Modal, Drawer, BottomSheet, Popover, Menu, CommandPalette, Toast, ConfirmDialog 등
-- **데이터**: Table, List, TreeView, SearchBox, Chat
+- **데이터**: Table, List, TreeView, SearchBox, Chat 등
 - **레이아웃과 내비게이션**: AppShell, Card, SplitPane, SideNav, Tabs, Stepper 등
 - **표시**: Badge, Progress, Skeleton, Timeline, CodeBlock, CodeDiff, Carousel 등
 
@@ -91,7 +91,7 @@ npx @thewrong/ui theme --accent "#0f766e" --out theme.css
 
 혼자 사이드 프로젝트에 쓰려고 만들기 시작했고 지금도 그렇습니다. 마음껏 쓰셔도 됩니다. 다만 먼저 알아 두면 좋은 것이 있습니다.
 
-- **내장 문구의 기본값이 한국어입니다.** 달력의 요일, 표의 페이지 줄, Select의 빈 목록 안내, 일부 버튼 글자와 자리표시 글, 스크린리더가 읽는 이름이 그렇습니다. 일부는 props로 바꿀 수 있지만 아직 전부는 아닙니다. 예를 들어 표의 페이지 줄은 바꿀 수 없습니다.
+- **내장 문구의 기본값이 한국어입니다.** 달력의 요일, 표의 페이지 줄과 로딩 문구, Select의 빈 목록 안내, 일부 버튼 글자와 자리표시 글, 스크린리더가 읽는 이름 등이 그렇습니다. 일부는 props로 바꿀 수 있지만 아직 전부는 아닙니다. 예를 들어 표의 페이지 줄은 바꿀 수 없습니다.
 - **0.x입니다.** 마이너 버전에서도 바뀌는 것이 있습니다. 앱에서 고칠 것은 [변경 기록](https://github.com/thewronghand/thewrong-ui/blob/main/CHANGELOG.md)에 적습니다.
 - **타입 선언은 ESM용입니다.** `moduleResolution`은 `"bundler"`나 `"nodenext"`를 쓰세요. CJS의 `require`는 실행만 지원합니다.
 
