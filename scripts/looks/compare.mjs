@@ -49,8 +49,8 @@ async function compareHome(browser, sites, look) {
   const [before, after] = await Promise.all([openUnits(browser, sites.before, look), openUnits(browser, sites.after, look)]);
   const pairs = pairUnits(before.units, after.units);
   // 자리가 밀리면 테두리의 픽셀이 조금씩 달라진다. 큰 쪽에 맞춘 자리를 함께 써서 바뀌지 않은 칸은 앞뒤가 똑같이 그려지게 한다.
-  const slots = pack(pairs.map((pair) => ({ width: Math.max(pair.before?.width ?? 0, pair.after?.width ?? 0), height: Math.max(pair.before?.height ?? 0, pair.after?.height ?? 0) })));
-  const placeUnits = (side, units) => units.map((unit) => slots[pairs.findIndex((pair) => pair[side] === unit)]);
+  const { slots, height } = pack(pairs.map((pair) => ({ width: Math.max(pair.before?.width ?? 0, pair.after?.width ?? 0), height: Math.max(pair.before?.height ?? 0, pair.after?.height ?? 0) })));
+  const placeUnits = (side, units) => ({ height, slots: units.map((unit) => slots[pairs.findIndex((pair) => pair[side] === unit)]) });
   const [shotBefore, shotAfter] = await Promise.all([shootUnits(before, placeUnits("before", before.units)), shootUnits(after, placeUnits("after", after.units))]);
   if (shotBefore.image.equals(shotAfter.image)) return [];
   const [imagesBefore, imagesAfter] = [shotBefore.crop(), shotAfter.crop()];

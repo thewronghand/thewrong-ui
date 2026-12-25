@@ -93,7 +93,7 @@ describe("소개 사이트 비교", () => {
 
   beforeAll(async () => {
     sites.before = await openSite("before", "");
-    sites.after = await openSite("after", '[data-ui="badge"] { padding-block: 5px !important; } [data-ui="alert"] { box-shadow: 0 8px 40px red !important; } [data-theme="rpg"] [data-ui="menu"] { padding: 20px !important; } [data-cell="popover"] button { pointer-events: none; }');
+    sites.after = await openSite("after", '[data-ui="badge"] { padding-block: 5px !important; } [data-ui="alert"] { box-shadow: 0 8px 40px red !important; } .wall > :last-child { min-height: 400px; } [data-theme="rpg"] [data-ui="menu"] { padding: 20px !important; } [data-cell="popover"] button { pointer-events: none; }');
     browser = await launchCamera();
     cleanups.unshift(() => browser.close());
   }, 90000);
@@ -108,7 +108,7 @@ describe("소개 사이트 비교", () => {
 
     expect(result.unopened).toEqual([{ name: "popover", sides: ["PR"] }]);
     expect(looksOf("전체 목록", "badge")).toEqual(["default light", "rpg light"]);
-    // 커진 배지가 자리를 밀거나 알림의 그림자가 번져도, 그것이 없는 칸은 나오지 않는다.
+    // 커진 배지가 자리를 밀거나, 알림의 그림자가 번지거나, 맨 끝의 카드(알림이 들어 있다)가 종이를 늘려도 그것이 없는 칸은 나오지 않는다.
     const { page, units } = await openUnits(browser, sites.before, { theme: "default", mode: "light" });
     const isEdited = await page.locator(UNITS).evaluateAll((elements) => elements.map((element) => element.querySelector('[data-ui="badge"], [data-ui="alert"]') !== null || element.matches('[data-ui="alert"]')));
     await page.close();

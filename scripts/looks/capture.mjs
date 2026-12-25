@@ -128,27 +128,33 @@ export async function openUnits(browser, base, look) {
   return { page, units };
 }
 
-/** 크기가 정해진 칸을 왼쪽 위부터 채운 자리. */
+/** 크기가 정해진 칸을 왼쪽 위부터 채운 자리(`slots`)와, 모두 담는 종이의 높이(`height`). */
 export function pack(sizes) {
   let [x, y, row] = [MARGIN, MARGIN, 0];
-  return sizes.map(({ width, height }) => {
+  const slots = sizes.map(({ width, height }) => {
     if (x + width + MARGIN > SHEET_WIDTH) [x, y, row] = [MARGIN, y + row + GAP, 0];
     const slot = { x, y };
     x += width + GAP;
     row = Math.max(row, height);
     return slot;
   });
+  return { slots, height: y + row + MARGIN };
 }
 
-/** 칸을 정한 자리에 놓고 한 장으로 찍는다. `crop()`은 칸마다 잘라 낸 그림을 돌려준다. */
-export async function shootUnits({ page, units }, slots) {
+/**
+ * 칸을 정한 자리에 놓고 한 장으로 찍는다. `crop()`은 칸마다 잘라 낸 그림을 돌려준다.
+ * 종이의 높이가 다르면 바뀌지 않은 칸도 다르게 그려질 수 있으므로 앞뒤에 같은 높이를 준다.
+ */
+export async function shootUnits({ page, units }, { slots, height }) {
   await page.evaluate(
-    ([selector, places]) =>
+    ([selector, places, sheetHeight]) => {
+      document.body.style.height = `${sheetHeight}px`;
       document.querySelectorAll(selector).forEach((element, index) => {
         const { x, y, width } = places[index];
         Object.assign(element.style, { position: "absolute", left: `${x}px`, top: `${y}px`, width: `${width}px` });
-      }),
-    [UNITS, units.map(({ width }, index) => ({ ...slots[index], width }))],
+      });
+    },
+    [UNITS, units.map(({ width }, index) => ({ ...slots[index], width })), height],
   );
   await page.clock.runFor(200);
   const image = await shoot(page, { fullPage: true });
