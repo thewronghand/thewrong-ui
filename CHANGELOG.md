@@ -10,6 +10,10 @@
 - 표의 페이지 이동 줄이 어중간한 폭(기본 테마에서 640~820px쯤)에서 밖으로 넘치던 것을 고쳤다. 번호의 개수를 페이지 입력과 테마의 글꼴까지 셈해 정한다. 줄이 640~799px일 때는 키보드 안내 버튼에 포커스가 있어도 안내 글을 펼치지 않는다.
 - `AccordionTable`이 `hasPreviousPage`, `hasNextPage`, `showTotalCount`, `enablePageJump`를 받고도 쓰지 않던 것을 고쳤다.
 
+### 앱에서 바꿀 것
+
+- `AccordionTable`의 `data-ui="table-footer"`가 테두리와 여백이 있는 바깥 상자에서 그 안의 줄로 옮겨졌다. `PaginatedTable`과 같은 자리다. 이 이름표로 테두리나 배경을 바꾸던 앱만 확인한다.
+
 ## 0.18.0
 
 ### 새로 생긴 것

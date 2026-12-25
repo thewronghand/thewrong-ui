@@ -118,8 +118,11 @@ export function PaginationFooter({
           )}
         </div>
       </div>
-      {/* max-w-full이 없으면 이 묶음이 번호 폭만큼 늘어나 줄 밖으로 나간다. */}
-      <div className="flex max-w-full items-center gap-3 @min-[640px]/pagebar:flex-1 @min-[640px]/pagebar:justify-end @max-[639px]/pagebar:w-full @max-[639px]/pagebar:justify-center">
+      {/*
+        max-w-full이 없으면 이 묶음이 번호 폭만큼 늘어나 줄 밖으로 나간다.
+        flex-1로 바꾸면 번호를 줄여 가며 왼쪽 묶음과 한 줄에 끼워 넣는다. 번호가 다 들어가지 않으면 아래 줄로 내린다.
+      */}
+      <div className="flex max-w-full items-center gap-3 @min-[640px]/pagebar:flex-auto @min-[640px]/pagebar:justify-end @max-[639px]/pagebar:w-full @max-[639px]/pagebar:justify-center">
         <div className="hidden shrink-0 items-center gap-3 whitespace-nowrap @min-[640px]/pagebar:flex">
           {enablePageJump && totalPages > 1 && (
             <>

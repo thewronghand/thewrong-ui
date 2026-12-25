@@ -416,7 +416,8 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
   //   전체 선택은 라벨이 input에 들어간 직후(아래 useLayoutEffect)에 한다. 프레임을 기다리면 그 사이 친 글자까지 선택된다.
   // - 닫힐 때: 검색어 비우고 active 리셋. selected.label 복원은 inlineSearchValue 분기로 자연 처리.
   // 외부 검색이면 외부에 빈 query 알림(닫힐 때만, 한 번이라도 열린 적 있을 때만).
-  useEffect(() => {
+  // React 18에서는 useEffect 안의 갱신이 다음 키 입력보다 늦게 그려져, 이미 친 글자를 선택한다.
+  useLayoutEffect(() => {
     if (isOpen) {
       hasOpenedOnceRef.current = true;
       if (searchable) {

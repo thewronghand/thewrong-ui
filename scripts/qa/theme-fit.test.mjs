@@ -115,7 +115,7 @@ describe("표의 페이지 이동 줄", () => {
           if (isFocused && !hint) continue;
           if (isFocused) { hint.focus({ preventScroll: true }); await settle(); }
           const { left, right } = row.getBoundingClientRect();
-          const boxes = [...row.querySelectorAll("nav button, nav input, nav label, [data-ui=pagination] button")].map((element) => element.getBoundingClientRect()).filter((box) => box.width > 0);
+          const boxes = [...row.querySelectorAll("nav button, nav input, nav label, [data-ui=pagination] button, [data-beside]")].map((element) => element.getBoundingClientRect()).filter((box) => box.width > 0);
           const out = Math.max(left - Math.min(...boxes.map((box) => box.left)), Math.max(...boxes.map((box) => box.right)) - right);
           if (out > 0.5) overflowing.push(`${row.dataset.paging} ${width}${isFocused ? " 포커스" : ""}: ${out}`);
           // 처음·이전·다음·끝을 뺀 번호.
@@ -130,7 +130,7 @@ describe("표의 페이지 이동 줄", () => {
     const page = await openPaging(theme);
     try {
       const { overflowing, counts } = await sweep(page, Array.from({ length: 29 }, (_, i) => 620 + i * 10));
-      expect(Object.keys(counts)).toHaveLength(10);
+      expect(Object.keys(counts)).toHaveLength(14);
       expect(overflowing).toEqual([]);
     } finally { await page.close(); }
   }, 60000);
@@ -141,11 +141,60 @@ describe("표의 페이지 이동 줄", () => {
       const { counts } = await sweep(page, [600, 340, 600, 1200]);
       // 가운데 9개와 양 끝 2개.
       for (const [name, [first, narrow, again, wide]] of Object.entries(counts)) {
-        // 네 자리 번호만 있는 줄은 600px에 11개가 들어가지 않는다.
-        const some = / (grow|inline)$/.test(name) ? 9 : 11;
+        // 네 자리 번호만 있거나 양옆에 버튼이 있는 줄은 600px에 11개가 들어가지 않는다.
+        const some = { grow: 9, inline: 9, beside: 7 }[name.split(" ")[1]] ?? 11;
         expect([name, first, again, wide]).toEqual([name, some, some, 11]);
         expect(narrow).toBeLessThan(some);
       }
+    } finally { await page.close(); }
+  }, 60000);
+
+  it("Pagination에 직접 준 폭을 넘지 않는다", async () => {
+    const page = await openPaging("");
+    try {
+      const { room, count } = await page.getByTestId("own-width").evaluate((row) => {
+        const boxes = [...row.querySelectorAll("button")].map((button) => button.getBoundingClientRect());
+        return { room: row.getBoundingClientRect().width - (boxes.at(-1).right - boxes[0].left), count: boxes.length - 4 };
+      });
+      expect(room).toBeGreaterThanOrEqual(0);
+      expect(count).toBe(3);
+    } finally { await page.close(); }
+  }, 60000);
+
+  it.each([0.5, 1.5])("%s배로 그린 자리에서도 번호의 개수가 같다", async (scale) => {
+    const page = await openPaging("");
+    try {
+      const widths = [480, 700, 1000];
+      const plain = await sweep(page, widths);
+      await page.addStyleTag({ content: `[data-paging] { transform: scale(${scale}); transform-origin: 0 0 }` });
+      const scaled = await sweep(page, widths);
+      expect(scaled).toEqual(plain);
+      expect(plain.overflowing).toEqual([]);
+    } finally { await page.close(); }
+  }, 60000);
+
+  it.each([480, 660, 880])("폭 %s의 Modal이 열리는 동안 재도 다 열린 뒤 넘치지 않는다", async (width) => {
+    const page = await fixture.browser.newPage({ viewport: { width: 1300, height: 900 } });
+    try {
+      await page.goto(`${fixture.base}tests/fixtures/theme-fit.html`);
+      await page.getByRole("button", { name: `표 모달 ${width}` }).click();
+      const table = page.locator("[data-modal-paging]");
+      await table.waitFor();
+      const read = () => table.evaluate(async (element) => {
+        // 빈 표의 그림은 끝없이 움직이므로 뺀다.
+        const ending = document.getAnimations().filter((animation) => Number.isFinite(animation.effect.getComputedTiming().endTime));
+        await Promise.all(ending.map((animation) => animation.finished));
+        const { left, right } = element.getBoundingClientRect();
+        const boxes = [...element.querySelectorAll("nav button, nav input, nav label")].map((item) => item.getBoundingClientRect()).filter((box) => box.width > 0);
+        return { out: Math.max(left - Math.min(...boxes.map((box) => box.left)), Math.max(...boxes.map((box) => box.right)) - right), count: element.querySelectorAll("[data-ui=pagination] button").length };
+      });
+      const opened = await read();
+      expect(opened.count).toBe({ 480: 9, 660: 7, 880: 11 }[width]);
+      expect(opened.out).toBeLessThanOrEqual(0.5);
+      // 다 열린 뒤 다시 재게 해도 개수가 같다.
+      await table.evaluate((element) => { element.style.width = "99.95%"; });
+      await page.waitForTimeout(200);
+      expect((await read()).count).toBe(opened.count);
     } finally { await page.close(); }
   }, 60000);
 

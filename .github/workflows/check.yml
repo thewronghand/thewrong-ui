@@ -25,6 +25,8 @@ jobs:
       - run: npm install
       - run: npx playwright install --with-deps chromium
       - run: npm run check
+      # peerDependencies가 React 18도 받는다.
+      - run: npm run test:react-18
       - run: npm run build:site
 
   # Chromium은 위의 check가 맡는다.

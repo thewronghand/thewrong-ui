@@ -116,11 +116,14 @@ interface ButtonMetrics {
   gap: number;
 }
 
-/** `element`를 줄 안에 잠깐 넣었을 때의 폭. 번호가 많아 이미 눌린 줄에서도 눌리지 않은 폭을 잰다. */
+/**
+ * `element`를 줄 안에 잠깐 넣었을 때의 폭. 번호가 많아 이미 눌린 줄에서도 눌리지 않은 폭을 잰다.
+ * 여는 중인 `Modal`처럼 줄이거나 늘려 그린 자리에서도 같은 값이 나오게 레이아웃의 폭을 읽는다.
+ */
 function measureInRow(row: HTMLElement, element: HTMLElement): number {
-  element.style.flexShrink = "0";
+  element.style.cssText = "flex-shrink:0;box-sizing:border-box";
   row.append(element);
-  const { width } = element.getBoundingClientRect();
+  const width = Number.parseFloat(getComputedStyle(element).width) || 0;
   element.remove();
   return width;
 }
@@ -166,40 +169,23 @@ function pickStep(available: number, currentPage: number, totalPages: number, ma
 }
 
 /**
- * 이 줄이 가장 넓게 차지할 수 있는 폭. 옆의 페이지 입력과 여백은 브라우저가 뺀다.
+ * 이 줄이 `wanted`만큼 원할 때 실제로 받는 폭.
  *
- * 부모의 폭을 바로 재면, 내용에 맞춰지는 부모는 번호를 줄인 만큼 함께 줄어 번호가 하나만 남는다.
- * 그래서 잠깐 아주 넓혀 놓고 잰 뒤 되돌린다. 그 사이에는 화면이 그려지지 않는다.
- * 줄을 따라 끝없이 늘어나는 부모(`inline-block` 등)는, 늘어나지 않은 바깥 상자를 넘은 만큼 뺀다.
+ * 지금 줄의 폭을 재면, 내용에 맞춰지는 부모는 번호를 줄인 만큼 함께 줄어 번호가 하나만 남는다.
+ * 그래서 번호 대신 "`wanted`까지 원하지만 얼마든지 줄어드는" 칸을 잠깐 넣고, 부모와 형제에 맞춰
+ * 브라우저가 나눠 준 폭을 읽은 뒤 되돌린다. 그 사이에는 화면이 그려지지 않는다.
  */
-function measureAvailableWidth(row: HTMLElement): number {
-  const ancestors: [HTMLElement, number][] = [];
-  for (let node = row.parentElement; node; node = node.parentElement) ancestors.push([node, node.offsetWidth]);
-  const saved = row.style.cssText;
-  const { maxWidth, paddingLeft, paddingRight } = getComputedStyle(row);
-  const px = (value: string) => Number.parseFloat(value) || 0;
-  const limit = maxWidth === "none" ? "100%" : `min(100%, ${maxWidth})`;
-  row.style.cssText += `;width:100000px;min-width:0;max-width:${limit};flex:0 1 auto;overflow:hidden`;
-
-  let outer = row;
-  let box: HTMLElement = document.documentElement;
-  for (const [node, before] of ancestors) {
-    if (node.offsetWidth === before) {
-      box = node;
-      break;
-    }
-    outer = node;
-    // 띄운 상자는 문서에서 감싼 요소보다 넓을 수 있어 화면까지 쓴다.
-    if (["absolute", "fixed"].includes(getComputedStyle(node).position)) break;
-  }
-  const style = getComputedStyle(box);
-  const left = box.getBoundingClientRect().left + box.clientLeft;
-  const inner = { left: left + px(style.paddingLeft), right: left + box.clientWidth - px(style.paddingRight) };
-  const grown = outer.getBoundingClientRect();
-  const overflow = Math.max(0, inner.left - grown.left) + Math.max(0, grown.right - inner.right);
-  const width = row.clientWidth - px(paddingLeft) - px(paddingRight) - overflow;
-
-  row.style.cssText = saved;
+function measureAvailableWidth(row: HTMLElement, wanted: number): number {
+  const children = [...row.children] as HTMLElement[];
+  const saved = children.map((child) => child.style.position);
+  const probe = document.createElement("span");
+  // 높이를 그대로 두어야 문서가 짧아져 스크롤이 움직이는 일이 없다.
+  probe.style.cssText = `display:grid;flex:1 1 auto;min-width:0;height:${getComputedStyle(row).height};grid-template-columns:minmax(0,${Math.ceil(wanted)}px)`;
+  for (const child of children) child.style.position = "absolute";
+  row.append(probe);
+  const width = Number.parseFloat(getComputedStyle(probe).width) || 0;
+  probe.remove();
+  children.forEach((child, index) => { child.style.position = saved[index]; });
   return width;
 }
 
@@ -309,7 +295,8 @@ export function Pagination({
     const recalc = () => {
       const metrics = readMetrics(el);
       if (!metrics) return;
-      const next = pickStep(measureAvailableWidth(el), currentPage, totalPages, maxPageButtons, metrics);
+      const widest = estimateRowWidth(getVisiblePages(currentPage, totalPages, maxPageButtons), totalPages, metrics);
+      const next = pickStep(measureAvailableWidth(el, widest), currentPage, totalPages, maxPageButtons, metrics);
       setStep((prev) => (prev === next ? prev : next));
     };
     recalc();

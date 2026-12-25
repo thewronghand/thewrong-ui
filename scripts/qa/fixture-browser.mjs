@@ -1,6 +1,6 @@
 import { existsSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { chromium, firefox, webkit } from "playwright";
@@ -12,6 +12,13 @@ import { alias } from "../../vite.alias.ts";
 export const engine = process.env.QA_BROWSER || "chromium";
 const engines = { chromium, firefox, webkit };
 if (!(engine in engines)) throw new Error(`QA_BROWSER는 ${Object.keys(engines).join(", ")} 중 하나입니다: ${engine}`);
+
+/**
+ * 저장소에 설치된 것 말고 다른 버전의 React로 돌릴 때 그 패키지들이 든 폴더. `npm run test:react-18`이 정한다.
+ * 의존성을 미리 묶은 캐시도 따로 둔다. 같은 곳을 쓰면 두 버전이 섞인다.
+ */
+const reactModules = process.env.QA_REACT_MODULES && resolve(process.env.QA_REACT_MODULES);
+const reactAlias = reactModules ? ["react", "react-dom", "scheduler"].map((name) => ({ find: name, replacement: join(reactModules, name) })) : [];
 
 function executablePath() {
   if (engine !== "chromium") return undefined;
@@ -36,7 +43,8 @@ export async function startFixtureBrowser(options) {
   const server = await createServer({
     configFile: false,
     plugins: [react(), tailwindcss()],
-    resolve: { alias, dedupe: ["react", "react-dom"] },
+    resolve: { alias: [...alias, ...reactAlias], dedupe: ["react", "react-dom"] },
+    cacheDir: reactModules ? join(reactModules, ".vite") : undefined,
     // 적지 않으면 저장소의 모든 HTML을 훑는다. 소개 사이트에서 실패해 의존성을 미리 묶지 못하면, 테스트 도중 페이지가 새로 고쳐진다.
     optimizeDeps: { entries: ["tests/fixtures/*.html"] },
     server: { host: "127.0.0.1", port: 0 },

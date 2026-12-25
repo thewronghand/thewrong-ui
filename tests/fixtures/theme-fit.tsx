@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { createRoot } from "react-dom/client";
 
 import { Button } from "@/components/button";
@@ -5,9 +6,10 @@ import { DateInput } from "@/components/date-input";
 import { Field } from "@/components/field";
 import { Input } from "@/components/input";
 import { LocaleProvider, en, ko } from "@/components/locale-provider";
+import { Modal } from "@/components/modal";
 import { SearchBox } from "@/components/search-box";
 import { MultiSelect, Select } from "@/components/select";
-import { AccordionTable, ColumnPresetSelector, Pagination } from "@/components/table";
+import { AccordionTable, ColumnPresetSelector, PaginatedTable, Pagination } from "@/components/table";
 import { PaginationFooter } from "@/components/table/components/PaginationFooter";
 import { buildThemeCss } from "@/theme";
 import { rpg } from "@/themes";
@@ -24,6 +26,19 @@ const COLUMNS = [{ key: "name", header: "Name", accessor: () => "" }];
 const floating = { size: "mini", variant: "box", labelMode: "floating", label: "이름" } as const;
 
 const PAGING = { currentPage: 12, totalPages: 4000, totalElements: 123400, pageSize: 30, onPageChange: nothing, onPageSizeChange: nothing };
+
+// 열리는 동안 줄여 그리는 자리.
+function TableModals() {
+  const [width, setWidth] = useState<number>();
+  return (
+    <>
+      {[480, 660, 880].map((next) => <button key={next} type="button" onClick={() => setWidth(next)}>{`표 모달 ${next}`}</button>)}
+      <Modal open={width !== undefined} onClose={() => setWidth(undefined)} title="표" widthPx={width}>
+        <div data-modal-paging=""><PaginatedTable data={[]} columns={COLUMNS} fillEmptyRows={false} {...PAGING} currentPage={1234} totalPages={5000} /></div>
+      </Modal>
+    </>
+  );
+}
 
 // 글자 크기를 바꾸는 테마에서 칸이 좁아지기 쉬운 자리.
 createRoot(document.getElementById("root")!).render(
@@ -85,8 +100,18 @@ createRoot(document.getElementById("root")!).render(
           <div data-paging={`${name} inline`} style={{ width: 640 }}>
             <div style={{ display: "inline-block" }}><Pagination currentPage={3990} totalPages={4000} onPageChange={nothing} /></div>
           </div>
+          <div data-paging={`${name} beside`} style={{ width: 640, display: "flex", justifyContent: "space-between" }}>
+            <button type="button" data-beside="" style={{ width: 50, flexShrink: 0 }}>All</button>
+            <div><Pagination currentPage={50} totalPages={400} onPageChange={nothing} /></div>
+            <button type="button" data-beside="" style={{ width: 100, flexShrink: 0 }}>Export</button>
+          </div>
+          <div data-paging={`${name} absolute`} style={{ width: 640, height: 32, position: "relative" }}>
+            <div style={{ position: "absolute", left: 0 }}><Pagination currentPage={50} totalPages={400} onPageChange={nothing} /></div>
+          </div>
         </LocaleProvider>
       ))}
+      <Pagination data-testid="own-width" style={{ width: 300 }} currentPage={50} totalPages={400} onPageChange={nothing} />
+      <TableModals />
       {[[1234, 5000], [12345, 50000], [12, 40]].map(([page, total]) => (
         <div key={total} data-narrow={`${page}/${total}`} style={{ width: 288 }}>
           <Pagination currentPage={page} totalPages={total} onPageChange={nothing} />

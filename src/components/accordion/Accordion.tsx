@@ -82,7 +82,7 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
                   />
                 </button>,
               )}
-                            <div
+              <div
                 id={panelId}
                 role="region"
                 aria-labelledby={buttonId}
