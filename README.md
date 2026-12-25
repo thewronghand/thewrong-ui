@@ -36,7 +36,7 @@ export default function App() {
 
 You need React 18 or later. You don't need Tailwind, because the styles come precompiled in that one CSS file.
 
-About a third of the components need one or two extra packages. `Modal`, for example, needs `motion`. If you forget one, this tells you which:
+About a third of the components need extra packages. Usually it's one or two: `Modal` needs `motion`. `Table` is the greedy one and needs seven. If you forget any, this tells you which:
 
 ```bash
 npx @thewrong/ui doctor
@@ -72,27 +72,27 @@ One accent color is enough. Hover, focus, tinted backgrounds and readable text o
 npx @thewrong/ui theme --accent "#0f766e" --out theme.css
 ```
 
-To change shapes, fonts, motion, icons or single components, use `defineTheme`. The [style editor](https://thewronghand.github.io/thewrong-ui/#editor) writes that code while you click around.
+To change shapes, fonts, motion, icons or single components, use `defineTheme`. The [style editor](https://thewronghand.github.io/thewrong-ui/#editor) writes that code while you click around. [Making a theme](https://github.com/thewronghand/thewrong-ui/blob/main/docs/components/theme.md) covers all of it, and [styles and themes](https://github.com/thewronghand/thewrong-ui/blob/main/docs/theming.md) covers overriding single tokens and using them in your own Tailwind setup. Both are in Korean.
 
 ## What's in the box
 
 - **Forms**: Button, Input, Select, Autocomplete, Checkbox, Switch, Slider, TagInput, FileInput and more
 - **Dates**: DateInput, DatePicker, MonthRangePicker, TimePicker
-- **Overlays**: Modal, Drawer, BottomSheet, Popover, Menu, CommandPalette, Toast, ConfirmDialog
+- **Overlays**: Modal, Drawer, BottomSheet, Popover, Menu, CommandPalette, Toast, ConfirmDialog and more
 - **Data**: Table, List, TreeView, SearchBox, Chat
-- **Layout and navigation**: AppShell, Card, SplitPane, SideNav, Tabs, Stepper
+- **Layout and navigation**: AppShell, Card, SplitPane, SideNav, Tabs, Stepper and more
 - **Display**: Badge, Progress, Skeleton, Timeline, CodeBlock, CodeDiff, Carousel and more
 
 All of them are on the [demo site](https://thewronghand.github.io/thewrong-ui/) with code to copy.
 
-They work with a keyboard and in Windows high contrast mode. They can also be imported straight into Next.js server components.
+They work with a keyboard and in Windows high contrast mode. In Next.js you can import them straight into server components. A file that passes functions as props, like `onClick`, still needs its own `"use client"`.
 
 ## Before you use it
 
 This started as one person's library for side projects, and it still is one. You're welcome to use it. A few things to know first:
 
-- **Some built-in text is Korean.** That includes the weekday names in the calendar, a few placeholders and many screen reader labels. You can change some of it with props, but not all of it yet.
-- **The written docs and command-line messages are in Korean.** The demo site and its examples are in English.
+- **Some built-in text is Korean.** You'll see it in the calendar's weekday names, the table's page controls, the empty message in Select, some button labels and placeholders, and many screen reader labels. Props can change some of it, but not all of it yet. The page controls can't be translated, for one.
+- **The written docs and command-line messages are in Korean.** On the demo site, the pages and examples are in English, but the usage notes and prop tables under them are Korean too.
 - **Types are ESM only.** Set `moduleResolution` to `"bundler"` or `"nodenext"`. `require` works at runtime, without types.
 - **It's 0.x.** Things can change between minor versions. The [changelog](https://github.com/thewronghand/thewrong-ui/blob/main/CHANGELOG.md) (in Korean) lists what to update in your app.
 
@@ -108,7 +108,7 @@ npx @thewrong/ui docs Button Modal   # usage and props
 npx @thewrong/ui init                # tell your coding agent about the library, in AGENTS.md
 ```
 
-You can also read them on GitHub: [choosing a component](https://github.com/thewronghand/thewrong-ui/blob/main/docs/choosing.md), [theming](https://github.com/thewronghand/thewrong-ui/blob/main/docs/theming.md), [all components](https://github.com/thewronghand/thewrong-ui/tree/main/docs/components). For language models there is [llms.txt](https://github.com/thewronghand/thewrong-ui/blob/main/llms.txt).
+You can also read them on GitHub: [naming rules](https://github.com/thewronghand/thewrong-ui/blob/main/docs/conventions.md), [choosing a component](https://github.com/thewronghand/thewrong-ui/blob/main/docs/choosing.md), [screen patterns](https://github.com/thewronghand/thewrong-ui/blob/main/docs/patterns.md), [all components](https://github.com/thewronghand/thewrong-ui/tree/main/docs/components). For language models there is [llms.txt](https://github.com/thewronghand/thewrong-ui/blob/main/llms.txt).
 
 ## Development
 

@@ -36,7 +36,7 @@ export default function App() {
 
 React 18 이상이 필요합니다. 스타일은 CSS 파일 하나에 모두 컴파일되어 있어 Tailwind는 없어도 됩니다.
 
-셋 중 하나쯤은 패키지를 한두 개 더 설치해야 합니다. 예를 들어 `Modal`에는 `motion`이 필요합니다. 빠뜨린 것은 이 명령이 알려 줍니다.
+셋 중 하나쯤은 패키지를 더 설치해야 합니다. 대부분 한두 개입니다. `Modal`에는 `motion`이 필요합니다. `Table`은 욕심이 많아 일곱 개가 필요합니다. 빠뜨린 것은 이 명령이 알려 줍니다.
 
 ```bash
 npx @thewrong/ui doctor
@@ -85,13 +85,13 @@ npx @thewrong/ui theme --accent "#0f766e" --out theme.css
 
 전부 [데모 사이트](https://thewronghand.github.io/thewrong-ui/)에서 볼 수 있고 코드를 복사할 수 있습니다.
 
-키보드로 조작할 수 있고 Windows 고대비 모드에서도 보입니다. Next.js 서버 컴포넌트에서 바로 가져올 수 있습니다.
+키보드로 조작할 수 있고 Windows 고대비 모드에서도 보입니다. Next.js 서버 컴포넌트에서 바로 가져올 수 있습니다. `onClick`처럼 함수 props를 넘기는 파일에는 직접 `"use client"`를 붙입니다.
 
 ## 쓰기 전에
 
 혼자 사이드 프로젝트에 쓰려고 만들기 시작했고 지금도 그렇습니다. 마음껏 쓰셔도 됩니다. 다만 먼저 알아 두면 좋은 것이 있습니다.
 
-- **내장 문구의 기본값이 한국어입니다.** 달력의 요일, 자리표시 글, 스크린리더가 읽는 이름이 그렇습니다. 일부는 props로 바꿀 수 있지만 아직 전부는 아닙니다.
+- **내장 문구의 기본값이 한국어입니다.** 달력의 요일, 표의 페이지 줄, Select의 빈 목록 안내, 일부 버튼 글자와 자리표시 글, 스크린리더가 읽는 이름이 그렇습니다. 일부는 props로 바꿀 수 있지만 아직 전부는 아닙니다. 예를 들어 표의 페이지 줄은 바꿀 수 없습니다.
 - **0.x입니다.** 마이너 버전에서도 바뀌는 것이 있습니다. 앱에서 고칠 것은 [변경 기록](https://github.com/thewronghand/thewrong-ui/blob/main/CHANGELOG.md)에 적습니다.
 - **타입 선언은 ESM용입니다.** `moduleResolution`은 `"bundler"`나 `"nodenext"`를 쓰세요. CJS의 `require`는 실행만 지원합니다.
 
@@ -112,6 +112,8 @@ GitHub에서도 읽을 수 있습니다: [이름 규칙](https://github.com/thew
 ## 개발
 
 ```bash
+npm install
+npm run check      # 타입, 린트, 토큰, 문서, 테스트. 끝내기 전에 통과시킨다
 npm run dev        # Storybook (:6006) — 상태와 테마 확인
 npm run dev:site   # 소개 사이트 (:5180) — 전체 목록, 예제와 코드, 스타일 편집기
 npm run build      # 라이브러리 빌드 (dist/)
