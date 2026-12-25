@@ -58,7 +58,7 @@ export function LoadingCover({ loading, message = "불러오는 중", content, c
       role="status"
       tabIndex={-1}
       // 덮인 동안 덮개에서 연 확인 창이 걷힌 뒤에 닫히면 포커스가 여기로 돌아온다.
-      onFocus={isCovered ? undefined : () => releaseFocus()}
+      onFocus={isCovered ? undefined : releaseFocus}
       className={cn("absolute inset-0 z-10 rounded-[inherit] outline-none", !isCovered && "pointer-events-none")}
     >
       {isMounted && (

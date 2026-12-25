@@ -152,11 +152,29 @@ function isFloatingLayer(element: Element): boolean {
   );
 }
 
-/** 로딩 덮개에 덮이거나 비활성이라 포커스하지 못한 요소에서 보내는 이벤트. */
+/** 덮이거나 비활성이거나 사라져서 요소에 포커스하지 못했을 때 보내는 이벤트. */
 export const FOCUS_BLOCKED = "thewrong-ui:focus-blocked";
 
-function announceBlocked(element: HTMLElement) {
-  element.dispatchEvent(new CustomEvent(FOCUS_BLOCKED, { bubbles: true }));
+export interface FocusBlockedDetail {
+  /** 포커스하지 못한 요소. */
+  element: HTMLElement;
+  /** 끝내 그 요소를 쓸 수 없을 때 대신 갈 내용. */
+  home?: HTMLElement;
+}
+
+/** 돌아갈 요소가 있던 대화상자. 요소가 사라지면 DOM으로는 알 수 없어 미리 적어 둔다. */
+const homeDialogs = new WeakMap<HTMLElement, HTMLElement | null>();
+
+function rememberDialog(element: HTMLElement) {
+  homeDialogs.set(element, element.closest<HTMLElement>('[role="dialog"]'));
+}
+
+/** 포커스하지 못한 요소를 로딩 덮개에 알린다. 사라진 요소는 있던 대화상자에서, 대화상자 밖이었으면 body에서 알린다. */
+export function announceBlocked(element: HTMLElement, home?: HTMLElement) {
+  const source = element.isConnected ? element : (homeDialogs.get(element) ?? document.body);
+  source.dispatchEvent(
+    new CustomEvent<FocusBlockedDetail>(FOCUS_BLOCKED, { bubbles: true, detail: { element, home } }),
+  );
 }
 
 /**
@@ -284,6 +302,7 @@ export function useFocusTrap(
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
+    if (previousFocusRef.current) rememberDialog(previousFocusRef.current);
   }
   wasEnabledRef.current = enabled;
 
@@ -321,6 +340,8 @@ export function useFocusTrap(
         return;
       }
 
+      // 연 요소가 로딩과 함께 사라졌으면 그 자리를 덮은 덮개가 맡는다.
+      if (previous && !previous.isConnected && returnFocus(previous)) return;
       const parentDialog = parentDialogRef.current;
       if (
         parentDialog?.isConnected &&
@@ -457,12 +478,13 @@ export function useFocusTrap(
         )
           return;
         const fallback =
-          lastContainerFocus && makeInScope(getScope())(lastContainerFocus)
+          lastContainerFocus &&
+          (!lastContainerFocus.isConnected || makeInScope(getScope())(lastContainerFocus))
             ? lastContainerFocus
             : null;
-        // 비활성 버튼도 덮개가 맡을 수 있으므로 미리 거르지 않고 차례로 돌려줘 본다.
+        // 비활성이거나 사라진 버튼도 덮개가 맡을 수 있으므로 미리 거르지 않고 차례로 돌려줘 본다.
         for (const element of [restore, fallback]) {
-          if (element?.isConnected && returnFocus(element)) return;
+          if (element && returnFocus(element)) return;
         }
         returnFocus(getTabbableElements(container)[0] ?? container);
       });
@@ -476,6 +498,7 @@ export function useFocusTrap(
       const inScope = makeInScope(scope);
       if (inScope(target)) {
         lastContainerFocus = target;
+        rememberDialog(target);
         lostFocus = null;
         if (document.hasFocus()) reentry = false;
       } else if (target.closest("[data-ui-action-toast]")) {

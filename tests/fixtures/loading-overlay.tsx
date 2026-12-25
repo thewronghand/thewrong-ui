@@ -17,6 +17,7 @@ declare global {
     /** `?two`의 덮개 두 개. */
     setLoadingA: (loading: boolean) => void;
     setLoadingB: (loading: boolean) => void;
+    setAsking: (asking: boolean) => void;
     showNotice: () => void;
     /** 불러온 값으로 비제어 폼을 새로 만들며 로딩을 끝낸다. */
     finishWithNewForm: () => void;
@@ -151,6 +152,7 @@ function TwoOverlays() {
   const [isOpen, setIsOpen] = useState(false);
   window.setLoadingA = setIsLoadingA;
   window.setLoadingB = setIsLoadingB;
+  window.setAsking = setIsAsking;
   window.setLoading = (next) => setIsLoadingModal(!!next);
   const saveOnce = (hasB = false) => {
     setIsSaved(true);
@@ -166,11 +168,12 @@ function TwoOverlays() {
       <div style={{ height: 80 }} />
     </LoadingOverlay>
   );
-  return (
-    <div data-ready="">
+  const content = (
+    <>
       <button type="button" onClick={() => setIsOpen(true)}>모달</button>
       <button type="button" disabled={isLoadingA} onClick={() => setIsAsking(true)}>밖의 저장</button>
       <button type="button" disabled={isLoadingA || isSaved} onClick={() => saveOnce()}>밖의 한 번 저장</button>
+      <button type="button" disabled={isLoadingA || isLoadingB} onClick={() => setIsAsking(true)}>전체 저장</button>
       <button type="button" disabled={isLoadingB} onClick={() => { setIsLoadingA(true); setIsLoadingB(true); }}>둘 다 불러오기</button>
       {!isOpen && isBFirst && b}
       <LoadingOverlay loading={isLoadingA} data-testid="a">
@@ -194,6 +197,46 @@ function TwoOverlays() {
       <Modal open={isAsking} onOpenChange={setIsAsking} title="저장 확인">
         <button type="button" onClick={() => { setIsAsking(false); setIsLoadingA(true); }}>확인</button>
       </Modal>
+    </>
+  );
+  return <div data-ready="">{location.search.includes("dialog") ? <Modal open onOpenChange={() => {}} title="목록">{content}</Modal> : content}</div>;
+}
+
+/** 불러오는 동안 그리지 않는 버튼에서 확인을 거쳐 불러온다. */
+function VanishingOpener() {
+  const [loading, setLoading] = useState(false);
+  const [isAsking, setIsAsking] = useState(false);
+  const [isSubOpen, setIsSubOpen] = useState(false);
+  window.setLoading = (next) => setLoading(!!next);
+  const place = new URLSearchParams(location.search).get("vanish");
+  const body = (
+    <div style={{ minHeight: 200 }}>
+      <input aria-label="첫 칸" />
+      {!loading && <button type="button" onClick={() => setIsAsking(true)}>모달로 삭제</button>}
+      {!loading && <button type="button" onClick={() => showActionToast({ message: "삭제할까요?", actions: [{ label: "확인", onClick: () => setLoading(true) }] })}>토스트로 삭제</button>}
+      {!loading && <Popover content={(closePanel) => <button type="button" onClick={() => { closePanel(); setLoading(true); }}>확인</button>} trigger={<button type="button">팝오버로 삭제</button>} />}
+      {!loading && <button type="button" onClick={() => setIsSubOpen(true)}>서브뷰로 삭제</button>}
+    </div>
+  );
+  return (
+    <div data-ready="">
+      {place === "page" ? (
+        <LoadingOverlay loading={loading}>{body}</LoadingOverlay>
+      ) : (
+        <Modal
+          open
+          onOpenChange={() => {}}
+          title="고객"
+          loading={place === "modal" && loading}
+          subView={<ModalSubView open={isSubOpen} onOpenChange={setIsSubOpen} title="삭제 확인"><button type="button" onClick={() => { setIsSubOpen(false); setLoading(true); }}>확인</button></ModalSubView>}
+        >
+          {place === "inner" ? <LoadingOverlay loading={loading}>{body}</LoadingOverlay> : body}
+        </Modal>
+      )}
+      <Modal open={isAsking} onOpenChange={setIsAsking} title="삭제 확인">
+        <button type="button" onClick={() => { setIsAsking(false); setLoading(true); }}>확인</button>
+      </Modal>
+      <Toaster />
     </div>
   );
 }
@@ -201,4 +244,5 @@ function TwoOverlays() {
 const style = document.createElement("style");
 style.textContent = buildThemeCss(terminal).css;
 document.head.append(style);
-createRoot(document.getElementById("root")!).render(<StrictMode>{location.search.startsWith("?two") ? <TwoOverlays /> : <Page />}</StrictMode>);
+const Screen = location.search.startsWith("?two") ? TwoOverlays : location.search.startsWith("?vanish") ? VanishingOpener : Page;
+createRoot(document.getElementById("root")!).render(<StrictMode><Screen /></StrictMode>);

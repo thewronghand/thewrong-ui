@@ -1,26 +1,12 @@
 import { useLayoutEffect, useRef, type RefObject } from "react";
 
-import { FOCUS_BLOCKED, getTabbableElements } from "@/hooks/useFocusTrap";
+import { announceBlocked, FOCUS_BLOCKED, getTabbableElements, type FocusBlockedDetail } from "@/hooks/useFocusTrap";
 
 /** 덮개 하나가 걷힐 때마다 `document`에 보내는 이벤트. */
 const UNCOVERED = "thewrong-ui:uncovered";
 
-/** 다른 덮개에 포커스를 넘길 때 `FOCUS_BLOCKED`에 함께 싣는 값. */
-interface Handoff {
-  /** 끝내 돌아갈 요소를 쓸 수 없을 때 대신 갈 내용. */
-  home: HTMLElement;
-  /** 이 순번부터 덮인 덮개만 맡는다. */
-  since: number;
-}
-
-interface Cover {
-  region: HTMLElement;
-  /** 덮인 순번. 한 번에 함께 덮인 덮개끼리는 같다. */
-  turn: number;
-}
-
-/** 지금 덮여 있는 덮개. 나중에 덮인 것이 뒤에 온다. */
-const covers: Cover[] = [];
+/** 지금 덮여 있는 내용. 나중에 덮인 것이 뒤에 온다. */
+const covered = new Set<HTMLElement>();
 /** 덮개가 책임지는 범위와 그 덮개의 내용. `LoadingOverlay`는 감싼 내용, 대화상자의 덮개는 대화상자 전체를 책임진다. */
 const territories = new WeakMap<Element, HTMLElement>();
 /** 사라진 요소가 누구의 것이었는지 알 수 있게 포커스할 때 적어 둔다. */
@@ -29,25 +15,6 @@ const lastOwners = new WeakMap<Element, HTMLElement>();
 const statuses = new WeakSet<Element>();
 /** 책임지는 범위 안에서 마지막으로 포커스한 요소. 밖에 그려지는 팝오버와 토스트는 들지 않는다. */
 let lastFocused: Element | null = null;
-
-let turn = 0;
-let isTurnOpen = false;
-/** 같은 커밋에서 덮인 덮개에는 같은 순번을 준다. 한 커밋의 layout effect는 끊기지 않고 돈다. */
-function takeTurn() {
-  if (!isTurnOpen) {
-    isTurnOpen = true;
-    turn += 1;
-    queueMicrotask(() => {
-      isTurnOpen = false;
-    });
-  }
-  return turn;
-}
-
-function removeCover(region: HTMLElement) {
-  const index = covers.findIndex((cover) => cover.region === region);
-  return index < 0 ? undefined : covers.splice(index, 1)[0];
-}
 
 const getDialog = (element: HTMLElement) => element.closest<HTMLElement>('[role="dialog"]');
 
@@ -66,14 +33,13 @@ function getOwners(element: HTMLElement): HTMLElement[] {
  * 포커스하지 못한 요소를 맡을 덮개.
  *
  * 그 요소를 책임지는 덮개가 덮여 있으면 가장 안쪽 것이 맡는다. 없으면 로딩 때문에 비활성이 되거나 사라진 것으로 보고
- * 같은 대화상자에서 가장 나중에 덮인 것이 맡는다. 먼저 덮여 있던 덮개는 상관없는 로딩이다.
+ * 같은 대화상자에서 가장 나중에 덮인 것이 맡는다. 어느 로딩 때문인지는 알 수 없으므로 걷힐 때마다 남은 덮개로 넘긴다.
  */
-function getHolder(element: HTMLElement, dialog: HTMLElement | null, since = 0): HTMLElement | undefined {
-  const isCovered = (region: HTMLElement) => covers.some((cover) => cover.region === region);
-  const owner = getOwners(element).find(isCovered);
+function getHolder(element: HTMLElement, dialog: HTMLElement | null): HTMLElement | undefined {
+  const owner = getOwners(element).find((region) => covered.has(region));
   if (owner) return owner;
   if (element.isConnected && !element.matches(":disabled")) return undefined;
-  return covers.filter((cover) => cover.turn >= since && getDialog(cover.region) === dialog).pop()?.region;
+  return [...covered].filter((region) => getDialog(region) === dialog).pop();
 }
 
 /** `region`을 가리며 열려 있는 서브뷰. */
@@ -127,7 +93,7 @@ export function useCoverFocus({ isCovered, content, cover, coversDialog = false,
   if (isCovered && !wasCovered.current && typeof document !== "undefined") rememberFocus();
 
   /** 덮개에 있거나 갈 곳을 잃은 포커스를 내보낸다. 걷힌 덮개에는 포커스가 남지 않는다. */
-  const releaseFocus = (coveredTurn = 0) => {
+  const releaseFocus = () => {
     const region = content.current;
     const status = cover.current;
     if (!region || !status) return;
@@ -141,10 +107,10 @@ export function useCoverFocus({ isCovered, content, cover, coversDialog = false,
 
     const owner = home.current ?? (from && getOwners(from)[0]);
     const place = owner?.isConnected ? owner : region;
-    // 다른 덮개에 아직 덮여 있거나, 함께 시작한 다른 로딩 때문에 비활성일 수 있으면 그 덮개가 이어서 맡는다.
+    // 다른 덮개에 아직 덮여 있거나, 다른 로딩 때문에 비활성일 수 있으면 그 덮개가 이어서 맡는다.
     const next = from?.isConnected && (from.closest("[inert]") || !getOwners(from).includes(region));
     if (next) {
-      from.dispatchEvent(new CustomEvent<Handoff>(FOCUS_BLOCKED, { bubbles: true, detail: { home: place, since: coveredTurn } }));
+      announceBlocked(from, place);
       if (document.activeElement !== active) return;
     }
     const last = lastInside.current;
@@ -180,14 +146,13 @@ export function useCoverFocus({ isCovered, content, cover, coversDialog = false,
     };
     // 대화상자가 열리며 옮기려던 포커스와, 모달·서브뷰·팝오버·토스트가 닫히며 돌려준 포커스를 걷힐 때까지 맡아 둔다.
     const hold = (event: Event) => {
-      const target = event.target as HTMLElement;
-      const handoff = (event as CustomEvent<Handoff | null>).detail;
-      if (!region.inert || getHolder(target, getDialog(region), handoff?.since) !== region) return;
-      if (getDialog(target) !== getDialog(region)) return;
+      const { element, home: place } = (event as CustomEvent<FocusBlockedDetail>).detail;
+      const dialog = getDialog(event.target as HTMLElement);
+      if (!region.inert || dialog !== getDialog(region) || getHolder(element, dialog) !== region) return;
       // 값이 오면서 폼이 새로 만들어지면 `initialFocus`도 새 요소를 가리키므로 걷힐 때 읽는다.
-      const isInitial = target === initialFocusRef.current?.current;
-      returnTo.current = isInitial ? () => initialFocusRef.current?.current ?? null : () => target;
-      home.current = handoff?.home ?? null;
+      const isInitial = element === initialFocusRef.current?.current;
+      returnTo.current = isInitial ? () => initialFocusRef.current?.current ?? null : () => element;
+      home.current = place ?? null;
       status.focus({ preventScroll: true });
     };
     // 맡은 버튼이 다른 덮개의 로딩 때문에 비활성이었으면 그 덮개가 걷힐 때 바로 돌려준다.
@@ -202,7 +167,7 @@ export function useCoverFocus({ isCovered, content, cover, coversDialog = false,
       document.removeEventListener(FOCUS_BLOCKED, hold);
       document.removeEventListener(UNCOVERED, retry);
       if (territories.get(territory) === region) territories.delete(territory);
-      removeCover(region);
+      covered.delete(region);
       region.inert = false;
     };
   }, [content, cover, coversDialog]);
@@ -212,9 +177,9 @@ export function useCoverFocus({ isCovered, content, cover, coversDialog = false,
     const region = content.current;
     const status = cover.current;
     if (!region || !status) return;
-    const previous = removeCover(region);
+    covered.delete(region);
     if (isCovered) {
-      covers.push({ region, turn: takeTurn() });
+      covered.add(region);
       // 함께 나타났으면 그리는 동안에는 내용이 아직 없었다.
       if (!returnTo.current) rememberFocus();
       const from = returnTo.current?.();
@@ -228,7 +193,7 @@ export function useCoverFocus({ isCovered, content, cover, coversDialog = false,
         returnTo.current = () => (from.isConnected || lastFocused !== lastInside.current ? null : lastInside.current);
       }
     } else {
-      releaseFocus(previous?.turn);
+      releaseFocus();
     }
     region.inert = isCovered;
     if (wasCovered.current && !isCovered) document.dispatchEvent(new Event(UNCOVERED));

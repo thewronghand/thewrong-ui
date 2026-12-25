@@ -13,7 +13,7 @@ async function open(options, search = "") {
   const page = await fixture.browser.newPage({ viewport: { width: 1000, height: 700 }, ...options });
   page.setDefaultTimeout(8000);
   await page.goto(`${fixture.base}tests/fixtures/loading-overlay.html${search}`);
-  await page.waitForSelector("[data-ready]");
+  await page.waitForSelector("[data-ready]", { state: "attached" });
   return page;
 }
 const setLoading = (page, loading) => page.evaluate((value) => window.setLoading(value), loading);
@@ -407,6 +407,48 @@ it.each(["?two", "?two&b-first"])("함께 켠 두 로딩 가운데 버튼을 막
   }
 });
 
+for (const search of ["?two", "?two&dialog"]) {
+  it.each([
+    ["밖의 저장", ["A", "B"], ["B", "A"]],
+    ["밖의 저장", ["A", "B"], ["A", "B"]],
+    ["전체 저장", ["A", "B"], ["B", "A"]],
+    ["전체 저장", ["B", "A"], ["A", "B"]],
+  ])(`로딩이 차례로 시작돼 어떤 순서로 끝나도 %s 버튼으로 돌아온다 (${search}, %s 시작, %s 끝)`, async (opener, starts, ends) => {
+    const page = await open(undefined, search);
+    await page.getByRole("button", { name: opener, exact: true }).press("Enter");
+    await page.getByRole("dialog", { name: "저장 확인" }).waitFor();
+    for (const name of starts) {
+      await page.evaluate((key) => window[key](true), `setLoading${name}`);
+      await cover(page.getByTestId(name.toLowerCase())).waitFor();
+    }
+    await page.evaluate(() => window.setAsking(false));
+    await page.getByRole("dialog", { name: "저장 확인" }).waitFor({ state: "detached" });
+    for (const name of ends) {
+      await page.evaluate((key) => window[key](false), `setLoading${name}`);
+      await cover(page.getByTestId(name.toLowerCase())).waitFor({ state: "detached" });
+    }
+    expect(await focused(page)).toBe(opener);
+  });
+}
+
+for (const place of ["page", "modal", "inner"]) {
+  // 페이지에는 토스트와 팝오버가 사라질 때 포커스를 되돌리는 트랩이 없고, 서브뷰는 대화상자에만 있다.
+  it.each(place === "page" ? ["모달"] : ["모달", "토스트", "팝오버", "서브뷰"])(`확인을 연 버튼이 로딩과 함께 사라지면 끝난 뒤 첫 칸으로 간다 (${place}, %s)`, async (layer) => {
+    // 토스트는 누른 뒤에도 잠시 남아 포커스를 쥐고 있다. 그 전에 끝난 로딩은 상관이 없다.
+    for (const length of layer === "토스트" ? [2600] : [60, 700]) {
+      const page = await open(undefined, `?vanish=${place}`);
+      await page.getByRole("button", { name: `${layer}로 삭제` }).press("Enter");
+      await page.getByRole("button", { name: "확인", exact: true }).press("Enter");
+      await page.waitForTimeout(length);
+      await setLoading(page, false);
+      await expect.poll(() => focused(page), { timeout: 4000 }).toBe("첫 칸");
+      await cover(page).waitFor({ state: "detached" });
+      expect(await focused(page)).toBe("첫 칸");
+      await page.close();
+    }
+  });
+}
+
 it("모달의 주 액션이 끝난 뒤에도 비활성이면 본문의 첫 칸으로 가고, 안쪽 덮개가 끝나도 그대로다", async () => {
   const page = await open(undefined, "?two");
   await page.getByRole("button", { name: "모달", exact: true }).click();
@@ -549,7 +591,7 @@ it("열린 서브뷰의 포커스를 빼앗지 않고, loading을 없애면 조�
   await page.waitForTimeout(500);
   expect(await focused(page)).toBe("뒤로 가기");
   await page.reload();
-  await page.waitForSelector("[data-ready]");
+  await page.waitForSelector("[data-ready]", { state: "attached" });
   const dialog = await openModal(page, "form");
   await cover(dialog).waitFor();
   await setLoading(page, undefined);
