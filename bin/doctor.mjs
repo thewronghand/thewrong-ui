@@ -72,6 +72,8 @@ export function runDoctor([folder = "."], { manifest, packageJson, cwd }) {
   const { name: packageName, peerDependencies, peerDependenciesMeta } = packageJson;
   const optionalPeers = Object.keys(peerDependenciesMeta);
   const entryOf = new Map(manifest.entries.map((entry) => [entry.specifier, entry]));
+  /** 완성된 테마의 CSS와 `extends`에 쓰는 테마 값. 컴포넌트가 아니라 문서 목록에는 없다. */
+  const isThemePath = (specifier) => specifier === `${packageName}/themes` || (specifier.startsWith(`${packageName}/themes/`) && specifier.endsWith(".css"));
   const ownerOf = (name) => manifest.entries.find((entry) => entry.exports.includes(name));
 
   const problems = [];
@@ -92,7 +94,7 @@ export function runDoctor([folder = "."], { manifest, packageJson, cwd }) {
     if (!text.includes(packageName)) continue;
     for (const { specifier, names } of readImports(text, packageName)) {
       if (specifier === `${packageName}/styles.css`) hasStyles = true;
-      else if (specifier === `${packageName}/tokens.css`) continue;
+      else if (specifier === `${packageName}/tokens.css` || isThemePath(specifier)) continue;
       else if (specifier === packageName) {
         importCount += 1;
         names.forEach((name) => rootNames.add(name));

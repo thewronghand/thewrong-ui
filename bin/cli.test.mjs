@@ -86,6 +86,16 @@ describe("doctor", () => {
     expect(run("doctor").status).toBe(0);
   });
 
+  it("완성된 테마를 불러오는 것을 없는 경로로 보지 않는다", () => {
+    write(
+      "src/main.tsx",
+      'import "@thewrong/ui/styles.css";\nimport "@thewrong/ui/themes/terminal-fonts.css";\nimport "@thewrong/ui/themes/terminal.css";\nimport { carrot } from "@thewrong/ui/themes";\nimport { Button } from "@thewrong/ui/button";\n',
+    );
+    expect(run("doctor")).toMatchObject({ status: 0, stdout: "문제가 없습니다.\n" });
+    write("src/theme.ts", 'import "@thewrong/ui/themes/terminal";\n');
+    expect(run("doctor").stderr).toContain("src/theme.ts: @thewrong/ui/themes/terminal 경로가 없습니다.");
+  });
+
   it("수 버전까지 비교한다", () => {
     write("src/main.tsx", 'import "@thewrong/ui/styles.css";\nimport { Tooltip } from "@thewrong/ui/tooltip";\n');
     install("@floating-ui/react", "0.26.10");
