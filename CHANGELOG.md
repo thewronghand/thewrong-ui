@@ -1,5 +1,15 @@
 # 변경 기록
 
+## 다음 버전
+
+### 새로 생긴 것
+
+- 영어 README와 MIT `LICENSE` 파일. 한국어 README는 `README.ko.md`로 옮겼다.
+
+### 고친 것
+
+- `npx @thewrong/ui doctor`가 완성된 테마(`themes/terminal.css` 등)를 불러오는 줄을 없는 경로라고 알리던 것을 고쳤다.
+
 ## 0.17.0
 
 ### 새로 생긴 것

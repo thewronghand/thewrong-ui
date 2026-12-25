@@ -2,7 +2,9 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { runDoctor } from "./doctor.mjs";
 
 const CLI = resolve(process.cwd(), "bin/cli.mjs");
 let project;
@@ -84,6 +86,26 @@ describe("doctor", () => {
     expect(run("doctor").stderr).toContain("motion 10.0.0이 설치되어 있습니다. >=11이 필요합니다.");
     install("motion", "12.0.0");
     expect(run("doctor").status).toBe(0);
+  });
+
+  it("완성된 테마를 불러오는 것은 받아들이고 없는 테마는 알린다", () => {
+    // 저장소에는 빌드한 dist가 없으므로 패키지 폴더를 흉내 낸다.
+    write("package/dist/themes/terminal.css", "");
+    const readJson = (path) => JSON.parse(readFileSync(resolve(process.cwd(), path), "utf8"));
+    const context = { packageRoot: join(project, "package"), manifest: readJson("docs/manifest.json"), packageJson: readJson("package.json"), cwd: project };
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    write(
+      "src/main.tsx",
+      'import "@thewrong/ui/styles.css";\nimport "@thewrong/ui/themes/terminal.css";\nimport { carrot } from "@thewrong/ui/themes";\nimport { Button } from "@thewrong/ui/button";\n',
+    );
+    expect(runDoctor([], context)).toBe(0);
+    expect(log).toHaveBeenCalledWith("문제가 없습니다.");
+    write("src/theme.ts", 'import "@thewrong/ui/themes/terminl.css";\nimport "@thewrong/ui/themes/terminal";\n');
+    expect(runDoctor([], context)).toBe(1);
+    expect(error.mock.calls[0][0]).toContain("@thewrong/ui/themes/terminl.css 경로가 없습니다.");
+    expect(error.mock.calls[0][0]).toContain("@thewrong/ui/themes/terminal 경로가 없습니다.");
+    vi.restoreAllMocks();
   });
 
   it("수 버전까지 비교한다", () => {
