@@ -87,7 +87,7 @@ type SelectSearchProps =
     }
   | {
       searchable: true;
-      /** 트리거 input의 검색 placeholder. selected 있을 때 fallback으로 노출. */
+      /** 트리거 input의 검색 placeholder. selected 있을 때 fallback으로 노출. @default "Search…" */
       searchPlaceholder?: string;
       /** 외부 검색(서버) 콜백. 제공 시 클라이언트 필터를 끄고 입력만 외부에 전달. */
       onSearchChange?: (query: string) => void;

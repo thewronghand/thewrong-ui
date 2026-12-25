@@ -447,7 +447,7 @@ dnd-kit 기반의 컬럼 순서 변경 + 숨김 토글 UI예요.
 | `columnOrder` (필수) | `string[]` |  | 컬럼 순서(키 목록). |
 | `hiddenColumns` (필수) | `string[]` |  | 숨김 컬럼(키 목록). |
 | `columnWidths` (필수) | `Record<string, number>` |  | 컬럼 키 → 픽셀 너비. 프리셋에 저장된 값. |
-| `num` (필수) | `number` |  | 제목에 보일 프리셋 번호. |
+| `num` (필수) | `string` |  | 제목에 보일 프리셋 번호. |
 | `onOrderChange` (필수) | `(newOrder: string[]) => void` |  | 순서를 바꾸면 새 키 목록으로 호출한다. |
 | `onHiddenChange` (필수) | `(key: string, hidden: boolean) => void` |  | 컬럼 표시를 켜거나 끄면 호출한다. |
 | `onSave` (필수) | `() => void` |  | 저장을 누르면 호출한다. |

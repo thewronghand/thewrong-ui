@@ -4,9 +4,10 @@ import { Button } from "@/components/button";
 import { DateInput } from "@/components/date-input";
 import { Field } from "@/components/field";
 import { Input } from "@/components/input";
-import { LocaleProvider, ko } from "@/components/locale-provider";
+import { LocaleProvider, en, ko } from "@/components/locale-provider";
 import { SearchBox } from "@/components/search-box";
 import { MultiSelect, Select } from "@/components/select";
+import { ColumnPresetSelector } from "@/components/table";
 import { buildThemeCss } from "@/theme";
 import { rpg } from "@/themes";
 import "@/styles/index.css";
@@ -18,6 +19,7 @@ document.head.append(style);
 
 const nothing = () => {};
 const OPTIONS = [{ value: "a", label: "가방" }];
+const COLUMNS = [{ key: "name", header: "Name", accessor: () => "" }];
 const floating = { size: "mini", variant: "box", labelMode: "floating", label: "이름" } as const;
 
 // 글자 크기를 바꾸는 테마에서 칸이 좁아지기 쉬운 자리.
@@ -41,6 +43,26 @@ createRoot(document.getElementById("root")!).render(
       <Select {...floating} options={OPTIONS} value="a" onChange={nothing} />
       <MultiSelect {...floating} options={OPTIONS} value={["a"]} onChange={nothing} />
       <SearchBox fields={[{ type: "dateRange", key: "period", label: "기간" }]} values={{ period: "2026-12-01~2026-12-24" }} onSearch={nothing} />
+      {/* 기본 문구인 영어는 한국어보다 길다. */}
+      <LocaleProvider messages={en}>
+        <div data-case="영어 프리셋">
+          <ColumnPresetSelector
+            columns={COLUMNS}
+            activePreset={2}
+            columnOrder={["name"]}
+            hiddenColumns={[]}
+            columnWidths={{}}
+            isDirty={false}
+            hasPreset={() => true}
+            onApplyPreset={nothing}
+            onSaveActivePreset={() => true}
+            onResetActivePreset={nothing}
+            onColumnOrderChange={nothing}
+            onHiddenColumnsChange={nothing}
+            onSetColumnWidth={nothing}
+          />
+        </div>
+      </LocaleProvider>
     </div>
   </LocaleProvider>,
 );

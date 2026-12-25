@@ -384,7 +384,7 @@ function App() {
         <SegmentedCodeInput id="focus-code" aria-label="포커스 코드" value="" onChange={() => {}} />
         <PageJumpInput currentPage={1} totalPages={3} onPageChange={() => {}} />
         <KeyboardNavButton onKeyDown={() => {}} />
-        <ColumnSettingsTable columns={columns} columnOrder={["name", "time"]} hiddenColumns={[]} columnWidths={{}} num={1} onOrderChange={() => {}} onHiddenChange={() => {}} onSetColumnWidth={() => {}} onSave={() => {}} onReset={() => {}} />
+        <ColumnSettingsTable columns={columns} columnOrder={["name", "time"]} hiddenColumns={[]} columnWidths={{}} num="1" onOrderChange={() => {}} onHiddenChange={() => {}} onSetColumnWidth={() => {}} onSave={() => {}} onReset={() => {}} />
         <Table columns={columns} data={rows} enableRowSelection enableSelectAll selectedRows={[rows[0]]} fillEmptyRows={false} />
       </section>
     </>

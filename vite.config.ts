@@ -27,6 +27,8 @@ function clientDirective(chunk: { facadeModuleId?: string | null }) {
   const id = chunk.facadeModuleId;
   if (!id || !id.startsWith(resolve(__dirname, "src")) || /\/index\.ts$/.test(id)) return "";
   if (id.endsWith(".tsx")) return '"use client";';
+  // 글에는 함수가 섞여 있어, 서버 컴포넌트가 LocaleProvider에 넘기려면 클라이언트 모듈이어야 한다.
+  if (/\/src\/locale\/(en|ko)\.ts$/.test(id)) return '"use client";';
   // 타입만 가져오는 import는 런타임 의존이 아니다.
   const source = readFileSync(id, "utf8").replace(/import\s+type\s[^;]+;/g, "");
   return CLIENT_ONLY_IMPORT.test(source) ? '"use client";' : "";

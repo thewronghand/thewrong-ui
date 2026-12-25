@@ -117,6 +117,12 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
       holdRef.current = setTimeout(repeat, HOLD_DELAY_MS);
     };
 
+    const name = props["aria-label"];
+    const getStepLabel = (count: 1 | -1) => {
+      if (name) return count > 0 ? messages.increaseItem(name) : messages.decreaseItem(name);
+      return count > 0 ? messages.increase : messages.decrease;
+    };
+
     const renderButton = (count: 1 | -1) => {
       const isBlocked = disabled || readOnly || getStepped(count) === undefined;
       const Icon = count > 0 ? Plus : Minus;
@@ -126,7 +132,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
           type="button"
           // 입력칸의 ↑·↓로 같은 일을 할 수 있어 Tab 순서에서 뺀다.
           tabIndex={-1}
-          aria-label={[props["aria-label"], count > 0 ? messages.increase : messages.decrease].filter(Boolean).join(" ")}
+          aria-label={getStepLabel(count)}
           disabled={isBlocked}
           onClick={() => {
             if (!hasRepeatedRef.current) stepBy(count);

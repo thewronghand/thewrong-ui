@@ -15,6 +15,7 @@ import { LocaleProvider, en, ko } from "@thewrong/ui/locale-provider";
 - 앱의 가장 바깥을 한 번만 감싼다. `ToastProvider`도 이 안에 두어야 토스트의 닫기 버튼까지 바뀐다.
 - 기본은 영어(`en`)이고 한국어(`ko`)가 함께 들어 있다.
 - 몇 개만 바꾸려면 펼쳐서 덮는다. `messages={{ ...ko, close: "창 닫기" }}`
+- Next.js의 `app/layout.tsx` 같은 서버 컴포넌트에서는 `messages={ko}`를 그대로 넘긴다. 일부를 덮거나 다른 언어를 만들었으면 감싸는 부분을 `"use client"`가 있는 파일로 옮긴다.
 - 다른 언어는 `Messages` 타입에 맞춘 객체를 만든다. 새 버전에서 글이 늘면 타입 검사가 빠진 것을 알려 준다. `{ ...en, close: "Fermer" }`처럼 펼쳐 쓰면 빠진 것은 영어로 나온다.
 - 객체는 컴포넌트 밖에 두거나 `useMemo`로 만든다. 그릴 때마다 새로 만들면 글을 쓰는 컴포넌트가 모두 다시 그려진다.
 - 한 곳의 글만 바꾸려면 그 컴포넌트의 prop을 쓴다. prop이 우선한다.
@@ -123,6 +124,8 @@ ko: Messages
 | `clickToCopyItem` (필수) | `(name: string) => string` |  |  |
 | `increase` (필수) | `string` |  |  |
 | `decrease` (필수) | `string` |  |  |
+| `increaseItem` (필수) | `(name: string) => string` |  |  |
+| `decreaseItem` (필수) | `(name: string) => string` |  |  |
 | `minimum` (필수) | `string` |  |  |
 | `maximum` (필수) | `string` |  |  |
 | `showPassword` (필수) | `string` |  |  |
@@ -249,8 +252,8 @@ ko: Messages
 | `hideColumn` (필수) | `(name: string) => string` |  |  |
 | `columnWidthOf` (필수) | `(name: string) => string` |  |  |
 | `needOneColumn` (필수) | `string` |  |  |
-| `preset` (필수) | `string` |  |  |
-| `presetName` (필수) | `(number: number) => string` |  |  |
+| `presetPrefix` (필수) | `string` |  | 프리셋 버튼에서 숫자 앞에 붙는 글. 좁은 화면에서는 숫자만 남는다. 띄어 쓰는 언어는 끝에 빈칸을 넣는다. |
+| `presetName` (필수) | `(name: string) => string` |  |  |
 | `choosePreset` (필수) | `string` |  |  |
 | `presetSettings` (필수) | `string` |  |  |
 | `presetSettingsOf` (필수) | `(number: number) => string` |  |  |

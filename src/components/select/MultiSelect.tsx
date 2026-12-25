@@ -70,7 +70,7 @@ type MultiSelectSearchProps =
     }
   | {
       searchable: true;
-      /** 패널 검색 input placeholder. */
+      /** 패널 검색 input placeholder. @default "Search…" */
       searchPlaceholder?: string;
       /**
        * 외부 검색(서버) 콜백. 제공 시 클라이언트 필터를 끄고 입력만 외부에 전달.
@@ -116,7 +116,7 @@ type MultiSelectBaseProps = Omit<
    */
   formatTrigger?: (selectedOptions: SelectOption[]) => string;
   /**
-   * 폭 부족 시 폴백 텍스트 포맷터. 기본은 `${count}개 선택`.
+   * 폭 부족 시 폴백 텍스트 포맷터. 기본은 `${count} selected`.
    * 호출부 사용 예: `(sel) => sel.length > 0 ? `${sel.length}건 선택` : ""`
    */
   formatCollapsed?: (selectedOptions: SelectOption[]) => string;

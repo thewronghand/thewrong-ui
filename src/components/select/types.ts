@@ -87,6 +87,7 @@ export interface SelectCommonProps {
   help?: ReactNode;
   /**
    * placeholder 텍스트 (첫 번째 옵션의 라벨로 표시)
+   * @default "Select"
    */
   placeholder?: string;
   /**

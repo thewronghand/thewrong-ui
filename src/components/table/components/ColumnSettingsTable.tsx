@@ -41,7 +41,7 @@ interface ColumnSettingsTableProps<T> {
   /** 컬럼 키 → 픽셀 너비. 프리셋에 저장된 값. */
   columnWidths: Record<string, number>;
   /** 제목에 보일 프리셋 번호. */
-  num: number;
+  num: string;
   /** 순서를 바꾸면 새 키 목록으로 호출한다. */
   onOrderChange: (newOrder: string[]) => void;
   /** 컬럼 표시를 켜거나 끄면 호출한다. */

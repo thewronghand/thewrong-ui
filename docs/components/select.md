@@ -54,7 +54,7 @@ import { Select, MultiSelect } from "@thewrong/ui/select";
 | `variant` | `"big" \| "line" \| "box" \| "hero"` | `"box"` | Select 필드의 모양 |
 | `size` | `"small" \| "mini" \| "medium" \| "large"` | `"medium"` | Select 필드의 크기 |
 | `trailingIcon` | `ReactNode` |  | 우측 트레일링 아이콘 (lucide-react 등). suffix 다음, clearable 앞. |
-| `placeholder` | `string` |  | placeholder 텍스트 (첫 번째 옵션의 라벨로 표시) |
+| `placeholder` | `string` | `"Select"` | placeholder 텍스트 (첫 번째 옵션의 라벨로 표시) |
 | `hasError` | `boolean` | `false` | Select 필드의 에러 여부 |
 | `clearable` | `boolean` | `false` | 값이 있을 때 우측에 X 버튼(CircleX)을 노출. 클릭 시 onValueChange로 빈 값을 emit. disabled에서는 노출하지 않는다. trailingIcon 다음, badge 앞. |
 | `badge` | `ReactNode` |  | chevron 바로 앞에 표시할 뱃지/라벨 ReactNode. |
@@ -74,7 +74,7 @@ import { Select, MultiSelect } from "@thewrong/ui/select";
 | `open` | `boolean` |  | 지정하면 드롭다운 열림 상태를 제어한다. 생략하면 내부 상태를 사용한다. |
 | `onOpenChange` | `(open: boolean) => void` |  | 드롭다운 열기·닫기 요청을 전달한다. open을 제어할 때는 이 값으로 상태를 갱신한다. |
 | `searchable` | `boolean` | `false` | 트리거에 직접 입력해 옵션을 거른다. |
-| `searchPlaceholder` | `string` |  | 트리거 input의 검색 placeholder. selected 있을 때 fallback으로 노출. |
+| `searchPlaceholder` | `string` | `"Search…"` | 트리거 input의 검색 placeholder. selected 있을 때 fallback으로 노출. |
 | `onSearchChange` | `(query: string) => void` |  | 외부 검색(서버) 콜백. 제공 시 클라이언트 필터를 끄고 입력만 외부에 전달. |
 | `isSearchLoading` | `boolean` | `false` | 외부 검색 로딩 상태. true면 트리거 우측에 스피너 + 무한스크롤 sentinel 동작 가드. |
 | `onLoadMore` | `() => void` |  | 무한스크롤: 옵션 패널 끝에 도달하면 호출. 호출부가 다음 페이지 fetch + options append. `hasMore=true`일 때만 sentinel이 활성화되며, `isSearchLoading` 상태에서는 중복 호출 안 함. |
@@ -108,7 +108,7 @@ import { Select, MultiSelect } from "@thewrong/ui/select";
 | `variant` | `"big" \| "line" \| "box" \| "hero"` | `"box"` | Select 필드의 모양 |
 | `size` | `"small" \| "mini" \| "medium" \| "large"` | `"medium"` | Select 필드의 크기 |
 | `trailingIcon` | `ReactNode` |  | 우측 트레일링 아이콘 (lucide-react 등). suffix 다음, clearable 앞. |
-| `placeholder` | `string` |  | placeholder 텍스트 (첫 번째 옵션의 라벨로 표시) |
+| `placeholder` | `string` | `"Select"` | placeholder 텍스트 (첫 번째 옵션의 라벨로 표시) |
 | `hasError` | `boolean` | `false` | Select 필드의 에러 여부 |
 | `clearable` | `boolean` | `false` | 값이 있을 때 우측에 X 버튼(CircleX)을 노출. 클릭 시 onValueChange로 빈 값을 emit. disabled에서는 노출하지 않는다. trailingIcon 다음, badge 앞. |
 | `badge` | `ReactNode` |  | chevron 바로 앞에 표시할 뱃지/라벨 ReactNode. |
@@ -124,13 +124,13 @@ import { Select, MultiSelect } from "@thewrong/ui/select";
 | `className` | `string` | `""` | 트리거 추가 className. `labelMode="floating"`(box variant)이면 트리거가 아니라 노치 프레임(필드 외관·테두리를 그리는 바깥 요소)에 붙는다 — 이 모드에서는 필드 외관(높이·배경·테두리)을 프레임이 갖고 트리거는 그 안을 채우는 영역이기 때문이다. 제약: 좌우 안쪽 여백은 트리거가 갖고 프레임은 `px-0`이라, 여기에 `px-*`를 주면 트리거 글자만 밀리고 절대 위치인 쉬는 라벨은 그대로여서 라벨과 값 위치가 어긋난다. `w-*`·`m*-*`는 프레임에만 걸려 라벨·help를 담은 컨테이너와 폭이 갈린다. 대안: 폭·바깥 여백 조정은 `containerProps.className`을 쓴다. |
 | `panelClassName` | `string` | `""` | 드롭다운 패널 추가 className. 긴 라벨이 패널을 뷰포트 밖으로 밀어내지 않도록 인라인 maxWidth가 패널 폭을 `max(트리거 폭, min(가용 폭, 420px))`로 제한하므로 `max-w-*`/`min-w-*`로 이 범위를 넘길 수 없다. 범위 안에서는 `w-*`로 지정하고, 더 큰 폭이 필요하면 트리거 폭을 조정한다. |
 | `formatTrigger` | `(selectedOptions: SelectOption[]) => string` |  | 트리거에 보여줄 풀 텍스트 포맷터. 기본은 라벨을 콤마로 연결. 폭이 부족하면 자동으로 `formatCollapsed`로 폴백 (`disableAutoCollapse`로 끄기 가능). |
-| `formatCollapsed` | `(selectedOptions: SelectOption[]) => string` |  | 폭 부족 시 폴백 텍스트 포맷터. 기본은 `${count}개 선택`. 호출부 사용 예: `(sel) => sel.length > 0 ? `${sel.length}건 선택` : ""` |
+| `formatCollapsed` | `(selectedOptions: SelectOption[]) => string` |  | 폭 부족 시 폴백 텍스트 포맷터. 기본은 `${count} selected`. 호출부 사용 예: `(sel) => sel.length > 0 ? `${sel.length}건 선택` : ""` |
 | `disableAutoCollapse` | `boolean` | `false` | 트리거 폭에 풀 텍스트가 안 들어갈 때 자동으로 `formatCollapsed`로 전환하는 동작 비활성화. 항상 풀 텍스트 + truncate ellipsis로 보고 싶을 때. |
 | `showSelectAll` | `boolean` | `false` | 패널 상단에 "전체 선택/해제" 토글 버튼 노출. searchable 모드에서는 검색 결과(`filteredOptions`) 기준으로 동작. disabled 옵션은 자동 제외. |
 | `id` | `string` |  | id (label htmlFor 연결용). |
 | `name` | `string` |  | name (form 제출용 hidden input. CSV 직렬화). |
 | `searchable` | `boolean` | `false` | 패널 위에 검색칸을 두고 옵션을 거른다. |
-| `searchPlaceholder` | `string` |  | 패널 검색 input placeholder. |
+| `searchPlaceholder` | `string` | `"Search…"` | 패널 검색 input placeholder. |
 | `onSearchChange` | `(query: string) => void` |  | 외부 검색(서버) 콜백. 제공 시 클라이언트 필터를 끄고 입력만 외부에 전달. 마운트 시점에는 호출되지 않으며, 한 번 열렸다 닫힐 때 빈 문자열로 호출된다. 초기 옵션은 소비자가 직접 불러온다. |
 | `isSearchLoading` | `boolean` | `false` | 외부 검색 로딩 상태. 패널 검색 input 옆 LoadingDots. |
 

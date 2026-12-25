@@ -69,6 +69,8 @@ const text = {
   // 입력
   increase: "Increase",
   decrease: "Decrease",
+  increaseItem: (name: string) => `Increase ${name}`,
+  decreaseItem: (name: string) => `Decrease ${name}`,
   minimum: "Minimum",
   maximum: "Maximum",
   showPassword: "Show password",
@@ -213,8 +215,9 @@ const text = {
   hideColumn: (name: string) => `Hide ${name}`,
   columnWidthOf: (name: string) => `Width of column ${name} (px)`,
   needOneColumn: "Keep at least one column visible.",
-  preset: "Preset",
-  presetName: (number: number) => `Preset ${number}`,
+  /** 프리셋 버튼에서 숫자 앞에 붙는 글. 좁은 화면에서는 숫자만 남는다. 띄어 쓰는 언어는 끝에 빈칸을 넣는다. */
+  presetPrefix: "Preset ",
+  presetName: (name: string) => `Preset ${name}`,
   choosePreset: "Choose a column preset",
   presetSettings: "Table preset settings",
   presetSettingsOf: (number: number) => `Preset ${number} settings`,

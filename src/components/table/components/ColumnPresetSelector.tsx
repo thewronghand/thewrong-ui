@@ -273,7 +273,7 @@ export function ColumnPresetSelector<T>({
                     : messages.startPreset(num)
               }
               className={cn(
-                "relative inline-flex h-6 w-8 items-center justify-center rounded-chip px-2.5 py-1 text-sm font-medium transition-colors sm:h-7 sm:w-20",
+                "relative inline-flex h-6 w-8 items-center justify-center rounded-chip px-2.5 py-1 text-sm font-medium whitespace-nowrap transition-colors sm:h-7 sm:w-auto sm:min-w-20",
                 isActive ? "text-fg-default" : "text-fg-muted",
               )}
             >
@@ -285,7 +285,7 @@ export function ColumnPresetSelector<T>({
                 />
               )}
               <span className="relative">
-                <span className="hidden sm:inline">{messages.preset}</span>
+                <span className="hidden sm:inline">{messages.presetPrefix}</span>
                 {num}
               </span>
             </button>
@@ -303,7 +303,7 @@ export function ColumnPresetSelector<T>({
             className="z-floating overflow-hidden rounded-surface border-2 border-border-subtle shadow-overlay"
           >
             <ColumnSettingsTable
-              num={activePreset}
+              num={String(activePreset)}
               columns={filteredColumns}
               columnGroups={columnGroups}
               columnOrder={editingColumnOrder}
@@ -326,7 +326,7 @@ export function ColumnPresetSelector<T>({
           title={messages.presetSettingsOf(activePreset)}
         >
           <ColumnSettingsTable
-            num={activePreset}
+            num={String(activePreset)}
             columns={filteredColumns}
             columnOrder={editingColumnOrder}
             hiddenColumns={editingHiddenColumns}

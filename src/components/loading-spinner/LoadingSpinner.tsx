@@ -6,7 +6,7 @@ import { useMessages } from "@/locale/context";
 export type SpinnerSize = "small" | "medium" | "large" | "sm" | "md" | "lg";
 
 export interface LoadingSpinnerProps {
-  /** 스피너 아래 문구. 빈 문자열이면 그리지 않는다. */
+  /** 스피너 아래 문구. 빈 문자열이면 그리지 않는다. @default "Loading…" */
   message?: string;
   /** 스피너 크기. @default "medium" */
   size?: SpinnerSize;

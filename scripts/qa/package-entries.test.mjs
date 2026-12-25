@@ -80,6 +80,8 @@ describe("빌드한 진입점", () => {
     expect(usesClient.length).toBeGreaterThan(30);
     expect(usesClient.filter((file) => !hasDirective(file))).toEqual([]);
     expect(files.filter((file) => /(^|\/)index\.esm\.js$/.test(file) && hasDirective(file))).toEqual([]);
+    // 함수가 든 글을 서버 컴포넌트가 LocaleProvider에 넘길 수 있어야 한다.
+    expect(["locale/en.esm.js", "locale/ko.esm.js"].filter((file) => !hasDirective(file))).toEqual([]);
   });
 });
 
