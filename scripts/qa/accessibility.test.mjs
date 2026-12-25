@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { engine, startFixtureBrowser } from "./fixture-browser.mjs";
 
 const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
-const THEMES = ["default", "quiet", "high-contrast", "carrot", "harbor", "ink", "terminal"];
+const THEMES = ["default", "quiet", "high-contrast", "carrot", "harbor", "ink", "terminal", "rpg"];
 
 /** 알고 남긴 것. 이유 없이 더하지 않는다. */
 const EXCEPTIONS = [
@@ -146,6 +146,26 @@ it("오류 상태의 입력칸은 모양마다 포커스를 표시한다", async
 
 // WebKit에는 고대비 모드가 없다.
 describe.skipIf(engine === "webkit")("고대비 모드", () => {
+  it("그림으로 그린 테두리와 화살표 자리가 시스템 색을 따른다", async () => {
+    const page = await openExamples({ forcedColors: "active" });
+    try {
+      await page.evaluate(() => { document.documentElement.dataset.theme = "rpg"; });
+      const { images, bars, rows } = await page.evaluate(() => {
+        const canvas = getComputedStyle(document.body).backgroundColor;
+        const style = (selector) => [...document.querySelectorAll(selector)].map((element) => [element.dataset.ui, getComputedStyle(element)]);
+        const items = style(':is([data-ui="side-nav-item"]:not([data-current]), [data-ui="tree-view-item"]:not([data-selected]))');
+        return {
+          images: style("[data-ui]").filter(([, { borderImageSource }]) => borderImageSource !== "none").map(([name]) => name),
+          bars: items.filter(([, { borderLeftColor }]) => borderLeftColor !== canvas).map(([name]) => name),
+          rows: items.filter(([, { borderLeftWidth }]) => borderLeftWidth === "14px").length,
+        };
+      });
+      expect(images).toEqual([]);
+      expect(bars).toEqual([]);
+      expect(rows).toBeGreaterThan(0);
+    } finally { await page.close(); }
+  }, 60000);
+
   /** 보이는 픽셀을 Canvas, Highlight, 그 밖으로 나누어 센다. */
   async function countColors(page, locator) {
     const png = (await locator.screenshot()).toString("base64");

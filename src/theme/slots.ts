@@ -134,6 +134,7 @@ export const SLOTS = {
   "code-block-line": { of: "code-block", states: ["highlighted"] },
   "code-diff": { of: "code-diff" },
   "code-diff-header": { of: "code-diff" },
+  "code-diff-lines": { of: "code-diff" },
 
   "command-palette": { of: "command-palette" },
   "command-palette-backdrop": { of: "command-palette" },
@@ -193,7 +194,7 @@ export const SLOTS = {
   "info-tooltip": { of: "info-tooltip" },
   "info-tooltip-content": { of: "info-tooltip" },
 
-  input: { of: "input", values: { variant: FIELD_VARIANTS, size: SIZES }, states: ["invalid", "disabled"] },
+  input: { of: "input", values: { variant: FIELD_VARIANTS, size: SIZES }, states: ["invalid", "disabled", "floating"] },
   "input-label": { of: "input" },
   "input-help": { of: "input" },
 
@@ -269,7 +270,7 @@ export const SLOTS = {
   select: {
     of: "select",
     values: { variant: FIELD_VARIANTS, size: SIZES },
-    states: ["multiple", "open", "invalid", "disabled"],
+    states: ["multiple", "open", "invalid", "disabled", "floating"],
   },
   "select-label": { of: "select" },
   "select-help": { of: "select" },

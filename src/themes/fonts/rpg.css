@@ -1,0 +1,6 @@
+/* 모든 글자: Neo둥근모. 필요한 패키지: @kfonts/neodgm */
+@import "@kfonts/neodgm/index.css";
+/* 굵은 글꼴이 없다. 브라우저가 도트를 겹쳐 그려 뭉개지 않게 한다. */
+[data-theme="rpg"] {
+  font-synthesis: none;
+}

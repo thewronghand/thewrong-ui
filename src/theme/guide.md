@@ -4,7 +4,7 @@ category: 유틸
 summary: 기준 색 몇 개로 테마 CSS를 만들고 컴포넌트 모양, variant, 아이콘까지 바꾸기
 ---
 
-완성된 테마를 그대로 쓰려면 CSS만 불러온다. `carrot`, `harbor`, `ink`, `terminal`이 있다.
+완성된 테마를 그대로 쓰려면 CSS만 불러온다. `carrot`, `harbor`, `ink`, `terminal`, `rpg`가 있다.
 
 ```ts
 import "@thewrong/ui/styles.css";
@@ -19,6 +19,15 @@ import "@thewrong/ui/themes/terminal.css";
 ```
 
 글꼴 파일이 나뉘어 있지 않아 굵기마다 약 1.7MB를 받는다.
+
+`rpg`는 옛날 RPG의 메뉴창 모양이고, 한글과 영문이 모두 있는 도트 글꼴 Neo둥근모로 보이게 만들었다. `@kfonts/neodgm`을 설치하고 글꼴 CSS를 함께 불러온다.
+
+```ts
+import "@thewrong/ui/themes/rpg-fonts.css"; // npm i @kfonts/neodgm
+import "@thewrong/ui/themes/rpg.css";
+```
+
+Neo둥근모는 16px의 배수에서만 도트가 화면의 점과 맞는다. `rpg`의 글자는 모두 16px이나 32px이므로 앱에서 직접 정하는 크기도 여기에 맞춘다. 굵은 글꼴은 없다.
 
 `carrot`의 주황 위 흰 글자는 대비가 2.9:1로 WCAG AA 기준(4.5:1)보다 낮다. 기기에서 높은 대비를 고르면 5:1을 넘는 짙은 주황으로 바뀐다. 항상 기준을 지켜야 하면 `extends: carrot`으로 이어받아 `accent`를 `#c24100`으로 적는다.
 

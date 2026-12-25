@@ -59,6 +59,13 @@
   svg[data-ui] { color: inherit !important; }
 
   /* ── 선 ── */
+  /* 테마가 그림으로 그린 테두리는 색이 바뀌지 않아 바탕에 묻힌다. 그림을 빼면 시스템 색의 선이 드러난다. */
+  [data-ui] { border-image-source: none !important; }
+  /* 테마가 화살표를 놓으려고 투명한 테두리로 비운 자리가 굵은 막대로 드러나지 않게 한다. */
+  :is([data-ui="menu-item"], [data-ui="select-option"], [data-ui="suggestion-option"], [data-ui="command-palette-item"], [data-ui="side-nav-item"], [data-ui="tree-view-item"]) {
+    border-color: Canvas !important;
+  }
+
   [data-ui="divider"]:empty,
   [data-ui="divider"] > [aria-hidden],
   [data-ui="menu-separator"],

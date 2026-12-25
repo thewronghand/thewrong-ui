@@ -4,6 +4,9 @@
 
 ### 새로 생긴 것
 
+- `rpg` 테마: 옛날 RPG의 메뉴창. 한글과 영문을 도트 글꼴(Neo둥근모)로 적고, 창에 이중 테두리를 두르고, 고른 항목 앞에서 ▶가 까딱인다. 다크는 남색 창, 라이트는 흰 창이다. 글꼴은 `@kfonts/neodgm`을 설치하고 `themes/rpg-fonts.css`로 불러온다.
+- 테마의 `input`, `select` 이름표에 `floating` 상태: `labelMode="floating"`일 때만 모양을 바꾼다. 테두리를 그림으로 그리는 테마가 라벨 자리의 선을 비울 때 쓴다.
+- 테마의 `code-diff-lines` 이름표: `CodeDiff`의 줄번호와 코드.
 - 문서 [화면 구성](docs/patterns.md): 설명 글, 버튼, 쓸 수 없는 설정, 재확인, 안내 메시지, 배지, 로딩을 화면에 놓는 기준. `npx @thewrong/ui docs patterns`로도 본다.
 - `Tooltip`으로 꺼진 버튼이나 입력칸을 감싸면 꺼진 이유를 알릴 수 있다. 마우스를 올리거나, Tab으로 옮겨 가거나, 터치로 누르면 열리고 스크린리더도 읽는다.
 - `Tooltip`의 `className`: 감싼 요소의 클래스. 폭을 채우는 입력칸을 감쌀 때 `w-full`을 준다.

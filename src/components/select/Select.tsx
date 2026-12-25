@@ -616,6 +616,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
     open: isOpen,
     invalid: hasError,
     disabled,
+    floating: isFloating,
   });
   const fontSize = CONTROL_TEXT_CLASS[selectSize];
   const triggerTextColor = disabled
