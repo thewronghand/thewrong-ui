@@ -13,10 +13,10 @@ import { Heading, Text, type TextProps } from "@/components/text";
 import { TruncatedText } from "@/components/truncated-text";
 import "@/styles/index.css";
 import { buildThemeCss } from "@/theme";
-import { terminal } from "@/themes";
+import { rpg, terminal } from "@/themes";
 
 const style = document.createElement("style");
-style.textContent = buildThemeCss(terminal).css;
+style.textContent = [terminal, rpg].map((theme) => buildThemeCss(theme).css).join("\n");
 document.head.append(style);
 
 const LONG = "강변 공연장 둘째 날 앙코르까지 모두 담은 실황 녹음 최종본.wav";

@@ -460,6 +460,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
       open: isOpen,
       invalid: hasError,
       disabled,
+      floating: isFloating,
     });
     const fontSize = CONTROL_TEXT_CLASS[selectSize];
     const triggerTextColor = disabled

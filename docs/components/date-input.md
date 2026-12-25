@@ -52,3 +52,4 @@ import { DateInput } from "@thewrong/ui/date-input";
 | 이름 | 조건 |
 |---|---|
 | `date-input` | `size:mini \| small`, `invalid`, `disabled` |
+| `date-input-label` |  |

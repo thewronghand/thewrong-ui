@@ -3,6 +3,8 @@ import { defineTheme, type StyleRule } from "@/theme";
 import { lineIcons } from "./line-icons";
 import { pixelIcons } from "./pixel-icons";
 
+export { rpg } from "./rpg";
+
 const MONO = '"D2Coding", ui-monospace, "SF Mono", Menlo, Consolas, "Noto Sans Mono CJK KR", monospace';
 
 /** 검정과 흰색, 각진 모서리, 굵은 선. 내용의 색을 방해하지 않는다. */

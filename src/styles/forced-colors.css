@@ -59,6 +59,13 @@
   svg[data-ui] { color: inherit !important; }
 
   /* ── 선 ── */
+  /* 테마가 그림으로 그린 테두리는 색이 바뀌지 않아 바탕에 묻힌다. 그림을 빼면 시스템 색의 선이 드러난다. */
+  [data-ui] { border-image-source: none !important; }
+  /* 테마가 화살표를 놓으려고 투명한 테두리로 비운 자리가 굵은 막대로 드러나지 않게 한다. */
+  :is([data-ui="menu-item"], [data-ui="select-option"], [data-ui="suggestion-option"], [data-ui="command-palette-item"], [data-ui="side-nav-item"], [data-ui="tree-view-item"]) {
+    border-color: Canvas !important;
+  }
+
   [data-ui="divider"]:empty,
   [data-ui="divider"] > [aria-hidden],
   [data-ui="menu-separator"],
@@ -69,12 +76,11 @@
     background: CanvasText !important;
   }
 
-  /* 창을 나누는 선. 잡거나 포커스하면 가운데를 굵게 채운다. */
+  /* 창을 나누는 선. 잡거나 포커스하면 굵게 덮는다. */
   [data-ui="split-pane-handle"] {
     forced-color-adjust: none !important;
-    background: linear-gradient(CanvasText, CanvasText) center / 1px 100% no-repeat !important;
+    background: CanvasText !important;
 
-    &[data-orientation="vertical"] { background-size: 100% 1px !important; }
     &::after { background: Highlight !important; }
   }
 
@@ -198,9 +204,10 @@
 
     & * {
       border-color: currentColor !important;
-      background-color: transparent !important;
       color: inherit !important;
     }
+    /* 아이콘을 바꾼 테마는 아이콘을 배경색에 마스크를 씌워 그린다. 지우면 아이콘이 사라진다. */
+    & :not([data-icon]) { background-color: transparent !important; }
     /* 안에 놓인 다른 컴포넌트도 채운 바탕 위에서 보이게 한다. */
     & :is([data-ui="status-dot-mark"], .bg-current) { background-color: currentColor !important; }
     & :is([data-ui="badge"], [data-ui="avatar"], [data-ui="avatar-count"]) { outline-color: currentColor !important; }
@@ -297,6 +304,9 @@
     color: GrayText !important;
   }
   [data-ui="tabs-tab"]:disabled { border-color: transparent !important; }
+  :is([data-ui="menu-item"], [data-ui="select-option"], [data-ui="suggestion-option"], [data-ui="command-palette-item"], [data-ui="side-nav-item"], [data-ui="tree-view-item"])[data-disabled]:not([data-active]) {
+    border-color: Canvas !important;
+  }
   /* 고른 채 비활성인 항목은 채우지 않고 굵은 테두리로 남긴다. */
   :is([data-ui="toggle-button"][data-pressed], [data-ui="chip"][data-selected], [data-ui="pagination-button"][data-current]):disabled,
   :is([data-ui="chip"], [data-ui="side-nav-item"], [data-ui="tree-view-item"])[data-disabled]:is([data-selected], [data-current]),

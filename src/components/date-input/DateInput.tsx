@@ -151,6 +151,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
         {/* 빈 칸에도 브라우저가 "연도-월-일"을 보이므로 라벨을 안에 넣으면 겹친다. 늘 테두리 위에 둔다. */}
         {label && (
           <span
+            {...slot("date-input-label")}
             aria-hidden="true"
             className={cn("pointer-events-none absolute -top-2 left-2 bg-bg-surface px-1 text-fg-muted group-focus-within:text-primary-fg", isMini ? "text-[10px]" : "text-xs")}
           >

@@ -57,6 +57,24 @@ describe("SplitPane", () => {
     expect(await page.evaluate(() => String(getSelection()))).toBe("");
   });
 
+  it("rpg의 굵은 경계도 두께를 빼고 본문의 최소 크기를 지키고, 고대비 모드에서 가로세로가 같은 굵기로 보인다", async () => {
+    const page = await open("panes");
+    await page.evaluate(() => { document.documentElement.dataset.theme = "rpg"; });
+    const thickness = (name) => handle(page, name).evaluate((element) => Math.min(element.offsetWidth, element.offsetHeight));
+    expect([await thickness("왼쪽"), await thickness("아래")]).toEqual([2, 2]);
+    await handle(page, "왼쪽").focus();
+    await page.keyboard.press("End");
+    await expect.poll(() => panelSize(page, "왼쪽")).toBe(600 - 2 - 150);
+
+    await page.emulateMedia({ forcedColors: "active" });
+    const look = (name) => handle(page, name).evaluate((element) => {
+      const { backgroundColor, backgroundImage } = getComputedStyle(element);
+      return { backgroundColor, backgroundImage };
+    });
+    const text = await page.evaluate(() => getComputedStyle(document.body).color);
+    for (const name of ["왼쪽", "아래"]) expect(await look(name)).toEqual({ backgroundColor: text, backgroundImage: "none" });
+  });
+
   it("작게 그려진 화면에서도 포인터를 따라간다", async () => {
     const page = await open("panes");
     await drag(page, handle(page, "반으로 줄인"), 30);

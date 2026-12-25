@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { engine, startFixtureBrowser } from "./fixture-browser.mjs";
 
 const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
-const THEMES = ["default", "quiet", "high-contrast", "carrot", "harbor", "ink", "terminal"];
+const THEMES = ["default", "quiet", "high-contrast", "carrot", "harbor", "ink", "terminal", "rpg"];
 
 /** 알고 남긴 것. 이유 없이 더하지 않는다. */
 const EXCEPTIONS = [
@@ -146,6 +146,28 @@ it("오류 상태의 입력칸은 모양마다 포커스를 표시한다", async
 
 // WebKit에는 고대비 모드가 없다.
 describe.skipIf(engine === "webkit")("고대비 모드", () => {
+  it("그림으로 그린 테두리와 화살표 자리가 시스템 색을 따른다", async () => {
+    const page = await openExamples({ forcedColors: "active" });
+    try {
+      await page.evaluate(() => { document.documentElement.dataset.theme = "rpg"; });
+      const { images, bars, rows } = await page.evaluate(() => {
+        const canvas = getComputedStyle(document.body).backgroundColor;
+        const rows = [...document.querySelectorAll(':is([data-ui="side-nav-item"]:not([data-current]), [data-ui="tree-view-item"]:not([data-selected]))')];
+        return {
+          images: [...document.querySelectorAll("[data-ui]")].filter((element) => getComputedStyle(element).borderImageSource !== "none").map((element) => element.dataset.ui),
+          bars: [false, true].flatMap((isDisabled) => {
+            for (const element of rows) element.toggleAttribute("data-disabled", isDisabled);
+            return rows.filter((element) => getComputedStyle(element).borderLeftColor !== canvas).map((element) => `${element.dataset.ui} ${isDisabled}`);
+          }),
+          rows: rows.filter((element) => getComputedStyle(element).borderLeftWidth === "14px").length,
+        };
+      });
+      expect(images).toEqual([]);
+      expect(bars).toEqual([]);
+      expect(rows).toBeGreaterThan(0);
+    } finally { await page.close(); }
+  }, 60000);
+
   /** 보이는 픽셀을 Canvas, Highlight, 그 밖으로 나누어 센다. */
   async function countColors(page, locator) {
     const png = (await locator.screenshot()).toString("base64");
@@ -240,6 +262,17 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
         }
       }
       expect(wrong).toEqual([]);
+    } finally { await page.close(); }
+  }, 60000);
+
+  it.each(["terminal", "rpg"])("아이콘을 바꾼 %s 테마에서도 고른 항목의 아이콘이 남는다", async (theme) => {
+    const page = await openExamples({ forcedColors: "active" });
+    try {
+      await page.evaluate((name) => { document.documentElement.dataset.theme = name; }, theme);
+      const icons = await page.locator('[data-ui="toggle-button"][data-pressed] [data-icon], [data-ui="side-nav-item"][data-current] [data-icon]')
+        .evaluateAll((elements) => elements.map((element) => [getComputedStyle(element).backgroundColor, getComputedStyle(element.closest("[data-ui]:not([data-icon])")).color]));
+      expect(icons.length).toBeGreaterThan(1);
+      for (const [fill, text] of icons) expect(fill).toBe(text);
     } finally { await page.close(); }
   }, 60000);
 
