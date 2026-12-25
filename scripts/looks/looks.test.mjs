@@ -4,10 +4,10 @@ import { join, resolve } from "node:path";
 import { build } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { launchCamera } from "./capture.mjs";
+import { launchCamera, openUnits, UNITS } from "./capture.mjs";
 import { compareSites, pairUnits } from "./compare.mjs";
 import { copy, isSame, readPng, trim, writePng } from "./pixels.mjs";
-import { describeLooks, writeReport, writeSummary } from "./report.mjs";
+import { describeLooks, hasNews, writeReport, writeSummary } from "./report.mjs";
 import { serveSite } from "./serve.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
@@ -47,18 +47,25 @@ describe("칸 짝짓기", () => {
 
 describe("알림", () => {
   const looks = ["default", "rpg"].flatMap((theme) => ["light", "dark"].map((mode) => ({ theme, mode })));
-  const empty = { looks, changes: [], unopened: [], addedThemes: [], removedThemes: [] };
+  const empty = { looks, isEveryTheme: true, changes: [], unopened: [], addedThemes: [], removedThemes: [] };
   const image = writePng(paint(4, 4, []));
   const change = (look, name = "button") => ({ place: "전체 목록", name, look, before: image, after: image });
 
   it("바뀐 테마를 짧게 적는다", () => {
-    expect(describeLooks(looks.map((look) => change(look)), looks)).toBe("모든 테마");
-    expect(describeLooks([looks[1], looks[2], looks[3]].map((look) => change(look)), looks)).toBe("default 다크, rpg");
+    expect(describeLooks(looks.map((look) => change(look)), empty)).toBe("모든 테마");
+    expect(describeLooks(looks.map((look) => change(look)), { ...empty, isEveryTheme: false })).toBe("default, rpg");
+    expect(describeLooks([looks[1], looks[2], looks[3]].map((look) => change(look)), empty)).toBe("default 다크, rpg");
   });
 
-  it("바뀐 곳이 없거나 열지 못한 것이 있으면 그대로 적는다", () => {
+  it("바뀐 곳이 없어도 비교하지 못한 것이 있으면 알린다", () => {
+    expect(hasNews(empty)).toBe(false);
     expect(writeSummary(empty)).toBe("### 모양이 바뀐 곳 없음\n");
-    expect(writeSummary({ ...empty, unopened: [{ name: "menu", sides: ["PR"] }], addedThemes: ["neon"] })).toMatch(/비교하지 않음: neon\n- menu: PR에서 눌러도 열리지 않아/);
+    const unopened = { ...empty, unopened: [{ name: "menu", sides: ["PR"] }] };
+    expect(hasNews(unopened)).toBe(true);
+    expect(writeSummary(unopened)).toMatch(/확인할 것 1개\n\n- menu: PR에서 눌러도 열리지 않아/);
+    expect(hasNews({ ...empty, addedThemes: ["neon"] })).toBe(true);
+    expect(hasNews({ ...empty, removedThemes: ["ink"] })).toBe(true);
+    expect(hasNews({ ...empty, changes: [change(looks[0])] })).toBe(true);
   });
 
   it("카드의 글이 표나 HTML을 깨뜨리지 않는다", () => {
@@ -86,7 +93,7 @@ describe("소개 사이트 비교", () => {
 
   beforeAll(async () => {
     sites.before = await openSite("before", "");
-    sites.after = await openSite("after", '[data-ui="badge"] { padding-block: 5px !important; } [data-theme="rpg"] [data-ui="menu"] { padding: 20px !important; } [data-cell="popover"] button { pointer-events: none; }');
+    sites.after = await openSite("after", '[data-ui="badge"] { padding-block: 5px !important; } [data-ui="alert"] { box-shadow: 0 8px 40px red !important; } [data-theme="rpg"] [data-ui="menu"] { padding: 20px !important; } [data-cell="popover"] button { pointer-events: none; }');
     browser = await launchCamera();
     cleanups.unshift(() => browser.close());
   }, 90000);
@@ -101,14 +108,24 @@ describe("소개 사이트 비교", () => {
 
     expect(result.unopened).toEqual([{ name: "popover", sides: ["PR"] }]);
     expect(looksOf("전체 목록", "badge")).toEqual(["default light", "rpg light"]);
-    // 옆 칸이 커져 자리가 밀려도 배지가 없는 칸은 나오지 않는다. stack의 예제는 배지를 쌓는다.
-    expect(names("전체 목록")).toEqual(["badge", "stack"]);
-    expect(names("카드").map((name) => name.split(" · ")[0])).toEqual(["Get started", "Operations", "MC", "Product"]);
+    // 커진 배지가 자리를 밀거나 알림의 그림자가 번져도, 그것이 없는 칸은 나오지 않는다.
+    const { page, units } = await openUnits(browser, sites.before, { theme: "default", mode: "light" });
+    const isEdited = await page.locator(UNITS).evaluateAll((elements) => elements.map((element) => element.querySelector('[data-ui="badge"], [data-ui="alert"]') !== null || element.matches('[data-ui="alert"]')));
+    await page.close();
+    const expected = (place) => units.filter((unit, index) => unit.place === place && isEdited[index]).map(({ name }) => name);
+    expect(expected("카드").length).toBeGreaterThan(1);
+    expect(names("전체 목록").sort()).toEqual(expected("전체 목록").sort());
+    expect(names("카드").sort()).toEqual(expected("카드").sort());
     expect(names("열린 모양")).toEqual(["menu"]);
     expect(looksOf("열린 모양", "menu")).toEqual(["rpg light"]);
 
     const badge = result.changes.find(({ name }) => name === "badge");
     expect(readPng(badge.after).height).toBeGreaterThan(readPng(badge.before).height);
+  });
+
+  it("없는 테마를 고르면 쓸 수 있는 이름을 알려 주며 멈춘다", async () => {
+    await expect(compareSites(browser, sites, { only: { themes: ["rpg", " terminal"] } })).rejects.toThrow('없는 테마: " terminal". 쓸 수 있는 이름: default,');
+    await expect(compareSites(browser, sites, { only: { themes: ["rgp"] } })).rejects.toThrow('없는 테마: "rgp"');
   });
 
   it("고친 것이 없으면 아무것도 나오지 않는다", { timeout: 90000 }, async () => {

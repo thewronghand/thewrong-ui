@@ -9,14 +9,14 @@
  *   모양이 바뀐 것은 실패가 아니므로 종료 코드는 0이다. 찍지 못했을 때만 1이다.
  */
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
 import { launchCamera } from "./capture.mjs";
 import { compareSites } from "./compare.mjs";
-import { writeReport, writeSummary } from "./report.mjs";
+import { hasNews, writeReport, writeSummary } from "./report.mjs";
 import { serveSite } from "./serve.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
@@ -37,6 +37,7 @@ try {
   git("worktree", "add", "--detach", before, base);
   cleanups.push(() => git("worktree", "remove", "--force", before));
   console.log(`${base.slice(0, 7)}의 소개 사이트를 만드는 중`);
+  // 의존성도 그 커밋의 lock대로 맞춰야 의존성을 올린 PR에서 바뀐 모양이 드러난다.
   npm(before, "ci", "--ignore-scripts", "--prefer-offline", "--no-audit", "--no-fund");
   npm(before, "run", "build:site");
   npm(root, "run", "build:site");
@@ -57,6 +58,7 @@ try {
   const summary = writeSummary(result);
   writeFileSync(join(out, "summary.md"), summary);
   if (result.changes.length > 0) writeFileSync(join(out, "looks.html"), writeReport(result));
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `has-news=${hasNews(result)}\n`);
   console.log(`\n${summary}\n${out}`);
 } finally {
   for (const cleanup of cleanups.reverse()) await cleanup();

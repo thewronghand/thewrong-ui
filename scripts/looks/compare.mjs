@@ -83,9 +83,12 @@ async function compareOpen(browser, sites, looks, { name, sides }) {
  */
 export async function compareSites(browser, sites, { only = {}, concurrency = 4 } = {}) {
   const [themesBefore, themesAfter] = await Promise.all([readThemes(browser, sites.before), readThemes(browser, sites.after)]);
+  const unknown = (only.themes ?? []).filter((theme) => !themesBefore.includes(theme) && !themesAfter.includes(theme));
+  if (unknown.length > 0) throw new Error(`없는 테마: ${unknown.map((theme) => JSON.stringify(theme)).join(", ")}. 쓸 수 있는 이름: ${themesAfter.join(", ")}`);
   const looks = themesAfter
     .filter((theme) => themesBefore.includes(theme) && (only.themes ?? themesAfter).includes(theme))
     .flatMap((theme) => (only.modes ?? MODES).map((mode) => ({ theme, mode })));
+  if (looks.length === 0) throw new Error("고른 테마가 앞뒤 가운데 한쪽에만 있어 비교할 것이 없습니다.");
   const [openBefore, openAfter] = await Promise.all([readOpenable(browser, sites.before), readOpenable(browser, sites.after)]);
   const openable = [...new Set([...openAfter, ...openBefore])]
     .filter((name) => (only.open ?? [name]).includes(name))
@@ -97,6 +100,7 @@ export async function compareSites(browser, sites, { only = {}, concurrency = 4 
   const opens = await mapPool(openable, size, (item) => compareOpen(browser, sites, looks, item));
   return {
     looks,
+    isEveryTheme: only.themes === undefined,
     changes: [...homes.flat(), ...opens.flatMap(({ changes }) => changes)],
     unopened: opens.flatMap(({ unopened }) => unopened),
     addedThemes: themesAfter.filter((theme) => !themesBefore.includes(theme)),

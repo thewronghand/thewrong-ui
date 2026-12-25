@@ -18,9 +18,9 @@ export function groupChanges(changes) {
   return [...groups.values()].sort((a, b) => PLACES.indexOf(a.place) - PLACES.indexOf(b.place));
 }
 
-/** 어느 테마에서 바뀌었는지 짧게 적는다. */
-export function describeLooks(items, looks) {
-  if (items.length === looks.length) return "모든 테마";
+/** 어느 테마에서 바뀌었는지 짧게 적는다. 고른 테마만 봤으면 모두 바뀌었어도 이름을 적는다. */
+export function describeLooks(items, { looks, isEveryTheme }) {
+  if (isEveryTheme && items.length === looks.length) return "모든 테마";
   const themes = [...new Set(looks.map(({ theme }) => theme))];
   const modesOf = (theme, list) => list.filter((look) => look.theme === theme).map(({ mode }) => mode);
   const changed = items.map(({ look }) => look);
@@ -40,13 +40,17 @@ function writeNotes({ addedThemes, removedThemes, unopened }) {
   ].filter(Boolean);
 }
 
+/** 알릴 것이 있는지. 바뀐 곳이 없어도 비교하지 못한 것이 있으면 알린다. */
+export const hasNews = (result) => result.changes.length > 0 || writeNotes(result).length > 0;
+
 /** PR 댓글과 실행 결과에 적을 글(Markdown). */
 export function writeSummary(result) {
   const groups = groupChanges(result.changes);
   const notes = writeNotes(result).map((note) => `- ${note}`);
-  if (groups.length === 0) return ["### 모양이 바뀐 곳 없음", ...(notes.length > 0 ? ["", ...notes] : []), ""].join("\n");
+  if (groups.length === 0)
+    return (notes.length > 0 ? [`### 비교한 곳에서는 바뀐 모양이 없지만 확인할 것 ${notes.length}개`, "", ...notes, ""] : ["### 모양이 바뀐 곳 없음", ""]).join("\n");
   const cell = (text) => text.replace(/[|\\`*_<>[\]]/g, (char) => `&#${char.charCodeAt(0)};`);
-  const rows = groups.slice(0, MAX_ROWS).map(({ place, name, items }) => `| ${place} | ${cell(name)} | ${getKind(items[0])} | ${describeLooks(items, result.looks)} |`);
+  const rows = groups.slice(0, MAX_ROWS).map(({ place, name, items }) => `| ${place} | ${cell(name)} | ${getKind(items[0])} | ${describeLooks(items, result)} |`);
   return [
     `### 모양이 바뀐 곳 ${groups.length}개`,
     "",
@@ -79,7 +83,7 @@ function writeLook({ look, before, after }) {
 export function writeReport(result) {
   const sections = groupChanges(result.changes).map(({ place, name, items }) => {
     const [first, ...others] = items;
-    return `<section><h2><small>${escape(place)}</small> ${escape(name)}</h2><p>${getKind(first)} · ${escape(describeLooks(items, result.looks))}</p>${writeLook(first)}${
+    return `<section><h2><small>${escape(place)}</small> ${escape(name)}</h2><p>${getKind(first)} · ${escape(describeLooks(items, result))}</p>${writeLook(first)}${
       others.length > 0 ? `<details><summary>다른 테마 ${others.length}장</summary>${others.map(writeLook).join("")}</details>` : ""
     }</section>`;
   });

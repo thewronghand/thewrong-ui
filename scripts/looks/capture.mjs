@@ -12,10 +12,12 @@ const SETTLE = 1000;
 export const SCALE = 2;
 /** 잘라 낼 때 둘레에 남기는 여백(px). 그림자와 테두리에 걸친 제목이 들어온다. */
 const MARGIN = 12;
-const SHEET_WIDTH = 2000;
+/** 칸 사이의 거리(px). 한 칸의 그림자가 번져도 옆 칸의 사진에 들어가지 않는다. */
+const GAP = 96;
+const SHEET_WIDTH = 2400;
 /** 브라우저가 한 장으로 찍을 수 있는 높이(그림의 픽셀). */
 const MAX_SHEET_HEIGHT = 16384;
-const UNITS = ".board > [data-cell], .wall > *";
+export const UNITS = ".board > [data-cell], .wall > *";
 
 /** 누르는 대신 다르게 여는 것. */
 const GESTURES = {
@@ -130,9 +132,9 @@ export async function openUnits(browser, base, look) {
 export function pack(sizes) {
   let [x, y, row] = [MARGIN, MARGIN, 0];
   return sizes.map(({ width, height }) => {
-    if (x + width + MARGIN > SHEET_WIDTH) [x, y, row] = [MARGIN, y + row + MARGIN * 2, 0];
+    if (x + width + MARGIN > SHEET_WIDTH) [x, y, row] = [MARGIN, y + row + GAP, 0];
     const slot = { x, y };
-    x += width + MARGIN * 2;
+    x += width + GAP;
     row = Math.max(row, height);
     return slot;
   });
