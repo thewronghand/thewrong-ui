@@ -116,6 +116,14 @@ export const SplitPane = forwardRef<HTMLDivElement, SplitPaneProps>(function Spl
     setDraftSize(null);
   }, [hasPanel]);
 
+  // Safari는 선택할 수 없는 경계에서 끌기 시작해도 지나간 글자를 선택한다.
+  useEffect(() => {
+    if (!isDragging) return;
+    const preventSelection = (event: Event) => event.preventDefault();
+    document.addEventListener("selectstart", preventSelection);
+    return () => document.removeEventListener("selectstart", preventSelection);
+  }, [isDragging]);
+
   const setRoot = useCallback(
     (node: HTMLDivElement | null) => {
       rootRef.current = node;
