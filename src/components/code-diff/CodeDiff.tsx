@@ -2,6 +2,7 @@ import { forwardRef, useMemo, useState, type ComponentPropsWithoutRef, type Reac
 
 import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 import { diffLines, diffWords, groupHunks, pairRows, type DiffHunk, type DiffLine, type DiffSegment } from "./diff";
 
@@ -27,7 +28,6 @@ export interface CodeDiffProps extends Omit<ComponentPropsWithoutRef<"div">, "ti
 const ROW_CLASS = { added: "bg-success/10", removed: "bg-error/10", context: "" };
 const SIGN = { added: "+", removed: "-", context: " " };
 const SIGN_CLASS = { added: "text-success-fg", removed: "text-error-fg", context: "text-fg-subtle" };
-const SPOKEN = { added: "추가: ", removed: "삭제: ", context: "" };
 
 /** 줄마다 바뀐 낱말의 조각. 비교할 짝이 없으면 없다. */
 function getWordSegments(hunk: DiffHunk): Map<DiffLine, DiffSegment[]> {
@@ -43,10 +43,11 @@ function getWordSegments(hunk: DiffHunk): Map<DiffLine, DiffSegment[]> {
 }
 
 function LineText({ line, segments }: { line: DiffLine; segments?: DiffSegment[] }) {
+  const messages = useMessages();
   return (
     <>
       <span className={cn("inline-block w-4 shrink-0 select-none", SIGN_CLASS[line.kind])} aria-hidden="true">{SIGN[line.kind]}</span>
-      <span className="sr-only">{SPOKEN[line.kind]}</span>
+      <span className="sr-only">{line.kind === "added" ? messages.addedLine : line.kind === "removed" ? messages.removedLine : ""}</span>
       {segments
         ? segments.map((segment, index) =>
             segment.isChanged ? (
@@ -88,6 +89,7 @@ export const CodeDiff = forwardRef<HTMLDivElement, CodeDiffProps>(
     { before, after, title, headerAction, view = "unified", contextLines = 3, hasWordHighlight = true, maxHeight, className, ...props },
     ref,
   ) => {
+    const messages = useMessages();
     // 펼침은 비교하는 글에 딸린 상태라, 글이 바뀌면 다시 접힌다.
     const [expandedFor, setExpandedFor] = useState<DiffLine[] | null>(null);
     const lines = useMemo(() => diffLines(before, after), [before, after]);
@@ -110,7 +112,7 @@ export const CodeDiff = forwardRef<HTMLDivElement, CodeDiffProps>(
               onClick={() => setExpandedFor(lines)}
               className="w-full cursor-pointer px-4 py-1 text-left font-control text-xs text-fg-muted outline-none hover:text-fg-default focus-visible:ring-button focus-visible:ring-inset focus-visible:ring-focus-primary"
             >
-              바뀌지 않은 {count}줄 보기
+              {messages.showUnchangedLines(count)}
             </button>
           </td>
         </tr>
@@ -138,13 +140,13 @@ export const CodeDiff = forwardRef<HTMLDivElement, CodeDiffProps>(
         <div {...slot("code-diff-header")} className="flex min-h-10 items-center gap-3 border-b border-border-subtle px-4 py-1.5 text-xs">
           <span className="min-w-0 flex-1 truncate font-medium">{title}</span>
           <span className="flex shrink-0 gap-2 font-medium tabular-nums">
-            <span className="text-success-fg"><span aria-hidden="true">+{addedCount}</span><span className="sr-only">{addedCount}줄 추가</span></span>
-            <span className="text-error-fg"><span aria-hidden="true">-{removedCount}</span><span className="sr-only">{removedCount}줄 삭제</span></span>
+            <span className="text-success-fg"><span aria-hidden="true">+{addedCount}</span><span className="sr-only">{messages.linesAdded(addedCount)}</span></span>
+            <span className="text-error-fg"><span aria-hidden="true">-{removedCount}</span><span className="sr-only">{messages.linesRemoved(removedCount)}</span></span>
           </span>
           {headerAction}
         </div>
         {hunks.length === 0 ? (
-          <p className="px-4 py-6 text-center text-sm text-fg-muted">바뀐 내용이 없습니다</p>
+          <p className="px-4 py-6 text-center text-sm text-fg-muted">{messages.noChanges}</p>
         ) : (
           <div
             tabIndex={maxHeight === undefined ? undefined : 0}

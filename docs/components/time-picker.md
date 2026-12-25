@@ -25,7 +25,7 @@ import { TimeInput, TimePicker } from "@thewrong/ui/time-picker";
 | `precision` (필수) | `"minute" \| "second"` |  | 초까지 받으면 `"second"`. |
 | `onValueChange` | `(value: string) => void` |  | 입력 중인 값(`"12:3"`처럼 덜 쓴 값 포함)이나 피커에서 적용한 시각으로 호출한다. |
 | `id` | `string` |  | 입력 id. 생략하면 자동으로 만들고, `Field` 안에서는 라벨과 자동으로 연결된다. |
-| `aria-label` | `string` | `"시간"` | 접근성 이름. `Field` 안에서는 생략하면 Field의 라벨을 쓴다. |
+| `aria-label` | `string` | `"Time"` | 접근성 이름. `Field` 안에서는 생략하면 Field의 라벨을 쓴다. |
 | `placeholder` | `string` |  | 빈 칸 안내. 기본은 `00:00` 또는 `00:00:00`. |
 | `disabled` | `boolean` |  | 입력과 피커를 막는다. |
 | `readOnly` | `boolean` | `false` | 값의 대비를 유지하면서 입력과 선택을 막는다. |

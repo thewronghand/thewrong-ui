@@ -3,6 +3,7 @@ import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react
 import { slot } from "@/components/_shared/slot";
 import { CopyButton } from "@/components/_shared/copy-button";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 export interface CodeBlockProps extends Omit<ComponentPropsWithoutRef<"div">, "title" | "children"> {
   code: string;
@@ -36,6 +37,7 @@ export const CodeBlock = forwardRef<HTMLDivElement, CodeBlockProps>(
     { code, title, hasLineNumbers = false, hasCopyButton = true, highlightedLines = [], isWrapped = false, maxHeight, renderLine, className, ...props },
     ref,
   ) => {
+    const messages = useMessages();
     const lines = code.replace(/\n$/, "").split("\n");
     return (
       <div
@@ -51,7 +53,7 @@ export const CodeBlock = forwardRef<HTMLDivElement, CodeBlockProps>(
         )}
         {hasCopyButton && (
           <div className="absolute top-1 right-1 z-1 rounded-control-mini bg-bg-faint">
-            <CopyButton text={code} label="코드 복사" />
+            <CopyButton text={code} label={messages.copyCode} />
           </div>
         )}
         {/* 키보드로도 스크롤할 수 있게 포커스를 받는다. */}

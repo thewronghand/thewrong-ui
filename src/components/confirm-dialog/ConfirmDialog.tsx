@@ -3,6 +3,7 @@ import { useId, useRef, useState, type ReactNode } from "react";
 import { AnimatedHeight } from "@/components/animated-height";
 import { StandardModal } from "@/components/modal";
 import { StatusText } from "@/components/status-text";
+import { useMessages } from "@/locale/context";
 
 /** `useConfirm`의 `confirm()`에 넘기는 것. */
 export interface ConfirmOptions {
@@ -12,7 +13,7 @@ export interface ConfirmOptions {
   description: ReactNode;
   /** 실행 버튼의 글. "확인"보다 "삭제"나 "버리고 닫기"처럼 하는 일을 적는다. */
   confirmLabel: string;
-  /** 그만두는 버튼의 글. @default "취소" */
+  /** 그만두는 버튼의 글. @default "Cancel" */
   cancelLabel?: string;
   /** 실행 버튼의 색. 잃는 것이 없으면 `primary`를 준다. @default "danger" */
   variant?: "danger" | "primary";
@@ -21,7 +22,7 @@ export interface ConfirmOptions {
    * 실패하면 닫지 않고 `errorMessage`를 보인다.
    */
   onConfirm?: () => void | Promise<unknown>;
-  /** `onConfirm`이 실패했을 때 보일 글. 오류마다 다르게 하려면 함수를 준다. @default "처리하지 못했습니다. 다시 시도해 주세요." */
+  /** `onConfirm`이 실패했을 때 보일 글. 오류마다 다르게 하려면 함수를 준다. @default "That didn't work. Please try again." */
   errorMessage?: string | ((error: unknown) => string);
 }
 
@@ -50,11 +51,12 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel,
-  cancelLabel = "취소",
+  cancelLabel,
   variant = "danger",
   onConfirm,
-  errorMessage = "처리하지 못했습니다. 다시 시도해 주세요.",
+  errorMessage,
 }: ConfirmDialogProps) {
+  const messages = useMessages();
   const descriptionId = useId();
   const cancelRef = useRef<HTMLButtonElement>(null);
   const [isPending, setIsPending] = useState(false);
@@ -77,7 +79,7 @@ export function ConfirmDialog({
       }
       onOpenChange(false);
     } catch (reason) {
-      setError(typeof errorMessage === "function" ? errorMessage(reason) : errorMessage);
+      setError(typeof errorMessage === "function" ? errorMessage(reason) : (errorMessage ?? messages.confirmFailed));
     } finally {
       setIsPending(false);
     }
@@ -92,7 +94,7 @@ export function ConfirmDialog({
       initialFocus={cancelRef}
       describedBy={descriptionId}
       dismissible={!isPending}
-      secondaryAction={{ label: cancelLabel, onClick: () => onOpenChange(false), disabled: isPending, ref: cancelRef }}
+      secondaryAction={{ label: cancelLabel ?? messages.cancel, onClick: () => onOpenChange(false), disabled: isPending, ref: cancelRef }}
       primaryAction={{ label: confirmLabel, variant, onClick: () => void run(), loading: isPending }}
     >
       <div id={descriptionId} className="text-sm break-keep whitespace-pre-line text-fg-default">{description}</div>

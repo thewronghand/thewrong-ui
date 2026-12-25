@@ -20,6 +20,7 @@ import { useEffect, useState } from "react";
 
 import { TableCheckbox } from "@/components/table-checkbox";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 import { buildColumnSlots, type ColumnSlot } from "../column-group-utils";
 import { useSortableTransition } from "../hooks/useSortableTransition";
@@ -71,6 +72,7 @@ function SortableRow<T>({
   onHiddenChange,
   onSetColumnWidth,
 }: SortableRowProps<T>) {
+  const messages = useMessages();
   const {
     attributes,
     listeners,
@@ -115,7 +117,7 @@ function SortableRow<T>({
         {headerLabel}
         {isGroup && (
           <span className="ml-1.5 text-xs text-fg-subtle">
-            (그룹 · {slot.leafColumns.length}개)
+            {messages.columnGroupSize(slot.leafColumns.length)}
           </span>
         )}
       </td>
@@ -141,7 +143,7 @@ function SortableRow<T>({
           <TableCheckbox
             checked={isHidden}
             onChange={(checked) => onHiddenChange(slot.key, !checked)}
-            ariaLabel={`${headerLabel} 숨김`}
+            ariaLabel={messages.hideColumn(headerLabel)}
             focusOffsetClassName={
               isHidden
                 ? "ring-offset-bg-subtle"
@@ -169,6 +171,7 @@ function ColumnWidthInput({
   width,
   onSetColumnWidth,
 }: ColumnWidthInputProps) {
+  const messages = useMessages();
   const [draft, setDraft] = useState<string>(width ? String(width) : "");
 
   // 외부에서 width가 바뀌면 draft 동기화 (헤더 드래그 직후 등)
@@ -208,7 +211,7 @@ function ColumnWidthInput({
           (e.target as HTMLInputElement).blur();
         }
       }}
-      aria-label={`${columnKey} 컬럼 너비 (px)`}
+      aria-label={messages.columnWidthOf(columnKey)}
       className="w-16 rounded-control-mini border border-border-subtle bg-bg-surface px-1.5 py-0.5 text-center text-xs tabular-nums text-fg-default transition-colors hover:border-primary-border focus:border-primary-indicator focus:outline-hidden focus-visible:ring-control focus-visible:ring-focus-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-surface"
     />
   );
@@ -232,6 +235,7 @@ export function ColumnSettingsTable<T>({
   onSave,
   onReset,
 }: ColumnSettingsTableProps<T>) {
+  const messages = useMessages();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, {
@@ -266,9 +270,9 @@ export function ColumnSettingsTable<T>({
       style={{ maxHeight: COLUMN_SETTINGS_DROPDOWN_MAX_HEIGHT }}
     >
       <div className="sticky top-0 bg-bg-subtle px-4 py-3 font-semibold z-10 border-b border-border-subtle">
-        <span className="text-base">컬럼 설정</span>
+        <span className="text-base">{messages.columnSettings}</span>
         <span className="ml-2 text-sm text-fg-subtle">
-          프리셋 {num}
+          {messages.presetName(num)}
         </span>
       </div>
 
@@ -282,16 +286,16 @@ export function ColumnSettingsTable<T>({
             <tr className="border-y border-border-subtle font-bold">
               <th className="w-10 px-2 py-2"></th>
               <th className="px-2 py-2 text-center text-sm font-medium text-fg-muted whitespace-nowrap">
-                컬럼명
+                {messages.columnName}
               </th>
               <th className="w-14 px-2 py-2 text-center text-sm font-medium text-fg-muted">
-                순서
+                {messages.columnOrder}
               </th>
               <th className="w-20 px-2 py-2 text-center text-sm font-medium text-fg-muted">
-                너비
+                {messages.columnWidth}
               </th>
               <th className="w-14 px-2 py-2 text-center text-sm font-medium text-fg-muted">
-                숨김
+                {messages.columnHidden}
               </th>
             </tr>
           </thead>
@@ -323,7 +327,7 @@ export function ColumnSettingsTable<T>({
           className="px-3 py-1 border border-border-default text-fg-default rounded-control-small text-sm hover:bg-bg-subtle transition-colors flex items-center gap-1"
         >
           <RotateCcw size={12} />
-          <span className="text-xs">초기화</span>
+          <span className="text-xs">{messages.reset}</span>
         </button>
         <button
           type="button"
@@ -331,7 +335,7 @@ export function ColumnSettingsTable<T>({
           className="px-3 py-1 bg-primary text-fg-on-primary rounded-control-small transition-colors flex items-center gap-1 hover:bg-primary-hover"
         >
           <Save size={12} />
-          <span className="text-xs">저장</span>
+          <span className="text-xs">{messages.save}</span>
         </button>
       </div>
     </div>

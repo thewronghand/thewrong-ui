@@ -38,7 +38,7 @@ import { Chip } from "@thewrong/ui/chip";
 | `selected` | `boolean` |  | 지정하면 고를 수 있는 필터 칩이 된다(제어). |
 | `onSelectedChange` | `(selected: boolean) => void` |  | 칩을 누를 때 바뀔 선택 상태를 전달한다. |
 | `onRemove` | `() => void` |  | 지정하면 제거 버튼을 보인다. |
-| `removeLabel` | `string` | `"{글자} 제거"` | 제거 버튼의 이름. children이 글자가 아니면 직접 준다. |
+| `removeLabel` | `string` | `"Remove {글자}"` | 제거 버튼의 이름. children이 글자가 아니면 직접 준다. |
 | `disabled` | `boolean` | `false` |  |
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.

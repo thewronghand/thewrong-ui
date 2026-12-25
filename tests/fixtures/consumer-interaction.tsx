@@ -1,6 +1,7 @@
 import { useRef, useState, type CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
 
+import { LocaleProvider, ko } from "@/components/locale-provider";
 import { Table, type ColumnSort, type TableColumn } from "@/components/table";
 import { Tabs } from "@/components/tabs";
 import { Slider } from "@/components/slider";
@@ -391,4 +392,4 @@ function App() {
 }
 
 const root = document.getElementById("root");
-if (root) createRoot(root).render(<App />);
+if (root) createRoot(root).render(<LocaleProvider messages={ko}><App /></LocaleProvider>);

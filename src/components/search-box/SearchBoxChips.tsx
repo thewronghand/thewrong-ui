@@ -2,6 +2,7 @@ import { X } from "@/components/_shared/icons";
 
 import { slot } from "@/components/_shared/slot";
 import { Tooltip } from "@/components/tooltip";
+import { useMessages } from "@/locale/context";
 
 interface ChipData {
   key: string;
@@ -16,6 +17,7 @@ interface Props {
 
 /** 적용된 select 필드를 칩으로 표시. 칩 클릭 시 해당 필터 제거. hover 시 전체 텍스트 툴팁. */
 export function SearchBoxChips({ chips, onRemove }: Props) {
+  const messages = useMessages();
   if (chips.length === 0) return null;
   return (
     <div className="flex flex-wrap items-center gap-1.5">
@@ -32,7 +34,7 @@ export function SearchBoxChips({ chips, onRemove }: Props) {
             // 길어지면 max-w로 자르고 valueLabel에서 truncate. multi-select가 많이 선택될 때
             // 한 칩이 너비 독점하지 않게. 전체 텍스트는 Tooltip으로 hover 시 노출.
             className="inline-flex max-w-65 items-center gap-1.5 rounded-chip border border-primary-border bg-primary-subtle px-2 py-0.5 text-xs text-primary-fg transition-colors hover:bg-button-secondary-hover"
-            aria-label={`${chip.label} 필터 제거`}
+            aria-label={messages.removeFilter(chip.label)}
           >
             <span className="shrink-0 text-fg-subtle">{chip.label}</span>
             <span className="text-primary-border">|</span>

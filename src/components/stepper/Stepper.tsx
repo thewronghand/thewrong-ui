@@ -5,6 +5,7 @@ import { useThemedMotion } from "@/components/_shared/themed-motion";
 import { slot } from "@/components/_shared/slot";
 import { AnimatedHeight } from "@/components/animated-height";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 export interface StepperStep {
   id: string;
@@ -127,6 +128,7 @@ export function Stepper({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
 }: StepperProps) {
+  const messages = useMessages();
   return (
     <ol
       {...slot("stepper", { orientation })}
@@ -135,7 +137,7 @@ export function Stepper({
         orientation === "horizontal" ? "w-full items-start" : "flex-col gap-5",
         className,
       )}
-      aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : "진행 단계")}
+      aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : messages.steps)}
       aria-labelledby={ariaLabelledBy}
     >
       {steps.map((step, index) => {
@@ -200,7 +202,7 @@ export function Stepper({
                     : "col-span-2 grid grid-cols-[1.75rem_minmax(0,1fr)] items-center gap-x-3",
                 )}
                 onClick={() => onStepChange?.(index)}
-                aria-label={`${index + 1}단계: ${step.label}${status === "skipped" ? " (건너뜀)" : status === "skipped-pending" ? " (건너뜀 예정)" : ""}`}
+                aria-label={`${messages.stepName(index + 1, step.label)}${status === "skipped" ? ` (${messages.skipped})` : status === "skipped-pending" ? ` (${messages.willBeSkipped})` : ""}`}
               >
                 {marker}
                 <StepText
@@ -264,6 +266,7 @@ function StepText({
   orientation: StepperOrientation;
   status: StepperStepStatus;
 }) {
+  const messages = useMessages();
   return (
     <span className={cn("min-w-0", orientation === "horizontal" && "px-1")}>
       <span
@@ -282,10 +285,10 @@ function StepText({
         {step.label}
       </span>
       {status === "skipped" && (
-        <span className="block text-xs text-fg-default">건너뜀</span>
+        <span className="block text-xs text-fg-default">{messages.skipped}</span>
       )}
       {status === "skipped-pending" && (
-        <span className="block text-xs text-fg-subtle">건너뜀 예정</span>
+        <span className="block text-xs text-fg-subtle">{messages.willBeSkipped}</span>
       )}
       {step.description && (
         <span className="mt-0.5 hidden text-xs text-fg-muted sm:block">

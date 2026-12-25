@@ -1,6 +1,7 @@
 import { useState, type KeyboardEvent } from "react";
 
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 interface PageJumpInputProps {
   currentPage: number;
@@ -24,6 +25,7 @@ export function PageJumpInput({
   className = "",
   "data-testid": testId,
 }: PageJumpInputProps) {
+  const messages = useMessages();
   const [draft, setDraft] = useState("");
 
   const handleChange = (raw: string) => {
@@ -69,7 +71,7 @@ export function PageJumpInput({
     <label
       className={cn("flex items-center gap-1 text-sm text-fg-muted", className)}
     >
-      <span className="text-fg-muted">이동</span>
+      <span className="text-fg-muted">{messages.goToPage}</span>
       <input
         type="text"
         inputMode="numeric"
@@ -80,7 +82,7 @@ export function PageJumpInput({
         onChange={(e) => handleChange(e.target.value)}
         onKeyDown={handleKeyDown}
         onBlur={commit}
-        aria-label={`페이지 번호 입력 (1-${totalPages})`}
+        aria-label={messages.pageNumber(totalPages)}
         data-testid={testId}
         className={cn(
           widthClass,

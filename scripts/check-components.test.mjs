@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { compareSlots, findComponentProblems, findExampleProblems, findThemelessCode, flattenSlots, isBareScroll } from "./check-components.mjs";
+import { compareSlots, findComponentProblems, findExampleProblems, findThemelessCode, flattenSlots, isBareScroll, readSource } from "./check-components.mjs";
 
 describe("컴포넌트 필수 사항", () => {
   it("모든 컴포넌트가 지킨다 (자세한 안내는 npm run check:components)", async () => {
@@ -21,6 +21,14 @@ describe("컴포넌트 필수 사항", () => {
   it("브라우저 기본 스크롤바가 나오는 자리를 알려 준다", () => {
     expect(["overflow-auto p-3", "md:overflow-y-auto", "overflow-x-scroll"].map(isBareScroll)).toEqual([true, true, true]);
     expect(["ui-scrollbar overflow-auto", "scroll-body-chrome-hidden overflow-x-auto", "overflow-hidden"].map(isBareScroll)).toEqual([false, false, false]);
+  });
+
+  it("컴포넌트에 바로 적은 한글을 찾고 주석은 넘어간다", () => {
+    const korean = (text) => readSource("Button.tsx", text).korean;
+    expect(korean('const a = "닫기";')).toEqual(["닫기"]);
+    expect(korean("const a = <p>본문 {count}</p>;")).toEqual(["본문"]);
+    expect(korean("const a = `${count}개`;")).toEqual(["개"]);
+    expect(korean('/** @default "닫기" */\nconst a = messages.close; // 닫기')).toEqual([]);
   });
 
   it("예제에 제목이 없거나 앱에 복사하면 깨지는 것을 알려 준다", () => {

@@ -1,9 +1,10 @@
-import { addMonths, differenceInCalendarMonths, format, isAfter, isBefore, isSameDay, isSameMonth, isToday, startOfMonth } from "date-fns";
+import { addMonths, differenceInCalendarMonths, isAfter, isBefore, isSameDay, isSameMonth, isToday, startOfMonth } from "date-fns";
 import { useState, type KeyboardEvent, type RefObject } from "react";
 
 import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
-import { formatDate, getInitialDay, getWeeks, moveDay, WEEKDAYS, type DateRules } from "./calendar-date";
+import { useMessages } from "@/locale/context";
+import { formatDate, getInitialDay, getWeeks, moveDay, type DateRules } from "./calendar-date";
 import { MonthGrid } from "./MonthGrid";
 import { compareMonths, toMonthValue, type MonthValue } from "./month-value";
 import { CELL_FOCUS, PanelHeader, useCellFocus } from "./picker-parts";
@@ -36,6 +37,7 @@ function getFirstMonth(day: Date, monthCount: number, { min, max }: DateRules) {
  * min과 max 밖으로는 옮겨 가지 않는다. 그 사이의 고를 수 없는 날은 지나갈 수 있지만 골라지지 않는다.
  */
 export function Calendar({ monthCount = 1, from, to = null, rules, onSelect, initialFocusRef }: CalendarProps) {
+  const messages = useMessages();
   const [focused, setFocused] = useState(() => getInitialDay(from, rules));
   const [firstMonth, setFirstMonth] = useState(() => getFirstMonth(focused, monthCount, rules));
   /** 월을 고르는 중인 자리. */
@@ -107,19 +109,20 @@ export function Calendar({ monthCount = 1, from, to = null, rules, onSelect, ini
             ) : (
               <>
                 <PanelHeader
-                  unit="달"
-                  label={format(month, "yyyy. MM.")}
-                  toggle={{ isOpen: false, name: "월 고르기", onToggle: () => setMonthPanel(index) }}
+                  previousLabel={messages.previousMonth}
+                  nextLabel={messages.nextMonth}
+                  label={messages.monthTitle(month.getFullYear(), month.getMonth() + 1)}
+                  toggle={{ isOpen: false, name: messages.chooseMonthInCalendar, onToggle: () => setMonthPanel(index) }}
                   onPrev={index === 0 ? () => turnMonth(-1) : undefined}
                   onNext={index === monthCount - 1 ? () => turnMonth(1) : undefined}
                   canPrev={!min || differenceInCalendarMonths(firstMonth, min) > 0}
                   canNext={!max || differenceInCalendarMonths(max, lastMonth) > 0}
                 />
                 {/* 여섯 주를 기준으로 높이를 잡아 달을 넘겨도 버튼이 움직이지 않는다. */}
-                <div role="grid" aria-label={format(month, "yyyy년 M월")} className="min-h-[268px]" onKeyDown={handleKeyDown}>
+                <div role="grid" aria-label={messages.monthName(month.getFullYear(), month.getMonth() + 1)} className="min-h-[268px]" onKeyDown={handleKeyDown}>
                   <div role="row" className="mb-2 grid grid-cols-7">
-                    {WEEKDAYS.map((name) => (
-                      <div key={name} role="columnheader" aria-label={`${name}요일`} className="py-1 text-center text-xs font-medium text-fg-subtle">
+                    {messages.weekdays.map((name, weekday) => (
+                      <div key={weekday} role="columnheader" aria-label={messages.weekdayNames[weekday]} className="py-1 text-center text-xs font-medium text-fg-subtle">
                         {name}
                       </div>
                     ))}
@@ -166,6 +169,7 @@ interface DayCellProps extends Pick<CalendarProps, "from" | "rules" | "initialFo
 }
 
 function DayCell({ day, from, to, rules, isOutside, isFocused, initialFocusRef, onPress }: DayCellProps) {
+  const messages = useMessages();
   const isFrom = Boolean(from && isSameDay(day, from));
   const isTo = Boolean(to && isSameDay(day, to));
   const isEdge = isFrom || isTo;
@@ -181,7 +185,7 @@ function DayCell({ day, from, to, rules, isOutside, isFocused, initialFocusRef, 
         ref={isTabStop ? initialFocusRef : undefined}
         type="button"
         tabIndex={isTabStop ? 0 : -1}
-        aria-label={`${format(day, "yyyy년 M월 d일")} ${WEEKDAYS[day.getDay()]}요일`}
+        aria-label={messages.dayName(day.getFullYear(), day.getMonth() + 1, day.getDate(), day.getDay())}
         aria-current={isToday(day) ? "date" : undefined}
         aria-disabled={isDisabled || undefined}
         onClick={onPress}

@@ -15,7 +15,7 @@ export interface EditableTextProps {
   "aria-label": string;
   /**
    * 보기 상태 버튼의 접근성 이름. 보이는 글자를 포함해야 한다(WCAG 2.5.3).
-   * @default `${aria-label}: ${value 또는 placeholder}, 수정`
+   * @default `${aria-label}: ${value 또는 placeholder}, edit`
    */
   viewLabel?: string;
   /** 값이 비었을 때 보이는 글자(예: "가수 추가"). 편집 중 빈 입력칸에도 보인다. 값이 빌 수 있으면 꼭 준다 — 없으면 누를 글자가 없다. */

@@ -48,6 +48,25 @@ describe("rpg의 16px 글자", () => {
     } finally { await page.close(); }
   }, 60000);
 
+  it("컬럼 프리셋의 영어 이름이 버튼 안에서 한 줄로 보인다", async () => {
+    const page = await fixture.browser.newPage({ viewport: { width: 1000, height: 800 }, reducedMotion: "reduce" });
+    try {
+      await page.goto(`${fixture.base}tests/fixtures/theme-fit.html`);
+      await page.waitForSelector("[data-ready]");
+      const presets = await page.locator('[data-case="영어 프리셋"]').evaluate(async (root) => {
+        document.documentElement.dataset.theme = "rpg";
+        await document.fonts.load(getComputedStyle(root).font, "Preset");
+        return [...root.querySelectorAll("button[aria-pressed]")].map((button) => {
+          const range = document.createRange();
+          range.selectNodeContents(button);
+          const text = range.getBoundingClientRect();
+          return { name: button.textContent, fits: text.height <= button.clientHeight && button.scrollWidth <= button.clientWidth };
+        });
+      });
+      expect(presets).toEqual([1, 2, 3].map((num) => ({ name: `Preset ${num}`, fits: true })));
+    } finally { await page.close(); }
+  }, 60000);
+
   it("좁은 화면의 검색 필터에서 날짜 범위의 두 칸이 시트 안에 들어간다", async () => {
     const page = await fixture.browser.newPage({ viewport: { width: 360, height: 640 }, reducedMotion: "reduce" });
     try {

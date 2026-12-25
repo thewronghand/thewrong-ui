@@ -9,6 +9,7 @@ import {
 
 import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 import { getInitials } from "./initials";
 
@@ -108,6 +109,7 @@ export interface AvatarGroupProps extends ComponentPropsWithoutRef<"div"> {
  */
 export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(
   ({ children, max, size = "medium", className, ...props }, ref) => {
+    const messages = useMessages();
     const avatars = Children.toArray(children);
     const visible = max === undefined ? avatars : avatars.slice(0, max);
     const hiddenCount = avatars.length - visible.length;
@@ -127,7 +129,7 @@ export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(
           <span
             {...slot("avatar-count", { size })}
             role="img"
-            aria-label={`외 ${hiddenCount}명`}
+            aria-label={messages.moreAvatars(hiddenCount)}
             className={cn(
               "relative inline-flex shrink-0 items-center justify-center rounded-circle bg-bg-muted font-medium text-fg-default",
               SIZE_CLASS[size],

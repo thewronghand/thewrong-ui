@@ -4,6 +4,7 @@ import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react
 import { slot } from "@/components/_shared/slot";
 import { STATUS_WEAK_CLASS, type StatusColor } from "@/components/_shared/status-color";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 export type ChipSize = "mini" | "small" | "medium";
 
@@ -32,7 +33,7 @@ export interface ChipProps
   onSelectedChange?: (selected: boolean) => void;
   /** 지정하면 제거 버튼을 보인다. */
   onRemove?: () => void;
-  /** 제거 버튼의 이름. children이 글자가 아니면 직접 준다. @default "{글자} 제거" */
+  /** 제거 버튼의 이름. children이 글자가 아니면 직접 준다. @default "Remove {글자}" */
   removeLabel?: string;
   /** @default false */
   disabled?: boolean;
@@ -68,6 +69,7 @@ export const Chip = forwardRef<HTMLSpanElement, ChipProps>(
     },
     ref,
   ) => {
+    const messages = useMessages();
     const isSelectable = selected !== undefined || onSelectedChange !== undefined;
     const content = (
       <>
@@ -112,7 +114,7 @@ export const Chip = forwardRef<HTMLSpanElement, ChipProps>(
           <button
             {...slot("chip-remove")}
             type="button"
-            aria-label={removeLabel ?? (typeof children === "string" ? `${children} 제거` : "제거")}
+            aria-label={removeLabel ?? (typeof children === "string" ? messages.removeItem(children) : messages.remove)}
             disabled={disabled}
             onClick={onRemove}
             className={cn(

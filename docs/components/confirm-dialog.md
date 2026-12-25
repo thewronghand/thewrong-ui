@@ -39,10 +39,10 @@ import { ConfirmDialog, useConfirm } from "@thewrong/ui/confirm-dialog";
 | `title` (필수) | `string` |  | 하는 일. "프로젝트 삭제"처럼 적는다. |
 | `description` (필수) | `ReactNode` |  | 누르면 어떻게 되는지. 글 안의 `\n`에서 줄을 바꾼다. |
 | `confirmLabel` (필수) | `string` |  | 실행 버튼의 글. "확인"보다 "삭제"나 "버리고 닫기"처럼 하는 일을 적는다. |
-| `cancelLabel` | `string` | `"취소"` | 그만두는 버튼의 글. |
+| `cancelLabel` | `string` | `"Cancel"` | 그만두는 버튼의 글. |
 | `variant` | `"danger" \| "primary"` | `"danger"` | 실행 버튼의 색. 잃는 것이 없으면 `primary`를 준다. |
 | `onConfirm` | `() => void \| Promise<unknown>` |  | 실행 버튼을 누르면 할 일. Promise를 돌려주면 끝날 때까지 버튼이 로딩으로 바뀌고 창을 닫을 수 없다. 실패하면 닫지 않고 `errorMessage`를 보인다. |
-| `errorMessage` | `string \| ((error: unknown) => string)` | `"처리하지 못했습니다. 다시 시도해 주세요."` | `onConfirm`이 실패했을 때 보일 글. 오류마다 다르게 하려면 함수를 준다. |
+| `errorMessage` | `string \| ((error: unknown) => string)` | `"That didn't work. Please try again."` | `onConfirm`이 실패했을 때 보일 글. 오류마다 다르게 하려면 함수를 준다. |
 
 ## 함수와 값
 
@@ -75,10 +75,10 @@ return <>{dialog}<Button onClick={close}>닫기</Button></>;
 | `title` (필수) | `string` |  | 하는 일. "프로젝트 삭제"처럼 적는다. |
 | `description` (필수) | `ReactNode` |  | 누르면 어떻게 되는지. 글 안의 `\n`에서 줄을 바꾼다. |
 | `confirmLabel` (필수) | `string` |  | 실행 버튼의 글. "확인"보다 "삭제"나 "버리고 닫기"처럼 하는 일을 적는다. |
-| `cancelLabel` | `string` | `"취소"` | 그만두는 버튼의 글. |
+| `cancelLabel` | `string` | `"Cancel"` | 그만두는 버튼의 글. |
 | `variant` | `"danger" \| "primary"` | `"danger"` | 실행 버튼의 색. 잃는 것이 없으면 `primary`를 준다. |
 | `onConfirm` | `() => void \| Promise<unknown>` |  | 실행 버튼을 누르면 할 일. Promise를 돌려주면 끝날 때까지 버튼이 로딩으로 바뀌고 창을 닫을 수 없다. 실패하면 닫지 않고 `errorMessage`를 보인다. |
-| `errorMessage` | `string \| ((error: unknown) => string)` | `"처리하지 못했습니다. 다시 시도해 주세요."` | `onConfirm`이 실패했을 때 보일 글. 오류마다 다르게 하려면 함수를 준다. |
+| `errorMessage` | `string \| ((error: unknown) => string)` | `"That didn't work. Please try again."` | `onConfirm`이 실패했을 때 보일 글. 오류마다 다르게 하려면 함수를 준다. |
 
 ### ConfirmHandle
 

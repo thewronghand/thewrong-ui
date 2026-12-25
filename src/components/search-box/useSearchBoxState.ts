@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 
+import { useMessages } from "@/locale/context";
 import { parseDateRangeValue } from "./parseDateRange";
 import type { SearchField, SearchValues } from "./types";
 
@@ -27,6 +28,7 @@ export function useSearchBoxState({
   onSearch,
   onClear,
 }: UseSearchBoxStateArgs) {
+  const messages = useMessages();
   const [draft, setDraft] = useState<SearchValues>(() =>
     syncDraft(fields, values),
   );
@@ -72,7 +74,7 @@ export function useSearchBoxState({
       if (f.hidden || f.type !== "dateRange") continue;
       const { from, to } = parseDateRangeValue(draft[f.key] ?? "");
       if (from && to && from > to) {
-        toast.error(`${f.label} 종료일이 시작일보다 빠를 수 없어요`);
+        toast.error(messages.endBeforeStart(f.label));
         return false;
       }
     }

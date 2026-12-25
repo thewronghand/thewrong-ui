@@ -1,5 +1,6 @@
 import { useState, type RefObject } from "react";
 
+import { useMessages } from "@/locale/context";
 import { Calendar } from "./Calendar";
 import { createDateRules, formatDate, parseDate, type DateLimits } from "./calendar-date";
 import { Picker, type PickerProps } from "./Picker";
@@ -23,10 +24,11 @@ export interface DatePickerProps extends PickerProps, DateLimits {
  * ```
  */
 export function DatePicker({ value, onValueChange, min, max, isDateDisabled, ...props }: DatePickerProps) {
+  const messages = useMessages();
   return (
     <Picker
       {...props}
-      title="날짜 선택"
+      title={messages.chooseDate}
       content={({ close, apply, initialFocusRef }) => (
         <DatePickerBody
           initialValue={value}

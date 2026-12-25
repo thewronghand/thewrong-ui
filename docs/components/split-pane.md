@@ -52,7 +52,7 @@ import { SplitPane } from "@thewrong/ui/split-pane";
 | `minPanelSize` | `number` | `160` | 칸의 최소 크기(px). |
 | `maxPanelSize` | `number` |  | 칸의 최대 크기(px). 생략하면 본문의 최소 크기만 남기고 늘어난다. |
 | `minMainSize` | `number` | `160` | 본문에 남길 최소 크기(px). 칸의 최소 크기까지 지킬 수 없을 만큼 좁으면 본문이 더 줄어든다. |
-| `handleLabel` | `string` | `"크기 조절"` | 경계의 이름. 스크린리더가 읽는다. 무엇의 크기인지 적는다. |
+| `handleLabel` | `string` | `"Resize"` | 경계의 이름. 스크린리더가 읽는다. 무엇의 크기인지 적는다. |
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
 

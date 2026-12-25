@@ -101,7 +101,7 @@ serializeDateRangeValue(from: string, to: string): string
 
 ### DEFAULT_DATE_RANGE_PRESETS
 
-기본 4종 프리셋 — 전일 / 당일 / 당월 / 전월. 호출 시점의 날짜 기준으로 계산.
+기본 4종 프리셋 — 전일 / 당일 / 당월 / 전월. 호출 시점의 날짜 기준으로 계산. 글은 `LocaleProvider`를 따른다.
 
 ```ts
 DEFAULT_DATE_RANGE_PRESETS: DateRangePreset[]

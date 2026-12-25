@@ -5,6 +5,7 @@ import { Button } from "@/components/button";
 import { DateInput } from "@/components/date-input";
 import { DatePicker, DateRangePicker, MonthPicker } from "@/components/date-picker";
 import { Field } from "@/components/field";
+import { LocaleProvider, ko } from "@/components/locale-provider";
 import { Modal } from "@/components/modal";
 import { MonthRangePicker } from "@/components/month-range-picker";
 import { TimeInput, TimePicker } from "@/components/time-picker";
@@ -111,4 +112,4 @@ function Page() {
   );
 }
 
-createRoot(document.getElementById("root")!).render(<Page />);
+createRoot(document.getElementById("root")!).render(<LocaleProvider messages={ko}><Page /></LocaleProvider>);

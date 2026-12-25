@@ -1,11 +1,12 @@
 import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 /** `sm`·`md`·`lg`는 이전 이름이다. 새 코드는 `small`·`medium`·`large`를 쓴다. */
 export type SpinnerSize = "small" | "medium" | "large" | "sm" | "md" | "lg";
 
 export interface LoadingSpinnerProps {
-  /** 스피너 아래 문구. 빈 문자열이면 그리지 않는다. */
+  /** 스피너 아래 문구. 빈 문자열이면 그리지 않는다. @default "Loading…" */
   message?: string;
   /** 스피너 크기. @default "medium" */
   size?: SpinnerSize;
@@ -64,10 +65,12 @@ export function Spinner({ size = "medium" }: { size?: SpinnerSize }) {
  * ```
  */
 export function LoadingSpinner({
-  message = "데이터를 불러오는 중이에요...",
+  message: givenMessage,
   size = "medium",
   className = "",
 }: LoadingSpinnerProps) {
+  const messages = useMessages();
+  const message = givenMessage ?? messages.loadingData;
   return (
     <div
       {...slot("loading-spinner")}

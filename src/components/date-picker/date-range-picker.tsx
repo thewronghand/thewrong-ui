@@ -1,6 +1,7 @@
 import { isBefore } from "date-fns";
 import { useState, type RefObject } from "react";
 
+import { useMessages } from "@/locale/context";
 import { Calendar } from "./Calendar";
 import { createDateRules, formatDate, parseDate, type DateLimits } from "./calendar-date";
 import { extendRange } from "./extend-range";
@@ -25,10 +26,11 @@ export interface DateRangePickerProps extends PickerProps, DateLimits {
  * `isDateDisabled`는 시작과 끝으로 고르는 것만 막는다. 기간 사이에 낀 날까지 막아야 하면 `onValueChange`에서 확인한다.
  */
 export function DateRangePicker({ value, onValueChange, min, max, isDateDisabled, ...props }: DateRangePickerProps) {
+  const messages = useMessages();
   return (
     <Picker
       {...props}
-      title="기간 선택"
+      title={messages.chooseDates}
       content={({ close, apply, isMobile, initialFocusRef }) => (
         <DateRangeBody
           value={value}

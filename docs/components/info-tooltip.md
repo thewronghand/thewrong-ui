@@ -35,7 +35,7 @@ import { InfoTooltip } from "@thewrong/ui/info-tooltip";
 |---|---|---|---|
 | `content` (필수) | `ReactNode` |  | 도움말 내용. 강조나 줄바꿈을 넣을 수 있다. 버튼이나 링크는 누를 수 없으므로 넣지 않는다(필요하면 `Popover`). 닫혀 있어도 읽히도록 숨긴 사본을 함께 그리므로 `id`를 넣지 않는다. |
 | `position` | `"top" \| "bottom" \| "left" \| "right"` | `"top"` | 뜨는 방향. 공간이 부족하면 반대편으로 바뀐다. |
-| `aria-label` | `string` | `"도움말"` | 물음표의 이름. 한 화면에 여럿이면 "정산 주기 도움말"처럼 무엇의 도움말인지 적는다. |
+| `aria-label` | `string` | `"Help"` | 물음표의 이름. 한 화면에 여럿이면 "정산 주기 도움말"처럼 무엇의 도움말인지 적는다. |
 
 ## 테마로 바꿀 수 있는 자리
 

@@ -7,6 +7,7 @@ import { Picker, type PickerProps } from "@/components/date-picker/Picker";
 import { PickerActions } from "@/components/date-picker/picker-parts";
 import { Select, type SelectTriggerRef } from "@/components/select";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 import {
   formatDigitStream,
   formatTime,
@@ -38,7 +39,7 @@ export interface TimeInputProps {
   precision: TimePrecision;
   /** 입력 id. 생략하면 자동으로 만들고, `Field` 안에서는 라벨과 자동으로 연결된다. */
   id?: string;
-  /** 접근성 이름. `Field` 안에서는 생략하면 Field의 라벨을 쓴다. @default "시간" */
+  /** 접근성 이름. `Field` 안에서는 생략하면 Field의 라벨을 쓴다. @default "Time" */
   "aria-label"?: string;
   /** 빈 칸 안내. 기본은 `00:00` 또는 `00:00:00`. */
   placeholder?: string;
@@ -62,10 +63,11 @@ export interface TimeInputProps {
 
 /** 버튼을 눌러 시·분 또는 시·분·초를 고른다. 모바일에서는 바텀시트로 열린다. */
 export function TimePicker({ value, onValueChange, precision, ...props }: TimePickerProps) {
+  const messages = useMessages();
   return (
     <Picker
       {...props}
-      title="시간 선택"
+      title={messages.chooseTime}
       // 포커스를 받으면 목록이 바로 펼쳐지므로 열 때 옮기지 않는다.
       movesFocus={false}
       content={({ close, apply }) => (
@@ -88,6 +90,7 @@ interface TimePanelProps {
 }
 
 function TimePanel({ initialValue, precision, onClose, onApply }: TimePanelProps) {
+  const messages = useMessages();
   const [pending, setPending] = useState(() => parseTime(initialValue));
   const time = normalizeTime(pending, precision);
   const [openUnit, setOpenUnit] = useState<string | null>(null);
@@ -114,11 +117,13 @@ function TimePanel({ initialValue, precision, onClose, onApply }: TimePanelProps
   const unit = (
     key: keyof PendingTime,
     label: string,
+    placeholder: string,
     max: number,
     ref: RefObject<SelectTriggerRef | null>,
   ) => (
     <TimeUnitSelect
       label={label}
+      placeholder={placeholder}
       value={pending[key]}
       max={max}
       open={openUnit === key}
@@ -139,9 +144,9 @@ function TimePanel({ initialValue, precision, onClose, onApply }: TimePanelProps
           precision === "second" ? "grid-cols-3" : "grid-cols-2",
         )}
       >
-        {unit("hour", "시간", 23, hourRef)}
-        {unit("minute", "분", 59, minuteRef)}
-        {precision === "second" && unit("second", "초", 59, secondRef)}
+        {unit("hour", messages.hour, "HH", 23, hourRef)}
+        {unit("minute", messages.minute, "MM", 59, minuteRef)}
+        {precision === "second" && unit("second", messages.second, "SS", 59, secondRef)}
       </div>
       <PickerActions
         onClose={onClose}
@@ -155,6 +160,7 @@ function TimePanel({ initialValue, precision, onClose, onApply }: TimePanelProps
 
 function TimeUnitSelect({
   label,
+  placeholder,
   value,
   max,
   open,
@@ -163,6 +169,7 @@ function TimeUnitSelect({
   inputRef,
 }: {
   label: string;
+  placeholder: string;
   value: string;
   max: number;
   open: boolean;
@@ -176,7 +183,6 @@ function TimeUnitSelect({
   }));
   if (value && !options.some((option) => option.value === value))
     options.push({ value, label: value });
-  const placeholder = label === "시간" ? "HH" : label === "분" ? "MM" : "SS";
   return (
     <Select
       size="small"
@@ -220,9 +226,10 @@ export function TimeInput({
   "aria-invalid": ariaInvalid,
   "data-rhf-invalid": dataRHFInvalid,
 }: TimeInputProps) {
+  const messages = useMessages();
   const { controlProps } = useFieldControl({
     id,
-    label: "시간",
+    label: messages.time,
     isLabelVisible: false,
     "aria-label": ariaLabel,
     "aria-describedby": ariaDescribedBy,
@@ -269,7 +276,7 @@ export function TimeInput({
       >
         <button
           type="button"
-          aria-label={`${ariaLabel ?? "시간"} 선택`}
+          aria-label={messages.chooseItem(ariaLabel ?? messages.time)}
           data-field-affordance="true"
           className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded text-fg-subtle transition-colors hover:bg-bg-subtle hover:text-fg-default"
         >

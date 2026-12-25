@@ -22,7 +22,7 @@ export interface PaginatedMiniTableProps<T> extends MiniTableProps<T> {
   hasNextPage?: boolean;
   /** 전체 건수. */
   totalElements?: number;
-  /** "총 N건" 노출 여부. 통계 카드 디폴트는 노출 안 함. @default false */
+  /** 전체 개수 노출 여부. 통계 카드 디폴트는 노출 안 함. @default false */
   showTotalCount?: boolean;
   /** 페이지 점프 입력 + 키보드 가이드. 통계 카드 디폴트는 노출 안 함. @default false */
   enablePageJump?: boolean;

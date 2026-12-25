@@ -24,6 +24,7 @@ import {
   ACTION_TOAST_PRIORITY,
 } from "@/lib/overlay-stack";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 const ACTION_TOAST_ID = "action-toast-singleton";
 
@@ -220,6 +221,7 @@ function ActionToastView({
   backdrop,
   className,
 }: ActionToastViewProps) {
+  const messages = useMessages();
   const isMobile = useIsMobile();
   const { isStill, seconds } = useThemedMotion();
 
@@ -339,7 +341,7 @@ function ActionToastView({
       type="button"
       onClick={handleClose}
       className="ml-1 shrink-0 text-fg-toast-muted hover:text-fg-toast-hover transition-colors cursor-pointer"
-      aria-label="닫기"
+      aria-label={messages.close}
     >
       <CircleX
         className={iconSizeClass}
@@ -436,7 +438,7 @@ function ActionToastView({
         role="alertdialog"
         data-ui-action-toast=""
         aria-modal={backdrop ? "true" : undefined}
-        aria-label="확인이 필요한 알림"
+        aria-label={messages.actionNeeded}
         aria-describedby={messageId}
       >
         {input ? (

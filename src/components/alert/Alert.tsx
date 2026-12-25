@@ -5,6 +5,7 @@ import { slot } from "@/components/_shared/slot";
 import { STATUS_TEXT_CLASS, STATUS_WEAK_CLASS, type StatusColor } from "@/components/_shared/status-color";
 import { cn } from "@/lib/utils";
 import type { CustomVariant } from "@/theme";
+import { useMessages } from "@/locale/context";
 
 export type AlertColor = "neutral" | "success" | "warning" | "error" | "info" | CustomVariant<"alert">;
 type BuiltInColor = Exclude<StatusColor, "primary">;
@@ -30,7 +31,7 @@ export interface AlertProps extends Omit<ComponentPropsWithoutRef<"div">, "title
   actions?: ReactNode;
   /** 지정하면 닫기 버튼을 보인다. 숨기는 일은 호출부가 한다. */
   onClose?: () => void;
-  /** @default "닫기" */
+  /** @default "Close" */
   closeLabel?: string;
 }
 
@@ -49,7 +50,8 @@ export interface AlertProps extends Omit<ComponentPropsWithoutRef<"div">, "title
  * ```
  */
 export const Alert = forwardRef<HTMLDivElement, AlertProps>(
-  ({ color = "info", title, children, icon, actions, onClose, closeLabel = "닫기", className, ...props }, ref) => {
+  ({ color = "info", title, children, icon, actions, onClose, closeLabel, className, ...props }, ref) => {
+    const messages = useMessages();
     // 테마가 더한 색은 neutral 모양 위에 테마의 규칙을 얹는다.
     const look: BuiltInColor = color in ICON ? (color as BuiltInColor) : "neutral";
     const Icon = ICON[look];
@@ -75,7 +77,7 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
           <button
             {...slot("alert-close")}
             type="button"
-            aria-label={closeLabel}
+            aria-label={closeLabel ?? messages.close}
             onClick={onClose}
             className="-m-1 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-control-mini text-fg-muted outline-none hover:text-fg-default focus-visible:ring-button focus-visible:ring-focus-primary"
           >

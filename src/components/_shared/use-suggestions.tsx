@@ -14,6 +14,7 @@ import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { FloatingPortal } from "@/components/_shared/floating-portal";
 import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 export interface SuggestionOption {
   value: string;
@@ -45,6 +46,7 @@ interface UseSuggestionsOptions {
  * `Autocomplete`와 `TagInput`이 함께 쓴다.
  */
 export function useSuggestions({ options, disabled = false, loading = false, emptyMessage, onSelect }: UseSuggestionsOptions) {
+  const messages = useMessages();
   const [wantsOpen, setWantsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const listRef = useRef<Array<HTMLElement | null>>([]);
@@ -140,7 +142,7 @@ export function useSuggestions({ options, disabled = false, loading = false, emp
         ))}
         {options.length === 0 && (
           <div role="option" aria-disabled="true" aria-selected="false" className="px-2.5 py-2 text-fg-muted">
-            {loading ? "불러오는 중입니다" : emptyMessage}
+            {loading ? messages.loadingList : emptyMessage}
           </div>
         )}
       </div>

@@ -41,7 +41,7 @@ import { AppShell } from "@thewrong/ui/app-shell";
 | `open` | `boolean` |  | 모바일 메뉴 열림(제어). |
 | `defaultOpen` | `boolean` | `false` |  |
 | `onOpenChange` | `(open: boolean) => void` |  |  |
-| `navigationLabel` | `string` | `"메뉴"` | 모바일 메뉴 패널과 여는 버튼의 이름. |
+| `navigationLabel` | `string` | `"Menu"` | 모바일 메뉴 패널과 여는 버튼의 이름. |
 | `className` | `string` |  | 바깥 틀에 병합하는 클래스. |
 | `mainClassName` | `string` |  | 본문(`<main>`)에 병합하는 클래스. 기본 안쪽 여백을 바꿀 때 쓴다. |
 

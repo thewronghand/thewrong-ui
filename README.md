@@ -91,7 +91,7 @@ They work with a keyboard and in Windows high contrast mode. In Next.js you can 
 
 This started as one person's library for side projects, and it still is one. You're welcome to use it. A few things to know first:
 
-- **Some built-in text is Korean.** You'll see it in the calendar's weekday names, the table's page controls and loading message, the empty message in Select, some button labels and placeholders, and many screen reader labels. Props can change some of it, but not all of it yet. The page controls can't be translated, for one.
+- **Built-in text comes in English and Korean.** That's the calendar's weekday names, the table's page controls, empty messages and screen reader labels. It's English unless you wrap your app in `LocaleProvider`. To use another language, [pass in your own text](https://github.com/thewronghand/thewrong-ui/blob/main/docs/components/locale-provider.md).
 - **The written docs and command-line messages are in Korean.** On the demo site, the menus and examples are in English, but the component descriptions, usage notes and prop tables are Korean too.
 - **Types are ESM only.** Set `moduleResolution` to `"bundler"` or `"nodenext"`. `require` works at runtime, without types.
 - **It's 0.x.** Things can change between minor versions. The [changelog](https://github.com/thewronghand/thewrong-ui/blob/main/CHANGELOG.md) (in Korean) lists what to update in your app.

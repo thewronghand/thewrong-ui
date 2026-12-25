@@ -1,6 +1,7 @@
 import { Check } from "@/components/_shared/icons";
 
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 interface Props {
   value: boolean;
@@ -16,6 +17,7 @@ interface Props {
  * - 활성: 파란 체크 + 파란 라벨
  */
 export function ExactMatchToggle({ value, onChange, size }: Props) {
+  const messages = useMessages();
   const isMini = size === "mini";
   const labelText = isMini ? "text-xs" : "text-sm";
   const iconSize = isMini ? "h-3.5 w-3.5" : "h-4 w-4";
@@ -39,7 +41,7 @@ export function ExactMatchToggle({ value, onChange, size }: Props) {
       <span
         className={cn(labelText, "font-medium transition-colors", value ? "text-primary-fg" : "text-fg-subtle")}
       >
-        완전일치
+        {messages.exactMatch}
       </span>
     </label>
   );

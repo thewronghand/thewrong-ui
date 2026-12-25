@@ -4,6 +4,7 @@ import { ChevronDown, ChevronLeft, ChevronRight } from "@/components/_shared/ico
 import { slot } from "@/components/_shared/slot";
 import { Button } from "@/components/button";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 /** 날짜와 월 칸의 포커스 링. 옆 칸의 띠에 가려지지 않게 앞으로 올린다. */
 export const CELL_FOCUS = "focus-visible:z-20 focus-visible:outline-hidden focus-visible:ring-button focus-visible:ring-focus-primary";
@@ -30,8 +31,9 @@ export function useCellFocus() {
 }
 
 interface PanelHeaderProps {
-  /** 넘기는 단위. "달"이나 "해". */
-  unit: string;
+  /** 넘기는 버튼의 이름. */
+  previousLabel: string;
+  nextLabel: string;
   /** 지금 보이는 달이나 해. */
   label: string;
   /** 주면 label이 버튼이 된다. 달력에서 월 고르기를 여닫는 데 쓴다. */
@@ -44,12 +46,12 @@ interface PanelHeaderProps {
 }
 
 /** 이전·다음 버튼과 그 사이의 제목. */
-export function PanelHeader({ unit, label, toggle, onPrev, onNext, canPrev = true, canNext = true }: PanelHeaderProps) {
+export function PanelHeader({ previousLabel, nextLabel, label, toggle, onPrev, onNext, canPrev = true, canNext = true }: PanelHeaderProps) {
   // 버튼으로 넘겨도 바뀐 달을 읽어 준다.
   const text = <span aria-live="polite">{label}</span>;
   return (
     <div className="mb-4 flex h-8 items-center justify-between">
-      <NavigationButton label={`이전 ${unit}`} icon={<ChevronLeft className="h-4 w-4" />} onClick={onPrev} isEnabled={canPrev} />
+      <NavigationButton label={previousLabel} icon={<ChevronLeft className="h-4 w-4" />} onClick={onPrev} isEnabled={canPrev} />
       {toggle ? (
         <button
           type="button"
@@ -67,7 +69,7 @@ export function PanelHeader({ unit, label, toggle, onPrev, onNext, canPrev = tru
       ) : (
         <div className="text-sm font-semibold text-fg-default">{text}</div>
       )}
-      <NavigationButton label={`다음 ${unit}`} icon={<ChevronRight className="h-4 w-4" />} onClick={onNext} isEnabled={canNext} />
+      <NavigationButton label={nextLabel} icon={<ChevronRight className="h-4 w-4" />} onClick={onNext} isEnabled={canNext} />
     </div>
   );
 }
@@ -95,13 +97,14 @@ function NavigationButton({ label, icon, onClick, isEnabled }: { label: string; 
 
 /** 닫기와 적용 버튼. */
 export function PickerActions({ onClose, onApply, disabled, applyIcon }: { onClose: () => void; onApply: () => void; disabled?: boolean; applyIcon?: ReactNode }) {
+  const messages = useMessages();
   return (
     <div className="mt-6 flex justify-end gap-2">
       <Button size="small" variant="tertiary" appearance="transparent" onClick={onClose}>
-        닫기
+        {messages.close}
       </Button>
       <Button size="small" disabled={disabled} leadingIcon={applyIcon} onClick={onApply}>
-        적용
+        {messages.apply}
       </Button>
     </div>
   );

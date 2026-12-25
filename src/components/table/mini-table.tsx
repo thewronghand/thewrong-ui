@@ -3,6 +3,7 @@ import { forwardRef, useMemo, useRef } from "react";
 import { slot } from "@/components/_shared/slot";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 import { TableStatus } from "./components/TableStatus";
 import { useFillEmptyRows } from "./hooks/useFillEmptyRows";
@@ -83,12 +84,13 @@ export const MiniTable = forwardRef<
 >(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (props: MiniTableProps<any>, ref: React.ForwardedRef<HTMLDivElement>) => {
+    const messages = useMessages();
     const {
       data,
       columns,
       loading = false,
       isFetching = false,
-      emptyMessage = "데이터가 없어요",
+      emptyMessage,
       errorMessage,
       onRetry,
       rowHeight,
@@ -151,7 +153,7 @@ export const MiniTable = forwardRef<
           data-testid={testId}
           {...restProps}
         >
-          <LoadingSpinner message="데이터를 불러오는 중이에요..." className="min-h-0" />
+          <LoadingSpinner className="min-h-0" />
         </div>
       );
     }
@@ -185,7 +187,7 @@ export const MiniTable = forwardRef<
               className="ui-scrollbar overflow-x-auto overflow-y-hidden flex-1 bg-bg-page"
             >
               {data.length === 0 ? (
-                <TableStatus emptyMessage={emptyMessage} errorMessage={errorMessage} onRetry={onRetry} />
+                <TableStatus emptyMessage={emptyMessage ?? messages.noData} errorMessage={errorMessage} onRetry={onRetry} />
               ) : (
                 <table
                   {...slot("table", { variant, size })}

@@ -43,7 +43,7 @@ PaginatedTable은 이 컴포넌트를 wrap해서 footer(Pagination/PageJump/Page
 | `data` (필수) | `T[]` |  | 테이블에 표시할 데이터 배열 |
 | `columns` (필수) | `TableColumn<T>[]` |  | 컬럼 정의 배열. 평면 `TableColumn`만 받는다(legacy/accordion 호환). 컬럼 그룹은 `Table` 컴포넌트에 `columnGroups` prop으로 별도 전달. |
 | `fillEmptyRows` | `boolean` | `true` | 마지막 페이지 등 행이 부족할 때 빈 행으로 채워서 테이블 높이 유지 |
-| `totalElements` | `number` |  | 총 항목 수 — 본문 아래 우하단에 "총 N건" 자동 표기. `footerSlot`이 함께 주어지면 footerSlot이 우선되고 이 값은 무시된다. |
+| `totalElements` | `number` |  | 총 항목 수 — 본문 오른쪽 아래에 보인다. `footerSlot`이 함께 주어지면 footerSlot이 우선되고 이 값은 무시된다. |
 | `footerSlot` | `ReactNode` |  | 테이블 본문 아래에 렌더링할 추가 영역. PaginatedTable이 페이지네이션 footer를 주입할 때 사용. 주어지면 `totalElements` 기반 기본 footer는 그려지지 않는다. |
 | `columnGroups` | `TableColumnGroupMeta[]` |  | 컬럼 그룹 메타 — thead 상단에 그룹 헤더(colSpan)를 그리고, 컬럼 프리셋이 그룹 단위로 순서/숨김을 다루게 한다. 옵션 2 정책: 그룹은 묶음 고정(내부 컬럼 customization 불가). |
 | `collapsedGroupKeys` | `string[]` |  | 접힌 그룹의 키. 주면 호출부가 접힘을 관리한다. 컬럼 프리셋에는 저장되지 않는다. |
@@ -58,7 +58,7 @@ PaginatedTable은 이 컴포넌트를 wrap해서 footer(Pagination/PageJump/Page
 | `size` | `"small" \| "medium" \| "large"` | `'medium'` | 테이블 크기 |
 | `loading` | `boolean` | `false` | 로딩 상태 — 본문 전체를 스피너로 대체. 첫 fetch에 사용. |
 | `height` | `string \| number` |  | 테이블 높이 (가상화 시 필수) |
-| `emptyMessage` | `string` | `"데이터가 없어요"` | 빈 상태 메시지 |
+| `emptyMessage` | `string` | `"No data"` | 빈 상태 메시지 |
 | `maxHeight` | `string \| number` |  | 테이블 최대 높이 |
 | `data-testid` | `string` |  | 테스트 ID (data-testid) |
 | `rowHeight` | `number` |  | 행 높이 (px, 일반 테이블용) |
@@ -102,11 +102,11 @@ Table 본체 로직(헤더 정렬·리사이즈·grip, 본문 스트라이프·�
 | `pageSize` | `number` |  | 현재 페이지 사이즈 |
 | `pageSizeOptions` | `number[]` | `[30, 50, 100]` | 선택 가능한 페이지 사이즈 옵션 |
 | `onPageSizeChange` | `(pageSize: number) => void` |  | 페이지 사이즈 변경 핸들러 (값이 있어야 셀렉터 노출) |
-| `totalElements` | `number` |  | 총 항목 수 — footer에 "총 N건" 표기. |
+| `totalElements` | `number` |  | 총 항목 수 — footer에 보인다. |
 | `hasPreviousPage` | `boolean` |  | 이전 페이지 존재 여부 (백엔드 메타필드 `hasPrevious`). 미지정 시 `currentPage > 1`로 자동 판정. |
 | `hasNextPage` | `boolean` |  | 다음 페이지 존재 여부 (백엔드 메타필드 `hasNext`). 미지정 시 `currentPage < totalPages`로 자동 판정. |
 | `enableKeyboardPagination` | `boolean` | `true` | Alt(Option) + ←/→로 이전/다음 페이지 네비게이션 활성화 실수 방지를 위해 modifier 키를 강제하고, 인풋/편집 요소 안에서는 무시해요. |
-| `showTotalCount` | `boolean` | `true` | footer 좌측 "총 N건" 표시. 대시보드 류 미리보기 카드에서 노이즈를 줄이고 싶을 때 false. |
+| `showTotalCount` | `boolean` | `true` | footer 왼쪽에 전체 개수를 보일지. 대시보드 류 미리보기 카드에서 노이즈를 줄이고 싶을 때 false. |
 | `enablePageJump` | `boolean` | `true` | 페이지 점프 입력(특정 페이지로 바로 이동) + 키보드 가이드 노출. false면 페이지네이션 바만 남아 가장 가벼운 UI가 됨 (대시보드 류 미리보기에 적합). |
 | `fillEmptyRows` | `boolean` | `true` | 마지막 페이지 등 행이 부족할 때 빈 행으로 채워서 테이블 높이 유지 |
 | `footerSlot` | `ReactNode` |  | 테이블 본문 아래에 렌더링할 추가 영역. PaginatedTable이 페이지네이션 footer를 주입할 때 사용. 주어지면 `totalElements` 기반 기본 footer는 그려지지 않는다. |
@@ -123,7 +123,7 @@ Table 본체 로직(헤더 정렬·리사이즈·grip, 본문 스트라이프·�
 | `size` | `"small" \| "medium" \| "large"` | `'medium'` | 테이블 크기 |
 | `loading` | `boolean` | `false` | 로딩 상태 — 본문 전체를 스피너로 대체. 첫 fetch에 사용. |
 | `height` | `string \| number` |  | 테이블 높이 (가상화 시 필수) |
-| `emptyMessage` | `string` | `"데이터가 없어요"` | 빈 상태 메시지 |
+| `emptyMessage` | `string` | `"No data"` | 빈 상태 메시지 |
 | `maxHeight` | `string \| number` |  | 테이블 최대 높이 |
 | `data-testid` | `string` |  | 테스트 ID (data-testid) |
 | `rowHeight` | `number` |  | 행 높이 (px, 일반 테이블용) |
@@ -208,7 +208,7 @@ PaginatedMiniTable — MiniTable + PaginationFooter.
 | `hasPreviousPage` | `boolean` |  | 이전 페이지가 있는지. 생략하면 현재 페이지로 계산한다. |
 | `hasNextPage` | `boolean` |  | 다음 페이지가 있는지. 생략하면 전체 페이지 수로 계산한다. |
 | `totalElements` | `number` |  | 전체 건수. |
-| `showTotalCount` | `boolean` | `false` | "총 N건" 노출 여부. 통계 카드 디폴트는 노출 안 함. |
+| `showTotalCount` | `boolean` | `false` | 전체 개수 노출 여부. 통계 카드 디폴트는 노출 안 함. |
 | `enablePageJump` | `boolean` | `false` | 페이지 점프 입력 + 키보드 가이드. 통계 카드 디폴트는 노출 안 함. |
 | `enableKeyboardPagination` | `boolean` | `false` | Alt + ←/→ 네비게이션. 통계 카드 디폴트는 비활성. |
 | `loading` | `boolean` |  | 처음 불러오는 중이면 표 대신 로딩을 보인다. |
@@ -247,7 +247,7 @@ InfiniteTable — 끝까지 내리면 다음 행을 불러오는 Table.
 | `size` | `"small" \| "medium" \| "large"` | `'medium'` | 테이블 크기 |
 | `loading` | `boolean` | `false` | 로딩 상태 — 본문 전체를 스피너로 대체. 첫 fetch에 사용. |
 | `height` | `string \| number` |  | 테이블 높이 (가상화 시 필수) |
-| `emptyMessage` | `string` | `"데이터가 없어요"` | 빈 상태 메시지 |
+| `emptyMessage` | `string` | `"No data"` | 빈 상태 메시지 |
 | `maxHeight` | `string \| number` |  | 테이블 최대 높이 |
 | `data-testid` | `string` |  | 테스트 ID (data-testid) |
 | `virtualized` | `boolean` | `false` | 화면에 보이는 행만 그린다. 행이 수백 개를 넘을 때 켠다. `height`나 `maxHeight`가 필요하고 `fillEmptyRows`는 꺼진다. |
@@ -269,7 +269,7 @@ InfiniteTable — 끝까지 내리면 다음 행을 불러오는 Table.
 | `onSortChange` | `(sort: ColumnSort \| null) => void` |  | 정렬 변경 핸들러. 서버 정렬 또는 controlled sort에서 호출한다. |
 | `initialSort` | `ColumnSort` |  | 비제어 모드의 초기 정렬 상태. sort를 지정하면 무시한다. |
 | `stickyHeader` | `boolean` | `false` | 스티키 헤더 여부 |
-| `totalElements` | `number` |  | 총 항목 수 — 본문 아래 우하단에 "총 N건" 자동 표기. `footerSlot`이 함께 주어지면 footerSlot이 우선되고 이 값은 무시된다. |
+| `totalElements` | `number` |  | 총 항목 수 — 본문 오른쪽 아래에 보인다. `footerSlot`이 함께 주어지면 footerSlot이 우선되고 이 값은 무시된다. |
 | `storageKey` | `string` |  | 컬럼 너비 저장 키 (localStorage 키, 저장 기능 활성화). `columnState`가 주어지면 무시된다. |
 | `columnState` | `TableColumnState` |  | 외부에서 제어하는 컬럼 상태 묶음(순서/숨김/너비 + 변경 핸들러). 주어지면 Table은 자체 상태를 만들지 않고 이 객체의 값을 사용한다. Table은 "프리셋"이라는 개념을 모르고, 컬럼 상태의 소스(useColumnPresets, URL state 등)는 외부가 관리한다. ColumnPresetSelector를 사용하려면 외부에서 같은 객체를 셀렉터에도 주입한다. |
 | `fillEmptyRows` | `boolean` | `true` | 마지막 페이지 등 행이 부족할 때 빈 행으로 채워서 테이블 높이 유지 |
@@ -338,7 +338,7 @@ MergedTable — 이어진 행의 같은 값을 세로로 합쳐 보이는 표.
 | `size` | `"small" \| "medium" \| "large"` | `'medium'` | 테이블 크기 |
 | `loading` | `boolean` | `false` | 로딩 상태 — 본문 전체를 스피너로 대체. 첫 fetch에 사용. |
 | `height` | `string \| number` |  | 테이블 높이 (가상화 시 필수) |
-| `emptyMessage` | `string` | `"데이터가 없어요"` | 빈 상태 메시지 |
+| `emptyMessage` | `string` | `"No data"` | 빈 상태 메시지 |
 | `maxHeight` | `string \| number` |  | 테이블 최대 높이 |
 | `data-testid` | `string` |  | 테스트 ID (data-testid) |
 | `hasNextPage` | `boolean` |  | 다음 페이지 존재 여부 (백엔드 메타필드 `hasNext`). 미지정 시 `currentPage < totalPages`로 자동 판정. |
@@ -360,7 +360,7 @@ MergedTable — 이어진 행의 같은 값을 세로로 합쳐 보이는 표.
 | `onSortChange` | `(sort: ColumnSort \| null) => void` |  | 정렬 변경 핸들러. 서버 정렬 또는 controlled sort에서 호출한다. |
 | `initialSort` | `ColumnSort` |  | 비제어 모드의 초기 정렬 상태. sort를 지정하면 무시한다. |
 | `stickyHeader` | `boolean` | `false` | 스티키 헤더 여부 |
-| `totalElements` | `number` |  | 총 항목 수 — footer에 "총 N건" 표기. |
+| `totalElements` | `number` |  | 총 항목 수 — footer에 보인다. |
 | `storageKey` | `string` |  | 컬럼 너비 저장 키 (localStorage 키, 저장 기능 활성화). `columnState`가 주어지면 무시된다. |
 | `columnState` | `TableColumnState` |  | 외부에서 제어하는 컬럼 상태 묶음(순서/숨김/너비 + 변경 핸들러). 주어지면 Table은 자체 상태를 만들지 않고 이 객체의 값을 사용한다. Table은 "프리셋"이라는 개념을 모르고, 컬럼 상태의 소스(useColumnPresets, URL state 등)는 외부가 관리한다. ColumnPresetSelector를 사용하려면 외부에서 같은 객체를 셀렉터에도 주입한다. |
 | `fillEmptyRows` | `boolean` | `true` | 마지막 페이지 등 행이 부족할 때 빈 행으로 채워서 테이블 높이 유지 |
@@ -371,7 +371,7 @@ MergedTable — 이어진 행의 같은 값을 세로로 합쳐 보이는 표.
 | `onPageSizeChange` | `(pageSize: number) => void` |  | 페이지 사이즈 변경 핸들러 (값이 있어야 셀렉터 노출) |
 | `hasPreviousPage` | `boolean` |  | 이전 페이지 존재 여부 (백엔드 메타필드 `hasPrevious`). 미지정 시 `currentPage > 1`로 자동 판정. |
 | `enableKeyboardPagination` | `boolean` | `true` | Alt(Option) + ←/→로 이전/다음 페이지 네비게이션 활성화 실수 방지를 위해 modifier 키를 강제하고, 인풋/편집 요소 안에서는 무시해요. |
-| `showTotalCount` | `boolean` | `true` | footer 좌측 "총 N건" 표시. 대시보드 류 미리보기 카드에서 노이즈를 줄이고 싶을 때 false. |
+| `showTotalCount` | `boolean` | `true` | footer 왼쪽에 전체 개수를 보일지. 대시보드 류 미리보기 카드에서 노이즈를 줄이고 싶을 때 false. |
 | `enablePageJump` | `boolean` | `true` | 페이지 점프 입력(특정 페이지로 바로 이동) + 키보드 가이드 노출. false면 페이지네이션 바만 남아 가장 가벼운 UI가 됨 (대시보드 류 미리보기에 적합). |
 | `ref` | `ForwardedRef<HTMLDivElement>` |  |  |
 

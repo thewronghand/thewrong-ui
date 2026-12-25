@@ -23,6 +23,7 @@ import { LoadingSpinner } from "@/components/loading-spinner";
 import { TableCheckbox } from "@/components/table-checkbox";
 import { useVirtualRows } from "@/hooks/useVirtualRows";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 import {
   applyColumnGroupCollapse,
@@ -101,6 +102,7 @@ const restrictHeaderDrag: Modifier = ({
 // forwardRef 내부는 unknown으로 받고 외부에는 제네릭 시그니처를 노출한다.
 export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
   (props: TableProps<unknown>, ref: React.ForwardedRef<HTMLDivElement>) => {
+    const messages = useMessages();
     const {
       data,
       columns,
@@ -115,7 +117,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
       rowHeight,
       loading = false,
       isFetching = false,
-      emptyMessage = "데이터가 없어요",
+      emptyMessage,
       errorMessage,
       onRetry,
       onRowClick,
@@ -452,7 +454,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
           data-testid={testId}
           {...restProps}
         >
-          <LoadingSpinner message="데이터를 불러오는 중이에요..." className="min-h-0" />
+          <LoadingSpinner className="min-h-0" />
         </div>
       );
     }
@@ -493,7 +495,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
               ref={setScrollContainer}
               // 행에 누를 것이 없어도 키보드로 내린다. Safari는 넘치는 영역에 저절로 포커스를 주지 않는다.
               // 안쪽 링은 행에 가려지므로 윤곽선으로 그린다.
-              {...(virtualized ? { tabIndex: 0, role: "group", "aria-label": "표 스크롤 영역" } : {})}
+              {...(virtualized ? { tabIndex: 0, role: "group", "aria-label": messages.tableScrollArea } : {})}
               className={cn(
                 "ui-scrollbar overflow-auto flex-1 bg-bg-page focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-primary",
                 hasHeaderFilters && !hasRows && "flex flex-col",
@@ -559,7 +561,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
                           <TableCheckbox
                             checked={isAllSelected}
                             onChange={() => handleSelectAll()}
-                            ariaLabel="전체 선택"
+                            ariaLabel={messages.selectAll}
                             focusOffsetClassName="ring-offset-bg-table-header"
                           />
                         </div>
@@ -675,7 +677,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
                                   e.stopPropagation();
                                 }}
                                 style={{ touchAction: "none" }}
-                                title="드래그하여 너비 조절, 더블 클릭하여 자동 조절"
+                                title={messages.resizeColumn}
                               >
                                 <span
                                   aria-hidden="true"
@@ -772,7 +774,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
                                   onRowSelect?.(row, checked)
                                 }
                                 pointerEventsNone={dragSelectionEnabled}
-                                ariaLabel="행 선택"
+                                ariaLabel={messages.selectRow}
                                 focusOffsetClassName={
                                   isSelected
                                     ? "ring-offset-bg-table-row-selected group-hover/table-row:ring-offset-bg-table-row-selected-hover"
@@ -879,11 +881,11 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
             {!hasRows &&
               (loading ? (
                 <div className="flex flex-1 items-center justify-center p-8">
-                  <LoadingSpinner message="데이터를 불러오는 중이에요..." className="min-h-0" />
+                  <LoadingSpinner className="min-h-0" />
                 </div>
               ) : (
                 <TableStatus
-                  emptyMessage={emptyMessage}
+                  emptyMessage={emptyMessage ?? messages.noData}
                   errorMessage={errorMessage}
                   onRetry={onRetry}
                   className={hasHeaderFilters ? "sticky left-0 h-auto w-full flex-1" : undefined}
@@ -896,7 +898,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
           {footerSlot ??
             (totalElements !== undefined ? (
               <div {...slot("table-footer")} className="flex justify-end shrink-0 text-sm text-fg-muted">
-                <span>총 {totalElements.toLocaleString()}건</span>
+                <span>{messages.totalCount(totalElements)}</span>
               </div>
             ) : null)}
         </div>

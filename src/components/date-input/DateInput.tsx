@@ -6,6 +6,7 @@ import { Calendar } from "@/components/_shared/icons";
 import { slot } from "@/components/_shared/slot";
 import { DatePicker } from "@/components/date-picker";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 export interface DateInputProps
   extends Omit<ComponentPropsWithoutRef<"input">, "type" | "value" | "defaultValue" | "onChange" | "size" | "min" | "max" | "step" | "style" | "children"> {
@@ -78,6 +79,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
     },
     ref,
   ) => {
+    const messages = useMessages();
     const { controlProps } = useFieldControl({
       id,
       label,
@@ -93,9 +95,10 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
 
     // min과 max는 브라우저가 검사하지만 하루씩 빠진 날은 모르므로 직접 알린다.
     const isUnavailable = value !== "" && Boolean(isDateDisabled?.(value));
+    const unavailableMessage = messages.dateUnavailable;
     useEffect(() => {
-      inputRef.current?.setCustomValidity(isUnavailable ? "선택할 수 없는 날짜입니다." : "");
-    }, [isUnavailable]);
+      inputRef.current?.setCustomValidity(isUnavailable ? unavailableMessage : "");
+    }, [isUnavailable, unavailableMessage]);
 
     const isMini = size === "mini";
     const name = ariaLabel ?? label;
@@ -138,7 +141,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
         >
           <button
             type="button"
-            aria-label={name ? `${name} 달력에서 선택` : "달력에서 날짜 선택"}
+            aria-label={name ? messages.chooseItemFromCalendar(name) : messages.chooseFromCalendar}
             className={cn(
               "flex shrink-0 items-center justify-center rounded text-fg-subtle transition-colors focus-visible:outline-hidden focus-visible:ring-button focus-visible:ring-focus-primary",
               "enabled:cursor-pointer enabled:hover:bg-bg-subtle enabled:hover:text-fg-default disabled:cursor-not-allowed disabled:text-fg-disabled",

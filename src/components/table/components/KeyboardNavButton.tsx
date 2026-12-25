@@ -1,4 +1,5 @@
 import { Keyboard } from "@/components/_shared/icons";
+import { useMessages } from "@/locale/context";
 import type { KeyboardEvent } from "react";
 
 interface KeyboardNavButtonProps {
@@ -12,12 +13,13 @@ interface KeyboardNavButtonProps {
  * 터치 전용 기기(`pointer: coarse`)에서는 의미가 없으므로 자동 숨김.
  */
 export function KeyboardNavButton({ onKeyDown }: KeyboardNavButtonProps) {
+  const messages = useMessages();
   return (
     <button
       type="button"
       onKeyDown={onKeyDown}
-      title="키보드로 페이지 이동 (포커스 후 ← / → 키)"
-      aria-label="키보드로 페이지 이동 활성화"
+      title={messages.pageKeysHint}
+      aria-label={messages.pageKeysLabel}
       className="group/kbd inline-flex items-center gap-0 rounded-control-mini border border-border-subtle bg-bg-surface px-1.5 py-1 text-fg-muted transition-[color,background-color,border-color,gap] duration-control hover:border-primary-border hover:text-primary-fg focus:gap-1.5 focus:border-primary-indicator focus:bg-primary-subtle focus:text-primary-fg focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus-primary focus-visible:outline-offset-2 pointer-coarse:hidden"
     >
       <Keyboard className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -26,7 +28,7 @@ export function KeyboardNavButton({ onKeyDown }: KeyboardNavButtonProps) {
         grid-template-columns의 fr 단위는 transition이 가능 → 0fr ↔ 1fr로 부드럽게 펼쳐짐.
       */}
       <span className="grid grid-cols-[0fr] overflow-hidden text-xs tabular-nums opacity-0 transition-[grid-template-columns,opacity] duration-control group-focus/kbd:grid-cols-[1fr] group-focus/kbd:opacity-100">
-        <span className="min-w-0 whitespace-nowrap">← / → 키로 이동 중</span>
+        <span className="min-w-0 whitespace-nowrap">{messages.pageKeysActive}</span>
       </span>
     </button>
   );

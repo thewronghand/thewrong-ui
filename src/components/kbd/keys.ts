@@ -1,3 +1,5 @@
+import type { Messages } from "@/locale/en";
+
 export interface KeyLabel {
   /** 화면에 보일 기호. */
   symbol: string;
@@ -14,14 +16,16 @@ const COMMON: Record<string, KeyLabel> = {
   space: { symbol: "Space", name: "Space" },
   backspace: { symbol: "⌫", name: "Backspace" },
   delete: { symbol: "Del", name: "Delete" },
-  up: { symbol: "↑", name: "위쪽 화살표" },
-  down: { symbol: "↓", name: "아래쪽 화살표" },
-  left: { symbol: "←", name: "왼쪽 화살표" },
-  right: { symbol: "→", name: "오른쪽 화살표" },
 };
 
 /** `"mod+shift+k"`를 키별 기호와 이름으로 나눈다. `mod`는 Mac에서 ⌘, 그 밖에서 Ctrl이다. */
-export function parseKeys(keys: string, isMac: boolean): KeyLabel[] {
+export function parseKeys(keys: string, isMac: boolean, messages: Messages): KeyLabel[] {
+  const arrows: Record<string, KeyLabel> = {
+    up: { symbol: "↑", name: messages.arrowUp },
+    down: { symbol: "↓", name: messages.arrowDown },
+    left: { symbol: "←", name: messages.arrowLeft },
+    right: { symbol: "→", name: messages.arrowRight },
+  };
   const platform: Record<string, KeyLabel> = isMac
     ? {
         mod: { symbol: "⌘", name: "Command" },
@@ -42,7 +46,7 @@ export function parseKeys(keys: string, isMac: boolean): KeyLabel[] {
     .filter(Boolean)
     .map((part) => {
       const key = part.toLowerCase();
-      return platform[key] ?? COMMON[key] ?? { symbol: part.length === 1 ? part.toUpperCase() : part, name: part };
+      return platform[key] ?? arrows[key] ?? COMMON[key] ?? { symbol: part.length === 1 ? part.toUpperCase() : part, name: part };
     });
 }
 

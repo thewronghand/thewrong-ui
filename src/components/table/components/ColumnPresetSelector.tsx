@@ -22,6 +22,7 @@ import type { PresetNumber } from "@/lib/column-preset-storage";
 import { cn } from "@/lib/utils";
 import { slot } from "@/components/_shared/slot";
 import { BottomSheet } from "@/components/bottom-sheet";
+import { useMessages } from "@/locale/context";
 
 import type { TableColumn, TableColumnGroupMeta } from "../types";
 import { ColumnSettingsTable } from "./ColumnSettingsTable";
@@ -95,6 +96,7 @@ export function ColumnPresetSelector<T>({
   onSetColumnWidth,
   className = "",
 }: ColumnPresetSelectorProps<T>) {
+  const messages = useMessages();
   const filteredColumns = columns.filter((col) => !col.excludeFromPreset);
   const excludedKeys = new Set(
     columns.filter((col) => col.excludeFromPreset).map((col) => col.key),
@@ -145,7 +147,7 @@ export function ColumnPresetSelector<T>({
     if (activePreset === num) return;
     onApplyPreset(num);
     setIsSettingsOpen(false);
-    toast.success(`프리셋 ${num}을(를) 적용했어요.`);
+    toast.success(messages.presetApplied(num));
   };
 
   // 드롭다운에서 편집 중 컬럼 순서 변경 — 시스템 컬럼(excludeFromPreset)은
@@ -174,7 +176,7 @@ export function ColumnPresetSelector<T>({
         excludedKeys.size -
         hiddenColumns.filter((k) => !excludedKeys.has(k)).length;
       if (currentVisibleCount <= 1) {
-        toast.error("최소 1개 이상의 컬럼은 표시되어야 해요.");
+        toast.error(messages.needOneColumn);
         return;
       }
       onHiddenColumnsChange([...hiddenColumns, key]);
@@ -186,17 +188,17 @@ export function ColumnPresetSelector<T>({
   const handleSaveSettings = () => {
     const ok = onSaveActivePreset();
     if (!ok) {
-      toast.error("저장할 수 없는 상태예요.");
+      toast.error(messages.presetNotSaved);
       return;
     }
     setIsSettingsOpen(false);
-    toast.success(`프리셋 ${activePreset}에 저장했어요.`);
+    toast.success(messages.presetSaved(activePreset));
   };
 
   const handleResetSettings = () => {
     onResetActivePreset();
     setIsSettingsOpen(false);
-    toast.success(`프리셋 ${activePreset}을(를) 초기화했어요.`);
+    toast.success(messages.presetReset(activePreset));
   };
 
   // 드롭다운에 표시할 순서/숨김 — 시스템 컬럼 제외해서 보여줌.
@@ -213,7 +215,7 @@ export function ColumnPresetSelector<T>({
         {...slot("table-column-settings")}
         className="inline-flex h-7.5 items-center gap-0 rounded-chip bg-bg-subtle p-0.75 sm:h-8.5"
         role="group"
-        aria-label="컬럼 프리셋 선택"
+        aria-label={messages.choosePreset}
       >
         {/* 설정 톱니 — 데스크톱은 floating-ui interactions, 모바일은 단순 onClick으로 시트 토글. */}
         <button
@@ -222,19 +224,19 @@ export function ColumnPresetSelector<T>({
             ? {
                 type: "button" as const,
                 onClick: () => setIsSettingsOpen((v) => !v),
-                "aria-label": "테이블 프리셋 설정",
+                "aria-label": messages.presetSettings,
                 title: isDirty
-                  ? "저장하지 않은 변경이 있어요"
-                  : "테이블 프리셋 설정",
+                  ? messages.presetUnsaved
+                  : messages.presetSettings,
                 className:
                   "relative ml-1 flex h-6 w-6 items-center justify-center rounded-chip text-icon-secondary transition-colors hover:text-icon-primary sm:h-7 sm:w-7",
               }
             : getReferenceProps({
                 type: "button",
-                "aria-label": "테이블 프리셋 설정",
+                "aria-label": messages.presetSettings,
                 title: isDirty
-                  ? "저장하지 않은 변경이 있어요"
-                  : "테이블 프리셋 설정",
+                  ? messages.presetUnsaved
+                  : messages.presetSettings,
                 className:
                   "relative ml-1 flex h-6 w-6 items-center justify-center rounded-chip text-icon-secondary transition-colors hover:text-icon-primary sm:h-7 sm:w-7",
               }))}
@@ -265,13 +267,13 @@ export function ColumnPresetSelector<T>({
               aria-pressed={isActive}
               title={
                 isActive
-                  ? "현재 활성화된 프리셋이에요"
+                  ? messages.presetActive
                   : hasPreset(num)
-                    ? `프리셋 ${num} 적용`
-                    : `프리셋 ${num} 기본값으로 초기화`
+                    ? messages.applyPreset(num)
+                    : messages.startPreset(num)
               }
               className={cn(
-                "relative inline-flex h-6 w-8 items-center justify-center rounded-chip px-2.5 py-1 text-sm font-medium transition-colors sm:h-7 sm:w-20",
+                "relative inline-flex h-6 w-8 items-center justify-center rounded-chip px-2.5 py-1 text-sm font-medium whitespace-nowrap transition-colors sm:h-7 sm:w-auto sm:min-w-20",
                 isActive ? "text-fg-default" : "text-fg-muted",
               )}
             >
@@ -283,7 +285,7 @@ export function ColumnPresetSelector<T>({
                 />
               )}
               <span className="relative">
-                <span className="hidden sm:inline">프리셋</span>
+                <span className="hidden sm:inline">{messages.presetPrefix}</span>
                 {num}
               </span>
             </button>
@@ -321,7 +323,7 @@ export function ColumnPresetSelector<T>({
         <BottomSheet
           open={isSettingsOpen}
           onClose={() => setIsSettingsOpen(false)}
-          title={`프리셋 ${activePreset} 설정`}
+          title={messages.presetSettingsOf(activePreset)}
         >
           <ColumnSettingsTable
             num={String(activePreset)}

@@ -91,7 +91,16 @@ npx @thewrong/ui theme --accent "#0f766e" --out theme.css
 
 혼자 사이드 프로젝트에 쓰려고 만들기 시작했고 지금도 그렇습니다. 마음껏 쓰셔도 됩니다. 다만 먼저 알아 두면 좋은 것이 있습니다.
 
-- **내장 문구의 기본값이 한국어입니다.** 달력의 요일, 표의 페이지 줄과 로딩 문구, Select의 빈 목록 안내, 일부 버튼 글자와 자리표시 글, 스크린리더가 읽는 이름 등이 그렇습니다. 일부는 props로 바꿀 수 있지만 아직 전부는 아닙니다. 예를 들어 표의 페이지 줄은 바꿀 수 없습니다.
+- **내장 문구의 기본값은 영어입니다.** 달력의 요일, 표의 페이지 줄, 빈 목록 안내, 스크린리더가 읽는 이름 등이 그렇습니다. 한국어로 바꾸려면 앱을 `LocaleProvider`로 감쌉니다.
+
+  ```tsx
+  import { LocaleProvider, ko } from "@thewrong/ui/locale-provider";
+
+  <LocaleProvider messages={ko}>
+    <App />
+  </LocaleProvider>
+  ```
+
 - **0.x입니다.** 마이너 버전에서도 바뀌는 것이 있습니다. 앱에서 고칠 것은 [변경 기록](https://github.com/thewronghand/thewrong-ui/blob/main/CHANGELOG.md)에 적습니다.
 - **타입 선언은 ESM용입니다.** `moduleResolution`은 `"bundler"`나 `"nodenext"`를 쓰세요. CJS의 `require`는 실행만 지원합니다.
 

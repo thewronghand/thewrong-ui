@@ -6,6 +6,7 @@ import { ChatMessage, ChatMessageList } from "@/components/chat";
 import { Button } from "@/components/button";
 import { DatePicker } from "@/components/date-picker";
 import { Drawer } from "@/components/drawer";
+import { LocaleProvider, ko } from "@/components/locale-provider";
 import { Modal, ModalSubView, StandardModal } from "@/components/modal";
 import { ResponsiveOverlay } from "@/components/responsive-overlay";
 import { ThemeScope } from "@/components/theme-scope";
@@ -142,4 +143,4 @@ function Page() {
 const style = document.createElement("style");
 style.textContent = themes.map((theme) => buildThemeCss(theme).css).join("\n");
 document.head.append(style);
-createRoot(document.getElementById("root")!).render(<Page />);
+createRoot(document.getElementById("root")!).render(<LocaleProvider messages={ko}><Page /></LocaleProvider>);

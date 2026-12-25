@@ -3,7 +3,9 @@ import { useContext, useMemo } from "react";
 import { Button } from "@/components/button";
 import { DateInput } from "@/components/date-input";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
+import { PRESET_MESSAGES } from "./dateRangePresets";
 import { parseDateRangeValue, serializeDateRangeValue } from "./parseDateRange";
 import { SearchBoxSheetContext } from "./SearchBoxSheetContext";
 import type { DateRangePreset } from "./types";
@@ -27,6 +29,7 @@ interface Props {
  * URL 직렬화: 단일 SearchValues 키에 `"from~to"`. 빈 값은 미입력.
  */
 export function SearchBoxDateRange({ value, onChange, presets, size }: Props) {
+  const messages = useMessages();
   const { from, to } = parseDateRangeValue(value);
   const inSearchBoxSheet = useContext(SearchBoxSheetContext);
   // 부모 SearchBox 바텀시트 안이면 DatePicker가 자체 모바일 바텀시트를 띄우지 않게 차단.
@@ -52,7 +55,7 @@ export function SearchBoxDateRange({ value, onChange, presets, size }: Props) {
           onValueChange={(next) => onChange(serializeDateRangeValue(next, to))}
           size={size}
           className={size === "mini" ? "h-8 rounded-control-mini" : "h-10 rounded-control-small"}
-          aria-label="시작일"
+          aria-label={messages.startDate}
           disableMobileSheet={inSearchBoxSheet}
         />
         <span className="text-fg-subtle">~</span>
@@ -61,13 +64,14 @@ export function SearchBoxDateRange({ value, onChange, presets, size }: Props) {
           onValueChange={(next) => onChange(serializeDateRangeValue(from, next))}
           size={size}
           className={size === "mini" ? "h-8 rounded-control-mini" : "h-10 rounded-control-small"}
-          aria-label="종료일"
+          aria-label={messages.endDate}
           disableMobileSheet={inSearchBoxSheet}
         />
       </div>
       {presetRanges.length > 0 && (
         <div className="flex items-center gap-1">
           {presetRanges.map(({ preset, range }) => {
+            const messageName = PRESET_MESSAGES.get(preset);
             const isActive = from === range.from && to === range.to;
             return (
               <Button
@@ -81,7 +85,7 @@ export function SearchBoxDateRange({ value, onChange, presets, size }: Props) {
                   size === "mini" ? "h-8" : "h-10",
                 )}
               >
-                {preset.label}
+                {messageName ? messages[messageName] : preset.label}
               </Button>
             );
           })}

@@ -5,6 +5,7 @@ import { slot } from "@/components/_shared/slot";
 import { useFieldControl } from "@/components/_shared/field-context";
 import { Button } from "@/components/button";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 import { normalizeCode, pasteCode } from "./code-utils";
 
 export interface SegmentedCodeInputProps {
@@ -50,14 +51,9 @@ export interface SegmentedCodeInputProps {
   variant?: "box" | "line";
   /** true면 입력을 막는다(예: 코드 만료). 기본값 `false`. */
   disabled?: boolean;
-  /** 마스킹 해제 토글 버튼의 접근성 라벨. 기본값 "인증번호 표시"/"인증번호 숨기기". */
+  /** 마스킹 해제 토글 버튼의 접근성 라벨. 기본값 "Show code"/"Hide code". */
   maskToggleLabels?: { show: string; hide: string };
 }
-
-const DEFAULT_MASK_TOGGLE_LABELS = {
-  show: "인증번호 표시",
-  hide: "인증번호 숨기기",
-};
 
 /**
  * 브라우저의 OTP 자동 완성·붙여넣기는 단일 input에 맡기고,
@@ -78,8 +74,9 @@ export function SegmentedCodeInput({
   disabled = false,
   id,
   "aria-label": ariaLabel,
-  maskToggleLabels = DEFAULT_MASK_TOGGLE_LABELS,
+  maskToggleLabels,
 }: SegmentedCodeInputProps) {
+  const messages = useMessages();
   const { controlProps } = useFieldControl({
     id,
     "aria-label": ariaLabel,
@@ -198,7 +195,7 @@ export function SegmentedCodeInput({
           variant="secondary"
           appearance="transparent"
           disabled={disabled}
-          aria-label={isMasked ? maskToggleLabels.show : maskToggleLabels.hide}
+          aria-label={isMasked ? (maskToggleLabels?.show ?? messages.showCode) : (maskToggleLabels?.hide ?? messages.hideCode)}
           aria-pressed={!isMasked}
           size="large"
           className="absolute right-0 top-1/2 w-control-large -translate-y-1/2 px-0"

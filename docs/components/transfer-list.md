@@ -33,8 +33,8 @@ import { TransferList } from "@thewrong/ui/transfer-list";
 | `value` | `string[]` |  | 오른쪽(고른 쪽)에 있는 값 목록(제어). 옮긴 순서대로 쌓인다. |
 | `defaultValue` | `string[]` | `[]` |  |
 | `onValueChange` | `(value: string[]) => void` |  |  |
-| `sourceLabel` | `string` | `"선택 가능"` |  |
-| `targetLabel` | `string` | `"선택됨"` |  |
+| `sourceLabel` | `string` | `"Available"` |  |
+| `targetLabel` | `string` | `"Selected"` |  |
 | `searchable` | `boolean` | `false` | 목록마다 검색칸을 둔다. |
 | `listHeight` | `number` | `240` | 목록 높이(px). |
 | `disabled` | `boolean` | `false` |  |

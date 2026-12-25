@@ -30,6 +30,7 @@ import { Checkbox } from "@/components/checkbox";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { Select } from "@/components/select";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 import { KeyboardNavButton } from "./components/KeyboardNavButton";
 import { PageJumpInput } from "./components/PageJumpInput";
@@ -113,12 +114,13 @@ export const AccordionTable = forwardRef<
   HTMLDivElement,
   AccordionTableProps<unknown>
 >((props: AccordionTableProps<unknown>, ref: React.ForwardedRef<HTMLDivElement>) => {
+  const messages = useMessages();
   const {
     data,
     columns,
     rowHeight,
     loading = false,
-    emptyMessage = "데이터가 없어요",
+    emptyMessage,
     errorMessage,
     onRetry,
     onRowClick,
@@ -417,7 +419,6 @@ export const AccordionTable = forwardRef<
         {...restProps}
       >
         <LoadingSpinner
-          message="데이터를 불러오는 중이에요..."
           className="min-h-0"
         />
       </div>
@@ -444,7 +445,7 @@ export const AccordionTable = forwardRef<
           className="ui-scrollbar overflow-auto flex-1 bg-bg-page"
         >
           {displayData.length === 0 ? (
-            <TableStatus emptyMessage={emptyMessage} errorMessage={errorMessage} onRetry={onRetry} />
+            <TableStatus emptyMessage={emptyMessage ?? messages.noData} errorMessage={errorMessage} onRetry={onRetry} />
           ) : (
             <DndContext
               sensors={dragSensors}
@@ -563,7 +564,7 @@ export const AccordionTable = forwardRef<
                                   e.stopPropagation();
                                 }}
                                 style={{ touchAction: "none" }}
-                                title="드래그하여 너비 조절, 더블 클릭하여 자동 조절"
+                                title={messages.resizeColumn}
                               />
                             )}
                           </SortableHeaderCell>
@@ -837,23 +838,23 @@ export const AccordionTable = forwardRef<
         {showFooter && (
           <nav
             {...slot("table-footer")}
-            aria-label="페이지 네비게이션"
+            aria-label={messages.pagination}
             className="@container/pagebar group/footer flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border-subtle px-4 py-2 shrink-0"
           >
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-fg-muted">
               {totalElements !== undefined && (
-                <span>총 {totalElements.toLocaleString()}건</span>
+                <span>{messages.totalCount(totalElements)}</span>
               )}
               {onPageSizeChange && pageSize !== undefined && (
                 <div className="flex items-center gap-1">
-                  <span className="text-fg-muted">페이지당</span>
+                  <span className="text-fg-muted">{messages.perPage}</span>
                   <div className="w-20">
                     <Select
                       variant="box"
                       size="mini"
                       value={String(pageSize)}
                       onChange={(value) => onPageSizeChange(Number(value))}
-                      aria-label="페이지당 개수"
+                      aria-label={messages.rowsPerPage}
                       options={toPageSizeSelectOptions(pageSizeOptions, pageSize)}
                       data-testid={testId ? `${testId}-page-size` : undefined}
                     />

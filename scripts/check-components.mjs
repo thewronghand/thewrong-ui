@@ -24,6 +24,7 @@ const NO_SLOT = {
   "animated-height/AnimatedHeight": "높이만 움직이고 보이는 모양이 없다",
   "collapsible/Collapsible": "높이만 움직이고 보이는 모양이 없다",
   "context-menu/ContextMenu": "감싼 내용은 소비자 것이고 열리는 메뉴는 menu 이름표를 쓴다",
+  "locale-provider/LocaleProvider": "글만 정하고 요소를 그리지 않는다",
   "month-range-picker/MonthRangePicker": "`DatePicker`와 같은 화면을 쓰고 그 이름표가 붙는다",
   "icon/Icon": "그림은 `data-icon`으로 바꾸고 색과 크기는 놓인 자리를 따른다",
   "typewriter-text/TypewriterText": "글자만 그려 부모의 모양을 따른다",
@@ -56,6 +57,12 @@ export function isBareScroll(classes) {
   return names.some((name) => /(^|:)overflow-([xy]-)?(auto|scroll)$/.test(name)) && !names.some((name) => ["ui-scrollbar", "scroll-body-chrome-hidden"].includes(name));
 }
 
+/** 한글을 코드에 바로 적어도 되는 파일과 이유. */
+const KOREAN_TEXT = {
+  "icon/create-icon.tsx": "앱 개발자에게 던지는 오류다",
+  "table/column-group-utils.ts": "앱 개발자에게 보이는 콘솔 경고다",
+};
+
 /** 시간을 숫자로 고정해도 되는 곳과 이유. */
 const FIXED_DURATION = {};
 
@@ -81,22 +88,25 @@ function sourceFiles(folder) {
     .map((name) => join(folder, name));
 }
 
-/** 문자열과 JSX, `slot()` 호출을 구문 트리에서 찾는다. 주석과 문서 예시는 걸리지 않는다. */
-function readSource(path) {
-  const file = ts.createSourceFile(path, readFileSync(path, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+/** 문자열과 JSX, `slot()` 호출, 한글로 적은 글을 구문 트리에서 찾는다. 주석과 문서 예시는 걸리지 않는다. */
+export function readSource(path, text = readFileSync(path, "utf8")) {
+  const file = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, path.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
   const slots = [];
   const strings = [];
   const handwritten = [];
+  const korean = [];
   const visit = (node) => {
     if (ts.isCallExpression(node) && node.expression.getText() === "slot" && node.arguments[0])
       slots.push(ts.isStringLiteral(node.arguments[0]) ? node.arguments[0].text : undefined);
     if (ts.isStringLiteralLike(node)) strings.push(node.text);
+    if ((ts.isStringLiteralLike(node) || ts.isJsxText(node) || ts.isTemplateHead(node) || ts.isTemplateMiddleOrTemplateTail(node)) && /[가-힣]/.test(node.text))
+      korean.push(node.text.trim());
     if ((ts.isJsxAttribute(node) || ts.isPropertyAssignment(node)) && /^["']?data-ui["']?$/.test(node.name.getText()))
       handwritten.push(node.getText());
     ts.forEachChild(node, visit);
   };
   visit(file);
-  return { slots, strings, handwritten };
+  return { slots, strings, handwritten, korean };
 }
 
 /** 이름표 하나를 `button`, `button variant:primary`, `button pending`처럼 펼친다. */
@@ -193,11 +203,13 @@ export async function findComponentProblems(root = ROOT) {
   }
 
   for (const [folder, files] of sources)
-    for (const [path, { strings }] of files) {
+    for (const [path, { strings, korean }] of files) {
       const file = path.slice(root.length + 1);
       const id = path.slice(join(src, "components").length + 1);
       const text = readFileSync(path, "utf8");
       for (const message of findThemelessCode(id, text)) problems.push(`${file}: ${message}.`);
+      if (korean.length > 0 && !isExcepted(KOREAN_TEXT, id))
+        problems.push(`${file}: 컴포넌트가 쓰는 글 "${korean[0]}"을 코드에 바로 적지 말고 src/locale/en.ts와 ko.ts에 더한 뒤 useMessages()로 읽으세요.`);
       if (folder !== "_shared" && strings.some((item) => /(^|[\s:])duration-\d/.test(item)) && !isExcepted(FIXED_DURATION, id))
         problems.push(`${file}: duration-숫자 대신 duration-control이나 duration-(--duration-fast)를 쓰세요. 테마의 motion이 바꿀 수 있어야 합니다.`);
       if (strings.some(isBareScroll)) problems.push(`${file}: overflow-auto를 쓰는 className에 ui-scrollbar를 함께 적으세요. 테마의 스크롤바가 붙습니다.`);
@@ -241,7 +253,7 @@ export async function findComponentProblems(root = ROOT) {
     }
   }
 
-  const exceptions = [NO_SLOT, NO_GUIDANCE, NO_DEFAULT, FIXED_DURATION, OLD_NAME_EXCEPTIONS].flatMap((list) => Object.entries(list));
+  const exceptions = [NO_SLOT, NO_GUIDANCE, NO_DEFAULT, KOREAN_TEXT, FIXED_DURATION, OLD_NAME_EXCEPTIONS].flatMap((list) => Object.entries(list));
   for (const [name, reason] of exceptions)
     if (!usedExceptions.has(`${name}: ${reason}`)) problems.push(`scripts/check-components.mjs: 이제 필요 없는 예외입니다. 지우세요: "${name}"`);
 

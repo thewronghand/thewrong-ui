@@ -15,6 +15,7 @@ import {
   getFloatingLabelColor,
 } from "@/components/_shared/floating-label";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 import type { InputProps } from "./types";
 import { useInputFormat } from "./use-input-format";
@@ -73,6 +74,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     },
     ref,
   ) => {
+    const messages = useMessages();
     const inputSize = typeof size === "string" ? size : inputSizeProp;
     const nativeSize = typeof size === "number" ? size : undefined;
     const [isFocused, setIsFocused] = useState(false);
@@ -223,7 +225,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           <button
             type="button"
             onClick={handleClear}
-            aria-label="입력 지우기"
+            aria-label={messages.clearInput}
             // focus-visible로 키보드 사용자에게만 ring을 보여 마우스 클릭 후 잔상 ring을 피한다.
             className={cn(
               "flex shrink-0 cursor-pointer items-center rounded",

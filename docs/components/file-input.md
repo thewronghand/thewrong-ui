@@ -37,7 +37,7 @@ import { FileInput, formatFileSize } from "@thewrong/ui/file-input";
 | `maxSize` | `number` |  | 파일 하나의 최대 크기(바이트). |
 | `maxFiles` | `number` |  | 최대 개수. `multiple`일 때만 쓴다. |
 | `onReject` | `(rejections: FileRejection[]) => void` |  | 형식·용량·개수에 걸린 파일을 전달한다. 안내는 호출부가 한다. |
-| `label` | `ReactNode` | `"파일을 끌어다 놓거나 눌러서 고르세요"` | 영역의 첫 줄. |
+| `label` | `ReactNode` | `"Drop files here or click to choose"` | 영역의 첫 줄. |
 | `description` | `ReactNode` |  | 둘째 줄. 형식과 용량 제한을 적는다. |
 | `hasError` | `boolean` | `false` |  |
 | `hasFileList` | `boolean` | `true` | 고른 파일 목록을 아래에 보인다. 직접 그리려면 끈다. |

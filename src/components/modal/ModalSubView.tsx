@@ -15,6 +15,7 @@ import { slot } from "@/components/_shared/slot";
 import { useFocusTrap } from "@/hooks";
 import { overlayStack } from "@/lib/overlay-stack";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 import { ModalFocusTrapContext } from "./ModalFocusTrapContext";
 
 export interface ModalSubViewProps {
@@ -102,6 +103,7 @@ export function ModalSubView({
   variant = "full",
   children,
 }: ModalSubViewProps) {
+  const messages = useMessages();
   const goBack = useCallback(() => {
     onBack?.();
     onOpenChange?.(false);
@@ -156,7 +158,7 @@ export function ModalSubView({
         type="button"
         onClick={goBack}
         className="rounded-control-medium p-1 text-fg-muted transition-colors hover:bg-bg-subtle hover:text-fg-default"
-        aria-label="뒤로 가기"
+        aria-label={messages.back}
       >
         <ArrowLeft className="h-4 w-4" />
       </button>

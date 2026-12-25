@@ -5,6 +5,7 @@ import { slot } from "@/components/_shared/slot";
 import { renderDefaultLink } from "@/components/_shared/default-link";
 import type { RenderLink } from "@/components/_shared/render-link";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 export interface BreadcrumbItem {
   label: ReactNode;
@@ -37,6 +38,7 @@ const LINK_CLASS =
  */
 export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(
   ({ items, maxItems, separator, renderLink = renderDefaultLink, className, ...props }, ref) => {
+    const messages = useMessages();
     const [isExpanded, setIsExpanded] = useState(false);
     const limit = maxItems === undefined ? Infinity : Math.max(2, maxItems);
     const isCollapsed = !isExpanded && items.length > limit;
@@ -71,7 +73,7 @@ export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(
     );
 
     return (
-      <nav {...slot("breadcrumbs")} aria-label="현재 위치" {...props} ref={ref} className={cn("min-w-0 text-sm", className)}>
+      <nav {...slot("breadcrumbs")} aria-label={messages.breadcrumbs} {...props} ref={ref} className={cn("min-w-0 text-sm", className)}>
         <ol className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
           {items.map((item, index) => {
             if (index > 0 && index < tailStart) {
@@ -83,7 +85,7 @@ export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(
                     <button
                       {...slot("breadcrumbs-item", { current: false })}
                       type="button"
-                      aria-label="숨긴 경로 보기"
+                      aria-label={messages.showHiddenLevels}
                       onClick={() => setIsExpanded(true)}
                       className={cn(LINK_CLASS, "cursor-pointer px-1 hover:bg-bg-subtle")}
                     >

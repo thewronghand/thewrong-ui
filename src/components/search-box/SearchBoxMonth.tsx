@@ -3,6 +3,7 @@ import { useContext } from "react";
 
 import { MonthPicker, type MonthValue } from "@/components/date-picker";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 import { SearchBoxSheetContext } from "./SearchBoxSheetContext";
 
@@ -30,14 +31,15 @@ function formatMonthValue({ year, month }: MonthValue): string {
 /**
  * 년월 선택 — MonthPicker 1개. 단일 SearchValues 키에 "yyyy-MM" 직접 저장.
  *
- * dateSingle의 년월 버전. 미선택(빈 값)이면 "년월 선택" placeholder.
+ * dateSingle의 년월 버전. 미선택(빈 값)이면 고르라는 글을 보인다.
  */
 export function SearchBoxMonth({ value, onChange, ariaLabel, size }: Props) {
+  const messages = useMessages();
   const inSearchBoxSheet = useContext(SearchBoxSheetContext);
   const monthValue = parseMonthValue(value);
   const label = monthValue
-    ? `${monthValue.year}년 ${monthValue.month}월`
-    : "년월 선택";
+    ? messages.monthName(monthValue.year, monthValue.month)
+    : messages.monthPlaceholder;
 
   return (
     <MonthPicker

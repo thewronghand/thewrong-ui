@@ -9,6 +9,7 @@ import { useBottomSheetDrag, useFocusTrap, useScrollLock } from "@/hooks";
 import { overlayStack } from "@/lib/overlay-stack";
 import { Portal } from "@/lib/Portal";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 /** `Modal`, `Drawer`, `BottomSheet`가 함께 받는 것. */
 export interface OverlayProps {
@@ -43,7 +44,7 @@ export interface OverlayProps {
    * `initialFocus`는 빈 폼에도 있는 요소를 가리켜야 한다. 값이 온 뒤에야 나타나는 요소로는 가지 않는다.
    */
   loading?: boolean;
-  /** 본문을 덮는 동안 보일 문구. 빈 문자열이면 스크린리더만 "불러오는 중"으로 읽는다. @default "불러오는 중" */
+  /** 본문을 덮는 동안 보일 문구. 빈 문자열이면 스크린리더만 "Loading"으로 읽는다. @default "Loading" */
   loadingMessage?: string;
   /** 푸터 영역. 스크롤 영역 밖에 고정되고 본문만 스크롤된다. */
   footer?: ReactNode;
@@ -110,6 +111,7 @@ export function OverlaySurface({
   className,
   children,
 }: OverlaySurfaceProps) {
+  const messages = useMessages();
   const close = useCallback(() => {
     onClose?.();
     onOpenChange?.(false);
@@ -210,7 +212,7 @@ export function OverlaySurface({
                     onClick={close}
                     disabled={!dismissible}
                     className={cn("rounded-control-medium p-1 text-fg-muted hover:text-fg-default", !dismissible && "pointer-events-none opacity-0")}
-                    aria-label="닫기"
+                    aria-label={messages.close}
                   >
                     <svg data-icon="x" className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

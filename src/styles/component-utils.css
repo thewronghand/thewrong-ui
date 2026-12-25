@@ -238,6 +238,16 @@
   }
 }
 
+/* 차례로 부풀었다 가라앉는 점. 움직임 감소에서는 요소를 지우지 않고 옅게 멈춰 대기 중임을 남긴다. */
+.ui-typing-dot { opacity: 0.4; animation: ui-typing-dot 1.2s var(--ease-pulse) infinite; }
+@keyframes ui-typing-dot {
+  0%, 100% { opacity: 0.3; translate: 0 0; }
+  50% { opacity: 1; translate: 0 -0.22em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-typing-dot { animation: none; }
+}
+
 /*
  * 나타나고 사라지는 움직임. 닫히는 동안에는 use-presence가 data-closing을 붙인다.
  * translate·scale을 움직이므로 같은 요소에 Tailwind의 translate-*, scale-*로 자리를 잡지 않는다.

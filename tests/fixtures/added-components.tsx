@@ -15,6 +15,7 @@ import { ContextMenu } from "@/components/context-menu";
 import { Field, FieldMessage } from "@/components/field";
 import { FileInput } from "@/components/file-input";
 import { Lightbox } from "@/components/lightbox";
+import { LocaleProvider, ko } from "@/components/locale-provider";
 import { Menu, type MenuEntry } from "@/components/menu";
 import { Modal } from "@/components/modal";
 import { NumberInput } from "@/components/number-input";
@@ -161,4 +162,4 @@ function App() {
 }
 
 const root = document.getElementById("root");
-if (root) createRoot(root).render(<App />);
+if (root) createRoot(root).render(<LocaleProvider messages={ko}><App /></LocaleProvider>);

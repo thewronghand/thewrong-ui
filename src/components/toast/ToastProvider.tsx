@@ -4,6 +4,7 @@ import { Toaster, resolveValue, toast } from "react-hot-toast";
 import { slot } from "@/components/_shared/slot";
 import { useIsMobile } from "@/hooks";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 export interface ToastProviderProps {
   children?: React.ReactNode;
@@ -43,6 +44,7 @@ const TYPE_ICON_CLASS = {
  * ```
  */
 export function ToastProvider({ children }: ToastProviderProps) {
+  const messages = useMessages();
   const isMobile = useIsMobile();
   const position = isMobile ? "top-center" : "bottom-center";
 
@@ -99,7 +101,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
                   type="button"
                   onClick={() => toast.dismiss(t.id)}
                   className="ml-2 shrink-0 text-fg-toast-muted hover:text-fg-toast-hover transition-colors cursor-pointer"
-                  aria-label="닫기"
+                  aria-label={messages.close}
                 >
                   <CircleX
                     className={iconSizeClass}

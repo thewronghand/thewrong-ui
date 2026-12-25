@@ -4,6 +4,7 @@ import { slot } from "@/components/_shared/slot";
 import { useControllable } from "@/components/_shared/use-controllable";
 import { sliderPercent, sliderThumbWidth, sliderValueAt } from "@/components/slider/utils";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 import { moveThumb, nearestThumb, normalizeRange, type RangeValue } from "./range-utils";
 
@@ -25,9 +26,9 @@ export interface RangeSliderProps extends Omit<ComponentPropsWithoutRef<"div">, 
   minGap?: number;
   /** 스크린리더에 읽힐 값의 글자. 예: `(v) => \`${v}만원\``. */
   formatValue?: (value: number) => string;
-  /** @default "최솟값" */
+  /** @default "Minimum" */
   startLabel?: string;
-  /** @default "최댓값" */
+  /** @default "Maximum" */
   endLabel?: string;
   /** 폼 제출용 이름. 같은 이름으로 작은 값, 큰 값 순서로 보낸다. */
   name?: string;
@@ -58,8 +59,8 @@ export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
       step = 1,
       minGap = 0,
       formatValue,
-      startLabel = "최솟값",
-      endLabel = "최댓값",
+      startLabel,
+      endLabel,
       name,
       disabled = false,
       className,
@@ -69,6 +70,7 @@ export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
     },
     ref,
   ) => {
+    const messages = useMessages();
     const [rawValue, setValue] = useControllable<RangeValue>(value, defaultValue ?? [min, max], onValueChange);
     const current = normalizeRange(rawValue, { min, max, step });
     const latestRef = useRef(current);
@@ -136,7 +138,7 @@ export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
             }}
             type="range"
             name={name}
-            aria-label={thumb === 0 ? startLabel : endLabel}
+            aria-label={thumb === 0 ? (startLabel ?? messages.minimum) : (endLabel ?? messages.maximum)}
             aria-valuetext={formatValue?.(current[thumb])}
             min={min}
             max={max}

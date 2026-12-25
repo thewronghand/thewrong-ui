@@ -7,6 +7,7 @@ import { useControllable } from "@/components/_shared/use-controllable";
 import { IconButton } from "@/components/icon-button";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 export interface CarouselProps extends Omit<ComponentPropsWithoutRef<"div">, "defaultValue"> {
   /** 무엇의 모음인지. 예: "추천 상품". */
@@ -51,6 +52,7 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
     { children, value, defaultValue = 0, onValueChange, slidesPerView = 1, autoPlayMs, hasIndicators = true, className, ...props },
     ref,
   ) => {
+    const messages = useMessages();
     const slides = Children.toArray(children);
     const [index, setIndex] = useControllable(value, defaultValue, onValueChange);
     const trackRef = useRef<HTMLDivElement>(null);
@@ -154,7 +156,7 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
       <div
         {...slot("carousel")}
         role="region"
-        aria-roledescription="캐러셀"
+        aria-roledescription={messages.carousel}
         {...props}
         ref={ref}
         onPointerEnter={(event) => {
@@ -182,7 +184,7 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
           // 안쪽 링은 슬라이드에 가려지므로 윤곽선으로 그린다.
           tabIndex={0}
           role="group"
-          aria-label="슬라이드 목록"
+          aria-label={messages.slides}
           aria-live={isPlaying ? "off" : "polite"}
           className="scroll-body-chrome-hidden relative flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-primary"
         >
@@ -193,8 +195,8 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
                 key={position}
                 {...slot("carousel-slide")}
                 role="group"
-                aria-roledescription="슬라이드"
-                aria-label={`${slides.length}개 중 ${position + 1}번째`}
+                aria-roledescription={messages.slide}
+                aria-label={messages.slidePosition(position + 1, slides.length)}
                 aria-hidden={!isVisible || undefined}
                 // 화면 밖 슬라이드의 버튼으로 Tab이 가지 않게 한다.
                 ref={(node) => {
@@ -210,11 +212,11 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
         {lastIndex > 0 && (
           <div className="flex items-center justify-center gap-2">
             {canAutoPlay && (
-              <IconButton aria-label={isPaused ? "자동 넘김 시작" : "자동 넘김 정지"} size="mini" onClick={() => setIsPaused(!isPaused)}>
+              <IconButton aria-label={isPaused ? messages.startAutoPlay : messages.stopAutoPlay} size="mini" onClick={() => setIsPaused(!isPaused)}>
                 {isPaused ? <Play /> : <Pause />}
               </IconButton>
             )}
-            <IconButton aria-label="이전" size="mini" disabled={current === 0} onClick={() => setIndex(current - 1)}>
+            <IconButton aria-label={messages.previous} size="mini" disabled={current === 0} onClick={() => setIndex(current - 1)}>
               <ChevronLeft />
             </IconButton>
             {hasIndicators && (
@@ -223,7 +225,7 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
                   <button
                     key={position}
                     type="button"
-                    aria-label={`${position + 1}번째로 이동`}
+                    aria-label={messages.goToSlide(position + 1)}
                     aria-current={position === current || undefined}
                     onClick={() => setIndex(position)}
                     className="group flex h-6 min-w-6 cursor-pointer items-center justify-center rounded-circle outline-none focus-visible:ring-button focus-visible:ring-focus-primary"
@@ -239,7 +241,7 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
                 ))}
               </div>
             )}
-            <IconButton aria-label="다음" size="mini" disabled={current === lastIndex} onClick={() => setIndex(current + 1)}>
+            <IconButton aria-label={messages.next} size="mini" disabled={current === lastIndex} onClick={() => setIndex(current + 1)}>
               <ChevronRight />
             </IconButton>
           </div>

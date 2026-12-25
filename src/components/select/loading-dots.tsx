@@ -5,24 +5,28 @@
  * @keyframes는 tailwind animate-pulse를 stagger로 사용 — animationDelay만 inline.
  */
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
-export const LoadingDots = ({ className = "" }: { className?: string }) => (
-  <span
-    className={cn("inline-flex items-end gap-0.5", className)}
-    aria-label="로딩 중"
-    role="status"
-  >
+export const LoadingDots = ({ className = "" }: { className?: string }) => {
+  const messages = useMessages();
+  return (
     <span
-      className="block h-1 w-1 animate-pulse rounded-full bg-current"
-      style={{ animationDelay: "0ms" }}
-    />
-    <span
-      className="block h-1 w-1 animate-pulse rounded-full bg-current"
-      style={{ animationDelay: "200ms" }}
-    />
-    <span
-      className="block h-1 w-1 animate-pulse rounded-full bg-current"
-      style={{ animationDelay: "400ms" }}
-    />
-  </span>
-);
+      className={cn("inline-flex items-end gap-0.5", className)}
+      aria-label={messages.loadingOptions}
+      role="status"
+    >
+      <span
+        className="block h-1 w-1 animate-pulse rounded-full bg-current"
+        style={{ animationDelay: "0ms" }}
+      />
+      <span
+        className="block h-1 w-1 animate-pulse rounded-full bg-current"
+        style={{ animationDelay: "200ms" }}
+      />
+      <span
+        className="block h-1 w-1 animate-pulse rounded-full bg-current"
+        style={{ animationDelay: "400ms" }}
+      />
+    </span>
+  );
+};

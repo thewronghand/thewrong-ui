@@ -4,6 +4,7 @@ import { slot } from "@/components/_shared/slot";
 import { Input } from "@/components/input";
 import { UnstyledButton } from "@/components/unstyled-button";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 import type { EditableTextProps } from "./types";
 
@@ -155,6 +156,7 @@ export function EditableText({
   className,
   ...editingProps
 }: EditableTextProps) {
+  const messages = useMessages();
   const [uncontrolledEditing, setUncontrolledEditing] = useState(false);
   const editing = controlledEditing ?? uncontrolledEditing;
   const viewRef = useRef<HTMLButtonElement>(null);
@@ -193,7 +195,7 @@ export function EditableText({
     <UnstyledButton
       {...slot("editable-text", { empty: isEmpty })}
       ref={viewRef}
-      aria-label={viewLabel ?? `${ariaLabel}: ${isEmpty ? (placeholder ?? "") : value}, 수정`}
+      aria-label={viewLabel ?? messages.editValue(ariaLabel, isEmpty ? (placeholder ?? "") : value)}
       disabled={disabled}
       className={cn(
         "max-w-full cursor-text truncate rounded-control-mini px-1 text-left enabled:hover:bg-bg-subtle disabled:text-fg-disabled",

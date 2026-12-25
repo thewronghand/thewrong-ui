@@ -195,7 +195,7 @@ export interface TableCommonProps<T> {
   isFetching?: boolean;
   /**
    * 빈 상태 메시지
-   * @default "데이터가 없어요"
+   * @default "No data"
    */
   emptyMessage?: string;
   /**
@@ -394,7 +394,7 @@ export interface TableProps<T>
    */
   fillEmptyRows?: boolean;
   /**
-   * 총 항목 수 — 본문 아래 우하단에 "총 N건" 자동 표기.
+   * 총 항목 수 — 본문 오른쪽 아래에 보인다.
    * `footerSlot`이 함께 주어지면 footerSlot이 우선되고 이 값은 무시된다.
    */
   totalElements?: number;
@@ -463,7 +463,7 @@ export interface PaginatedTableProps<T> extends TableProps<T> {
    */
   onPageSizeChange?: (pageSize: number) => void;
   /**
-   * 총 항목 수 — footer에 "총 N건" 표기.
+   * 총 항목 수 — footer에 보인다.
    */
   totalElements?: number;
   /**
@@ -483,7 +483,7 @@ export interface PaginatedTableProps<T> extends TableProps<T> {
    */
   enableKeyboardPagination?: boolean;
   /**
-   * footer 좌측 "총 N건" 표시. 대시보드 류 미리보기 카드에서 노이즈를 줄이고 싶을 때 false.
+   * footer 왼쪽에 전체 개수를 보일지. 대시보드 류 미리보기 카드에서 노이즈를 줄이고 싶을 때 false.
    * @default true
    */
   showTotalCount?: boolean;
