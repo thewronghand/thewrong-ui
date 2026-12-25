@@ -93,3 +93,7 @@ export * from "./components/code-block";
 export * from "./components/code-diff";
 export * from "./components/chat";
 export * from "./components/icon";
+export * from "./components/split-pane";
+export * from "./components/confirm-dialog";
+export * from "./components/truncated-text";
+export * from "./components/status-text";

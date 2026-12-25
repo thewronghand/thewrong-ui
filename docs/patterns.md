@@ -38,32 +38,29 @@ const reason = file ? null : "먼저 파일을 넣어 주세요";
 | 상황 | 방법 |
 |---|---|
 | 되돌릴 수 있는 동작 | 묻지 않고 실행한 뒤 실행 취소를 준다 |
-| 지우거나 버리는 것처럼 잃는 것이 있는 동작 | `StandardModal`. 다른 모달이 열려 있어도 그 위에 띄운다 |
+| 지우거나 버리는 것처럼 잃는 것이 있는 동작 | `useConfirm`. 다른 모달이 열려 있어도 그 위에 띄운다 |
 | 잃는 것은 없지만 답이 필요한 짧은 질문 | `ActionToast` |
 
 - 토스트는 화면 가장자리에 떠서 지나치기 쉽다. 잃는 것이 있으면 가운데에서 묻는다.
 - 모달 위에는 확인만 띄운다. 편집하는 화면은 쌓지 않고 `ModalSubView`로 넘긴다.
 - 제목과 버튼에는 하는 일을, 본문에는 그 결과를 적는다. 여러 개를 지우면 몇 개인지, 되돌릴 수 없으면 무엇인지까지 적는다.
 - `variant="danger"`는 잃게 만드는 버튼에만 준다. 취소에는 주지 않는다.
-- 처음 포커스는 취소에 둔다. Enter를 이어서 눌러도 지워지지 않는다.
 - `ActionToast`의 첫 버튼에는 하던 일을 그대로 두는 쪽을 놓는다.
-- 처리하는 동안 누른 버튼에 `loading`을 주고, 끝난 뒤에 닫는다. 그동안 ESC로도 닫히지 않게 `dismissible={false}`를 준다. 실패하면 닫지 않고 그 안에서 알린다.
+- `useConfirm`은 처음 포커스를 취소에 둔다. Enter를 이어서 눌러도 지워지지 않는다. 폼이나 선택지가 필요해 `StandardModal`로 만들 때도 `secondaryAction.ref`와 `initialFocus`에 같은 ref를 준다. 처리하는 동안에는 누른 버튼에 `loading`을, 창에 `dismissible={false}`를 주고, 실패하면 닫지 않고 그 안에서 `StatusText`로 알린다.
+- 시간이 걸리는 일은 `onConfirm`에 넘긴다. 처리하는 동안 버튼이 로딩으로 바뀌고 ESC로도 닫히지 않는다. 실패하면 닫지 않고 그 안에서 알린다.
 
 ```tsx
-const cancelRef = useRef<HTMLButtonElement>(null);
+const { confirm, dialog } = useConfirm();
 
-<StandardModal
-  open={open}
-  onOpenChange={setOpen}
-  title="프로젝트 삭제"
-  initialFocus={cancelRef}
-  describedBy="delete-result"
-  dismissible={!isRemoving}
-  secondaryAction={{ label: "취소", onClick: () => setOpen(false), disabled: isRemoving, ref: cancelRef }}
-  primaryAction={{ label: "삭제", variant: "danger", onClick: remove, loading: isRemoving }}
->
-  <p id="delete-result">파일 12개도 함께 지워지며 되돌릴 수 없습니다.</p>
-</StandardModal>
+const remove = () =>
+  confirm({
+    title: "프로젝트 삭제",
+    description: "파일 12개도 함께 지워지며 되돌릴 수 없습니다.",
+    confirmLabel: "삭제",
+    onConfirm: () => removeProject(id),
+  });
+
+return <>{dialog}<Button variant="danger" onClick={remove}>프로젝트 삭제</Button></>;
 ```
 
 ## 안내 메시지
@@ -72,6 +69,7 @@ const cancelRef = useRef<HTMLButtonElement>(null);
 - 다른 곳의 문장은 `<br />`이나 문단으로 나눈다. 낱말 중간에서 끊기면 `word-break: keep-all`을 준다.
 - 입력이 잘못된 것은 토스트가 아니라 그 칸에 `FieldMessage`로 알린다. 토스트는 사라지고, 어느 칸인지도 알 수 없다.
 - 되돌릴 수 있는 동작의 결과에는 실행 취소를 함께 준다.
+- 누른 버튼 가까이에 남길 자리가 있으면 토스트 대신 `StatusText`로 알린다. 진행과 결과가 같은 자리에서 바뀌고 사라지지 않는다.
 
 ```tsx
 toast.error("저장하지 못했습니다.\n인터넷 연결을 확인하고 다시 눌러 주세요.");

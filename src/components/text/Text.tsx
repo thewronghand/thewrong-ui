@@ -1,5 +1,6 @@
 import { createElement, forwardRef, type ComponentPropsWithoutRef } from "react";
 
+import { LINE_CLAMP_CLASS } from "@/components/_shared/line-clamp";
 import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
@@ -24,7 +25,6 @@ const COLOR_CLASS: Record<TextColor, string> = {
   inherit: "text-inherit",
 };
 const ALIGN_CLASS = { start: "text-start", center: "text-center", end: "text-end" };
-const CLAMP_CLASS = { 1: "truncate", 2: "line-clamp-2", 3: "line-clamp-3", 4: "line-clamp-4" };
 
 interface TypographyProps {
   /** @default "default" */
@@ -75,10 +75,8 @@ export const Text = forwardRef<HTMLParagraphElement, TextProps>(
         WEIGHT_CLASS[weight],
         COLOR_CLASS[color],
         align && ALIGN_CLASS[align],
-        maxLines && CLAMP_CLASS[maxLines],
-        // 인라인 요소는 폭이 없어 말줄임이 걸리지 않는다.
+        maxLines && LINE_CLAMP_CLASS[maxLines],
         maxLines && "max-w-full",
-        maxLines === 1 && "block",
         hasTabularNumbers && "tabular-nums",
         className,
       ),
@@ -132,7 +130,7 @@ export const Heading = forwardRef<HTMLHeadingElement, HeadingProps>(
         HEADING_SIZE_CLASS[size ?? DEFAULT_HEADING_SIZE[level]],
         COLOR_CLASS[color],
         align && ALIGN_CLASS[align],
-        maxLines && CLAMP_CLASS[maxLines],
+        maxLines && LINE_CLAMP_CLASS[maxLines],
         className,
       ),
     }),

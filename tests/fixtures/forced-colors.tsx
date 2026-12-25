@@ -15,6 +15,7 @@ import { MultiSelect, Select } from "@/components/select";
 import { LoadingDots } from "@/components/select/loading-dots";
 import { SideNav } from "@/components/side-nav";
 import { SpeedDial } from "@/components/speed-dial";
+import { SplitPane } from "@/components/split-pane";
 import { StatusDot } from "@/components/status-dot";
 import { ColumnPresetSelector } from "@/components/table/components/ColumnPresetSelector";
 import { Textarea } from "@/components/textarea";
@@ -83,6 +84,8 @@ createRoot(document.getElementById("root")!).render(
       <div data-ui="app-shell-navigation">메뉴</div>
     </Case>
     <Case name="시트 손잡이"><div data-ui="bottom-sheet-handle" className="h-1 w-10 rounded-full bg-bg-handle" /></Case>
+    <Case name="옆으로 나눈 경계"><div style={{ width: 300, height: 60 }}><SplitPane panel="왼쪽" defaultPanelSize={100} minPanelSize={40} minMainSize={40}>본문</SplitPane></div></Case>
+    <Case name="위아래로 나눈 경계"><div style={{ width: 300, height: 100 }}><SplitPane panel="위" orientation="vertical" defaultPanelSize={40} minPanelSize={20} minMainSize={20}>본문</SplitPane></div></Case>
     <Case name="고를 수 없는 값">
       <DatePicker value="2026-12-24" min="2026-12-28"><Button>지난 날</Button></DatePicker>
       <MonthPicker value={{ year: 2026, month: 11 }} min={{ year: 2026, month: 12 }}><Button>지난 달</Button></MonthPicker>

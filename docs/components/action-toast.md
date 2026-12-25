@@ -12,7 +12,7 @@ import { showActionToast, dismissActionToast, isActionToastActive } from "@thewr
 
 ## 언제 어떻게 쓰나
 
-- 잃는 것이 없는 짧은 질문과 실행 취소에 쓴다. 지우거나 버리는 확인은 모달 위라도 `StandardModal`로 묻는다.
+- 잃는 것이 없는 짧은 질문과 실행 취소에 쓴다. 지우거나 버리는 확인은 모달 위라도 `useConfirm`으로 묻는다.
 - 모달 위에서도 뜨며 한 번에 하나만 보인다.
 - 앱 루트에 `ToastProvider`가 있어야 한다.
 - 안에 `Select`, `Popover`, `DatePicker` 같은 떠 있는 패널을 넣지 않는다. 시트 아래로 깔린다.

@@ -29,6 +29,7 @@ const FIELD_VARIANTS = ["box", "line", "big", "hero"] as const;
 const BUTTON_VARIANTS = ["primary", "secondary", "tertiary", "danger"] as const;
 const APPEARANCES = ["filled", "outlined", "transparent", "link"] as const;
 const STATUS_COLORS = ["neutral", "primary", "success", "warning", "error", "info"] as const;
+const STATUS_TEXT_COLORS = ["neutral", "success", "warning", "error", "info"] as const;
 const TEXT_COLORS = ["default", "muted", "subtle", "accent", "success", "warning", "error", "inherit"] as const;
 const GAPS = ["none", "xsmall", "small", "medium", "large", "xlarge"] as const;
 const ORIENTATIONS = ["horizontal", "vertical"] as const;
@@ -294,6 +295,11 @@ export const SLOTS = {
   "speed-dial-trigger": { of: "speed-dial", states: ["open"] },
   "speed-dial-action": { of: "speed-dial" },
 
+  "split-pane": { of: "split-pane", values: { orientation: ORIENTATIONS } },
+  "split-pane-panel": { of: "split-pane" },
+  "split-pane-main": { of: "split-pane" },
+  "split-pane-handle": { of: "split-pane", values: { orientation: ORIENTATIONS }, states: ["dragging"] },
+
   stack: { of: "stack", values: { direction: ["row", "column", "responsive"], gap: GAPS } },
 
   stat: { of: "stat", values: { size: ["small", "medium", "large"] } },
@@ -303,6 +309,10 @@ export const SLOTS = {
 
   "status-dot": { of: "status-dot", values: { color: STATUS_COLORS, size: ["mini", "small", "medium"] } },
   "status-dot-mark": { of: "status-dot", values: { color: STATUS_COLORS } },
+
+  "status-text": { of: "status-text", values: { color: STATUS_TEXT_COLORS, size: ["mini", "small"] } },
+  "status-text-icon": { of: "status-text", values: { color: STATUS_TEXT_COLORS } },
+  "status-text-message": { of: "status-text", values: { color: STATUS_TEXT_COLORS } },
 
   stepper: { of: "stepper", values: { orientation: ORIENTATIONS } },
   "stepper-step": { of: "stepper", values: { orientation: ORIENTATIONS, status: STEP_STATUSES } },
@@ -378,6 +388,8 @@ export const SLOTS = {
 
   "tree-view": { of: "tree-view" },
   "tree-view-item": { of: "tree-view", states: ["selected", "expanded", "disabled"] },
+
+  "truncated-text": { of: "truncated-text" },
 
   "typing-dots": { of: "typing-dots" },
 } as const satisfies Record<string, SlotDefinition>;
