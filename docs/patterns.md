@@ -46,7 +46,7 @@ const reason = file ? null : "먼저 파일을 넣어 주세요";
 - 제목과 버튼에는 하는 일을, 본문에는 그 결과를 적는다. 여러 개를 지우면 몇 개인지, 되돌릴 수 없으면 무엇인지까지 적는다.
 - `variant="danger"`는 잃게 만드는 버튼에만 준다. 취소에는 주지 않는다.
 - `ActionToast`의 첫 버튼에는 하던 일을 그대로 두는 쪽을 놓는다.
-- `useConfirm`은 처음 포커스를 취소에 둔다. Enter를 이어서 눌러도 지워지지 않는다. 폼이나 선택지가 필요해 `StandardModal`로 만들 때도 `secondaryAction.ref`와 `initialFocus`에 같은 ref를 준다.
+- `useConfirm`은 처음 포커스를 취소에 둔다. Enter를 이어서 눌러도 지워지지 않는다. 폼이나 선택지가 필요해 `StandardModal`로 만들 때도 `secondaryAction.ref`와 `initialFocus`에 같은 ref를 준다. 처리하는 동안에는 누른 버튼에 `loading`을, 창에 `dismissible={false}`를 주고, 실패하면 닫지 않고 그 안에서 `StatusText`로 알린다.
 - 시간이 걸리는 일은 `onConfirm`에 넘긴다. 처리하는 동안 버튼이 로딩으로 바뀌고 ESC로도 닫히지 않는다. 실패하면 닫지 않고 그 안에서 알린다.
 
 ```tsx

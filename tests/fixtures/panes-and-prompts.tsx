@@ -3,9 +3,11 @@ import { createRoot } from "react-dom/client";
 
 import { Button } from "@/components/button";
 import { ConfirmDialog, useConfirm, type ConfirmOptions } from "@/components/confirm-dialog";
+import { List, ListItem } from "@/components/list";
 import { Modal } from "@/components/modal";
 import { SplitPane, type SplitPaneProps } from "@/components/split-pane";
 import { StatusText, type StatusTextProps } from "@/components/status-text";
+import { Table } from "@/components/table";
 import { TruncatedText } from "@/components/truncated-text";
 import "@/styles/index.css";
 import { buildThemeCss } from "@/theme";
@@ -174,6 +176,10 @@ const PARTS: Record<string, ReactNode> = {
       <div role="group" aria-label="남은 폭" style={{ display: "flex", width: 200 }}><TruncatedText className="flex-1">{LONG}</TruncatedText><span>끝</span></div>
       <Clipped name="띄어쓰기 없는 파일 이름" width={160} maxLines={2}>{FILE}</Clipped>
       <Shrinking />
+      <div role="group" aria-label="표의 셀" style={{ width: 160 }}>
+        <Table data={[{ id: "1", name: FILE }]} columns={[{ key: "name", header: "이름", width: 160, accessor: () => <TruncatedText maxLines={2}>{FILE}</TruncatedText> }]} />
+      </div>
+      <div role="group" aria-label="목록의 제목" style={{ width: 160 }}><List><ListItem><TruncatedText maxLines={2}>{LONG}</TruncatedText></ListItem></List></div>
       <Changing />
       <div style={{ width: 220 }}><StatusText data-testid="한 줄 상태" color="success"><TruncatedText>{LONG}</TruncatedText></StatusText></div>
     </Group>

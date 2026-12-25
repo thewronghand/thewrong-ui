@@ -395,7 +395,7 @@ describe("TruncatedText", () => {
   const group = (page, name) => page.getByRole("group", { name, exact: true });
   const tooltip = (page) => page.getByRole("tooltip");
 
-  it.each([["긴 글", "최종본.wav"], ["두 줄로 잘림", "최종본.wav"], ["남은 폭", "최종본.wav"], ["띄어쓰기 없는 파일 이름", "2026.wav"]])("%s에 올리면 전체를 툴팁으로 보인다", async (name, end) => {
+  it.each([["긴 글", "최종본.wav"], ["두 줄로 잘림", "최종본.wav"], ["남은 폭", "최종본.wav"], ["띄어쓰기 없는 파일 이름", "2026.wav"], ["표의 셀", "2026.wav"], ["목록의 제목", "최종본.wav"]])("%s에 올리면 전체를 툴팁으로 보인다", async (name, end) => {
     const page = await open("texts");
     await group(page, name).locator('[data-ui="truncated-text"]').hover();
     await tooltip(page).waitFor();
@@ -409,9 +409,9 @@ describe("TruncatedText", () => {
     expect(await tooltip(page).count()).toBe(0);
   });
 
-  it("띄어쓰기 없는 글도 정한 줄 수까지 채우고 옆으로 넘치지 않는다", async () => {
+  it.each(["띄어쓰기 없는 파일 이름", "표의 셀", "목록의 제목"])("%s도 정한 줄 수까지 채우고 옆으로 넘치지 않는다", async (name) => {
     const page = await open("texts");
-    const [height, scrollWidth, width] = await group(page, "띄어쓰기 없는 파일 이름").evaluate((element) => {
+    const [height, scrollWidth, width] = await group(page, name).evaluate((element) => {
       const text = element.querySelector(".line-clamp-2");
       return [text.clientHeight / parseFloat(getComputedStyle(text).lineHeight), text.scrollWidth, text.clientWidth];
     });
