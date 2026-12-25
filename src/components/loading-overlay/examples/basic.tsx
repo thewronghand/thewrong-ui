@@ -28,7 +28,7 @@ export default function Example() {
           <Input variant="box" label="Street" labelOption="sustain" value={address.street} readOnly />
         </Stack>
       </LoadingOverlay>
-      <Button size="small" variant="tertiary" disabled={isLoading} onClick={() => setIsLoading(true)}>Reload</Button>
+      <Button size="small" variant="tertiary" loading={isLoading} onClick={() => setIsLoading(true)}>Reload</Button>
     </Stack>
   );
 }

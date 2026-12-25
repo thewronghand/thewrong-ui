@@ -119,6 +119,9 @@ export function OverlaySurface({
   const titleId = useId();
   const [panel, setPanel] = useState<HTMLDivElement | null>(null);
   const body = useRef<HTMLDivElement>(null);
+  // `loading`을 `undefined`로 되돌려도 덮개가 남아 있어야 맡은 포커스를 돌려준다.
+  const hasCover = useRef(false);
+  if (loading !== undefined) hasCover.current = true;
   const { context, isTop, hasOpenSubView } = useModalSubViews(open, trapFocus, overlayId);
   const transitions = form.transitions(useThemedMotion());
   const { sheetProps, handleProps } = useBottomSheetDrag({ onDismiss: close, disabled: !dismissible });
@@ -226,7 +229,7 @@ export function OverlaySurface({
                   {children}
                 </div>
                 {/* 스크롤 영역 밖에 두어 본문이 길어도 스피너가 보이는 영역의 가운데에 놓인다. */}
-                {loading !== undefined && <LoadingCover loading={loading} message={loadingMessage} content={body} initialFocus={initialFocus} />}
+                {hasCover.current && <LoadingCover loading={loading ?? false} message={loadingMessage} content={body} initialFocus={initialFocus} />}
                 {subView}
               </div>
               {footer && <div {...form.slots.footer} className="shrink-0">{footer}</div>}

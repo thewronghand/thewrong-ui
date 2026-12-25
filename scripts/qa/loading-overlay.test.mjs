@@ -226,13 +226,19 @@ it("불러오지 못해 initialFocus가 사라지면 대신 나온 버튼으로 
   await expectAfterLoading(page, "다시 시도", "취소");
 });
 
-it("모달이 열린 뒤에 로딩을 켜도 끝나면 initialFocus로 간다", async () => {
+// `loading={isLoading || undefined}`처럼 써도 맡은 포커스를 돌려줘야 한다.
+it.each([false, undefined])("모달이 열린 뒤에 로딩을 켜도 끝나면 initialFocus로 가고, 다시 덮으면 쓰던 칸으로 간다 (%s로 끝냄)", async (ended) => {
   const page = await open();
   await page.getByRole("button", { name: "모달 effect", exact: true }).click();
   await cover(page.getByRole("dialog")).waitFor();
   expect(await focused(page)).toBe("덮개");
-  await setLoading(page, false);
+  await setLoading(page, ended);
   await expect.poll(() => focused(page)).toBe("메모");
+  await page.getByLabel("이름").focus();
+  await setLoading(page, true);
+  await expect.poll(() => focused(page)).toBe("덮개");
+  await setLoading(page, ended);
+  await expect.poll(() => focused(page)).toBe("이름");
 });
 
 it("로딩 중에 닫았다가 닫히는 사이에 다시 열어도 끝나면 initialFocus로 간다", async () => {
