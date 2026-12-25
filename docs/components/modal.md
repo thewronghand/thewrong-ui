@@ -14,6 +14,7 @@ import { Modal, ModalSubView, StandardModal, ModalActions } from "@thewrong/ui/m
 
 - 저장·취소 버튼이 있는 폼에는 `StandardModal`, 자유로운 구성에는 `Modal`을 쓴다.
 - 모바일에서도 가운데에 뜬다. 바텀시트로 바꾸려면 `ResponsiveOverlay`를 쓴다.
+- 열고 나서 값을 불러오는 폼은 빈 폼을 바로 그리고 `loading`을 준다. 본문을 스피너로 바꾸면 값이 올 때 높이가 튄다.
 - 편집 화면을 모달 위에 쌓지 않는다. 더 깊은 화면은 `ModalSubView`로 넘긴다.
 - 삭제나 버리기처럼 잃는 것이 있는 확인은 모달 위라도 `useConfirm`으로 묻는다. 폼이 함께 필요해 `StandardModal`로 만들면 처음 포커스를 취소에 둔다. `secondaryAction.ref`와 `initialFocus`에 같은 ref를 준다.
 - 너비는 애니메이션하지 않는다. 내용에 따라 폭이 바뀌면 `widthPx`로 고정한다.
@@ -69,6 +70,8 @@ Tab을 누르면 다음 필드로 가고, 패널은 한 바퀴의 마지막에 �
 | `dismissible` | `boolean` | `true` | false면 ESC, 백드롭, 닫기 버튼, 드래그로 닫히지 않는다. |
 | `trapFocus` | `boolean` | `true` | false면 Tab 가두기, 배경 포커스 복귀와 레이어·토스트 제거로 body에 유실된 포커스 복구를 끈다. 초기 포커스와 닫힐 때의 복원 규칙은 유지한다 — 닫는 시점에 포커스가 패널·부유 레이어 안이거나 body이면 열기 직전 요소로 복원하고, 소비자가 배경의 다른 요소로 옮겨 둔 포커스는 그대로 둔다. ModalSubView에도 같은 설정이 적용된다. |
 | `onExitComplete` | `() => void` |  | 닫힘 모션이 끝난 뒤 호출한다. open을 false로 바꾸지 않고 컴포넌트를 언마운트하면 호출되지 않는다. |
+| `loading` | `boolean` |  | 본문을 불러오는 중인지. 빈 폼을 그려 둔 채 `true`를 주면 본문만 덮고 조작을 막는다. 머리글의 닫기 버튼과 `footer`는 그대로 쓸 수 있다. 덮는 규칙은 `LoadingOverlay`와 같다. 끝나면 `initialFocus`나 덮이기 전에 포커스하던 본문의 요소로 포커스가 간다. 푸터는 본문이 아니다. `initialFocus`는 빈 폼에도 있는 요소를 가리켜야 한다. 값이 온 뒤에야 나타나는 요소로는 가지 않는다. |
+| `loadingMessage` | `string` | `"불러오는 중"` | 본문을 덮는 동안 보일 문구. 빈 문자열이면 스크린리더만 "불러오는 중"으로 읽는다. |
 | `footer` | `ReactNode` |  | 푸터 영역. 스크롤 영역 밖에 고정되고 본문만 스크롤된다. |
 | `subView` | `ReactNode` |  | 본문을 덮으며 오른쪽에서 들어오는 화면. `ModalSubView`를 넘긴다. 본문의 스크롤 위치와 상관없이 전체를 덮는다. |
 | `className` | `string` |  | 패널 루트에 병합되는 클래스. 인스턴스별로 배경·여백 등을 덮을 때 쓴다. `cn`(tailwind-merge)으로 병합되어 같은 속성은 이 값이 이긴다. 백드롭에는 적용되지 않는다. |
@@ -134,6 +137,8 @@ const [subOpen, setSubOpen] = useState(false);
 표준 폼 모달 — Modal 위에 표준 footer + 본문 padding을 강제로 입힌 고수준 컴포넌트.
 
 80% 폼 모달 케이스를 한 번에 표준화한다. 비대칭 액션도 `leftAction` 으로 커버.
+`loading`인 동안에는 주 액션도 비활성이다. 아직 오지 않은 값을 저장하지 않게 한다.
+
 자유도가 더 필요한 케이스(footer 자체 자유 배치, 본문에 다른 인터랙션 영역)는
 base `Modal`로 직접 내려가서 footer/bodyPadded prop을 자유롭게 쓸 것.
 
@@ -155,6 +160,7 @@ base `Modal`로 직접 내려가서 footer/bodyPadded prop을 자유롭게 쓸 �
 | `bodyNoPadding` | `boolean` | `false` | 본문 자동 padding(`px-4 py-5`)을 끄고 호출부가 직접 padding 책임진다. 본문이 카드/테이블/이미지처럼 자체 가장자리까지 가야 하는 경우. |
 | `title` | `string` |  | 머리글 제목이자 대화상자의 접근성 이름. |
 | `className` | `string` |  | 패널 루트에 병합되는 클래스. 인스턴스별로 배경·여백 등을 덮을 때 쓴다. `cn`(tailwind-merge)으로 병합되어 같은 속성은 이 값이 이긴다. 백드롭에는 적용되지 않는다. |
+| `loading` | `boolean` |  | 본문을 불러오는 중인지. 빈 폼을 그려 둔 채 `true`를 주면 본문만 덮고 조작을 막는다. 머리글의 닫기 버튼과 `footer`는 그대로 쓸 수 있다. 덮는 규칙은 `LoadingOverlay`와 같다. 끝나면 `initialFocus`나 덮이기 전에 포커스하던 본문의 요소로 포커스가 간다. 푸터는 본문이 아니다. `initialFocus`는 빈 폼에도 있는 요소를 가리켜야 한다. 값이 온 뒤에야 나타나는 요소로는 가지 않는다. |
 | `onClose` | `() => void` |  | 닫아야 할 때 호출한다. `onOpenChange`와 함께 주면 둘 다 호출한다. |
 | `widthPx` | `number` |  | 고정 폭(px). 지정하지 않으면 내용 폭에 맞춘다. 화면보다 넓으면 화면에 맞게 줄어든다. 모달은 너비를 애니메이션하지 않으므로, 조작하는 동안 내용의 폭이 바뀌면 이 값으로 고정해 흔들림을 막는다. |
 | `open` | `boolean` |  | 열림 상태. |
@@ -164,6 +170,7 @@ base `Modal`로 직접 내려가서 footer/bodyPadded prop을 자유롭게 쓸 �
 | `dismissible` | `boolean` | `true` | false면 ESC, 백드롭, 닫기 버튼, 드래그로 닫히지 않는다. |
 | `trapFocus` | `boolean` | `true` | false면 Tab 가두기, 배경 포커스 복귀와 레이어·토스트 제거로 body에 유실된 포커스 복구를 끈다. 초기 포커스와 닫힐 때의 복원 규칙은 유지한다 — 닫는 시점에 포커스가 패널·부유 레이어 안이거나 body이면 열기 직전 요소로 복원하고, 소비자가 배경의 다른 요소로 옮겨 둔 포커스는 그대로 둔다. ModalSubView에도 같은 설정이 적용된다. |
 | `onExitComplete` | `() => void` |  | 닫힘 모션이 끝난 뒤 호출한다. open을 false로 바꾸지 않고 컴포넌트를 언마운트하면 호출되지 않는다. |
+| `loadingMessage` | `string` | `"불러오는 중"` | 본문을 덮는 동안 보일 문구. 빈 문자열이면 스크린리더만 "불러오는 중"으로 읽는다. |
 | `subView` | `ReactNode` |  | 본문을 덮으며 오른쪽에서 들어오는 화면. `ModalSubView`를 넘긴다. 본문의 스크롤 위치와 상관없이 전체를 덮는다. |
 | `primaryAction` | `StandardModalAction` |  | 우측 주 액션. 보통 "저장" / "확인" 등. variant 기본 primary. |
 | `secondaryAction` | `StandardModalAction` |  | 우측 보조 액션. 보통 "취소" / "닫기". variant 기본 secondary, appearance 기본 outlined. |

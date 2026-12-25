@@ -81,6 +81,7 @@
 | 숫자 하나를 크게 | `Stat` |
 | 사람이나 조직, 접속 같은 상태 점 | `Avatar`, `StatusDot` |
 | 진행률을 알 때, 모를 때, 내용의 자리를 미리 보일 때 | `Progress`, `LoadingSpinner`, `Skeleton` |
+| 빈 폼을 그려 둔 채 값을 기다릴 때 | `LoadingOverlay`, 대화상자 본문이면 `loading` |
 | 음량처럼 계속 변하는 세기 | `LevelMeter` |
 | 상대가 쓰는 중, 글자가 한 자씩 나타나기 | `TypingDots`, `TypewriterText` |
 | 대화 화면 | `ChatMessageList`, `ChatMessage`, `ChatComposer` |

@@ -15,7 +15,8 @@ const TABBABLE_SELECTOR = [
   "[tabindex]",
 ].join(",");
 
-function getTabbableElements(
+/** Tab으로 갈 수 있는 요소를 Tab 순서로 돌려준다. */
+export function getTabbableElements(
   container: HTMLElement,
   floatingLayer = false,
 ): HTMLElement[] {
@@ -150,6 +151,19 @@ function isFloatingLayer(element: Element): boolean {
     (portal && !element.closest(MODAL_DIALOG))
   );
 }
+
+/** 로딩 덮개에 덮여 포커스하지 못한 요소에서 보내는 이벤트. 덮개가 맡았다가 걷힐 때 그 요소로 돌려준다. */
+export const FOCUS_BLOCKED = "thewrong-ui:focus-blocked";
+
+export function focusOrHold(element: HTMLElement) {
+  element.focus({ preventScroll: true });
+  if (document.activeElement !== element && element.closest("[inert]")) {
+    element.dispatchEvent(new Event(FOCUS_BLOCKED, { bubbles: true }));
+  }
+}
+
+/** 지금 비활성인지. 덮인 동안만 비활성일 수 있으므로 덮인 요소는 덮개에 맡긴다. */
+const isDisabled = (element: HTMLElement) => element.matches(":disabled") && !element.closest("[inert]");
 
 type TrapScope = { parent: HTMLElement; covered: HTMLElement } | null;
 
@@ -322,7 +336,7 @@ export function useFocusTrap(
       );
       (first ?? parentDialog).focus({ preventScroll: true });
     } else if (previous?.isConnected) {
-      previous.focus({ preventScroll: true });
+      focusOrHold(previous);
     }
   };
 
@@ -347,12 +361,12 @@ export function useFocusTrap(
     if (
       target &&
       container.contains(target) &&
-      !target.matches(":disabled") &&
-      !target.closest("[hidden], [inert], [aria-hidden='true']") &&
+      !isDisabled(target) &&
+      !target.closest("[hidden], [aria-hidden='true']") &&
       target.getClientRects().length > 0 &&
       (!canTrapRef.current || canTrapRef.current())
     ) {
-      target.focus({ preventScroll: true });
+      focusOrHold(target);
       if (document.activeElement === target) return;
     }
 
@@ -475,7 +489,7 @@ export function useFocusTrap(
     const canFocus = (element: HTMLElement | null): element is HTMLElement =>
       !!element &&
       element.isConnected &&
-      !element.matches(":disabled") &&
+      !isDisabled(element) &&
       element.getClientRects().length > 0;
     // 포커스된 레이어나 토스트가 제거되어 body로 유실된 경우만 복원한다.
     const observer = new MutationObserver(() => {
@@ -498,9 +512,7 @@ export function useFocusTrap(
             ? lastContainerFocus
             : null;
         const target = [restore, fallback].find(canFocus);
-        (target ?? getTabbableElements(container)[0] ?? container).focus({
-          preventScroll: true,
-        });
+        focusOrHold(target ?? getTabbableElements(container)[0] ?? container);
       });
     });
     const handleFocusIn = (event: FocusEvent) => {

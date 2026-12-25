@@ -73,6 +73,8 @@ const BRACKETED = { "::before": { content: '"["' }, "::after": { content: '"]"' 
 /** 도트로 찍은 음영(░▒). 색 하나로 글자 화면의 회색을 흉내 낸다. */
 const shade = (color: string) => `repeating-conic-gradient(${color} 0 25%, transparent 0 50%) 0 0 / 4px 4px`;
 const SHADED_BACKDROP = { base: { background: `${shade("var(--color-bg-page)")}, var(--color-bg-overlay)` } };
+/** 흐림 대신 바탕색 점무늬로 덮는다. 뒤의 글자와 테두리가 점선처럼 끊겨 보인다. */
+const SHADED_COVER = `${shade("var(--color-bg-surface)")}, color-mix(in srgb, var(--color-bg-surface) 40%, transparent)`;
 /** 상자의 네 변 가운데 `[ ]`만 남긴다. */
 const brackets = (color: string) => {
   const line = `linear-gradient(${color}, ${color})`;
@@ -295,6 +297,17 @@ export const terminal = defineTheme({
     slider: { base: { ...SLIDER, ":disabled": SLIDER_OFF } },
     "range-slider": { base: SLIDER, disabled: SLIDER_OFF },
     skeleton: { base: { borderRadius: "0", background: shade("var(--color-border-subtle)") } },
+    "loading-overlay": { base: { background: SHADED_COVER, backdropFilter: "none" } },
+    "loading-overlay-indicator": {
+      base: {
+        flexDirection: "row",
+        gap: "1ch",
+        padding: "8px 2ch",
+        border: frame("1px solid"),
+        backgroundColor: "var(--color-bg-surface)",
+        boxShadow: ["6px 6px 0 #00000026", "6px 6px 0 #ffb00026"],
+      },
+    },
     "table-header-cell": { base: { ...INVERTED, fontWeight: "700" } },
     "pagination-button": { base: { fontFamily: "var(--font-control)" }, current: INVERTED },
 

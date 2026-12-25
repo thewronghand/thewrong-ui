@@ -120,6 +120,8 @@ const HOVER_ROW = { base: { ...ROW, ":hover": PICKED, ":focus-visible": PICKED }
 /** 바둑판으로 찍은 음영. */
 const dither = (color: string) => `repeating-conic-gradient(${color} 0 25%, transparent 0 50%) 0 0 / ${DOT * 2}px ${DOT * 2}px`;
 const BACKDROP = { base: { background: `${dither("#0a0f33")}, #0a0f3380` } };
+/** 흐림 대신 창의 바탕색을 바둑판으로 찍어 덮는다. */
+const COVER = `${dither("var(--color-bg-surface)")}, color-mix(in srgb, var(--color-bg-surface) 40%, transparent)`;
 /** 왼쪽 위는 밝고 오른쪽 아래는 어두운 도트 버튼의 입체감. */
 const RAISED = `inset ${DOT}px ${DOT}px 0 #ffffff59, inset -${DOT}px -${DOT}px 0 #00000040`;
 const PRESSED = `inset ${DOT}px ${DOT}px 0 #00000040`;
@@ -369,6 +371,8 @@ export const rpg = defineTheme({
     "progress-bar": { base: { borderRadius: "0", backgroundColor: "var(--color-success)", backgroundImage: GAUGE } },
     slider: { base: { ...SLIDER, ":disabled": SLIDER_OFF } },
     "range-slider": { base: SLIDER, disabled: SLIDER_OFF },
+    "loading-overlay": { base: { background: COVER, backdropFilter: "none" } },
+    "loading-overlay-indicator": { base: { ...WINDOW_BOX, backgroundColor: "var(--color-bg-surface)", flexDirection: "row", gap: "8px", padding: "4px 8px" } },
     skeleton: { base: { borderRadius: "0", background: dither("var(--color-border-subtle)") } },
     "table-header-cell": { base: { color: TITLE } },
 

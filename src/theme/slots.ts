@@ -214,6 +214,9 @@ export const SLOTS = {
   list: { of: "list", values: { size: ["small", "medium"] }, states: ["divided"] },
   "list-item": { of: "list", values: { size: ["small", "medium"] }, states: ["interactive", "selected", "disabled"] },
 
+  "loading-overlay": { of: "loading-overlay" },
+  "loading-overlay-indicator": { of: "loading-overlay" },
+
   "loading-spinner": { of: "loading-spinner" },
   spinner: { of: "loading-spinner", values: { size: ["small", "medium", "large"] } },
 

@@ -1,8 +1,9 @@
 import { AnimatePresence, motion, type MotionStyle, type TargetAndTransition, type Transition } from "motion/react";
-import { useCallback, useEffect, useId, useLayoutEffect, useState, type ReactNode, type RefObject } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
 import { slot } from "@/components/_shared/slot";
 import { useThemedMotion, type ThemedMotion } from "@/components/_shared/themed-motion";
+import { LoadingCover } from "@/components/loading-overlay/LoadingCover";
 import { ModalFocusTrapContext, useModalSubViews } from "@/components/modal/ModalFocusTrapContext";
 import { useBottomSheetDrag, useFocusTrap, useScrollLock } from "@/hooks";
 import { overlayStack } from "@/lib/overlay-stack";
@@ -35,6 +36,15 @@ export interface OverlayProps {
   trapFocus?: boolean;
   /** 닫힘 모션이 끝난 뒤 호출한다. open을 false로 바꾸지 않고 컴포넌트를 언마운트하면 호출되지 않는다. */
   onExitComplete?: () => void;
+  /**
+   * 본문을 불러오는 중인지. 빈 폼을 그려 둔 채 `true`를 주면 본문만 덮고 조작을 막는다.
+   * 머리글의 닫기 버튼과 `footer`는 그대로 쓸 수 있다. 덮는 규칙은 `LoadingOverlay`와 같다.
+   * 끝나면 `initialFocus`나 덮이기 전에 포커스하던 본문의 요소로 포커스가 간다. 푸터는 본문이 아니다.
+   * `initialFocus`는 빈 폼에도 있는 요소를 가리켜야 한다. 값이 온 뒤에야 나타나는 요소로는 가지 않는다.
+   */
+  loading?: boolean;
+  /** 본문을 덮는 동안 보일 문구. 빈 문자열이면 스크린리더만 "불러오는 중"으로 읽는다. @default "불러오는 중" */
+  loadingMessage?: string;
   /** 푸터 영역. 스크롤 영역 밖에 고정되고 본문만 스크롤된다. */
   footer?: ReactNode;
   /** 본문을 덮으며 오른쪽에서 들어오는 화면. `ModalSubView`를 넘긴다. 본문의 스크롤 위치와 상관없이 전체를 덮는다. */
@@ -92,6 +102,8 @@ export function OverlaySurface({
   trapFocus = true,
   onExitComplete,
   widthPx,
+  loading,
+  loadingMessage,
   footer,
   subView,
   bodyClassName,
@@ -106,6 +118,10 @@ export function OverlaySurface({
   const overlayId = useId();
   const titleId = useId();
   const [panel, setPanel] = useState<HTMLDivElement | null>(null);
+  const body = useRef<HTMLDivElement>(null);
+  // `loading`을 `undefined`로 되돌려도 덮개가 남아 있어야 맡은 포커스를 돌려준다.
+  const hasCover = useRef(false);
+  if (loading !== undefined) hasCover.current = true;
   const { context, isTop, hasOpenSubView } = useModalSubViews(open, trapFocus, overlayId);
   const transitions = form.transitions(useThemedMotion());
   const { sheetProps, handleProps } = useBottomSheetDrag({ onDismiss: close, disabled: !dismissible });
@@ -209,9 +225,11 @@ export function OverlaySurface({
                   하얗게 비우는 버그를 막는다. Tailwind v4의 transform-gpu는 단독으로 쓰면 none이 될 수 있어 값을 직접 적는다.
                   이 안의 position: fixed는 화면이 아니라 이 상자가 기준이다. 떠 있는 것은 Portal로 띄운다.
                 */}
-                <div {...form.slots.body} className={cn("ui-scrollbar transform-[translateZ(0)] flex-1 overflow-y-auto", form.bodyClassName, bodyClassName)}>
+                <div ref={body} {...form.slots.body} className={cn("ui-scrollbar transform-[translateZ(0)] flex-1 overflow-y-auto", form.bodyClassName, bodyClassName)}>
                   {children}
                 </div>
+                {/* 스크롤 영역 밖에 두어 본문이 길어도 스피너가 보이는 영역의 가운데에 놓인다. */}
+                {hasCover.current && <LoadingCover loading={loading ?? false} message={loadingMessage} content={body} initialFocus={initialFocus} />}
                 {subView}
               </div>
               {footer && <div {...form.slots.footer} className="shrink-0">{footer}</div>}

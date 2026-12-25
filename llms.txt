@@ -130,6 +130,7 @@ import { Modal } from "@thewrong/ui/modal";
 - [Icon](docs/components/icon.md): 테마를 따르는 아이콘. 앱의 아이콘도 등록할 수 있다. `@thewrong/ui/icon`
 - [Kbd](docs/components/kbd.md): 기기에 맞춘 단축키 표시. `@thewrong/ui/kbd`
 - [LevelMeter](docs/components/level-meter.md): 소리 크기처럼 오르내리는 값을 칸으로 보이는 미터. `@thewrong/ui/level-meter`
+- [LoadingOverlay](docs/components/loading-overlay.md): 그려 둔 내용을 반투명하게 덮는 로딩 표시. `@thewrong/ui/loading-overlay`
 - [LoadingSpinner](docs/components/loading-spinner.md): 영역을 채우는 로딩 표시와 작은 스피너. `@thewrong/ui/loading-spinner`
 - [Progress](docs/components/progress.md): 0~100 진행률 막대. `@thewrong/ui/progress`
 - [Skeleton](docs/components/skeleton.md): 불러오는 동안 자리를 채우는 블록. `@thewrong/ui/skeleton`
