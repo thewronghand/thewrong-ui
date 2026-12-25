@@ -18,6 +18,8 @@ declare global {
     setLoadingA: (loading: boolean) => void;
     setLoadingB: (loading: boolean) => void;
     setAsking: (asking: boolean) => void;
+    /** `?behind`에서 맨 위에 열린 것을 닫는다. */
+    closeTop: () => void;
     showNotice: () => void;
     /** 불러온 값으로 비제어 폼을 새로 만들며 로딩을 끝낸다. */
     finishWithNewForm: () => void;
@@ -241,29 +243,43 @@ function VanishingOpener() {
   );
 }
 
-/** 목록에서 연 모달을 열어 둔 채 뒤의 목록을 다시 불러온다. */
+/** 모달을 열어 둔 채 뒤의 목록을 다시 불러온다. 목록 밖의 버튼으로 모달을 열고, 그 안에서 모달과 서브뷰를 더 연다. */
 function LoadingBehindModal() {
   const [loading, setLoading] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
+  const [layers, setLayers] = useState<string[]>([]);
   const [isDone, setIsDone] = useState(false);
   window.setLoading = (next) => setLoading(!!next);
+  window.closeTop = () => setLayers((open) => open.slice(0, -1));
+  const show = (name: string) => () => setLayers((open) => [...open, name]);
   const reload = () => {
     setIsDone(true);
     setLoading(true);
   };
+  const actions = (
+    <>
+      {!isDone && <button type="button" onClick={reload}>사라지는 삭제</button>}
+      <button type="button" disabled={isDone} onClick={reload}>꺼지는 삭제</button>
+      <button type="button" disabled={loading} onClick={reload}>저장</button>
+    </>
+  );
   return (
     <div data-ready="">
+      <button type="button" onClick={show("추가")}>추가</button>
       <LoadingOverlay loading={loading} data-testid="page">
         <input aria-label="검색" />
-        <button type="button" onClick={() => setIsOpen(true)}>수정</button>
       </LoadingOverlay>
-      <Modal open={isOpen} onOpenChange={setIsOpen} title="수정">
-        <input aria-label="이름" />
-        {!isDone && <button type="button" onClick={reload}>사라지는 삭제</button>}
-        <button type="button" disabled={isDone} onClick={reload}>꺼지는 삭제</button>
-        <button type="button" disabled={loading} onClick={() => setLoading(true)}>저장</button>
+      <Modal
+        open={layers.includes("추가")}
+        onOpenChange={window.closeTop}
+        title="추가"
+        subView={<ModalSubView open={layers.includes("서브뷰")} onOpenChange={window.closeTop} title="서브뷰">{actions}</ModalSubView>}
+      >
+        <button type="button" onClick={show("모달")}>모달 열기</button>
+        <button type="button" onClick={show("서브뷰")}>서브뷰 열기</button>
+        {layers.length === 1 && actions}
         {!isDone && <Popover content={(closePanel) => <button type="button" onClick={() => { closePanel(); reload(); }}>확인</button>} trigger={<button type="button">팝오버로 삭제</button>} />}
       </Modal>
+      <Modal open={layers.includes("모달")} onOpenChange={window.closeTop} title="모달">{actions}</Modal>
     </div>
   );
 }

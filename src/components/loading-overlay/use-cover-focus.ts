@@ -48,11 +48,11 @@ function getCoveringSubView(region: HTMLElement) {
   return subView && !subView.contains(region) ? subView : null;
 }
 
-/** `region`을 품지 않은 채 맨 위에 열려 있는 모달. */
-function getModalAbove(region: HTMLElement) {
+/** `region`을 품지 않은 모달이 열려 있는지. */
+function isBehindModal(region: HTMLElement) {
   const modals = document.querySelectorAll<HTMLElement>('[role="dialog"][aria-modal="true"]');
   const top = Array.from(modals).filter((modal) => !modal.closest("[inert]")).pop();
-  return top && !top.contains(region) ? top : null;
+  return !!top && !top.contains(region);
 }
 
 function tryFocus(element: HTMLElement | null | undefined): boolean {
@@ -87,11 +87,14 @@ export function useCoverFocus({ isCovered, content, cover, coversDialog = false,
   /** 내용 안에서 마지막으로 포커스한 요소. */
   const lastInside = useRef<HTMLElement | null>(null);
 
-  /** 지금 포커스한 요소를 돌아갈 자리로 삼는다. 대화상자를 덮었으면 그 밖은 돌아갈 자리가 아니다. */
+  /** 지금 포커스한 요소를 돌아갈 자리로 삼는다. 모달을 덮었으면 그 밖은, 모달 뒤를 덮었으면 모달이 다루는 포커스는 돌아갈 자리가 아니다. */
   const rememberFocus = () => {
     const region = content.current;
     const active = document.activeElement;
-    const isTarget = region && active instanceof HTMLElement && active !== cover.current && !active.contains(region) && (getDialog(region) ?? document.body).contains(active);
+    const isTarget =
+      region && active instanceof HTMLElement &&
+      active !== cover.current && !active.contains(region) && !active.closest("[inert]") &&
+      (getDialog(region) ?? document.body).contains(active) && !isBehindModal(region);
     returnTo.current = isTarget ? () => active : null;
     home.current = null;
   };
@@ -119,12 +122,6 @@ export function useCoverFocus({ isCovered, content, cover, coversDialog = false,
     if (next) {
       announceBlocked(from, place);
       if (document.activeElement !== active) return;
-    }
-    // 열린 모달에서 누른 버튼이 사라졌을 수 있다. 모달 뒤로는 보내지 않는다.
-    const modal = getModalAbove(region);
-    if (modal) {
-      if (![getTabbableElements(modal)[0], modal].some(tryFocus)) status.blur();
-      return;
     }
     const last = lastInside.current;
     const dialog = getDialog(region);
