@@ -7,6 +7,7 @@ import { Button } from "@/components/button";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { ModalActions } from "@/components/modal";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 import { ExactMatchToggle } from "./ExactMatchToggle";
 import { SearchBoxChips } from "./SearchBoxChips";
@@ -57,6 +58,7 @@ export function SearchBox({
   exactMatch,
   className = "",
 }: Props) {
+  const messages = useMessages();
   const isMobile = useIsMobile();
   const fieldSize: "mini" | "small" = isMobile ? "mini" : "small";
 
@@ -82,20 +84,20 @@ export function SearchBox({
             SearchBox는 펼친 필드를 보여주지 않고 우측 아이콘 3개만 노출. */}
         <div className="flex w-full items-center justify-end gap-1">
           <IconButton
-            label="초기화"
+            label={messages.reset}
             onClick={clear}
             variant="ghost"
             icon={<RotateCcw className="h-4 w-4" />}
           />
           <IconButton
-            label="검색"
+            label={messages.search}
             onClick={guardedSubmit}
             disabled={isSubmitting}
             variant="primary"
             icon={<Search className="h-4 w-4" />}
           />
           <IconButton
-            label="필터"
+            label={messages.filters}
             onClick={() => setIsSheetOpen(true)}
             variant="ghost"
             icon={<ListFilter className="h-4 w-4" />}
@@ -111,12 +113,12 @@ export function SearchBox({
         <BottomSheet
           open={isSheetOpen}
           onClose={() => setIsSheetOpen(false)}
-          title="필터"
+          title={messages.filters}
           padding="medium"
           footer={
             <ModalActions
-              primaryAction={{ label: "적용", onClick: applyFromSheet, loading: isSubmitting }}
-              secondaryAction={{ label: "닫기", onClick: () => setIsSheetOpen(false) }}
+              primaryAction={{ label: messages.apply, onClick: applyFromSheet, loading: isSubmitting }}
+              secondaryAction={{ label: messages.close, onClick: () => setIsSheetOpen(false) }}
             />
           }
         >
@@ -191,7 +193,7 @@ export function SearchBox({
               leadingIcon={<RotateCcw className="h-3.5 w-3.5" />}
               className="h-10"
             >
-              초기화
+              {messages.reset}
             </Button>
             <Button
               variant="primary"
@@ -201,7 +203,7 @@ export function SearchBox({
               leadingIcon={<Search className="h-3.5 w-3.5" />}
               className="h-10"
             >
-              검색
+              {messages.search}
             </Button>
           </div>
         </div>

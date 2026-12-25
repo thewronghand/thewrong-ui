@@ -1,4 +1,5 @@
 import { Eye, EyeOff } from "@/components/_shared/icons";
+import { useMessages } from "@/locale/context";
 import { forwardRef, useState } from "react";
 
 import { Input } from "./Input";
@@ -12,6 +13,7 @@ type PasswordInputProps = Omit<InputProps, "type" | "trailingIcon">;
  */
 export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
   ({ disabled, ...rest }, ref) => {
+    const messages = useMessages();
     const [visible, setVisible] = useState(false);
     return (
       <Input
@@ -24,7 +26,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
             type="button"
             onClick={() => setVisible((v) => !v)}
             disabled={disabled}
-            aria-label={visible ? "비밀번호 숨기기" : "비밀번호 표시"}
+            aria-label={visible ? messages.hidePassword : messages.showPassword}
             className="flex items-center justify-center text-fg-subtle transition-colors hover:text-fg-default disabled:cursor-not-allowed disabled:opacity-50"
           >
             {visible ? (

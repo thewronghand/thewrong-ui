@@ -10,6 +10,7 @@ import { useControllable } from "@/components/_shared/use-controllable";
 import { normalizeOptions, useSuggestions, type SuggestionOption } from "@/components/_shared/use-suggestions";
 import { getInputVariantClasses } from "@/components/input/utils";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 export type AutocompleteOption = SuggestionOption;
 
@@ -78,6 +79,7 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
     },
     ref,
   ) => {
+    const messages = useMessages();
     const [text, setText] = useControllable(value, defaultValue, onValueChange);
     const inputRef = useRef<HTMLInputElement>(null);
     const { controlProps } = useFieldControl({ ...props, id, hasError });
@@ -154,7 +156,7 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
           <button
             type="button"
             tabIndex={-1}
-            aria-label="입력 지우기"
+            aria-label={messages.clearInput}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => {
               setText("");

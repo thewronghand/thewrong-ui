@@ -154,7 +154,7 @@ defineTheme({
 |---|---|
 | `--motion-steps` | 자리를 옮기는 횟수. 기본값 0이면 `motion`을 따른다. `motion: "none"`과 함께 쓰면 나머지는 바로 바뀌고 이 자리만 끊어 움직인다 |
 | `--ease-spin` | 도는 로딩 표시. `LoadingSpinner`, 버튼과 `Autocomplete`의 로딩, 토스트 |
-| `--ease-pulse` | `Skeleton`과 선택 목록을 불러오는 점 |
+| `--ease-pulse` | `Skeleton`, `TypingDots`, 선택 목록을 불러오는 점 |
 | `--ease-ping` | `StatusDot`의 깜빡임 |
 | `--ease-progress` | 끝을 모르는 `Progress` |
 

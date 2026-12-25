@@ -2,6 +2,7 @@ import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 
 import { ChevronRight } from "@/components/_shared/icons";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 interface GroupHeaderToggleProps {
   header: ReactNode;
@@ -15,6 +16,7 @@ interface GroupHeaderToggleProps {
 
 /** 접을 수 있는 컬럼 그룹의 제목과 버튼. */
 export function GroupHeaderToggle({ header, collapsed, hiddenCount, onToggle, onRequiredWidthChange }: GroupHeaderToggleProps) {
+  const messages = useMessages();
   const id = useId();
   const contentRef = useRef<HTMLDivElement>(null);
   const reportRef = useRef(onRequiredWidthChange);
@@ -51,7 +53,7 @@ export function GroupHeaderToggle({ header, collapsed, hiddenCount, onToggle, on
         }}
       >
         <span id={`${id}-action`} className="sr-only">
-          컬럼 {hiddenCount}개 {collapsed ? "펼치기" : "접기"}
+          {messages.toggleColumns(hiddenCount, collapsed)}
         </span>
         {collapsed && <span aria-hidden="true">+{hiddenCount}</span>}
         <ChevronRight

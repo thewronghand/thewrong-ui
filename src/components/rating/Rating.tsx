@@ -4,6 +4,7 @@ import { forwardRef, useId, useState, type ComponentPropsWithoutRef, type ReactN
 import { slot } from "@/components/_shared/slot";
 import { useControllable } from "@/components/_shared/use-controllable";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 export interface RatingProps extends Omit<ComponentPropsWithoutRef<"div">, "defaultValue" | "children"> {
   /** 점수(제어). 0은 고르지 않음. 읽기 전용에서는 소수도 보인다. */
@@ -43,6 +44,7 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(
     { value, defaultValue = 0, onValueChange, max = 5, readOnly = false, disabled = false, size = "medium", name, icon, className, ...props },
     ref,
   ) => {
+    const messages = useMessages();
     const [score, setScore] = useControllable(value, defaultValue, onValueChange);
     const [hovered, setHovered] = useState<number | null>(null);
     const generatedName = useId();
@@ -68,7 +70,7 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(
 
     if (readOnly) {
       return (
-        <div {...slot("rating", { size, readonly: true, disabled })} role="img" aria-label={`${max}점 만점에 ${score}점`} {...props} ref={ref} className={cn(rootClass, "gap-0.5")}>
+        <div {...slot("rating", { size, readonly: true, disabled })} role="img" aria-label={messages.rating(score, max)} {...props} ref={ref} className={cn(rootClass, "gap-0.5")}>
           {positions.map((position) => <span key={position}>{renderStar(position)}</span>)}
           {name && <input type="hidden" name={name} value={score} />}
         </div>
@@ -93,7 +95,7 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(
               type="radio"
               name={name ?? generatedName}
               value={position}
-              aria-label={`${position}점`}
+              aria-label={messages.ratingOption(position)}
               checked={Math.round(score) === position}
               disabled={disabled}
               onChange={() => setScore(position)}

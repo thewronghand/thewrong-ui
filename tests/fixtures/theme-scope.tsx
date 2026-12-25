@@ -5,6 +5,7 @@ import { Button, type ButtonVariant } from "@/components/button";
 import { Carousel } from "@/components/carousel";
 import { Checkbox } from "@/components/checkbox";
 import { Chip } from "@/components/chip";
+import { LocaleProvider, ko } from "@/components/locale-provider";
 import { Menu } from "@/components/menu";
 import { createIcon } from "@/components/icon";
 import { Modal } from "@/components/modal";
@@ -137,4 +138,4 @@ function Page() {
 const style = document.createElement("style");
 style.textContent = themes.map((theme) => buildThemeCss(theme).css).join("\n");
 document.head.append(style);
-createRoot(document.getElementById("root")!).render(<Page />);
+createRoot(document.getElementById("root")!).render(<LocaleProvider messages={ko}><Page /></LocaleProvider>);

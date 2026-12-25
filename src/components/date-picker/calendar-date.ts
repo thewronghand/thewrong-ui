@@ -25,8 +25,6 @@ export interface DateLimits {
   isDateDisabled?: (date: string) => boolean;
 }
 
-export const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
-
 export const formatDate = (day: Date) => format(day, "yyyy-MM-dd");
 
 /** 빈 값이나 없는 날짜면 null. */

@@ -6,6 +6,7 @@ import { MonthGrid } from "@/components/date-picker/MonthGrid";
 import { compareMonths, isMonthDisabled, type MonthLimits } from "@/components/date-picker/month-value";
 import { Picker, type PickerProps } from "@/components/date-picker/Picker";
 import { PickerActions } from "@/components/date-picker/picker-parts";
+import { useMessages } from "@/locale/context";
 
 export interface MonthRange {
   from: MonthValue | null;
@@ -21,10 +22,11 @@ export interface MonthRangePickerProps extends PickerProps, MonthLimits {
 
 /** 버튼을 눌러 시작하는 월과 끝나는 월을 고른다. 넓은 화면에서는 두 해를 나란히, 모바일에서는 바텀시트에 한 해를 보인다. */
 export function MonthRangePicker({ value, onValueChange, min, max, ...props }: MonthRangePickerProps) {
+  const messages = useMessages();
   return (
     <Picker
       {...props}
-      title="월 기간 선택"
+      title={messages.chooseMonths}
       content={({ close, apply, isMobile, initialFocusRef }) => (
         <MonthRangeBody
           value={value}

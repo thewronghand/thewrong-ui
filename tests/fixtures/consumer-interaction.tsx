@@ -1,6 +1,7 @@
 import { useRef, useState, type CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
 
+import { LocaleProvider, ko } from "@/components/locale-provider";
 import { Table, type ColumnSort, type TableColumn } from "@/components/table";
 import { Tabs } from "@/components/tabs";
 import { Slider } from "@/components/slider";
@@ -383,7 +384,7 @@ function App() {
         <SegmentedCodeInput id="focus-code" aria-label="포커스 코드" value="" onChange={() => {}} />
         <PageJumpInput currentPage={1} totalPages={3} onPageChange={() => {}} />
         <KeyboardNavButton onKeyDown={() => {}} />
-        <ColumnSettingsTable columns={columns} columnOrder={["name", "time"]} hiddenColumns={[]} columnWidths={{}} num="1" onOrderChange={() => {}} onHiddenChange={() => {}} onSetColumnWidth={() => {}} onSave={() => {}} onReset={() => {}} />
+        <ColumnSettingsTable columns={columns} columnOrder={["name", "time"]} hiddenColumns={[]} columnWidths={{}} num={1} onOrderChange={() => {}} onHiddenChange={() => {}} onSetColumnWidth={() => {}} onSave={() => {}} onReset={() => {}} />
         <Table columns={columns} data={rows} enableRowSelection enableSelectAll selectedRows={[rows[0]]} fillEmptyRows={false} />
       </section>
     </>
@@ -391,4 +392,4 @@ function App() {
 }
 
 const root = document.getElementById("root");
-if (root) createRoot(root).render(<App />);
+if (root) createRoot(root).render(<LocaleProvider messages={ko}><App /></LocaleProvider>);

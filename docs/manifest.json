@@ -213,9 +213,7 @@
       "summary": "메시지 목록, 말풍선, 입력칸으로 이루어진 대화 화면",
       "specifier": "@thewrong/ui/chat",
       "file": "docs/components/chat.md",
-      "peers": [
-        "motion"
-      ],
+      "peers": [],
       "exports": [
         "ChatMessage",
         "ChatMessageList",
@@ -636,6 +634,20 @@
         "LoadingSpinner",
         "InlineSpinner",
         "Spinner"
+      ]
+    },
+    {
+      "name": "locale-provider",
+      "title": "LocaleProvider",
+      "category": "유틸",
+      "summary": "컴포넌트가 스스로 쓰는 글을 한국어나 다른 언어로 바꾸기",
+      "specifier": "@thewrong/ui/locale-provider",
+      "file": "docs/components/locale-provider.md",
+      "peers": [],
+      "exports": [
+        "LocaleProvider",
+        "en",
+        "ko"
       ]
     },
     {
@@ -1254,9 +1266,7 @@
       "summary": "답변 작성 중을 나타내는 점 세 개",
       "specifier": "@thewrong/ui/typing-dots",
       "file": "docs/components/typing-dots.md",
-      "peers": [
-        "motion"
-      ],
+      "peers": [],
       "exports": [
         "TypingDots"
       ]

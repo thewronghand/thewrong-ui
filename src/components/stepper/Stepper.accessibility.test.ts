@@ -16,11 +16,11 @@ describe("Stepper 접근성", () => {
       allowNonLinear: true, onStepChange: () => {},
     }));
     expect(html).toContain('aria-label="주문 진행"');
-    expect(html).toContain('aria-label="1단계: 정보 (건너뜀)"');
+    expect(html).toContain('aria-label="Step 1: 정보 (Skipped)"');
     expect(html).toContain('data-status="skipped"');
     expect(html).toContain("border-dashed");
-    expect(html).toContain(">건너뜀</span>");
-    expect(html).toContain('aria-label="2단계: 확인"');
+    expect(html).toContain(">Skipped</span>");
+    expect(html).toContain('aria-label="Step 2: 확인"');
     expect(html).toContain('data-status="current"');
   });
 
@@ -29,10 +29,10 @@ describe("Stepper 접근성", () => {
       steps, currentStep: 2, "aria-labelledby": "heading",
     }));
     expect(labelled).toContain('aria-labelledby="heading"');
-    expect(labelled).not.toContain('aria-label="진행 단계"');
-    expect(labelled.match(/>건너뜀<\/span>/g)).toHaveLength(2);
+    expect(labelled).not.toContain('aria-label="Steps"');
+    expect(labelled.match(/>Skipped<\/span>/g)).toHaveLength(2);
     const fallback = renderToStaticMarkup(createElement(Stepper, { steps, currentStep: 0 }));
-    expect(fallback).toContain('aria-label="진행 단계"');
+    expect(fallback).toContain('aria-label="Steps"');
     expect(fallback).not.toContain('data-status="skipped"');
   });
 
@@ -42,12 +42,12 @@ describe("Stepper 접근성", () => {
       onStepChange: () => {}, renderStepContent: ({ status }) => status,
       stepContentTransition: "none",
     }));
-    expect(html).toContain('aria-label="1단계: 정보"');
-    expect(html).toContain('aria-label="2단계: 확인 (건너뜀 예정)"');
+    expect(html).toContain('aria-label="Step 1: 정보"');
+    expect(html).toContain('aria-label="Step 2: 확인 (Will be skipped)"');
     expect(html).toContain('data-status="skipped-pending"');
-    expect(html).toContain(">건너뜀 예정</span>");
+    expect(html).toContain(">Will be skipped</span>");
     expect(html).toMatch(/class="block truncate font-medium text-sm text-fg-subtle">확인<\/span>/);
-    expect(html).toMatch(/class="block text-xs text-fg-subtle">건너뜀 예정<\/span>/);
+    expect(html).toMatch(/class="block text-xs text-fg-subtle">Will be skipped<\/span>/);
     expect(html).toMatch(/data-status="skipped-pending"[\s\S]*?border-dashed/);
     expect(html).toMatch(/hidden="" class="px-3 pt-3">skipped-pending/);
   });

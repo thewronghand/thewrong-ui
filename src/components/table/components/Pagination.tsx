@@ -15,6 +15,7 @@ import {
 
 import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 /**
  * 페이지네이션 Props
@@ -238,6 +239,7 @@ export function Pagination({
   "data-testid": testId,
   ...restProps
 }: PaginationProps) {
+  const messages = useMessages();
   const containerRef = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState<number>(maxPageButtons);
 
@@ -309,7 +311,7 @@ export function Pagination({
         disabled={currentPage === 1}
         onClick={() => onPageChange(1)}
         data-testid={testId ? `${testId}-first` : undefined}
-        aria-label="첫 페이지"
+        aria-label={messages.firstPage}
       >
         <ChevronsLeft className="h-3.5 w-3.5" aria-hidden="true" />
       </PageButton>
@@ -319,7 +321,7 @@ export function Pagination({
         disabled={hasPreviousPage === false || currentPage === 1}
         onClick={() => onPageChange(currentPage - 1)}
         data-testid={testId ? `${testId}-prev` : undefined}
-        aria-label="이전 페이지"
+        aria-label={messages.previousPage}
       >
         <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
       </PageButton>
@@ -337,7 +339,7 @@ export function Pagination({
         disabled={hasNextPage === false || currentPage === totalPages}
         onClick={() => onPageChange(currentPage + 1)}
         data-testid={testId ? `${testId}-next` : undefined}
-        aria-label="다음 페이지"
+        aria-label={messages.nextPage}
       >
         <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
       </PageButton>
@@ -347,7 +349,7 @@ export function Pagination({
         disabled={currentPage === totalPages}
         onClick={() => onPageChange(totalPages)}
         data-testid={testId ? `${testId}-last` : undefined}
-        aria-label="마지막 페이지"
+        aria-label={messages.lastPage}
       >
         <ChevronsRight className="h-3.5 w-3.5" aria-hidden="true" />
       </PageButton>

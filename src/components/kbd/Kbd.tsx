@@ -2,6 +2,7 @@ import { forwardRef, useEffect, useState, type ComponentPropsWithoutRef } from "
 
 import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 import { detectMac, parseKeys } from "./keys";
 
@@ -24,11 +25,12 @@ export interface KbdProps extends Omit<ComponentPropsWithoutRef<"kbd">, "childre
  */
 export const Kbd = forwardRef<HTMLElement, KbdProps>(
   ({ keys, size = "small", className, ...props }, ref) => {
+    const messages = useMessages();
     const [isMac, setIsMac] = useState(false);
     useEffect(() => setIsMac(detectMac()), []);
     return (
       <kbd {...slot("kbd", { size })} {...props} ref={ref} className={cn("inline-flex items-center gap-0.5 font-control", className)}>
-        {parseKeys(keys, isMac).map((key, index) => (
+        {parseKeys(keys, isMac, messages).map((key, index) => (
           <kbd
             key={index}
             {...slot("kbd-key")}

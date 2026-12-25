@@ -11,6 +11,7 @@ import { normalizeOptions, useSuggestions, type SuggestionOption } from "@/compo
 import { Chip } from "@/components/chip";
 import { getInputVariantClasses } from "@/components/input/utils";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 import { addTags } from "./tag-utils";
 
@@ -83,6 +84,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
     },
     ref,
   ) => {
+    const messages = useMessages();
     const [tags, setTags] = useControllable(value, defaultValue, onValueChange);
     const [draft, setDraft] = useState("");
     const [announcement, setAnnouncement] = useState("");
@@ -97,14 +99,14 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
       const result = addTags(tags, text, { maxTags, validate });
       if (result.tags.length > tags.length) {
         setTags(result.tags);
-        setAnnouncement(`${result.tags.slice(tags.length).join(", ")} 추가됨`);
+        setAnnouncement(messages.tagsAdded(result.tags.slice(tags.length).join(", ")));
       }
       setDraft(result.rejected.join(", "));
       if (result.rejected.length > 0) onReject?.(result.rejected);
     };
     const remove = (tag: string) => {
       setTags(tags.filter((candidate) => candidate !== tag));
-      setAnnouncement(`${tag} 제거됨`);
+      setAnnouncement(messages.tagRemoved(tag));
       inputRef.current?.focus();
     };
 

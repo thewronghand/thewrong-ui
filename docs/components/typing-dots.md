@@ -8,7 +8,7 @@
 import { TypingDots } from "@thewrong/ui/typing-dots";
 ```
 
-함께 설치할 패키지: `motion`
+추가로 설치할 패키지가 없다.
 
 ## 언제 어떻게 쓰나
 

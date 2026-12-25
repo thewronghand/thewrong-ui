@@ -152,6 +152,7 @@ import { Modal } from "@thewrong/ui/modal";
 
 ## 유틸
 
+- [LocaleProvider](docs/components/locale-provider.md): 컴포넌트가 스스로 쓰는 글을 한국어나 다른 언어로 바꾸기. `@thewrong/ui/locale-provider`
 - [ThemeScope](docs/components/theme-scope.md): 화면의 한 부분에만 다른 테마나 다크 모드 쓰기. `@thewrong/ui/theme-scope`
 - [VisuallyHidden](docs/components/visually-hidden.md): 화면에는 숨기고 스크린리더에만 읽히는 글자. `@thewrong/ui/visually-hidden`
 - [훅](docs/components/hooks.md): 화면 크기, 스크롤, 포커스, 무한 스크롤 등 화면 코드에서 쓰는 훅. `@thewrong/ui/hooks`

@@ -19,6 +19,7 @@ import { useControllable } from "@/components/_shared/use-controllable";
 import { usePresence } from "@/components/_shared/use-presence";
 import type { MenuEntry } from "@/components/menu";
 import { MenuPanel, menuMaxHeight, useMenuNavigation } from "@/components/menu/MenuPanel";
+import { useMessages } from "@/locale/context";
 
 const LONG_PRESS_MS = 500;
 /** 길게 누르는 동안 이만큼(px) 움직이면 스크롤로 본다. */
@@ -29,7 +30,7 @@ export interface ContextMenuProps extends Omit<ComponentPropsWithoutRef<"div">, 
   children: ReactNode;
   /** `Menu`와 같은 항목 형식. */
   items: readonly MenuEntry[];
-  /** 메뉴의 이름. @default "컨텍스트 메뉴" */
+  /** 메뉴의 이름. @default "Context menu" */
   menuLabel?: string;
   onOpenChange?: (open: boolean) => void;
   /** 끄면 브라우저 기본 메뉴가 뜬다. @default false */
@@ -40,7 +41,7 @@ export interface ContextMenuProps extends Omit<ComponentPropsWithoutRef<"div">, 
 function ContextMenuRoot({
   children,
   items,
-  menuLabel = "컨텍스트 메뉴",
+  menuLabel,
   onOpenChange,
   disabled = false,
   renderLink,
@@ -51,6 +52,7 @@ function ContextMenuRoot({
   onTouchCancel,
   ...props
 }: ContextMenuProps) {
+  const messages = useMessages();
   const [isOpen, setIsOpen] = useControllable<boolean>(undefined, false, onOpenChange);
   const tree = useFloatingTree();
   const nodeId = useFloatingNodeId();
@@ -150,7 +152,7 @@ function ContextMenuRoot({
           items={items}
           focusPanel
           isTrapLayer
-          label={menuLabel}
+          label={menuLabel ?? messages.contextMenu}
           navigation={navigation}
           getFloatingProps={getFloatingProps}
           getItemProps={getItemProps}

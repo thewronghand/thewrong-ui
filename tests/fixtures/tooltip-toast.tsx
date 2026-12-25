@@ -10,6 +10,7 @@ import { Icon } from "@/components/icon";
 import { IconButton } from "@/components/icon-button";
 import { InfoTooltip } from "@/components/info-tooltip";
 import { Input } from "@/components/input";
+import { LocaleProvider, ko } from "@/components/locale-provider";
 import { Menu } from "@/components/menu";
 import { Modal } from "@/components/modal";
 import { NumberInput } from "@/components/number-input";
@@ -220,7 +221,9 @@ function Toasts() {
 }
 
 createRoot(document.getElementById("root")!).render(
-  <ToastProvider>
-    <div data-ready=""><Reasons /><Help /><Toasts /><DisabledFields /><PressableRow /></div>
-  </ToastProvider>,
+  <LocaleProvider messages={ko}>
+    <ToastProvider>
+      <div data-ready=""><Reasons /><Help /><Toasts /><DisabledFields /><PressableRow /></div>
+    </ToastProvider>
+  </LocaleProvider>,
 );

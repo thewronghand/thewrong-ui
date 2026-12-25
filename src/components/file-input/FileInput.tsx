@@ -6,6 +6,7 @@ import { useFieldControl } from "@/components/_shared/field-context";
 import { useControllable } from "@/components/_shared/use-controllable";
 import { useListMotion } from "@/components/_shared/use-list-motion";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 import { formatFileSize, splitFiles, type FileRejection } from "./file-utils";
 
@@ -22,7 +23,7 @@ export interface FileInputProps
   maxFiles?: number;
   /** 형식·용량·개수에 걸린 파일을 전달한다. 안내는 호출부가 한다. */
   onReject?: (rejections: FileRejection[]) => void;
-  /** 영역의 첫 줄. @default "파일을 끌어다 놓거나 눌러서 고르세요" */
+  /** 영역의 첫 줄. @default "Drop files here or click to choose" */
   label?: ReactNode;
   /** 둘째 줄. 형식과 용량 제한을 적는다. */
   description?: ReactNode;
@@ -58,7 +59,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
       maxSize,
       maxFiles,
       onReject,
-      label = "파일을 끌어다 놓거나 눌러서 고르세요",
+      label,
       description,
       hasError = false,
       hasFileList = true,
@@ -71,6 +72,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
     },
     ref,
   ) => {
+    const messages = useMessages();
     const [files, setFiles] = useControllable(value, defaultValue, onValueChange);
     const [isDragging, setIsDragging] = useState(false);
     const listRef = useRef<HTMLUListElement>(null);
@@ -137,7 +139,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
           )}
         >
           <Upload aria-hidden="true" className={cn("mb-1 size-6 text-icon-secondary transition-[translate] motion-reduce:transition-none", isDragging && "-translate-y-1")} />
-          <span className={cn("text-sm font-medium", disabled ? "text-fg-disabled" : "text-fg-default")}>{label}</span>
+          <span className={cn("text-sm font-medium", disabled ? "text-fg-disabled" : "text-fg-default")}>{label === undefined ? messages.dropFiles : label}</span>
           {description && <span id={helpId} className="text-xs text-fg-muted">{description}</span>}
           <input
             {...props}
@@ -157,7 +159,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
           />
         </label>
         {hasFileList && files.length > 0 && (
-          <ul ref={listRef} aria-label="고른 파일" className="flex flex-col gap-1">
+          <ul ref={listRef} aria-label={messages.chosenFiles} className="flex flex-col gap-1">
             {files.map((file, index) => (
               <li
                 key={`${file.name}-${file.size}-${file.lastModified}-${index}`}
@@ -169,7 +171,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
                 <span className="shrink-0 text-xs text-fg-subtle tabular-nums">{formatFileSize(file.size)}</span>
                 <button
                   type="button"
-                  aria-label={`${file.name} 제거`}
+                  aria-label={messages.removeItem(file.name)}
                   disabled={disabled}
                   onClick={() => {
                     setFiles(files.filter((_, candidate) => candidate !== index));

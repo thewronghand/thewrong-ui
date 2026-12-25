@@ -2,6 +2,7 @@ import { useLayoutEffect, useState, type KeyboardEvent, type RefObject } from "r
 
 import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 import { clampMonth, compareMonths, isMonthDisabled, moveMonth, toMonthValue, type MonthLimits, type MonthValue } from "./month-value";
 import { CELL_FOCUS, PanelHeader, useCellFocus } from "./picker-parts";
 
@@ -23,6 +24,7 @@ interface MonthGridProps extends MonthLimits {
 
 /** 열두 달을 고르는 격자. 월 피커와 달력의 월 고르기가 함께 쓴다. */
 export function MonthGrid({ yearCount = 1, from, to = null, min, max, onSelect, initialFocusRef, autoFocus = false, onReturn }: MonthGridProps) {
+  const messages = useMessages();
   const limits = { min, max };
   const today = toMonthValue(new Date());
   const [focused, setFocused] = useState(() => clampMonth(from ?? today, limits));
@@ -64,15 +66,16 @@ export function MonthGrid({ yearCount = 1, from, to = null, min, max, onSelect, 
       {years.map((year, index) => (
         <div key={index} className={cn("w-75 min-w-0 sm:w-65", index > 0 && "relative before:absolute before:inset-y-0 before:-left-4 before:w-px before:bg-border-subtle")}>
           <PanelHeader
-            unit="해"
-            label={`${year}년`}
-            toggle={onReturn && { isOpen: true, name: "날짜 고르기로 돌아가기", onToggle: onReturn }}
+            previousLabel={messages.previousYear}
+            nextLabel={messages.nextYear}
+            label={messages.yearTitle(year)}
+            toggle={onReturn && { isOpen: true, name: messages.backToDays, onToggle: onReturn }}
             onPrev={index === 0 ? () => turnYear(-1) : undefined}
             onNext={index === yearCount - 1 ? () => turnYear(1) : undefined}
             canPrev={!min || firstYear > min.year}
             canNext={!max || firstYear + yearCount - 1 < max.year}
           />
-          <div role="grid" aria-label={`${year}년`} className={cn("grid gap-2", onReturn && "min-h-[268px] content-around")} onKeyDown={handleKeyDown}>
+          <div role="grid" aria-label={messages.yearTitle(year)} className={cn("grid gap-2", onReturn && "min-h-[268px] content-around")} onKeyDown={handleKeyDown}>
             {ROWS.map((months) => (
               <div key={months[0]} role="row" className="grid grid-cols-4 gap-2">
                 {months.map((month) => {
@@ -89,7 +92,7 @@ export function MonthGrid({ yearCount = 1, from, to = null, min, max, onSelect, 
                         ref={isTabStop ? initialFocusRef : undefined}
                         type="button"
                         tabIndex={isTabStop ? 0 : -1}
-                        aria-label={`${year}년 ${month}월`}
+                        aria-label={messages.monthName(year, month)}
                         aria-current={isCurrent ? "date" : undefined}
                         aria-disabled={isDisabled || undefined}
                         onClick={() => {
@@ -110,7 +113,7 @@ export function MonthGrid({ yearCount = 1, from, to = null, min, max, onSelect, 
                                 : !isDisabled && "text-fg-default hover:bg-bg-subtle",
                         )}
                       >
-                        {month}월
+                        {messages.monthShort(month)}
                       </button>
                     </div>
                   );

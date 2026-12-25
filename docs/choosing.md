@@ -91,6 +91,7 @@
 | 토스트를 띄우는 자리(앱에 한 번) | `ToastProvider` |
 | 스크린리더에만 읽히는 글자 | `VisuallyHidden` |
 | 화면 일부에만 다른 테마나 다크 모드 | `ThemeScope`, 페이지 전체는 `<html data-theme>` |
+| 컴포넌트가 스스로 쓰는 글의 언어 | `LocaleProvider`, 글 하나만 바꾸려면 그 컴포넌트의 prop |
 
 ## 제약
 

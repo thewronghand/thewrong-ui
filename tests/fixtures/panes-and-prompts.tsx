@@ -5,6 +5,7 @@ import { Button } from "@/components/button";
 import { ChatMessage } from "@/components/chat";
 import { ConfirmDialog, useConfirm, type ConfirmOptions } from "@/components/confirm-dialog";
 import { List, ListItem } from "@/components/list";
+import { LocaleProvider, ko } from "@/components/locale-provider";
 import { Modal } from "@/components/modal";
 import { SplitPane, type SplitPaneProps } from "@/components/split-pane";
 import { StatusText, type StatusTextProps } from "@/components/status-text";
@@ -205,5 +206,7 @@ const PARTS: Record<string, ReactNode> = {
 };
 
 createRoot(document.getElementById("root")!).render(
-  <StrictMode><div data-ready="">{PARTS[new URLSearchParams(location.search).get("part") ?? "panes"]}</div></StrictMode>,
+  <LocaleProvider messages={ko}>
+    <StrictMode><div data-ready="">{PARTS[new URLSearchParams(location.search).get("part") ?? "panes"]}</div></StrictMode>
+  </LocaleProvider>,
 );

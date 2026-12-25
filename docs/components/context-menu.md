@@ -33,7 +33,7 @@ import { ContextMenu } from "@thewrong/ui/context-menu";
 |---|---|---|---|
 | `children` (필수) | `ReactNode` |  | 오른쪽 클릭을 받을 영역. |
 | `items` (필수) | `readonly MenuEntry[]` |  | `Menu`와 같은 항목 형식. |
-| `menuLabel` | `string` | `"컨텍스트 메뉴"` | 메뉴의 이름. |
+| `menuLabel` | `string` | `"Context menu"` | 메뉴의 이름. |
 | `onOpenChange` | `(open: boolean) => void` |  |  |
 | `disabled` | `boolean` | `false` | 끄면 브라우저 기본 메뉴가 뜬다. |
 | `renderLink` | `RenderLink` |  |  |

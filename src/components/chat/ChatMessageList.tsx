@@ -5,6 +5,7 @@ import { motionScale, motionSteps, runSteps } from "@/components/_shared/motion-
 import { slot } from "@/components/_shared/slot";
 import { TypingDots } from "@/components/typing-dots";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 /** 바닥에서 이만큼(px) 안이면 맨 아래를 보고 있는 것으로 친다. */
 const BOTTOM_TOLERANCE = 40;
@@ -14,9 +15,9 @@ export interface ChatMessageListProps extends ComponentPropsWithoutRef<"div"> {
   children: ReactNode;
   /** 상대가 입력 중임을 맨 아래에 알린다. @default false */
   isTyping?: boolean;
-  /** @default "입력 중" */
+  /** @default "Typing" */
   typingLabel?: string;
-  /** @default "대화" */
+  /** @default "Conversation" */
   "aria-label"?: string;
 }
 
@@ -27,7 +28,8 @@ export interface ChatMessageListProps extends ComponentPropsWithoutRef<"div"> {
  * - 새 메시지는 `role="log"`로 스크린리더에 읽힌다.
  */
 export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
-  ({ children, isTyping = false, typingLabel = "입력 중", "aria-label": ariaLabel = "대화", className, ...props }, ref) => {
+  ({ children, isTyping = false, typingLabel, "aria-label": ariaLabel, className, ...props }, ref) => {
+    const messages = useMessages();
     const scrollRef = useRef<HTMLDivElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
     const isAtBottomRef = useRef(true);
@@ -104,7 +106,7 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
           ref={scrollRef}
           tabIndex={0}
           role="log"
-          aria-label={ariaLabel}
+          aria-label={ariaLabel ?? messages.conversation}
           onScroll={(event) => {
             const { scrollHeight, scrollTop, clientHeight } = event.currentTarget;
             // 내용이 늘어난 직후에는 바닥에서 떨어져 보인다. 위로 올렸을 때만 따라가기를 멈춘다.
@@ -123,7 +125,7 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
             <ul ref={listRef} role="list" className="flex flex-col">{children}</ul>
             {isTyping && (
               <div {...slot("chat-typing")} className="ui-motion-rise mt-4 inline-flex origin-left items-center rounded-2xl bg-bg-subtle px-3.5 py-2.5 text-fg-muted">
-                <TypingDots label={typingLabel} />
+                <TypingDots label={typingLabel ?? messages.typing} />
               </div>
             )}
           </div>
@@ -132,7 +134,7 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
           <button
             {...slot("chat-scroll-button")}
             type="button"
-            aria-label="맨 아래로"
+            aria-label={messages.scrollToBottom}
             onClick={() => {
               isAtBottomRef.current = true;
               glideToBottom();

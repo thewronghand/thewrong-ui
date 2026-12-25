@@ -3,6 +3,7 @@ import { forwardRef, useLayoutEffect, useRef, type RefObject } from "react";
 import { Button } from "@/components/button";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { useInfiniteScroll } from "@/hooks/useInfiniteScroll";
+import { useMessages } from "@/locale/context";
 
 import { Table } from "./table";
 import type { TableProps } from "./types";
@@ -29,6 +30,7 @@ interface LoadMoreProps {
 
 /** 마지막 행 아래의 감지 요소와 상태. 행이 처음 생길 때 함께 마운트돼야 감지가 시작된다. */
 function LoadMore({ scrollRef, hasNextPage, isFetchingNextPage, onLoadMore, errorMessage, onRetry }: LoadMoreProps) {
+  const messages = useMessages();
   const hasError = errorMessage !== undefined && !isFetchingNextPage;
   const { sentinelRef } = useInfiniteScroll({
     onLoadMore,
@@ -42,13 +44,13 @@ function LoadMore({ scrollRef, hasNextPage, isFetchingNextPage, onLoadMore, erro
     <div ref={sentinelRef} className="min-h-px">
       {isFetchingNextPage && (
         <div role="status" className="flex justify-center p-3">
-          <LoadingSpinner message="더 불러오는 중이에요..." className="min-h-0" />
+          <LoadingSpinner message={messages.loadingMore} className="min-h-0" />
         </div>
       )}
       {hasError && (
         <div className="flex flex-wrap items-center justify-center gap-3 p-3 text-sm">
           <p role="alert" className="text-fg-danger">{errorMessage}</p>
-          {onRetry && <Button size="mini" variant="secondary" onClick={onRetry}>다시 시도</Button>}
+          {onRetry && <Button size="mini" variant="secondary" onClick={onRetry}>{messages.retry}</Button>}
         </div>
       )}
     </div>

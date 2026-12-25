@@ -7,6 +7,7 @@ import { useDialogLayer } from "@/components/_shared/use-dialog-layer";
 import { usePresence } from "@/components/_shared/use-presence";
 import { Portal } from "@/lib/Portal";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 export interface LightboxImage {
   src: string;
@@ -39,6 +40,7 @@ interface LightboxContentProps extends LightboxProps {
 }
 
 function LightboxContent({ images, open, onOpenChange, value, defaultValue = 0, onValueChange, presenceRef }: LightboxContentProps) {
+  const messages = useMessages();
   const [sheet, setSheet] = useState<HTMLDivElement | null>(null);
   const [rawIndex, setIndex] = useControllable(value, defaultValue, onValueChange);
   const [isZoomed, setIsZoomed] = useState(false);
@@ -123,7 +125,7 @@ function LightboxContent({ images, open, onOpenChange, value, defaultValue = 0, 
         ref={sheetRef}
         role="dialog"
         aria-modal="true"
-        aria-label="이미지 크게 보기"
+        aria-label={messages.imageViewer}
         tabIndex={-1}
         onKeyDown={handleKeyDown}
         className="ui-motion-fade fixed inset-0 z-overlay flex flex-col text-fg-toast outline-none"
@@ -135,15 +137,15 @@ function LightboxContent({ images, open, onOpenChange, value, defaultValue = 0, 
             {images.length > 1 && (
               <>
                 <span aria-hidden="true">{index + 1} / {images.length}</span>
-                <span className="sr-only">{images.length}장 중 {index + 1}번째, {image.alt}</span>
+                <span className="sr-only">{messages.imagePosition(index + 1, images.length, image.alt)}</span>
               </>
             )}
           </span>
           <span className="flex gap-1">
-            <button {...slot("lightbox-control")} type="button" aria-label={isZoomed ? "축소" : "확대"} onClick={toggleZoom} className={CONTROL_CLASS}>
+            <button {...slot("lightbox-control")} type="button" aria-label={isZoomed ? messages.zoomOut : messages.zoomIn} onClick={toggleZoom} className={CONTROL_CLASS}>
               {isZoomed ? <ZoomOut aria-hidden="true" /> : <ZoomIn aria-hidden="true" />}
             </button>
-            <button {...slot("lightbox-control")} type="button" aria-label="닫기" onClick={() => onOpenChange(false)} className={CONTROL_CLASS}>
+            <button {...slot("lightbox-control")} type="button" aria-label={messages.close} onClick={() => onOpenChange(false)} className={CONTROL_CLASS}>
               <X aria-hidden="true" />
             </button>
           </span>
@@ -178,10 +180,10 @@ function LightboxContent({ images, open, onOpenChange, value, defaultValue = 0, 
         </div>
         {images.length > 1 && (
           <div className="pointer-events-none absolute inset-x-3 top-1/2 flex -translate-y-1/2 justify-between">
-            <button {...slot("lightbox-control")} type="button" aria-label="이전 이미지" disabled={index === 0} onClick={() => goTo(index - 1)} className={cn(CONTROL_CLASS, "pointer-events-auto")}>
+            <button {...slot("lightbox-control")} type="button" aria-label={messages.previousImage} disabled={index === 0} onClick={() => goTo(index - 1)} className={cn(CONTROL_CLASS, "pointer-events-auto")}>
               <ChevronLeft aria-hidden="true" />
             </button>
-            <button {...slot("lightbox-control")} type="button" aria-label="다음 이미지" disabled={index === images.length - 1} onClick={() => goTo(index + 1)} className={cn(CONTROL_CLASS, "pointer-events-auto")}>
+            <button {...slot("lightbox-control")} type="button" aria-label={messages.nextImage} disabled={index === images.length - 1} onClick={() => goTo(index + 1)} className={cn(CONTROL_CLASS, "pointer-events-auto")}>
               <ChevronRight aria-hidden="true" />
             </button>
           </div>

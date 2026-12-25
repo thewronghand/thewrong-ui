@@ -64,7 +64,7 @@ describe("Table 정렬 헤더", () => {
     const descriptionId = name.match(/<button\b[^>]*aria-describedby="([^"]+)"/)?.[1];
     expect(descriptionId).toBeDefined();
     expect(name).toContain(`id="${descriptionId}"`);
-    expect(name).toContain("Shift+Space로 컬럼 이동");
+    expect(name).toContain("Press Shift+Space");
     const rate = header(markup, "사용률");
     expect(rate).not.toMatch(/<th\b[^>]*aria-sort=/);
     expect(rate).not.toMatch(/<th\b[^>]*tabindex=/);

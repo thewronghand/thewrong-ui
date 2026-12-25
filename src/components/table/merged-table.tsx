@@ -4,6 +4,7 @@ import { slot } from "@/components/_shared/slot";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { TableCheckbox } from "@/components/table-checkbox";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 import { TableStatus } from "./components/TableStatus";
 import { useStickyColumns } from "./hooks/useStickyColumns";
@@ -89,6 +90,7 @@ const toCssWidth = (width: number | string | undefined) => {
  * 합친 셀에 올리면 묶음 전체를, 다른 셀에 올리면 그 행만 강조한다.
  */
 export const MergedTable = forwardRef<HTMLDivElement, MergedTableProps<unknown>>((props, ref) => {
+  const messages = useMessages();
   const {
     data,
     columns,
@@ -96,7 +98,7 @@ export const MergedTable = forwardRef<HTMLDivElement, MergedTableProps<unknown>>
     groupKey,
     loading = false,
     isFetching = false,
-    emptyMessage = "데이터가 없어요",
+    emptyMessage,
     errorMessage,
     onRetry,
     onRowClick,
@@ -167,7 +169,7 @@ export const MergedTable = forwardRef<HTMLDivElement, MergedTableProps<unknown>>
   if (loading)
     return (
       <div ref={ref} className={cn("flex flex-1 items-center justify-center p-8", className)} style={containerStyle} {...rest}>
-        <LoadingSpinner message="데이터를 불러오는 중이에요..." className="min-h-0" />
+        <LoadingSpinner className="min-h-0" />
       </div>
     );
 
@@ -233,7 +235,7 @@ export const MergedTable = forwardRef<HTMLDivElement, MergedTableProps<unknown>>
       </div>
       <div ref={scrollContainerRef} className="ui-scrollbar flex-1 overflow-auto bg-bg-page">
         {!hasRows ? (
-          <TableStatus emptyMessage={emptyMessage} errorMessage={errorMessage} onRetry={onRetry} />
+          <TableStatus emptyMessage={emptyMessage ?? messages.noData} errorMessage={errorMessage} onRetry={onRetry} />
         ) : (
           <table
             {...slot("table", { variant, size })}
@@ -260,12 +262,12 @@ export const MergedTable = forwardRef<HTMLDivElement, MergedTableProps<unknown>>
                           checked={isAllSelected}
                           indeterminate={!isAllSelected && data.some(isRowSelected)}
                           onCheckedChange={handleSelectAll}
-                          ariaLabel="전체 선택"
+                          ariaLabel={messages.selectAll}
                           focusOffsetClassName="ring-offset-bg-table-header"
                         />
                       </div>
                     ) : (
-                      <span className="sr-only">선택</span>
+                      <span className="sr-only">{messages.select}</span>
                     )}
                   </th>
                 )}
@@ -313,7 +315,7 @@ export const MergedTable = forwardRef<HTMLDivElement, MergedTableProps<unknown>>
                             checked={isSelected}
                             onCheckedChange={(checked) => onRowSelect?.(row, checked)}
                             pointerEventsNone={isDragSelectable}
-                            ariaLabel="행 선택"
+                            ariaLabel={messages.selectRow}
                             focusOffsetClassName={
                               isSelected
                                 ? "ring-offset-bg-table-row-selected group-hover/table-row:ring-offset-bg-table-row-selected-hover"

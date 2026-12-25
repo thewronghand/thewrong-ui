@@ -4,6 +4,7 @@ import { motionSteps } from "@/components/_shared/motion-scale";
 import { slot } from "@/components/_shared/slot";
 import { useControllable } from "@/components/_shared/use-controllable";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 /** 이보다 적게 움직인 것은 누르다가 흔들린 것으로 본다. */
 const DRAG_THRESHOLD = 3;
@@ -33,7 +34,7 @@ export interface SplitPaneProps extends Omit<ComponentPropsWithoutRef<"div">, "c
   maxPanelSize?: number;
   /** 본문에 남길 최소 크기(px). 칸의 최소 크기까지 지킬 수 없을 만큼 좁으면 본문이 더 줄어든다. @default 160 */
   minMainSize?: number;
-  /** 경계의 이름. 스크린리더가 읽는다. 무엇의 크기인지 적는다. @default "크기 조절" */
+  /** 경계의 이름. 스크린리더가 읽는다. 무엇의 크기인지 적는다. @default "Resize" */
   handleLabel?: string;
 }
 
@@ -67,12 +68,13 @@ export const SplitPane = forwardRef<HTMLDivElement, SplitPaneProps>(function Spl
     minPanelSize = 160,
     maxPanelSize = Infinity,
     minMainSize = 160,
-    handleLabel = "크기 조절",
+    handleLabel,
     className,
     ...props
   },
   ref,
 ) {
+  const messages = useMessages();
   const initialSize = Math.max(minPanelSize, Math.min(defaultPanelSize, maxPanelSize));
   const [settledSize, setSize] = useControllable(panelSize, initialSize, onPanelSizeChange);
   /** 끄는 동안의 크기. `panelSize`를 놓은 뒤에만 바꾸는 앱에서도 경계가 포인터를 따라간다. */
@@ -222,7 +224,7 @@ export const SplitPane = forwardRef<HTMLDivElement, SplitPaneProps>(function Spl
           ref={handleRef}
           role="separator"
           tabIndex={0}
-          aria-label={handleLabel}
+          aria-label={handleLabel ?? messages.resize}
           aria-orientation={isHorizontal ? "vertical" : "horizontal"}
           aria-valuenow={shown}
           aria-valuemin={minPanelSize}

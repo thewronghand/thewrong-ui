@@ -48,6 +48,7 @@ import {
   getInputVariantClasses,
 } from "@/components/input/utils";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 import { SelectFloatingFrame, useFloatingLabelRestWidth } from "./floating-frame";
 import { LoadingDots } from "./loading-dots";
@@ -145,11 +146,6 @@ const defaultFormatTrigger = (selected: SelectOption[]): string => {
   return selected.map((o) => o.label).join(", ");
 };
 
-const defaultFormatCollapsed = (selected: SelectOption[]): string => {
-  if (selected.length === 0) return "";
-  return `${selected.length}개 선택`;
-};
-
 /**
  * 다중 선택 Select. 옵션 리스트에 체크박스를 표시하고 토글 방식으로 동작.
  * 트리거/패널/슬롯/사이즈 정합은 단일 `Select`와 동일.
@@ -176,7 +172,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
       labelMode,
       floatingLabelFilled = false,
       help,
-      placeholder = "선택해주세요",
+      placeholder: givenPlaceholder,
       hasError = false,
       disabled = false,
       suffix,
@@ -184,7 +180,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
       clearable = false,
       badge,
       searchable = false,
-      searchPlaceholder = "검색...",
+      searchPlaceholder,
       onSearchChange,
       isSearchLoading = false,
       containerProps,
@@ -192,7 +188,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
       className = "",
       panelClassName = "",
       formatTrigger = defaultFormatTrigger,
-      formatCollapsed = defaultFormatCollapsed,
+      formatCollapsed,
       disableAutoCollapse = false,
       showSelectAll = false,
       id,
@@ -201,6 +197,8 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
     },
     ref,
   ) {
+    const messages = useMessages();
+    const placeholder = givenPlaceholder ?? messages.selectPlaceholder;
     const selectSize = size ?? deprecatedSize ?? "medium";
     const [isOpen, setIsOpen] = useState(false);
     const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -426,7 +424,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
       onChange?.(next);
     };
     const fullText = filled ? formatTrigger(selectedOptions) : "";
-    const collapsedText = filled ? formatCollapsed(selectedOptions) : "";
+    const collapsedText = filled ? (formatCollapsed?.(selectedOptions) ?? messages.selectedCount(selectedOptions.length)) : "";
     const triggerText = filled
       ? isCollapsed
         ? collapsedText
@@ -578,7 +576,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
                 role="button"
                 tabIndex={-1}
                 onClick={handleClear}
-                aria-label="선택 모두 지우기"
+                aria-label={messages.clearAllSelections}
                 className={cn(
                   "flex shrink-0 cursor-pointer items-center",
                   trailingIconColor,
@@ -643,7 +641,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
                       value={searchQuery}
                       onChange={handleSearchChange}
                       onKeyDown={handleSearchKeyDown}
-                      placeholder={searchPlaceholder}
+                      placeholder={searchPlaceholder ?? messages.searchPlaceholder}
                       className="flex-1 bg-transparent text-sm outline-hidden placeholder:text-fg-subtle"
                     />
                     {isSearchLoading && (
@@ -658,10 +656,10 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
                     className="flex w-full items-center justify-between border-b border-border-subtle px-3 py-2 text-xs text-fg-muted transition-colors hover:bg-bg-subtle"
                   >
                     <span>
-                      {allDisplayedSelected ? "전체 해제" : "전체 선택"}
+                      {allDisplayedSelected ? messages.deselectAll : messages.selectAll}
                     </span>
                     <span className="text-fg-subtle">
-                      {selectableValues.length}개
+                      {messages.optionCount(selectableValues.length)}
                     </span>
                   </button>
                 )}
@@ -671,7 +669,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
                 >
                   {filteredOptions.length === 0 ? (
                     <div className="px-3 py-4 text-center text-sm text-fg-subtle">
-                      {isSearchLoading ? "검색 중..." : "옵션이 없어요"}
+                      {isSearchLoading ? messages.searching : messages.noOptions}
                     </div>
                   ) : (
                     filteredOptions.map((option, index) => {

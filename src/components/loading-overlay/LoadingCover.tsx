@@ -4,6 +4,7 @@ import { slot } from "@/components/_shared/slot";
 import { usePresence } from "@/components/_shared/use-presence";
 import { Spinner } from "@/components/loading-spinner";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 import { useCoverFocus } from "./use-cover-focus";
 
@@ -42,7 +43,9 @@ export interface LoadingCoverProps {
  *
  * 조작은 바로 막고 그림만 늦게 그린다. 늦게 막으면 그 사이에 친 값이 불러온 값에 덮인다.
  */
-export function LoadingCover({ loading, message = "불러오는 중", content, initialFocus }: LoadingCoverProps) {
+export function LoadingCover({ loading, message: givenMessage, content, initialFocus }: LoadingCoverProps) {
+  const messages = useMessages();
+  const message = givenMessage ?? messages.loading;
   const isShown = useSteadyLoading(loading);
   const { isMounted, ref } = usePresence(isShown);
   const isCovered = loading || isShown;
@@ -68,7 +71,7 @@ export function LoadingCover({ loading, message = "불러오는 중", content, i
           {/* 내용이 화면보다 길어도 보이는 곳에 머문다. */}
           <div {...slot("loading-overlay-indicator")} className="sticky inset-y-4 m-auto flex flex-col items-center gap-2 text-center">
             <Spinner size="medium" />
-            <span className={message ? "text-sm font-medium text-fg-default" : "sr-only"}>{message || "불러오는 중"}</span>
+            <span className={message ? "text-sm font-medium text-fg-default" : "sr-only"}>{message || messages.loading}</span>
           </div>
         </div>
       )}

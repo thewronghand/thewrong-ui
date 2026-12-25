@@ -4,11 +4,33 @@
 
 ### 새로 생긴 것
 
+- `LocaleProvider`: 달력의 요일, 표의 페이지 줄, 빈 목록 안내, 스크린리더가 읽는 이름처럼 컴포넌트가 스스로 쓰는 글의 언어를 정한다. 영어(`en`)와 한국어(`ko`)가 들어 있고, 펼쳐서 일부만 바꾸거나 다른 언어를 만들 수 있다. 지금까지 prop으로 바꿀 수 없던 글도 모두 바뀐다.
 - 영어 README와 MIT `LICENSE` 파일. 한국어 README는 `README.ko.md`로 옮겼다.
 
 ### 고친 것
 
 - `npx @thewrong/ui doctor`가 완성된 테마(`themes/terminal.css` 등)를 불러오는 줄을 없는 경로라고 알리던 것을 고쳤다.
+- `TypingDots`가 `terminal`과 `rpg` 테마에서 부드럽게 움직이던 것을 끊어 움직이게 고쳤다. 다른 테마는 `--ease-pulse`로 정한다.
+- `TypingDots`가 떠 있는 동안 테마를 바꾸면 멈추거나 이전 테마의 움직임이 남던 것을 고쳤다.
+
+### 앱에서 바꿀 것
+
+- **컴포넌트가 스스로 쓰는 글의 기본값이 한국어에서 영어로 바뀌었다.** 한국어 앱은 가장 바깥을 감싼다. 지금까지와 같은 글이 나온다.
+
+  ```tsx
+  import { LocaleProvider, ko } from "@thewrong/ui/locale-provider";
+
+  <LocaleProvider messages={ko}>
+    <ToastProvider>
+      <App />
+    </ToastProvider>
+  </LocaleProvider>
+  ```
+
+- 화면 글이나 `aria-label`로 요소를 찾는 앱의 테스트도 같은 `LocaleProvider`로 감싸서 그린다.
+- `Toolbar.Summary`의 `totalUnit`은 기본값이 없다. 한국어에서만 "건"이 붙는다.
+- `DEFAULT_DATE_RANGE_PRESETS`의 `label`이 영어다. `SearchBox`에 그대로 넘기면 `LocaleProvider`의 언어로 보이고, `label`을 직접 읽어 쓰던 곳만 고친다.
+- `motion: "none"`인 테마에서도 `TypingDots`가 `Skeleton`처럼 움직인다. 끊어 움직이게 하려면 `--ease-pulse`를 `steps(2)`로 둔다. 사용자가 움직임 줄이기를 켜면 멈춘다.
 
 ## 0.17.0
 

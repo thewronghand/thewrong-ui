@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { slot } from "@/components/_shared/slot";
+import { useMessages } from "@/locale/context";
 import { useSortableTransition } from "../hooks/useSortableTransition";
 
 interface SortableHeaderKeyboardDrag {
@@ -65,6 +66,7 @@ export function SortableHeaderCell({
   style,
   children,
 }: SortableHeaderCellProps) {
+  const messages = useMessages();
   const {
     setNodeRef,
     setActivatorNodeRef,
@@ -142,7 +144,7 @@ export function SortableHeaderCell({
         {children}
         {keyboardDrag && (
           <span id={descriptionId} aria-hidden="true" className="sr-only">
-            Shift+Space로 컬럼 이동을 시작하고 화살표로 이동한 뒤 Space 또는 Enter로 놓습니다.
+            {messages.reorderColumnHint}
           </span>
         )}
       </Tag>

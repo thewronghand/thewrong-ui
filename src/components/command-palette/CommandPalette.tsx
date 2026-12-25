@@ -8,6 +8,7 @@ import { usePresence } from "@/components/_shared/use-presence";
 import { Kbd } from "@/components/kbd";
 import { Portal } from "@/lib/Portal";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 export interface CommandItem {
   /** 겹치지 않는 값. */
@@ -35,9 +36,9 @@ export interface CommandPaletteProps {
   groups: readonly CommandGroup[];
   /** 어디서든 여닫는 단축키. 지금은 `mod+` 뒤 글자 하나만 받는다. 예: `"mod+k"`. */
   hotkey?: `mod+${string}`;
-  /** @default "명령이나 페이지 검색" */
+  /** @default "Search commands and pages" */
   placeholder?: string;
-  /** @default "검색 결과가 없습니다" */
+  /** @default "No results found" */
   emptyMessage?: ReactNode;
   /** 지정하면 직접 거르지 않고 검색어만 전달한다. 서버 검색에 쓴다. */
   onQueryChange?: (query: string) => void;
@@ -67,13 +68,15 @@ export function getNextEnabledIndex(items: readonly { disabled?: boolean }[], fr
 function Palette({
   onOpenChange,
   groups,
-  placeholder = "명령이나 페이지 검색",
-  emptyMessage = "검색 결과가 없습니다",
+  placeholder: givenPlaceholder,
+  emptyMessage,
   onQueryChange,
   loading = false,
   isOpen,
   presenceRef,
 }: Omit<CommandPaletteProps, "open" | "hotkey"> & { isOpen: boolean; presenceRef: (node: HTMLElement | null) => void }) {
+  const messages = useMessages();
+  const placeholder = givenPlaceholder ?? messages.commandPlaceholder;
   const [sheet, setSheet] = useState<HTMLDivElement | null>(null);
   const [query, setQuery] = useState("");
   const [activeValue, setActiveValue] = useState<string>();
@@ -161,7 +164,7 @@ function Palette({
           />
           <Kbd keys="esc" className="hidden sm:inline-flex" />
         </div>
-        <div ref={listRef} id={listId} role="listbox" aria-label="결과" aria-busy={loading || undefined} className="ui-scrollbar min-h-0 flex-1 overflow-y-auto p-2">
+        <div ref={listRef} id={listId} role="listbox" aria-label={messages.results} aria-busy={loading || undefined} className="ui-scrollbar min-h-0 flex-1 overflow-y-auto p-2">
           {visibleGroups.map((group, groupIndex) => {
             const offset = visibleGroups.slice(0, groupIndex).reduce((sum, previous) => sum + previous.items.length, 0);
             const labelId = `${listId}-group-${groupIndex}`;
@@ -208,7 +211,7 @@ function Palette({
         </div>
         {items.length === 0 && (
           <div role="status" className="px-4 pb-8 text-center text-sm text-fg-muted">
-            {loading ? "불러오는 중입니다" : emptyMessage}
+            {loading ? messages.loadingList : emptyMessage === undefined ? messages.noResults : emptyMessage}
           </div>
         )}
       </div>

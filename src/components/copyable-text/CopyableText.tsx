@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/button";
+import { useMessages } from "@/locale/context";
 
 export interface CopyableTextProps {
   /** 클립보드에 복사할 실제 값. */
@@ -39,6 +40,7 @@ export function CopyableText({
   iconOnly = false,
   feedbackDurationMs = DEFAULT_FEEDBACK_DURATION_MS,
 }: CopyableTextProps) {
+  const messages = useMessages();
   const [copied, setCopied] = useState(false);
   // `window.setTimeout`은 브라우저 오버로드가 number를 반환하지만, 이
   // 패키지의 tsconfig가 Node 타입도 include해 `ReturnType<typeof
@@ -56,16 +58,14 @@ export function CopyableText({
     try {
       await navigator.clipboard.writeText(value);
       setCopied(true);
-      toast.success(label ? `${label}을(를) 복사했습니다.` : "복사했습니다.");
+      toast.success(messages.copiedToast(label));
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
       timerRef.current = window.setTimeout(() => {
         setCopied(false);
         timerRef.current = null;
       }, feedbackDurationMs);
     } catch {
-      toast.error(
-        label ? `${label} 복사에 실패했습니다.` : "복사에 실패했습니다.",
-      );
+      toast.error(messages.copyFailedToast(label));
     }
   };
 
@@ -87,8 +87,8 @@ export function CopyableText({
         type="button"
         variant="secondary"
         appearance="transparent"
-        aria-label={label ? `${label} 복사` : "복사"}
-        title={label ? `클릭하여 ${label} 복사` : "클릭하여 복사"}
+        aria-label={label ? messages.copyItem(label) : messages.copy}
+        title={label ? messages.clickToCopyItem(label) : messages.clickToCopy}
         size="mini"
         className={cn(
           "w-control-mini px-0",
@@ -107,8 +107,8 @@ export function CopyableText({
       {...slot("copyable-text", { copied })}
       type="button"
       onClick={() => void handleCopy()}
-      aria-label={label ? `${label} 복사` : "복사"}
-      title={label ? `클릭하여 ${label} 복사` : "클릭하여 복사"}
+      aria-label={label ? messages.copyItem(label) : messages.copy}
+      title={label ? messages.clickToCopyItem(label) : messages.clickToCopy}
       className={cn(
         "inline-flex items-center gap-1 rounded-control-mini text-fg-accent underline decoration-transparent underline-offset-2 transition-colors hover:decoration-current focus-visible:outline-none focus-visible:ring-control focus-visible:ring-focus-primary-soft",
         copied && "text-success-fg",

@@ -8,6 +8,7 @@ import { usePresence } from "@/components/_shared/use-presence";
 import { IconButton } from "@/components/icon-button";
 import { Portal } from "@/lib/Portal";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 export interface AppShellProps {
   /** 위쪽 막대의 내용. 모바일에서는 왼쪽에 메뉴 버튼이 붙는다. */
@@ -25,7 +26,7 @@ export interface AppShellProps {
   /** @default false */
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** 모바일 메뉴 패널과 여는 버튼의 이름. @default "메뉴" */
+  /** 모바일 메뉴 패널과 여는 버튼의 이름. @default "Menu" */
   navigationLabel?: string;
   /** 바깥 틀에 병합하는 클래스. */
   className?: string;
@@ -57,10 +58,12 @@ export function AppShell({
   open,
   defaultOpen = false,
   onOpenChange,
-  navigationLabel = "메뉴",
+  navigationLabel: givenNavigationLabel,
   className,
   mainClassName,
 }: AppShellProps) {
+  const messages = useMessages();
+  const navigationLabel = givenNavigationLabel ?? messages.menu;
   const [isOpen, setIsOpen] = useControllable(open, defaultOpen, onOpenChange);
   const [sheet, setSheet] = useState<HTMLDivElement | null>(null);
   const isNavOpen = isOpen && Boolean(sidebar);
@@ -94,7 +97,7 @@ export function AppShell({
         href="#app-shell-main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-toast focus:rounded-control-medium focus:bg-bg-surface focus:px-4 focus:py-2 focus:text-sm focus:shadow-overlay focus:ring-button focus:ring-focus-primary focus:outline-none"
       >
-        본문 바로가기
+        {messages.skipToContent}
       </a>
       {hasHeader && (
         <header
@@ -106,7 +109,7 @@ export function AppShell({
         >
           {sidebar && (
             <IconButton
-              aria-label={`${navigationLabel} 열기`}
+              aria-label={messages.openItem(navigationLabel)}
               aria-haspopup="dialog"
               aria-expanded={isNavOpen}
               size="small"
@@ -158,7 +161,7 @@ export function AppShell({
           >
             <div className="flex h-14 shrink-0 items-center justify-between border-b border-border-subtle pr-2 pl-4">
               <span className="font-semibold">{navigationLabel}</span>
-              <IconButton aria-label="닫기" size="small" onClick={() => setIsOpen(false)}>
+              <IconButton aria-label={messages.close} size="small" onClick={() => setIsOpen(false)}>
                 <X />
               </IconButton>
             </div>

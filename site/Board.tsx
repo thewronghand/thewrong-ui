@@ -14,7 +14,7 @@ const WIDTHS: Record<string, number> = {
   breadcrumbs: 190, "copyable-text": 130, "editable-text": 120, text: 170, "typewriter-text": 175, "typing-dots": 100, "loading-spinner": 120,
   divider: 130, "table-checkbox": 120, "unstyled-button": 130, "error-boundary": 200, "visually-hidden": 140,
   alert: 260, stat: 150, stepper: 250, field: 170, textarea: 190, "segmented-code-input": 250, tabs: 190, "speed-dial": 110, skeleton: 160,
-  toolbar: 300, "page-title": 170, "context-menu": 150, "theme-scope": 150, grid: 150, stack: 110, collapsible: 170, "animated-height": 170,
+  toolbar: 300, "page-title": 170, "context-menu": 150, "theme-scope": 150, "locale-provider": 210, grid: 150, stack: 110, collapsible: 170, "animated-height": 170,
   card: 210, "side-nav": 160, "tree-view": 190, timeline: 220, radio: 180, "checkbox-group": 150, accordion: 230, list: 210, "description-list": 210,
   table: 210, chat: 240, "file-input": 250, "empty-state": 210, carousel: 220,
   "code-block": 380, "code-diff": 380, "search-box": 380, "transfer-list": 380, "app-shell": 380, "table-page-layout": 380,

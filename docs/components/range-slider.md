@@ -39,8 +39,8 @@ import { RangeSlider } from "@thewrong/ui/range-slider";
 | `step` | `number` | `1` |  |
 | `minGap` | `number` | `0` | 두 값 사이의 최소 간격. |
 | `formatValue` | `(value: number) => string` |  | 스크린리더에 읽힐 값의 글자. 예: `(v) => \`${v}만원\``. |
-| `startLabel` | `string` | `"최솟값"` |  |
-| `endLabel` | `string` | `"최댓값"` |  |
+| `startLabel` | `string` | `"Minimum"` |  |
+| `endLabel` | `string` | `"Maximum"` |  |
 | `name` | `string` |  | 폼 제출용 이름. 같은 이름으로 작은 값, 큰 값 순서로 보낸다. |
 | `disabled` | `boolean` | `false` |  |
 

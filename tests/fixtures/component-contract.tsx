@@ -7,6 +7,7 @@ import { DatePicker, DateRangePicker, MonthPicker } from "@/components/date-pick
 import { Drawer } from "@/components/drawer";
 import { Field, FieldMessage } from "@/components/field";
 import { DecimalInput, Input } from "@/components/input";
+import { LocaleProvider, ko } from "@/components/locale-provider";
 import { Modal, StandardModal } from "@/components/modal";
 import { Popover } from "@/components/popover";
 import { SegmentedCodeInput } from "@/components/segmented-code-input";
@@ -170,10 +171,12 @@ function Names() {
 }
 
 createRoot(document.getElementById("root")!).render(
-  <main>
-    <Buttons />
-    <Fields />
-    <Popovers />
-    <Names />
-  </main>,
+  <LocaleProvider messages={ko}>
+    <main>
+      <Buttons />
+      <Fields />
+      <Popovers />
+      <Names />
+    </main>
+  </LocaleProvider>,
 );

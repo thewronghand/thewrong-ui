@@ -6,6 +6,7 @@ import {
 } from "./chunk-reload";
 import type { ErrorBoundaryProps } from "./types";
 import { slot } from "@/components/_shared/slot";
+import { useMessages } from "@/locale/context";
 
 interface ErrorBoundaryState {
   error: Error | null;
@@ -13,6 +14,33 @@ interface ErrorBoundaryState {
 }
 
 const INITIAL_STATE: ErrorBoundaryState = { error: null, isChunkError: false };
+
+function Fallback({
+  isChunkError,
+  message,
+  retryLabel,
+  reloadLabel,
+  onClick,
+}: Pick<ErrorBoundaryProps, "message" | "retryLabel" | "reloadLabel"> & { isChunkError: boolean; onClick: () => void }) {
+  const messages = useMessages();
+  return (
+    <div
+      {...slot("error-boundary")}
+      role="alert"
+      className="flex flex-col items-start gap-3 rounded-control-medium border-control border-border-subtle bg-bg-surface p-4 text-fg-default"
+    >
+      <p>{message ?? messages.errorOccurred}</p>
+      <button
+        {...slot("error-boundary-button")}
+        type="button"
+        className="rounded-control-small bg-primary px-3 py-2 text-fg-on-primary"
+        onClick={onClick}
+      >
+        {isChunkError ? (reloadLabel ?? messages.reload) : (retryLabel ?? messages.retry)}
+      </button>
+    </div>
+  );
+}
 
 /**
  * 자손의 렌더 오류를 포착하고 다시 시도할 수 있는 경계.
@@ -61,24 +89,15 @@ export class ErrorBoundary extends Component<
         reload: this.reload,
       });
     }
+    const { message, retryLabel, reloadLabel } = this.props;
     return (
-      <div
-        {...slot("error-boundary")}
-        role="alert"
-        className="flex flex-col items-start gap-3 rounded-control-medium border-control border-border-subtle bg-bg-surface p-4 text-fg-default"
-      >
-        <p>{this.props.message ?? "문제가 발생했습니다."}</p>
-        <button
-          {...slot("error-boundary-button")}
-          type="button"
-          className="rounded-control-small bg-primary px-3 py-2 text-fg-on-primary"
-          onClick={isChunkError ? this.reload : this.reset}
-        >
-          {isChunkError
-            ? (this.props.reloadLabel ?? "새로고침")
-            : (this.props.retryLabel ?? "다시 시도")}
-        </button>
-      </div>
+      <Fallback
+        isChunkError={isChunkError}
+        message={message}
+        retryLabel={retryLabel}
+        reloadLabel={reloadLabel}
+        onClick={isChunkError ? this.reload : this.reset}
+      />
     );
   }
 }

@@ -7,6 +7,7 @@ import { useControllable } from "@/components/_shared/use-controllable";
 import { CheckboxGroup } from "@/components/checkbox-group";
 import { IconButton } from "@/components/icon-button";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 export interface TransferListOption {
   value: string;
@@ -24,9 +25,9 @@ export interface TransferListProps extends Omit<ComponentPropsWithoutRef<"div">,
   /** @default [] */
   defaultValue?: string[];
   onValueChange?: (value: string[]) => void;
-  /** @default "선택 가능" */
+  /** @default "Available" */
   sourceLabel?: string;
-  /** @default "선택됨" */
+  /** @default "Selected" */
   targetLabel?: string;
   /** 목록마다 검색칸을 둔다. @default false */
   searchable?: boolean;
@@ -47,6 +48,7 @@ interface PaneProps {
 }
 
 function Pane({ label, options, checked, onCheckedChange, searchable, listHeight, disabled }: PaneProps) {
+  const messages = useMessages();
   const [query, setQuery] = useState("");
   const labelId = useId();
   const visible = options.filter((option) => matchesQuery(query, option.label));
@@ -66,8 +68,8 @@ function Pane({ label, options, checked, onCheckedChange, searchable, listHeight
           <Search aria-hidden="true" className="size-4 shrink-0 text-icon-secondary" />
           <input
             type="text"
-            aria-label={`${label} 검색`}
-            placeholder="검색"
+            aria-label={messages.searchIn(label)}
+            placeholder={messages.search}
             value={query}
             disabled={disabled}
             onChange={(event) => setQuery(event.target.value)}
@@ -79,14 +81,14 @@ function Pane({ label, options, checked, onCheckedChange, searchable, listHeight
         {visible.length > 0 ? (
           <CheckboxGroup
             aria-labelledby={labelId}
-            selectAllLabel="전체"
+            selectAllLabel={messages.all}
             options={visible}
             disabled={disabled}
             value={checked.filter((value) => visibleValues.includes(value))}
             onValueChange={(next) => onCheckedChange([...hiddenChecked, ...next])}
           />
         ) : (
-          <p className="py-6 text-center text-sm text-fg-subtle">{query ? "검색 결과가 없습니다" : "항목이 없습니다"}</p>
+          <p className="py-6 text-center text-sm text-fg-subtle">{query ? messages.noResults : messages.noItems}</p>
         )}
       </div>
     </div>
@@ -111,8 +113,8 @@ export const TransferList = forwardRef<HTMLDivElement, TransferListProps>(
       value,
       defaultValue = [],
       onValueChange,
-      sourceLabel = "선택 가능",
-      targetLabel = "선택됨",
+      sourceLabel: givenSourceLabel,
+      targetLabel: givenTargetLabel,
       searchable = false,
       listHeight = 240,
       disabled = false,
@@ -121,6 +123,9 @@ export const TransferList = forwardRef<HTMLDivElement, TransferListProps>(
     },
     ref,
   ) => {
+    const messages = useMessages();
+    const sourceLabel = givenSourceLabel ?? messages.available;
+    const targetLabel = givenTargetLabel ?? messages.selected;
     const [selected, setSelected] = useControllable(value, defaultValue, onValueChange);
     const [checkedValues, setCheckedValues] = useState<string[]>([]);
     const [announcement, setAnnouncement] = useState("");
@@ -137,7 +142,7 @@ export const TransferList = forwardRef<HTMLDivElement, TransferListProps>(
     const move = (values: string[], isAdding: boolean) => {
       setSelected(isAdding ? [...selected, ...values] : selected.filter((candidate) => !values.includes(candidate)));
       setCheckedValues(checkedValues.filter((checked) => !values.includes(checked)));
-      setAnnouncement(`${values.length}개를 ${isAdding ? targetLabel : sourceLabel} 목록으로 옮겼습니다`);
+      setAnnouncement(messages.movedTo(values.length, isAdding ? targetLabel : sourceLabel));
     };
 
     return (
@@ -153,7 +158,7 @@ export const TransferList = forwardRef<HTMLDivElement, TransferListProps>(
         />
         <div className="flex shrink-0 justify-center gap-2 sm:flex-col">
           <IconButton
-            aria-label={`${targetLabel}(으)로 옮기기`}
+            aria-label={messages.moveTo(targetLabel)}
             appearance="outlined"
             size="small"
             disabled={disabled || checkedSource.length === 0}
@@ -162,7 +167,7 @@ export const TransferList = forwardRef<HTMLDivElement, TransferListProps>(
             <ChevronRight className="rotate-90 sm:rotate-0" />
           </IconButton>
           <IconButton
-            aria-label={`${sourceLabel}(으)로 되돌리기`}
+            aria-label={messages.moveBackTo(sourceLabel)}
             appearance="outlined"
             size="small"
             disabled={disabled || checkedTarget.length === 0}

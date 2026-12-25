@@ -51,6 +51,7 @@ import {
   getInputVariantClasses,
 } from "@/components/input/utils";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 import { LoadingDots } from "./loading-dots";
 import {
@@ -204,7 +205,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
     labelMode,
     floatingLabelFilled = false,
     help,
-    placeholder = "선택해주세요",
+    placeholder: givenPlaceholder,
     hasError = false,
     disabled = false,
     suffix,
@@ -212,7 +213,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
     clearable = false,
     badge,
     searchable = false,
-    searchPlaceholder = "검색...",
+    searchPlaceholder: givenSearchPlaceholder,
     onSearchChange,
     isSearchLoading = false,
     containerProps,
@@ -232,6 +233,9 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
   },
   ref,
 ) {
+  const messages = useMessages();
+  const placeholder = givenPlaceholder ?? messages.selectPlaceholder;
+  const searchPlaceholder = givenSearchPlaceholder ?? messages.searchPlaceholder;
   const selectSize = size ?? deprecatedSize ?? "medium";
   const [internalOpen, setInternalOpen] = useState(false);
   const isOpen = open ?? internalOpen;
@@ -780,7 +784,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
                 type="button"
                 tabIndex={-1}
                 onClick={handleClear}
-                aria-label="선택 지우기"
+                aria-label={messages.clearSelection}
                 className={cn(
                   "flex shrink-0 cursor-pointer items-center rounded",
                   trailingIconColor,
@@ -884,7 +888,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
                 role="button"
                 tabIndex={-1}
                 onClick={handleClear}
-                aria-label="선택 지우기"
+                aria-label={messages.clearSelection}
                 className={cn(
                   "flex shrink-0 cursor-pointer items-center",
                   trailingIconColor,
@@ -954,7 +958,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
               >
                 {filteredOptions.length === 0 ? (
                   <div className="px-3 py-4 text-center text-sm text-fg-subtle">
-                    {isSearchLoading ? "검색 중..." : "옵션이 없어요"}
+                    {isSearchLoading ? messages.searching : messages.noOptions}
                   </div>
                 ) : (
                   filteredOptions.map((option, index) => {
@@ -1037,7 +1041,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
                             {/* 보조기술용 설명 — hidden이라 옵션 이름에는 섞이지 않고 aria-describedby로만 읽힌다. */}
                             <span id={actionHintId} hidden>
                               {action.disabled
-                                ? `${action.label} 사용할 수 없음`
+                                ? messages.actionUnavailable(action.label)
                                 : `${action.label}: Shift+Enter`}
                             </span>
                             {/* 시각 키보드 사용자용 단축키 힌트 — 활성 행에만. 보조기술은 위 설명으로 듣는다. */}

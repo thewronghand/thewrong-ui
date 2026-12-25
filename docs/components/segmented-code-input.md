@@ -35,7 +35,7 @@ import { SegmentedCodeInput } from "@thewrong/ui/segmented-code-input";
 | `masked` | `boolean` | `true` | 값 마스킹 여부. 기본값 `true`(마스킹 + 눈 토글). 영구 비밀값(예: PIN)은 가려야 하지만, 1회용 인증번호(OTP·SMS·이메일)는 사용자가 다른 앱·문자를 보며 옮겨 적는 값이라 가리면 대조하기만 불편해진다(GitHub·Slack·Stripe 등 주요 서비스도 1회용 코드를 마스킹하지 않는다). `masked={false}`면 마스킹도 눈 토글 버튼도 렌더하지 않는다. |
 | `variant` | `"box" \| "line"` | `"box"` | 슬롯 외형. 기본값 `"box"`(사방 테두리 + 라운드). `"line"`은 아래 보더만 남긴 얇은 형태다. 자릿수가 적을 때 상자가 과하게 무거워 보이는 자리에 쓴다. |
 | `disabled` | `boolean` | `false` | true면 입력을 막는다(예: 코드 만료). 기본값 `false`. |
-| `maskToggleLabels` | `{ show: string; hide: string; }` |  | 마스킹 해제 토글 버튼의 접근성 라벨. 기본값 "인증번호 표시"/"인증번호 숨기기". |
+| `maskToggleLabels` | `{ show: string; hide: string; }` |  | 마스킹 해제 토글 버튼의 접근성 라벨. 기본값 "Show code"/"Hide code". |
 
 이전 이름(동작하지만 새 코드에는 쓰지 않는다): `onChange` — `onValueChange`를 쓴다. 인자는 같다.
 

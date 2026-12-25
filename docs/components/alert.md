@@ -38,7 +38,7 @@ import { Alert } from "@thewrong/ui/alert";
 | `icon` | `ReactNode` |  | 기본 아이콘을 바꾼다. `null`이면 숨긴다. |
 | `actions` | `ReactNode` |  | 본문 아래 버튼들. |
 | `onClose` | `() => void` |  | 지정하면 닫기 버튼을 보인다. 숨기는 일은 호출부가 한다. |
-| `closeLabel` | `string` | `"닫기"` |  |
+| `closeLabel` | `string` | `"Close"` |  |
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
 

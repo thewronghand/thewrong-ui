@@ -124,7 +124,7 @@ export interface SelectCommonProps {
   searchable?: boolean;
   /**
    * 검색 입력 필드 placeholder
-   * @default "검색..."
+   * @default "Search…"
    */
   searchPlaceholder?: string;
   /**

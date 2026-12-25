@@ -10,7 +10,11 @@ vi.mock("react", async (importOriginal) => ({
   useContext: mocks.context,
   useId: () => "keyboard-help",
 }));
-// 렌더러 없이 컴포넌트를 함수로 부르므로 테마를 읽는 훅은 쓸 수 없다.
+// 렌더러 없이 컴포넌트를 함수로 부르므로 테마와 언어를 읽는 훅은 쓸 수 없다.
+vi.mock("@/locale/context", async () => {
+  const { en } = await import("@/locale/en");
+  return { useMessages: () => en };
+});
 vi.mock("@/components/table/hooks/useSortableTransition", () => ({ useSortableTransition: () => null }));
 vi.mock("@dnd-kit/sortable", () => ({
   useSortable: () => ({

@@ -8,7 +8,7 @@
 import { ChatMessage, ChatMessageList, ChatComposer } from "@thewrong/ui/chat";
 ```
 
-함께 설치할 패키지: `motion`
+추가로 설치할 패키지가 없다.
 
 ## 언제 어떻게 쓰나
 
@@ -46,8 +46,8 @@ import { ChatMessage, ChatMessageList, ChatComposer } from "@thewrong/ui/chat";
 |---|---|---|---|
 | `children` (필수) | `ReactNode` |  | `ChatMessage`들. 오래된 것부터. |
 | `isTyping` | `boolean` | `false` | 상대가 입력 중임을 맨 아래에 알린다. |
-| `typingLabel` | `string` | `"입력 중"` |  |
-| `aria-label` | `string` | `"대화"` | Defines a string value that labels the current element. |
+| `typingLabel` | `string` | `"Typing"` |  |
+| `aria-label` | `string` | `"Conversation"` | Defines a string value that labels the current element. |
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
 
@@ -69,7 +69,7 @@ import { ChatMessage, ChatMessageList, ChatComposer } from "@thewrong/ui/chat";
 | `isEmptyAllowed` | `boolean` | `false` | 글 없이도 보낼 수 있다. 첨부 파일만 보낼 때 켠다. |
 | `attachments` | `ReactNode` |  | 입력칸 위. 첨부 목록 등. |
 | `actions` | `ReactNode` |  | 왼쪽 아래 버튼들. 첨부 버튼 등. |
-| `aria-label` | `string` | `"메시지 입력"` | Defines a string value that labels the current element. |
+| `aria-label` | `string` | `"Message"` | Defines a string value that labels the current element. |
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
 

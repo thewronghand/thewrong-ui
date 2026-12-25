@@ -49,13 +49,13 @@ import { Toolbar } from "@thewrong/ui/toolbar";
 
 ## Toolbar.Summary
 
-데이터 요약 칩 영역. `totalElements`를 주면 "총 N건" 칩을 함께 그린다.
+데이터 요약 칩 영역. `totalElements`를 주면 전체 개수 칩을 함께 그린다.
 
 | 이름 | 타입 | 기본값 | 설명 |
 |---|---|---|---|
-| `totalElements` | `number` |  | 총 건수 — 트리거 칩에 "총 N건"으로 표시. 조회 API의 totalElements를 그대로 넘긴다. 칩 자체는 Toolbar.Summary가 자체 렌더(neutral outline 스타일). |
-| `totalUnit` | `string` | `"건"` | "건" 대신 다른 단위가 필요하면 override. 기본 "건". |
-| `totalPrefix` | `string` | `""` | "총"과 숫자 사이에 들어갈 대상명. 기본 빈 문자열. 예: "MID" → "총 MID 89건". |
+| `totalElements` | `number` |  | 총 건수 — 트리거 칩에 "Total: N"으로 표시. 조회 API의 totalElements를 그대로 넘긴다. 칩 자체는 Toolbar.Summary가 자체 렌더(neutral outline 스타일). |
+| `totalUnit` | `string` |  | 숫자 뒤의 단위. 기본은 없고 한국어(`ko`)에서는 "건"이다. |
+| `totalPrefix` | `string` | `""` | 합계의 대상명. 기본 빈 문자열. 예: "MID" → "MID: 89". |
 | `collapsible` | `boolean` | `false` | 모바일에서 트리거 칩만 노출하고 셰브론으로 펼치기. 기본 false. |
 | `defaultCollapsed` | `boolean` | `true` | 초기 접힘 여부 (collapsible일 때만 의미). 기본 true(접힘 시작). |
 | `children` | `ReactNode` |  |  |
@@ -96,7 +96,7 @@ variant별 색감:
 | 이름 | 타입 | 기본값 | 설명 |
 |---|---|---|---|
 | `collapseOnMobile` | `boolean` | `false` | 모바일에서 자식이 여러 개면 단일 트리거 버튼 + 팝오버 안에 세로 배치로 묶는다. 자식이 1개면 그대로 노출. 기본 false. |
-| `collapseTriggerLabel` | `ReactNode` | `"작업"` | collapseOnMobile일 때 트리거 버튼 라벨. 기본 "작업". |
+| `collapseTriggerLabel` | `ReactNode` |  | collapseOnMobile일 때 트리거 버튼 라벨. 기본 "Actions". |
 | `collapseTriggerIcon` | `ReactNode` |  | collapseOnMobile일 때 트리거 버튼 아이콘. 기본 Wrench. |
 | `children` | `ReactNode` |  |  |
 | `className` | `string` | `""` | 바깥 요소에 병합하는 클래스. |

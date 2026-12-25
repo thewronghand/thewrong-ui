@@ -35,8 +35,8 @@ import { CommandPalette } from "@thewrong/ui/command-palette";
 | `onOpenChange` (필수) | `(open: boolean) => void` |  |  |
 | `groups` (필수) | `readonly CommandGroup[]` |  |  |
 | `hotkey` | ``mod+${string}`` |  | 어디서든 여닫는 단축키. 지금은 `mod+` 뒤 글자 하나만 받는다. 예: `"mod+k"`. |
-| `placeholder` | `string` | `"명령이나 페이지 검색"` |  |
-| `emptyMessage` | `ReactNode` | `"검색 결과가 없습니다"` |  |
+| `placeholder` | `string` | `"Search commands and pages"` |  |
+| `emptyMessage` | `ReactNode` | `"No results found"` |  |
 | `onQueryChange` | `(query: string) => void` |  | 지정하면 직접 거르지 않고 검색어만 전달한다. 서버 검색에 쓴다. |
 | `loading` | `boolean` | `false` | 불러오는 중 표시. |
 

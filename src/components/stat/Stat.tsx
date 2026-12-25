@@ -4,13 +4,14 @@ import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react
 import { slot } from "@/components/_shared/slot";
 import { STATUS_TEXT_CLASS, type StatusColor } from "@/components/_shared/status-color";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 export type StatTrend = "up" | "down" | "flat";
 
-const TREND: Record<StatTrend, { Icon: typeof Minus; label: string; color: StatusColor }> = {
-  up: { Icon: TrendingUp, label: "증가", color: "success" },
-  down: { Icon: TrendingDown, label: "감소", color: "error" },
-  flat: { Icon: Minus, label: "변화 없음", color: "neutral" },
+const TREND: Record<StatTrend, { Icon: typeof Minus; message: "increased" | "decreased" | "unchanged"; color: StatusColor }> = {
+  up: { Icon: TrendingUp, message: "increased", color: "success" },
+  down: { Icon: TrendingDown, message: "decreased", color: "error" },
+  flat: { Icon: Minus, message: "unchanged", color: "neutral" },
 };
 
 export interface StatProps extends ComponentPropsWithoutRef<"div"> {
@@ -49,7 +50,8 @@ export const Stat = forwardRef<HTMLDivElement, StatProps>(
     { label, value, unit, change, trend = "flat", changeColor, description, icon, size = "medium", className, ...props },
     ref,
   ) => {
-    const { Icon, label: trendLabel, color } = TREND[trend];
+    const messages = useMessages();
+    const { Icon, message, color } = TREND[trend];
     return (
       <div {...slot("stat", { size })} {...props} ref={ref} className={cn("flex min-w-0 flex-col gap-1", className)}>
         <div {...slot("stat-label")} className="flex items-center gap-1.5 text-sm text-fg-muted [&_svg]:size-4">
@@ -72,7 +74,7 @@ export const Stat = forwardRef<HTMLDivElement, StatProps>(
               >
                 <Icon aria-hidden="true" className="size-3.5" />
                 {change}
-                <span className="sr-only">{trendLabel}</span>
+                <span className="sr-only">{messages[message]}</span>
               </span>
             )}
             {description}

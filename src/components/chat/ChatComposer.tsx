@@ -5,6 +5,7 @@ import { slot } from "@/components/_shared/slot";
 import { useControllable } from "@/components/_shared/use-controllable";
 import { IconButton } from "@/components/icon-button";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 const MAX_INPUT_HEIGHT = 200;
 
@@ -27,7 +28,7 @@ export interface ChatComposerProps
   attachments?: ReactNode;
   /** 왼쪽 아래 버튼들. 첨부 버튼 등. */
   actions?: ReactNode;
-  /** @default "메시지 입력" */
+  /** @default "Message" */
   "aria-label"?: string;
 }
 
@@ -50,14 +51,15 @@ export const ChatComposer = forwardRef<HTMLTextAreaElement, ChatComposerProps>(
       attachments,
       actions,
       disabled = false,
-      placeholder = "메시지를 입력하세요",
-      "aria-label": ariaLabel = "메시지 입력",
+      placeholder,
+      "aria-label": ariaLabel,
       className,
       onKeyDown,
       ...props
     },
     ref,
   ) => {
+    const messages = useMessages();
     const [text, setText] = useControllable(value, defaultValue, onValueChange);
     const inputRef = useRef<HTMLTextAreaElement | null>(null);
     const canSend = !disabled && !isResponding && (isEmptyAllowed || text.trim() !== "");
@@ -98,8 +100,8 @@ export const ChatComposer = forwardRef<HTMLTextAreaElement, ChatComposerProps>(
             else if (ref) ref.current = node;
           }}
           rows={1}
-          aria-label={ariaLabel}
-          placeholder={placeholder}
+          aria-label={ariaLabel ?? messages.message}
+          placeholder={placeholder ?? messages.messagePlaceholder}
           disabled={disabled}
           value={text}
           onChange={(event) => setText(event.target.value)}
@@ -117,11 +119,11 @@ export const ChatComposer = forwardRef<HTMLTextAreaElement, ChatComposerProps>(
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-1">{actions}</div>
           {isResponding && onStop ? (
-            <IconButton aria-label="멈추기" variant="primary" appearance="filled" size="small" shape="circle" onClick={onStop}>
+            <IconButton aria-label={messages.stop} variant="primary" appearance="filled" size="small" shape="circle" onClick={onStop}>
               <Square className="fill-current" />
             </IconButton>
           ) : (
-            <IconButton aria-label="보내기" variant="primary" appearance="filled" size="small" shape="circle" disabled={!canSend} onClick={send}>
+            <IconButton aria-label={messages.send} variant="primary" appearance="filled" size="small" shape="circle" disabled={!canSend} onClick={send}>
               <ArrowUp />
             </IconButton>
           )}

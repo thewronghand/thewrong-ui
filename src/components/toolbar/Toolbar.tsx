@@ -12,6 +12,7 @@ import { slot } from "@/components/_shared/slot";
 import { Button } from "@/components/button";
 import { Popover } from "@/components/popover";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 /**
  * 슬롯 마커.
@@ -50,13 +51,13 @@ interface ToolbarSlotProps {
 
 interface ToolbarSummaryProps extends ToolbarSlotProps {
   /**
-   * 총 건수 — 트리거 칩에 "총 N건"으로 표시. 조회 API의 totalElements를 그대로 넘긴다.
+   * 총 건수 — 트리거 칩에 "Total: N"으로 표시. 조회 API의 totalElements를 그대로 넘긴다.
    * 칩 자체는 Toolbar.Summary가 자체 렌더(neutral outline 스타일).
    */
   totalElements?: number;
-  /** "건" 대신 다른 단위가 필요하면 override. 기본 "건". */
+  /** 숫자 뒤의 단위. 기본은 없고 한국어(`ko`)에서는 "건"이다. */
   totalUnit?: string;
-  /** "총"과 숫자 사이에 들어갈 대상명. 기본 빈 문자열. 예: "MID" → "총 MID 89건". */
+  /** 합계의 대상명. 기본 빈 문자열. 예: "MID" → "MID: 89". */
   totalPrefix?: string;
   /** 모바일에서 트리거 칩만 노출하고 셰브론으로 펼치기. 기본 false. */
   collapsible?: boolean;
@@ -70,7 +71,7 @@ interface ToolbarRightProps extends ToolbarSlotProps {
    * 자식이 1개면 그대로 노출. 기본 false.
    */
   collapseOnMobile?: boolean;
-  /** collapseOnMobile일 때 트리거 버튼 라벨. 기본 "작업". */
+  /** collapseOnMobile일 때 트리거 버튼 라벨. 기본 "Actions". */
   collapseTriggerLabel?: ReactNode;
   /** collapseOnMobile일 때 트리거 버튼 아이콘. 기본 Wrench. */
   collapseTriggerIcon?: ReactNode;
@@ -159,16 +160,17 @@ function ToolbarTitle({ children, className = "" }: ToolbarTitleProps) {
   );
 }
 
-/** 데이터 요약 칩 영역. `totalElements`를 주면 "총 N건" 칩을 함께 그린다. */
+/** 데이터 요약 칩 영역. `totalElements`를 주면 전체 개수 칩을 함께 그린다. */
 function ToolbarSummary({
   children,
   className = "",
   totalElements,
-  totalUnit = "건",
+  totalUnit,
   totalPrefix = "",
   collapsible = false,
   defaultCollapsed = true,
 }: ToolbarSummaryProps) {
+  const messages = useMessages();
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const isMobile = useIsMobile();
   const items = Children.toArray(children);
@@ -176,9 +178,9 @@ function ToolbarSummary({
 
   if (!hasTrigger && items.length === 0) return null;
 
-  // 트리거 칩(총 N건 + 셰브론) — totalElements가 있을 때 자체 렌더. neutral outline.
+  // 트리거 칩(전체 개수 + 셰브론) — totalElements가 있을 때 자체 렌더. neutral outline.
   // 모바일에서만 button(셰브론 토글), 데스크톱은 span — 스크린리더에 dead element 노출 회피.
-  const triggerLabel = `총 ${totalPrefix ? `${totalPrefix} ` : ""}${totalElements?.toLocaleString() ?? 0}${totalUnit}`;
+  const triggerLabel = messages.summaryTotal(totalElements ?? 0, totalPrefix, totalUnit);
   const triggerInteractive = collapsible && items.length > 0 && isMobile;
   const triggerClassName =
     "inline-flex items-center gap-1 rounded-chip border border-border-subtle px-2.5 py-1 text-sm font-medium text-fg-muted";
@@ -189,7 +191,7 @@ function ToolbarSummary({
         type="button"
         onClick={() => setCollapsed((v) => !v)}
         aria-expanded={!collapsed}
-        aria-label={collapsed ? "요약 펼치기" : "요약 접기"}
+        aria-label={collapsed ? messages.expandSummary : messages.collapseSummary}
         className={triggerClassName}
       >
         <span>{triggerLabel}</span>
@@ -259,9 +261,10 @@ function ToolbarRight({
   children,
   className = "",
   collapseOnMobile = false,
-  collapseTriggerLabel = "작업",
+  collapseTriggerLabel,
   collapseTriggerIcon,
 }: ToolbarRightProps) {
+  const messages = useMessages();
   const isMobile = useIsMobile();
   const items = Children.toArray(children);
 
@@ -281,7 +284,7 @@ function ToolbarRight({
       leadingIcon={collapseTriggerIcon ?? <Wrench className="h-3.5 w-3.5" />}
       trailingIcon={<ChevronDown className="h-3.5 w-3.5" />}
     >
-      {collapseTriggerLabel}
+      {collapseTriggerLabel === undefined ? messages.actions : collapseTriggerLabel}
     </Button>
   );
 

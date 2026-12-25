@@ -17,6 +17,7 @@ import { useState } from "react";
 import { slot } from "@/components/_shared/slot";
 import type { SelectOption } from "@/components/select";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 
 interface Props {
   /** 라벨 — 미선택일 땐 트리거 안의 placeholder처럼, 선택/오픈 시 상단 보더로 부유. */
@@ -48,6 +49,7 @@ export function SearchBoxMultiSelect({
   onChange,
   size,
 }: Props) {
+  const messages = useMessages();
   const [isOpen, setIsOpen] = useState(false);
 
   const { refs, floatingStyles, context } = useFloating({
@@ -190,7 +192,7 @@ export function SearchBoxMultiSelect({
             })}
             {options.length === 0 && (
               <div className="px-3 py-2 text-xs text-fg-subtle">
-                옵션이 없어요
+                {messages.noOptions}
               </div>
             )}
           </div>

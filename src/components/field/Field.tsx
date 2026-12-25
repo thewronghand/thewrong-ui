@@ -3,6 +3,7 @@ import { useCallback, useMemo, useState } from "react";
 import { slot } from "@/components/_shared/slot";
 import { FieldContext } from "@/components/_shared/field-context";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/locale/context";
 import type { FieldProps } from "./types";
 
 // ── 시맨틱 토큰 유틸리티만 사용. 프리미티브 직참조 금지. ─────────────────────
@@ -45,6 +46,7 @@ export function Field({
   optional,
   children,
 }: FieldProps) {
+  const messages = useMessages();
   // ReactNode rightLabel은 자체 사이즈를 가진 요소(버튼·뱃지 등)일 수 있어 행 높이를 강제하면 잘린다.
   // string rightLabel일 때만 행 높이를 h-4(16px)로 고정해 라벨 행 시프트를 막는다.
   // rightLabel 없을 때도 동일하게 고정해 일관된 라벨 행 높이를 보장.
@@ -87,7 +89,7 @@ export function Field({
           )}
           {!required && optional && (
             // fg-subtle: 라벨보다 한 단계 옅음 — "보조 정보" 위계.
-            <span className="ml-1 text-fg-subtle">(선택)</span>
+            <span className="ml-1 text-fg-subtle">{messages.optional}</span>
           )}
         </label>
         {typeof rightLabel === "string" ? (

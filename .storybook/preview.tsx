@@ -1,4 +1,5 @@
 import type { Decorator, Preview } from "@storybook/react";
+import { LocaleProvider, ko } from "@/components/locale-provider";
 import { ToastProvider } from "@/components/toast";
 import "@/styles/index.css";
 import "./preview.css";
@@ -99,13 +100,16 @@ const preview: Preview = {
       },
     },
   },
+  // 스토리의 글이 한국어라 컴포넌트가 스스로 쓰는 글도 맞춘다.
   // Toast/ActionToast가 동작하려면 ToastProvider(Toaster)가 마운트돼 있어야 한다.
   decorators: [
     withColorModeAndTheme,
     (Story) => (
-      <ToastProvider>
-        <Story />
-      </ToastProvider>
+      <LocaleProvider messages={ko}>
+        <ToastProvider>
+          <Story />
+        </ToastProvider>
+      </LocaleProvider>
     ),
   ],
 };

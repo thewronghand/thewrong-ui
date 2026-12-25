@@ -28,7 +28,7 @@ import { LoadingSpinner, InlineSpinner, Spinner } from "@thewrong/ui/loading-spi
 
 | 이름 | 타입 | 기본값 | 설명 |
 |---|---|---|---|
-| `message` | `string` | `"데이터를 불러오는 중이에요..."` | 스피너 아래 문구. 빈 문자열이면 그리지 않는다. |
+| `message` | `string` |  | 스피너 아래 문구. 빈 문자열이면 그리지 않는다. |
 | `size` | `"small" \| "medium" \| "large" \| "sm" \| "md" \| "lg"` | `"medium"` | 스피너 크기. |
 | `className` | `string` | `""` | 바깥 요소에 병합하는 클래스. |
 

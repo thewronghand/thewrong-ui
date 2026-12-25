@@ -17,6 +17,7 @@ import { type MouseEvent, type ReactNode, useId, useRef, useState } from "react"
 import { FloatingPortal } from "@/components/_shared/floating-portal";
 import { slot } from "@/components/_shared/slot";
 import { usePresence } from "@/components/_shared/use-presence";
+import { useMessages } from "@/locale/context";
 
 export interface InfoTooltipProps {
   /**
@@ -26,7 +27,7 @@ export interface InfoTooltipProps {
   content: ReactNode;
   /** 뜨는 방향. 공간이 부족하면 반대편으로 바뀐다. @default "top" */
   position?: "top" | "bottom" | "left" | "right";
-  /** 물음표의 이름. 한 화면에 여럿이면 "정산 주기 도움말"처럼 무엇의 도움말인지 적는다. @default "도움말" */
+  /** 물음표의 이름. 한 화면에 여럿이면 "정산 주기 도움말"처럼 무엇의 도움말인지 적는다. @default "Help" */
   "aria-label"?: string;
 }
 
@@ -47,7 +48,8 @@ const ARROW_SIDE = { top: "bottom", bottom: "top", left: "right", right: "left" 
  * <InfoTooltip aria-label="정산 주기 도움말" content={<>영업일 기준 <b>D+2</b></>} />
  * ```
  */
-export function InfoTooltip({ content, position = "top", "aria-label": ariaLabel = "도움말" }: InfoTooltipProps) {
+export function InfoTooltip({ content, position = "top", "aria-label": ariaLabel }: InfoTooltipProps) {
+  const messages = useMessages();
   const [isOpen, setIsOpen] = useState(false);
   const arrowRef = useRef<HTMLDivElement | null>(null);
   const descriptionId = useId();
@@ -85,7 +87,7 @@ export function InfoTooltip({ content, position = "top", "aria-label": ariaLabel
         ref={refs.setReference}
         role="button"
         tabIndex={0}
-        aria-label={ariaLabel}
+        aria-label={ariaLabel ?? messages.help}
         aria-describedby={descriptionId}
         {...getReferenceProps({
           // 라벨 안에 있어도 라벨이 가리키는 입력칸을 누르지 않고, 누를 수 있는 행이나 제목 안에서도 도움말만 연다.
