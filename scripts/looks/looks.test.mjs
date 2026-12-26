@@ -91,8 +91,17 @@ describe("소개 사이트 비교", () => {
     return site.url;
   }
 
+  /** 고치기 전의 사이트에서 고친 컴포넌트가 든 칸과 카드. */
+  async function readUnitsWith(selector) {
+    const { page, units } = await openUnits(browser, sites.before, { theme: "default", mode: "light" });
+    const isFound = await page.locator(UNITS).evaluateAll((elements, found) => elements.map((element) => element.matches(found) || element.querySelector(found) !== null), selector);
+    await page.close();
+    return units.filter((_, index) => isFound[index]);
+  }
+
   beforeAll(async () => {
     sites.before = await openSite("before", "");
+    sites.resized = await openSite("resized", '[data-ui="badge"] { padding-block: 6px !important; } [data-ui="textarea"] { min-height: 120px !important; }');
     sites.after = await openSite("after", '[data-ui="badge"] { padding-block: 5px !important; } [data-ui="alert"] { box-shadow: 0 8px 40px red !important; } .wall > :last-child { min-height: 400px; } [data-theme="rpg"] [data-ui="menu"] { padding: 20px !important; } [data-cell="popover"] button { pointer-events: none; }');
     // GitHub의 리눅스처럼 글자 가장자리에 색을 넣는 설정에서도 바뀌지 않은 글자는 똑같이 찍혀야 한다.
     const fonts = join(folder, "fonts.conf");
@@ -114,10 +123,8 @@ describe("소개 사이트 비교", () => {
     expect(result.unopened).toEqual([{ name: "popover", sides: ["PR"] }]);
     expect(looksOf("전체 목록", "badge")).toEqual(["default light", "rpg light"]);
     // 커진 배지가 자리를 밀거나, 알림의 그림자가 번지거나, 맨 끝의 카드(알림이 들어 있다)가 종이를 늘려도 그것이 없는 칸은 나오지 않는다.
-    const { page, units } = await openUnits(browser, sites.before, { theme: "default", mode: "light" });
-    const isEdited = await page.locator(UNITS).evaluateAll((elements) => elements.map((element) => element.querySelector('[data-ui="badge"], [data-ui="alert"]') !== null || element.matches('[data-ui="alert"]')));
-    await page.close();
-    const expected = (place) => units.filter((unit, index) => unit.place === place && isEdited[index]).map(({ name }) => name);
+    const edited = await readUnitsWith('[data-ui="badge"], [data-ui="alert"]');
+    const expected = (place) => edited.filter((unit) => unit.place === place).map(({ name }) => name);
     expect(expected("카드").length).toBeGreaterThan(1);
     expect(names("전체 목록").sort()).toEqual(expected("전체 목록").sort());
     expect(names("카드").sort()).toEqual(expected("카드").sort());
@@ -126,6 +133,12 @@ describe("소개 사이트 비교", () => {
 
     const badge = result.changes.find(({ name }) => name === "badge");
     expect(readPng(badge.after).height).toBeGreaterThan(readPng(badge.before).height);
+  });
+
+  it("한 칸의 크기가 바뀌어도 그것이 없는 칸은 나오지 않는다", { timeout: 90000 }, async () => {
+    const { changes } = await compareSites(browser, { before: sites.before, after: sites.resized }, { only: { themes: ["default"], modes: ["light"], open: [] } });
+    const edited = await readUnitsWith('[data-ui="badge"], [data-ui="textarea"]');
+    expect(changes.map(({ name }) => name).sort()).toEqual(edited.map(({ name }) => name).sort());
   });
 
   it("없는 테마를 고르면 쓸 수 있는 이름을 알려 주며 멈춘다", async () => {

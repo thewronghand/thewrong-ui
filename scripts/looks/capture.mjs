@@ -148,6 +148,7 @@ export function pack(sizes) {
 /**
  * 칸을 정한 자리에 놓고 한 장으로 찍는다. `crop()`은 칸마다 잘라 낸 그림을 돌려준다.
  * 종이의 높이가 다르면 바뀌지 않은 칸도 다르게 그려질 수 있으므로 앞뒤에 같은 높이를 준다.
+ * `shootAlone()`은 다른 칸을 모두 치우고 같은 자리의 칸 하나만 다시 찍는다. 다 쓰면 `close()`로 닫는다.
  */
 export async function shootUnits({ page, units }, { slots, height }) {
   await page.evaluate(
@@ -162,15 +163,24 @@ export async function shootUnits({ page, units }, { slots, height }) {
   );
   await page.clock.runFor(200);
   const image = await shoot(page, { fullPage: true });
-  await page.close();
+  /** 그림에서 칸이 차지하는 네모(px). */
+  const readBox = (index) => ({ x: slots[index].x - MARGIN, y: slots[index].y - MARGIN, width: units[index].width + MARGIN * 2, height: units[index].height + MARGIN * 2 });
   return {
     image,
+    close: () => page.close(),
+    async shootAlone(index) {
+      await page.evaluate(
+        ([selector, shown]) => document.querySelectorAll(selector).forEach((element, i) => element.style.setProperty("display", i === shown ? "" : "none", "important")),
+        [UNITS, index],
+      );
+      return readPng(await shoot(page, { fullPage: true, clip: readBox(index) }));
+    },
     crop() {
       const sheet = readPng(image);
       if (sheet.height >= MAX_SHEET_HEIGHT) throw new Error("칸이 많아 한 장에 다 담기지 않습니다. SHEET_WIDTH를 늘려 주세요.");
-      return units.map(({ width, height }, index) => {
-        const { x, y } = slots[index];
-        return copy(sheet, (x - MARGIN) * SCALE, (y - MARGIN) * SCALE, (width + MARGIN * 2) * SCALE, (height + MARGIN * 2) * SCALE);
+      return units.map((_, index) => {
+        const { x, y, width, height } = readBox(index);
+        return copy(sheet, x * SCALE, y * SCALE, width * SCALE, height * SCALE);
       });
     },
   };
