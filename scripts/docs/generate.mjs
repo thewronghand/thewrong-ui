@@ -41,7 +41,6 @@ const codeCell = (text) => cell(code(text));
 
 function memberTable(members) {
   const rows = members
-    .filter((item) => item.deprecated === undefined)
     .sort((a, b) => Number(b.required) - Number(a.required));
   if (rows.length === 0) return "";
   return [
@@ -55,7 +54,6 @@ function memberTable(members) {
 }
 
 function renderComponent(item) {
-  const deprecated = item.members.filter((member) => member.deprecated !== undefined);
   return [
     `## ${item.name}`,
     item.alias && `\`${item.alias}\`라는 이름으로도 내보낸다.`,
@@ -63,8 +61,6 @@ function renderComponent(item) {
     item.example,
     memberTable(item.members),
     item.extendsNative && "표에 없는 네이티브 HTML 속성도 그대로 전달한다.",
-    deprecated.length > 0 &&
-      `이전 이름(동작하지만 새 코드에는 쓰지 않는다): ${deprecated.map((member) => `${code(member.name)} — ${cell(member.deprecated)}`).join(" / ")}`,
   ];
 }
 

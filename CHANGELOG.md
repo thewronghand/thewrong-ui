@@ -24,7 +24,7 @@
   | `inputSize`, `selectSize`, `textareaSize` | `size` | `Input` 계열, `Select`, `MultiSelect`, `Textarea`, `EditableText` |
   | `sm`, `md`, `lg` | `small`, `medium`, `large` | `LoadingSpinner`, `InlineSpinner`, `Spinner` |
 
-  `Input`과 `Textarea`의 `onChange(event)`는 그대로다.
+  `Input`과 `Textarea`의 `onChange(event)`는 그대로다. `Input`에 숫자 `size`와 `inputSize`를 함께 주던 곳은 `size`에 크기 이름을 주고, 폭은 `containerProps`로 정한다.
 - 표 컬럼의 `sortDirection`과 `onSort`를 없앴다. 전부터 읽지 않던 값이라 지우기만 한다. 정렬은 `enableSorting`, `serverSideSorting`, `useTableSort`로 정한다.
 - `AccordionTable`의 `data-ui="table-footer"`가 테두리와 여백이 있는 바깥 상자에서 그 안의 줄로 옮겨졌다. `PaginatedTable`과 같은 자리다. 이 이름표로 테두리나 배경을 바꾸던 앱만 확인한다.
 - `Pagination`의 버튼이 `data-ui="pagination"`의 바로 아래가 아니라 두 칸 안쪽에 있다. `> button`으로 고르던 앱의 CSS만 고친다. `className`으로 준 간격과 정렬은 그대로 듣고, `flex-wrap`은 듣지 않는다.

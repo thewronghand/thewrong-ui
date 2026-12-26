@@ -59,7 +59,7 @@ export interface InputCommonProps {
    */
   variant?: InputVariant;
   /**
-   * 사이즈 — box variant에서만 동작. 숫자를 주면 네이티브 `size`(글자 수 폭) 속성으로 전달한다.
+   * 사이즈 — box variant에서만 동작. 숫자를 주면 네이티브 `size`(글자 수 폭) 속성으로 전달하고 모양은 medium이다.
    * @default 'medium'
    */
   size?: InputSize | number;
@@ -122,7 +122,7 @@ export interface InputCommonProps {
    */
   trailingIcon?: ReactNode;
   /**
-   * 값이 있을 때 우측에 X 버튼(CircleX)을 노출. 클릭 시 onChange로 빈 값을 emit.
+   * 값이 있을 때 우측에 X 버튼(CircleX)을 노출. 누르면 값을 비우고 알린다.
    * disabled 또는 readOnly에서는 노출하지 않는다. trailingIcon 다음, badge 앞에 위치.
    * @default false
    */

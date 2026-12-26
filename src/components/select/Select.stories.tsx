@@ -52,7 +52,7 @@ const COUNTRIES: SelectOption[] = [
 ];
 
 export const 기본: Story = {
-  parameters: story("가장 기본. value/onChange 제어. placeholder는 미선택 시 노출."),
+  parameters: story("가장 기본. value/onValueChange 제어. placeholder는 미선택 시 노출."),
   render: () => {
     const [value, setValue] = useState("");
     return (

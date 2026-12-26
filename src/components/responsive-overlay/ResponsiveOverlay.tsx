@@ -11,8 +11,8 @@ interface Variant<Name> {
 }
 
 export type ResponsiveOverlayProps =
-  | (Partial<Variant<"modal">> & Omit<ModalProps, "isOpen">)
-  | (Variant<"standard-modal"> & Omit<StandardModalProps, "isOpen">)
+  | (Partial<Variant<"modal">> & ModalProps)
+  | (Variant<"standard-modal"> & StandardModalProps)
   | (Variant<"drawer"> & DrawerProps);
 
 function wideSurface(props: ResponsiveOverlayProps) {

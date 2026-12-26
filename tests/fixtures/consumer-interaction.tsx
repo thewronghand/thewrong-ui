@@ -34,7 +34,7 @@ const columns: TableColumn<Row>[] = [
   { key: "time", header: "날짜", sortable: true, accessor: () => "같은 날짜", sortValue: (row) => row.time },
 ];
 
-// 화살표 키 단계 검증용 — onChange로 전달된 값을 output으로 노출한다.
+// 화살표 키 단계 검증용 — onValueChange로 전달된 값을 output으로 노출한다.
 function DecimalSteps() {
   const [value, setValue] = useState("5");
   const [calls, setCalls] = useState<string[]>([]);

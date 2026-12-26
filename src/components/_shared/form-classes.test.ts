@@ -48,10 +48,10 @@ describe("폼 필드 className 덮어쓰기", () => {
   it.each([false, true])("Select searchable=%s 트리거를 병합한다", (searchable) => {
     const props = {
       variant: "box" as const,
-      selectSize: "small" as const,
+      size: "small" as const,
       options: [],
       value: "",
-      onChange: () => {},
+      onValueChange: () => {},
       className,
     };
     const markup = renderToStaticMarkup(

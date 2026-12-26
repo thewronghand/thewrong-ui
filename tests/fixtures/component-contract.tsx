@@ -127,7 +127,7 @@ function Popovers() {
   );
 }
 
-// 새 이름과 이전 이름이 같은 값으로 함께 불리는지 확인한다.
+// 모든 컴포넌트가 같은 이름의 콜백으로 값을 한 번 알리는지 확인한다.
 function Names() {
   const [log, setLog] = useState<string[]>([]);
   const record = (name: string) => ({

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { compareSlots, findComponentProblems, findExampleProblems, findThemelessCode, flattenSlots, isBareScroll, readSource } from "./check-components.mjs";
+import { compareSlots, findComponentProblems, findExampleProblems, findOldNames, findThemelessCode, flattenSlots, isBareScroll, readSource } from "./check-components.mjs";
 
 describe("컴포넌트 필수 사항", () => {
   it("모든 컴포넌트가 지킨다 (자세한 안내는 npm run check:components)", async () => {
@@ -16,6 +16,17 @@ describe("컴포넌트 필수 사항", () => {
     expect(find("return createPortal(\n  <ThemedPortalContent>{children}</ThemedPortalContent>, document.body);")).toEqual([]);
     expect(find("const isStill = useReducedMotion();")).toEqual([expect.stringContaining("useThemedMotion")]);
     expect(find('import { Check } from "@/components/_shared/icons";')).toEqual([]);
+  });
+
+  it("쓰지 않기로 한 이름을 알려 주고 네이티브 이벤트를 받는 onChange는 넘어간다", () => {
+    const find = (name, type) => findOldNames({ name, type }).map(({ old }) => old);
+    expect(find("isOpen", "boolean")).toEqual(["isOpen"]);
+    expect(find("selectSize", '"small" | "medium"')).toEqual(["selectSize"]);
+    expect(find("onChange", "(value: string) => void")).toEqual(["onChange"]);
+    expect(find("onChange", "(checked: boolean) => void")).toEqual(["onChange"]);
+    expect(find("onChange", "ChangeEventHandler<HTMLInputElement>")).toEqual([]);
+    expect(find("size", '"small" | "sm" | "md"')).toEqual(["sm", "md"]);
+    expect(find("size", '"small" | "medium"')).toEqual([]);
   });
 
   it("브라우저 기본 스크롤바가 나오는 자리를 알려 준다", () => {
