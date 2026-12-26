@@ -57,6 +57,14 @@ const waitForFonts = (page) =>
     return document.fonts.ready.then(() => undefined);
   });
 
+/**
+ * 멈춘 시계를 나눠서 흘려보낸다. React는 실제 시간으로 그리므로, 한 번에 흘려보내면
+ * 뒤늦게 그려진 것이 나타나는 움직임의 첫 모습에 멈춘다.
+ */
+async function settle(page, time = SETTLE) {
+  for (let step = 0; step < 10; step++) await page.clock.runFor(time / 10);
+}
+
 async function openHome(browser, base, { theme, mode }, viewport) {
   const page = await browser.newPage({ viewport, deviceScaleFactor: SCALE, reducedMotion: "reduce" });
   await page.clock.install({ time: NOW });
@@ -72,7 +80,7 @@ async function openHome(browser, base, { theme, mode }, viewport) {
   if (applied !== theme) throw new Error(`테마가 적용되지 않았습니다: ${theme} 대신 ${applied}`);
   await page.addStyleTag({ content: LAYOUT });
   await waitForFonts(page);
-  await page.clock.runFor(SETTLE);
+  await settle(page);
   return page;
 }
 
@@ -91,6 +99,36 @@ async function setLook(page, { theme, mode }) {
 }
 
 const shoot = (page, options) => page.screenshot({ animations: "disabled", caret: "hide", ...options });
+
+/**
+ * 여는 버튼에 붙어 뜬 것을 늘 같은 자리로 옮긴다. 자리가 밀리면 바뀌지 않은 메뉴도 그림자와 아이콘의 픽셀이 달라진다.
+ * 옮긴 자리가 마우스 밑이어도 마우스를 올린 모양이 되지 않게 한다. 화면에 붙는 토스트나 모달은 여기 들지 않는다.
+ */
+const pinPopup = (page) =>
+  page.evaluate(() => {
+    const popup = [...document.querySelectorAll("[data-floating-ui-portal] *")].find((element) => {
+      const { width, height } = element.getBoundingClientRect();
+      return getComputedStyle(element).position !== "static" && width > 1 && height > 1; // 포커스를 받으려고 둔 1px짜리는 건너뛴다.
+    });
+    popup?.setAttribute("data-looks-pinned", "");
+  });
+
+/** 뜬 것이 다 나타날 때까지 기다린다. 늦게 그려질 수 있어 시계를 흘려보내며 실제 시간도 준다. */
+async function waitForOpen(page, cell) {
+  const deadline = Date.now() + 5000;
+  let [isOpen, last] = [false, undefined];
+  while (Date.now() < deadline) {
+    await settle(page, 500);
+    // 스피드 다이얼처럼 칸 안에서 열리면 칸째로 찍고, 아니면 뜬 것만 남긴다.
+    const isInside = await cell.evaluate((element) => [...element.querySelectorAll('[aria-expanded="true"][aria-controls]')].some((button) => element.contains(document.getElementById(button.getAttribute("aria-controls")))));
+    await page.evaluate((isHidden) => document.documentElement.toggleAttribute("data-cell-hidden", isHidden), !isInside);
+    const shot = await shoot(page);
+    isOpen = isInside || !isBlank(readPng(shot));
+    if (isOpen && last?.equals(shot)) break;
+    last = shot;
+  }
+  return isOpen;
+}
 
 /** 사이트에서 고를 수 있는 테마. */
 export async function readThemes(browser, base) {
@@ -211,7 +249,9 @@ export async function captureOpen(browser, base, looks, name) {
     await page.addStyleTag({
       content: `.wall, .board > :not([data-cell="${name}"]) { display: none !important; }
         .board > section { position: fixed; left: 280px; top: 200px; }
-        [data-cell-hidden] main { opacity: 0; }`,
+        [data-cell-hidden] main { opacity: 0; }
+        [data-looks-pinned] { inset: 200px auto auto 280px !important; transform: none !important; }
+        [data-looks-pinned], [data-looks-pinned] * { pointer-events: none !important; }`,
     });
     await page.clock.runFor(200);
     try {
@@ -220,14 +260,8 @@ export async function captureOpen(browser, base, looks, name) {
       if (error instanceof errors.TimeoutError) return null; // 누를 것이 없거나 가려져 있다.
       throw error;
     }
-    await page.clock.runFor(SETTLE);
-    const hideCell = (isHidden) => page.evaluate((value) => document.documentElement.toggleAttribute("data-cell-hidden", value), isHidden);
-    await hideCell(true);
-    if (isBlank(readPng(await shoot(page)))) {
-      // 스피드 다이얼처럼 칸 안에서 열리는 것이다.
-      await hideCell(false);
-      if ((await cell.locator('[aria-expanded="true"]').count()) === 0) return null;
-    }
+    if (!(await waitForOpen(page, cell))) return null;
+    await pinPopup(page);
     // 모달처럼 화면을 덮는 것은 놓인 자리도 모양이다.
     const isCovering = await page.evaluate(() => {
       const corner = document.elementFromPoint(1, 1);

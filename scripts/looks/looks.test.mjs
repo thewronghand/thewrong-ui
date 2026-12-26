@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import { build } from "vite";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { launchCamera, openUnits, UNITS } from "./capture.mjs";
+import { captureOpen, launchCamera, openUnits, UNITS } from "./capture.mjs";
 import { compareSites, pairUnits } from "./compare.mjs";
 import { copy, isSame, readPng, trim, writePng } from "./pixels.mjs";
 import { describeLooks, hasNews, writeReport, writeSummary } from "./report.mjs";
@@ -91,17 +91,17 @@ describe("소개 사이트 비교", () => {
     return site.url;
   }
 
-  /** 고치기 전의 사이트에서 고친 컴포넌트가 든 칸과 카드. */
+  /** 고치기 전의 사이트에서 고친 컴포넌트가 보이는 칸과 카드. */
   async function readUnitsWith(selector) {
     const { page, units } = await openUnits(browser, sites.before, { theme: "default", mode: "light" });
-    const isFound = await page.locator(UNITS).evaluateAll((elements, found) => elements.map((element) => element.matches(found) || element.querySelector(found) !== null), selector);
+    const isFound = await page.locator(UNITS).evaluateAll((elements, found) => elements.map((element) => [element, ...element.querySelectorAll("*")].some((part) => part.matches(found) && part.checkVisibility())), selector);
     await page.close();
     return units.filter((_, index) => isFound[index]);
   }
 
   beforeAll(async () => {
     sites.before = await openSite("before", "");
-    sites.resized = await openSite("resized", '[data-ui="badge"] { padding-block: 6px !important; } [data-ui="textarea"] { min-height: 120px !important; }');
+    sites.resized = await openSite("resized", '[data-ui="badge"] { padding-block: 6px !important; } [data-ui="textarea"] { min-height: 120px !important; } [data-ui="icon-button"] { height: 36.5px !important; width: 32px !important; } [data-cell="context-menu"] > :first-child { margin-bottom: 60px !important; }');
     sites.after = await openSite("after", '[data-ui="badge"] { padding-block: 5px !important; } [data-ui="alert"] { box-shadow: 0 8px 40px red !important; } .wall > :last-child { min-height: 400px; } [data-theme="rpg"] [data-ui="menu"] { padding: 20px !important; } [data-cell="popover"] button { pointer-events: none; }');
     // GitHub의 리눅스처럼 글자 가장자리에 색을 넣는 설정에서도 바뀌지 않은 글자는 똑같이 찍혀야 한다.
     const fonts = join(folder, "fonts.conf");
@@ -137,8 +137,38 @@ describe("소개 사이트 비교", () => {
 
   it("한 칸의 크기가 바뀌어도 그것이 없는 칸은 나오지 않는다", { timeout: 90000 }, async () => {
     const { changes } = await compareSites(browser, { before: sites.before, after: sites.resized }, { only: { themes: ["default"], modes: ["light"], open: [] } });
-    const edited = await readUnitsWith('[data-ui="badge"], [data-ui="textarea"]');
+    const edited = await readUnitsWith('[data-ui="badge"], [data-ui="textarea"], [data-ui="icon-button"], [data-cell="context-menu"]');
     expect(changes.map(({ name }) => name).sort()).toEqual(edited.map(({ name }) => name).sort());
+  });
+
+  it("여는 곳의 크기나 자리만 바뀌면 열린 모양은 나오지 않는다", { timeout: 90000 }, async () => {
+    const result = await compareSites(browser, { before: sites.before, after: sites.resized }, { only: { themes: ["carrot", "harbor", "terminal"], modes: ["light"], open: ["menu", "context-menu"] } });
+    expect(result.changes.map(({ name }) => name)).toEqual(expect.arrayContaining(["menu", "context-menu"]));
+    expect(result.changes.filter(({ place }) => place === "열린 모양").map(({ name }) => name)).toEqual([]);
+    expect(result.unopened).toEqual([]);
+  });
+
+  it("늦게 그려지는 대화상자도 다 열린 모습으로 찍는다", { timeout: 90000 }, async () => {
+    const look = [{ theme: "default", mode: "light" }];
+    // 누른 뒤로는 React가 이어서 그릴 때마다 실제 시간으로 0.4초씩 늦춘다.
+    const slow = {
+      async newPage(options) {
+        const page = await browser.newPage(options);
+        await page.addInitScript(() => {
+          const { setTimeout } = window;
+          const { postMessage } = MessagePort.prototype;
+          let isPressed = false;
+          addEventListener("pointerdown", () => (isPressed = true), true);
+          MessagePort.prototype.postMessage = function (...args) {
+            if (isPressed) setTimeout.call(window, () => postMessage.apply(this, args), 400);
+            else postMessage.apply(this, args);
+          };
+        });
+        return page;
+      },
+    };
+    const [usual, late] = await Promise.all([captureOpen(browser, sites.before, look, "confirm-dialog"), captureOpen(slow, sites.before, look, "confirm-dialog")]);
+    expect(late?.shots[0].equals(usual.shots[0])).toBe(true);
   });
 
   it("없는 테마를 고르면 쓸 수 있는 이름을 알려 주며 멈춘다", async () => {
