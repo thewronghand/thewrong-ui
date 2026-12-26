@@ -385,8 +385,8 @@ Pagination 컴포넌트.
 - 기본 후보: 9 → 7 → 5 → 3 → 1.
 - 가용 폭에서 가장 큰 후보를 선택.
 - 첫/이전/다음/끝 버튼은 항상 표시(가운데 페이지 윈도우만 축소).
-- 줄어들 수 있는 글과 나란히 두면 브라우저가 둘을 원래 폭의 비율대로 함께 줄인다. 번호를 먼저 다 보이려면
-  글에 `flex: 1; min-width: 0`을 준다. 표의 칸에서는 Pagination에 `style={{ minWidth: "max-content" }}`를 주는데,
+- 글이나 폭 100%인 입력칸처럼 줄어들 수 있는 요소와 나란히 두면 브라우저가 둘을 원래 폭의 비율대로 함께 줄인다.
+  번호를 먼저 다 보이려면 그 요소에 `flex: 1; min-width: 0`을 준다. 표의 칸에서는 Pagination에 `style={{ minWidth: "max-content" }}`를 주는데,
   번호가 다 들어가지 않는 폭에서는 넘친다.
 
 ```tsx
@@ -657,7 +657,7 @@ type SortDirection = "desc" | "asc" | null
 
 | 이름 | 타입 | 기본값 | 설명 |
 |---|---|---|---|
-| `virtualizer` (필수) | `Virtualizer<HTMLElement, Element>` |  | 가상화 인스턴스 |
+| `virtualizer` (필수) | `Virtualizer<HTMLElement, Element, Key>` |  | 가상화 인스턴스 |
 | `parentRef` (필수) | `RefObject<HTMLDivElement \| null>` |  | 스크롤 컨테이너 ref |
 
 ### UseTableSortOptions

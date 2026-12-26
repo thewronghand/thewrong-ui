@@ -13,8 +13,9 @@
 ### 앱에서 바꿀 것
 
 - `AccordionTable`의 `data-ui="table-footer"`가 테두리와 여백이 있는 바깥 상자에서 그 안의 줄로 옮겨졌다. `PaginatedTable`과 같은 자리다. 이 이름표로 테두리나 배경을 바꾸던 앱만 확인한다.
-- `Pagination`의 버튼이 `data-ui="pagination"`의 바로 아래가 아니라 두 칸 안쪽에 있다. `> button`으로 고르던 앱의 CSS만 고친다. `className`으로 준 간격과 정렬은 그대로 듣는다.
-- 줄어들 수 있는 글과 나란히 둔 `Pagination`은 전보다 번호가 적게 보일 수 있다. 번호를 먼저 다 보이려면 글에 `flex: 1; min-width: 0`을 준다.
+- `Pagination`의 버튼이 `data-ui="pagination"`의 바로 아래가 아니라 두 칸 안쪽에 있다. `> button`으로 고르던 앱의 CSS만 고친다. `className`으로 준 간격과 정렬은 그대로 듣고, `flex-wrap`은 듣지 않는다.
+- 글이나 폭 100%인 입력칸처럼 줄어들 수 있는 요소와 나란히 둔 `Pagination`은 전보다 번호가 적게 보일 수 있다. 번호를 먼저 다 보이려면 그 요소에 `flex: 1; min-width: 0`을 준다.
+- `Collapsible` 안쪽의 버튼으로 접으면 포커스가 `body`로 빠진다. 접힌 버튼에 남아 있던 포커스다. 접을 때 앱이 바깥의 요소로 옮긴다.
 
 ## 0.18.0
 

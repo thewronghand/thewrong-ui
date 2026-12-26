@@ -23,11 +23,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
-      # npm ci 대신 install — lock에 플랫폼별 optional 의존(@emnapi 등)이 일부만 박혀
-      # 리눅스 러너에서 npm ci가 EUSAGE로 막히는 걸 우회. (단일 레포라 재현성 엄격함 불필요)
-      - run: npm install
+      - run: npm ci
       # 소개 사이트는 첫 주소, 스토리북은 그 아래 storybook/에 둔다.
       # 둘 다 에셋을 상대경로(./)로 빌드 → /thewrong-ui/ 서브경로에서 그대로 동작.
       - run: npm run build:site
