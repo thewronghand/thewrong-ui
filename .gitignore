@@ -19,6 +19,3 @@ HANDOVER.md
 
 # 하네스 (정본은 voltron-personal 레포. .claude/는 sync-claude.sh로 받는 사본)
 .claude/
-
-# Storybook 개발 서버가 띄운 동안 두는 파일
-.storybook/storybook.lock
