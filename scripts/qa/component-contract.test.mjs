@@ -216,12 +216,10 @@ describe("이름 규칙", () => {
     },
   };
   for (const [name, act] of Object.entries(cases)) {
-    // 날짜 컴포넌트에는 이전 콜백이 없다.
-    const hasOldName = !["date", "time", "date-picker", "range", "month"].includes(name);
-    it(`${name}: ${hasOldName ? "새 콜백과 이전 콜백에 같은 값을" : "콜백에 값을"} 한 번씩 보낸다`, () =>
+    it(`${name}: 콜백에 값을 한 번 보낸다`, () =>
       inRegion("이름 규칙", async (context) => {
         const value = await act(context);
-        expect(await context.region.locator("output").textContent()).toBe(`${name}:new:${value}${hasOldName ? ` ${name}:old:${value}` : ""}`);
+        expect(await context.region.locator("output").textContent()).toBe(`${name}:${value}`);
       }));
   }
 

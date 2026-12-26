@@ -17,8 +17,6 @@ export interface TextareaProps
    * @default 'medium'
    */
   size?: TextareaSize;
-  /** @deprecated `size`를 쓴다. 둘 다 주면 `size`가 우선한다. */
-  textareaSize?: TextareaSize;
   /** 값이 바뀌면 새 값을 전달한다. 이벤트가 필요하면 `onChange`를 쓴다. */
   onValueChange?: (value: string) => void;
   /** 상단 라벨 */

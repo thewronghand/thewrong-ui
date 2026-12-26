@@ -2,8 +2,6 @@ import { OverlaySurface, type OverlayForm, type OverlayProps, type OverlaySurfac
 import { slot } from "@/components/_shared/slot";
 
 export interface ModalProps extends OverlayProps {
-  /** @deprecated `open`을 쓴다. 둘 다 주면 `open`이 우선한다. */
-  isOpen?: boolean;
   /**
    * 고정 폭(px). 지정하지 않으면 내용 폭에 맞춘다. 화면보다 넓으면 화면에 맞게 줄어든다.
    *
@@ -38,9 +36,8 @@ const MODAL_FORM: OverlayForm = {
   },
 };
 
-export const modalSurface = ({ isOpen, open = isOpen, bodyPadded = false, ...props }: ModalProps): OverlaySurfaceProps => ({
+export const modalSurface = ({ bodyPadded = false, ...props }: ModalProps): OverlaySurfaceProps => ({
   ...props,
-  open,
   form: MODAL_FORM,
   bodyClassName: bodyPadded ? "mx-1 sm:mx-4" : undefined,
 });

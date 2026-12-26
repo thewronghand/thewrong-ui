@@ -167,8 +167,8 @@ export const 체크박스_단독: Story = {
     const [b, setB] = useState(false);
     return (
       <div className="flex items-center gap-4">
-        <TableCheckbox checked={a} onChange={setA} ariaLabel="a" />
-        <TableCheckbox checked={b} onChange={setB} ariaLabel="b" />
+        <TableCheckbox checked={a} onCheckedChange={setA} ariaLabel="a" />
+        <TableCheckbox checked={b} onCheckedChange={setB} ariaLabel="b" />
         <TableCheckbox checked={false} indeterminate ariaLabel="부분선택" />
         <TableCheckbox checked={true} disabled ariaLabel="비활성 선택" />
         <TableCheckbox checked={false} disabled ariaLabel="비활성" />
@@ -545,7 +545,7 @@ export const TableInModal: Story = {
           <Button variant="secondary" onClick={() => setOverlay("drawer")}>드로어 열기</Button>
           <output aria-label="오버레이 상태" className="text-sm text-fg-muted">{overlay ?? "닫힘"}</output>
         </div>
-        <Modal isOpen={overlay === "modal"} onClose={() => setOverlay(null)} title="표 모달" widthPx={560}>{tables}</Modal>
+        <Modal open={overlay === "modal"} onClose={() => setOverlay(null)} title="표 모달" widthPx={560}>{tables}</Modal>
         <Drawer open={overlay === "drawer"} onClose={() => setOverlay(null)} title="표 드로어" widthPx={560}>{tables}</Drawer>
       </div>
     );

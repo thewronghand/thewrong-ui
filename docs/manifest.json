@@ -3,7 +3,7 @@
     {
       "name": "conventions",
       "title": "이름 규칙",
-      "summary": "상태·값·크기 prop의 공통 이름과 이전 이름",
+      "summary": "상태·값·크기 prop의 공통 이름과 없앤 이름",
       "file": "docs/conventions.md"
     },
     {

@@ -45,8 +45,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
   (
     {
       variant = "box",
-      size,
-      inputSize: inputSizeProp = "medium",
+      size = "medium",
       label,
       labelOption = "appear",
       labelMode,
@@ -75,7 +74,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     ref,
   ) => {
     const messages = useMessages();
-    const inputSize = typeof size === "string" ? size : inputSizeProp;
+    const inputSize = typeof size === "string" ? size : "medium";
     const nativeSize = typeof size === "number" ? size : undefined;
     const [isFocused, setIsFocused] = useState(false);
     const {

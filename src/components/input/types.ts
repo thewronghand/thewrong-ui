@@ -63,8 +63,6 @@ export interface InputCommonProps {
    * @default 'medium'
    */
   size?: InputSize | number;
-  /** @deprecated `size`를 쓴다. 둘 다 주면 `size`가 우선한다. */
-  inputSize?: InputSize;
   /**
    * 텍스트 필드의 상단의 라벨
    */

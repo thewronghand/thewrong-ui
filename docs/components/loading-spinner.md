@@ -29,7 +29,7 @@ import { LoadingSpinner, InlineSpinner, Spinner } from "@thewrong/ui/loading-spi
 | 이름 | 타입 | 기본값 | 설명 |
 |---|---|---|---|
 | `message` | `string` | `"Loading…"` | 스피너 아래 문구. 빈 문자열이면 그리지 않는다. |
-| `size` | `"small" \| "medium" \| "large" \| "sm" \| "md" \| "lg"` | `"medium"` | 스피너 크기. |
+| `size` | `"small" \| "medium" \| "large"` | `"medium"` | 스피너 크기. |
 | `className` | `string` | `""` | 바깥 요소에 병합하는 클래스. |
 
 ## InlineSpinner
@@ -38,7 +38,7 @@ import { LoadingSpinner, InlineSpinner, Spinner } from "@thewrong/ui/loading-spi
 
 | 이름 | 타입 | 기본값 | 설명 |
 |---|---|---|---|
-| `size` | `"small" \| "medium" \| "large" \| "sm" \| "md" \| "lg"` | `"small"` |  |
+| `size` | `"small" \| "medium" \| "large"` | `"small"` |  |
 
 ## Spinner
 
@@ -46,7 +46,7 @@ import { LoadingSpinner, InlineSpinner, Spinner } from "@thewrong/ui/loading-spi
 
 | 이름 | 타입 | 기본값 | 설명 |
 |---|---|---|---|
-| `size` | `"small" \| "medium" \| "large" \| "sm" \| "md" \| "lg"` | `"medium"` |  |
+| `size` | `"small" \| "medium" \| "large"` | `"medium"` |  |
 
 ## 테마로 바꿀 수 있는 자리
 

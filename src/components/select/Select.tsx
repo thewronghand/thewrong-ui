@@ -130,8 +130,6 @@ type SelectBaseProps = Omit<
   value: string;
   /** 값 변경 콜백. clearable로 비울 때도 빈 문자열로 호출. */
   onValueChange?: (value: string) => void;
-  /** @deprecated `onValueChange`를 쓴다. 인자는 같다. */
-  onChange?: (value: string) => void;
   /**
    * 드롭다운 패널 추가 className. 긴 라벨이 패널을 뷰포트 밖으로 밀어내지 않도록 인라인 maxWidth가
    * 패널 폭을 `max(트리거 폭, min(가용 폭, 420px))`로 제한하므로 `max-w-*`/`min-w-*`로
@@ -193,10 +191,8 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
     options,
     value,
     onValueChange,
-    onChange,
     variant = "box",
-    size,
-    selectSize: deprecatedSize,
+    size: selectSize = "medium",
     label,
     "aria-label": ariaLabel,
     "aria-labelledby": ariaLabelledBy,
@@ -236,7 +232,6 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
   const messages = useMessages();
   const placeholder = givenPlaceholder ?? messages.selectPlaceholder;
   const searchPlaceholder = givenSearchPlaceholder ?? messages.searchPlaceholder;
-  const selectSize = size ?? deprecatedSize ?? "medium";
   const [internalOpen, setInternalOpen] = useState(false);
   const isOpen = open ?? internalOpen;
   const setIsOpen = (next: boolean) => {
@@ -578,7 +573,6 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
   const triggerId = controlProps.id;
   const emitChange = (next: string) => {
     onValueChange?.(next);
-    onChange?.(next);
   };
   // 비-searchable: button 트리거 라벨. searchable: input value(아래 inlineSearchValue)로 별도 처리.
   // 쉬는 플로팅 라벨이 placeholder 자리를 대신하므로 그동안 placeholder는 그리지 않는다.

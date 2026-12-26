@@ -93,7 +93,7 @@ export function PaginationFooter({
                 variant="box"
                 size="mini"
                 value={String(pageSize)}
-                onChange={(value) => onPageSizeChange(Number(value))}
+                onValueChange={(value) => onPageSizeChange(Number(value))}
                 options={toPageSizeSelectOptions(pageSizeOptions, pageSize)}
                 placeholder={messages.select}
                 aria-label={messages.rowsPerPage}

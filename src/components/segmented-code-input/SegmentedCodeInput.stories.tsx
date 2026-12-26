@@ -6,7 +6,7 @@ import BasicExample from "./examples/basic";
 const meta = {
   title: "Components/SegmentedCodeInput",
   component: SegmentedCodeInput,
-  args: { id: "code", "aria-label": "인증번호", value: "", onChange: () => {} },
+  args: { id: "code", "aria-label": "인증번호", value: "", onValueChange: () => {} },
   parameters: {
     docs: {
       description: {
@@ -27,7 +27,7 @@ export const OneTimeCode: Story = {
           id="otp-code"
           aria-label="인증번호"
           value={value}
-          onChange={setValue}
+          onValueChange={setValue}
           masked={false}
         />
         <p className="text-center text-sm text-fg-muted">
@@ -46,7 +46,7 @@ export const MaskedPin: Story = {
           id="pin-code"
           aria-label="PIN"
           value={value}
-          onChange={setValue}
+          onValueChange={setValue}
           length={4}
         />
       </div>
@@ -62,7 +62,7 @@ export const ErrorLine: Story = {
           id="error-code"
           aria-label="확인 코드"
           value={value}
-          onChange={setValue}
+          onValueChange={setValue}
           hasError
           variant="line"
           masked={false}

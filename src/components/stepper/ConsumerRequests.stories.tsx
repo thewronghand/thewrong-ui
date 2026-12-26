@@ -51,8 +51,8 @@ function Gallery() {
       <section className="space-y-3">
         <h2>고정 폭</h2>
         <Slider aria-label="고정 슬라이더" className="w-32" />
-        <Select variant="box" options={[{ value: "a", label: "항목" }]} value="a" onChange={() => {}} aria-label="단일 선택" containerProps={{ id: "single-width", className: "w-40" }} />
-        <MultiSelect variant="box" options={[{ value: "a", label: "항목" }]} value={[]} onChange={() => {}} aria-label="다중 선택" containerProps={{ id: "multi-width", className: "w-40" }} />
+        <Select variant="box" options={[{ value: "a", label: "항목" }]} value="a" onValueChange={() => {}} aria-label="단일 선택" containerProps={{ id: "single-width", className: "w-40" }} />
+        <MultiSelect variant="box" options={[{ value: "a", label: "항목" }]} value={[]} onValueChange={() => {}} aria-label="다중 선택" containerProps={{ id: "multi-width", className: "w-40" }} />
       </section>
       <section>
         <h2>부모가 정렬을 적용할 때만 변경</h2>

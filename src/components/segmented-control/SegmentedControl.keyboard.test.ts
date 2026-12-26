@@ -46,7 +46,7 @@ describe("SegmentedControl 방향키", () => {
       }
       const tree = SegmentedControl({
         value: "a",
-        onChange: () => {},
+        onValueChange: () => {},
         options: [
           { value: "a", label: "첫째" },
           { value: "b", label: "둘째" },

@@ -71,14 +71,6 @@ export interface TableColumn<T> {
    */
   sortable?: boolean;
   /**
-   * @deprecated 무시됨. 정렬은 Table의 enableSorting/serverSideSorting과 useTableSort로 설정한다.
-   */
-  sortDirection?: SortDirection;
-  /**
-   * @deprecated 무시됨. 정렬은 Table의 enableSorting/serverSideSorting과 useTableSort로 설정한다.
-   */
-  onSort?: (direction: SortDirection) => void;
-  /**
    * 컬럼 정렬 정렬
    * @default 'left'
    */

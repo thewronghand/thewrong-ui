@@ -114,7 +114,7 @@ export const 모달_안_피커: Story = {
     return (
       <>
         <Button onClick={() => setOpen(true)}>피커 모달 열기</Button>
-        <Modal isOpen={open} onClose={() => setOpen(false)} title="피커 선택">
+        <Modal open={open} onClose={() => setOpen(false)} title="피커 선택">
           <div className="grid w-64 gap-4 p-4">
             <TimeInput value={time} onValueChange={setTime} precision="minute" />
             <MonthRangePicker value={range} onValueChange={setRange}>

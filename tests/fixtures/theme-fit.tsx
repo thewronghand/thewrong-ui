@@ -60,8 +60,8 @@ createRoot(document.getElementById("root")!).render(
         <Button size="mini">찾기</Button>
       </div>
       <Input {...floating} defaultValue="값" />
-      <Select {...floating} options={OPTIONS} value="a" onChange={nothing} />
-      <MultiSelect {...floating} options={OPTIONS} value={["a"]} onChange={nothing} />
+      <Select {...floating} options={OPTIONS} value="a" onValueChange={nothing} />
+      <MultiSelect {...floating} options={OPTIONS} value={["a"]} onValueChange={nothing} />
       <SearchBox fields={[{ type: "dateRange", key: "period", label: "기간" }]} values={{ period: "2026-12-01~2026-12-24" }} onSearch={nothing} />
       {/* 기본 문구인 영어는 한국어보다 길다. */}
       <LocaleProvider messages={en}>

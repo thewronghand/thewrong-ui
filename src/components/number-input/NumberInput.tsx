@@ -27,7 +27,7 @@ const RADIUS_CLASS: Record<FormFieldSize, string> = {
 export interface NumberInputProps
   extends Omit<
     DecimalInputProps,
-    | "size" | "value" | "defaultValue" | "onChange" | "onValueChange" | "variant" | "inputSize" | "emitEmpty" | "label" | "labelMode" | "labelOption"
+    | "size" | "value" | "defaultValue" | "onChange" | "onValueChange" | "variant" | "emitEmpty" | "label" | "labelMode" | "labelOption"
     | "floatingLabelFilled" | "help" | "containerProps" | "containerRef" | "clearable" | "format"
   > {
   /** 숫자(제어). 빈 칸은 null. */

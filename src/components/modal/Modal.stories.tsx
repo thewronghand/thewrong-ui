@@ -46,7 +46,7 @@ const story = (text: string) => ({
 });
 
 export const InitialFocus: Story = {
-  args: { isOpen: false, onClose: () => {}, children: null },
+  args: { open: false, onClose: () => {}, children: null },
   parameters: story(
     "명시한 주 액션에 먼저 포커스하고, 설명 요소의 id를 지정해 모달에 연결한다.",
   ),
@@ -59,7 +59,7 @@ export const InitialFocus: Story = {
         <Button onClick={() => setOpen(true)}>확인 창 열기</Button>
         <p>{result}</p>
         <StandardModal
-          isOpen={open}
+          open={open}
           onClose={() => setOpen(false)}
           title="실행 확인"
           initialFocus={actionRef}
@@ -82,7 +82,7 @@ export const InitialFocus: Story = {
 };
 
 export const InitialFocusWithSubview: Story = {
-  args: { isOpen: false, onClose: () => {}, children: null },
+  args: { open: false, onClose: () => {}, children: null },
   render: () => {
     const [open, setOpen] = useState(false);
     const [subOpen, setSubOpen] = useState(true);
@@ -98,7 +98,7 @@ export const InitialFocusWithSubview: Story = {
           서브뷰와 함께 열기
         </Button>
         <Modal
-          isOpen={open}
+          open={open}
           onClose={() => setOpen(false)}
           title="부모 모달"
           initialFocus={actionRef}
@@ -128,7 +128,7 @@ export const InitialFocusWithSubview: Story = {
 // ─────────────────────────────────────────────
 
 export const Standard_기본: Story = {
-  args: { isOpen: false, onClose: () => {}, children: null },
+  args: { open: false, onClose: () => {}, children: null },
   parameters: story(
     "가장 흔한 케이스. primaryAction(저장) + secondaryAction(취소)만 주면 footer가 자동 생성된다. 본문은 px-4 py-5 자동 padding.",
   ),
@@ -138,7 +138,7 @@ export const Standard_기본: Story = {
       <>
         <Button onClick={() => setOpen(true)}>표준 폼 모달</Button>
         <StandardModal
-          isOpen={open}
+          open={open}
           onClose={() => setOpen(false)}
           title="역할 수정"
           primaryAction={{ label: "저장", onClick: () => setOpen(false) }}
@@ -157,7 +157,7 @@ export const Standard_기본: Story = {
 };
 
 export const Standard_비대칭_좌측액션: Story = {
-  args: { isOpen: false, onClose: () => {}, children: null },
+  args: { open: false, onClose: () => {}, children: null },
   parameters: story(
     "leftAction으로 비대칭 footer를 만든다. 좌측에 보조 액션(예: '변경 이력'), 우측에 취소/저장. 정보 조회 진입점을 footer 좌측에 두는 패턴.",
   ),
@@ -167,7 +167,7 @@ export const Standard_비대칭_좌측액션: Story = {
       <>
         <Button onClick={() => setOpen(true)}>비대칭 footer</Button>
         <StandardModal
-          isOpen={open}
+          open={open}
           onClose={() => setOpen(false)}
           title="한도 수정"
           leftAction={{
@@ -191,7 +191,7 @@ export const Standard_비대칭_좌측액션: Story = {
 };
 
 export const Standard_단일액션: Story = {
-  args: { isOpen: false, onClose: () => {}, children: null },
+  args: { open: false, onClose: () => {}, children: null },
   parameters: story(
     "확인만 필요한 경우 primaryAction 하나만. secondaryAction 생략 시 우측 버튼 하나만 그려진다.",
   ),
@@ -201,7 +201,7 @@ export const Standard_단일액션: Story = {
       <>
         <Button onClick={() => setOpen(true)}>단일 액션</Button>
         <StandardModal
-          isOpen={open}
+          open={open}
           onClose={() => setOpen(false)}
           title="안내"
           primaryAction={{ label: "확인", onClick: () => setOpen(false) }}
@@ -216,7 +216,7 @@ export const Standard_단일액션: Story = {
 };
 
 export const Standard_삭제_danger: Story = {
-  args: { isOpen: false, onClose: () => {}, children: null },
+  args: { open: false, onClose: () => {}, children: null },
   parameters: story(
     "위험 액션은 primaryAction에 variant='danger'. 이 모달이 곧 확인이므로 한 번 더 묻지 않는다. 폼 모달 위에서 물을 때는 아래 '레이어드 모달 재확인'을 따른다.",
   ),
@@ -229,7 +229,7 @@ export const Standard_삭제_danger: Story = {
           삭제 모달
         </Button>
         <StandardModal
-          isOpen={open}
+          open={open}
           onClose={() => setOpen(false)}
           title="역할 삭제"
           initialFocus={cancelRef}
@@ -252,7 +252,7 @@ export const Standard_삭제_danger: Story = {
 };
 
 export const Standard_긴본문_스크롤: Story = {
-  args: { isOpen: false, onClose: () => {}, children: null },
+  args: { open: false, onClose: () => {}, children: null },
   parameters: story(
     "본문이 길면 바디만 자체 스크롤되고 헤더·footer는 고정. 시트 자체는 max-h로 viewport를 넘지 않는다.",
   ),
@@ -262,7 +262,7 @@ export const Standard_긴본문_스크롤: Story = {
       <>
         <Button onClick={() => setOpen(true)}>긴 본문</Button>
         <StandardModal
-          isOpen={open}
+          open={open}
           onClose={() => setOpen(false)}
           title="약관"
           primaryAction={{ label: "동의", onClick: () => setOpen(false) }}
@@ -287,7 +287,7 @@ export const Standard_긴본문_스크롤: Story = {
 // ─────────────────────────────────────────────
 
 export const 정책_AnimatedHeight_적용: Story = {
-  args: { isOpen: false, onClose: () => {}, children: null },
+  args: { open: false, onClose: () => {}, children: null },
   parameters: story(
     "✅ 권장. 모달 내부에 토글·조건부 영역처럼 높이가 변하는 인터랙션이 있으면 AnimatedHeight로 본문을 감싼다. 시트 높이가 부드럽게 이행된다.",
   ),
@@ -298,7 +298,7 @@ export const 정책_AnimatedHeight_적용: Story = {
       <>
         <Button onClick={() => setOpen(true)}>✅ AnimatedHeight 적용</Button>
         <StandardModal
-          isOpen={open}
+          open={open}
           onClose={() => setOpen(false)}
           title="설정"
           widthPx={420}
@@ -326,7 +326,7 @@ export const 정책_AnimatedHeight_적용: Story = {
 };
 
 export const 정책_AnimatedHeight_미적용: Story = {
-  args: { isOpen: false, onClose: () => {}, children: null },
+  args: { open: false, onClose: () => {}, children: null },
   parameters: story(
     "❌ 비교용. 감싸지 않으면 토글 시 instant jump가 발생해 시선이 흔들린다. 위 '적용' 케이스와 나란히 비교해 볼 것.",
   ),
@@ -339,7 +339,7 @@ export const 정책_AnimatedHeight_미적용: Story = {
           ❌ 미적용 (jump)
         </Button>
         <StandardModal
-          isOpen={open}
+          open={open}
           onClose={() => setOpen(false)}
           title="설정"
           widthPx={420}
@@ -369,7 +369,7 @@ export const 정책_AnimatedHeight_미적용: Story = {
 // ─────────────────────────────────────────────
 
 export const 레이어드_SubView: Story = {
-  args: { isOpen: false, onClose: () => {}, children: null },
+  args: { open: false, onClose: () => {}, children: null },
   parameters: story(
     "모달 위에 또 모달을 띄우는 대신, 우측에서 슬라이드 인하는 서브뷰로 푸시 네비. ESC는 서브뷰의 onBack만 부르고 부모 모달은 유지(overlayStack 우선순위).",
   ),
@@ -380,7 +380,7 @@ export const 레이어드_SubView: Story = {
       <>
         <Button onClick={() => setOpen(true)}>서브뷰 모달</Button>
         <Modal
-          isOpen={open}
+          open={open}
           onClose={() => setOpen(false)}
           title="한도 수정"
           widthPx={460}
@@ -415,7 +415,7 @@ export const 레이어드_SubView: Story = {
 };
 
 export const 레이어드_모달_재확인: Story = {
-  args: { isOpen: false, onClose: () => {}, children: null },
+  args: { open: false, onClose: () => {}, children: null },
   parameters: story(
     "잃는 것이 있는 확인은 폼 모달 위라도 가운데 모달로 묻는다. 처음 포커스는 취소에 있고, ESC는 확인 모달만 닫는다. 버튼에는 하는 일을 적는다.",
   ),
@@ -464,7 +464,7 @@ export const 레이어드_모달_재확인: Story = {
 };
 
 export const 레이어드_ActionToast_질문: Story = {
-  args: { isOpen: false, onClose: () => {}, children: null },
+  args: { open: false, onClose: () => {}, children: null },
   parameters: story(
     "잃는 것은 없지만 답이 필요한 짧은 질문은 모달 위에서 액션토스트로 묻는다. 토스트가 떠 있는 동안 ESC·백드롭은 토스트만 닫고 모달은 유지된다 — Modal이 action-toast를 직접 알지 않고 overlayStack 우선순위로 자동 성립.",
   ),
@@ -474,7 +474,7 @@ export const 레이어드_ActionToast_질문: Story = {
       <>
         <Button onClick={() => setOpen(true)}>모달 + 액션토스트</Button>
         <StandardModal
-          isOpen={open}
+          open={open}
           onClose={() => setOpen(false)}
           title="파일 올리기"
           primaryAction={{
@@ -514,7 +514,7 @@ export const 레이어드_ActionToast_질문: Story = {
 // ─────────────────────────────────────────────
 
 export const 정책_너비고정: Story = {
-  args: { isOpen: false, onClose: () => {}, children: null },
+  args: { open: false, onClose: () => {}, children: null },
   parameters: story(
     "설계 제약: 모달은 너비를 애니메이션하지 않는다. 동적 너비는 데스크탑 중앙 정렬(translateX -50%) 기준점과 함께 움직여 한쪽으로 밀리는 부자연스러운 모션이 되기 때문(framer-motion layout도 transform 정렬과 충돌). → 높이만 AnimatedHeight로 부드럽게, 너비는 widthPx로 고정. 콘텐츠 폭이 인터랙션으로 변할 수 있는 모달이라면 widthPx 지정이 사실상 필수.",
   ),
@@ -525,7 +525,7 @@ export const 정책_너비고정: Story = {
       <>
         <Button onClick={() => setOpen(true)}>너비 고정 정책</Button>
         <Modal
-          isOpen={open}
+          open={open}
           onClose={() => setOpen(false)}
           title="너비는 고정"
           widthPx={420}
@@ -559,7 +559,7 @@ export const 정책_너비고정: Story = {
 };
 
 export const 정책_서브뷰높이: Story = {
-  args: { isOpen: false, onClose: () => {}, children: null },
+  args: { open: false, onClose: () => {}, children: null },
   parameters: story(
     "설계 제약: 서브뷰 콘텐츠 높이 ≤ 부모 모달 본문 높이. 서브뷰는 부모 시트를 absolute로 덮어 부모 높이를 물려받으므로, '작은 모달에 긴 서브뷰'를 넣으면 서브뷰 안에서만 스크롤이 생겨 부모와 어긋나 보인다. 긴 목록은 부모 모달을 그만큼 키우거나 별도 Drawer/페이지로 분리할 것. 아래는 권장 케이스(서브뷰가 부모 높이에 들어맞음).",
   ),
@@ -570,7 +570,7 @@ export const 정책_서브뷰높이: Story = {
       <>
         <Button onClick={() => setOpen(true)}>서브뷰 높이 정책</Button>
         <Modal
-          isOpen={open}
+          open={open}
           onClose={() => setOpen(false)}
           title="권한 설정"
           widthPx={460}
@@ -613,7 +613,7 @@ export const 정책_서브뷰높이: Story = {
 };
 
 export const Base_고정폭: Story = {
-  args: { isOpen: false, onClose: () => {}, children: null },
+  args: { open: false, onClose: () => {}, children: null },
   parameters: story(
     "base Modal은 footer를 직접 그린다. widthPx로 데스크탑 폭을 고정 — 콘텐츠 폭이 변해도 시트가 흔들리지 않게.",
   ),
@@ -625,7 +625,7 @@ export const Base_고정폭: Story = {
           base Modal (widthPx=480)
         </Button>
         <Modal
-          isOpen={open}
+          open={open}
           onClose={() => setOpen(false)}
           title="자유 레이아웃"
           widthPx={480}
@@ -647,7 +647,7 @@ export const Base_고정폭: Story = {
 };
 
 export const 모바일: Story = {
-  args: { isOpen: false, onClose: () => {}, children: null },
+  args: { open: false, onClose: () => {}, children: null },
   globals: { viewport: { value: "mobile", isRotated: false } },
   parameters: story("좁은 화면에서도 가운데에 뜬다. 바텀시트로 바꾸려면 ResponsiveOverlay를 쓴다."),
   render: () => {
@@ -656,7 +656,7 @@ export const 모바일: Story = {
       <>
         <Button onClick={() => setOpen(true)}>모바일 모달 열기</Button>
         <StandardModal
-          isOpen={open}
+          open={open}
           onClose={() => setOpen(false)}
           title="역할 수정"
           primaryAction={{ label: "저장", onClick: () => setOpen(false) }}
@@ -670,7 +670,7 @@ export const 모바일: Story = {
 };
 
 export const 닫기_제한과_포커스: Story = {
-  args: { isOpen: false, onClose: () => {}, children: null },
+  args: { open: false, onClose: () => {}, children: null },
   parameters: story(
     "dismissible=false에서는 ESC·백드롭·닫기 버튼·드래그로 닫히지 않는다. 내부 버튼으로 닫으면 종료 모션 뒤 횟수가 늘어나고 열기 버튼에 포커스가 돌아간다. 서브뷰가 열린 동안 Tab은 서브뷰와 보이는 헤더·footer를 돌고 덮인 본문은 건너뛴다.",
   ),
@@ -687,7 +687,7 @@ export const 닫기_제한과_포커스: Story = {
         <Button onClick={() => setOpen(true)}>닫기 제한 모달 열기</Button>
         <p>종료 모션 완료: {exits}회</p>
         <Modal
-          isOpen={open}
+          open={open}
           onClose={close}
           dismissible={false}
           onExitComplete={() => setExits((count) => count + 1)}
@@ -721,7 +721,7 @@ export const 닫기_제한과_포커스: Story = {
 
 export const 모달_안_Select: Story = {
   name: "모달 안 Select",
-  args: { isOpen: false, onClose: () => {}, children: null },
+  args: { open: false, onClose: () => {}, children: null },
   parameters: story(
     "모달에서 각 Select 패널을 연 뒤 Tab과 Shift+Tab으로 앞뒤 필드로 이동하고 모달 경계에서 순환한다.",
   ),
@@ -738,12 +738,12 @@ export const 모달_안_Select: Story = {
     return (
       <>
         <Button onClick={() => setOpen(true)}>Select 폼 열기</Button>
-        <Modal isOpen={open} onClose={() => setOpen(false)} title="Select 폼" widthPx={420}>
+        <Modal open={open} onClose={() => setOpen(false)} title="Select 폼" widthPx={420}>
           <div className="flex flex-col gap-3 p-4">
             <Input variant="box" label="이름" placeholder="이름 입력" />
-            <Select variant="box" label="지역" options={options} value={country} onChange={setCountry} />
-            <Select variant="box" label="검색 지역" searchable options={options} value={city} onChange={setCity} />
-            <MultiSelect variant="box" label="관심 지역" options={options} value={tags} onChange={setTags} />
+            <Select variant="box" label="지역" options={options} value={country} onValueChange={setCountry} />
+            <Select variant="box" label="검색 지역" searchable options={options} value={city} onValueChange={setCity} />
+            <MultiSelect variant="box" label="관심 지역" options={options} value={tags} onValueChange={setTags} />
             <Button onClick={() => setOpen(false)}>저장</Button>
           </div>
         </Modal>
@@ -754,7 +754,7 @@ export const 모달_안_Select: Story = {
 
 export const 모달_안_Popover_DatePicker: Story = {
   name: "모달 안 Popover·DatePicker",
-  args: { isOpen: false, onClose: () => {}, children: null },
+  args: { open: false, onClose: () => {}, children: null },
   parameters: story(
     "팝오버와 날짜 선택기를 키보드로 열면 Tab과 Shift+Tab 모두 매 바퀴 패널을 지난다. 마지막 필드는 Select다.",
   ),
@@ -766,7 +766,7 @@ export const 모달_안_Popover_DatePicker: Story = {
       <>
         <Button onClick={() => setOpen(true)}>부유 레이어 모달 열기</Button>
         <Modal
-          isOpen={open}
+          open={open}
           onClose={() => setOpen(false)}
           title="부유 레이어"
           widthPx={420}
@@ -793,7 +793,7 @@ export const 모달_안_Popover_DatePicker: Story = {
                 { value: "busan", label: "부산" },
               ]}
               value={value}
-              onChange={setValue}
+              onValueChange={setValue}
             />
           </div>
         </Modal>
@@ -804,7 +804,7 @@ export const 모달_안_Popover_DatePicker: Story = {
 
 export const 모달_위_모달: Story = {
   name: "모달 위 모달",
-  args: { isOpen: false, onClose: () => {}, children: null },
+  args: { open: false, onClose: () => {}, children: null },
   parameters: story(
     "안쪽 모달의 Tab 순환과 각 모달을 닫은 뒤의 포커스 복원을 확인한다. 실제 화면에서는 잃는 것이 있는 확인만 모달 위에 띄우고, 편집 화면은 ModalSubView(푸시 네비)로 넘긴다.",
   ),
@@ -815,14 +815,14 @@ export const 모달_위_모달: Story = {
       <>
         <Button onClick={() => setOuterOpen(true)}>모달 A 열기</Button>
         <Modal
-          isOpen={outerOpen}
+          open={outerOpen}
           onClose={() => setOuterOpen(false)}
           title="모달 A"
         >
           <div className="flex flex-col gap-3 p-4">
             <Button onClick={() => setInnerOpen(true)}>모달 B 열기</Button>
             <Modal
-              isOpen={innerOpen}
+              open={innerOpen}
               onClose={() => setInnerOpen(false)}
               title="모달 B"
             >
@@ -840,7 +840,7 @@ export const 모달_위_모달: Story = {
 
 export const 포커스_트랩_끄기: Story = {
   name: "포커스 트랩 끄기",
-  args: { isOpen: false, onClose: () => {}, children: null },
+  args: { open: false, onClose: () => {}, children: null },
   parameters: story(
     "트랩을 꺼도 열릴 때 모달에 포커스하고 닫히면 여는 버튼으로 복원한다. Tab은 모달 밖으로 이동할 수 있다.",
   ),
@@ -853,7 +853,7 @@ export const 포커스_트랩_끄기: Story = {
           <Button>배경 버튼</Button>
         </div>
         <Modal
-          isOpen={open}
+          open={open}
           onClose={() => setOpen(false)}
           title="트랩 없는 모달"
           trapFocus={false}
@@ -870,7 +870,7 @@ export const 포커스_트랩_끄기: Story = {
 
 export const 표식으로_편입한_포털: Story = {
   name: "표식으로 편입한 포털",
-  args: { isOpen: false, onClose: () => {}, children: null },
+  args: { open: false, onClose: () => {}, children: null },
   parameters: story(
     "자체 포털 루트에 data-focus-trap-layer를 붙이면 모달과 팝업이 하나의 Tab 고리로 순환한다.",
   ),
@@ -885,7 +885,7 @@ export const 표식으로_편입한_포털: Story = {
       <>
         <Button onClick={() => setOpen(true)}>포털 모달 열기</Button>
         <Modal
-          isOpen={open}
+          open={open}
           onClose={close}
           title="표식 포털"
         >
@@ -914,7 +914,7 @@ export const 표식으로_편입한_포털: Story = {
 
 export const 서브뷰가_열린_채_다시_열기: Story = {
   name: "서브뷰가 열린 채 다시 열기",
-  args: { isOpen: false, onClose: () => {}, children: null },
+  args: { open: false, onClose: () => {}, children: null },
   parameters: story(
     "서브뷰를 열고 모달을 닫았다가 다시 열면 서브뷰가 열린 상태로 뜬다. 포커스는 뒤로 가기에 놓이고, Tab은 서브뷰와 보이는 헤더·footer만 돈다. ESC를 한 번 누르면 서브뷰만 닫힌다.",
   ),
@@ -928,7 +928,7 @@ export const 서브뷰가_열린_채_다시_열기: Story = {
           <Button>배경 버튼</Button>
         </div>
         <Modal
-          isOpen={open}
+          open={open}
           onClose={() => setOpen(false)}
           title="서브뷰 유지 모달"
           widthPx={420}

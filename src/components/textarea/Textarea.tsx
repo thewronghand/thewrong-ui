@@ -92,8 +92,7 @@ const getHelpClasses = (hasError: boolean): string =>
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
   (
     {
-      size,
-      textareaSize: textareaSizeProp = "medium",
+      size: textareaSize = "medium",
       label,
       help,
       hasError = false,
@@ -114,7 +113,6 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     },
     ref,
   ) => {
-    const textareaSize = size ?? textareaSizeProp;
     const { helpId, controlProps } = useFieldControl({
       id,
       label,

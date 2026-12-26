@@ -11,7 +11,7 @@ const meta = {
   },
   tags: ["autodocs"],
   argTypes: {
-    textareaSize: {
+    size: {
       control: "select",
       options: ["mini", "small", "medium", "large"],
     },

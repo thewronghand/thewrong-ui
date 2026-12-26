@@ -19,7 +19,7 @@ import { SegmentedCodeInput } from "@thewrong/ui/segmented-code-input";
 
 브라우저의 OTP 자동 완성·붙여넣기는 단일 input에 맡기고,
 화면에서는 각 자리를 분리된 슬롯으로 표현한다. 숫자만 허용하며 length는 1 이상의 정수로 지정한다.
-값과 onChange는 호출부에서 관리하고, 일회용 코드는 masked={false}로 표시할 수 있다.
+값과 onValueChange는 호출부에서 관리하고, 일회용 코드는 masked={false}로 표시할 수 있다.
 
 | 이름 | 타입 | 기본값 | 설명 |
 |---|---|---|---|
@@ -36,8 +36,6 @@ import { SegmentedCodeInput } from "@thewrong/ui/segmented-code-input";
 | `variant` | `"box" \| "line"` | `"box"` | 슬롯 외형. 기본값 `"box"`(사방 테두리 + 라운드). `"line"`은 아래 보더만 남긴 얇은 형태다. 자릿수가 적을 때 상자가 과하게 무거워 보이는 자리에 쓴다. |
 | `disabled` | `boolean` | `false` | true면 입력을 막는다(예: 코드 만료). 기본값 `false`. |
 | `maskToggleLabels` | `{ show: string; hide: string; }` |  | 마스킹 해제 토글 버튼의 접근성 라벨. 기본값 "Show code"/"Hide code". |
-
-이전 이름(동작하지만 새 코드에는 쓰지 않는다): `onChange` — `onValueChange`를 쓴다. 인자는 같다.
 
 ## 테마로 바꿀 수 있는 자리
 

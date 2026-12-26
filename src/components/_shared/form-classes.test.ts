@@ -29,7 +29,7 @@ describe("폼 필드 className 덮어쓰기", () => {
 
   it("Input box의 크기와 색상을 병합한다", () => {
     const markup = renderToStaticMarkup(
-      createElement(Input, { variant: "box", inputSize: "small", className }),
+      createElement(Input, { variant: "box", size: "small", className }),
     );
     const wrapper = markup.match(/<div[^>]* class="([^"]*h-10[^"]*)"/);
     expect(wrapper).not.toBeNull();
@@ -68,10 +68,10 @@ describe("폼 필드 className 덮어쓰기", () => {
     const markup = renderToStaticMarkup(
       createElement(MultiSelect, {
         variant: "box",
-        selectSize: "small",
+        size: "small",
         options: [],
         value: [],
-        onChange: () => {},
+        onValueChange: () => {},
         className,
       }),
     );

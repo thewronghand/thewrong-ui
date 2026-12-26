@@ -48,7 +48,7 @@ function Example({ kind }: { kind: "modal" | "drawer" }) {
       <Button onClick={() => void open()}>오버레이 열기</Button>
       <p aria-live="polite">{result}</p>
       {kind === "modal" ? (
-        <Modal isOpen={overlay.isOpen} onClose={cancel} title="확인">
+        <Modal open={overlay.isOpen} onClose={cancel} title="확인">
           {content}
         </Modal>
       ) : (
@@ -79,7 +79,7 @@ function UnmountingDialog({
       <Button onClick={() => void open()}>언마운트 예시 열기</Button>
       <Modal
         title="언마운트"
-        isOpen={overlay.isOpen}
+        open={overlay.isOpen}
         onClose={() => overlay.settle({ type: "cancel" })}
       >
         <div className="p-5">

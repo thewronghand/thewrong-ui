@@ -66,7 +66,7 @@ const KOREAN_TEXT = {
 /** 시간을 숫자로 고정해도 되는 곳과 이유. */
 const FIXED_DURATION = {};
 
-/** 새로 쓰면 안 되는 이전 이름. docs/conventions.md의 표와 같다. */
+/** 쓰지 않기로 한 이름과 대신 쓸 이름. docs/conventions.md 참고. */
 const OLD_NAMES = {
   isOpen: "open",
   isDisabled: "disabled",

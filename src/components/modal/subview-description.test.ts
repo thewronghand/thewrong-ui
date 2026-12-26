@@ -23,7 +23,7 @@ vi.mock("@/components/modal/ModalFocusTrapContext", async () => {
 describe("서브뷰 상태에 따른 부모 설명 연결", () => {
   for (const [name, render] of [
     ["Modal", () => renderToStaticMarkup(createElement(Modal, {
-      isOpen: true, onClose: () => {}, describedBy: "description", children: "본문",
+      open: true, onClose: () => {}, describedBy: "description", children: "본문",
     }))],
     ["Drawer", () => renderToStaticMarkup(createElement(Drawer, {
       open: true, onClose: () => {}, describedBy: "description", children: "본문",

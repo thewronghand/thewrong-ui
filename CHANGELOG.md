@@ -14,6 +14,18 @@
 
 ### 앱에서 바꿀 것
 
+- **함께 동작하던 이전 이름을 없앴다.** 새 이름으로 바꾼다. 인자와 동작은 그대로다. 남은 곳은 타입 검사에서 오류로 나오지만, props를 객체에 담아 펼쳐 넘기는 곳(`{...props}`)은 나오지 않으므로 이름으로 찾아 고친다.
+
+  | 없앤 이름 | 새 이름 | 컴포넌트 |
+  |---|---|---|
+  | `isOpen` | `open` | `Modal`, `StandardModal` |
+  | `onChange(value)` | `onValueChange(value)` | `Select`, `MultiSelect`, `DecimalInput`, `SegmentedControl`, `SegmentedCodeInput` |
+  | `onChange(checked)` | `onCheckedChange(checked)` | `TableCheckbox` |
+  | `inputSize`, `selectSize`, `textareaSize` | `size` | `Input` 계열, `Select`, `MultiSelect`, `Textarea`, `EditableText` |
+  | `sm`, `md`, `lg` | `small`, `medium`, `large` | `LoadingSpinner`, `InlineSpinner`, `Spinner` |
+
+  `Input`과 `Textarea`의 `onChange(event)`는 그대로다.
+- 표 컬럼의 `sortDirection`과 `onSort`를 없앴다. 전부터 읽지 않던 값이라 지우기만 한다. 정렬은 `enableSorting`, `serverSideSorting`, `useTableSort`로 정한다.
 - `AccordionTable`의 `data-ui="table-footer"`가 테두리와 여백이 있는 바깥 상자에서 그 안의 줄로 옮겨졌다. `PaginatedTable`과 같은 자리다. 이 이름표로 테두리나 배경을 바꾸던 앱만 확인한다.
 - `Pagination`의 버튼이 `data-ui="pagination"`의 바로 아래가 아니라 두 칸 안쪽에 있다. `> button`으로 고르던 앱의 CSS만 고친다. `className`으로 준 간격과 정렬은 그대로 듣고, `flex-wrap`은 듣지 않는다.
 - 글이나 폭 100%인 입력칸처럼 줄어들 수 있는 요소와 나란히 둔 `Pagination`은 전보다 번호가 적게 보일 수 있다. 번호를 먼저 다 보이려면 그 요소에 `flex: 1; min-width: 0`을 준다.

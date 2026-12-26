@@ -15,11 +15,11 @@
 - `onChange`는 `Input`과 `Textarea`에서만 네이티브 이벤트를 받는다. 값만 필요하면 `onValueChange`를 쓴다.
 - `onClose`는 닫힐 때만 불린다. `onOpenChange`와 함께 주면 둘 다 불린다.
 
-## 이전 이름
+## 없앤 이름
 
-이전 이름도 그대로 동작하지만 새 코드에는 쓰지 않는다.
+0.18.0까지 함께 동작하던 이전 이름이다. 이제 받지 않으므로 새 이름으로 바꾼다.
 
-| 이전 | 새 이름 | 컴포넌트 |
+| 없앤 이름 | 새 이름 | 컴포넌트 |
 |---|---|---|
 | `isOpen` | `open` | `Modal`, `StandardModal` |
 | `onChange(value)` | `onValueChange(value)` | `Select`, `MultiSelect`, `DecimalInput`, `SegmentedControl`, `SegmentedCodeInput` |

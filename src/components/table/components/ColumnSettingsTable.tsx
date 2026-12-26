@@ -142,7 +142,7 @@ function SortableRow<T>({
         <div className="flex justify-center">
           <TableCheckbox
             checked={isHidden}
-            onChange={(checked) => onHiddenChange(slot.key, !checked)}
+            onCheckedChange={(checked) => onHiddenChange(slot.key, !checked)}
             ariaLabel={messages.hideColumn(headerLabel)}
             focusOffsetClassName={
               isHidden

@@ -36,8 +36,6 @@ export interface SelectCommonProps {
    * @default "medium"
    */
   size?: SelectSize;
-  /** @deprecated `size`를 쓴다. 둘 다 주면 `size`가 우선한다. */
-  selectSize?: SelectSize;
   /**
    * Select 필드의 상단의 라벨
    */

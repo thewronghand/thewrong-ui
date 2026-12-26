@@ -63,7 +63,7 @@ function MenuInModal() {
   return (
     <>
       <Button onClick={() => setOpen(true)}>모달 열기</Button>
-      <Modal isOpen={open} onClose={() => setOpen(false)} aria-label="메뉴가 있는 모달">
+      <Modal open={open} onClose={() => setOpen(false)} aria-label="메뉴가 있는 모달">
         <div className="p-6">
           <Menu trigger={<Button variant="tertiary" appearance="outlined">모달 안 메뉴</Button>} items={ITEMS} />
         </div>

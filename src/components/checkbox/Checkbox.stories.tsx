@@ -86,7 +86,7 @@ export const IndeterminateInteractive: Story = {
         checked={checked}
         indeterminate={partial}
         ariaLabel="부분 선택 가능"
-        onChange={(next) => {
+        onCheckedChange={(next) => {
           setChecked(next);
           setPartial(false);
         }}
@@ -141,7 +141,7 @@ export const DisabledPaths: Story = {
         <div data-control="segmented-control">
           <SegmentedControl
             value="a"
-            onChange={() => {}}
+            onValueChange={() => {}}
             options={options}
             disabled={disabled}
           />
