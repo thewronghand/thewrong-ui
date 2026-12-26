@@ -116,9 +116,10 @@ interface ButtonMetrics {
   gap: number;
 }
 
+const px = (value: string) => Number.parseFloat(value) || 0;
+
 /** 안쪽 여백을 뺀 폭. */
 function contentWidth(element: HTMLElement): number {
-  const px = (value: string) => Number.parseFloat(value) || 0;
   const { boxSizing, width, paddingLeft, paddingRight, borderLeftWidth, borderRightWidth } = getComputedStyle(element);
   if (boxSizing === "content-box") return px(width);
   return px(width) - px(paddingLeft) - px(paddingRight) - px(borderLeftWidth) - px(borderRightWidth);
@@ -131,16 +132,16 @@ function contentWidth(element: HTMLElement): number {
 function measureInRow(row: HTMLElement, element: HTMLElement): number {
   element.style.cssText = "flex-shrink:0;box-sizing:border-box";
   row.append(element);
-  const width = Number.parseFloat(getComputedStyle(element).width) || 0;
+  const width = px(getComputedStyle(element).width);
   element.remove();
   return width;
 }
 
 function readMetrics(row: HTMLElement): ButtonMetrics | undefined {
-  const current = row.querySelector<HTMLElement>("[aria-current=page]");
-  if (!current || !row.firstElementChild) return undefined;
-  const px = (value: string) => Number.parseFloat(value) || 0;
-  const button = current.cloneNode() as HTMLElement;
+  // 현재 페이지가 범위 밖이면 표시된 번호가 없으므로, 화살표 둘 다음의 첫 번호로 잰다.
+  const number = row.querySelector<HTMLElement>("[aria-current=page]") ?? row.children[2];
+  if (!number || !row.firstElementChild) return undefined;
+  const button = number.cloneNode() as HTMLElement;
   button.textContent = "00000000";
   const wide = measureInRow(row, button);
   button.textContent = "0000";
@@ -153,7 +154,7 @@ function readMetrics(row: HTMLElement): ButtonMetrics | undefined {
     arrow: measureInRow(row, row.firstElementChild.cloneNode(true) as HTMLElement),
     digit,
     padding: wide - digit * 8,
-    minWidth: px(getComputedStyle(current).minWidth),
+    minWidth: px(getComputedStyle(number).minWidth),
     ellipsis: measureInRow(row, ellipsis),
     gap: px(getComputedStyle(row).columnGap),
   };
@@ -249,6 +250,9 @@ function PageButtonGroup({
  * - 기본 후보: 9 → 7 → 5 → 3 → 1.
  * - 가용 폭에서 가장 큰 후보를 선택.
  * - 첫/이전/다음/끝 버튼은 항상 표시(가운데 페이지 윈도우만 축소).
+ * - 줄어들 수 있는 글과 나란히 두면 브라우저가 둘을 원래 폭의 비율대로 함께 줄인다. 번호를 먼저 다 보이려면
+ *   글에 `flex: 1; min-width: 0`을 준다. 표의 칸에서는 Pagination에 `style={{ minWidth: "max-content" }}`를 주는데,
+ *   번호가 다 들어가지 않는 폭에서는 넘친다.
  *
  * @example
  * ```tsx
@@ -273,9 +277,10 @@ export function Pagination({
   const messages = useMessages();
   const containerRef = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
-  const [step, setStep] = useState<number>(maxPageButtons);
-  /** 번호를 줄이지 않았을 때의 폭. 재기 전에는 모른다. */
-  const [fullWidth, setFullWidth] = useState<number>();
+  const maxStep = STEP_OPTIONS.find((option) => option <= maxPageButtons) ?? 1;
+  const [step, setStep] = useState(maxStep);
+  /** 번호를 가장 많이 줄였을 때와 줄이지 않았을 때의 폭. 재기 전에는 모른다. */
+  const [widths, setWidths] = useState<{ min: number; max: number }>();
 
   useLayoutEffect(() => {
     const container = containerRef.current;
@@ -284,8 +289,10 @@ export function Pagination({
     const recalc = () => {
       const metrics = readMetrics(row);
       if (!metrics) return;
-      setFullWidth(Math.ceil(estimateRowWidth(getVisiblePages(currentPage, totalPages, maxPageButtons), totalPages, metrics)));
-      setStep(pickStep(contentWidth(container), currentPage, totalPages, maxPageButtons, metrics));
+      const widthOf = (count: number) => Math.ceil(estimateRowWidth(getVisiblePages(currentPage, totalPages, count), totalPages, metrics));
+      const [min, max] = [widthOf(1), widthOf(maxStep)];
+      setWidths((previous) => (previous?.min === min && previous.max === max ? previous : { min, max }));
+      setStep(pickStep(contentWidth(container), currentPage, totalPages, maxStep, metrics));
     };
     recalc();
     const ro = new ResizeObserver(recalc);
@@ -293,7 +300,7 @@ export function Pagination({
     // 글꼴이 늦게 오거나 테마가 바뀌면 버튼의 폭만 변한다.
     for (const button of row.children) ro.observe(button);
     return () => ro.disconnect();
-  }, [currentPage, totalPages, maxPageButtons, step]);
+  }, [currentPage, totalPages, maxStep, step]);
 
   if (totalPages < 1) return null;
 
@@ -328,11 +335,18 @@ export function Pagination({
       {...restProps}
     >
       {/*
-        번호를 줄이기 전의 폭을 원하지만 얼마든지 줄어드는 칸. 안의 번호는 칸의 폭에 영향을 주지 않는다.
-        이것이 없으면 내용에 맞춰지는 부모가 줄인 번호만큼 함께 줄어, 자리가 생겨도 다시 늘지 않는다.
+        부모에게는 지금 보이는 번호가 아니라 첫 칸이 정한 최소 폭과 최대 폭만 알린다.
+        보이는 번호가 폭에 영향을 주면, 내용에 맞춰지는 부모가 줄인 번호만큼 함께 줄어 자리가 생겨도 다시 늘지 않는다.
       */}
-      <div className="grid min-w-0" style={{ alignItems: "inherit", justifyContent: "inherit", gap: "inherit", gridTemplateColumns: `minmax(0, ${fullWidth === undefined ? "max-content" : `${fullWidth}px`})` }}>
-        <div ref={rowRef} className="flex min-w-0" style={{ alignItems: "inherit", justifyContent: "inherit", gap: "inherit" }}>
+      <div className="grid flex-auto" style={{ alignItems: "inherit", justifyContent: "inherit", gap: "inherit", gridTemplateColumns: `minmax(${widths ? "min-content" : "0"}, 1fr)` }}>
+        {widths && (
+          <div aria-hidden="true" className="col-start-1 row-start-1 grid h-0" style={{ gridTemplateColumns: `minmax(${widths.min}px, ${widths.max}px)` }} />
+        )}
+        <div
+          ref={rowRef}
+          className={cn("col-start-1 row-start-1 flex", widths ? "w-0 min-w-full" : "min-w-0")}
+          style={{ alignItems: "inherit", justifyContent: "inherit", gap: "inherit" }}
+        >
           {/* 첫 페이지로 */}
           <PageButton
             disabled={currentPage === 1}

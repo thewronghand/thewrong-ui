@@ -139,7 +139,7 @@ describe("표의 페이지 이동 줄", () => {
     const page = await openPaging(theme);
     try {
       const { overflowing, counts } = await sweep(page, Array.from({ length: 29 }, (_, i) => 620 + i * 10));
-      expect(Object.keys(counts)).toHaveLength(14);
+      expect(Object.keys(counts)).toHaveLength(16);
       expect(overflowing).toEqual([]);
     } finally { await page.close(); }
   }, 120000);
@@ -181,6 +181,77 @@ describe("표의 페이지 이동 줄", () => {
         expect(widened.count).toBeLessThan(added.count);
         expect((await read()).count).toBe(before.count);
       }
+    } finally { await page.close(); }
+  }, 60000);
+
+  it("줄어들 수 있는 글과 나란히 두어도 겹치거나 넘치지 않는다", async () => {
+    const page = await openPaging("");
+    try {
+      const rows = await page.locator("[data-neighbor]").evaluateAll((elements) => elements.map((element) => {
+        const buttons = [...element.querySelectorAll("button")].map((button) => button.getBoundingClientRect());
+        return {
+          name: element.dataset.neighbor,
+          isOverlapping: element.querySelector("span").getBoundingClientRect().right > buttons[0].left,
+          isOut: buttons.at(-1).right > element.getBoundingClientRect().right + 0.5,
+          isFull: buttons.length === 15,
+        };
+      }));
+      expect(rows).toEqual([
+        { name: "말줄임", isOverlapping: false, isOut: false, isFull: false },
+        { name: "줄바꿈", isOverlapping: false, isOut: false, isFull: false },
+        { name: "표의 칸", isOverlapping: false, isOut: false, isFull: false },
+        { name: "남는 자리만 쓰는 글", isOverlapping: false, isOut: false, isFull: true },
+      ]);
+    } finally { await page.close(); }
+  }, 60000);
+
+  it("현재 페이지가 범위 밖이어도 넘치거나 겹치지 않는다", async () => {
+    const page = await openPaging("");
+    try {
+      const rows = await page.locator("[data-stray]").evaluateAll((elements) => elements.map((element) => {
+        const { left, right } = element.getBoundingClientRect();
+        const boxes = [...element.querySelectorAll("[data-ui=pagination] button")].map((button) => button.getBoundingClientRect());
+        // 페이지 이동 줄에서는 바로 왼쪽의 키보드 안내와 겹치지 않아야 한다.
+        const hint = [...element.querySelectorAll("button[title]")].find((button) => button.offsetWidth > 0);
+        const start = hint ? hint.getBoundingClientRect().right : left;
+        return { name: element.dataset.stray, isOut: boxes[0].left < start - 0.5 || boxes.at(-1).right > right + 0.5 };
+      }));
+      expect(rows).toHaveLength(6);
+      expect(rows.filter(({ isOut }) => isOut)).toEqual([]);
+    } finally { await page.close(); }
+  }, 60000);
+
+  it("보이는 번호만큼만 자리를 잡고, 벌리는 정렬도 듣는다", async () => {
+    const page = await openPaging("");
+    try {
+      const gaps = await page.locator("[data-max]").evaluateAll((elements) => elements.map((element) => {
+        const buttons = [...element.querySelectorAll("button")].map((button) => button.getBoundingClientRect());
+        const box = element.querySelector("[data-ui=pagination]").getBoundingClientRect();
+        return Math.max(element.getBoundingClientRect().right - buttons.at(-1).right, box.width - (buttons.at(-1).right - buttons[0].left));
+      }));
+      expect(gaps).toHaveLength(3);
+      expect(Math.max(...gaps)).toBeLessThanOrEqual(1);
+      const spread = await page.getByTestId("spread").evaluate((element) => {
+        const buttons = [...element.querySelectorAll("button")].map((button) => button.getBoundingClientRect());
+        return buttons.at(-1).right - buttons[0].left;
+      });
+      expect(spread).toBeCloseTo(900, 0);
+    } finally { await page.close(); }
+  }, 60000);
+
+  it("AccordionTable도 페이지 이동 줄의 prop을 따른다", async () => {
+    const page = await openPaging("");
+    try {
+      const read = (name) => page.locator(`[data-paging="${name}"]`).evaluate((element) => ({
+        hasTotal: element.textContent.includes("123,400"),
+        jumps: element.querySelectorAll("nav input[type=text], nav input[type=number], nav input[inputmode]").length,
+        disabled: [...element.querySelectorAll("[data-ui=pagination] button:disabled")].map((button) => button.ariaLabel),
+      }));
+      const [on, off] = [await read("ko accordion"), await read("ko accordion-off")];
+      expect(on.hasTotal).toBe(true);
+      expect(on.jumps).toBeGreaterThan(0);
+      expect(on.disabled).toEqual([]);
+      expect(off).toEqual({ hasTotal: false, jumps: 0, disabled: ["이전 페이지", "다음 페이지"] });
     } finally { await page.close(); }
   }, 60000);
 

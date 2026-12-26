@@ -27,6 +27,8 @@ const floating = { size: "mini", variant: "box", labelMode: "floating", label: "
 
 const PAGING = { currentPage: 12, totalPages: 4000, totalElements: 123400, pageSize: 30, onPageChange: nothing, onPageSizeChange: nothing };
 
+const LONG = "아주 긴 제목이라 한 줄에 다 들어가지 않는 글입니다. ".repeat(6);
+
 // 열리는 동안 줄여 그리는 자리.
 function TableModals() {
   const [width, setWidth] = useState<number>();
@@ -90,6 +92,9 @@ createRoot(document.getElementById("root")!).render(
           <div data-paging={`${name} accordion`} style={{ width: 640 }}>
             <AccordionTable data={[]} columns={COLUMNS} fillEmptyRows={false} {...PAGING} />
           </div>
+          <div data-paging={`${name} accordion-off`} style={{ width: 640 }}>
+            <AccordionTable data={[]} columns={COLUMNS} fillEmptyRows={false} {...PAGING} hasPreviousPage={false} hasNextPage={false} showTotalCount={false} enablePageJump={false} />
+          </div>
           <div data-paging={`${name} shrink`} style={{ width: 640, display: "flex", justifyContent: "flex-end" }}>
             <div style={{ minWidth: 0 }}><Pagination currentPage={12} totalPages={4000} onPageChange={nothing} /></div>
           </div>
@@ -110,6 +115,34 @@ createRoot(document.getElementById("root")!).render(
           </div>
         </LocaleProvider>
       ))}
+      {/* 줄어들 수 있는 이웃. */}
+      <div data-neighbor="말줄임" style={{ width: 700, display: "flex", gap: 12 }}>
+        <span style={{ minWidth: 0, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{LONG}</span>
+        <Pagination currentPage={50} totalPages={400} onPageChange={nothing} />
+      </div>
+      <div data-neighbor="줄바꿈" style={{ width: 700, display: "flex", gap: 12 }}>
+        <span>{LONG}</span>
+        <div><Pagination currentPage={50} totalPages={400} onPageChange={nothing} /></div>
+      </div>
+      <div data-neighbor="표의 칸" style={{ width: 700 }}>
+        <table><tbody><tr><td><span>{LONG}</span></td><td><Pagination currentPage={50} totalPages={400} onPageChange={nothing} /></td></tr></tbody></table>
+      </div>
+      <div data-neighbor="남는 자리만 쓰는 글" style={{ width: 700, display: "flex", gap: 12 }}>
+        <span style={{ flex: 1, minWidth: 0, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{LONG}</span>
+        <Pagination currentPage={50} totalPages={400} onPageChange={nothing} />
+      </div>
+      {[0, 401].flatMap((current) => [300, 360].map((width) => (
+        <div key={`${current}/${width}`} data-stray={`${current}/${width}`} style={{ width }}><Pagination currentPage={current} totalPages={400} onPageChange={nothing} /></div>
+      )))}
+      {[0, 4001].map((current) => (
+        <div key={current} data-stray={`${current} footer`} style={{ width: 640 }}><PaginationFooter {...PAGING} currentPage={current} /></div>
+      ))}
+      {[4, 11, 20].map((max) => (
+        <div key={max} data-max={max} style={{ width: 1200, display: "flex", justifyContent: "flex-end" }}>
+          <Pagination currentPage={50} totalPages={400} maxPageButtons={max} onPageChange={nothing} />
+        </div>
+      ))}
+      <Pagination data-testid="spread" className="justify-between" style={{ width: 900 }} currentPage={50} totalPages={400} onPageChange={nothing} />
       <Pagination data-testid="own-width" style={{ width: 300 }} currentPage={50} totalPages={400} onPageChange={nothing} />
       <TableModals />
       {[[1234, 5000], [12345, 50000], [12, 40]].map(([page, total]) => (
