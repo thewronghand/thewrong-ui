@@ -11,6 +11,7 @@
 - `useInfiniteScroll`과 그것을 쓰는 표가, 행이 늘자마자 끝까지 내리면 가끔 다음 행을 부르지 않고 멈추던 것을 고쳤다.
 - `ChatMessageList`가 끊어 내려가는 테마에서 바닥보다 1px쯤 덜 내려갈 수 있던 것을 고쳤다.
 - `AccordionTable`이 `hasPreviousPage`, `hasNextPage`, `showTotalCount`, `enablePageJump`를 받고도 쓰지 않던 것을 고쳤다.
+- 표의 너비 조절 손잡이가 동작하지 않는 더블 클릭을 안내하던 것을 고쳤다.
 
 ### 앱에서 바꿀 것
 

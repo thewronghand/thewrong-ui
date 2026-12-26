@@ -1,17 +1,10 @@
 import {
   DndContext,
-  PointerSensor,
-  KeyboardSensor,
   closestCenter,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
 } from "@dnd-kit/core";
 import {
   SortableContext,
-  arrayMove,
   horizontalListSortingStrategy,
-  sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
 import { ChevronRight } from "@/components/_shared/icons";
 import {
@@ -32,18 +25,22 @@ import { LoadingSpinner } from "@/components/loading-spinner";
 import { cn } from "@/lib/utils";
 import { useMessages } from "@/locale/context";
 
+import { ColumnResizeHandle } from "./components/ColumnResizeHandle";
 import { PaginationFooter } from "./components/PaginationFooter";
 import { SortableHeaderCell } from "./components/SortableHeaderCell";
-import { SortHeader } from "./components/SortHeader";
 import { TableStatus } from "./components/TableStatus";
-import { ariaSort, columnSortValue, nextSort, sortDirectionFor } from "./hooks/sort-state";
 import { useColumnResize } from "./hooks/useColumnResize";
+import { useDisplaySort } from "./hooks/useDisplaySort";
 import { useFillEmptyRows } from "./hooks/useFillEmptyRows";
+import { useHeaderReorder } from "./hooks/useHeaderReorder";
+import { useRowSelection } from "./hooks/useRowSelection";
 import { useStickyColumns } from "./hooks/useStickyColumns";
-import { useTableSort } from "./hooks/useTableSort";
 import type { PaginatedTableProps, TableColumn } from "./types";
 import {
+  getCellContent,
+  getCellStyle,
   getColumnAlignClasses,
+  getContainerStyle,
   getHoverableRowClasses,
   getSelectedRowClasses,
   getStickyCellClasses,
@@ -120,7 +117,7 @@ export const AccordionTable = forwardRef<
     errorMessage,
     onRetry,
     onRowClick,
-    selectedRows = [],
+    selectedRows,
     onRowSelect,
     enableRowSelection = false,
     enableSelectAll = false,
@@ -161,41 +158,17 @@ export const AccordionTable = forwardRef<
   const expandableEnabled = Boolean(expandable);
   const stickyDetail = expandable?.stickyDetail ?? true;
 
-  const { sort, sortedData, handleSort } = useTableSort({
+  const { displayData, canSort, sortState, renderSortHeader } = useDisplaySort({
+    data,
+    columns,
+    enableSorting,
+    sortCycle,
+    formatSortLabel,
+    serverSideSorting,
+    onSortChange,
     initialSort,
     sort: controlledSort,
-    cycle: sortCycle,
-    serverSide: serverSideSorting,
-    onSort: onSortChange || undefined,
   });
-
-  const canSort = (column: TableColumn<unknown>) =>
-    Boolean(column.sortable && (enableSorting || serverSideSorting));
-  const sortState = (column: TableColumn<unknown>) =>
-    canSort(column) ? ariaSort(sortDirectionFor(sort, column.key)) : undefined;
-  const renderSortHeader = (column: TableColumn<unknown>) => {
-    if (!canSort(column)) return <span>{column.header}</span>;
-    const current = sortDirectionFor(sort, column.key);
-    const next = nextSort(sort, column.key, sortCycle)?.direction ?? null;
-    return (
-      <SortHeader
-        current={current}
-        label={formatSortLabel?.(column, current, next)}
-        onSort={() => handleSort(column.key)}
-      >
-        {column.header}
-      </SortHeader>
-    );
-  };
-
-  const displayData = useMemo(() => {
-    if (!enableSorting || serverSideSorting) {
-      return data;
-    }
-    return sortedData(data, (row, key) => {
-      return columnSortValue(row, key, columns);
-    });
-  }, [data, enableSorting, serverSideSorting, sortedData, columns]);
 
   const tableRef = useRef<HTMLTableElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -205,29 +178,11 @@ export const AccordionTable = forwardRef<
 
   const columnStateEnabled = Boolean(columnState);
 
-  const dragSensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    }),
+  // 시스템 컬럼 자리에는 다른 컬럼이 끼어들지 못한다.
+  const { sensors: dragSensors, onDragEnd: handleHeaderDragEnd } = useHeaderReorder(
+    columnState,
+    (key) => columns.find((column) => column.key === key)?.excludeFromPreset === true,
   );
-
-  const handleHeaderDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
-    if (!columnState || !over || active.id === over.id) {
-      return;
-    }
-    // 시스템 컬럼은 드롭 타겟이 될 수 없다.
-    const overColumn = columns.find((col) => col.key === over.id);
-    if (overColumn?.excludeFromPreset) return;
-    const order = columnState.columnOrder;
-    const fromIndex = order.indexOf(String(active.id));
-    const toIndex = order.indexOf(String(over.id));
-    if (fromIndex === -1 || toIndex === -1) {
-      return;
-    }
-    columnState.onColumnOrderChange(arrayMove(order, fromIndex, toIndex));
-  };
 
   const visibleColumns = useMemo(() => {
     if (!columnState) {
@@ -249,20 +204,10 @@ export const AccordionTable = forwardRef<
 
   const {
     handleMouseDown: handleResizeMouseDown,
-    handleDoubleClick: handleResizeDoubleClick,
     getColumnWidth,
     measureRef,
   } = useColumnResize({
     columns: visibleColumns,
-    data: displayData,
-    getCellContent: (row, key) => {
-      const column = visibleColumns.find(
-        (col: TableColumn<unknown>) => col.key === key,
-      );
-      return column?.accessor
-        ? column.accessor(row)
-        : ((row as Record<string, unknown>)[key] as React.ReactNode);
-    },
     tableRef,
     ...(columnState
       ? {
@@ -276,17 +221,7 @@ export const AccordionTable = forwardRef<
   const variantClasses = getTableVariantClasses(variant);
   const sizeClasses = getTableSizeClasses(size);
 
-  const containerStyle = useMemo(() => {
-    const style: React.CSSProperties = {};
-    if (height) {
-      style.height = typeof height === "number" ? `${height}px` : height;
-    }
-    if (maxHeight) {
-      style.maxHeight =
-        typeof maxHeight === "number" ? `${maxHeight}px` : maxHeight;
-    }
-    return style;
-  }, [height, maxHeight]);
+  const containerStyle = getContainerStyle(height, maxHeight);
 
   // 펼친 행은 측정에서 제외해 평균 행 높이가 흔들리지 않게 한다.
   // 잔여 공간은 tbody 전체 높이를 빼서 펼친 행도 반영한다.
@@ -328,39 +263,14 @@ export const AccordionTable = forwardRef<
     enabled: !loading && displayData.length > 0,
   });
 
-  const isRowSelected = (row: unknown) => {
-    if (!enableRowSelection || selectedRows.length === 0) {
-      return false;
-    }
-    if (rowCompare) {
-      return selectedRows.some((selectedRow) => rowCompare(selectedRow, row));
-    }
-    return selectedRows.some((selectedRow) => selectedRow === row);
-  };
-
-  const isAllSelected = useMemo(() => {
-    if (!enableRowSelection || !enableSelectAll || displayData.length === 0) {
-      return false;
-    }
-    return displayData.every((row) => isRowSelected(row));
-  }, [enableRowSelection, enableSelectAll, displayData, isRowSelected]);
-
-  const handleSelectAll = () => {
-    if (!enableRowSelection || !onRowSelect) return;
-    if (isAllSelected) {
-      displayData.forEach((row) => {
-        if (isRowSelected(row)) {
-          onRowSelect(row, false);
-        }
-      });
-    } else {
-      displayData.forEach((row) => {
-        if (!isRowSelected(row)) {
-          onRowSelect(row, true);
-        }
-      });
-    }
-  };
+  const { isRowSelected, isAllSelected, toggleAll } = useRowSelection({
+    rows: displayData,
+    selectedRows,
+    onRowSelect,
+    enableRowSelection,
+    enableSelectAll,
+    rowCompare,
+  });
 
   const getRowClasses = (row: unknown, index: number) => {
     const classes: string[] = [getStripedRowClasses(index)];
@@ -487,7 +397,7 @@ export const AccordionTable = forwardRef<
                           id="accordion-table-select-all"
                           size={20}
                           checked={isAllSelected}
-                          onCheckedChange={handleSelectAll}
+                          onCheckedChange={toggleAll}
                         />
                       </th>
                     )}
@@ -533,25 +443,9 @@ export const AccordionTable = forwardRef<
                             </div>
                             {/* 시스템 컬럼은 위치 고정 + 프리셋 셀렉터 비노출 — 리사이즈도 막아 일관성 유지. */}
                             {column.excludeFromPreset !== true && (
-                              <div
-                                className="absolute right-0 top-0 h-full w-4 cursor-col-resize hover:bg-primary-indicator/30 active:bg-primary-indicator/50 z-50"
-                                onPointerDown={(e) => e.stopPropagation()}
-                                onMouseDown={(e) => {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  handleResizeMouseDown(column.key, e);
-                                }}
-                                onDoubleClick={(e) => {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  handleResizeDoubleClick(column.key, e);
-                                }}
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                }}
-                                style={{ touchAction: "none" }}
-                                title={messages.resizeColumn}
+                              <ColumnResizeHandle
+                                className="w-4 hover:bg-primary-indicator/30 active:bg-primary-indicator/50"
+                                onResizeStart={(event) => handleResizeMouseDown(column.key, event)}
                               />
                             )}
                           </SortableHeaderCell>
@@ -647,9 +541,6 @@ export const AccordionTable = forwardRef<
                             </td>
                           )}
                           {visibleColumns.map((column, colIndex) => {
-                            const cellContent = column.accessor
-                              ? column.accessor(row)
-                              : (row as Record<string, unknown>)[column.key];
                             const isLastColumn =
                               colIndex === visibleColumns.length - 1 &&
                               !enableRowSelection;
@@ -667,21 +558,10 @@ export const AccordionTable = forwardRef<
                                 )}
                                 style={{
                                   ...stickyStyle(column.key),
-                                  width: getColumnWidth(
-                                    column.key,
-                                    column.width,
-                                  ),
-                                  minWidth: column.minWidth || 50,
-                                  ...(rowHeight
-                                    ? {
-                                        height: `${rowHeight}px`,
-                                        maxHeight: `${rowHeight}px`,
-                                        overflow: "hidden",
-                                      }
-                                    : {}),
+                                  ...getCellStyle(column, getColumnWidth(column.key, column.width), rowHeight),
                                 }}
                               >
-                                {cellContent as React.ReactNode}
+                                {getCellContent(column, row)}
                               </td>
                             );
                           })}

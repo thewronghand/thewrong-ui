@@ -1,4 +1,6 @@
-import type { TableVariant, TableSize } from "./types";
+import type { CSSProperties, ReactNode } from "react";
+
+import type { TableColumn, TableVariant, TableSize } from "./types";
 
 /**
  * Table의 기본 클래스 (공통 스타일)
@@ -187,4 +189,27 @@ export function toPageSizeSelectOptions(options: number[], pageSize: number) {
     ? options
     : [...options, pageSize].sort((a, b) => a - b);
   return sizes.map((size) => ({ value: String(size), label: String(size) }));
+}
+
+/** 표 바깥 상자의 높이. 숫자는 px로 읽는다. */
+export function getContainerStyle(height?: string | number, maxHeight?: string | number): CSSProperties {
+  const toCss = (value: string | number) => (typeof value === "number" ? `${value}px` : value);
+  return {
+    ...(height ? { height: toCss(height) } : {}),
+    ...(maxHeight ? { maxHeight: toCss(maxHeight) } : {}),
+  };
+}
+
+/** 셀에 그릴 내용. `accessor`가 없으면 컬럼 키와 이름이 같은 값을 쓴다. */
+export function getCellContent(column: TableColumn<unknown>, row: unknown): ReactNode {
+  return column.accessor ? column.accessor(row) : ((row as Record<string, unknown>)[column.key] as ReactNode);
+}
+
+/** 본문 셀의 폭과, 행 높이를 정했을 때 넘치는 내용을 자르는 스타일. */
+export function getCellStyle(column: TableColumn<unknown>, width: string, rowHeight?: number): CSSProperties {
+  return {
+    width,
+    minWidth: column.minWidth || 50,
+    ...(rowHeight ? { height: `${rowHeight}px`, maxHeight: `${rowHeight}px`, overflow: "hidden" } : {}),
+  };
 }

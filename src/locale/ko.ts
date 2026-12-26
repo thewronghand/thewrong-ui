@@ -174,7 +174,7 @@ export const ko: Messages = {
   arrowRight: "오른쪽 화살표",
 
   tableScrollArea: "표 스크롤 영역",
-  resizeColumn: "드래그하여 너비 조절, 더블 클릭하여 자동 조절",
+  resizeColumn: "드래그하여 너비 조절",
   reorderColumnHint: "Shift+Space로 컬럼 이동을 시작하고 화살표로 이동한 뒤 Space 또는 Enter로 놓습니다.",
   toggleColumns: (count, isCollapsed) => `컬럼 ${count}개 ${isCollapsed ? "펼치기" : "접기"}`,
   pagination: "페이지 네비게이션",

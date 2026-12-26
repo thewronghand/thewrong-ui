@@ -1,18 +1,11 @@
 import {
   DndContext,
-  PointerSensor,
-  KeyboardSensor,
   closestCenter,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
   type Modifier,
 } from "@dnd-kit/core";
 import {
   SortableContext,
-  arrayMove,
   horizontalListSortingStrategy,
-  sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
 import { GripVertical } from "@/components/_shared/icons";
 import { forwardRef, useCallback, useMemo, useRef, useState } from "react";
@@ -32,21 +25,25 @@ import {
   flattenLeafColumns,
   hasGroupSlot,
 } from "./column-group-utils";
+import { ColumnResizeHandle } from "./components/ColumnResizeHandle";
 import { GroupHeaderToggle } from "./components/GroupHeaderToggle";
 import { HeaderFilterRow } from "./components/HeaderFilterRow";
 import { SortableHeaderCell } from "./components/SortableHeaderCell";
-import { SortHeader } from "./components/SortHeader";
 import { TableStatus } from "./components/TableStatus";
-import { ariaSort, columnSortValue, nextSort, sortDirectionFor } from "./hooks/sort-state";
 import { useColumnResize } from "./hooks/useColumnResize";
+import { useDisplaySort } from "./hooks/useDisplaySort";
 import { useElementHeight } from "./hooks/useElementHeight";
 import { useFillEmptyRows } from "./hooks/useFillEmptyRows";
+import { useHeaderReorder } from "./hooks/useHeaderReorder";
+import { useRowSelection } from "./hooks/useRowSelection";
 import { useStickyColumns } from "./hooks/useStickyColumns";
 import { useTableDragSelection } from "./hooks/useTableDragSelection";
-import { useTableSort } from "./hooks/useTableSort";
-import type { TableColumn, TableProps } from "./types";
+import type { TableProps } from "./types";
 import {
+  getCellContent,
+  getCellStyle,
   getColumnAlignClasses,
+  getContainerStyle,
   getHoverableRowClasses,
   getSelectedRowClasses,
   getStickyCellClasses,
@@ -121,7 +118,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
       errorMessage,
       onRetry,
       onRowClick,
-      selectedRows = [],
+      selectedRows,
       onRowSelect,
       enableRowSelection = false,
       enableSelectAll = false,
@@ -149,41 +146,17 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
       ...restProps
     } = props;
 
-    const { sort, sortedData, handleSort } = useTableSort({
+    const { displayData, canSort, sortState, renderSortHeader } = useDisplaySort({
+      data,
+      columns,
+      enableSorting,
+      sortCycle,
+      formatSortLabel,
+      serverSideSorting,
+      onSortChange,
       initialSort,
       sort: controlledSort,
-      cycle: sortCycle,
-      serverSide: serverSideSorting,
-      onSort: onSortChange || undefined,
     });
-
-    const canSort = (column: TableColumn<unknown>) =>
-      Boolean(column.sortable && (enableSorting || serverSideSorting));
-    const sortState = (column: TableColumn<unknown>) =>
-      canSort(column) ? ariaSort(sortDirectionFor(sort, column.key)) : undefined;
-    const renderSortHeader = (column: TableColumn<unknown>) => {
-      if (!canSort(column)) return <span>{column.header}</span>;
-      const current = sortDirectionFor(sort, column.key);
-      const next = nextSort(sort, column.key, sortCycle)?.direction ?? null;
-      return (
-        <SortHeader
-          current={current}
-          label={formatSortLabel?.(column, current, next)}
-          onSort={() => handleSort(column.key)}
-        >
-          {column.header}
-        </SortHeader>
-      );
-    };
-
-    const displayData = useMemo(() => {
-      if (!enableSorting || serverSideSorting) {
-        return data;
-      }
-      return sortedData(data, (row, key) => {
-        return columnSortValue(row, key, columns);
-      });
-    }, [data, enableSorting, serverSideSorting, sortedData, columns]);
 
     const tableRef = useRef<HTMLTableElement>(null);
     const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -198,13 +171,6 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
     const tbodyRef = useRef<HTMLTableSectionElement>(null);
 
     const columnStateEnabled = Boolean(columnState);
-
-    const dragSensors = useSensors(
-      useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-      useSensor(KeyboardSensor, {
-        coordinateGetter: sortableKeyboardCoordinates,
-      }),
-    );
 
     // 그룹 메타가 있으면 슬롯 단위 표현으로 묶고, 없으면 단일 컬럼 = 슬롯 1:1.
     // columnOrder/hiddenColumns가 다루는 키는 슬롯 키(그룹키 또는 컬럼키).
@@ -241,51 +207,18 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
 
     const hasGroup = useMemo(() => hasGroupSlot(visibleSlots), [visibleSlots]);
 
-    // 슬롯 키 → 슬롯 매핑 (DnD overColumn 검사에 사용).
-    const slotMap = useMemo(
-      () => new Map(allSlots.map((s) => [s.key, s])),
-      [allSlots],
-    );
-
-    const handleHeaderDragEnd = (event: DragEndEvent) => {
-      const { active, over } = event;
-      if (!columnState || !over || active.id === over.id) {
-        return;
-      }
-      // 시스템 컬럼은 드롭 타겟이 될 수 없다. (위치 고정 — 다른 컬럼이 자기 자리에 끼어들지 못함)
-      // 그룹 슬롯은 항상 드롭 가능 (excludeFromPreset 개념 없음).
-      const overSlot = slotMap.get(String(over.id));
-      if (
-        overSlot?.kind === "column" &&
-        overSlot.leafColumns[0].excludeFromPreset
-      ) {
-        return;
-      }
-      const order = columnState.columnOrder;
-      const fromIndex = order.indexOf(String(active.id));
-      const toIndex = order.indexOf(String(over.id));
-      if (fromIndex === -1 || toIndex === -1) {
-        return;
-      }
-      columnState.onColumnOrderChange(arrayMove(order, fromIndex, toIndex));
-    };
+    // 시스템 컬럼 자리에는 다른 컬럼이 끼어들지 못한다. 그룹에는 시스템 컬럼 개념이 없다.
+    const { sensors: dragSensors, onDragEnd: handleHeaderDragEnd } = useHeaderReorder(columnState, (key) => {
+      const slot = allSlots.find((item) => item.key === key);
+      return slot?.kind === "column" && slot.leafColumns[0].excludeFromPreset === true;
+    });
 
     const {
       handleMouseDown: handleResizeMouseDown,
-      handleDoubleClick: handleResizeDoubleClick,
       getColumnWidth: getBaseColumnWidth,
       measureRef,
     } = useColumnResize({
       columns: visibleColumns,
-      data: displayData,
-      getCellContent: (row, key) => {
-        const column = visibleColumns.find(
-          (col: TableColumn<unknown>) => col.key === key,
-        );
-        return column?.accessor
-          ? column.accessor(row)
-          : ((row as Record<string, unknown>)[key] as React.ReactNode);
-      },
       tableRef,
       // columnState 사용 페이지: 너비를 외부 store와 동기화. 미사용 페이지: 종전대로 storageKey에 단일 저장.
       ...(columnState
@@ -340,17 +273,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
       return sum + selectColWidth;
     }, [visibleColumns, getColumnWidth, selectColWidth]);
 
-    const containerStyle = useMemo(() => {
-      const style: React.CSSProperties = {};
-      if (height) {
-        style.height = typeof height === "number" ? `${height}px` : height;
-      }
-      if (maxHeight) {
-        style.maxHeight =
-          typeof maxHeight === "number" ? `${maxHeight}px` : maxHeight;
-      }
-      return style;
-    }, [height, maxHeight]);
+    const containerStyle = getContainerStyle(height, maxHeight);
 
     const { emptyRowCount, measuredRowHeight } = useFillEmptyRows({
       enabled: fillEmptyRows && !virtualized && hasRows,
@@ -391,39 +314,14 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
     // 필터를 고치는 동안 다시 불러와도 입력이 흐려지지 않게 헤더 아래만 덮는다.
     const overlayTop = useElementHeight(theadRef, hasHeaderFilters);
 
-    const isRowSelected = (row: unknown) => {
-      if (!enableRowSelection || selectedRows.length === 0) {
-        return false;
-      }
-      if (rowCompare) {
-        return selectedRows.some((selectedRow) => rowCompare(selectedRow, row));
-      }
-      return selectedRows.some((selectedRow) => selectedRow === row);
-    };
-
-    const isAllSelected = useMemo(() => {
-      if (!enableRowSelection || !enableSelectAll || displayData.length === 0) {
-        return false;
-      }
-      return displayData.every((row) => isRowSelected(row));
-    }, [enableRowSelection, enableSelectAll, displayData, isRowSelected]);
-
-    const handleSelectAll = () => {
-      if (!enableRowSelection || !onRowSelect) return;
-      if (isAllSelected) {
-        displayData.forEach((row) => {
-          if (isRowSelected(row)) {
-            onRowSelect(row, false);
-          }
-        });
-      } else {
-        displayData.forEach((row) => {
-          if (!isRowSelected(row)) {
-            onRowSelect(row, true);
-          }
-        });
-      }
-    };
+    const { isRowSelected, isAllSelected, toggleAll } = useRowSelection({
+      rows: displayData,
+      selectedRows,
+      onRowSelect,
+      enableRowSelection,
+      enableSelectAll,
+      rowCompare,
+    });
 
     // 드래그 다중 선택은 안정 식별자(getRowId)가 있을 때만 활성 — 인덱스 기반은 데이터 변경에 취약.
     // getRowId가 없으면 클릭 단건 선택만 동작 (드래그 hook은 no-op, 체크박스는 자체 onCheckedChange로 폴백).
@@ -560,7 +458,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
                         <div className="flex items-center justify-center">
                           <TableCheckbox
                             checked={isAllSelected}
-                            onCheckedChange={() => handleSelectAll()}
+                            onCheckedChange={toggleAll}
                             ariaLabel={messages.selectAll}
                             focusOffsetClassName="ring-offset-bg-table-header"
                           />
@@ -659,31 +557,15 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
                             {/* 시스템 컬럼은 프리셋 셀렉터에 노출되지 않고 위치도 고정이라
                                 너비만 조절 가능하면 일관성이 깨진다. 리사이즈 핸들 자체를 숨긴다. */}
                             {column.excludeFromPreset !== true && (
-                              <div
-                                className="group/resize absolute right-0 top-0 h-full w-3 cursor-col-resize z-50 flex items-center justify-center"
-                                onPointerDown={(e) => e.stopPropagation()}
-                                onMouseDown={(e) => {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  handleResizeMouseDown(column.key, e);
-                                }}
-                                onDoubleClick={(e) => {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  handleResizeDoubleClick(column.key, e);
-                                }}
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                }}
-                                style={{ touchAction: "none" }}
-                                title={messages.resizeColumn}
+                              <ColumnResizeHandle
+                                className="group/resize w-3 flex items-center justify-center"
+                                onResizeStart={(event) => handleResizeMouseDown(column.key, event)}
                               >
                                 <span
                                   aria-hidden="true"
                                   className="h-1/2 w-0.5 rounded-full bg-transparent transition-colors group-hover/header-cell:bg-border-default group-hover/resize:!bg-primary-indicator group-active/resize:!bg-primary-hover"
                                 />
-                              </div>
+                              </ColumnResizeHandle>
                             )}
                           </SortableHeaderCell>
                         );
@@ -786,38 +668,24 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
                             </div>
                           </td>
                         )}
-                        {visibleColumns.map((column) => {
-                          const cellContent = column.accessor
-                            ? column.accessor(row)
-                            : (row as Record<string, unknown>)[column.key];
-
-                          return (
-                            <td
-                              key={column.key}
-                              {...slot("table-cell")}
-                              className={cn(
-                                getTableCellClasses(),
-                                getColumnAlignClasses(column.align),
-                                stickyStyle(column.key) && getStickyCellClasses(),
-                                column.hideOnMobile && "hidden md:table-cell",
-                              )}
-                              style={{
-                                ...stickyStyle(column.key),
-                                width: getColumnWidth(column.key, column.width),
-                                minWidth: column.minWidth || 50,
-                                ...(rowHeight
-                                  ? {
-                                      height: `${rowHeight}px`,
-                                      maxHeight: `${rowHeight}px`,
-                                      overflow: "hidden",
-                                    }
-                                  : {}),
-                              }}
-                            >
-                              {cellContent as React.ReactNode}
-                            </td>
-                          );
-                        })}
+                        {visibleColumns.map((column) => (
+                          <td
+                            key={column.key}
+                            {...slot("table-cell")}
+                            className={cn(
+                              getTableCellClasses(),
+                              getColumnAlignClasses(column.align),
+                              stickyStyle(column.key) && getStickyCellClasses(),
+                              column.hideOnMobile && "hidden md:table-cell",
+                            )}
+                            style={{
+                              ...stickyStyle(column.key),
+                              ...getCellStyle(column, getColumnWidth(column.key, column.width), rowHeight),
+                            }}
+                          >
+                            {getCellContent(column, row)}
+                          </td>
+                        ))}
                       </tr>
                     );
                   })}

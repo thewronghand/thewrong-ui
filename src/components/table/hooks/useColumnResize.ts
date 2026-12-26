@@ -11,19 +11,11 @@ export interface ColumnWidths {
 /**
  * 컬럼 리사이즈 훅 옵션
  */
-export interface UseColumnResizeOptions<T> {
+export interface UseColumnResizeOptions {
   /**
    * 컬럼 정의 배열
    */
   columns: Array<{ key: string; header?: string | ReactNode }>;
-  /**
-   * 테이블 데이터
-   */
-  data: T[];
-  /**
-   * 셀 내용 추출 함수
-   */
-  getCellContent: (row: T, key: string) => ReactNode;
   /**
    * 기본 컬럼 너비
    * @default 150
@@ -70,10 +62,6 @@ export interface UseColumnResizeReturn {
    */
   handleMouseDown: (key: string, e: React.MouseEvent) => void;
   /**
-   * 더블 클릭 핸들러 (자동 너비 조절)
-   */
-  handleDoubleClick: (key: string, e: React.MouseEvent) => void;
-  /**
    * 컬럼 너비 가져오기
    */
   getColumnWidth: (key: string, defaultWidth?: number | string) => string;
@@ -112,20 +100,11 @@ export function getResizeStartWidth(
  *
  * @example
  * ```tsx
- * const { columnWidths, handleMouseDown, handleDoubleClick, getColumnWidth, measureRef } = useColumnResize({
- *   columns,
- *   data,
- *   getCellContent: (row, key) => {
- *     const column = columns.find((col) => col.key === key);
- *     return column?.accessor ? column.accessor(row) : (row as any)[key];
- *   },
- * });
+ * const { columnWidths, handleMouseDown, getColumnWidth, measureRef } = useColumnResize({ columns, tableRef });
  * ```
  */
-export function useColumnResize<T = any>({
+export function useColumnResize({
   columns,
-  // data, getCellContent — 자동 너비 측정(calculateOptimalWidth)에서만 쓰였으나
-  // 해당 헬퍼는 미사용이라 제거됨. 옵션 타입에는 호환을 위해 남겨둔다.
   defaultWidth = 150,
   minWidth = 50,
   maxWidth,
@@ -133,7 +112,7 @@ export function useColumnResize<T = any>({
   storageKey,
   controlledWidths,
   onColumnWidthsChange,
-}: UseColumnResizeOptions<T>): UseColumnResizeReturn {
+}: UseColumnResizeOptions): UseColumnResizeReturn {
   const isControlled = controlledWidths !== undefined;
 
   // localStorage에서 저장된 컬럼 너비 불러오기 (controlled 모드에서는 사용하지 않음)
@@ -348,13 +327,6 @@ export function useColumnResize<T = any>({
   );
 
   /**
-   * 더블 클릭 핸들러 (제거됨 - 더 이상 사용하지 않음)
-   */
-  const handleDoubleClick = useCallback(() => {
-    // 더블 클릭 기능 제거됨
-  }, []);
-
-  /**
    * 컬럼 너비 가져오기
    */
   const getColumnWidth = useCallback(
@@ -381,7 +353,6 @@ export function useColumnResize<T = any>({
   return {
     columnWidths,
     handleMouseDown,
-    handleDoubleClick,
     getColumnWidth,
     measureRef,
   };

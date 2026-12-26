@@ -186,7 +186,7 @@ const text = {
 
   // 표
   tableScrollArea: "Scrollable table",
-  resizeColumn: "Drag to resize, double-click to fit",
+  resizeColumn: "Drag to resize",
   reorderColumnHint: "Press Shift+Space to start moving the column, use the arrow keys to move it, then press Space or Enter to drop it.",
   toggleColumns: (count: number, isCollapsed: boolean) => `${isCollapsed ? "Show" : "Hide"} ${plural(count, "column")}`,
   pagination: "Pagination",
