@@ -241,8 +241,12 @@ function EditableTexts() {
 function PreselectedSelects() {
   const [plain, setPlain] = useState("cherry");
   const [search, setSearch] = useState("cherry");
+  const [remote, setRemote] = useState(false);
   return (
     <>
+      <Select variant="box" searchable options={FRUITS} value="cherry" onChange={() => {}} onSearchChange={remote ? () => {} : undefined} aria-label="검색을 나중에 켜는 칸" />
+      {/* 포커스를 옮기지 않고 누른다. */}
+      <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => setRemote(true)}>검색 켜기</button>
       <Select variant="box" clearable options={FRUITS} value={plain} onChange={setPlain} aria-label="고른 일반" />
       <Select variant="box" searchable clearable options={FRUITS} value={search} onChange={setSearch} aria-label="고른 검색" />
       <Select

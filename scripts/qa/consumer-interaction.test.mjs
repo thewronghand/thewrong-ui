@@ -1547,6 +1547,41 @@ describe("Select 키보드로 열 때 시작 위치", () => {
     } finally { await page.close(); }
   });
 
+  // 전체 선택이 한 프레임이라도 늦으면 먼저 친 글자가 선택돼 다음 글자에 덮인다("grape"가 "rape"가 된다).
+  it("검색형을 연 직후 화면이 늦게 그려져도 친 글자가 사라지지 않는다", async () => {
+    const page = await browser.newPage();
+    try {
+      await page.addInitScript(() => {
+        const next = window.requestAnimationFrame.bind(window);
+        window.requestAnimationFrame = (callback) => next(() => setTimeout(() => callback(performance.now()), 120));
+      });
+      await page.goto(`${base}tests/fixtures/consumer-interaction.html`);
+      const trigger = page.getByRole("region", { name: "고른 값" }).getByRole("combobox", { name: "고른 검색", exact: true });
+      await trigger.focus();
+      await page.keyboard.press("ArrowDown");
+      // 고른 라벨("cherry")이 선택돼 있어 첫 글자가 통째로 덮어쓴다.
+      await page.keyboard.type("grape", { delay: 60 });
+      await page.waitForTimeout(200); // 늦게 온 프레임 콜백까지 지나게 한다.
+      expect(await trigger.inputValue()).toBe("grape");
+      await page.keyboard.type("s");
+      expect(await trigger.inputValue()).toBe("grapes");
+    } finally { await page.close(); }
+  });
+
+  it("연 채로 onSearchChange가 생겨도 친 글자가 사라지지 않는다", async () => {
+    const page = await browser.newPage();
+    try {
+      await page.goto(`${base}tests/fixtures/consumer-interaction.html`);
+      const region = page.getByRole("region", { name: "고른 값" });
+      const trigger = region.getByRole("combobox", { name: "검색을 나중에 켜는 칸", exact: true });
+      await trigger.focus();
+      await page.keyboard.press("ArrowDown");
+      await region.getByRole("button", { name: "검색 켜기" }).evaluate((element) => element.click());
+      await page.keyboard.type("grape", { delay: 30 });
+      expect(await trigger.inputValue()).toBe("grape");
+    } finally { await page.close(); }
+  });
+
   it("검색어를 고치기 시작하면 고른 항목이 아니라 결과의 첫 항목에서 시작한다", async () => {
     const { page, value } = await openSection("고른 검색");
     try {

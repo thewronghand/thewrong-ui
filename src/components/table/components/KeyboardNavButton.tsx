@@ -26,8 +26,9 @@ export function KeyboardNavButton({ onKeyDown }: KeyboardNavButtonProps) {
       {/*
         라벨 슬라이드 인 트릭: width auto는 transition이 안 먹지만
         grid-template-columns의 fr 단위는 transition이 가능 → 0fr ↔ 1fr로 부드럽게 펼쳐짐.
+        번호와 한 줄에 놓이면서 자리가 좁은 폭(640~799px)에서는 펼치지 않는다. 라벨이 줄 밖으로 밀려난다.
       */}
-      <span className="grid grid-cols-[0fr] overflow-hidden text-xs tabular-nums opacity-0 transition-[grid-template-columns,opacity] duration-control group-focus/kbd:grid-cols-[1fr] group-focus/kbd:opacity-100">
+      <span className="@min-[640px]/pagebar:@max-[800px]/pagebar:hidden grid grid-cols-[0fr] overflow-hidden text-xs tabular-nums opacity-0 transition-[grid-template-columns,opacity] duration-control group-focus/kbd:grid-cols-[1fr] group-focus/kbd:opacity-100">
         <span className="min-w-0 whitespace-nowrap">{messages.pageKeysActive}</span>
       </span>
     </button>

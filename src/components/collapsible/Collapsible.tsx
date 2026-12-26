@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { inertProps } from "@/components/_shared/inert";
 import { cn } from "@/lib/utils";
 
 export interface CollapsibleProps {
@@ -64,6 +65,7 @@ export function Collapsible({
           .join(", "),
       }}
       aria-hidden={!open}
+      {...inertProps(!open)}
     >
       <div className="overflow-hidden">{children}</div>
     </div>

@@ -8,6 +8,7 @@ import {
 import { ChevronDown, Wrench } from "@/components/_shared/icons";
 
 import { useIsMobile } from "@/hooks";
+import { inertProps } from "@/components/_shared/inert";
 import { slot } from "@/components/_shared/slot";
 import { Button } from "@/components/button";
 import { Popover } from "@/components/popover";
@@ -236,6 +237,7 @@ function ToolbarSummary({
         return (
           <div
             key={key}
+            {...inertProps(collapsed && isMobile)}
             className={cn(
               "grid transition-[grid-template-rows,opacity,margin] duration-control ease-out sm:grid-rows-[1fr]! sm:opacity-100!",
               collapsed ? "grid-rows-[0fr] opacity-0 -my-1" : "grid-rows-[1fr] opacity-100",
