@@ -17,6 +17,8 @@ const GAP = 96;
 const SHEET_WIDTH = 2400;
 /** 브라우저가 한 장으로 찍을 수 있는 높이(그림의 픽셀). */
 const MAX_SHEET_HEIGHT = 16384;
+/** 여는 것을 찍는 화면의 크기(px). */
+const OPEN_VIEWPORT = { width: 800, height: 640 };
 export const UNITS = ".board > [data-cell], .wall > *";
 
 /** 누르는 대신 다르게 여는 것. */
@@ -112,6 +114,15 @@ const pinPopup = (page) =>
     });
     popup?.setAttribute("data-looks-pinned", "");
   });
+
+/** 옮긴 것이 화면 밖으로 나가면 잘린 곳이 바뀌어도 모르므로 멈춘다. */
+async function assertPopupFits(page, name) {
+  const isCut = await page.evaluate(() => {
+    const box = document.querySelector("[data-looks-pinned]")?.getBoundingClientRect();
+    return box !== undefined && (box.right > innerWidth || box.bottom > innerHeight);
+  });
+  if (isCut) throw new Error(`${name}: 뜬 것이 화면보다 커서 다 찍히지 않습니다. OPEN_VIEWPORT를 늘려 주세요.`);
+}
 
 /** 뜬 것이 다 나타날 때까지 기다린다. 늦게 그려질 수 있어 시계를 흘려보내며 실제 시간도 준다. */
 async function waitForOpen(page, cell) {
@@ -226,7 +237,7 @@ export async function shootUnits({ page, units }, { slots, height }) {
 
 /** 열 수 있는 칸의 이름. 오버레이 묶음과, 누르면 무언가 뜬다고 알리는(`aria-haspopup`) 칸이다. */
 export async function readOpenable(browser, base) {
-  const page = await openHome(browser, base, { theme: "default", mode: "light" }, { width: 800, height: 640 });
+  const page = await openHome(browser, base, { theme: "default", mode: "light" }, OPEN_VIEWPORT);
   const names = await page.evaluate(
     (overlays) =>
       [...document.querySelectorAll(".board > [data-cell]")]
@@ -243,14 +254,14 @@ export async function readOpenable(browser, base) {
  * 뜬 것이 칸 밖에 있으면 그것만 남긴다. 그래야 여는 버튼만 바뀐 것이 뜬 것까지 바뀐 것으로 보이지 않는다.
  */
 export async function captureOpen(browser, base, looks, name) {
-  const page = await openHome(browser, base, looks[0], { width: 800, height: 640 });
+  const page = await openHome(browser, base, looks[0], OPEN_VIEWPORT);
   try {
     const cell = page.locator(`.board > [data-cell="${name}"]`);
     await page.addStyleTag({
       content: `.wall, .board > :not([data-cell="${name}"]) { display: none !important; }
         .board > section { position: fixed; left: 280px; top: 200px; }
         [data-cell-hidden] main { opacity: 0; }
-        [data-looks-pinned] { inset: 200px auto auto 280px !important; transform: none !important; }
+        [data-looks-pinned] { inset: 40px auto auto 40px !important; transform: none !important; }
         [data-looks-pinned], [data-looks-pinned] * { pointer-events: none !important; }`,
     });
     await page.clock.runFor(200);
@@ -270,6 +281,7 @@ export async function captureOpen(browser, base, looks, name) {
     const shots = [];
     for (const look of looks) {
       await setLook(page, look);
+      await assertPopupFits(page, name);
       shots.push(await shoot(page));
     }
     return { isCovering, shots };

@@ -101,8 +101,8 @@ describe("소개 사이트 비교", () => {
 
   beforeAll(async () => {
     sites.before = await openSite("before", "");
-    sites.resized = await openSite("resized", '[data-ui="badge"] { padding-block: 6px !important; } [data-ui="textarea"] { min-height: 120px !important; } [data-ui="icon-button"] { height: 36.5px !important; width: 32px !important; } [data-cell="context-menu"] > :first-child { margin-bottom: 60px !important; }');
-    sites.after = await openSite("after", '[data-ui="badge"] { padding-block: 5px !important; } [data-ui="alert"] { box-shadow: 0 8px 40px red !important; } .wall > :last-child { min-height: 400px; } [data-theme="rpg"] [data-ui="menu"] { padding: 20px !important; } [data-cell="popover"] button { pointer-events: none; }');
+    sites.resized = await openSite("resized", '[data-ui="badge"] { padding-block: 6px !important; } [data-ui="textarea"] { min-height: 120px !important; } [data-ui="icon-button"] { height: 36.5px !important; width: 32px !important; } [data-cell="context-menu"] > :first-child { margin-bottom: 60px !important; } [data-ui="picker-panel"] { min-width: 790px !important; }');
+    sites.after = await openSite("after", '[data-ui="badge"] { padding-block: 5px !important; } [data-ui="alert"] { box-shadow: 0 8px 40px red !important; } .wall > :last-child { min-height: 400px; } [data-theme="rpg"] [data-ui="menu"] { padding: 20px !important; } [data-cell="popover"] button { pointer-events: none; } [data-ui="picker-panel"] button[aria-label*="ext"] { background: red !important; }');
     // GitHub의 리눅스처럼 글자 가장자리에 색을 넣는 설정에서도 바뀌지 않은 글자는 똑같이 찍혀야 한다.
     const fonts = join(folder, "fonts.conf");
     writeFileSync(fonts, '<fontconfig><include ignore_missing="yes">/etc/fonts/fonts.conf</include><match target="font"><edit name="rgba" mode="assign"><const>rgb</const></edit></match><match target="pattern"><edit name="rgba" mode="assign"><const>rgb</const></edit></match></fontconfig>');
@@ -146,6 +146,14 @@ describe("소개 사이트 비교", () => {
     expect(result.changes.map(({ name }) => name)).toEqual(expect.arrayContaining(["menu", "context-menu"]));
     expect(result.changes.filter(({ place }) => place === "열린 모양").map(({ name }) => name)).toEqual([]);
     expect(result.unopened).toEqual([]);
+  });
+
+  it("가장 넓은 달력도 오른쪽 끝까지 찍고, 화면보다 커지면 멈춘다", { timeout: 90000 }, async () => {
+    const look = [{ theme: "rpg", mode: "light" }];
+    // 고친 사이트는 오른쪽 끝에 있는 다음 해 버튼의 배경만 다르다.
+    const [usual, painted] = await Promise.all([captureOpen(browser, sites.before, look, "month-range-picker"), captureOpen(browser, sites.after, look, "month-range-picker")]);
+    expect(painted.shots[0].equals(usual.shots[0])).toBe(false);
+    await expect(captureOpen(browser, sites.resized, look, "month-range-picker")).rejects.toThrow("month-range-picker: 뜬 것이 화면보다 커서");
   });
 
   it("늦게 그려지는 대화상자도 다 열린 모습으로 찍는다", { timeout: 90000 }, async () => {
