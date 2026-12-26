@@ -1,13 +1,13 @@
 # 변경 기록
 
-## 다음 버전
+## 0.19.0
 
 ### 고친 것
 
 - 검색되는 `Select`를 열자마자 글자를 치면, 화면이 늦게 그려질 때 먼저 친 글자가 사라지던 것을 고쳤다.
 - 접힌 `Collapsible`, `AccordionTable`의 펼침 행, 모바일의 `Toolbar.Summary` 안으로 Tab이 들어가던 것을 고쳤다.
 - `Accordion`을 펼치자마자 안쪽 입력칸으로 포커스를 옮기면 무시되던 것을 고쳤다.
-- 표의 페이지 이동 줄이 어중간한 폭(기본 테마에서 640~820px쯤)에서 밖으로 넘치던 것을 고쳤다. 번호의 개수를 페이지 입력과 테마의 글꼴까지 셈해 정한다. `Pagination`을 따로 쓸 때도, 내용에 맞춰지는 부모 안에 두거나 옆에 버튼이 생기면 넘치던 것을 함께 고쳤다. 줄이 640~799px일 때는 키보드 안내 버튼에 포커스가 있어도 안내 글을 펼치지 않는다.
+- 표의 페이지 이동 줄이 좁은 화면이나 어중간한 폭(기본 테마에서 640~820px쯤)에서 밖으로 넘치던 것을 고쳤다. 번호의 개수를 페이지 입력과 테마의 글꼴까지 셈해 정한다. `Pagination`을 따로 쓸 때도, 내용에 맞춰지는 부모 안에 두거나 옆에 버튼이 생기면 넘치던 것을 함께 고쳤다. 줄이 640~799px일 때는 키보드 안내 버튼에 포커스가 있어도 안내 글을 펼치지 않는다.
 - `useInfiniteScroll`과 그것을 쓰는 표가, 행이 늘자마자 끝까지 내리면 가끔 다음 행을 부르지 않고 멈추던 것을 고쳤다.
 - `ChatMessageList`가 끊어 내려가는 테마에서 바닥보다 1px쯤 덜 내려갈 수 있던 것을 고쳤다.
 - `AccordionTable`이 `hasPreviousPage`, `hasNextPage`, `showTotalCount`, `enablePageJump`를 받고도 쓰지 않던 것을 고쳤다.
@@ -28,9 +28,9 @@
   `Input`과 `Textarea`의 `onChange(event)`는 그대로다. `Input`에 숫자 `size`와 `inputSize`를 함께 주던 곳은 `size`에 크기 이름을 주고, 폭은 `containerProps`로 정한다.
 - 표 컬럼의 `sortDirection`과 `onSort`를 없앴다. 전부터 읽지 않던 값이라 지우기만 한다. 정렬은 `enableSorting`, `serverSideSorting`, `useTableSort`로 정한다.
 - `AccordionTable`의 `data-ui="table-footer"`가 테두리와 여백이 있는 바깥 상자에서 그 안의 줄로 옮겨졌다. `PaginatedTable`과 같은 자리다. 이 이름표로 테두리나 배경을 바꾸던 앱만 확인한다.
-- `Pagination`의 버튼이 `data-ui="pagination"`의 바로 아래가 아니라 두 칸 안쪽에 있다. `> button`으로 고르던 앱의 CSS만 고친다. `className`으로 준 간격과 정렬은 그대로 듣고, `flex-wrap`은 듣지 않는다.
+- `Pagination`의 버튼이 `data-ui="pagination"`의 바로 아래가 아니라 두 칸 안쪽에 있다. `> button`으로 고르던 앱의 CSS만 `[data-ui="pagination-button"]`으로 고친다. 전체가 1쪽이면 버튼이 전처럼 바로 아래에 있으므로 단계를 세어 고르지 않는다. `className`으로 준 간격과 정렬은 그대로 듣고, `flex-wrap`과 `flex-col`은 듣지 않는다.
 - 글이나 폭 100%인 입력칸처럼 줄어들 수 있는 요소와 나란히 둔 `Pagination`은 전보다 번호가 적게 보일 수 있다. 번호를 먼저 다 보이려면 그 요소에 `flex: 1; min-width: 0`을 준다.
-- `Collapsible` 안쪽의 버튼으로 접으면 포커스가 `body`로 빠진다. 접힌 버튼에 남아 있던 포커스다. 접을 때 앱이 바깥의 요소로 옮긴다.
+- `Collapsible`이나 `AccordionTable`의 펼친 행을 그 안쪽의 버튼으로 접으면 포커스가 `body`로 빠진다. 접힌 버튼에 남아 있던 포커스다. 접을 때 앱이 바깥의 요소로 옮긴다.
 
 ## 0.18.0
 
