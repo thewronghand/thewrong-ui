@@ -53,7 +53,7 @@ createRoot(document.getElementById("root")!).render(
       <Case name="입력 옆"><input aria-label="앱 입력 둘" /><Button>저장</Button></Case>
       <Case name="숫자 라벨"><label><span>수량</span><NumberInput defaultValue={1} min={1} /></label></Case>
       <Case name="비활성 체크박스"><Checkbox.Line label="라벨" disabled /></Case>
-      <Case name="가린 번호"><SegmentedCodeInput aria-label="비밀번호" value="12" onChange={nothing} masked /></Case>
+      <Case name="가린 번호"><SegmentedCodeInput aria-label="비밀번호" value="12" onValueChange={nothing} masked /></Case>
       <Case name="프리셋">
         <ColumnPresetSelector columns={[]} activePreset={2} columnOrder={[]} hiddenColumns={[]} columnWidths={{}} isDirty hasPreset={() => true}
           onApplyPreset={nothing} onSaveActivePreset={() => true} onResetActivePreset={nothing} onColumnOrderChange={nothing} onHiddenColumnsChange={nothing} onSetColumnWidth={nothing} />
@@ -66,19 +66,19 @@ createRoot(document.getElementById("root")!).render(
       {(["box", "line", "big", "hero"] as const).map((variant) => (
         <Case key={variant} name={`오류 ${variant}`}>
           <Input variant={variant} hasError aria-label="오류 입력" defaultValue="값" />
-          <Select variant={variant} hasError aria-label="오류 선택" options={[{ value: "a", label: "가" }]} value="a" onChange={nothing} />
+          <Select variant={variant} hasError aria-label="오류 선택" options={[{ value: "a", label: "가" }]} value="a" onValueChange={nothing} />
         </Case>
       ))}
       <Case name="오류 그 밖">
         <Input variant="box" label="이름" labelMode="floating" hasError defaultValue="값" />
         <Textarea hasError aria-label="오류 긴 글" defaultValue="값" />
         <NumberInput hasError aria-label="오류 숫자" defaultValue={1} />
-        <SegmentedCodeInput hasError aria-label="오류 번호" value="1" onChange={nothing} />
+        <SegmentedCodeInput hasError aria-label="오류 번호" value="1" onValueChange={nothing} />
       </Case>
       <Case name="띄운 라벨">
-        <Select variant="box" label="은행" labelMode="floating" options={OPTIONS} value="a" onChange={nothing} />
-        <Select variant="box" label="지점" labelMode="floating" searchable options={OPTIONS} value="a" onChange={nothing} />
-        <MultiSelect variant="box" label="과일" labelMode="floating" options={OPTIONS} value={["a"]} onChange={nothing} />
+        <Select variant="box" label="은행" labelMode="floating" options={OPTIONS} value="a" onValueChange={nothing} />
+        <Select variant="box" label="지점" labelMode="floating" searchable options={OPTIONS} value="a" onValueChange={nothing} />
+        <MultiSelect variant="box" label="과일" labelMode="floating" options={OPTIONS} value={["a"]} onValueChange={nothing} />
       </Case>
       <Case name="그림자로만 떠 있던 판">
         <ChatMessageList isTyping>{null}</ChatMessageList>

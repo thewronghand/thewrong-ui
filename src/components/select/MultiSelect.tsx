@@ -92,8 +92,6 @@ type MultiSelectBaseProps = Omit<
   value: string[];
   /** 값 변경 콜백. options 순서를 보존한 배열로 전달. */
   onValueChange?: (values: string[]) => void;
-  /** @deprecated `onValueChange`를 쓴다. 인자는 같다. */
-  onChange?: (values: string[]) => void;
   /**
    * 트리거 추가 className.
    *
@@ -160,10 +158,8 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
       options,
       value,
       onValueChange,
-      onChange,
       variant = "box",
-      size,
-      selectSize: deprecatedSize,
+      size: selectSize = "medium",
       label,
       "aria-label": ariaLabel,
       "aria-labelledby": ariaLabelledBy,
@@ -199,7 +195,6 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
   ) {
     const messages = useMessages();
     const placeholder = givenPlaceholder ?? messages.selectPlaceholder;
-    const selectSize = size ?? deprecatedSize ?? "medium";
     const [isOpen, setIsOpen] = useState(false);
     const [activeIndex, setActiveIndex] = useState<number | null>(null);
     const [searchQuery, setSearchQuery] = useState("");
@@ -421,7 +416,6 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
     const triggerId = controlProps.id;
     const emitChange = (next: string[]) => {
       onValueChange?.(next);
-      onChange?.(next);
     };
     const fullText = filled ? formatTrigger(selectedOptions) : "";
     const collapsedText = filled ? (formatCollapsed?.(selectedOptions) ?? messages.selectedCount(selectedOptions.length)) : "";

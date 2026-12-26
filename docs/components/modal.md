@@ -76,8 +76,6 @@ Tab을 누르면 다음 필드로 가고, 패널은 한 바퀴의 마지막에 �
 | `subView` | `ReactNode` |  | 본문을 덮으며 오른쪽에서 들어오는 화면. `ModalSubView`를 넘긴다. 본문의 스크롤 위치와 상관없이 전체를 덮는다. |
 | `className` | `string` |  | 패널 루트에 병합되는 클래스. 인스턴스별로 배경·여백 등을 덮을 때 쓴다. `cn`(tailwind-merge)으로 병합되어 같은 속성은 이 값이 이긴다. 백드롭에는 적용되지 않는다. |
 
-이전 이름(동작하지만 새 코드에는 쓰지 않는다): `isOpen` — `open`을 쓴다. 둘 다 주면 `open`이 우선한다.
-
 ## ModalSubView
 
 모달 본문 위에 우측에서 슬라이드 인 하는 서브뷰.
@@ -175,8 +173,6 @@ base `Modal`로 직접 내려가서 footer/bodyPadded prop을 자유롭게 쓸 �
 | `primaryAction` | `StandardModalAction` |  | 우측 주 액션. 보통 "저장" / "확인" 등. variant 기본 primary. |
 | `secondaryAction` | `StandardModalAction` |  | 우측 보조 액션. 보통 "취소" / "닫기". variant 기본 secondary, appearance 기본 outlined. |
 | `leftAction` | `StandardModalAction` |  | 좌측 보조 액션. 비대칭 footer (예: 좌측 "변경이력", 우측 "닫기/저장")가 필요할 때. 일반 모달에서는 미지정. |
-
-이전 이름(동작하지만 새 코드에는 쓰지 않는다): `isOpen` — `open`을 쓴다. 둘 다 주면 `open`이 우선한다.
 
 ## ModalActions
 

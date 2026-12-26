@@ -102,7 +102,7 @@ export const FieldsetDisabled: Story = {
       <SegmentedControl
         aria-label="기간"
         value="month"
-        onChange={() => {}}
+        onValueChange={() => {}}
         options={[
           { value: "month", label: "월간" },
           { value: "year", label: "연간" },

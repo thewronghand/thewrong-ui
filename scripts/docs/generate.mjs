@@ -11,7 +11,7 @@ const NOTICE = "<!-- npm run docs가 만드는 파일이다. 직접 고치지 �
 
 /** 손으로 쓰는 공통 문서. llms.txt와 CLI에서 이름으로 찾는다. */
 const TOPICS = [
-  { name: "conventions", title: "이름 규칙", summary: "상태·값·크기 prop의 공통 이름과 이전 이름" },
+  { name: "conventions", title: "이름 규칙", summary: "상태·값·크기 prop의 공통 이름과 없앤 이름" },
   { name: "choosing", title: "컴포넌트 고르기", summary: "비슷한 컴포넌트 중 무엇을 쓸지와 지켜야 할 제약" },
   { name: "patterns", title: "화면 구성", summary: "설명 글, 버튼, 재확인, 안내 메시지, 배지, 로딩을 화면에 놓는 기준" },
   { name: "theming", title: "스타일과 테마", summary: "테마 만들기, 토큰 덮어쓰기, 다크 모드, 내장 테마, 내 Tailwind에서 쓰기" },
@@ -41,7 +41,6 @@ const codeCell = (text) => cell(code(text));
 
 function memberTable(members) {
   const rows = members
-    .filter((item) => item.deprecated === undefined)
     .sort((a, b) => Number(b.required) - Number(a.required));
   if (rows.length === 0) return "";
   return [
@@ -55,7 +54,6 @@ function memberTable(members) {
 }
 
 function renderComponent(item) {
-  const deprecated = item.members.filter((member) => member.deprecated !== undefined);
   return [
     `## ${item.name}`,
     item.alias && `\`${item.alias}\`라는 이름으로도 내보낸다.`,
@@ -63,8 +61,6 @@ function renderComponent(item) {
     item.example,
     memberTable(item.members),
     item.extendsNative && "표에 없는 네이티브 HTML 속성도 그대로 전달한다.",
-    deprecated.length > 0 &&
-      `이전 이름(동작하지만 새 코드에는 쓰지 않는다): ${deprecated.map((member) => `${code(member.name)} — ${cell(member.deprecated)}`).join(" / ")}`,
   ];
 }
 

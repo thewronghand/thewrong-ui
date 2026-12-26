@@ -14,7 +14,7 @@ const single = (extra: Record<string, unknown> = {}) =>
       variant: "box",
       options,
       value: "",
-      onChange: () => {},
+      onValueChange: () => {},
       label: "모델",
       id: "t",
       ...extra,
@@ -38,7 +38,7 @@ describe("플로팅 라벨(labelMode) 마크업", () => {
     const noop = () => {};
     const fields = (labelMode?: "floating") => [
       single({ labelMode }),
-      renderToStaticMarkup(createElement(MultiSelect, { variant: "box", options, value: [], onChange: noop, label: "모델", labelMode })),
+      renderToStaticMarkup(createElement(MultiSelect, { variant: "box", options, value: [], onValueChange: noop, label: "모델", labelMode })),
       renderToStaticMarkup(createElement(Input, { variant: "box", value: "", onChange: noop, label: "모델", labelMode })),
     ];
     for (const markup of fields("floating")) expect(markup).toMatch(/data-ui="(input|select)"[^>]* data-floating=""/);
@@ -97,7 +97,7 @@ describe("플로팅 라벨(labelMode) 마크업", () => {
         variant: "box",
         options,
         value: [],
-        onChange: () => {},
+        onValueChange: () => {},
         label: "다중",
         labelMode: "floating",
         placeholder: "고르기",

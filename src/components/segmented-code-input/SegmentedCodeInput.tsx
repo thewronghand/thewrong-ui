@@ -13,8 +13,6 @@ export interface SegmentedCodeInputProps {
   value: string;
   /** 숫자만 남긴 새 값으로 호출한다. */
   onValueChange?: (value: string) => void;
-  /** @deprecated `onValueChange`를 쓴다. 인자는 같다. */
-  onChange?: (value: string) => void;
   /** 자릿수. */
   length?: number;
   /** 오류 색으로 바꾸고 `aria-invalid`를 준다. */
@@ -58,13 +56,12 @@ export interface SegmentedCodeInputProps {
 /**
  * 브라우저의 OTP 자동 완성·붙여넣기는 단일 input에 맡기고,
  * 화면에서는 각 자리를 분리된 슬롯으로 표현한다. 숫자만 허용하며 length는 1 이상의 정수로 지정한다.
- * 값과 onChange는 호출부에서 관리하고, 일회용 코드는 masked={false}로 표시할 수 있다.
+ * 값과 onValueChange는 호출부에서 관리하고, 일회용 코드는 masked={false}로 표시할 수 있다.
  */
 export function SegmentedCodeInput({
   onKeyDown,
   value,
   onValueChange,
-  onChange,
   length = 6,
   hasError = false,
   describedBy,
@@ -85,7 +82,6 @@ export function SegmentedCodeInput({
   });
   const emitChange = (next: string) => {
     onValueChange?.(next);
-    onChange?.(next);
   };
   const inputRef = useRef<HTMLInputElement>(null);
   const [isFocused, setIsFocused] = useState(false);

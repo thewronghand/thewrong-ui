@@ -32,7 +32,7 @@ describe("폼 컨트롤 입력과 fieldset 비활성 상태", () => {
       createElement(TableCheckbox, { checked: false }),
       createElement(Radio.Item, { name: "test", children: "선택" }),
       createElement(SegmentedCodeInput, {
-        id: "code", "aria-label": "인증번호", value: "", onChange: () => {},
+        id: "code", "aria-label": "인증번호", value: "", onValueChange: () => {},
       }),
     ]) {
       const html = renderToStaticMarkup(element);
@@ -47,7 +47,7 @@ describe("폼 컨트롤 입력과 fieldset 비활성 상태", () => {
     const table = renderToStaticMarkup(createElement(TableCheckbox, { checked: false }));
     const toggle = renderToStaticMarkup(createElement(Switch, { label: "전환" }));
     const segments = renderToStaticMarkup(createElement(SegmentedControl, {
-      value: "a", onChange: () => {}, options: [{ value: "a", label: "첫째" }],
+      value: "a", onValueChange: () => {}, options: [{ value: "a", label: "첫째" }],
     }));
     for (const html of [radio, checkbox, table, toggle, segments]) {
       expect(html).toContain("has-[:disabled]:cursor-not-allowed");

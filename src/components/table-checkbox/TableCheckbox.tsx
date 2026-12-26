@@ -13,8 +13,6 @@ interface Props {
   disabled?: boolean;
   /** 누르면 새 선택 여부로 호출한다. */
   onCheckedChange?: (checked: boolean) => void;
-  /** @deprecated `onCheckedChange`를 쓴다. 인자는 같다. */
-  onChange?: (checked: boolean) => void;
   /** 드래그 선택 등 부모가 클릭을 가로챌 때 hit-test를 비활성화한다. */
   pointerEventsNone?: boolean;
   /** 접근성 이름(예: "전체 선택"). */
@@ -35,7 +33,6 @@ export const TableCheckbox = forwardRef<HTMLInputElement, Props>(
       indeterminate = false,
       disabled = false,
       onCheckedChange,
-      onChange,
       pointerEventsNone = false,
       ariaLabel,
       focusOffsetClassName,
@@ -72,10 +69,7 @@ export const TableCheckbox = forwardRef<HTMLInputElement, Props>(
           className="peer absolute inset-0 z-10 m-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
           checked={checked}
           disabled={disabled}
-          onChange={(e) => {
-            onCheckedChange?.(e.target.checked);
-            onChange?.(e.target.checked);
-          }}
+          onChange={(e) => onCheckedChange?.(e.target.checked)}
         />
         <span
           {...slot("table-checkbox", { indeterminate: showIndeterminate })}

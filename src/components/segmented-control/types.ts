@@ -16,8 +16,6 @@ export interface SegmentedControlProps<V extends string> {
   value: V;
   /** 값이 바뀌면 호출됩니다. */
   onValueChange?: (value: V) => void;
-  /** @deprecated `onValueChange`를 쓴다. 인자는 같다. */
-  onChange?: (next: V) => void;
   /** 표시할 옵션 목록. */
   options: readonly SegmentedControlOption<V>[];
   /**

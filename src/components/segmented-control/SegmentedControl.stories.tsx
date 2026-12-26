@@ -20,7 +20,7 @@ const meta = {
   args: {
     "aria-label": "기간",
     value: "month",
-    onChange: () => {},
+    onValueChange: () => {},
     options: [
       { value: "month", label: "월간" },
       { value: "year", label: "연간" },
@@ -36,7 +36,7 @@ export const Default: Story = {
       <SegmentedControl
         aria-label="기간"
         value={value}
-        onChange={setValue}
+        onValueChange={setValue}
         options={[
           { value: "month", label: "월간" },
           { value: "year", label: "연간" },
@@ -52,7 +52,7 @@ export const WithIcons: Story = {
       <SegmentedControl
         aria-label="보기"
         value={value}
-        onChange={setValue}
+        onValueChange={setValue}
         options={[
           { value: "list", label: "목록", icon: <List /> },
           { value: "calendar", label: "달력", icon: <CalendarDays /> },

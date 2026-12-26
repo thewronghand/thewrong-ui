@@ -66,7 +66,7 @@ const KOREAN_TEXT = {
 /** 시간을 숫자로 고정해도 되는 곳과 이유. */
 const FIXED_DURATION = {};
 
-/** 새로 쓰면 안 되는 이전 이름. docs/conventions.md의 표와 같다. */
+/** 쓰지 않기로 한 이름과 대신 쓸 이름. docs/conventions.md 참고. */
 const OLD_NAMES = {
   isOpen: "open",
   isDisabled: "disabled",
@@ -77,10 +77,21 @@ const OLD_NAMES = {
   inputSize: "size",
   selectSize: "size",
   textareaSize: "size",
+  onChange: "onValueChange나 onCheckedChange",
 };
+const OLD_SIZES = { sm: "small", md: "medium", lg: "large" };
 const OLD_NAME_EXCEPTIONS = {
   "date-picker/DatePickerBody.onApply": "적용 버튼을 누른 때를 알리는 내부 화면이다. 값은 DatePicker가 onValueChange로 알린다",
 };
+
+/** 쓰지 않기로 한 이름을 고칠 이름과 함께 돌려준다. 네이티브 이벤트를 받는 onChange는 넘어간다. */
+export function findOldNames({ name, type }) {
+  const problems = [];
+  if (Object.hasOwn(OLD_NAMES, name) && !(name === "onChange" && /Event/.test(type))) problems.push({ old: name, use: OLD_NAMES[name] });
+  if (name === "size")
+    for (const [old, use] of Object.entries(OLD_SIZES)) if (type.includes(`"${old}"`)) problems.push({ old, use });
+  return problems;
+}
 
 function sourceFiles(folder) {
   return readdirSync(folder, { recursive: true })
@@ -244,9 +255,9 @@ export async function findComponentProblems(root = ROOT) {
           `${source}: ${name}에 테마 이름표가 없습니다. src/theme/slots.ts에 등록하고 {...slot("${folder}")}을 {...props} 앞에 펼치세요. 모양이 없는 컴포넌트면 scripts/check-components.mjs의 NO_SLOT에 이유를 적습니다.`,
         );
       for (const member of members) {
-        if (member.deprecated !== undefined) continue;
-        if (Object.hasOwn(OLD_NAMES, member.name) && !isExcepted(OLD_NAME_EXCEPTIONS, `${id}.${member.name}`))
-          problems.push(`${source}: ${name}의 이전 이름 ${member.name} 대신 ${OLD_NAMES[member.name]} 이름을 쓰세요. docs/conventions.md 참고.`);
+        for (const { old, use } of findOldNames(member))
+          if (!isExcepted(OLD_NAME_EXCEPTIONS, `${id}.${member.name}`))
+            problems.push(`${source}: ${name}의 ${old} 대신 ${use} 이름을 쓰세요. docs/conventions.md 참고.`);
         if (["variant", "size"].includes(member.name) && member.default === undefined && !isExcepted(NO_DEFAULT, `${id}.${member.name}`))
           problems.push(`${source}: ${name}의 ${member.name}에 기본값이 없습니다. 구조 분해 기본값이나 @default를 적으세요.`);
       }

@@ -27,7 +27,7 @@ Textarea 컴포넌트. `label`과 `help`는 이름과 설명으로 자동 연결
 
 | 이름 | 타입 | 기본값 | 설명 |
 |---|---|---|---|
-| `size` | `"mini" \| "small" \| "medium" \| "large"` | `'medium'` | 사이즈 — Button/Input/Select와 정렬. |
+| `size` | `"mini" \| "small" \| "medium" \| "large"` | `"medium"` | 사이즈 — Button/Input/Select와 정렬. |
 | `onValueChange` | `(value: string) => void` |  | 값이 바뀌면 새 값을 전달한다. 이벤트가 필요하면 `onChange`를 쓴다. |
 | `label` | `string` |  | 상단 라벨 |
 | `help` | `ReactNode` |  | 하단 도움말 |
@@ -37,8 +37,6 @@ Textarea 컴포넌트. `label`과 `help`는 이름과 설명으로 자동 연결
 | `containerClassName` | `string` | `""` | 컨테이너 추가 클래스 |
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
-
-이전 이름(동작하지만 새 코드에는 쓰지 않는다): `textareaSize` — `size`를 쓴다. 둘 다 주면 `size`가 우선한다.
 
 ## 테마로 바꿀 수 있는 자리
 

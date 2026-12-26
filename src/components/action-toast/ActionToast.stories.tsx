@@ -81,7 +81,7 @@ export const 자동닫기와_직접해제: Story = {
       <>
         <Button onClick={() => setOpen(true)}>모달에서 토스트 확인</Button>
         <Modal
-          isOpen={open}
+          open={open}
           onClose={() => setOpen(false)}
           title="토스트 닫기 경로"
         >

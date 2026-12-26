@@ -37,8 +37,6 @@ export interface EditableTextProps {
   hasError?: boolean;
   /** 입력칸 크기. @default "small" */
   size?: InputSize;
-  /** @deprecated `size`를 쓴다. 둘 다 주면 `size`가 우선한다. */
-  inputSize?: InputSize;
   /** 입력칸 바깥 컨테이너. `Input`과 같이 폭을 `containerProps={{ className: "w-48" }}`로 정한다. */
   containerProps?: InputProps["containerProps"];
   /** 보기 상태 글자(버튼)에 병합한다. 최대 폭·글자 크기·굵기를 정한다(예: `max-w-48 font-bold`). */

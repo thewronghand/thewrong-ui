@@ -34,18 +34,18 @@ const columns: TableColumn<Row>[] = [
   { key: "time", header: "날짜", sortable: true, accessor: () => "같은 날짜", sortValue: (row) => row.time },
 ];
 
-// 화살표 키 단계 검증용 — onChange로 전달된 값을 output으로 노출한다.
+// 화살표 키 단계 검증용 — onValueChange로 전달된 값을 output으로 노출한다.
 function DecimalSteps() {
   const [value, setValue] = useState("5");
   const [calls, setCalls] = useState<string[]>([]);
   return (
     <>
       <DecimalInput variant="box" aria-label="단계" value={value} step={0.5} min={3} max={20}
-        onChange={(next) => { setValue(next); setCalls((prev) => [...prev, next]); }} />
+        onValueChange={(next) => { setValue(next); setCalls((prev) => [...prev, next]); }} />
       <output>{calls.join(",") || "없음"}</output>
-      <DecimalInput variant="box" aria-label="숫자 제어" value={Number(value)} onChange={setValue} />
-      <DecimalInput variant="box" aria-label="경계 표기" value="20.00" max={20} onChange={(next) => setCalls((prev) => [...prev, next])} />
-      <DecimalInput variant="box" aria-label="숫자 아님" value={NaN} onChange={(next) => setCalls((prev) => [...prev, next])} />
+      <DecimalInput variant="box" aria-label="숫자 제어" value={Number(value)} onValueChange={setValue} />
+      <DecimalInput variant="box" aria-label="경계 표기" value="20.00" max={20} onValueChange={(next) => setCalls((prev) => [...prev, next])} />
+      <DecimalInput variant="box" aria-label="숫자 아님" value={NaN} onValueChange={(next) => setCalls((prev) => [...prev, next])} />
       <DecimalInput variant="box" aria-label="비제어" defaultValue="1" />
       <DecimalInput variant="box" aria-label="읽기 전용 단계" defaultValue="1" readOnly />
       <DecimalInput variant="box" aria-label="막은 단계" defaultValue="1" onKeyDown={(event) => event.preventDefault()} />
@@ -71,7 +71,7 @@ function OptionActionSelect({ searchable }: { searchable: boolean }) {
     { value: "g", label: "모두 막힌 항목", disabled: true, action: { label: "설치", icon: "+", onAction: run("모두"), disabled: true } },
   ];
   const label = searchable ? "검색 액션 선택" : "액션 선택";
-  const common = { variant: "box", options, value, onChange: setValue, "aria-label": label } as const;
+  const common = { variant: "box", options, value, onValueChange: setValue, "aria-label": label } as const;
   return (
     <div data-testid={searchable ? "action-search" : "action-plain"}>
       {searchable ? <Select {...common} searchable /> : <Select {...common} />}
@@ -79,7 +79,7 @@ function OptionActionSelect({ searchable }: { searchable: boolean }) {
       <output data-testid="log">{log.join(",") || "없음"}</output>
       {!searchable && (
         // 다른 선택 컴포넌트는 action·status를 무시해야 한다.
-        <MultiSelect variant="box" options={options} value={[]} onChange={() => {}} aria-label="다중 액션 선택" />
+        <MultiSelect variant="box" options={options} value={[]} onValueChange={() => {}} aria-label="다중 액션 선택" />
       )}
     </div>
   );
@@ -93,8 +93,8 @@ function ShrinkSelect() {
   const plainOptions = shrunk ? FRUITS.slice(0, 1) : [...FRUITS, { value: "x", label: "dis", disabled: true }];
   return (
     <div data-testid="shrink">
-      <Select variant="box" searchable options={[...FRUITS, { value: "x", label: "dis", disabled: true }]} value={value} onChange={setValue} aria-label="축소 검색" />
-      <Select variant="box" options={plainOptions} value={value} onChange={setValue} aria-label="축소 일반" />
+      <Select variant="box" searchable options={[...FRUITS, { value: "x", label: "dis", disabled: true }]} value={value} onValueChange={setValue} aria-label="축소 검색" />
+      <Select variant="box" options={plainOptions} value={value} onValueChange={setValue} aria-label="축소 일반" />
       <button type="button" onClick={() => setShrunk(true)}>목록 줄이기</button>
       <button type="button" onClick={() => window.setTimeout(() => setShrunk(true), 400)}>잠시 후 목록 줄이기</button>
       <output data-testid="value">{value || "없음"}</output>
@@ -111,21 +111,21 @@ function FloatingLabelSelects() {
     // 조상 .group: 소비자 레이아웃의 이름 없는 group이 라벨·테두리에 영향을 주지 않는지 확인용.
     <div data-testid="floating" className="group flex w-64 flex-col gap-6 p-4">
       <input aria-label="조상 그룹 입력" />
-      <Select variant="box" label="보컬 모델" labelMode="floating" placeholder="모델 선택" options={FRUITS} value={value} onChange={setValue} />
-      <Select variant="box" searchable label="검색 모델" labelMode="floating" placeholder="검색" options={FRUITS} value={searchValue} onChange={setSearchValue} />
-      <Select variant="box" disabled label="비활성 모델" labelMode="floating" options={FRUITS} value="apple" onChange={() => {}} />
-      <Select variant="box" disabled floatingLabelFilled label="채움 모델" labelMode="floating" options={FRUITS} value="apple" onChange={() => {}} />
-      <Select variant="line" label="라인 모델" labelMode="floating" labelOption="sustain" options={FRUITS} value="" onChange={() => {}} />
-      <Select variant="box" label="슬롯과 함께 쓰는 아주 긴 플로팅 라벨 텍스트" labelMode="floating" suffix="단위" trailingIcon={<span>★</span>} badge={<span>NEW</span>} options={FRUITS} value="" onChange={() => {}} />
-      <Select variant="box" searchable label="검색 슬롯과 함께 쓰는 아주 긴 플로팅 라벨 텍스트" labelMode="floating" suffix="단위" badge={<span>NEW</span>} options={FRUITS} value="" onChange={() => {}} />
-      <MultiSelect variant="box" label="다중 모델" labelMode="floating" placeholder="여러 개 선택" options={FRUITS} value={multi} onChange={setMulti} />
+      <Select variant="box" label="보컬 모델" labelMode="floating" placeholder="모델 선택" options={FRUITS} value={value} onValueChange={setValue} />
+      <Select variant="box" searchable label="검색 모델" labelMode="floating" placeholder="검색" options={FRUITS} value={searchValue} onValueChange={setSearchValue} />
+      <Select variant="box" disabled label="비활성 모델" labelMode="floating" options={FRUITS} value="apple" onValueChange={() => {}} />
+      <Select variant="box" disabled floatingLabelFilled label="채움 모델" labelMode="floating" options={FRUITS} value="apple" onValueChange={() => {}} />
+      <Select variant="line" label="라인 모델" labelMode="floating" labelOption="sustain" options={FRUITS} value="" onValueChange={() => {}} />
+      <Select variant="box" label="슬롯과 함께 쓰는 아주 긴 플로팅 라벨 텍스트" labelMode="floating" suffix="단위" trailingIcon={<span>★</span>} badge={<span>NEW</span>} options={FRUITS} value="" onValueChange={() => {}} />
+      <Select variant="box" searchable label="검색 슬롯과 함께 쓰는 아주 긴 플로팅 라벨 텍스트" labelMode="floating" suffix="단위" badge={<span>NEW</span>} options={FRUITS} value="" onValueChange={() => {}} />
+      <MultiSelect variant="box" label="다중 모델" labelMode="floating" placeholder="여러 개 선택" options={FRUITS} value={multi} onValueChange={setMulti} />
       <Input variant="box" label="입력 모델" labelMode="floating" placeholder="이름 입력" />
       <Input variant="box" label="금액" labelMode="floating" prefix="₩" />
       <Input variant="box" label="슬롯과 함께 쓰는 아주 긴 입력 플로팅 라벨" labelMode="floating" prefix="₩" suffix="원" badge={<span>NEW</span>} />
       {/* 소비자가 라벨 여백 토큰을 바꾼 상태 — 쉬는 라벨 상한도 같은 변수를 따라야 슬롯과 안 겹친다. */}
       <div style={{ "--spacing-control-pad-mini": "4px" } as CSSProperties} className="flex flex-col gap-6">
-        <Select variant="box" label="여백 토큰을 바꾼 아주 긴 플로팅 라벨 텍스트" labelMode="floating" suffix="단위" trailingIcon={<span>★</span>} badge={<span>NEW</span>} options={FRUITS} value="" onChange={() => {}} />
-        <Select variant="box" searchable label="여백 토큰을 바꾼 검색 아주 긴 플로팅 라벨 텍스트" labelMode="floating" suffix="단위" badge={<span>NEW</span>} options={FRUITS} value="" onChange={() => {}} />
+        <Select variant="box" label="여백 토큰을 바꾼 아주 긴 플로팅 라벨 텍스트" labelMode="floating" suffix="단위" trailingIcon={<span>★</span>} badge={<span>NEW</span>} options={FRUITS} value="" onValueChange={() => {}} />
+        <Select variant="box" searchable label="여백 토큰을 바꾼 검색 아주 긴 플로팅 라벨 텍스트" labelMode="floating" suffix="단위" badge={<span>NEW</span>} options={FRUITS} value="" onValueChange={() => {}} />
       </div>
       <output data-testid="floating-value">{value || "없음"}</output>
     </div>
@@ -228,7 +228,7 @@ function EditableTexts() {
       <button type="button" onClick={() => setControlled(true)}>밖에서 열기</button>
       <button type="button" onFocus={() => note("닫기 초점")} onMouseDown={(event) => event.preventDefault()} onClick={() => setControlled(false)}>밖에서 닫기</button>
       <button type="button" onClick={() => setModalOpen(true)}>편집 모달 열기</button>
-      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="편집 모달">
+      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title="편집 모달">
         <EditableText aria-label="모달 곡" value="모달 제목" onCommit={() => note("모달")} />
       </Modal>
       <output data-testid="editable-log">{log.join(",")}</output>
@@ -244,23 +244,23 @@ function PreselectedSelects() {
   const [remote, setRemote] = useState(false);
   return (
     <>
-      <Select variant="box" searchable options={FRUITS} value="cherry" onChange={() => {}} onSearchChange={remote ? () => {} : undefined} aria-label="검색을 나중에 켜는 칸" />
+      <Select variant="box" searchable options={FRUITS} value="cherry" onValueChange={() => {}} onSearchChange={remote ? () => {} : undefined} aria-label="검색을 나중에 켜는 칸" />
       {/* 포커스를 옮기지 않고 누른다. */}
       <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => setRemote(true)}>검색 켜기</button>
-      <Select variant="box" clearable options={FRUITS} value={plain} onChange={setPlain} aria-label="고른 일반" />
-      <Select variant="box" searchable clearable options={FRUITS} value={search} onChange={setSearch} aria-label="고른 검색" />
+      <Select variant="box" clearable options={FRUITS} value={plain} onValueChange={setPlain} aria-label="고른 일반" />
+      <Select variant="box" searchable clearable options={FRUITS} value={search} onValueChange={setSearch} aria-label="고른 검색" />
       <Select
         variant="box"
         options={FRUITS.map((option) => ({ ...option, disabled: option.value === "cherry" }))}
         value="cherry"
-        onChange={() => {}}
+        onValueChange={() => {}}
         aria-label="고른 비활성"
       />
       <Select
         variant="box"
         options={Array.from({ length: 40 }, (_, index) => ({ value: String(index), label: `${index}번` }))}
         value="30"
-        onChange={() => {}}
+        onValueChange={() => {}}
         aria-label="고른 긴 목록"
       />
       <output data-testid="preselected-plain">{plain}</output>
@@ -280,17 +280,17 @@ function ChangingSelects() {
   const [tailPages, setTailPages] = useState(1);
   return (
     <>
-      <Select variant="box" options={options} value={value} onChange={setValue} aria-label="늘어나는 일반" />
+      <Select variant="box" options={options} value={value} onValueChange={setValue} aria-label="늘어나는 일반" />
       <button type="button" onClick={() => setOptions([{ value: "new", label: "new" }, ...FRUITS])}>앞에 추가</button>
       <output data-testid="changing-value">{value}</output>
-      <Select variant="box" searchable options={late} value={lateValue} onChange={setLateValue} onSearchChange={() => {}} aria-label="늦게 오는 검색" />
+      <Select variant="box" searchable options={late} value={lateValue} onValueChange={setLateValue} onSearchChange={() => {}} aria-label="늦게 오는 검색" />
       <button type="button" onClick={() => setLate(FRUITS)}>옵션 도착</button>
       <output data-testid="late-value">{lateValue}</output>
-      <Select variant="box" searchable options={pagedOptions(pages)} value="30" onChange={() => {}} onSearchChange={() => {}}
+      <Select variant="box" searchable options={pagedOptions(pages)} value="30" onValueChange={() => {}} onSearchChange={() => {}}
         hasMore={pages < 5} onLoadMore={() => setPages((old) => old + 1)} aria-label="이어 받는 목록" />
       <output data-testid="paged-pages">{pages}</output>
       {/* 고른 값을 아직 못 받아 호출부가 목록 맨 뒤에 보존한다. */}
-      <Select variant="box" searchable options={[...pagedOptions(tailPages), { value: "150", label: "150번" }]} value="150" onChange={() => {}} onSearchChange={() => {}}
+      <Select variant="box" searchable options={[...pagedOptions(tailPages), { value: "150", label: "150번" }]} value="150" onValueChange={() => {}} onSearchChange={() => {}}
         hasMore={tailPages < 6} onLoadMore={() => setTailPages((old) => old + 1)} aria-label="뒤에 보존한 목록" />
       <output data-testid="tail-pages">{tailPages}</output>
     </>
@@ -304,7 +304,7 @@ function SelectOpensModal({ searchable = false }: { searchable?: boolean }) {
   const name = searchable ? "검색해서 모달 열기" : "골라서 모달 열기";
   return (
     <>
-      <Select variant="box" searchable={searchable} options={FRUITS} value={value} onChange={(next) => { setValue(next); setPending(next); }} aria-label={name} />
+      <Select variant="box" searchable={searchable} options={FRUITS} value={value} onValueChange={(next) => { setValue(next); setPending(next); }} aria-label={name} />
       <Modal open={pending !== null} onOpenChange={() => setPending(null)} title={`${name} 확인`}>
         <input aria-label="메모" />
       </Modal>
@@ -322,8 +322,8 @@ function App() {
       <section aria-label="기본"><Tabs items={items} aria-label="기본 탭" /></section>
       <section aria-label="폭">
         <Slider aria-label="슬라이더" className="w-32" />
-        <Select variant="box" options={[]} value="" onChange={() => {}} aria-label="단일" containerProps={{ id: "single-width", className: "w-40" }} />
-        <MultiSelect variant="box" options={[]} value={[]} onChange={() => {}} aria-label="다중" containerProps={{ id: "multi-width", className: "w-40" }} />
+        <Select variant="box" options={[]} value="" onValueChange={() => {}} aria-label="단일" containerProps={{ id: "single-width", className: "w-40" }} />
+        <MultiSelect variant="box" options={[]} value={[]} onValueChange={() => {}} aria-label="다중" containerProps={{ id: "multi-width", className: "w-40" }} />
         <Input variant="box" aria-label="입력" containerProps={{ id: "input-width", className: "w-40 marker" }} />
         <Input variant="box" aria-label="기본 폭 입력" containerProps={{ id: "input-default", className: "marker" }} />
       </section>
@@ -385,7 +385,7 @@ function App() {
         <Button>기본 띠</Button>
         <Button style={{ "--tw-ring-offset-color": "var(--color-bg-page)" } as CSSProperties}>페이지색 띠</Button>
         <Stepper steps={[{ id: "one", label: "첫 단계" }, { id: "two", label: "다음 단계", skipped: true }]} currentStep={0} allowNonLinear onStepChange={() => {}} />
-        <SegmentedCodeInput id="focus-code" aria-label="포커스 코드" value="" onChange={() => {}} />
+        <SegmentedCodeInput id="focus-code" aria-label="포커스 코드" value="" onValueChange={() => {}} />
         <PageJumpInput currentPage={1} totalPages={3} onPageChange={() => {}} />
         <KeyboardNavButton onKeyDown={() => {}} />
         <ColumnSettingsTable columns={columns} columnOrder={["name", "time"]} hiddenColumns={[]} columnWidths={{}} num="1" onOrderChange={() => {}} onHiddenChange={() => {}} onSetColumnWidth={() => {}} onSave={() => {}} onReset={() => {}} />

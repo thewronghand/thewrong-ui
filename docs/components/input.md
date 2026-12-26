@@ -39,7 +39,7 @@ Input 컴포넌트
 | `defaultValue` | `InputValue` |  | 기본값 |
 | `onValueChange` | `(value: string) => void` |  | 값이 바뀌면 새 값을 문자열로 전달한다. `format`을 쓰면 포맷을 벗긴 원본 값이다. 이벤트가 필요하면 `onChange`를 쓴다. |
 | `variant` | `"box" \| "line" \| "big" \| "hero"` | `"box"` | 텍스트 필드의 모양 |
-| `size` | `number \| "small" \| "mini" \| "medium" \| "large"` | `'medium'` | 사이즈 — box variant에서만 동작. 숫자를 주면 네이티브 `size`(글자 수 폭) 속성으로 전달한다. |
+| `size` | `number \| "small" \| "mini" \| "medium" \| "large"` | `"medium"` | 사이즈 — box variant에서만 동작. 숫자를 주면 네이티브 `size`(글자 수 폭) 속성으로 전달하고 모양은 medium이다. |
 | `label` | `string` |  | 텍스트 필드의 상단의 라벨 |
 | `labelOption` | `"appear" \| "sustain"` | `"appear"` | label 표시 방식 'appear': value가 있을 때만 label이 보여요 'sustain': 항상 label이 보여요 |
 | `labelMode` | `"floating"` |  | 라벨 모드. `"floating"`이면 라벨이 입력 칸 안(placeholder 자리)에 있다가 값이 있거나 포커스되면 위 테두리의 노치(테두리가 끊긴 틈)로 작게 떠오른다. 필드 위 라벨 줄이 없어 세로 공간을 아낀다. - 이 모드에서는 `labelOption`을 보지 않는다. 라벨은 `<label for>`로 input에 연결된다(`id`가 없으면 자동 생성). - 라벨이 placeholder 자리를 대신하므로 placeholder는 포커스됐고 값이 없을 때만 보인다. - 쉬는 라벨은 입력 칸 안에 놓여 prefix 뒤에서 시작하고 suffix·trailingIcon·clearable·badge와 겹치지 않는다(넘치면 말줄임). - 노치는 테두리를 끊어 만들므로 필드 바깥 배경색과 무관하다. - **box variant 전용** — line/big/hero는 테두리 모양이 달라 무시하고 `labelOption`대로 그린다. - 떠오른 라벨은 노치가 위 테두리에 걸치므로 필드 위로 약 7px(라벨 줄 상자 기준) 나온다. `overflow-hidden` 부모 안에 두면 잘리므로 필드 위에 그만큼 여백(예: 부모 `pt-2`)을 둔다. - readOnly 분기는 없다 — box variant에 readOnly 전용 스타일이 없어서 `readOnly` input도 일반 필드와 같은 규칙 (포커스·값이면 떠오름, 같은 라벨 색)으로 그린다. |
@@ -48,15 +48,13 @@ Input 컴포넌트
 | `hasError` | `boolean` | `false` | 텍스트 필드의 에러 여부 |
 | `suffix` | `string` |  | 입력 필드 뒤에 표시될 텍스트 (예: "원", "%"). 우측 슬롯의 가장 좌측. |
 | `trailingIcon` | `ReactNode` |  | 우측 트레일링 아이콘 (lucide-react 등). suffix 다음, clearable 앞에 위치. |
-| `clearable` | `boolean` | `false` | 값이 있을 때 우측에 X 버튼(CircleX)을 노출. 클릭 시 onChange로 빈 값을 emit. disabled 또는 readOnly에서는 노출하지 않는다. trailingIcon 다음, badge 앞에 위치. |
+| `clearable` | `boolean` | `false` | 값이 있을 때 우측에 X 버튼(CircleX)을 노출. 누르면 값을 비우고 알린다. disabled 또는 readOnly에서는 노출하지 않는다. trailingIcon 다음, badge 앞에 위치. |
 | `badge` | `ReactNode` |  | 우측 가장 끝에 표시할 뱃지/라벨 ReactNode. 단위 표시나 상태 라벨용. |
 | `format` | `InputFormat` |  | 금액, 휴대폰번호 등 특정 형식으로 변환해요 |
 | `containerProps` | `Omit<DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref">` |  | 컨테이너의 추가 props. className이 있으면 기본 w-full을 유지하며 병합하고 충돌하는 폭 유틸은 전달한 값으로 바꾼다. 이전에는 className을 전달하면 기본 컨테이너 클래스가 모두 대체됐다. |
 | `containerRef` | `Ref<HTMLDivElement>` |  | 컨테이너의 ref |
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
-
-이전 이름(동작하지만 새 코드에는 쓰지 않는다): `inputSize` — `size`를 쓴다. 둘 다 주면 `size`가 우선한다.
 
 ## PasswordInput
 
@@ -70,9 +68,9 @@ Input 컴포넌트
 | `value` | `InputValue` |  | 입력값 |
 | `onValueChange` | `(value: string) => void` |  | 값이 바뀌면 새 값을 문자열로 전달한다. `format`을 쓰면 포맷을 벗긴 원본 값이다. 이벤트가 필요하면 `onChange`를 쓴다. |
 | `variant` | `"big" \| "line" \| "box" \| "hero"` | `"box"` | 텍스트 필드의 모양 |
-| `size` | `number \| "small" \| "mini" \| "medium" \| "large"` | `'medium'` | 사이즈 — box variant에서만 동작. 숫자를 주면 네이티브 `size`(글자 수 폭) 속성으로 전달한다. |
+| `size` | `number \| "small" \| "mini" \| "medium" \| "large"` | `'medium'` | 사이즈 — box variant에서만 동작. 숫자를 주면 네이티브 `size`(글자 수 폭) 속성으로 전달하고 모양은 medium이다. |
 | `hasError` | `boolean` | `false` | 텍스트 필드의 에러 여부 |
-| `clearable` | `boolean` | `false` | 값이 있을 때 우측에 X 버튼(CircleX)을 노출. 클릭 시 onChange로 빈 값을 emit. disabled 또는 readOnly에서는 노출하지 않는다. trailingIcon 다음, badge 앞에 위치. |
+| `clearable` | `boolean` | `false` | 값이 있을 때 우측에 X 버튼(CircleX)을 노출. 누르면 값을 비우고 알린다. disabled 또는 readOnly에서는 노출하지 않는다. trailingIcon 다음, badge 앞에 위치. |
 | `badge` | `ReactNode` |  | 우측 가장 끝에 표시할 뱃지/라벨 ReactNode. 단위 표시나 상태 라벨용. |
 | `help` | `ReactNode` |  | 텍스트 필드의 하단의 도움말 |
 | `containerProps` | `Omit<DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref">` |  | 컨테이너의 추가 props. className이 있으면 기본 w-full을 유지하며 병합하고 충돌하는 폭 유틸은 전달한 값으로 바꾼다. 이전에는 className을 전달하면 기본 컨테이너 클래스가 모두 대체됐다. |
@@ -84,8 +82,6 @@ Input 컴포넌트
 | `containerRef` | `Ref<HTMLDivElement>` |  | 컨테이너의 ref |
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
-
-이전 이름(동작하지만 새 코드에는 쓰지 않는다): `inputSize` — `size`를 쓴다. 둘 다 주면 `size`가 우선한다.
 
 ## DecimalInput
 
@@ -104,16 +100,16 @@ decimalPlaces보다 긴 제어 값은 이때 그 자릿수로 잘린다.
 | `onValueChange` | `(value: string) => void` |  | 유효한 값이 되면 문자열로 전달한다. |
 | `decimalPlaces` | `number` | `2` | 허용할 소수 자릿수. 0 이상의 유한한 정수로 지정한다. 기본 2. |
 | `allowNegative` | `boolean` | `false` | 음수 입력 허용. 기본 false. |
-| `emitEmpty` | `boolean` | `false` | 빈 값을 onChange로 전달할지 여부. 기본 false. |
+| `emitEmpty` | `boolean` | `false` | 빈 값을 onValueChange로 전달할지 여부. 기본 false. |
 | `min` | `number` |  | 허용할 최솟값. |
 | `max` | `number` |  | 허용할 최댓값. |
 | `step` | `number` | `1` | ↑·↓ 키로 더하고 빼는 단위. Shift와 함께 누르면 10배. `decimalPlaces` 자릿수로 나타낼 수 있는 양수로 지정한다. 더 작은 단위는 버려져 값이 바뀌지 않는다. 기본 1. |
 | `label` | `string` |  | 텍스트 필드의 상단의 라벨 |
 | `variant` | `"big" \| "line" \| "box" \| "hero"` | `"box"` | 텍스트 필드의 모양 |
-| `size` | `number \| "small" \| "mini" \| "medium" \| "large"` | `'medium'` | 사이즈 — box variant에서만 동작. 숫자를 주면 네이티브 `size`(글자 수 폭) 속성으로 전달한다. |
+| `size` | `number \| "small" \| "mini" \| "medium" \| "large"` | `'medium'` | 사이즈 — box variant에서만 동작. 숫자를 주면 네이티브 `size`(글자 수 폭) 속성으로 전달하고 모양은 medium이다. |
 | `trailingIcon` | `ReactNode` |  | 우측 트레일링 아이콘 (lucide-react 등). suffix 다음, clearable 앞에 위치. |
 | `hasError` | `boolean` | `false` | 텍스트 필드의 에러 여부 |
-| `clearable` | `boolean` | `false` | 값이 있을 때 우측에 X 버튼(CircleX)을 노출. 클릭 시 onChange로 빈 값을 emit. disabled 또는 readOnly에서는 노출하지 않는다. trailingIcon 다음, badge 앞에 위치. |
+| `clearable` | `boolean` | `false` | 값이 있을 때 우측에 X 버튼(CircleX)을 노출. 누르면 값을 비우고 알린다. disabled 또는 readOnly에서는 노출하지 않는다. trailingIcon 다음, badge 앞에 위치. |
 | `badge` | `ReactNode` |  | 우측 가장 끝에 표시할 뱃지/라벨 ReactNode. 단위 표시나 상태 라벨용. |
 | `help` | `ReactNode` |  | 텍스트 필드의 하단의 도움말 |
 | `containerProps` | `Omit<DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref">` |  | 컨테이너의 추가 props. className이 있으면 기본 w-full을 유지하며 병합하고 충돌하는 폭 유틸은 전달한 값으로 바꾼다. 이전에는 className을 전달하면 기본 컨테이너 클래스가 모두 대체됐다. |
@@ -125,8 +121,6 @@ decimalPlaces보다 긴 제어 값은 이때 그 자릿수로 잘린다.
 | `containerRef` | `Ref<HTMLDivElement>` |  | 컨테이너의 ref |
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
-
-이전 이름(동작하지만 새 코드에는 쓰지 않는다): `onChange` — `onValueChange`를 쓴다. 둘 다 주면 둘 다 불린다. / `inputSize` — `size`를 쓴다. 둘 다 주면 `size`가 우선한다.
 
 ## 테마로 바꿀 수 있는 자리
 

@@ -29,7 +29,7 @@ describe("이관한 컴포넌트의 정적 마크업", () => {
       createElement(SegmentedControl, {
         "aria-label": "기간",
         value: "a",
-        onChange: () => {},
+        onValueChange: () => {},
         options: [
           { value: "a", label: "첫째" },
           { value: "b", label: "둘째", disabled: true },

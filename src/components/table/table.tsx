@@ -426,7 +426,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
     };
 
     // 드래그 다중 선택은 안정 식별자(getRowId)가 있을 때만 활성 — 인덱스 기반은 데이터 변경에 취약.
-    // getRowId가 없으면 클릭 단건 선택만 동작 (드래그 hook은 no-op, 체크박스는 자체 onChange로 폴백).
+    // getRowId가 없으면 클릭 단건 선택만 동작 (드래그 hook은 no-op, 체크박스는 자체 onCheckedChange로 폴백).
     const dragSelectionEnabled =
       enableRowSelection && !!onRowSelect && !!getRowId;
     const dragSelection = useTableDragSelection({
@@ -560,7 +560,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
                         <div className="flex items-center justify-center">
                           <TableCheckbox
                             checked={isAllSelected}
-                            onChange={() => handleSelectAll()}
+                            onCheckedChange={() => handleSelectAll()}
                             ariaLabel={messages.selectAll}
                             focusOffsetClassName="ring-offset-bg-table-header"
                           />
@@ -770,7 +770,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps<unknown>>(
                             <div className="flex items-center justify-center">
                               <TableCheckbox
                                 checked={isSelected}
-                                onChange={(checked) =>
+                                onCheckedChange={(checked) =>
                                   onRowSelect?.(row, checked)
                                 }
                                 pointerEventsNone={dragSelectionEnabled}

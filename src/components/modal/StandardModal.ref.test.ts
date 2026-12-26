@@ -21,7 +21,7 @@ describe("StandardModal 액션 ref", () => {
     });
     renderToStaticMarkup(
       createElement(StandardModal, {
-        isOpen: true,
+        open: true,
         onClose: () => {},
         children: "본문",
         primaryAction: action("저장", primary),

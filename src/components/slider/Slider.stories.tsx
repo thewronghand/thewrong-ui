@@ -76,7 +76,7 @@ export const VolumeWithDecimalInput: Story = {
       <div className="grid w-72 gap-3">
         <label htmlFor="volume-slider">음량 {volume} dB</label>
         <Slider id="volume-slider" min={-30} max={6} step={0.5} value={volume} onValueChange={setVolume} formatValue={(value) => `${value} 데시벨`} />
-        <DecimalInput variant="box" value={volume} min={-30} max={6} decimalPlaces={1} allowNegative aria-label="음량 숫자 입력" onChange={(value) => setVolume(normalizeSliderValue(Number(value), -30, 6, 0.5))} />
+        <DecimalInput variant="box" value={volume} min={-30} max={6} decimalPlaces={1} allowNegative aria-label="음량 숫자 입력" onValueChange={(value) => setVolume(normalizeSliderValue(Number(value), -30, 6, 0.5))} />
       </div>
     );
   },

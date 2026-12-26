@@ -85,8 +85,6 @@ import { Select, MultiSelect } from "@thewrong/ui/select";
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
 
-이전 이름(동작하지만 새 코드에는 쓰지 않는다): `selectSize` — `size`를 쓴다. 둘 다 주면 `size`가 우선한다. / `onChange` — `onValueChange`를 쓴다. 인자는 같다.
-
 ## MultiSelect
 
 다중 선택 Select. 옵션 리스트에 체크박스를 표시하고 토글 방식으로 동작.
@@ -135,8 +133,6 @@ import { Select, MultiSelect } from "@thewrong/ui/select";
 | `isSearchLoading` | `boolean` | `false` | 외부 검색 로딩 상태. 패널 검색 input 옆 LoadingDots. |
 
 표에 없는 네이티브 HTML 속성도 그대로 전달한다.
-
-이전 이름(동작하지만 새 코드에는 쓰지 않는다): `selectSize` — `size`를 쓴다. 둘 다 주면 `size`가 우선한다. / `onChange` — `onValueChange`를 쓴다. 인자는 같다.
 
 ## 테마로 바꿀 수 있는 자리
 

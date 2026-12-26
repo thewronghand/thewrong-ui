@@ -103,7 +103,6 @@ export function createApiReader(root, peerNames) {
       required: !(symbol.flags & ts.SymbolFlags.Optional),
       description: docOf(symbol),
       default: tagOf(symbol, "default"),
-      deprecated: tagOf(symbol, "deprecated"),
     };
   }
 

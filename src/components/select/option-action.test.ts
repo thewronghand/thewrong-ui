@@ -50,7 +50,7 @@ describe("Select 항목 액션 키보드 탐색", () => {
         variant: "box",
         options,
         value: "",
-        onChange: () => {},
+        onValueChange: () => {},
         "aria-label": "모델",
       }),
     );

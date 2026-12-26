@@ -59,7 +59,7 @@ export const 기본: Story = {
         variant="box"
         options={FRUITS}
         value={value}
-        onChange={setValue}
+        onValueChange={setValue}
         placeholder="과일 선택"
       />
     );
@@ -76,10 +76,10 @@ export const 사이즈: Story = {
           <MultiSelect
             key={s}
             variant="box"
-            selectSize={s}
+            size={s}
             options={FRUITS}
             value={v}
-            onChange={setV}
+            onValueChange={setV}
             placeholder={s}
             labelOption="sustain"
             label={s}
@@ -96,10 +96,10 @@ export const 상태별: Story = {
     const [v, setV] = useState<string[]>(["cherry", "grape"]);
     return (
       <div className="flex flex-col gap-3">
-        <MultiSelect variant="box" options={FRUITS} value={[]} onChange={() => {}} placeholder="default" labelOption="sustain" label="default" />
-        <MultiSelect variant="box" options={FRUITS} value={v} onChange={setV} labelOption="sustain" label="filled" />
-        <MultiSelect variant="box" options={FRUITS} value={["apple"]} onChange={() => {}} hasError help="최소 1개를 선택해주세요" labelOption="sustain" label="error" />
-        <MultiSelect variant="box" options={FRUITS} value={["banana"]} onChange={() => {}} disabled labelOption="sustain" label="disabled" />
+        <MultiSelect variant="box" options={FRUITS} value={[]} onValueChange={() => {}} placeholder="default" labelOption="sustain" label="default" />
+        <MultiSelect variant="box" options={FRUITS} value={v} onValueChange={setV} labelOption="sustain" label="filled" />
+        <MultiSelect variant="box" options={FRUITS} value={["apple"]} onValueChange={() => {}} hasError help="최소 1개를 선택해주세요" labelOption="sustain" label="error" />
+        <MultiSelect variant="box" options={FRUITS} value={["banana"]} onValueChange={() => {}} disabled labelOption="sustain" label="disabled" />
       </div>
     );
   },
@@ -113,8 +113,8 @@ export const 자동_collapse: Story = {
     const [v, setV] = useState<string[]>(["apple", "banana", "cherry", "grape", "melon"]);
     return (
       <div className="flex flex-col gap-4">
-        <MultiSelect variant="box" options={FRUITS} value={v} onChange={setV} labelOption="sustain" label="자동 collapse (기본)" />
-        <MultiSelect variant="box" options={FRUITS} value={v} onChange={setV} disableAutoCollapse labelOption="sustain" label="항상 풀 텍스트 (disableAutoCollapse)" />
+        <MultiSelect variant="box" options={FRUITS} value={v} onValueChange={setV} labelOption="sustain" label="자동 collapse (기본)" />
+        <MultiSelect variant="box" options={FRUITS} value={v} onValueChange={setV} disableAutoCollapse labelOption="sustain" label="항상 풀 텍스트 (disableAutoCollapse)" />
       </div>
     );
   },
@@ -134,7 +134,7 @@ export const 옵션_description_trailing: Story = {
         variant="box"
         options={accounts}
         value={v}
-        onChange={setV}
+        onValueChange={setV}
         placeholder="계좌 선택"
         labelOption="sustain"
         label="대상 계좌"
@@ -157,7 +157,7 @@ export const Searchable: Story = {
         searchable
         options={many}
         value={v}
-        onChange={setV}
+        onValueChange={setV}
         placeholder="검색해서 다중 선택"
         searchPlaceholder="지역 검색..."
         labelOption="sustain"
@@ -177,7 +177,7 @@ export const 전체선택: Story = {
         showSelectAll
         options={FRUITS}
         value={v}
-        onChange={setV}
+        onValueChange={setV}
         placeholder="전체 선택 가능"
         labelOption="sustain"
         label="과일"
@@ -193,7 +193,7 @@ export const AccessibilityName: Story = {
   },
   render: () => {
     const [value, setValue] = useState<string[]>([]);
-    return <MultiSelect variant="box" options={FRUITS} value={value} onChange={setValue} label="시각 라벨" labelOption="sustain" aria-label="시각 라벨 좋아하는 과일" />;
+    return <MultiSelect variant="box" options={FRUITS} value={value} onValueChange={setValue} label="시각 라벨" labelOption="sustain" aria-label="시각 라벨 좋아하는 과일" />;
   },
 };
 
@@ -218,7 +218,7 @@ export const 플로팅_라벨: Story = {
           placeholder="과일 선택"
           options={FRUITS}
           value={value}
-          onChange={setValue}
+          onValueChange={setValue}
         />
         <MultiSelect
           variant="box"
@@ -226,7 +226,7 @@ export const 플로팅_라벨: Story = {
           labelMode="floating"
           options={FRUITS}
           value={filled}
-          onChange={setFilled}
+          onValueChange={setFilled}
         />
       </div>
     );

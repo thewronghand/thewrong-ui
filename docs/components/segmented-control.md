@@ -51,8 +51,6 @@ import { SegmentedControl } from "@thewrong/ui/segmented-control";
 | `disabled` | `boolean` |  | 전체 컨트롤을 비활성화합니다. |
 | `className` | `string` |  | 컨테이너에 추가할 클래스. |
 
-이전 이름(동작하지만 새 코드에는 쓰지 않는다): `onChange` — `onValueChange`를 쓴다. 인자는 같다.
-
 ## 테마로 바꿀 수 있는 자리
 
 | 이름 | 조건 |

@@ -6,7 +6,7 @@
 <SegmentedControl
   aria-label="조회 기간"
   value={range}
-  onChange={setRange}
+  onValueChange={setRange}
   options={[
     { value: "7d", label: "7일" },
     { value: "30d", label: "30일" },
@@ -23,7 +23,7 @@ indicator 없이 흰 바탕+테두리 컨테이너 안에서 칸이 폭을 균�
 - 내부에 `role="radiogroup"`과 각 옵션마다 sr-only `<input type="radio">`를
   렌더해 네이티브 radio semantics(방향키 roving focus, Space 선택,
   스크린리더 announcement)를 그대로 제공한다.
-- 선택 상태는 `value`/`onChange`로 controlled 소유한다.
+- 선택 상태는 `value`/`onValueChange`로 controlled 소유한다.
 - `name`을 지정하지 않으면 `useId()`로 생성한 고유 값을 각 input의 `name`에
   부여한다 — 같은 페이지에 여러 SegmentedControl을 둬도 충돌하지 않는다.
 - 그룹 접근성 라벨은 `aria-label` 또는 `aria-labelledby`로 전달한다.
@@ -39,9 +39,9 @@ indicator 없이 흰 바탕+테두리 컨테이너 안에서 칸이 폭을 균�
 
 ## 제네릭
 
-`value`/`onChange`/`options`는 문자열 리터럴 유니온 `V`로 타입을 보존한다.
+`value`/`onValueChange`/`options`는 문자열 리터럴 유니온 `V`로 타입을 보존한다.
 
 ```tsx
 type Period = "month" | "year";
-<SegmentedControl<Period> value={period} onChange={setPeriod} options={...} />
+<SegmentedControl<Period> value={period} onValueChange={setPeriod} options={...} />
 ```

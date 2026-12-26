@@ -32,7 +32,7 @@ const meta = {
       control: "select",
       options: ["box", "line", "big", "hero"],
     },
-    inputSize: {
+    size: {
       control: "select",
       options: ["mini", "small", "medium", "large"],
     },
@@ -58,7 +58,7 @@ export const Default: Story = {
     variant: "box",
     label: "이름",
     placeholder: "이름을 입력하세요",
-    inputSize: "medium",
+    size: "medium",
   },
   decorators: [
     (Story) => (
@@ -77,7 +77,7 @@ export const Sizes: Story = {
         <Input
           key={s}
           variant="box"
-          inputSize={s}
+          size={s}
           placeholder={s}
           labelOption="sustain"
           label={s}
@@ -208,7 +208,7 @@ export const 플로팅라벨: Story = {
           <Input
             key={size}
             variant="box"
-            inputSize={size}
+            size={size}
             label={`이름 (${size})`}
             labelMode="floating"
             placeholder="이름을 입력하세요"

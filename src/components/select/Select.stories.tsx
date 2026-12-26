@@ -52,7 +52,7 @@ const COUNTRIES: SelectOption[] = [
 ];
 
 export const 기본: Story = {
-  parameters: story("가장 기본. value/onChange 제어. placeholder는 미선택 시 노출."),
+  parameters: story("가장 기본. value/onValueChange 제어. placeholder는 미선택 시 노출."),
   render: () => {
     const [value, setValue] = useState("");
     return (
@@ -60,7 +60,7 @@ export const 기본: Story = {
         variant="box"
         options={COUNTRIES}
         value={value}
-        onChange={setValue}
+        onValueChange={setValue}
         placeholder="국가 선택"
       />
     );
@@ -77,10 +77,10 @@ export const 사이즈: Story = {
           <Select
             key={s}
             variant="box"
-            selectSize={s}
+            size={s}
             options={COUNTRIES}
             value={v}
-            onChange={setV}
+            onValueChange={setV}
             placeholder={s}
             labelOption="sustain"
             label={s}
@@ -97,10 +97,10 @@ export const 상태별: Story = {
     const [v, setV] = useState("kr");
     return (
       <div className="flex flex-col gap-3">
-        <Select variant="box" options={COUNTRIES} value="" onChange={() => {}} placeholder="default" labelOption="sustain" label="default" />
-        <Select variant="box" options={COUNTRIES} value={v} onChange={setV} labelOption="sustain" label="filled" />
-        <Select variant="box" options={COUNTRIES} value="us" onChange={() => {}} hasError help="필수 항목이에요" labelOption="sustain" label="error" />
-        <Select variant="box" options={COUNTRIES} value="jp" onChange={() => {}} disabled labelOption="sustain" label="disabled" />
+        <Select variant="box" options={COUNTRIES} value="" onValueChange={() => {}} placeholder="default" labelOption="sustain" label="default" />
+        <Select variant="box" options={COUNTRIES} value={v} onValueChange={setV} labelOption="sustain" label="filled" />
+        <Select variant="box" options={COUNTRIES} value="us" onValueChange={() => {}} hasError help="필수 항목이에요" labelOption="sustain" label="error" />
+        <Select variant="box" options={COUNTRIES} value="jp" onValueChange={() => {}} disabled labelOption="sustain" label="disabled" />
       </div>
     );
   },
@@ -120,7 +120,7 @@ export const 옵션_description_trailing: Story = {
         variant="box"
         options={accounts}
         value={v}
-        onChange={setV}
+        onValueChange={setV}
         placeholder="출금 계좌 선택"
         labelOption="sustain"
         label="출금 계좌"
@@ -143,7 +143,7 @@ export const Searchable_클라이언트필터: Story = {
         searchable
         options={many}
         value={v}
-        onChange={setV}
+        onValueChange={setV}
         placeholder="검색해서 선택"
         searchPlaceholder="도시 검색..."
         labelOption="sustain"
@@ -226,7 +226,7 @@ export const 항목_액션_설치_버튼: Story = {
         variant="box"
         options={options}
         value={value}
-        onChange={setValue}
+        onValueChange={setValue}
         labelOption="sustain"
         label="보컬 분리 모델"
       />
@@ -262,13 +262,13 @@ export const 플로팅_라벨: Story = {
           <Select
             key={size}
             variant="box"
-            selectSize={size}
+            size={size}
             label={`국가 (${size})`}
             labelMode="floating"
             placeholder="국가 선택"
             options={COUNTRIES}
             value={value}
-            onChange={setValue}
+            onValueChange={setValue}
           />
         ))}
         <Select
@@ -277,7 +277,7 @@ export const 플로팅_라벨: Story = {
           labelMode="floating"
           options={COUNTRIES}
           value={filled}
-          onChange={setFilled}
+          onValueChange={setFilled}
         />
         <Select
           variant="box"
@@ -287,7 +287,7 @@ export const 플로팅_라벨: Story = {
           placeholder="검색해서 선택"
           options={COUNTRIES}
           value={search}
-          onChange={setSearch}
+          onValueChange={setSearch}
         />
         <Select
           variant="box"
@@ -297,7 +297,7 @@ export const 플로팅_라벨: Story = {
           help="필수 항목이에요"
           options={COUNTRIES}
           value=""
-          onChange={() => {}}
+          onValueChange={() => {}}
         />
         <Select
           variant="box"
@@ -306,7 +306,7 @@ export const 플로팅_라벨: Story = {
           disabled
           options={COUNTRIES}
           value="jp"
-          onChange={() => {}}
+          onValueChange={() => {}}
         />
         <Select
           variant="box"
@@ -316,7 +316,7 @@ export const 플로팅_라벨: Story = {
           disabled
           options={COUNTRIES}
           value="jp"
-          onChange={() => {}}
+          onValueChange={() => {}}
         />
         <Select
           variant="box"
@@ -327,7 +327,7 @@ export const 플로팅_라벨: Story = {
           clearable
           options={COUNTRIES}
           value=""
-          onChange={() => {}}
+          onValueChange={() => {}}
         />
       </div>
     );
@@ -345,7 +345,7 @@ export const 긴_라벨: Story = {
     ];
     return (
       <div className="w-[200px]">
-        <Select variant="box" options={options} value={value} onChange={setValue} />
+        <Select variant="box" options={options} value={value} onValueChange={setValue} />
       </div>
     );
   },
@@ -364,10 +364,10 @@ export const 좁은_컨테이너: Story = {
     return (
       <div className="flex flex-col gap-3">
         <div className="w-[108px]">
-          <Select variant="box" searchable label="검색형" options={options} value={searchValue} onChange={setSearchValue} />
+          <Select variant="box" searchable label="검색형" options={options} value={searchValue} onValueChange={setSearchValue} />
         </div>
         <div className="w-[108px]">
-          <Select variant="box" label="일반" options={options} value={value} onChange={setValue} />
+          <Select variant="box" label="일반" options={options} value={value} onValueChange={setValue} />
         </div>
       </div>
     );
@@ -385,9 +385,9 @@ export const AccessibilityName: Story = {
     const [value, setValue] = useState("");
     return (
       <div className="flex flex-col gap-3">
-        <Select variant="box" options={COUNTRIES} value={value} onChange={setValue} label="시각 라벨" labelOption="sustain" aria-label="시각 라벨 배송 국가" />
+        <Select variant="box" options={COUNTRIES} value={value} onValueChange={setValue} label="시각 라벨" labelOption="sustain" aria-label="시각 라벨 배송 국가" />
         <span id="search-country-label">검색 국가</span>
-        <Select variant="box" options={COUNTRIES} value={value} onChange={setValue} searchable aria-label="무시되는 이름" aria-labelledby="search-country-label" />
+        <Select variant="box" options={COUNTRIES} value={value} onValueChange={setValue} searchable aria-label="무시되는 이름" aria-labelledby="search-country-label" />
       </div>
     );
   },

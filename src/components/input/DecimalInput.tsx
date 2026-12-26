@@ -15,13 +15,11 @@ export interface DecimalInputProps extends Omit<
   defaultValue?: string | number | null;
   /** 유효한 값이 되면 문자열로 전달한다. */
   onValueChange?: (value: string) => void;
-  /** @deprecated `onValueChange`를 쓴다. 둘 다 주면 둘 다 불린다. */
-  onChange?: (value: string) => void;
   /** 허용할 소수 자릿수. 0 이상의 유한한 정수로 지정한다. 기본 2. */
   decimalPlaces?: number;
   /** 음수 입력 허용. 기본 false. */
   allowNegative?: boolean;
-  /** 빈 값을 onChange로 전달할지 여부. 기본 false. */
+  /** 빈 값을 onValueChange로 전달할지 여부. 기본 false. */
   emitEmpty?: boolean;
   /** 허용할 최솟값. */
   min?: number;
@@ -51,7 +49,6 @@ export const DecimalInput = forwardRef<HTMLInputElement, DecimalInputProps>(
     {
       value,
       defaultValue,
-      onChange,
       onValueChange,
       decimalPlaces = 2,
       allowNegative = false,
@@ -78,11 +75,6 @@ export const DecimalInput = forwardRef<HTMLInputElement, DecimalInputProps>(
       }
     }, [controlled, value]);
 
-    const emit = (next: string) => {
-      onChange?.(next);
-      onValueChange?.(next);
-    };
-
     const accept = (next: string) => {
       const outcome = validateDecimalDraft(next, {
         decimalPlaces,
@@ -93,10 +85,10 @@ export const DecimalInput = forwardRef<HTMLInputElement, DecimalInputProps>(
       if (outcome === "reject") return;
       setDraft(next);
       if (outcome === "empty") {
-        if (emitEmpty) emit(next);
+        if (emitEmpty) onValueChange?.(next);
       } else if (outcome === "value") {
         setLastValid(next);
-        emit(next);
+        onValueChange?.(next);
       }
     };
 
