@@ -388,7 +388,7 @@ Pagination 컴포넌트.
 - 글이나 폭 100%인 입력칸처럼 줄어들 수 있는 요소와 나란히 두면 브라우저가 둘을 원래 폭의 비율대로 함께 줄인다.
   번호를 먼저 다 보이려면 그 요소에 `flex: 1; min-width: 0`을 준다. 표의 칸에서는 Pagination에 `style={{ minWidth: "max-content" }}`를 주는데,
   번호가 다 들어가지 않는 폭에서는 넘친다.
-- 폭에 맞춰 번호를 줄이므로 늘 한 줄이다. `className`의 `flex-wrap`은 듣지 않는다. 개수를 직접 정하려면 `maxPageButtons`를 쓴다.
+- 폭에 맞춰 번호를 줄이므로 늘 한 줄이다. `className`의 `flex-wrap`과 `flex-col`은 듣지 않는다. 개수를 직접 정하려면 `maxPageButtons`를 쓴다.
 
 ```tsx
 <Pagination
@@ -555,7 +555,7 @@ ColumnPresetStorage: typeof ColumnPresetStorage
 
 | 이름 | 타입 | 기본값 | 설명 |
 |---|---|---|---|
-| `renderRow` (필수) | `(row: T) => ReactNode` |  | 펼친 행 안에 그릴 콘텐츠 |
+| `renderRow` (필수) | `(row: T) => ReactNode` |  | 펼친 행 안에 그릴 콘텐츠. 접힌 동안 안쪽은 `inert`라 포커스가 들어가지 않는다. 안쪽의 버튼으로 접으면 포커스가 `body`로 빠지므로, 접을 때 앱이 바깥의 요소로 옮긴다. |
 | `expandedIds` (필수) | `Set<ExpandedRowId>` |  | 현재 펼쳐진 행 id 집합 |
 | `onToggle` (필수) | `(id: ExpandedRowId) => void` |  | 토글 콜백. single/multiple 동작은 호출부에서 결정 — 컴포넌트는 단순히 행 토글 의도만 전달한다. - multiple: `setExpanded(prev => prev.has(id) ? new Set([...prev].filter(x => x !== id)) : new Set([...prev, id]))` - single: `setExpanded(prev => prev.has(id) ? new Set() : new Set([id]))` |
 | `getRowId` (필수) | `(row: T) => ExpandedRowId` |  | 행 → 안정 식별자 |

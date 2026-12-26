@@ -59,7 +59,10 @@ const TOGGLE_COL_WIDTH = 36;
 export type ExpandedRowId = string | number;
 
 export interface AccordionExpandable<T> {
-  /** 펼친 행 안에 그릴 콘텐츠 */
+  /**
+   * 펼친 행 안에 그릴 콘텐츠.
+   * 접힌 동안 안쪽은 `inert`라 포커스가 들어가지 않는다. 안쪽의 버튼으로 접으면 포커스가 `body`로 빠지므로, 접을 때 앱이 바깥의 요소로 옮긴다.
+   */
   renderRow: (row: T) => ReactNode;
   /** 현재 펼쳐진 행 id 집합 */
   expandedIds: Set<ExpandedRowId>;
