@@ -82,8 +82,6 @@ describe("리사이즈 이벤트 연결", () => {
     const onColumnWidthsChange = vi.fn();
     const { handleMouseDown } = useColumnResize({
       columns: [{ key: "name" }],
-      data: [],
-      getCellContent: () => null,
       defaultWidth: 150,
       tableRef: { current: table as unknown as HTMLTableElement },
       controlledWidths: saved === undefined ? {} : { name: saved },

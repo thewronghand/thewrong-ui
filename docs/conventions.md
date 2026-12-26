@@ -12,7 +12,7 @@
 | 네이티브와 같은 상태 | `disabled`, `required`, `readOnly`, `loading` |
 | 그 밖의 상태 | `isX`, `hasX` |
 
-- `onChange`는 `Input`과 `Textarea`에서만 네이티브 이벤트를 받는다. 값만 필요하면 `onValueChange`를 쓴다.
+- 네이티브 입력을 감싼 `Input`, `Textarea`, `Checkbox`, `Switch`, `Radio.Item`의 `onChange`는 네이티브 이벤트를 받는다. 값만 필요하면 `onValueChange`나 `onCheckedChange`를 쓴다.
 - `onClose`는 닫힐 때만 불린다. `onOpenChange`와 함께 주면 둘 다 불린다.
 
 ## 없앤 이름
