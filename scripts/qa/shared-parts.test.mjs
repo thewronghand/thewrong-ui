@@ -62,7 +62,10 @@ describe.each(["Table", "AccordionTable"])("%s", (name) => {
       const end = await header(section, to).boundingBox();
       await page.mouse.move(start.x + 20, start.y + start.height / 2);
       await page.mouse.down();
-      await page.mouse.move(end.x + end.width / 2, end.y + end.height / 2, { steps: 12 });
+      // 끄는 헤더의 가운데를 목표의 가운데에 맞춘다. 겹친 헤더를 다시 셈하기 전에 놓으면 지나온 자리에 놓인다.
+      const distance = end.x + end.width / 2 - (start.x + start.width / 2);
+      await page.mouse.move(start.x + 20 + distance, start.y + start.height / 2, { steps: 12 });
+      await page.waitForTimeout(200);
       await page.mouse.up();
     };
     await drag("크기", "이름");
@@ -76,8 +79,8 @@ describe.each(["Table", "AccordionTable"])("%s", (name) => {
   }));
 
   it("오른쪽 끝을 끌면 너비만 바뀌고 정렬과 순서는 그대로다", () => withSection(name, async (section, page) => {
-    expect(await header(section, "번호").getByTitle("드래그하여 너비 조절").count()).toBe(0);
-    const handle = header(section, "이름").getByTitle("드래그하여 너비 조절");
+    expect(await header(section, "번호").getByTitle("드래그").count()).toBe(0);
+    const handle = header(section, "이름").getByTitle("드래그하여 너비 조절", { exact: true });
     const box = await handle.boundingBox();
     const before = (await header(section, "이름").boundingBox()).width;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -86,8 +89,14 @@ describe.each(["Table", "AccordionTable"])("%s", (name) => {
     await page.mouse.up();
     await expect.poll(() => section.locator("[data-widths]").textContent()).toBe('{"name":220}');
     expect((await header(section, "이름").boundingBox()).width).toBeGreaterThan(before);
+    // 손잡이를 누른 것은 헤더 밖으로 전해지지 않는다.
+    await page.evaluate(() => {
+      window.clicks = 0;
+      for (const type of ["click", "dblclick"]) document.addEventListener(type, () => { window.clicks += 1; });
+    });
     await handle.click();
     await handle.dblclick();
+    expect(await page.evaluate(() => window.clicks)).toBe(0);
     expect(await header(section, "이름").getAttribute("aria-sort")).toBe(null);
     expect(await section.locator("[data-order]").textContent()).toBe("id,name,size");
   }));
