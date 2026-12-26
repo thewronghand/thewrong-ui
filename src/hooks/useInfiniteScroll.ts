@@ -53,7 +53,8 @@ export function useInfiniteScroll(
 
   const handleIntersect = useCallback(
     (entries: IntersectionObserverEntry[]) => {
-      if (entries[0]?.isIntersecting && hasMore && !isFetching && enabled)
+      // 사이에 여러 번 바뀌면 기록이 한꺼번에 온다. 지금 상태는 마지막 것이다.
+      if (entries[entries.length - 1]?.isIntersecting && hasMore && !isFetching && enabled)
         onLoadMore();
     },
     [onLoadMore, hasMore, isFetching, enabled],

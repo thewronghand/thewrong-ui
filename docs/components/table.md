@@ -388,6 +388,7 @@ Pagination 컴포넌트.
 - 글이나 폭 100%인 입력칸처럼 줄어들 수 있는 요소와 나란히 두면 브라우저가 둘을 원래 폭의 비율대로 함께 줄인다.
   번호를 먼저 다 보이려면 그 요소에 `flex: 1; min-width: 0`을 준다. 표의 칸에서는 Pagination에 `style={{ minWidth: "max-content" }}`를 주는데,
   번호가 다 들어가지 않는 폭에서는 넘친다.
+- 폭에 맞춰 번호를 줄이므로 늘 한 줄이다. `className`의 `flex-wrap`은 듣지 않는다. 개수를 직접 정하려면 `maxPageButtons`를 쓴다.
 
 ```tsx
 <Pagination

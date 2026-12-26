@@ -8,6 +8,8 @@
 - 접힌 `Collapsible`, `AccordionTable`의 펼침 행, 모바일의 `Toolbar.Summary` 안으로 Tab이 들어가던 것을 고쳤다.
 - `Accordion`을 펼치자마자 안쪽 입력칸으로 포커스를 옮기면 무시되던 것을 고쳤다.
 - 표의 페이지 이동 줄이 어중간한 폭(기본 테마에서 640~820px쯤)에서 밖으로 넘치던 것을 고쳤다. 번호의 개수를 페이지 입력과 테마의 글꼴까지 셈해 정한다. `Pagination`을 따로 쓸 때도, 내용에 맞춰지는 부모 안에 두거나 옆에 버튼이 생기면 넘치던 것을 함께 고쳤다. 줄이 640~799px일 때는 키보드 안내 버튼에 포커스가 있어도 안내 글을 펼치지 않는다.
+- `useInfiniteScroll`과 그것을 쓰는 표가, 행이 늘자마자 끝까지 내리면 가끔 다음 행을 부르지 않고 멈추던 것을 고쳤다.
+- `ChatMessageList`가 끊어 내려가는 테마에서 바닥보다 1px쯤 덜 내려갈 수 있던 것을 고쳤다.
 - `AccordionTable`이 `hasPreviousPage`, `hasNextPage`, `showTotalCount`, `enablePageJump`를 받고도 쓰지 않던 것을 고쳤다.
 
 ### 앱에서 바꿀 것

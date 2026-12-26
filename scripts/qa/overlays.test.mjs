@@ -259,7 +259,9 @@ describe("움직임", () => {
       const timer = setInterval(() => { grow(); if ((count += 1) === 20) { clearInterval(timer); window.isGrown = true; } }, 30);
     });
     await page.waitForFunction(() => window.isGrown);
-    await expect.poll(() => log.evaluate((node) => Math.round(node.scrollHeight - node.clientHeight - node.scrollTop))).toBe(0);
+    await expect.poll(() => log.evaluate((node) => node.scrollHeight - node.clientHeight - node.scrollTop)).toBeLessThanOrEqual(1);
+    // 높이는 반올림한 값이라 엔진에 따라 1px까지 어긋난다. 더 내려갈 곳이 없는지는 직접 내려 본다.
+    expect(await log.evaluate((node) => { const before = node.scrollTop; node.scrollTop = node.scrollHeight; return node.scrollTop - before; })).toBe(0);
     expect(await button.count()).toBe(0);
     await page.close();
   });
