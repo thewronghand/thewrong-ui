@@ -34,9 +34,9 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
-      # 다른 워크플로와 달리 npm ci를 쓴다. 두 커밋을 저마다의 lock대로 설치해야 비교가 맞다.
+      # 두 커밋을 저마다의 lock대로 설치해야 비교가 맞다.
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - id: looks

@@ -19,14 +19,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
-      # npm ci를 쓰지 않는 이유는 storybook.yml 참고.
-      - run: npm install
+      - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run check
       # peerDependencies가 React 18도 받는다.
       - run: npm run test:react-18
+      - run: npm run test:stories
+      # 배포 직전에야 빌드가 깨진 것을 알지 않게 한다.
+      - run: npm run build
       - run: npm run build:site
 
   # Chromium은 위의 check가 맡는다.
@@ -43,8 +45,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
-      - run: npm install
+      - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run test:browser

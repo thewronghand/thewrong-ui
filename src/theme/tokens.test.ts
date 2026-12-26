@@ -24,6 +24,10 @@ const dark = block(".dark");
 const isInternal = (name: string) => /^--(z-|animate-|shadow-(?!.*-src$))/.test(name);
 
 describe("테마 토큰 목록", () => {
+  it("페이지의 기본 글꼴은 Tailwind의 목록이 아니라 우리 토큰을 따른다", () => {
+    expect(read("src/styles/index.css")).toMatch(/@theme \{\s*--font-sans: var\(--p-font-family-sans\);/);
+  });
+
   it("semantic.css의 토큰과 같다", () => {
     const names = [...new Set([...light.keys(), ...dark.keys()])].filter((name) => !isInternal(name));
     expect([...THEME_TOKENS].sort()).toEqual(names.sort());

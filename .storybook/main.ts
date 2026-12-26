@@ -24,7 +24,6 @@ const config: StorybookConfig = {
       // MDX는 기본으로 GFM을 해석하지 않아 표가 "| 상황 | 선택 |" 글자 그대로 나온다.
       options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } },
     },
-    "@storybook/addon-mcp"
   ],
   "framework": "@storybook/react-vite",
   // 브랜딩 로고·파비콘 등 정적 에셋 서빙 (/logo.png 로 접근)
