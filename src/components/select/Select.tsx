@@ -408,24 +408,22 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
   // 첫 마운트 시 useEffect(isOpen)이 isOpen=false 분기로 한 번 발화하면서 외부 검색 모드에 onSearchChange("")를
   // 부르면, 부모가 마운트 즉시 fetch를 시작해 트리거에 스피너가 떠있는 부작용이 생긴다. 첫 발화는 스킵.
   const hasOpenedOnceRef = useRef(false);
+  const [selectAllRequest, setSelectAllRequest] = useState(0);
 
   // open/close 시 검색어/active 동기화.
   // - 열릴 때: searchable일 땐 selected.label로 초기화(전체 옵션 노출 + 사용자가 편집 시작하면 자유 검색).
   //   selected가 있으면 input 텍스트 전체 선택해 "한 글자 입력 = 덮어쓰기" 패턴(MUI Autocomplete) 보장.
-  //   RAF로 한 프레임 늦춰 effect-flush 후 input value 갱신이 paint된 다음 select() 호출.
+  //   전체 선택은 라벨이 input에 들어간 직후(아래 useLayoutEffect)에 한다. 프레임을 기다리면 그 사이 친 글자까지 선택된다.
   // - 닫힐 때: 검색어 비우고 active 리셋. selected.label 복원은 inlineSearchValue 분기로 자연 처리.
   // 외부 검색이면 외부에 빈 query 알림(닫힐 때만, 한 번이라도 열린 적 있을 때만).
-  useEffect(() => {
+  // React 18에서는 useEffect 안의 갱신이 다음 키 입력보다 늦게 그려져, 이미 친 글자를 선택한다.
+  useLayoutEffect(() => {
     if (isOpen) {
       hasOpenedOnceRef.current = true;
       if (searchable) {
         const label = selectedLabelRef.current;
         setSearchQuery(label);
-        if (label !== "") {
-          requestAnimationFrame(() => {
-            searchInputRef.current?.select();
-          });
-        }
+        if (label !== "") setSelectAllRequest((count) => count + 1);
       }
     } else {
       setSearchQuery("");
@@ -435,6 +433,10 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
     }
     // 값 변경 중에는 검색어를 덮지 않고, 패널이 열릴 때만 현재 라벨을 읽는다.
   }, [isOpen, searchable, isExternalSearch]);
+
+  useLayoutEffect(() => {
+    if (selectAllRequest > 0) searchInputRef.current?.select();
+  }, [selectAllRequest]);
 
   // 무한스크롤: sentinel이 옵션 리스트 스크롤 컨테이너 안에서 가시 진입 시 onLoadMore 호출.
   // isSearchLoading 중에는 중복 호출 방지(부모가 다음 페이지 fetch 중).
