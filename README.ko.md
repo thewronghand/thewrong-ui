@@ -131,11 +131,14 @@ npm run typecheck  # tsc --noEmit
 npm run lint       # eslint
 npm run docs       # llms.txt와 docs/components 생성
 npm run test:unit  # Node와 실제 Chromium 상호작용 테스트
+npm run looks      # main과 모양이 달라진 곳을 전후 사진으로 보기 (looks/)
 ```
 
 `test:unit`의 상호작용 테스트는 기존 Playwright와 설치된 Chromium을 사용한다. 브라우저가 없으면 `npx playwright install chromium`으로 설치한다.
 
 `QA_BROWSER=firefox npm run test:browser`처럼 다른 엔진으로도 돌린다(`firefox`, `webkit`). PR에서는 세 엔진이 모두 돈다. `npm run test:stories`는 스토리를 모두 그려 보고, `npm run test:react-18`은 여닫기, 선택, 표의 테스트를 React 18로 돌린다. 둘 다 PR에서도 돈다. `scripts/qa/accessibility.test.mjs`가 모든 예제를 테마마다 axe로 검사하고, 고대비 모드에서 켜진 상태와 포커스가 보이는지 본다.
+
+`npm run looks`는 소개 사이트의 전체 목록과 카드를 테마마다 찍어 main에서 갈라진 곳과 칸마다 비교하고, 모달과 메뉴처럼 눌러야 나오는 것도 열어서 비교한다. 바뀐 곳이 있으면 `looks/looks.html`에 전후 사진이 나온다. `npm run looks -- <커밋> --theme rpg,terminal`처럼 기준과 테마를 고를 수 있다. PR에서도 돌아 바뀐 곳을 댓글로 알린다. 모양이 바뀐 것은 실패가 아니므로 일부러 바꾼 것인지 직접 확인한다. 새 컴포넌트는 `basic.tsx`만 있으면 저절로 들어온다. 마우스를 올리거나 포커스한 모양과 좁은 화면은 보지 않는다.
 
 `llms.txt`, `docs/components/`, `docs/manifest.json`은 생성물이다. 컴포넌트를 추가하거나 props를 바꾸면 폴더의 `guide.md`와 JSDoc을 고치고 `npm run docs`를 실행한다. 소스와 다르면 `test:unit`이 실패한다.
 
