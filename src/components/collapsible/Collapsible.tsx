@@ -31,6 +31,9 @@ export interface CollapsibleProps {
  * 모달 안에서 영역을 부드럽게 늘리고 줄일 때 사용. 모달 외곽 자체는 Collapsible로 감싸지 말 것
  * (시트 위치/스크롤 컨테이너 동작과 충돌 가능). 모달 안의 내용 블록을 감싸는 용도.
  *
+ * 접힌 동안 안쪽은 `inert`라 Tab과 포커스가 들어가지 않는다. 안쪽의 버튼으로 접으면 포커스가 `body`로 빠지므로,
+ * 여닫는 버튼은 바깥에 두거나 접을 때 앱이 바깥의 요소로 포커스를 옮긴다.
+ *
  * @example
  * ```tsx
  * <Collapsible open={showDetail}>

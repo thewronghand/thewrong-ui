@@ -65,7 +65,8 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
       stopStepsRef.current = runSteps(steps, (progress) => {
         // 내려가는 동안 위로 올려 읽기 시작하면 멈춘다.
         if (!isAtBottomRef.current) return stopSteps();
-        const bottom = scroller.scrollHeight - scroller.clientHeight;
+        // 두 높이는 반올림한 값이라 마지막 칸은 넉넉히 주고 브라우저가 실제 바닥에서 멈추게 한다.
+        const bottom = scroller.scrollHeight - (progress < 1 ? scroller.clientHeight : 0);
         // 사용자가 먼저 더 내려갔으면 도로 올리지 않는다.
         scroller.scrollTo({ top: Math.max(scroller.scrollTop, from + (bottom - from) * progress), behavior: "instant" });
       }, stopSteps);

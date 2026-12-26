@@ -313,8 +313,8 @@ type UseInfiniteScrollOptions = InfiniteScrollOptions | LegacyInfiniteScrollOpti
 
 | 이름 | 타입 | 기본값 | 설명 |
 |---|---|---|---|
-| `virtualizer` (필수) | `Virtualizer<HTMLElement, Element>` |  |  |
-| `virtualItems` (필수) | `VirtualItem[]` |  | 현재 렌더해야 할 가상 행 목록. 각 아이템의 `index`로 원본 데이터 배열에 접근한다. |
+| `virtualizer` (필수) | `Virtualizer<HTMLElement, Element, Key>` |  |  |
+| `virtualItems` (필수) | `VirtualItem<Key>[]` |  | 현재 렌더해야 할 가상 행 목록. 각 아이템의 `index`로 원본 데이터 배열에 접근한다. |
 | `totalSize` (필수) | `number` |  | 전체 스크롤 영역 높이(px). 스크롤 컨테이너 자식의 `height` 또는 `minHeight`에 적용한다. |
 | `topSpacerHeight` (필수) | `number` |  | 첫 번째 가상 행 위의 빈 공간 높이(px). `<tr style={{ height: topSpacerHeight }} />` 또는 paddingTop에 사용. |
 | `bottomSpacerHeight` (필수) | `number` |  | 마지막 가상 행 아래의 빈 공간 높이(px). `<tr style={{ height: bottomSpacerHeight }} />` 또는 paddingBottom에 사용. |

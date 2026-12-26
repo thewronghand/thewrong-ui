@@ -121,7 +121,7 @@
 
   /* ── 폰트 원료 ──────────────────────────────────────────────────────────── */
 
-  /* 시스템 스택 — 웹폰트를 번들하지 않는다. Tailwind 기본 sans와 같은 값이다. */
+  /* 시스템 스택 — 웹폰트를 번들하지 않는다. */
   --p-font-family-sans:
     ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
     "Segoe UI Symbol", "Noto Color Emoji";

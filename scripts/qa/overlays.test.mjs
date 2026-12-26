@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
-import { startFixtureBrowser } from "./fixture-browser.mjs";
+import { engine, startFixtureBrowser } from "./fixture-browser.mjs";
 
 const MOBILE = { width: 390, height: 800 };
 const DESKTOP = { width: 1000, height: 800 };
@@ -244,6 +244,28 @@ describe("움직임", () => {
     await page.close();
   });
 
+  // 화면 배율은 Chromium만 띄울 때 정할 수 있다. 페이지의 deviceScaleFactor로는 스크롤 자리가 소수점이 되지 않는다.
+  it.runIf(engine === "chromium")("높이가 소수점으로 떨어지는 화면 배율에서도 끊어 내려가면 바닥에 닿는다", async ({ onTestFinished }) => {
+    const scaled = await startFixtureBrowser({ args: ["--force-device-scale-factor=1.75"] });
+    onTestFinished(() => scaled.close());
+    const page = await scaled.browser.newPage({ viewport: null });
+    page.setDefaultTimeout(8000);
+    await page.goto(`${scaled.base}tests/fixtures/overlays.html`);
+    await page.waitForSelector("[data-ready]");
+    // 배율과 높이는 반올림한 두 높이의 차이가 실제 바닥보다 작아지는 짝이다. 내용이 더 바뀌면 다른 코드가 바닥을 맞추므로 그대로 둔다.
+    const log = page.getByRole("log");
+    await expect.poll(() => log.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
+    await log.evaluate((node) => {
+      node.querySelector("ul").append(Object.assign(document.createElement("li"), { textContent: "마지막 답변", style: "height: 80.9px" }));
+      node.scrollTop = 0;
+    });
+    const button = page.getByRole("button", { name: "맨 아래로" });
+    await button.click();
+    await button.waitFor({ state: "detached" });
+    await page.waitForTimeout(400);
+    expect(await log.evaluate((node) => { const before = node.scrollTop; node.scrollTop = node.scrollHeight; return node.scrollTop - before; })).toBe(0);
+  });
+
   it("끊어 내려가는 동안 답변이 길어져도 바닥까지 가고 계속 따라간다", async () => {
     const page = await open(DESKTOP);
     const log = page.getByRole("log");
@@ -259,7 +281,9 @@ describe("움직임", () => {
       const timer = setInterval(() => { grow(); if ((count += 1) === 20) { clearInterval(timer); window.isGrown = true; } }, 30);
     });
     await page.waitForFunction(() => window.isGrown);
-    await expect.poll(() => log.evaluate((node) => Math.round(node.scrollHeight - node.clientHeight - node.scrollTop))).toBe(0);
+    await expect.poll(() => log.evaluate((node) => node.scrollHeight - node.clientHeight - node.scrollTop)).toBeLessThanOrEqual(1);
+    // 높이는 반올림한 값이라 엔진에 따라 1px까지 어긋난다. 더 내려갈 곳이 없는지는 직접 내려 본다.
+    expect(await log.evaluate((node) => { const before = node.scrollTop; node.scrollTop = node.scrollHeight; return node.scrollTop - before; })).toBe(0);
     expect(await button.count()).toBe(0);
     await page.close();
   });
