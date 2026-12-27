@@ -29,7 +29,7 @@ import "@thewrong/ui/themes/rpg.css";
 
 Neo둥근모는 16px의 배수에서만 도트가 화면의 점과 맞는다. `rpg`의 글자 크기 토큰은 모두 16px이나 32px이므로 앱에서 직접 정하는 크기도 여기에 맞춘다. 좁은 칸에 넣는 아바타의 이름과 `InfoTooltip`의 물음표처럼 이보다 작은 글자도 몇 군데 있다. 굵은 글꼴은 없다.
 
-`paper`는 갱지에 인쇄한 시험지와 관공서 서식 모양이고, 다크는 칠판이다. 본문은 Noto Serif KR, 토스트와 인증번호 칸은 손글씨인 나눔손글씨 펜으로 보이게 만들었다. 두 글꼴을 설치하고 글꼴 CSS를 함께 불러온다. 생략하면 기기의 명조 글꼴로 보인다. 글꼴 파일은 화면에 나온 글자의 것만 나눠 받는다.
+`paper`는 갱지에 인쇄한 시험지와 관공서 서식 모양이고, 다크는 칠판이다. 본문은 Noto Serif KR의 외곽선을 거칠게 바꾼 Paper Myeongjo, 토스트와 인증번호 칸은 손글씨인 나눔손글씨 펜으로 보이게 만들었다. 두 글꼴을 설치하고 글꼴 CSS를 함께 불러온다. 생략하면 기기의 명조 글꼴로 보인다. Paper Myeongjo는 글꼴 CSS에 들어 있고, 여기에 없는 드문 한글과 한자는 Noto Serif KR로 보인다. 글꼴 파일은 화면에 나온 글자의 것만 나눠 받는다.
 
 ```ts
 import "@thewrong/ui/themes/paper-fonts.css"; // npm i @fontsource-variable/noto-serif-kr @fontsource/nanum-pen-script

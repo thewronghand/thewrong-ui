@@ -29,10 +29,10 @@ const stroke = (color: string, width: number, path: string): string =>
 const fullSize = (image: string | Pair): StyleRule => ({ backgroundImage: image, backgroundRepeat: "no-repeat", backgroundSize: "100% 100%", backgroundColor: "transparent" });
 
 /** 알갱이의 크기와, 빈틈이 생기는 정도. 숫자가 클수록 잘고, 빈틈이 또렷하다. */
-const GRAIN = { pencil: [0.62, -5, 3.75], chalk: [0.6, -3.6, 2.8], marker: [".012 .35", -1.6, 1.75] } as const;
+const GRAIN = { pencil: [0.62, -5, 3.75], chalk: [0.6, -3.6, 2.8], marker: [".012 .35", -1.6, 1.75], ink: [0.35, -2.4, 2.35] } as const;
 /**
  * 손으로 그은 선의 결. 가장자리를 조금 흔들고 알갱이만큼 비운다. 라이트는 색연필, 다크는 분필이다.
- * 칸과 버튼의 테두리는 인쇄된 선이라 쓰지 않는다. `body`는 도형 하나여야 한다.
+ * `body`는 도형 하나여야 한다.
  */
 const drawn = (mode: 0 | 1, body: string, grain: keyof typeof GRAIN = mode ? "chalk" : "pencil"): string => {
   const [size, contrast, fill] = GRAIN[grain];
@@ -53,7 +53,37 @@ const HIGHLIGHTED = fullSize([
   svgUrl(`<svg xmlns="http://www.w3.org/2000/svg"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="#404b24" d="M.8 6L99.4 4L99 60L99.6 91L.4 93L1 45z"/></svg>${drawn(1, `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${stroke(PEN[1], 2.2, "M1 92C30 90 66 93 99 90")}</svg>`)}</svg>`),
 ]);
 
-/** 네모 칸 밖으로 삐져나온 표시. 배경은 칸을 넘지 못하므로 테두리 그림을 칸보다 크게 그린다. 칸의 선은 윤곽선이 맡는다. */
+/**
+ * 손으로 그은 테두리. 원래 테두리는 투명한 그림으로 가리고, 그 색을 물려받은 테두리를 결 모양으로 오려 덧그린다.
+ * 색을 그림에 적지 않으므로 오류, 포커스, 비활성의 테두리색이 그대로 보인다. 고대비에서는 forced-colors.css가 그림을 빼 원래 테두리가 드러난다.
+ * 안쪽을 자르는(`overflow: hidden`) 칸에서는 덧그린 선이 잘린다. 그런 칸에는 `frame`을 쓴다.
+ */
+const edge = (width: number, shape: "square" | "circle" = "square"): StyleRule => ({
+  // 덧그린 선의 기준이 되게 한다. position과 translate는 앱이 클래스로 정하는 일이 많아 건드리지 않는다.
+  perspective: "1px",
+  borderImage: "linear-gradient(transparent, transparent) 1",
+  // 칸 안의 표시(라디오의 칠한 자국, 스위치의 손잡이)가 선 위에 놓이도록 앞쪽 의사 요소를 쓴다.
+  "::before": lineAlong(width, "-1.5px", shape),
+});
+const lineAlong = (width: number, inset: string, shape: "square" | "circle" = "square"): StyleRule => ({
+  content: '""',
+  position: "absolute",
+  inset,
+  boxSizing: "border-box",
+  border: "4px solid",
+  borderColor: "inherit",
+  borderRadius: "inherit",
+  pointerEvents: "none",
+  maskImage: both((mode) => stretchedDrawn(mode, stroke("#000", width * 2, shape === "circle" ? "M0 50A50 50 0 0 1 100 50A50 50 0 0 1 0 50z" : "M0 0H100V100H0z"), mode ? "chalk" : "ink")),
+  maskSize: "100% 100%",
+});
+const onSide = (length: string, side?: "top" | "left"): string => (side === "top" ? `${length} 0 0` : side === "left" ? `0 0 0 ${length}` : length);
+/** 상태에 따라 색이 바뀌지 않는 칸의 손으로 그은 테두리. `side`를 적으면 그 변에만 그린다. */
+const frame = (color: Pair, width: number, side?: "top" | "left"): StyleRule => ({
+  borderImage: both((mode) => `${svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180">${drawn(mode, `<path fill="none" stroke="${color[mode]}" stroke-width="${width}" d="M4 4H176V176H4z"/>`, mode ? "chalk" : "ink")}</svg>`)} 12 / ${onSide("12px", side)} / ${onSide("3.25px", side)} round`),
+});
+
+/** 네모 칸 밖으로 삐져나온 표시. 배경은 칸을 넘지 못하므로 테두리 그림을 칸보다 크게 그린다. 칸의 선은 `edge`가 그린다. */
 const marked = (path: string): StyleRule => ({
   borderImageSource: both((mode) => svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">${drawn(mode, stroke(RED[mode], 4, path))}</svg>`)),
   borderImageSlice: "0 fill",
@@ -63,34 +93,29 @@ const marked = (path: string): StyleRule => ({
 });
 const TICK = marked("M9 17C12 20 14 23 16 28C19 20 25 9 33 4");
 const DASH = marked("M8 19C14 17 22 18 29 16");
-const BOX: StyleRule = { borderColor: "transparent", outline: both((mode) => `1.5px solid ${INK[mode]}`), outlineOffset: "-1.5px", borderRadius: "1px", backgroundColor: SHEET, color: "transparent", "--color-fg-on-primary": "transparent" };
-const CHECKBOX = { base: { ...BOX, ":checked": TICK, ":disabled": { opacity: "0.4" } }, indeterminate: DASH };
+const BOX: StyleRule = { borderColor: INK, borderRadius: "1px", backgroundColor: SHEET, color: "transparent", "--color-fg-on-primary": "transparent" };
+const CHECKBOX = { base: { ...BOX, ...edge(1.8), ":checked": TICK, ":disabled": { opacity: "0.4" } }, indeterminate: DASH };
 
 /** 음각 도장. 가장자리 안쪽에 흰 선이 한 줄 돈다. */
 const sealEdge = (color: "primary" | "error") => `inset 0 0 0 2px var(--color-${color}), inset 0 0 0 3px color-mix(in srgb, var(--color-fg-on-${color}) 70%, transparent)`;
-/** 잉크가 고르게 묻지 않은 도장의 테두리. 색은 글자를 따르므로 그림은 가리개로만 쓴다. */
-const STAMP_EDGE: StyleRule = {
-  content: '""',
-  position: "absolute",
-  inset: "-2px",
-  pointerEvents: "none",
-  // 고대비에서 바탕색은 시스템 색으로 바뀌어 원래 테두리를 덮는다. 그림은 바뀌지 않는다.
-  backgroundImage: "linear-gradient(currentColor, currentColor)",
-  maskImage: both((mode) => svgUrl(`<svg xmlns="http://www.w3.org/2000/svg">${drawn(mode, `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${stroke("#000", 4, "M0 0H100V100H0z")}</svg>`)}</svg>`)),
-  maskSize: "100% 100%",
-};
 /** 도장을 찍듯 눌린다. */
 const STAMPED: StyleRule = { scale: "0.96", translate: "0 1px" };
 
-/** 인주로 찍은 '인'. 끄면 도장을 찍을 자리만 점선으로 남는다. */
-const SEAL = both((mode) => svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="${RED[mode]}"/><g fill="none" stroke="${["#ffffff", "#1d332a"][mode]}" stroke-width="2" stroke-linecap="round"><circle cx="9.3" cy="8.6" r="2.7"/><path d="M15.6 5v8.6M7.4 14v3.8h8.6"/></g></svg>`));
-const SEAL_SPOT = both((mode) => svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="none" stroke="${RULE[mode]}" stroke-width="2" stroke-dasharray="3.6 3"/></svg>`));
+/** 외곽선이 거친 동그라미. 24칸 안에 그린다. */
+const roughCircle = (radius: number): string => `M${Array.from({ length: 90 }, (_, step) => {
+  const angle = (step / 90) * 2 * Math.PI;
+  const reach = radius + 0.28 * (Math.sin(angle * 5) + Math.sin(angle * 11 + 1) + Math.sin(angle * 17 + 2.4) + Math.sin(angle * 23 + 4));
+  return `${(12 + reach * Math.cos(angle)).toFixed(1)} ${(12 + reach * Math.sin(angle)).toFixed(1)}`;
+}).join("L")}z`;
+/** 스위치의 손잡이. 켜면 색연필로 칠한 동그라미, 끄면 테두리만 남는다. */
+const DOT = both((mode) => svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="${RED[mode]}" d="${roughCircle(11)}"/></svg>`));
+const DOT_SPOT = both((mode) => svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="${RULE[mode]}" stroke-width="2" d="${roughCircle(9.8)}"/></svg>`));
 /** 컴퓨터용 사인펜으로 칠한 자국. 칸을 조금 넘친다. */
 const FILLED_IN = both((mode) => svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 28" preserveAspectRatio="none"><path fill="${INK[mode]}" d="M10 1C15 .5 19 5 18.6 13C19.4 21 15.5 27.6 10.4 27C4.5 27.8 .8 22 1.4 14C.6 6 4.6 .6 10 1z"/></svg>`));
 
 const inkLine = (width: string): Pair => [`${width} ${INK[0]}`, `${width} ${INK[1]}`];
 /** 서식의 굵은 바깥선. */
-const FRAME: StyleRule = { border: inkLine("1.5px solid") };
+const FRAME: StyleRule = { border: inkLine("1.5px solid"), ...frame(INK, 1.7) };
 const DROP: Pair = ["0 1px 2px #26251f1f, 0 10px 28px #26251f33", "0 1px 2px #00000066, 0 10px 28px #00000080"];
 /** 모서리에 비스듬히 박힌 스테이플러 심. */
 const STAPLE: StyleRule = {
@@ -109,8 +134,10 @@ const STAPLE: StyleRule = {
 const LYING: Pair = ["0 1px 1px #26251f1a, 0 4px 8px -4px #26251f33", "0 1px 1px #0000004d, 0 4px 8px -4px #00000066"];
 const SHEET_OF_PAPER: StyleRule = { ...FRAME, boxShadow: DROP };
 
+/** 서식의 가는 칸. */
+const LINE = edge(1.7);
 /** 서식의 빈칸. 적은 글은 볼펜 색이다. */
-const FIELD: StyleRule = { borderColor: RULE, "--color-fg-default": PEN, ":focus-within": { borderColor: PEN } };
+const FIELD: StyleRule = { ...LINE, borderColor: RULE, "--color-fg-default": PEN, ":focus-within": { borderColor: PEN } };
 const INVALID: StyleRule = { borderColor: "var(--color-border-danger)", ":focus-within": { borderColor: "var(--color-border-danger)" } };
 const FIELDS = { base: FIELD, invalid: INVALID };
 /** 밑줄만 있는 `line`에는 상자를 두르지 않는다. */
@@ -152,7 +179,7 @@ const SLIDER_OFF: StyleRule = { "--slider-track-filled": "var(--color-bg-disable
 const hatch = (color: string) => `repeating-linear-gradient(-52deg, ${color} 0 1.5px, transparent 1.5px 4px)`;
 
 /**
- * 갱지에 인쇄한 시험지와 관공서 서식. 색연필 동그라미, 인주 도장, 형광펜, 원고지 칸, 포스트잇으로 상태를 나타낸다.
+ * 갱지에 인쇄한 시험지와 관공서 서식. 색연필 동그라미, 도장, 형광펜, 원고지 칸, 포스트잇으로 상태를 나타낸다.
  * 다크는 칠판이다. 오래 읽는 본문과 표는 반듯하게 두고 손으로 남긴 표시만 비뚤게 그린다.
  */
 export const paper = defineTheme({
@@ -164,9 +191,9 @@ export const paper = defineTheme({
   error: RED,
   info: ["#1f6f93", "#a4d4ee"],
   radius: "none",
-  font: '"Noto Serif KR Variable", "Noto Serif KR", "Nanum Myeongjo", AppleMyungjo, Batang, serif',
+  font: '"Paper Myeongjo", "Noto Serif KR Variable", "Noto Serif KR", "Nanum Myeongjo", AppleMyungjo, Batang, serif',
   motion: "fast",
-  icons: Object.fromEntries(Object.entries(DRAWN_PATHS).map(([name, path]) => [name, `<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`])),
+  icons: Object.fromEntries(Object.entries(DRAWN_PATHS).map(([name, path]) => [name, `<svg viewBox="0 0 480 480"><path d="${path}"/></svg>`])),
   tokens: {
     "--color-bg-page": ["#e9e6da", "#1d332a"],
     "--color-bg-surface": SHEET,
@@ -216,30 +243,31 @@ export const paper = defineTheme({
     },
     button: {
       base: { ":active": STAMPED },
+      "appearance:outlined": LINE,
       "variant:primary appearance:filled": { boxShadow: sealEdge("primary") },
       "variant:danger appearance:filled": { boxShadow: sealEdge("error") },
-      "variant:secondary appearance:filled": { borderWidth: "1.5px", borderStyle: "solid", borderColor: INK, backgroundColor: SHEET, color: INK, ":hover": { backgroundColor: "var(--color-bg-subtle)" } },
+      "variant:secondary appearance:filled": { borderWidth: "1.5px", borderStyle: "solid", borderColor: INK, ...edge(1.9), backgroundColor: SHEET, color: INK, ":hover": { backgroundColor: "var(--color-bg-subtle)" } },
     },
-    "icon-button": { base: { ":active": STAMPED } },
+    "icon-button": { base: { ":active": STAMPED }, "appearance:outlined": LINE, "shape:circle appearance:outlined": edge(1.6, "circle") },
     badge: {
       base: { rotate: "-2deg", fontWeight: "700", letterSpacing: "0.04em" },
-      "variant:weak": { backgroundColor: "transparent", borderWidth: "1.5px", borderColor: "transparent", "::before": STAMP_EDGE },
+      "variant:weak": { backgroundColor: "transparent", borderWidth: "1.5px", borderColor: "currentColor", ...edge(2) },
     },
     card: {
       base: { borderColor: ["#cfcbbb", "#4c6a5c"], boxShadow: LYING },
-      "variant:elevated": { border: inkLine("1px solid"), boxShadow: both((mode) => [1, 2].map((step) => `${step * 4}px ${step * 4}px 0 -1px ${SHEET[mode]}, ${step * 4}px ${step * 4}px 0 0 ${RULE[mode]}`).join(", ")) },
+      "variant:elevated": { border: inkLine("1px solid"), ...frame(INK, 1.5), boxShadow: both((mode) => [1, 2].map((step) => `${step * 4}px ${step * 4}px 0 -1px ${SHEET[mode]}, ${step * 4}px ${step * 4}px 0 0 ${RULE[mode]}`).join(", ")) },
       selected: { "--color-primary-indicator": RED },
     },
 
     checkbox: { base: CHECKBOX.base, "variant:circle": { borderRadius: "50%" } },
-    "checkbox-group-box": { ...CHECKBOX, invalid: { outlineColor: RED } },
+    "checkbox-group-box": { ...CHECKBOX, invalid: { borderColor: RED } },
     "table-checkbox": CHECKBOX,
-    radio: { base: { borderColor: "transparent", backgroundColor: "transparent", ":hover": { backgroundColor: "var(--color-bg-subtle)" }, ":checked": { borderColor: INK, backgroundColor: "transparent" }, ":disabled": { borderColor: "transparent" } } },
-    "radio-indicator": { base: { width: "14px", borderWidth: "1.5px", borderColor: RED, backgroundColor: "transparent", ":checked": { borderColor: RED }, ":disabled": { borderColor: OFF } } },
+    radio: { base: { ...LINE, borderColor: "transparent", backgroundColor: "transparent", ":hover": { backgroundColor: "var(--color-bg-subtle)" }, ":checked": { borderColor: INK, backgroundColor: "transparent" }, ":disabled": { borderColor: "transparent" } } },
+    "radio-indicator": { base: { ...edge(1.8, "circle"), width: "14px", borderWidth: "1.5px", borderColor: RED, backgroundColor: "transparent", ":checked": { borderColor: RED }, ":disabled": { borderColor: OFF } } },
     "radio-dot": { base: { width: "16px", height: "21px", background: both((mode) => `${FILLED_IN[mode]} center / 100% 100% no-repeat`), ":checked": { scale: "1" }, ":disabled": { opacity: "0.4" } } },
-    switch: { base: { border: inkLine("1px solid"), borderRadius: "0", backgroundColor: SHEET, ":checked": { backgroundColor: SHEET }, ":disabled": { borderColor: OFF } } },
-    "switch-thumb": { base: { borderRadius: "50%", boxShadow: "none", background: both((mode) => `${SEAL_SPOT[mode]} center / contain no-repeat`), ":checked": { background: both((mode) => `${SEAL[mode]} center / contain no-repeat`), rotate: "-8deg" }, ":disabled": { opacity: "0.45" } } },
-    "segmented-control": { base: { borderColor: RULE } },
+    switch: { base: { border: inkLine("1px solid"), ...LINE, borderRadius: "0", backgroundColor: SHEET, ":checked": { backgroundColor: SHEET }, ":disabled": { borderColor: OFF } } },
+    "switch-thumb": { base: { borderRadius: "50%", boxShadow: "none", background: both((mode) => `${DOT_SPOT[mode]} center / contain no-repeat`), ":checked": { background: both((mode) => `${DOT[mode]} center / contain no-repeat`) }, ":disabled": { opacity: "0.45" } } },
+    "segmented-control": { base: { borderColor: RULE, ...LINE } },
     "segmented-control-indicator": { base: CIRCLED },
     // 동그라미는 옵션의 뒤에 있다. 비활성은 종이 색으로 덮어 흐리게 한다.
     "segmented-control-option": { base: { ":disabled": { backgroundColor: `color-mix(in srgb, var(--color-bg-surface) 55%, transparent)` } } },
@@ -250,12 +278,14 @@ export const paper = defineTheme({
     autocomplete: FIELDS,
     "tag-input": FIELDS,
     "date-input": FIELDS,
+    "search-box-field": { base: LINE },
     "time-input": { base: FIELD },
-    "number-input": FIELDS,
+    // 안쪽을 자르면 덧그린 테두리도 잘린다. 각진 칸이라 자를 모서리가 없다.
+    "number-input": { ...FIELDS, base: { ...FIELD, overflow: "visible" } },
     "chat-composer": { base: FIELD },
     "segmented-code-input-cell": {
       base: { color: PEN, fontFamily: HAND, fontSize: "30px", fontWeight: "400" },
-      "variant:box": { borderColor: RED, backgroundColor: SHEET },
+      "variant:box": { ...LINE, borderColor: RED, backgroundColor: SHEET },
       "variant:box active": { borderColor: PEN },
       // 원고지 칸은 평소에도 빨간 선이다. 틀리면 칸을 물들이고 빨간 펜으로 적는다.
       invalid: { color: "var(--color-fg-danger)" },
@@ -270,7 +300,7 @@ export const paper = defineTheme({
     "select-help": REMARK,
     "textarea-help": REMARK,
 
-    alert: { base: { borderWidth: "3px", borderStyle: "double", borderColor: "currentColor", backgroundColor: SHEET } },
+    alert: { base: { borderWidth: "3px", borderStyle: "double", borderColor: "currentColor", backgroundColor: SHEET, ...edge(1.5), "::before": lineAlong(1.5, "-3.5px"), "::after": lineAlong(1.4, "0px") } },
     toast: {
       base: {
         "--color-bg-toast": NOTE.paper,
@@ -295,8 +325,8 @@ export const paper = defineTheme({
     "info-tooltip-content": { base: { boxShadow: "inset 0 0 0 2px var(--color-bg-tooltip), inset 0 0 0 3px #cf2e24, 0 2px 6px #00000033" } },
 
     modal: { base: { ...SHEET_OF_PAPER, "::before": STAPLE } },
-    drawer: { base: { borderLeft: inkLine("1.5px solid") } },
-    "bottom-sheet": { base: { borderTop: inkLine("1.5px solid") } },
+    drawer: { base: { borderLeft: inkLine("1.5px solid"), ...frame(INK, 1.7, "left") } },
+    "bottom-sheet": { base: { borderTop: inkLine("1.5px solid"), ...frame(INK, 1.7, "top") } },
     "command-palette": { base: SHEET_OF_PAPER },
     menu: { base: SHEET_OF_PAPER },
     "select-panel": { base: SHEET_OF_PAPER },
@@ -324,24 +354,24 @@ export const paper = defineTheme({
 
     table: { base: { borderBlock: inkLine("2px solid") } },
     "table-header-cell": { base: { color: INK, fontWeight: "700" } },
-    progress: { base: { height: "12px", borderRadius: "0", border: inkLine("1px solid"), backgroundColor: SHEET } },
+    progress: { base: { height: "12px", borderRadius: "0", border: inkLine("1px solid"), ...frame(INK, 1.4), backgroundColor: SHEET } },
     "progress-bar": { base: { borderRadius: "0", backgroundColor: "transparent", backgroundImage: hatch("var(--color-primary)") } },
     slider: { base: { ...SLIDER, ":disabled": SLIDER_OFF } as StyleRule },
     "range-slider": { base: SLIDER, disabled: SLIDER_OFF },
     skeleton: { base: { borderRadius: "0", backgroundColor: "transparent", backgroundImage: hatch("var(--color-border-subtle)") } },
 
-    avatar: { base: { borderRadius: "0", border: inkLine("1px solid"), boxShadow: ["inset 0 0 0 2px #ffffff", "inset 0 0 0 2px #eef1e6"] } },
+    avatar: { base: { borderRadius: "0", border: inkLine("1px solid"), ...frame(INK, 1.4), boxShadow: ["inset 0 0 0 2px #ffffff", "inset 0 0 0 2px #eef1e6"] } },
     "avatar-count": SQUARE,
     // 네모로 겹치면 옆 칸이 글자와 테두리를 가린다. 겹친 만큼 띄워 나란히 놓는다.
     "avatar-group": { base: { gap: "12px" } },
     "chat-bubble": {
       "side:sent": { backgroundColor: NOTE.paper, color: NOTE.ink, borderRadius: "0", boxShadow: "1px 4px 6px -2px #00000040" },
-      "side:received": { backgroundColor: SHEET, border: inkLine("1px solid"), borderRadius: "0" },
-      plain: { border: "0", backgroundColor: "transparent" },
+      "side:received": { backgroundColor: SHEET, border: inkLine("1px solid"), ...frame(INK, 1.4), borderRadius: "0" },
+      plain: { border: "0", borderImage: "none", backgroundColor: "transparent" },
     },
-    "kbd-key": { base: { backgroundColor: SHEET, borderColor: RULE } },
-    chip: { base: { borderRadius: "0" }, selected: { backgroundColor: MARKER, borderColor: INK, color: INK } },
-    "toggle-button": { pressed: { backgroundColor: MARKER, borderColor: INK, color: INK, ":disabled": { backgroundColor: "var(--color-bg-disabled)", borderColor: OFF, color: "var(--color-fg-disabled)" } } },
+    "kbd-key": { base: { ...LINE, backgroundColor: SHEET, borderColor: RULE } },
+    chip: { base: { ...LINE, borderRadius: "0" }, selected: { backgroundColor: MARKER, borderColor: INK, color: INK } },
+    "toggle-button": { base: LINE, pressed: { backgroundColor: MARKER, borderColor: INK, color: INK, ":disabled": { backgroundColor: "var(--color-bg-disabled)", borderColor: OFF, color: "var(--color-fg-disabled)" } } },
     "speed-dial-trigger": { base: { boxShadow: `${sealEdge("primary")}, 0 6px 14px #00000040` } },
     "stepper-marker": { base: { borderRadius: "50%" } },
   },

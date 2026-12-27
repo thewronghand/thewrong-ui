@@ -235,6 +235,26 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
     } finally { await page.close(); }
   }, 60000);
 
+  // 덧그린 선은 칸 밖으로 조금 나간다. 칸이 안쪽을 자르거나, 테두리를 비운 칸에 선이 생기면 모양이 깨진다.
+  it("paper에서 덧그린 테두리는 잘리지 않고, 테두리가 없는 칸에는 생기지 않는다", async () => {
+    const page = await openExamples();
+    try {
+      const { drawn, broken } = await page.evaluate(() => {
+        document.documentElement.dataset.theme = "paper";
+        const drawn = [...document.querySelectorAll("[data-ui]")].filter((node) => getComputedStyle(node, "::before").maskImage !== "none");
+        const broken = drawn.flatMap((node) => {
+          const { overflow, borderTopWidth, borderBottomWidth } = getComputedStyle(node);
+          const isClipped = overflow !== "visible";
+          const isStray = borderTopWidth === "0px" && borderBottomWidth === "0px" && !getComputedStyle(node, "::before").borderTopColor.endsWith(", 0)");
+          return isClipped || isStray ? [`${node.dataset.ui} ${isClipped ? "잘림" : "없던 선"}`] : [];
+        });
+        return { drawn: [...new Set(drawn.map((node) => node.dataset.ui))], broken };
+      });
+      expect(drawn).toEqual(expect.arrayContaining(["button", "input", "number-input", "select", "checkbox", "badge"]));
+      expect(broken).toEqual([]);
+    } finally { await page.close(); }
+  }, 60000);
+
   /** 보이는 픽셀을 Canvas, Highlight, 그 밖으로 나누어 센다. clear는 그 밖에서 바탕과의 대비가 3:1 이상인 것이다. */
   async function countColors(page, locator) {
     const png = (await locator.screenshot()).toString("base64");
