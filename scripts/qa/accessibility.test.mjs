@@ -235,6 +235,23 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
     } finally { await page.close(); }
   }, 60000);
 
+  // 글자 위아래의 빈 공간까지 셈하면 글꼴에 따라 글자가 칸의 위쪽으로 치우친다.
+  it("단축키의 글자를 대문자 높이로 칸의 가운데에 놓는다", async () => {
+    const page = await openExamples();
+    try {
+      const keys = await page.locator('[data-ui="kbd-key"]').evaluateAll((nodes) => CSS.supports("text-box", "trim-both cap alphabetic") && nodes.map((node) => {
+        const [box, letters] = [node, node.firstElementChild].map((element) => element.getBoundingClientRect());
+        return { offset: Math.abs(box.top + box.height / 2 - letters.top - letters.height / 2), ratio: letters.height / Number.parseFloat(getComputedStyle(node).fontSize) };
+      }));
+      if (!keys) return;
+      expect(keys.length).toBeGreaterThan(0);
+      for (const { offset, ratio } of keys) {
+        expect(offset).toBeLessThan(0.5);
+        expect(ratio).toBeLessThan(1);
+      }
+    } finally { await page.close(); }
+  }, 60000);
+
   // 덧그린 선은 칸 밖으로 조금 나간다. 칸이 안쪽을 자르거나, 테두리를 비운 칸에 선이 생기면 모양이 깨진다.
   it("paper에서 덧그린 테두리는 잘리지 않고, 테두리가 없는 칸에는 생기지 않는다", async () => {
     const page = await openExamples();

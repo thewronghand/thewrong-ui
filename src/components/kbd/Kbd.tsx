@@ -39,7 +39,8 @@ export const Kbd = forwardRef<HTMLElement, KbdProps>(
               size === "mini" ? "h-4 min-w-4 px-1 text-[10px]" : "h-5 min-w-5 px-1 text-xs",
             )}
           >
-            <span aria-hidden="true">{key.symbol}</span>
+            {/* 글꼴마다 글자 위아래에 두는 빈 공간이 달라, 대문자 높이만 남겨 가운데에 놓는다. */}
+            <span aria-hidden="true" className="[text-box:trim-both_cap_alphabetic]">{key.symbol}</span>
             <span className="sr-only">{key.name}</span>
           </kbd>
         ))}
