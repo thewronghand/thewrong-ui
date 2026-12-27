@@ -4,7 +4,7 @@
 
 ### 새로 생긴 것
 
-- 완성된 테마 `paper`. 갱지에 인쇄한 시험지와 관공서 서식 모양이고, 다크는 칠판이다. 고른 칸은 색연필 동그라미와 형광펜, 스위치는 인주 도장, 토스트는 포스트잇으로 보인다. 손으로 그은 표시와 도장 테두리에는 색연필(다크는 분필)의 결이 있고, 칸과 버튼의 테두리는 곧다. 글꼴은 `@fontsource-variable/noto-serif-kr`와 `@fontsource/nanum-pen-script`를 설치하고 `@thewrong/ui/themes/paper-fonts.css`로 불러온다.
+- 완성된 테마 `paper`. 갱지에 인쇄한 시험지와 관공서 서식 모양이고, 다크는 칠판이다. 고른 칸은 색연필 동그라미와 형광펜, 스위치는 인주 도장, 토스트는 포스트잇으로 보인다. 손으로 그은 표시와 도장에는 색연필(다크는 분필)의 결이 있고, 칸과 버튼의 테두리는 곧다. 글꼴은 `@fontsource-variable/noto-serif-kr`와 `@fontsource/nanum-pen-script`를 설치하고 `@thewrong/ui/themes/paper-fonts.css`로 불러온다.
 
 ### 고친 것
 
