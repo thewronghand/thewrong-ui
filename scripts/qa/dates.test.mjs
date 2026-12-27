@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { startFixtureBrowser } from "./fixture-browser.mjs";
+import { engine, startFixtureBrowser } from "./fixture-browser.mjs";
 
 const AXE = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 const DESKTOP = { width: 1000, height: 800 };
@@ -401,6 +401,34 @@ describe("모바일 시트", () => {
       },
       { viewport: MOBILE },
     ));
+});
+
+// WebKit에는 고대비 모드가 없다.
+describe.skipIf(engine === "webkit")("고대비 모드", () => {
+  it.each(["light", "dark"])("모든 테마에서 고른 날짜와 달이 강조색 위에 읽힌다 (%s)", (colorScheme) =>
+    onPage(async (page) => {
+      await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important }" });
+      const found = [];
+      for (const [name, cell] of [["하루", "picker-day"], ["월", "picker-month"]]) {
+        await open(page, name);
+        found.push(...await dialog(page).locator(`[data-ui="${cell}"][data-selected]`).evaluate((element, [themes, name]) => {
+          const probe = document.createElement("i");
+          probe.style.cssText = "forced-color-adjust: none; background: Highlight; color: HighlightText";
+          document.body.append(probe);
+          const expected = getComputedStyle(probe);
+          const surface = element.querySelector('[data-ui="picker-day-marker"]') ?? element;
+          const text = element.lastElementChild ?? element;
+          return themes.flatMap((theme) => {
+            document.documentElement.dataset.theme = theme;
+            const isRead = getComputedStyle(surface).backgroundColor === expected.backgroundColor && getComputedStyle(text).color === expected.color;
+            return isRead ? [] : [`${theme} ${name}`];
+          });
+        }, [THEMES, name]));
+        await page.keyboard.press("Escape");
+        await closed(page);
+      }
+      expect(found).toEqual([]);
+    }, { forcedColors: "active", colorScheme }));
 });
 
 describe("axe", () => {

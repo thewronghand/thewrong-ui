@@ -90,7 +90,8 @@
   .progress-indeterminate {
     animation: none;
     width: 100%;
-    background-image: repeating-linear-gradient(135deg, var(--color-primary-fg) 0 6px, var(--color-bg-subtle) 6px 12px);
+    /* 테마가 막대에 넣은 무늬가 이기면 다 찬 막대와 똑같아진다. */
+    background-image: repeating-linear-gradient(135deg, var(--color-primary-fg) 0 6px, var(--color-bg-subtle) 6px 12px) !important;
   }
 }
 

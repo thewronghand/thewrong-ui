@@ -82,7 +82,7 @@ const LYING: Pair = ["0 1px 1px #26251f1a, 0 4px 8px -4px #26251f33", "0 1px 1px
 const SHEET_OF_PAPER: StyleRule = { ...FRAME, boxShadow: DROP };
 
 /** 서식의 빈칸. 적은 글은 볼펜 색이다. */
-const FIELD: StyleRule = { borderColor: RULE, backgroundColor: SHEET, "--color-fg-default": PEN, ":focus-within": { borderColor: PEN } };
+const FIELD: StyleRule = { borderColor: RULE, "--color-fg-default": PEN, ":focus-within": { borderColor: PEN } };
 const INVALID: StyleRule = { borderColor: "var(--color-border-danger)", ":focus-within": { borderColor: "var(--color-border-danger)" } };
 const FIELDS = { base: FIELD, invalid: INVALID };
 /** 밑줄만 있는 `line`에는 상자를 두르지 않는다. */
@@ -100,6 +100,7 @@ const FIELD_LABEL = { base: { color: INK, fontWeight: "600" } };
 const REMARK = { base: { "::before": { content: '"※ "' } } };
 /** 왼쪽에서 오른쪽으로 한 번 긋는다. */
 const PICKED: StyleRule = { ...HIGHLIGHTED, animation: "ui-highlight 160ms ease-out", color: INK, "--color-fg-muted": INK, "--color-fg-subtle": INK, "--color-icon-secondary": INK };
+const PICKED_DANGER: StyleRule = { ...PICKED, color: "var(--color-error-fg)", "--color-icon-secondary": "var(--color-error-fg)" };
 const SQUARE = { base: { borderRadius: "0" } };
 
 /** 눈금자. 큰 눈금 사이에 작은 눈금이 네 개씩 들어간다. */
@@ -147,6 +148,7 @@ export const paper = defineTheme({
     "--color-bg-table-row-plain": SHEET,
     "--color-bg-table-row-even": SHEET,
     "--color-bg-table-row-odd": ["#f4f2e8", "#2f4b40"],
+    "--color-bg-table-row-hover": ["#e8e4d3", "#3d5c50"],
     "--color-bg-table-row-selected": ["#fff7bf", "#4a5a3c"],
     "--color-bg-table-row-selected-hover": ["#fff1a0", "#526343"],
     "--color-bg-faint": ["#f4f2e8", "#2f4b40"],
@@ -156,6 +158,7 @@ export const paper = defineTheme({
     "--color-neutral-border": RULE,
     "--color-neutral-fill": ["#6b675a", "#5b7a6c"],
     "--color-primary-subtle": ["#e8ebf2", "#415236"],
+    "--color-border-faint": ["#dcd8ca", "#42604f"],
     "--color-border-subtle": FAINT_RULE,
     "--color-border-default": RULE,
     "--color-border-table-cell": FAINT_RULE,
@@ -183,7 +186,7 @@ export const paper = defineTheme({
       base: { ":active": STAMPED },
       "variant:primary appearance:filled": { boxShadow: sealEdge("primary") },
       "variant:danger appearance:filled": { boxShadow: sealEdge("error") },
-      "variant:secondary appearance:filled": { ...FRAME, backgroundColor: SHEET, color: INK, ":hover": { backgroundColor: "var(--color-bg-subtle)" } },
+      "variant:secondary appearance:filled": { borderWidth: "1.5px", borderStyle: "solid", borderColor: INK, backgroundColor: SHEET, color: INK, ":hover": { backgroundColor: "var(--color-bg-subtle)" } },
     },
     "icon-button": { base: { ":active": STAMPED } },
     badge: {
@@ -222,6 +225,9 @@ export const paper = defineTheme({
       base: { color: PEN, fontFamily: HAND, fontSize: "30px", fontWeight: "400" },
       "variant:box": { borderColor: RED, backgroundColor: SHEET },
       "variant:box active": { borderColor: PEN },
+      // 원고지 칸은 평소에도 빨간 선이다. 틀리면 칸을 물들이고 빨간 펜으로 적는다.
+      invalid: { color: "var(--color-fg-danger)" },
+      "variant:box invalid": { borderColor: "var(--color-border-danger)", backgroundColor: "var(--color-error-subtle)" },
     },
     "field-label": FIELD_LABEL,
     "input-label": FIELD_LABEL,
@@ -267,7 +273,7 @@ export const paper = defineTheme({
     "picker-panel": { base: SHEET_OF_PAPER },
     "loading-overlay": { base: { backgroundColor: ["#fbfaf4cc", "#2a4439cc"] } },
 
-    "menu-item": { base: { ":hover": PICKED, ":focus-visible": PICKED } },
+    "menu-item": { base: { ":hover": PICKED, ":focus-visible": PICKED }, danger: { ":hover": PICKED_DANGER, ":focus-visible": PICKED_DANGER } },
     "select-option": { active: PICKED },
     "suggestion-option": { active: PICKED },
     "command-palette-item": { active: PICKED },
@@ -296,14 +302,13 @@ export const paper = defineTheme({
     "avatar-count": SQUARE,
     // 네모로 겹치면 옆 칸이 글자와 테두리를 가린다. 겹친 만큼 띄워 나란히 놓는다.
     "avatar-group": { base: { gap: "12px" } },
-    "file-input": { base: { borderColor: RULE, backgroundColor: "transparent" } },
     "chat-bubble": {
       "side:sent": { backgroundColor: NOTE.paper, color: NOTE.ink, borderRadius: "0", boxShadow: "1px 4px 6px -2px #00000040" },
       "side:received": { backgroundColor: SHEET, border: inkLine("1px solid"), borderRadius: "0" },
       plain: { border: "0", backgroundColor: "transparent" },
     },
     "kbd-key": { base: { backgroundColor: SHEET, borderColor: RULE } },
-    chip: { base: { borderRadius: "0", backgroundColor: SHEET }, selected: { backgroundColor: MARKER, borderColor: INK, color: INK } },
+    chip: { base: { borderRadius: "0" }, selected: { backgroundColor: MARKER, borderColor: INK, color: INK } },
     "toggle-button": { pressed: { backgroundColor: MARKER, borderColor: INK, color: INK } },
     "speed-dial-trigger": { base: { boxShadow: `${sealEdge("primary")}, 0 6px 14px #00000040` } },
     "stepper-marker": { base: { borderRadius: "50%" } },

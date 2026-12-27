@@ -321,6 +321,12 @@
   :is([data-ui="menu-item"], [data-ui="select-option"], [data-ui="suggestion-option"], [data-ui="command-palette-item"], [data-ui="side-nav-item"], [data-ui="tree-view-item"])[data-disabled]:not([data-active]) {
     border-color: Canvas !important;
   }
+  /* 테마가 그림을 깔려고 지운 바탕을 되살린다. 숫자는 HighlightText라 바탕이 없으면 보이지 않는다. */
+  [data-ui="picker-day-marker"][data-selected] { background-color: Highlight !important; }
+  [data-ui="picker-month"][data-selected]:not([data-disabled]) {
+    background-color: Highlight !important;
+    color: HighlightText !important;
+  }
   /* 고른 채 비활성인 항목은 채우지 않고 굵은 테두리로 남긴다. */
   :is([data-ui="toggle-button"][data-pressed], [data-ui="chip"][data-selected], [data-ui="pagination-button"][data-current]):disabled,
   :is([data-ui="chip"], [data-ui="side-nav-item"], [data-ui="tree-view-item"])[data-disabled]:is([data-selected], [data-current]),

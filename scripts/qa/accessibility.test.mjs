@@ -31,6 +31,41 @@ async function openExamples(options) {
   return page;
 }
 
+// 테마의 규칙은 컴포넌트의 상태 클래스보다 세다. 평소 모양을 바꾸다가 상태의 색까지 덮으면 상태가 보이지 않는다.
+it("모든 테마에서 오류, 끌어다 놓는 중, 호버, 읽기 전용, 모르는 진행률이 평소와 달라 보인다", async () => {
+  const page = await fixture.browser.newPage({ viewport: { width: 1000, height: 1000 }, reducedMotion: "reduce" });
+  try {
+    await page.goto(`${fixture.base}tests/fixtures/theme-states.html`);
+    await page.waitForSelector("[data-ready]");
+    await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important }" });
+    const at = (slot, state) => `[data-case="${slot}"] [data-state="${state}"] [data-ui="${slot}"]`;
+    /** 평소와 칠이 같은 테마를 모은다. */
+    const findSame = (slot, state, properties = ["color", "backgroundColor", "backgroundImage", "borderTopColor"]) =>
+      page.evaluate(([themes, plain, changed, properties, name]) => {
+        const paint = (selector) => { const style = getComputedStyle(document.querySelector(selector)); return properties.map((property) => style[property]).join(); };
+        return themes.flatMap((theme) => ["light", "dark"].flatMap((mode) => {
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.classList.toggle("dark", mode === "dark");
+          return paint(plain) === paint(changed) ? [`${theme} ${mode} ${name}`] : [];
+        }));
+      }, [THEMES, at(slot, "평소"), at(slot, state), properties, `${slot} ${state}`]);
+
+    await page.locator(at("file-input", "끌기")).dispatchEvent("dragenter");
+    await page.waitForSelector(`${at("file-input", "끌기")}[data-dragging]`);
+    const found = [];
+    for (const slot of ["file-input", "chip"]) {
+      await page.locator(at(slot, "호버")).hover();
+      found.push(...await findSame(slot, "호버"));
+    }
+    for (const [slot, state] of [["file-input", "오류"], ["file-input", "끌기"], ["segmented-code-input-cell", "오류"], ["progress-bar", "모름"], ["time-input", "읽기 전용"]])
+      found.push(...await findSame(slot, state));
+    // 테두리를 먹선으로 바꾼 paper의 보조 버튼은 비활성에서 테두리도 흐려져야 한다.
+    found.push(...(await findSame("button", "비활성", ["borderTopColor"])).filter((name) => name.startsWith("paper")));
+    // 알고 남긴 것. 고치면 여기서 지운다.
+    expect(found).toEqual(["rpg light file-input 호버", "rpg dark file-input 호버", "rpg light time-input 읽기 전용", "rpg dark time-input 읽기 전용"]);
+  } finally { await page.close(); }
+}, 60000);
+
 describe("컴포넌트 예제의 접근성", () => {
   it.concurrent.each(THEMES)("%s 테마에서 axe가 새로 찾는 문제가 없다", async (theme) => {
     const page = await openExamples();

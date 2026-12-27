@@ -1,0 +1,50 @@
+import { createRoot } from "react-dom/client";
+import type { ReactNode } from "react";
+
+import { Button } from "@/components/button";
+import { Chip } from "@/components/chip";
+import { FileInput } from "@/components/file-input";
+import { Progress } from "@/components/progress";
+import { SegmentedCodeInput } from "@/components/segmented-code-input";
+import { TimeInput } from "@/components/time-picker";
+import { buildThemeCss } from "@/theme";
+import * as themes from "@/themes";
+import "@/styles/index.css";
+
+const style = document.createElement("style");
+style.textContent = Object.values(themes).map((theme) => buildThemeCss(theme).css).join("\n");
+document.head.append(style);
+
+const nothing = () => {};
+
+/** 상태만 다른 같은 컴포넌트. */
+function Case({ name, states }: { name: string; states: Record<string, ReactNode> }) {
+  return (
+    <div data-case={name} style={{ display: "grid", gap: 8, padding: 8, width: 360 }}>
+      {Object.entries(states).map(([state, children]) => <div key={state} data-state={state}>{children}</div>)}
+    </div>
+  );
+}
+
+createRoot(document.getElementById("root")!).render(
+  <div data-ready="">
+    <Case name="file-input" states={{ 평소: <FileInput />, 오류: <FileInput hasError />, 끌기: <FileInput />, 호버: <FileInput /> }} />
+    <Case
+      name="segmented-code-input-cell"
+      states={{
+        평소: <SegmentedCodeInput aria-label="평소" value="123456" onValueChange={nothing} variant="box" />,
+        오류: <SegmentedCodeInput aria-label="오류" value="123456" onValueChange={nothing} variant="box" hasError />,
+      }}
+    />
+    <Case name="progress-bar" states={{ 평소: <Progress aria-label="다 참" value={100} />, 모름: <Progress aria-label="모름" /> }} />
+    <Case
+      name="time-input"
+      states={{
+        평소: <TimeInput aria-label="평소" precision="minute" value="14:30" onValueChange={nothing} />,
+        "읽기 전용": <TimeInput aria-label="읽기 전용" precision="minute" value="14:30" readOnly />,
+      }}
+    />
+    <Case name="chip" states={{ 평소: <Chip onSelectedChange={nothing}>평소</Chip>, 호버: <Chip onSelectedChange={nothing}>호버</Chip> }} />
+    <Case name="button" states={{ 평소: <Button variant="secondary">평소</Button>, 비활성: <Button variant="secondary" disabled>비활성</Button> }} />
+  </div>,
+);
