@@ -1,0 +1,3 @@
+/* 본문은 명조, 손으로 적은 글은 펜글씨. 필요한 패키지: @fontsource-variable/noto-serif-kr, @fontsource/nanum-pen-script */
+@import "@fontsource-variable/noto-serif-kr/index.css";
+@import "@fontsource/nanum-pen-script/400.css";

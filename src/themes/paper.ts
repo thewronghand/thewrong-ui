@@ -1,0 +1,311 @@
+import { defineTheme, type ComponentStyles, type StyleRule } from "@/theme";
+
+import { lineIcons } from "./line-icons";
+import { svgUrl } from "./svg-url";
+
+type Pair = [light: string, dark: string];
+
+/** 인쇄된 먹선. 라이트는 갱지에 찍은 먹, 다크는 칠판에 그은 분필이다. */
+const INK: Pair = ["#26251f", "#eef1e6"];
+/** 칸을 나누는 가는 선. */
+const RULE: Pair = ["#8d897b", "#7f9a8b"];
+const FAINT_RULE: Pair = ["#c9c5b6", "#4c6a5c"];
+const SHEET: Pair = ["#fbfaf4", "#2a4439"];
+/** 채점과 인주. 다크에서는 분홍 분필이다. */
+const RED: Pair = ["#cf2e24", "#ff9d92"];
+/** 볼펜과 스탬프 잉크. 다크에서는 노란 분필이다. */
+const PEN: Pair = ["#23429b", "#f3dc7c"];
+/** 형광펜. 다크에서는 노란 분필을 뉘어 옅게 칠한다. */
+const MARKER: Pair = ["#ffe95c", "#5d6a3c"];
+const OFF: Pair = ["#a8a496", "#6d8579"];
+/** 포스트잇은 두 모드 모두 노랗다. */
+const NOTE = { paper: "#ffec8a", ink: "#2b2a22", muted: "#6a6136" };
+
+const HAND = '"Nanum Pen Script", var(--font-body)';
+
+/** 칸의 크기에 맞춰 늘어나는 그림. 선의 굵기는 늘어나지 않는다. */
+const stretched = (body: string): string =>
+  svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">${body}</svg>`);
+const both = (draw: (mode: 0 | 1) => string): Pair => [draw(0), draw(1)];
+const stroke = (color: string, width: number, path: string): string =>
+  `<path fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="${path}"/>`;
+const fullSize = (image: string | Pair): StyleRule => ({ backgroundImage: image, backgroundRepeat: "no-repeat", backgroundSize: "100% 100%", backgroundColor: "transparent" });
+
+/** 색연필로 한 번에 두른 동그라미. 시작과 끝이 어긋난다. */
+const CIRCLED = fullSize(both((mode) => stretched(stroke(RED[mode], 2.2, "M63 7C33 0 6 18 4 48C2 80 27 97 55 95C83 93 98 72 96 45C94 19 71 3 38 10"))));
+/** 형광펜으로 한 번 그은 자국. 양 끝이 비뚤다. */
+const HIGHLIGHTED = fullSize(both((mode) => stretched(`<path fill="${MARKER[mode]}" d="M.8 13L99.4 7L99 60L99.6 91L.4 95L1 45z"/>`)));
+
+/** 네모 칸 밖으로 삐져나온 표시. 배경은 칸을 넘지 못하므로 테두리 그림을 칸보다 크게 그린다. 칸의 선은 윤곽선이 맡는다. */
+const marked = (path: string): StyleRule => ({
+  borderImageSource: both((mode) => svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">${stroke(RED[mode], 3.2, path)}</svg>`)),
+  borderImageSlice: "0 fill",
+  borderImageWidth: "0",
+  borderImageOutset: "3",
+  backgroundColor: SHEET,
+});
+const TICK = marked("M9 17C12 20 14 23 16 28C19 20 25 9 33 4");
+const DASH = marked("M8 19C14 17 22 18 29 16");
+const BOX: StyleRule = { borderColor: "transparent", outline: both((mode) => `1.5px solid ${INK[mode]}`), outlineOffset: "-1.5px", borderRadius: "1px", backgroundColor: SHEET, color: "transparent", "--color-fg-on-primary": "transparent" };
+const CHECKBOX = { base: { ...BOX, ":checked": TICK, ":disabled": { opacity: "0.4" } }, indeterminate: DASH };
+
+/** 음각 도장. 가장자리 안쪽에 흰 선이 한 줄 돈다. */
+const sealEdge = (color: "primary" | "error") => `inset 0 0 0 2px var(--color-${color}), inset 0 0 0 3px color-mix(in srgb, var(--color-fg-on-${color}) 70%, transparent)`;
+/** 도장을 찍듯 눌린다. */
+const STAMPED: StyleRule = { scale: "0.96", translate: "0 1px" };
+
+/** 인주로 찍은 '인'. 끄면 도장을 찍을 자리만 점선으로 남는다. */
+const SEAL = both((mode) => svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="${RED[mode]}"/><g fill="none" stroke="${["#ffffff", "#1d332a"][mode]}" stroke-width="2" stroke-linecap="round"><circle cx="9.3" cy="8.6" r="2.7"/><path d="M15.6 5v8.6M7.4 14v3.8h8.6"/></g></svg>`));
+const SEAL_SPOT = both((mode) => svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="none" stroke="${RULE[mode]}" stroke-width="2" stroke-dasharray="3.6 3"/></svg>`));
+/** 컴퓨터용 사인펜으로 칠한 자국. 칸을 조금 넘친다. */
+const FILLED_IN = both((mode) => svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 28" preserveAspectRatio="none"><path fill="${INK[mode]}" d="M10 1C15 .5 19 5 18.6 13C19.4 21 15.5 27.6 10.4 27C4.5 27.8 .8 22 1.4 14C.6 6 4.6 .6 10 1z"/></svg>`));
+
+const inkLine = (width: string): Pair => [`${width} ${INK[0]}`, `${width} ${INK[1]}`];
+/** 서식의 굵은 바깥선. */
+const FRAME: StyleRule = { border: inkLine("1.5px solid") };
+const DROP: Pair = ["0 1px 2px #26251f1f, 0 10px 28px #26251f33", "0 1px 2px #00000066, 0 10px 28px #00000080"];
+/** 모서리에 비스듬히 박힌 스테이플러 심. */
+const STAPLE: StyleRule = {
+  position: "absolute",
+  top: "8px",
+  left: "4px",
+  width: "13px",
+  height: "3px",
+  borderRadius: "1px",
+  rotate: "-38deg",
+  background: ["linear-gradient(#d9dbdc, #8f9496)", "linear-gradient(#e3e6e6, #9da4a3)"],
+  boxShadow: "0 1px 1px #00000040",
+  pointerEvents: "none",
+};
+/** 책상에 놓인 종이. 떠 있는 것보다 얕은 그림자를 드리운다. */
+const LYING: Pair = ["0 1px 1px #26251f1a, 0 4px 8px -4px #26251f33", "0 1px 1px #0000004d, 0 4px 8px -4px #00000066"];
+const SHEET_OF_PAPER: StyleRule = { ...FRAME, boxShadow: DROP };
+
+/** 서식의 빈칸. 적은 글은 볼펜 색이다. */
+const FIELD: StyleRule = { borderColor: RULE, backgroundColor: SHEET, "--color-fg-default": PEN, ":focus-within": { borderColor: PEN } };
+const INVALID: StyleRule = { borderColor: "var(--color-border-danger)", ":focus-within": { borderColor: "var(--color-border-danger)" } };
+const FIELDS = { base: FIELD, invalid: INVALID };
+/** 밑줄만 있는 `line`에는 상자를 두르지 않는다. */
+const FIELD_VARIANTS = {
+  base: { "--color-fg-default": PEN },
+  ...Object.fromEntries((["box", "big", "hero"] as const).flatMap((variant) => [
+    [`variant:${variant}`, FIELD],
+    [`variant:${variant} invalid`, INVALID],
+    // 라벨이 윗선에 끼는 칸은 컴포넌트가 직접 선을 그린다.
+    [`variant:${variant} floating`, { borderColor: "transparent", ":focus-within": { borderColor: "transparent" } }],
+  ])),
+} satisfies ComponentStyles["input"];
+const FIELD_LABEL = { base: { color: INK, fontWeight: "600" } };
+/** 도움말 앞에 붙는 당구장 표시. */
+const REMARK = { base: { "::before": { content: '"※ "' } } };
+/** 왼쪽에서 오른쪽으로 한 번 긋는다. */
+const PICKED: StyleRule = { ...HIGHLIGHTED, animation: "ui-highlight 160ms ease-out", color: INK, "--color-fg-muted": INK, "--color-fg-subtle": INK, "--color-icon-secondary": INK };
+const SQUARE = { base: { borderRadius: "0" } };
+
+/** 눈금자. 큰 눈금 사이에 작은 눈금이 네 개씩 들어간다. */
+const RULER = both((mode) => `repeating-linear-gradient(90deg, ${INK[mode]} 0 1px, transparent 1px 30px) 0 0 / 100% 100% no-repeat, repeating-linear-gradient(90deg, ${RULE[mode]} 0 1px, transparent 1px 6px) 0 0 / 100% 60% no-repeat`);
+const SLIDER: StyleRule = {
+  "--slider-track-height": "12px",
+  "--slider-track-radius": "0",
+  "--slider-track-filled": both((mode) => ["#ffe95ccc", "#f3dc7c80"][mode]!),
+  "--slider-track-rest": "transparent",
+  "--slider-track-pattern": RULER,
+  "--slider-thumb-width": "8px",
+  "--slider-thumb-height": "24px",
+  "--slider-thumb-radius": "1px",
+  "--slider-thumb-border": RED,
+  "--slider-thumb-background": RED,
+  "--slider-mark-height": "20px",
+};
+const SLIDER_OFF: StyleRule = { "--slider-track-filled": "var(--color-bg-disabled)", "--slider-thumb-border": OFF, "--slider-thumb-background": OFF, "--slider-mark": OFF };
+
+/** 연필로 비스듬히 칠한 자리. */
+const hatch = (color: string) => `repeating-linear-gradient(-52deg, ${color} 0 1.5px, transparent 1.5px 4px)`;
+
+/**
+ * 갱지에 인쇄한 시험지와 관공서 서식. 색연필 동그라미, 인주 도장, 형광펜, 원고지 칸, 포스트잇으로 상태를 나타낸다.
+ * 다크는 칠판이다. 오래 읽는 본문과 표는 반듯하게 두고 손으로 남긴 표시만 비뚤게 그린다.
+ */
+export const paper = defineTheme({
+  name: "paper",
+  accent: PEN,
+  neutral: ["#7d796b", "#7f9a8b"],
+  success: ["#2c7a3f", "#a5dc9a"],
+  warning: ["#b26a00", "#f5b963"],
+  error: RED,
+  info: ["#1f6f93", "#a4d4ee"],
+  radius: "none",
+  font: '"Noto Serif KR Variable", "Noto Serif KR", "Nanum Myeongjo", AppleMyungjo, Batang, serif',
+  motion: "fast",
+  icons: lineIcons(1.75, "round"),
+  tokens: {
+    "--color-bg-page": ["#e9e6da", "#1d332a"],
+    "--color-bg-surface": SHEET,
+    "--color-bg-subtle": ["#f0ede2", "#35534a"],
+    "--color-bg-muted": ["#e2dece", "#41625a"],
+    "--color-bg-table-header": ["#ebe8dc", "#35534a"],
+    "--color-bg-table-row-plain": SHEET,
+    "--color-bg-table-row-even": SHEET,
+    "--color-bg-table-row-odd": ["#f4f2e8", "#2f4b40"],
+    "--color-bg-table-row-selected": ["#fff7bf", "#4a5a3c"],
+    "--color-bg-table-row-selected-hover": ["#fff1a0", "#526343"],
+    "--color-bg-faint": ["#f4f2e8", "#2f4b40"],
+    "--color-bg-disabled": ["#e6e3d7", "#34504a"],
+    "--color-neutral-subtle": ["#f0ede2", "#35534a"],
+    "--color-neutral-fg": ["#57544a", "#c5d2c7"],
+    "--color-neutral-border": RULE,
+    "--color-neutral-fill": ["#6b675a", "#5b7a6c"],
+    "--color-primary-subtle": ["#e8ebf2", "#415236"],
+    "--color-border-subtle": FAINT_RULE,
+    "--color-border-default": RULE,
+    "--color-border-table-cell": FAINT_RULE,
+    "--color-border-table-header": INK,
+    "--color-border-table-row-dashed": RULE,
+    "--color-fg-default": INK,
+    "--color-fg-muted": ["#57544a", "#c5d2c7"],
+    "--color-fg-subtle": ["#67645a", "#b3c4b8"],
+    "--color-bg-tooltip": ["#ffffff", "#f7f5ea"],
+    "--color-fg-tooltip": ["#26251f", "#26251f"],
+    "--color-bg-toast": "#23392f",
+    "--color-fg-toast": "#eef1e6",
+    "--shadow-control-src": "0 0 #0000",
+    "--shadow-surface-src": "0 0 #0000",
+    "--shadow-overlay-src": DROP,
+    "--shadow-tooltip-src": DROP,
+    "--scrollbar-radius": "0",
+  },
+  components: {
+    heading: {
+      "level:1": { width: "fit-content", paddingBottom: "0.15em", borderBottom: inkLine("4px double") },
+      "level:2": { "::before": { content: '"□ "' } },
+    },
+    button: {
+      base: { ":active": STAMPED },
+      "variant:primary appearance:filled": { boxShadow: sealEdge("primary") },
+      "variant:danger appearance:filled": { boxShadow: sealEdge("error") },
+      "variant:secondary appearance:filled": { ...FRAME, backgroundColor: SHEET, color: INK, ":hover": { backgroundColor: "var(--color-bg-subtle)" } },
+    },
+    "icon-button": { base: { ":active": STAMPED } },
+    badge: {
+      base: { rotate: "-2deg", fontWeight: "700", letterSpacing: "0.04em" },
+      "variant:weak": { backgroundColor: "transparent", borderWidth: "1.5px", borderColor: "currentColor" },
+    },
+    card: {
+      base: { borderColor: ["#cfcbbb", "#4c6a5c"], boxShadow: LYING },
+      "variant:elevated": { border: inkLine("1px solid"), boxShadow: both((mode) => [1, 2].map((step) => `${step * 4}px ${step * 4}px 0 -1px ${SHEET[mode]}, ${step * 4}px ${step * 4}px 0 0 ${RULE[mode]}`).join(", ")) },
+      selected: { "--color-primary-indicator": RED },
+    },
+
+    checkbox: { base: CHECKBOX.base, "variant:circle": { borderRadius: "50%" } },
+    "checkbox-group-box": { ...CHECKBOX, invalid: { outlineColor: RED } },
+    "table-checkbox": CHECKBOX,
+    radio: { base: { borderColor: "transparent", backgroundColor: "transparent", ":hover": { backgroundColor: "var(--color-bg-subtle)" }, ":checked": { borderColor: INK, backgroundColor: "transparent" }, ":disabled": { borderColor: "transparent" } } },
+    "radio-indicator": { base: { width: "14px", borderWidth: "1.5px", borderColor: RED, backgroundColor: "transparent", ":checked": { borderColor: RED }, ":disabled": { borderColor: OFF } } },
+    "radio-dot": { base: { width: "16px", height: "21px", background: both((mode) => `${FILLED_IN[mode]} center / 100% 100% no-repeat`), ":checked": { scale: "1" }, ":disabled": { opacity: "0.4" } } },
+    switch: { base: { border: inkLine("1px solid"), borderRadius: "0", backgroundColor: SHEET, ":checked": { backgroundColor: SHEET }, ":disabled": { borderColor: OFF } } },
+    "switch-thumb": { base: { borderRadius: "50%", boxShadow: "none", background: both((mode) => `${SEAL_SPOT[mode]} center / contain no-repeat`), ":checked": { background: both((mode) => `${SEAL[mode]} center / contain no-repeat`), rotate: "-8deg" }, ":disabled": { opacity: "0.45" } } },
+    "segmented-control": { base: { borderColor: RULE } },
+    "segmented-control-indicator": { base: CIRCLED },
+    // 동그라미는 옵션의 뒤에 있다. 비활성은 종이 색으로 덮어 흐리게 한다.
+    "segmented-control-option": { base: { ":disabled": { backgroundColor: `color-mix(in srgb, var(--color-bg-surface) 55%, transparent)` } } },
+
+    input: FIELD_VARIANTS,
+    select: FIELD_VARIANTS,
+    textarea: FIELDS,
+    autocomplete: FIELDS,
+    "tag-input": FIELDS,
+    "date-input": FIELDS,
+    "time-input": { base: FIELD },
+    "number-input": FIELDS,
+    "chat-composer": { base: FIELD },
+    "segmented-code-input-cell": {
+      base: { color: PEN, fontFamily: HAND, fontSize: "30px", fontWeight: "400" },
+      "variant:box": { borderColor: RED, backgroundColor: SHEET },
+      "variant:box active": { borderColor: PEN },
+    },
+    "field-label": FIELD_LABEL,
+    "input-label": FIELD_LABEL,
+    "select-label": FIELD_LABEL,
+    "textarea-label": FIELD_LABEL,
+    "field-message": REMARK,
+    "input-help": REMARK,
+    "select-help": REMARK,
+    "textarea-help": REMARK,
+
+    alert: { base: { borderWidth: "3px", borderStyle: "double", borderColor: "currentColor", backgroundColor: SHEET } },
+    toast: {
+      base: {
+        "--color-bg-toast": NOTE.paper,
+        "--color-fg-toast": NOTE.ink,
+        "--color-fg-toast-muted": NOTE.muted,
+        "--color-fg-toast-hover": NOTE.ink,
+        "--color-toast-tone-success": "#2c7a3f",
+        "--color-toast-tone-danger": "#b3261c",
+        "--color-toast-tone-info": "#1f6f93",
+        backgroundImage: "linear-gradient(#0000000f, transparent 14px)",
+        width: "fit-content",
+        minWidth: "min(240px, calc(100vw - 32px))",
+        maxWidth: "min(440px, calc(100vw - 32px))",
+        marginInline: "auto",
+        paddingBlock: "18px",
+        rotate: "-1.5deg",
+        boxShadow: "0 1px 1px #00000026, 2px 10px 14px -4px #0000004d",
+      },
+    },
+    "toast-message": { base: { fontFamily: HAND, fontSize: "21px", lineHeight: "1.1" } },
+    tooltip: { base: { boxShadow: "inset 0 0 0 2px var(--color-bg-tooltip), inset 0 0 0 3px #cf2e24, 0 2px 6px #00000033", padding: "6px 10px" } },
+    "info-tooltip-content": { base: { boxShadow: "inset 0 0 0 2px var(--color-bg-tooltip), inset 0 0 0 3px #cf2e24, 0 2px 6px #00000033" } },
+
+    modal: { base: { ...SHEET_OF_PAPER, "::before": STAPLE } },
+    drawer: { base: { borderLeft: inkLine("1.5px solid") } },
+    "bottom-sheet": { base: { borderTop: inkLine("1.5px solid") } },
+    "command-palette": { base: SHEET_OF_PAPER },
+    menu: { base: SHEET_OF_PAPER },
+    "select-panel": { base: SHEET_OF_PAPER },
+    "suggestion-panel": { base: SHEET_OF_PAPER },
+    popover: { base: SHEET_OF_PAPER },
+    "picker-panel": { base: SHEET_OF_PAPER },
+    "loading-overlay": { base: { backgroundColor: ["#fbfaf4cc", "#2a4439cc"] } },
+
+    "menu-item": { base: { ":hover": PICKED, ":focus-visible": PICKED } },
+    "select-option": { active: PICKED },
+    "suggestion-option": { active: PICKED },
+    "command-palette-item": { active: PICKED },
+    "side-nav-item": { current: { ...PICKED, fontWeight: "700" } },
+    "tree-view-item": { selected: PICKED },
+    "list-item": { selected: PICKED },
+    "picker-day": { base: { "--color-bg-muted": MARKER }, selected: { "--color-fg-on-primary": INK } },
+    "picker-day-marker": { selected: { ...CIRCLED, animation: "ui-pencil 200ms ease-out" } },
+    "picker-month": { between: { backgroundColor: MARKER, color: INK }, selected: { ...CIRCLED, color: INK } },
+    "pagination-button": { current: { ...CIRCLED, borderColor: "transparent", color: INK } },
+    "tabs-list": { base: { borderColor: INK } },
+    "tabs-tab": {
+      base: { border: "1px solid transparent", borderRadius: "4px 4px 0 0", paddingInline: "14px" },
+      selected: { borderColor: INK, borderBottomColor: SHEET, backgroundColor: SHEET, color: INK, fontWeight: "700" },
+    },
+
+    table: { base: { borderBlock: inkLine("2px solid") } },
+    "table-header-cell": { base: { color: INK, fontWeight: "700" } },
+    progress: { base: { height: "12px", borderRadius: "0", border: inkLine("1px solid"), backgroundColor: SHEET } },
+    "progress-bar": { base: { borderRadius: "0", backgroundColor: "transparent", backgroundImage: hatch("var(--color-primary)") } },
+    slider: { base: { ...SLIDER, ":disabled": SLIDER_OFF } as StyleRule },
+    "range-slider": { base: SLIDER, disabled: SLIDER_OFF },
+    skeleton: { base: { borderRadius: "0", backgroundColor: "transparent", backgroundImage: hatch("var(--color-border-subtle)") } },
+
+    avatar: { base: { borderRadius: "0", border: inkLine("1px solid"), boxShadow: ["inset 0 0 0 2px #ffffff", "inset 0 0 0 2px #eef1e6"] } },
+    "avatar-count": SQUARE,
+    // 네모로 겹치면 옆 칸이 글자와 테두리를 가린다. 겹친 만큼 띄워 나란히 놓는다.
+    "avatar-group": { base: { gap: "12px" } },
+    "file-input": { base: { borderColor: RULE, backgroundColor: "transparent" } },
+    "chat-bubble": {
+      "side:sent": { backgroundColor: NOTE.paper, color: NOTE.ink, borderRadius: "0", boxShadow: "1px 4px 6px -2px #00000040" },
+      "side:received": { backgroundColor: SHEET, border: inkLine("1px solid"), borderRadius: "0" },
+      plain: { border: "0", backgroundColor: "transparent" },
+    },
+    "kbd-key": { base: { backgroundColor: SHEET, borderColor: RULE } },
+    chip: { base: { borderRadius: "0", backgroundColor: SHEET }, selected: { backgroundColor: MARKER, borderColor: INK, color: INK } },
+    "toggle-button": { pressed: { backgroundColor: MARKER, borderColor: INK, color: INK } },
+    "speed-dial-trigger": { base: { boxShadow: `${sealEdge("primary")}, 0 6px 14px #00000040` } },
+    "stepper-marker": { base: { borderRadius: "50%" } },
+  },
+});

@@ -3,6 +3,7 @@ import { defineTheme, type StyleRule } from "@/theme";
 import { lineIcons } from "./line-icons";
 import { pixelIcons } from "./pixel-icons";
 
+export { paper } from "./paper";
 export { rpg } from "./rpg";
 
 const MONO = '"D2Coding", ui-monospace, "SF Mono", Menlo, Consolas, "Noto Sans Mono CJK KR", monospace';

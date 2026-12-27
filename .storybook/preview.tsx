@@ -5,6 +5,7 @@ import "@/styles/index.css";
 import "./preview.css";
 import { buildThemeCss } from "@/theme";
 import * as themes from "@/themes";
+import "@/themes/fonts/paper.css";
 import "@/themes/fonts/rpg.css";
 import "@/themes/fonts/terminal.css";
 

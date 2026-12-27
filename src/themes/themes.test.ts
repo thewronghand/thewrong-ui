@@ -52,12 +52,12 @@ describe("완성된 테마", () => {
     for (const name of sizes) expect(["16px", "32px"], name).toContain(themes.rpg.tokens![name]);
   });
 
-  it("rpg가 그림으로 넣은 도트는 CSS 주소에 그대로 쓸 수 있다", () => {
-    const images = [...buildThemeCss(themes.rpg).css.matchAll(/url\("data:image\/svg\+xml,([^"]*)"\)/g)].map(([, image]) => image!);
+  it.each(["rpg", "paper"] as const)("%s가 그림으로 넣은 도형은 CSS 주소에 그대로 쓸 수 있다", (theme) => {
+    const images = [...buildThemeCss(themes[theme]).css.matchAll(/url\("data:image\/svg\+xml,([^"]*)"\)/g)].map(([, image]) => image!);
     expect(images.length).toBeGreaterThan(0);
     for (const image of new Set(images)) {
       expect(image).not.toMatch(/[#<>\n]/);
-      expect(decodeURIComponent(image)).toMatch(/^<svg [^<>]*>(<path [^<>]*>)+.*<\/svg>$/);
+      expect(decodeURIComponent(image)).toMatch(/^<svg [^<>]*>(<\/?\w+[^<>]*>)+<\/svg>$/);
     }
   });
 });

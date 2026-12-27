@@ -305,6 +305,9 @@
   /* 배경으로 그린 ▶가 앞뒤로 까딱인다. */
   @keyframes ui-cursor { from { background-position-x: 6px; } to { background-position-x: 2px; } }
   @keyframes ui-blink { to { visibility: hidden; } }
+  /* 배경 그림으로 그은 형광펜과, 요소 하나를 다 쓰는 색연필 표시가 왼쪽부터 드러난다. */
+  @keyframes ui-highlight { from { background-size: 0% 100%; } }
+  @keyframes ui-pencil { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 }
 @keyframes ui-shift-in { from { opacity: 0; translate: var(--motion-from, 24px) 0; } }
 }

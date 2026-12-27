@@ -1,6 +1,7 @@
 import { defineTheme, type StyleRule, type ThemeValue } from "@/theme";
 
 import { pixelIcons } from "./pixel-icons";
+import { svgUrl } from "./svg-url";
 
 type Pair = [light: string, dark: string];
 
@@ -28,8 +29,7 @@ function sprite(drawing: string, colors: Readonly<Record<string, string>>): stri
   });
   const [width, height] = [rows[0]!.length, rows.length];
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width * DOT}" height="${height * DOT}" viewBox="0 0 ${width} ${height}" shape-rendering="crispEdges">${paths.join("")}</svg>`;
-  // 모두 인코딩하면 테마 CSS가 두 배 가까이 커진다. 주소에 쓸 수 없는 글자만 바꾼다.
-  return `url("data:image/svg+xml,${svg.replace(/"/g, "'").replace(/[#<>%]/g, encodeURIComponent)}")`;
+  return svgUrl(svg);
 }
 const both = (draw: (mode: 0 | 1) => string): Pair => [draw(0), draw(1)];
 

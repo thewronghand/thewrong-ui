@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { engine, startFixtureBrowser } from "./fixture-browser.mjs";
 
 const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
-const THEMES = ["default", "quiet", "high-contrast", "carrot", "harbor", "ink", "terminal", "rpg"];
+const THEMES = ["default", "quiet", "high-contrast", "carrot", "harbor", "ink", "terminal", "rpg", "paper"];
 
 /** 알고 남긴 것. 이유 없이 더하지 않는다. */
 const EXCEPTIONS = [
@@ -165,6 +165,23 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
       expect(images).toEqual([]);
       expect(bars).toEqual([]);
       expect(rows).toBeGreaterThan(0);
+    } finally { await page.close(); }
+  }, 60000);
+
+  it.each(["rpg", "paper"])("%s 테마가 고른 항목의 글자 뒤에 깐 그림을 뺀다", async (theme) => {
+    const page = await openExamples({ forcedColors: "active" });
+    try {
+      await page.evaluate((name) => { document.documentElement.dataset.theme = name; }, theme);
+      const { seen, painted } = await page.evaluate(() => {
+        const picked = [...document.querySelectorAll("[data-ui]:is([data-selected], [data-current], [data-pressed], [data-active], [data-between])")]
+          .filter((element) => element.textContent.trim() || element.dataset.ui === "picker-day-marker");
+        return {
+          seen: picked.length,
+          painted: picked.filter((element) => getComputedStyle(element).backgroundImage.includes("url(")).map((element) => element.dataset.ui),
+        };
+      });
+      expect(seen).toBeGreaterThan(5);
+      expect(painted).toEqual([]);
     } finally { await page.close(); }
   }, 60000);
 
