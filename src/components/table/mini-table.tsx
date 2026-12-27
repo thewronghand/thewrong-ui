@@ -77,13 +77,8 @@ export interface MiniTableProps<T>
  * 패턴(투자 변동 이력 등)에 적합. 컬럼별 콘텐츠 길이 편차가 큰 페이지에 재사용할 때는
  * 미리 한 번 다양한 데이터 모양으로 시각 검증.
  */
-export const MiniTable = forwardRef<
-  HTMLDivElement,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  MiniTableProps<any>
->(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (props: MiniTableProps<any>, ref: React.ForwardedRef<HTMLDivElement>) => {
+export const MiniTable = forwardRef<HTMLDivElement, MiniTableProps<unknown>>(
+  (props: MiniTableProps<unknown>, ref: React.ForwardedRef<HTMLDivElement>) => {
     const messages = useMessages();
     const {
       data,
