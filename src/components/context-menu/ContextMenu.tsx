@@ -18,7 +18,7 @@ import type { RenderLink } from "@/components/_shared/render-link";
 import { useControllable } from "@/components/_shared/use-controllable";
 import { usePresence } from "@/components/_shared/use-presence";
 import type { MenuEntry } from "@/components/menu";
-import { MenuPanel, ROOT_MENU_DISMISS, menuMaxHeight, useMenuNavigation } from "@/components/menu/MenuPanel";
+import { MenuPanel, keepEscapeFromDialogs, menuMaxHeight, useMenuNavigation } from "@/components/menu/MenuPanel";
 import { useMessages } from "@/locale/context";
 
 const LONG_PRESS_MS = 500;
@@ -59,7 +59,10 @@ function ContextMenuRoot({
   const { refs, floatingStyles, context } = useFloating({
     nodeId,
     open: isOpen,
-    onOpenChange: setIsOpen,
+    onOpenChange: (nextOpen, event, reason) => {
+      keepEscapeFromDialogs(event, reason);
+      setIsOpen(nextOpen);
+    },
     placement: "right-start",
     strategy: "fixed",
     transform: false,
@@ -69,7 +72,7 @@ function ContextMenuRoot({
   const { getFloatingProps, getItemProps } = useInteractions([
     useRole(context, { role: "menu" }),
     // 메뉴는 눌린 좌표에 고정되므로 스크롤하면 닫는다.
-    useDismiss(context, { ...ROOT_MENU_DISMISS, ancestorScroll: true }),
+    useDismiss(context, { bubbles: true, ancestorScroll: true }),
     ...navigation.interactions,
   ]);
 

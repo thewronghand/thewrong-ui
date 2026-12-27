@@ -44,6 +44,8 @@ async function expectEscapeClosesMenuFirst(page, returnTo) {
   await page.waitForTimeout(500);
   expect(await page.getByRole("dialog").count()).toBe(1);
   expect(await focusedText(page)).toBe(returnTo);
+  // 툴팁이 남아 있으면 다음 ESC를 툴팁이 가져간다.
+  expect(await page.getByRole("tooltip").count()).toBe(0);
   await press(page, "Escape");
   await expect.poll(() => page.getByRole("dialog").count()).toBe(0);
 }
@@ -125,6 +127,14 @@ describe("메뉴", () => {
       await press(page, "ArrowRight");
       await expect.poll(() => focusedText(page)).toBe("보관함");
       await expectEscapeClosesMenuFirst(page, "모달 동작");
+    }));
+
+  it("모달 안에서 툴팁이 달린 메뉴를 키보드로 열어도 ESC 한 번에 닫히고 툴팁이 남지 않는다", () =>
+    withPage("menu", async (page) => {
+      await page.getByRole("button", { name: "모달", exact: true }).click();
+      await page.getByRole("button", { name: "모달 더보기" }).press("Enter");
+      await page.getByRole("menu").waitFor();
+      await expectEscapeClosesMenuFirst(page, "모달 더보기");
     }));
 
   it("모달 안에서 오른쪽 클릭으로 연 메뉴도 ESC로 메뉴만 닫힌다", () =>

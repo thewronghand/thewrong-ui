@@ -24,6 +24,7 @@ import { Rating } from "@/components/rating";
 import { SideNav } from "@/components/side-nav";
 import { SpeedDial } from "@/components/speed-dial";
 import { TagInput } from "@/components/tag-input";
+import { Tooltip } from "@/components/tooltip";
 import { TransferList } from "@/components/transfer-list";
 import { TreeView } from "@/components/tree-view";
 import "@/styles/index.css";
@@ -50,6 +51,7 @@ function MenuCase({ log }: { log: Log }) {
       <Modal open={isModalOpen} onOpenChange={setIsModalOpen} aria-label="모달 창">
         <div className="p-6">
           <Menu trigger={<Button>모달 동작</Button>} items={items} />
+          <Tooltip content="더 할 수 있는 동작"><Menu trigger={<Button>모달 더보기</Button>} items={items} /></Tooltip>
           <ContextMenu items={items} menuLabel="모달 행 동작"><button type="button">모달 오른쪽 클릭 대상</button></ContextMenu>
         </div>
       </Modal>
