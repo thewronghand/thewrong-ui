@@ -21,7 +21,7 @@ import type { RenderLink } from "@/components/_shared/render-link";
 import { useControllable } from "@/components/_shared/use-controllable";
 import { usePresence } from "@/components/_shared/use-presence";
 
-import { MenuPanel, menuMaxHeight, useMenuNavigation } from "./MenuPanel";
+import { MenuPanel, keepEscapeFromDialogs, menuMaxHeight, useMenuNavigation } from "./MenuPanel";
 import type { MenuEntry } from "./types";
 
 export interface MenuProps {
@@ -56,7 +56,10 @@ function MenuRoot({ trigger, items, open, defaultOpen = false, onOpenChange, pla
   const { refs, floatingStyles, context } = useFloating({
     nodeId,
     open: isOpen,
-    onOpenChange: setIsOpen,
+    onOpenChange: (nextOpen, event, reason) => {
+      keepEscapeFromDialogs(event, reason);
+      setIsOpen(nextOpen);
+    },
     placement,
     whileElementsMounted: autoUpdate,
     // 패널이 scale로 나타나므로 위치에는 transform을 쓰지 않는다.

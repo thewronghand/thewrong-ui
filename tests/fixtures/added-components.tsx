@@ -24,6 +24,7 @@ import { Rating } from "@/components/rating";
 import { SideNav } from "@/components/side-nav";
 import { SpeedDial } from "@/components/speed-dial";
 import { TagInput } from "@/components/tag-input";
+import { Tooltip } from "@/components/tooltip";
 import { TransferList } from "@/components/transfer-list";
 import { TreeView } from "@/components/tree-view";
 import "@/styles/index.css";
@@ -48,7 +49,11 @@ function MenuCase({ log }: { log: Log }) {
       <Menu trigger={<Button>동작</Button>} items={items} />
       <Button onClick={() => setIsModalOpen(true)}>모달</Button>
       <Modal open={isModalOpen} onOpenChange={setIsModalOpen} aria-label="모달 창">
-        <div className="p-6"><Menu trigger={<Button>모달 동작</Button>} items={items} /></div>
+        <div className="p-6">
+          <Menu trigger={<Button>모달 동작</Button>} items={items} />
+          <Tooltip content="더 할 수 있는 동작"><Menu trigger={<Button>모달 더보기</Button>} items={items} /></Tooltip>
+          <ContextMenu items={items} menuLabel="모달 행 동작"><button type="button">모달 오른쪽 클릭 대상</button></ContextMenu>
+        </div>
       </Modal>
       <ContextMenu items={items} menuLabel="행 동작"><button type="button">오른쪽 클릭 대상</button></ContextMenu>
       <SpeedDial aria-label="만들기" actions={[{ label: "문서", icon: "D", onSelect: () => log("문서") }, { label: "사진", icon: "P", onSelect: () => log("사진") }]} />
@@ -135,7 +140,15 @@ function ChatCase({ log }: { log: Log }) {
 
 function ShellCase() {
   return (
-    <AppShell header="작업실" sidebar={<SideNav aria-label="주 메뉴" value="week" sections={[{ items: [{ value: "home", label: "홈", href: "#home" }, { value: "docs", label: "문서", children: [{ value: "week", label: "주간", href: "#week" }] }] }]} />}>
+    <AppShell
+      header="작업실"
+      sidebar={
+        <>
+          <SideNav aria-label="주 메뉴" value="week" sections={[{ items: [{ value: "home", label: "홈", href: "#home" }, { value: "docs", label: "문서", children: [{ value: "week", label: "주간", href: "#week" }] }] }]} />
+          <Menu trigger={<Button>계정</Button>} items={[{ label: "로그아웃" }]} />
+        </>
+      }
+    >
       본문
     </AppShell>
   );
