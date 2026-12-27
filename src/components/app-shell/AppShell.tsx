@@ -92,7 +92,7 @@ export function AppShell({
   const hasHeader = Boolean(header || sidebar);
 
   return (
-    <div {...slot("app-shell")} className={cn("flex min-h-dvh flex-col bg-bg-page text-fg-default", className)}>
+    <div {...slot("app-shell")} className={cn("flex min-h-dvh flex-col bg-bg-page bg-(image:--image-page) text-fg-default", className)}>
       <a
         href="#app-shell-main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-toast focus:rounded-control-medium focus:bg-bg-surface focus:px-4 focus:py-2 focus:text-sm focus:shadow-overlay focus:ring-button focus:ring-focus-primary focus:outline-none"

@@ -221,6 +221,7 @@ const SHAPE_TOKENS = [
   "--slider-mark",
   "--scrollbar-size",
   "--scrollbar-radius",
+  "--image-page",
   "--scrollbar-thumb",
   "--scrollbar-thumb-hover",
   "--scrollbar-track",

@@ -116,6 +116,7 @@
   --color-fg-danger: var(--p-color-rose-danger);
   --color-fg-danger-placeholder: var(--p-color-rose-600);
   --color-bg-page: var(--p-color-white);
+  --image-page: none;
   --color-bg-surface: var(--p-color-white);
   --color-bg-subtle: var(--p-color-gray-100);
   --color-bg-faint: var(--p-color-gray-50);

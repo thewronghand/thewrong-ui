@@ -31,6 +31,44 @@ async function openExamples(options) {
   return page;
 }
 
+it.each(["light", "dark"])("paper의 바탕 질감 위에서도 글자의 대비가 4.5:1을 지킨다 (%s)", async (mode) => {
+  const page = await fixture.browser.newPage({ viewport: { width: 640, height: 640 } });
+  try {
+    await page.goto(`${fixture.base}tests/fixtures/theme-states.html`);
+    await page.waitForSelector("[data-ready]");
+    const colors = await page.evaluate((mode) => {
+      document.documentElement.dataset.theme = "paper";
+      document.documentElement.classList.toggle("dark", mode === "dark");
+      const style = getComputedStyle(document.documentElement);
+      document.body.innerHTML = "";
+      document.body.style.cssText = "margin: 0; height: 100vh; background: var(--image-page) var(--color-bg-page)";
+      return ["fg-muted", "fg-subtle", "error-fg", "warning-fg", "success-fg", "info-fg", "primary-fg"].map((name) => style.getPropertyValue(`--color-${name}`).trim());
+    }, mode);
+    const shot = (await page.screenshot()).toString("base64");
+    const { shades, ratios } = await page.evaluate(async ([data, colors]) => {
+      const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+      const canvas = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height });
+      const context = canvas.getContext("2d");
+      context.drawImage(image, 0, 0);
+      const pixels = context.getImageData(0, 0, image.width, image.height).data;
+      const luminance = (...channels) => channels.map((value) => value / 255).map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))
+        .reduce((sum, value, channel) => sum + value * [0.2126, 0.7152, 0.0722][channel], 0);
+      const plane = [];
+      for (let index = 0; index < pixels.length; index += 4) plane.push(luminance(pixels[index], pixels[index + 1], pixels[index + 2]));
+      plane.sort((a, b) => a - b);
+      // 실처럼 가는 티끌은 빼고, 가장 어둡고 밝은 곳에서 잰다.
+      const ends = [plane[Math.floor(plane.length * 0.01)], plane[Math.floor(plane.length * 0.99)]];
+      const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      return {
+        shades: new Set(plane).size,
+        ratios: colors.map((color) => { const text = luminance(...[1, 3, 5].map((start) => parseInt(color.slice(start, start + 2), 16))); return Math.min(...ends.map((end) => contrast(text, end))); }),
+      };
+    }, [shot, colors]);
+    expect(shades).toBeGreaterThan(10);
+    colors.forEach((color, index) => expect(ratios[index], color).toBeGreaterThanOrEqual(4.5));
+  } finally { await page.close(); }
+}, 60000);
+
 // 테마의 규칙은 컴포넌트의 상태 클래스보다 세다. 평소 모양을 바꾸다가 상태의 색까지 덮으면 상태가 보이지 않는다.
 it("모든 테마에서 오류, 끌어다 놓는 중, 호버, 읽기 전용, 모르는 진행률이 평소와 달라 보인다", async () => {
   const page = await fixture.browser.newPage({ viewport: { width: 1000, height: 1000 }, reducedMotion: "reduce" });
@@ -209,16 +247,18 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
     const page = await openExamples({ forcedColors: "active" });
     try {
       await page.evaluate((name) => { document.documentElement.dataset.theme = name; }, theme);
-      const { seen, painted } = await page.evaluate(() => {
+      const { seen, page: pageImage, painted } = await page.evaluate(() => {
         const picked = [...document.querySelectorAll("[data-ui]:is([data-selected], [data-current], [data-pressed], [data-active], [data-between])")]
           .filter((element) => element.textContent.trim() || element.dataset.ui === "picker-day-marker");
         return {
           seen: picked.length,
+          page: getComputedStyle(document.querySelector('[data-ui="app-shell"]')).backgroundImage,
           painted: picked.filter((element) => getComputedStyle(element).backgroundImage.includes("url(")).map((element) => element.dataset.ui),
         };
       });
       expect(seen).toBeGreaterThan(5);
       expect(painted).toEqual([]);
+      expect(pageImage).toBe("none");
     } finally { await page.close(); }
   }, 60000);
 

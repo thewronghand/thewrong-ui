@@ -29,7 +29,7 @@ import "@thewrong/ui/themes/rpg.css";
 
 Neo둥근모는 16px의 배수에서만 도트가 화면의 점과 맞는다. `rpg`의 글자 크기 토큰은 모두 16px이나 32px이므로 앱에서 직접 정하는 크기도 여기에 맞춘다. 좁은 칸에 넣는 아바타의 이름과 `InfoTooltip`의 물음표처럼 이보다 작은 글자도 몇 군데 있다. 굵은 글꼴은 없다.
 
-`paper`는 갱지에 인쇄한 시험지와 관공서 서식 모양이고, 다크는 칠판이다. 본문은 Noto Serif KR, 토스트와 인증번호 칸은 손글씨인 나눔손글씨 펜으로 보이게 만들었다. 두 글꼴을 설치하고 글꼴 CSS를 함께 불러온다. 생략하면 기기의 명조 글꼴로 보인다. 글꼴 파일은 화면에 나온 글자의 것만 나눠 받는다.
+`paper`는 갱지에 인쇄한 시험지와 관공서 서식 모양이고, 다크는 칠판이다. 본문은 Noto Serif KR, 토스트와 인증번호 칸은 손글씨인 나눔손글씨 펜으로 보이게 만들었다. 두 글꼴을 설치하고 글꼴 CSS를 함께 불러온다. 생략하면 기기의 명조 글꼴로 보인다. 글꼴 파일은 화면에 나온 글자의 것만 나눠 받는다. 페이지 바탕에는 종이와 분필의 질감이 깔린다. `AppShell`을 쓰지 않는 앱은 `--image-page`를 바탕에 적는다.
 
 ```ts
 import "@thewrong/ui/themes/paper-fonts.css"; // npm i @fontsource-variable/noto-serif-kr @fontsource/nanum-pen-script
@@ -142,6 +142,14 @@ defineTheme({
 | `--scrollbar-track` | 트랙의 색이나 무늬(CSS `background`). 기본은 투명하다 |
 
 앱이 만든 스크롤 영역에는 `className="ui-scrollbar"`를 붙인다. 페이지 전체는 `<html class="ui-scrollbar">`로 적고, 스크롤바가 생기고 사라질 때 폭이 흔들리지 않게 `html { scrollbar-gutter: stable; }`을 함께 둔다. Firefox에서는 막대의 색만 따르고, 굵기는 브라우저의 얇은 스크롤바를 쓴다.
+
+페이지 바탕의 무늬는 `--image-page`로 깐다. CSS `background-image` 값을 적으며 기본은 `none`이다. `AppShell`과 `ThemeScope`에 보이고, 앱이 바탕을 직접 칠하면 함께 적는다. 고대비 모드에서는 빠진다. 글자가 이 위에 놓이므로 옅게 정한다.
+
+```css
+body {
+  background: var(--image-page) var(--color-bg-page);
+}
+```
 
 ### 끊어지는 움직임
 

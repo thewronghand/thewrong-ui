@@ -88,7 +88,7 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <LookProvider>
       <ToastProvider>
-        <div className="min-h-dvh bg-bg-page font-body-default text-fg-default">
+        <div className="min-h-dvh font-body-default text-fg-default">
           <Header />
           <main>
             <Suspense fallback={<div className="min-h-dvh" />}>
