@@ -83,15 +83,6 @@ const STAPLE: StyleRule = {
   boxShadow: "0 1px 1px #00000040",
   pointerEvents: "none",
 };
-/** 난수로 만든 무늬를 한 가지 색으로 칠한다. 이어 붙여도 이음매가 보이지 않는다. strength는 진하기, cut은 비울 만큼이다. */
-const grain = (id: string, frequency: string, color: string, strength: number, cut: number): string =>
-  `<filter id="${id}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${frequency}" numOctaves="3" seed="8" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 ${color.split(" ").join(" 0 0 0 0 ")} ${strength} 0 0 0 ${-cut}"/></filter><rect width="100%" height="100%" filter="url(#${id})"/>`;
-/** 갱지의 고운 알갱이와 섬유 티끌, 칠판에 남은 분필 자국. 글이 놓이는 카드와 창에는 깔지 않는다. */
-const TEXTURE: Pair = [
-  svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="280" height="280">${grain("a", ".03", ".45 .38 .2", 0.3, 0.13)}${grain("b", ".75", ".35 .3 .18", 0.24, 0.09)}<g fill="none" stroke-linecap="round" stroke-width=".7"><path stroke="#5f5133" stroke-opacity=".3" d="M125 153q1.6 -0.7 3.2 -1.7M54 140q-2.6 -2.2 -3.5 -3.7M30 218q0.7 0.1 -0.6 -1.6M177 167q0.5 -0.2 0.9 1.3M56 69q1.6 1 3.5 0.7M142 174q-2.3 -0.4 -4.5 0M267 267q0.9 -2.5 2.5 -4M82 24q0.9 -1.9 0.3 -3.3M257 228q2 -0.1 2.4 0M263 110q2.5 0.5 3.9 1.9M29 93q1.6 -1.1 4.8 -1.1M32 22q0.5 -1.2 0.7 -2.2M56 198q0.7 1.5 3 3.2M62 77q2.1 0.3 5 -0.9M61 109q0.5 -0.8 2.7 -3.5M62 74q-0.2 -2.3 0.4 -3M30 159q-0.2 2 0.2 4.2M257 133q-3 -1.9 -4.8 -2.4M244 220q0.5 2.1 0 2.4M58 255q1.4 -2.2 3.1 -2.9M16 258q-0.3 3 0.3 4.7M162 83q0.2 1.6 2.1 4.2M153 229q-0.2 -1.5 -2.1 -1.8M10 77q-1.5 0 -1.7 0.6M156 40q-0.8 2.4 -3.6 4.2M187 159q-0.4 1.5 1.1 1.3M190 258q2.1 0.8 4.3 0.6M90 268q2.2 1.7 3.5 1.8M199 190q0.5 -2.3 1.5 -5.4M242 234q-1.5 1.4 -4.4 2.5M170 106q-2.7 -0.8 -3.7 -2.1M266 237q0.2 -1.4 -0.5 -3.2M121 226q1.2 1.4 4.2 2.4M132 66q-0.4 -0.9 -1.2 -3.5"/><path stroke="#ffffff" stroke-opacity=".6" d="M73 9q-1.3 1.5 -1.4 4.3M243 179q-2.9 1.3 -5.1 2M58 119q1.7 -2.9 1.9 -5.3M159 89q1.9 2.1 2.4 2.8M192 255q-0.3 0.7 -0.4 2.2M62 114q-1.7 -0.6 -2.6 -2.6M263 125q1.5 -0.5 1.5 0.7M192 155q-1.9 1.6 -1.8 4.7M125 12q-0.1 -2 1.2 -2.3M171 123q-0.9 -0.7 -3.1 -3.2M185 58q-2.1 0.1 -2.3 0.4M193 53q0.2 1.6 -0.4 3M167 204q-1.2 0.7 -4 3.1M250 195q1.5 2.1 2.4 2.6M105 155q2.7 -1.8 3.7 -3.5M177 60q-0.2 -2.1 -0.9 -5.1"/></g></svg>`),
-  svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640">${grain("a", ".004 .012", ".93 .95 .9", 0.24, 0.095)}${grain("b", ".7", ".93 .95 .9", 0.12, 0.05)}</svg>`),
-];
-
 /** 책상에 놓인 종이. 떠 있는 것보다 얕은 그림자를 드리운다. */
 const LYING: Pair = ["0 1px 1px #26251f1a, 0 4px 8px -4px #26251f33", "0 1px 1px #0000004d, 0 4px 8px -4px #00000066"];
 const SHEET_OF_PAPER: StyleRule = { ...FRAME, boxShadow: DROP };
@@ -156,7 +147,6 @@ export const paper = defineTheme({
   icons: lineIcons(1.75, "round"),
   tokens: {
     "--color-bg-page": ["#e9e6da", "#1d332a"],
-    "--image-page": TEXTURE,
     "--color-bg-surface": SHEET,
     "--color-bg-subtle": ["#f0ede2", "#35534a"],
     "--color-bg-muted": ["#e2dece", "#41625a"],

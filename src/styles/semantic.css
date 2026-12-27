@@ -79,7 +79,6 @@
   /* ── 배경(surface) ──────────────────────────────────────────────────────── */
 
   --color-bg-page: var(--p-color-white); /* 페이지 최상위 */
-  --image-page: none; /* 페이지 바탕색 위에 까는 무늬 */
   --color-bg-surface: var(--p-color-white); /* 카드·모달·패널 */
   --color-bg-subtle: var(--p-color-gray-100); /* 입력 배경·호버 트랙 */
   /* surface와 subtle 사이의 가장 옅은 면 — 보더 없이 배경만으로 영역을 나눌 때. */

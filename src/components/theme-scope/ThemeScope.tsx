@@ -31,7 +31,7 @@ export const ThemeScope = forwardRef<HTMLDivElement, ThemeScopeProps>(({ theme, 
   const scope = useMemo(() => ({ theme: theme ?? outer?.theme, mode: mode ?? outer?.mode, element: elementRef }), [theme, mode, outer]);
   return (
     <ThemeScopeContext.Provider value={scope}>
-      <div {...slot("theme-scope")} data-theme={theme} {...props} ref={elementRef} className={cn("bg-bg-page bg-(image:--image-page) font-body-default text-fg-default", mode, className)} />
+      <div {...slot("theme-scope")} data-theme={theme} {...props} ref={elementRef} className={cn("bg-bg-page font-body-default text-fg-default", mode, className)} />
     </ThemeScopeContext.Provider>
   );
 });

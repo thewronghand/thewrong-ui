@@ -5,7 +5,6 @@
 ### 새로 생긴 것
 
 - 완성된 테마 `paper`. 갱지에 인쇄한 시험지와 관공서 서식 모양이고, 다크는 칠판이다. 고른 칸은 색연필 동그라미와 형광펜, 스위치는 인주 도장, 토스트는 포스트잇으로 보인다. 글꼴은 `@fontsource-variable/noto-serif-kr`와 `@fontsource/nanum-pen-script`를 설치하고 `@thewrong/ui/themes/paper-fonts.css`로 불러온다.
-- 테마가 페이지 바탕에 무늬를 까는 토큰 `--image-page`. `AppShell`과 `ThemeScope`에 보이고, 앱이 직접 칠한 바탕에는 `background: var(--image-page) var(--color-bg-page)`로 적는다. `paper`가 종이와 칠판의 질감에 쓴다.
 
 ### 고친 것
 

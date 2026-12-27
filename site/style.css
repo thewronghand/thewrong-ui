@@ -9,7 +9,7 @@ html {
 body {
   overflow-x: clip;
   margin: 0;
-  background: var(--image-page) var(--color-bg-page);
+  background: var(--color-bg-page);
 }
 
 /* 전체 목록: 칸마다 폭이 다르고, 선 하나로만 나눈다. */

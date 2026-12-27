@@ -63,7 +63,6 @@
   [data-ui] { border-image-source: none !important; }
   /* 테마가 그림으로 칠한 바탕은 지워지지 않아 시스템 색의 글자를 가린다. */
   :is([data-ui="menu-item"], [data-ui="list-item"], [data-ui="picker-month"], [data-ui="picker-day-marker"]) { background-image: none !important; }
-  :root, [data-theme], .dark, .light { --image-page: none !important; }
   /* 테마가 화살표를 놓으려고 투명한 테두리로 비운 자리가 굵은 막대로 드러나지 않게 한다. */
   :is([data-ui="menu-item"], [data-ui="select-option"], [data-ui="suggestion-option"], [data-ui="command-palette-item"], [data-ui="side-nav-item"], [data-ui="tree-view-item"]) {
     border-color: Canvas !important;
