@@ -278,6 +278,12 @@ export function MenuPanel({
   );
 }
 
+/**
+ * 맨 바깥 메뉴의 `useDismiss` 설정. ESC는 여기서 멈춘다. 멈추지 않으면 메뉴를 담은 모달까지 닫힌다.
+ * 하위 메뉴는 ESC를 위로 보내 메뉴 전체가 함께 닫히게 한다.
+ */
+export const ROOT_MENU_DISMISS = { bubbles: { escapeKey: false, outsidePress: true } };
+
 /** 패널이 화면보다 길면 화면 안에서 스크롤한다. */
 export const menuMaxHeight = floatingSize({
   padding: 8,

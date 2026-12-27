@@ -21,7 +21,7 @@ import type { RenderLink } from "@/components/_shared/render-link";
 import { useControllable } from "@/components/_shared/use-controllable";
 import { usePresence } from "@/components/_shared/use-presence";
 
-import { MenuPanel, menuMaxHeight, useMenuNavigation } from "./MenuPanel";
+import { MenuPanel, ROOT_MENU_DISMISS, menuMaxHeight, useMenuNavigation } from "./MenuPanel";
 import type { MenuEntry } from "./types";
 
 export interface MenuProps {
@@ -67,7 +67,7 @@ function MenuRoot({ trigger, items, open, defaultOpen = false, onOpenChange, pla
   const { getReferenceProps, getFloatingProps, getItemProps } = useInteractions([
     useClick(context, { event: "mousedown" }),
     useRole(context, { role: "menu" }),
-    useDismiss(context, { bubbles: true }),
+    useDismiss(context, ROOT_MENU_DISMISS),
     ...navigation.interactions,
   ]);
 
