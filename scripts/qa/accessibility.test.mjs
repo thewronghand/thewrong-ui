@@ -222,17 +222,16 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
     } finally { await page.close(); }
   }, 60000);
 
-  it("paper의 도장에 입힌 결이 시스템 색으로 그린 테두리와 글자를 가리지 않는다", async () => {
+  it("paper의 도장 테두리에 입힌 결이 시스템 색으로 그린 테두리를 덮지 않는다", async () => {
     const page = await openExamples({ forcedColors: "active" });
     try {
       await page.evaluate(() => { document.documentElement.dataset.theme = "paper"; });
       const edges = await page.locator('[data-ui="badge"][data-variant="weak"]').evaluateAll((badges) => badges.map((badge) => {
         const { content, backgroundColor } = getComputedStyle(badge, "::before");
-        const { borderTopStyle, maskImage } = getComputedStyle(badge);
-        return `${maskImage} ${borderTopStyle} ${content} ${backgroundColor}`;
+        return `${getComputedStyle(badge).borderTopStyle} ${content} ${backgroundColor}`;
       }));
       expect(edges.length).toBeGreaterThan(0);
-      for (const edge of edges) expect(edge).toMatch(/^none solid "".* rgba\(.*, 0\)$/);
+      for (const edge of edges) expect(edge).toMatch(/^solid "".* rgba\(.*, 0\)$/);
     } finally { await page.close(); }
   }, 60000);
 

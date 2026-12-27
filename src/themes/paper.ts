@@ -78,14 +78,6 @@ const STAMP_EDGE: StyleRule = {
   backgroundImage: "linear-gradient(currentColor, currentColor)",
   maskImage: both((mode) => svgUrl(`<svg xmlns="http://www.w3.org/2000/svg">${drawn(mode, `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${stroke("#000", 4, "M0 0H100V100H0z")}</svg>`)}</svg>`)),
   maskSize: "100% 100%",
-  // 도장 전체에 WORN을 한 번 더 씌우므로 가는 선이 끊기지 않게 조금 번지게 한다.
-  filter: "drop-shadow(0 0 0.4px currentColor)",
-};
-/** 잉크가 덜 묻은 자리. 글자가 읽히도록 완전히 비우지 않는다. */
-const WORN: StyleRule = {
-  maskImage: svgUrl('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><filter id="g" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="9" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -4.5 0 0 0 3.35"/><feComponentTransfer><feFuncA type="table" tableValues=".25 1"/></feComponentTransfer></filter><rect width="240" height="240" filter="url(#g)"/></svg>'),
-  // 테두리의 결이 칸 밖으로 조금 나간다.
-  maskClip: "no-clip",
 };
 /** 도장을 찍듯 눌린다. */
 const STAMPED: StyleRule = { scale: "0.96", translate: "0 1px" };
@@ -231,7 +223,7 @@ export const paper = defineTheme({
     "icon-button": { base: { ":active": STAMPED } },
     badge: {
       base: { rotate: "-2deg", fontWeight: "700", letterSpacing: "0.04em" },
-      "variant:weak": { backgroundColor: "transparent", borderWidth: "1.5px", borderColor: "transparent", ...WORN, "::before": STAMP_EDGE },
+      "variant:weak": { backgroundColor: "transparent", borderWidth: "1.5px", borderColor: "transparent", "::before": STAMP_EDGE },
     },
     card: {
       base: { borderColor: ["#cfcbbb", "#4c6a5c"], boxShadow: LYING },
