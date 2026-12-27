@@ -46,7 +46,7 @@ describe("완성된 테마", () => {
     }
   });
 
-  it("paper는 고른 줄과 호버한 줄에 놓인 상태 색 글자도, 오류의 포커스 링도 대비 기준을 지킨다", () => {
+  it("paper는 물든 바탕에 놓인 글자와 오류의 포커스 링도 대비 기준을 지킨다", () => {
     const { css } = buildThemeCss(themes.paper);
     const read = (text: string) => Object.fromEntries([...text.matchAll(/(--color-[\w-]+): (#[0-9a-f]{6});/g)].reverse().map(([, name, value]) => [name, value!]));
     const light = read(css.slice(0, css.indexOf(".dark")));
@@ -56,6 +56,15 @@ describe("완성된 테마", () => {
       for (const status of ["error", "warning", "success", "info", "primary", "neutral"])
         for (const background of [...rows, highlights[mode]!])
           expect(contrast(colors[`--color-${status}-fg`]!, background), `${mode} ${status} ${background}`).toBeGreaterThanOrEqual(4.5);
+      // CodeDiff는 줄 바탕에 상태 색을 10%만 섞는다.
+      const tint = (color: string) => `#${[1, 3, 5].map((start) => {
+        const [over, under] = [color, colors["--color-bg-surface"]!].map((hex) => parseInt(hex.slice(start, start + 2), 16)) as [number, number];
+        return Math.round(over * 0.1 + under * 0.9).toString(16).padStart(2, "0");
+      }).join("")}`;
+      for (const status of ["error", "success"])
+        expect(contrast(colors[`--color-${status}-fg`]!, tint(colors[`--color-${status}`]!)), `${mode} ${status} 10%`).toBeGreaterThanOrEqual(4.5);
+      for (const [text, background] of [["fg-muted", "bg-muted"], ["fg-subtle", "bg-subtle"], ["fg-subtle", "button-secondary-hover"], ["primary-fg", "button-secondary-hover"]])
+        expect(contrast(colors[`--color-${text}`]!, colors[`--color-${background}`]!), `${mode} ${text} ${background}`).toBeGreaterThanOrEqual(4.5);
       for (const surface of ["page", "surface"])
         expect(contrast(colors["--color-focus-danger"]!, colors[`--color-bg-${surface}`]!), `${mode} ${surface}`).toBeGreaterThanOrEqual(3);
     }

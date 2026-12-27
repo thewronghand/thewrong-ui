@@ -322,7 +322,8 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
       for (const theme of ["default", "rpg", "paper"]) {
         await page.evaluate((name) => { document.documentElement.dataset.theme = name; }, theme);
         for (const slot of ["checkbox", "checkbox-group-box", "table-checkbox", "switch"]) {
-          const { clear } = await countColors(page, page.locator(`input:not(:checked):enabled + [data-ui="${slot}"]`).first());
+          // 일부만 고른 칸은 강조색으로 채워진다.
+          const { clear } = await countColors(page, page.locator(`input:not(:checked, :indeterminate):enabled + [data-ui="${slot}"]`).first());
           if (clear < 40) hidden.push(`${theme} ${slot} ${clear}`);
         }
       }
