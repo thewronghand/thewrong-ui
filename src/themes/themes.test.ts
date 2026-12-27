@@ -70,6 +70,11 @@ describe("완성된 테마", () => {
     }
   });
 
+  it("paper는 앱이 칠해서 쓰는 star와 square를 뺀 모든 아이콘을 손으로 그은 그림으로 바꾼다", () => {
+    // 테마의 그림은 선만 남아, 이 둘까지 바꾸면 칠한 것과 빈 것이 똑같이 보인다.
+    expect(Object.keys(themes.paper.icons!).sort()).toEqual(ICONS.filter((name) => name !== "star" && name !== "square").sort());
+  });
+
   it("rpg는 글자 크기 토큰을 하나도 빠뜨리지 않고 도트가 어긋나지 않는 16px의 배수로 정한다", () => {
     const sizes = [...THEME_TOKENS].filter((name) => /^--text-(?!.*--line-height$)/.test(name)) as ThemeToken[];
     expect(sizes).toContain("--text-sm");

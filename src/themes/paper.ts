@@ -1,6 +1,6 @@
 import { defineTheme, type ComponentStyles, type StyleRule } from "@/theme";
 
-import { lineIcons } from "./line-icons";
+import { DRAWN_PATHS } from "./drawn-icons";
 import { svgUrl } from "./svg-url";
 
 type Pair = [light: string, dark: string];
@@ -166,7 +166,7 @@ export const paper = defineTheme({
   radius: "none",
   font: '"Noto Serif KR Variable", "Noto Serif KR", "Nanum Myeongjo", AppleMyungjo, Batang, serif',
   motion: "fast",
-  icons: lineIcons(1.75, "round"),
+  icons: Object.fromEntries(Object.entries(DRAWN_PATHS).map(([name, path]) => [name, `<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`])),
   tokens: {
     "--color-bg-page": ["#e9e6da", "#1d332a"],
     "--color-bg-surface": SHEET,
