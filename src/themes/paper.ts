@@ -23,28 +23,39 @@ const NOTE = { paper: "#ffec8a", ink: "#2b2a22", muted: "#6a6136" };
 
 const HAND = '"Nanum Pen Script", var(--font-body)';
 
-/** 칸의 크기에 맞춰 늘어나는 그림. 선의 굵기는 늘어나지 않는다. */
-const stretched = (body: string): string =>
-  svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">${body}</svg>`);
 const both = (draw: (mode: 0 | 1) => string): Pair => [draw(0), draw(1)];
 const stroke = (color: string, width: number, path: string): string =>
   `<path fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="${path}"/>`;
 const fullSize = (image: string | Pair): StyleRule => ({ backgroundImage: image, backgroundRepeat: "no-repeat", backgroundSize: "100% 100%", backgroundColor: "transparent" });
 
+/** 알갱이의 크기와, 빈틈이 생기는 정도. 숫자가 클수록 잘고, 빈틈이 또렷하다. */
+const GRAIN = { pencil: [0.62, -5, 3.75], chalk: [0.6, -3.6, 2.8], marker: [".012 .35", -1.6, 1.75] } as const;
+/**
+ * 손으로 그은 선의 결. 가장자리를 조금 흔들고 알갱이만큼 비운다. 라이트는 색연필, 다크는 분필이다.
+ * 칸과 버튼의 테두리는 인쇄된 선이라 쓰지 않는다. `body`는 도형 하나여야 한다.
+ */
+const drawn = (mode: 0 | 1, body: string, grain: keyof typeof GRAIN = mode ? "chalk" : "pencil"): string => {
+  const [size, contrast, fill] = GRAIN[grain];
+  return `<filter id="g" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".25" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.2" xChannelSelector="R" yChannelSelector="G" result="line"/><feTurbulence type="fractalNoise" baseFrequency="${size}" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ${contrast} 0 0 0 ${fill}"/><feComposite in="line" operator="in"/></filter><g filter="url(#g)">${body}</g>`;
+};
+/** 늘어나는 그림에 결을 입힌다. 결까지 늘어나지 않도록 늘어나는 그림을 안쪽에 둔다. */
+const stretchedDrawn = (mode: 0 | 1, body: string, grain?: keyof typeof GRAIN): string =>
+  svgUrl(`<svg xmlns="http://www.w3.org/2000/svg">${drawn(mode, `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${body}</svg>`, grain)}</svg>`);
+
 /** 색연필로 한 번에 두른 동그라미. 시작과 끝이 어긋난다. */
-const CIRCLED = fullSize(both((mode) => stretched(stroke(RED[mode], 2.2, "M63 7C33 0 6 18 4 48C2 80 27 97 55 95C83 93 98 72 96 45C94 19 71 3 38 10"))));
+const CIRCLED = fullSize(both((mode) => stretchedDrawn(mode, stroke(RED[mode], 2.6, "M63 7C33 0 6 18 4 48C2 80 27 97 55 95C83 93 98 72 96 45C94 19 71 3 38 10"))));
 /**
  * 형광펜으로 한 번 그은 자국. 양 끝이 비뚤다. 다크에서는 옅게 문지르고 아래에 분필로 밑줄을 긋는다.
  * 빨강을 비롯한 상태 색 글자가 이 위에 놓이므로 다크의 바탕을 이보다 밝히면 대비가 모자란다.
  */
 const HIGHLIGHTED = fullSize([
-  stretched(`<path fill="${MARKER[0]}" d="M.8 13L99.4 7L99 60L99.6 91L.4 95L1 45z"/>`),
-  stretched(`<path fill="#404b24" d="M.8 6L99.4 4L99 60L99.6 91L.4 93L1 45z"/>${stroke(PEN[1], 1.5, "M1 93.5C30 91.5 66 94 99 91.5")}`),
+  stretchedDrawn(0, `<path fill="${MARKER[0]}" d="M.8 13L99.4 7L99 60L99.6 91L.4 95L1 45z"/>`, "marker"),
+  svgUrl(`<svg xmlns="http://www.w3.org/2000/svg"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="#404b24" d="M.8 6L99.4 4L99 60L99.6 91L.4 93L1 45z"/></svg>${drawn(1, `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${stroke(PEN[1], 2.2, "M1 92C30 90 66 93 99 90")}</svg>`)}</svg>`),
 ]);
 
 /** 네모 칸 밖으로 삐져나온 표시. 배경은 칸을 넘지 못하므로 테두리 그림을 칸보다 크게 그린다. 칸의 선은 윤곽선이 맡는다. */
 const marked = (path: string): StyleRule => ({
-  borderImageSource: both((mode) => svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">${stroke(RED[mode], 3.2, path)}</svg>`)),
+  borderImageSource: both((mode) => svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">${drawn(mode, stroke(RED[mode], 4, path))}</svg>`)),
   borderImageSlice: "0 fill",
   borderImageWidth: "0",
   borderImageOutset: "3",
@@ -57,6 +68,17 @@ const CHECKBOX = { base: { ...BOX, ":checked": TICK, ":disabled": { opacity: "0.
 
 /** 음각 도장. 가장자리 안쪽에 흰 선이 한 줄 돈다. */
 const sealEdge = (color: "primary" | "error") => `inset 0 0 0 2px var(--color-${color}), inset 0 0 0 3px color-mix(in srgb, var(--color-fg-on-${color}) 70%, transparent)`;
+/** 잉크가 고르게 묻지 않은 도장의 테두리. 색은 글자를 따르므로 그림은 가리개로만 쓴다. */
+const STAMP_EDGE: StyleRule = {
+  content: '""',
+  position: "absolute",
+  inset: "-2px",
+  pointerEvents: "none",
+  // 고대비에서 바탕색은 시스템 색으로 바뀌어 원래 테두리를 덮는다. 그림은 바뀌지 않는다.
+  backgroundImage: "linear-gradient(currentColor, currentColor)",
+  maskImage: both((mode) => svgUrl(`<svg xmlns="http://www.w3.org/2000/svg">${drawn(mode, `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${stroke("#000", 4, "M0 0H100V100H0z")}</svg>`)}</svg>`)),
+  maskSize: "100% 100%",
+};
 /** 도장을 찍듯 눌린다. */
 const STAMPED: StyleRule = { scale: "0.96", translate: "0 1px" };
 
@@ -201,7 +223,7 @@ export const paper = defineTheme({
     "icon-button": { base: { ":active": STAMPED } },
     badge: {
       base: { rotate: "-2deg", fontWeight: "700", letterSpacing: "0.04em" },
-      "variant:weak": { backgroundColor: "transparent", borderWidth: "1.5px", borderColor: "currentColor" },
+      "variant:weak": { backgroundColor: "transparent", borderWidth: "1.5px", borderColor: "transparent", "::before": STAMP_EDGE },
     },
     card: {
       base: { borderColor: ["#cfcbbb", "#4c6a5c"], boxShadow: LYING },
