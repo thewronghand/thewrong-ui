@@ -33,8 +33,14 @@ const fullSize = (image: string | Pair): StyleRule => ({ backgroundImage: image,
 
 /** 색연필로 한 번에 두른 동그라미. 시작과 끝이 어긋난다. */
 const CIRCLED = fullSize(both((mode) => stretched(stroke(RED[mode], 2.2, "M63 7C33 0 6 18 4 48C2 80 27 97 55 95C83 93 98 72 96 45C94 19 71 3 38 10"))));
-/** 형광펜으로 한 번 그은 자국. 양 끝이 비뚤다. */
-const HIGHLIGHTED = fullSize(both((mode) => stretched(`<path fill="${MARKER[mode]}" d="M.8 13L99.4 7L99 60L99.6 91L.4 95L1 45z"/>`)));
+/**
+ * 형광펜으로 한 번 그은 자국. 양 끝이 비뚤다. 다크에서는 옅게 문지르고 아래에 분필로 밑줄을 긋는다.
+ * 빨강을 비롯한 상태 색 글자가 이 위에 놓이므로 다크의 바탕을 이보다 밝히면 대비가 모자란다.
+ */
+const HIGHLIGHTED = fullSize([
+  stretched(`<path fill="${MARKER[0]}" d="M.8 13L99.4 7L99 60L99.6 91L.4 95L1 45z"/>`),
+  stretched(`<path fill="#404b24" d="M.8 6L99.4 4L99 60L99.6 91L.4 93L1 45z"/>${stroke(PEN[1], 1.5, "M1 93.5C30 91.5 66 94 99 91.5")}`),
+]);
 
 /** 네모 칸 밖으로 삐져나온 표시. 배경은 칸을 넘지 못하므로 테두리 그림을 칸보다 크게 그린다. 칸의 선은 윤곽선이 맡는다. */
 const marked = (path: string): StyleRule => ({
@@ -148,9 +154,9 @@ export const paper = defineTheme({
     "--color-bg-table-row-plain": SHEET,
     "--color-bg-table-row-even": SHEET,
     "--color-bg-table-row-odd": ["#f4f2e8", "#2f4b40"],
-    "--color-bg-table-row-hover": ["#e8e4d3", "#3d5c50"],
-    "--color-bg-table-row-selected": ["#fff7bf", "#4a5a3c"],
-    "--color-bg-table-row-selected-hover": ["#fff1a0", "#526343"],
+    "--color-bg-table-row-hover": ["#e8e4d3", "#1f362c"],
+    "--color-bg-table-row-selected": ["#fff7bf", "#404b24"],
+    "--color-bg-table-row-selected-hover": ["#fff1a0", "#374120"],
     "--color-bg-faint": ["#f4f2e8", "#2f4b40"],
     "--color-bg-disabled": ["#e6e3d7", "#34504a"],
     "--color-neutral-subtle": ["#f0ede2", "#35534a"],
@@ -164,6 +170,8 @@ export const paper = defineTheme({
     "--color-border-table-cell": FAINT_RULE,
     "--color-border-table-header": INK,
     "--color-border-table-row-dashed": RULE,
+    "--color-focus-danger": RED,
+    "--color-error-border": ["#f5b2a8", "#a8635c"],
     "--color-fg-default": INK,
     "--color-fg-muted": ["#57544a", "#c5d2c7"],
     "--color-fg-subtle": ["#67645a", "#b3c4b8"],
@@ -309,7 +317,7 @@ export const paper = defineTheme({
     },
     "kbd-key": { base: { backgroundColor: SHEET, borderColor: RULE } },
     chip: { base: { borderRadius: "0" }, selected: { backgroundColor: MARKER, borderColor: INK, color: INK } },
-    "toggle-button": { pressed: { backgroundColor: MARKER, borderColor: INK, color: INK } },
+    "toggle-button": { pressed: { backgroundColor: MARKER, borderColor: INK, color: INK, ":disabled": { backgroundColor: "var(--color-bg-disabled)", borderColor: OFF, color: "var(--color-fg-disabled)" } } },
     "speed-dial-trigger": { base: { boxShadow: `${sealEdge("primary")}, 0 6px 14px #00000040` } },
     "stepper-marker": { base: { borderRadius: "50%" } },
   },

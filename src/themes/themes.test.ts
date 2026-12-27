@@ -46,6 +46,21 @@ describe("완성된 테마", () => {
     }
   });
 
+  it("paper는 고른 줄과 호버한 줄에 놓인 상태 색 글자도, 오류의 포커스 링도 대비 기준을 지킨다", () => {
+    const { css } = buildThemeCss(themes.paper);
+    const read = (text: string) => Object.fromEntries([...text.matchAll(/(--color-[\w-]+): (#[0-9a-f]{6});/g)].reverse().map(([, name, value]) => [name, value!]));
+    const light = read(css.slice(0, css.indexOf(".dark")));
+    const highlights = [themes.paper.components!["list-item"]!.selected!.backgroundImage].flat().map((image) => decodeURIComponent(image as string).match(/fill=['"](#\w{6})/)![1]!);
+    for (const [mode, colors] of [light, { ...light, ...read(css.slice(css.indexOf(".dark"))) }].entries()) {
+      const rows = ["", "-selected", "-selected-hover", "-hover"].map((name) => colors[`--color-bg-table-row${name || "-odd"}`]!);
+      for (const status of ["error", "warning", "success", "info", "primary", "neutral"])
+        for (const background of [...rows, highlights[mode]!])
+          expect(contrast(colors[`--color-${status}-fg`]!, background), `${mode} ${status} ${background}`).toBeGreaterThanOrEqual(4.5);
+      for (const surface of ["page", "surface"])
+        expect(contrast(colors["--color-focus-danger"]!, colors[`--color-bg-${surface}`]!), `${mode} ${surface}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it("rpg는 글자 크기 토큰을 하나도 빠뜨리지 않고 도트가 어긋나지 않는 16px의 배수로 정한다", () => {
     const sizes = [...THEME_TOKENS].filter((name) => /^--text-(?!.*--line-height$)/.test(name)) as ThemeToken[];
     expect(sizes).toContain("--text-sm");

@@ -57,10 +57,12 @@ it("모든 테마에서 오류, 끌어다 놓는 중, 호버, 읽기 전용, 모
       await page.locator(at(slot, "호버")).hover();
       found.push(...await findSame(slot, "호버"));
     }
-    for (const [slot, state] of [["file-input", "오류"], ["file-input", "끌기"], ["segmented-code-input-cell", "오류"], ["progress-bar", "모름"], ["time-input", "읽기 전용"]])
+    for (const [slot, state] of [["file-input", "오류"], ["file-input", "끌기"], ["segmented-code-input-cell", "오류"], ["segmented-code-input-cell", "비활성"], ["progress-bar", "모름"], ["time-input", "읽기 전용"]])
       found.push(...await findSame(slot, state));
     // 테두리를 먹선으로 바꾼 paper의 보조 버튼은 비활성에서 테두리도 흐려져야 한다.
     found.push(...(await findSame("button", "비활성", ["borderTopColor"])).filter((name) => name.startsWith("paper")));
+    // 고른 채 비활성인 토글 버튼은 다른 테마에서 모두 활성과 같다. 컴포넌트의 문제라 여기서는 paper만 본다.
+    found.push(...(await findSame("toggle-button", "비활성")).filter((name) => name.startsWith("paper")));
     // 알고 남긴 것. 고치면 여기서 지운다.
     expect(found).toEqual(["rpg light file-input 호버", "rpg dark file-input 호버", "rpg light time-input 읽기 전용", "rpg dark time-input 읽기 전용"]);
   } finally { await page.close(); }
@@ -220,7 +222,7 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
     } finally { await page.close(); }
   }, 60000);
 
-  /** 보이는 픽셀을 Canvas, Highlight, 그 밖으로 나누어 센다. */
+  /** 보이는 픽셀을 Canvas, Highlight, 그 밖으로 나누어 센다. clear는 그 밖에서 바탕과의 대비가 3:1 이상인 것이다. */
   async function countColors(page, locator) {
     const png = (await locator.screenshot()).toString("base64");
     return page.evaluate(async (data) => {
@@ -243,10 +245,19 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
       context.drawImage(image, 0, 0);
       const pixels = context.getImageData(0, 0, image.width, image.height).data;
       const isNear = (index, color) => color.every((value, channel) => Math.abs(pixels[index + channel] - value) < 8);
-      const counts = { highlight: 0, other: 0 };
+      const luminance = (channels) => channels.map((value) => value / 255).map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))
+        .reduce((sum, value, channel) => sum + value * [0.2126, 0.7152, 0.0722][channel], 0);
+      const isClear = (index) => {
+        const [low, high] = [luminance(base), luminance([...pixels.slice(index, index + 3)])].sort((a, b) => a - b);
+        return (high + 0.05) / (low + 0.05) >= 3;
+      };
+      const counts = { highlight: 0, other: 0, clear: 0 };
       for (let index = 0; index < pixels.length; index += 4) {
         if (isNear(index, highlight)) counts.highlight += 1;
-        else if (!isNear(index, base)) counts.other += 1;
+        else if (!isNear(index, base)) {
+          counts.other += 1;
+          if (isClear(index)) counts.clear += 1;
+        }
       }
       return counts;
     }, png);
@@ -299,6 +310,23 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
       expect(hidden).toEqual([]);
       const dot = await page.locator(ON["고른 라디오"]).first().boundingBox();
       expect(dot.width).toBeCloseTo(dot.height, 1);
+    } finally { await page.close(); }
+  }, 60000);
+
+  // 앱의 다크는 클래스로 켜므로 기기의 고대비와 어긋날 수 있다. 시스템 색으로 바꾸지 않은 선은 그때 바탕에 묻힌다.
+  it.each([["light", true], ["dark", false]])("앱의 모드가 기기와 반대여도 꺼진 것의 윤곽이 보인다 (기기 %s)", async (colorScheme, isDark) => {
+    const page = await openExamples({ forcedColors: "active", colorScheme });
+    try {
+      const hidden = [];
+      await page.evaluate((dark) => document.documentElement.classList.toggle("dark", dark), isDark);
+      for (const theme of ["default", "rpg", "paper"]) {
+        await page.evaluate((name) => { document.documentElement.dataset.theme = name; }, theme);
+        for (const slot of ["checkbox", "checkbox-group-box", "table-checkbox", "switch"]) {
+          const { clear } = await countColors(page, page.locator(`input:not(:checked):enabled + [data-ui="${slot}"]`).first());
+          if (clear < 40) hidden.push(`${theme} ${slot} ${clear}`);
+        }
+      }
+      expect(hidden).toEqual([]);
     } finally { await page.close(); }
   }, 60000);
 

@@ -7,6 +7,7 @@ import { FileInput } from "@/components/file-input";
 import { Progress } from "@/components/progress";
 import { SegmentedCodeInput } from "@/components/segmented-code-input";
 import { TimeInput } from "@/components/time-picker";
+import { ToggleButton } from "@/components/toggle-button";
 import { buildThemeCss } from "@/theme";
 import * as themes from "@/themes";
 import "@/styles/index.css";
@@ -34,6 +35,7 @@ createRoot(document.getElementById("root")!).render(
       states={{
         평소: <SegmentedCodeInput aria-label="평소" value="123456" onValueChange={nothing} variant="box" />,
         오류: <SegmentedCodeInput aria-label="오류" value="123456" onValueChange={nothing} variant="box" hasError />,
+        비활성: <SegmentedCodeInput aria-label="비활성" value="123456" onValueChange={nothing} variant="box" disabled />,
       }}
     />
     <Case name="progress-bar" states={{ 평소: <Progress aria-label="다 참" value={100} />, 모름: <Progress aria-label="모름" /> }} />
@@ -45,6 +47,7 @@ createRoot(document.getElementById("root")!).render(
       }}
     />
     <Case name="chip" states={{ 평소: <Chip onSelectedChange={nothing}>평소</Chip>, 호버: <Chip onSelectedChange={nothing}>호버</Chip> }} />
+    <Case name="toggle-button" states={{ 평소: <ToggleButton pressed>평소</ToggleButton>, 비활성: <ToggleButton pressed disabled>비활성</ToggleButton> }} />
     <Case name="button" states={{ 평소: <Button variant="secondary">평소</Button>, 비활성: <Button variant="secondary" disabled>비활성</Button> }} />
   </div>,
 );

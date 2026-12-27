@@ -265,7 +265,7 @@ export const SLOTS = {
   "segmented-code-input-cell": {
     of: "segmented-code-input",
     values: { variant: ["box", "line"] },
-    states: ["active", "invalid"],
+    states: ["active", "invalid", "disabled"],
   },
 
   "segmented-control": { of: "segmented-control" },

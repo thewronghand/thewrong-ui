@@ -42,4 +42,4 @@ import { SegmentedCodeInput } from "@thewrong/ui/segmented-code-input";
 | 이름 | 조건 |
 |---|---|
 | `segmented-code-input` | `variant:box \| line` |
-| `segmented-code-input-cell` | `variant:box \| line`, `active`, `invalid` |
+| `segmented-code-input-cell` | `variant:box \| line`, `active`, `invalid`, `disabled` |

@@ -147,6 +147,8 @@
     border-color: ButtonText !important;
     background: Canvas !important;
     color: ButtonText !important;
+    /* 테마가 칸의 선을 윤곽선으로 그리면 시스템 색의 테두리를 덮는다. */
+    outline: none !important;
   }
   input:is(:checked, :indeterminate) + :is([data-ui="checkbox"], [data-ui="checkbox-group-box"], [data-ui="table-checkbox"]) {
     border-color: Highlight !important;
