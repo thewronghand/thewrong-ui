@@ -19,6 +19,7 @@ import {
   useMergeRefs,
   useTypeahead,
   type FloatingContext,
+  type OpenChangeReason,
 } from "@floating-ui/react";
 import { FloatingPortal } from "@/components/_shared/floating-portal";
 import { Check, ChevronRight } from "@/components/_shared/icons";
@@ -276,6 +277,22 @@ export function MenuPanel({
       </FloatingFocusManager>
     </FloatingPortal>
   );
+}
+
+/**
+ * 메뉴를 닫은 ESC가 메뉴를 담은 모달까지 닫지 않게 한다. 대화상자는 `window`에서 ESC를 들으므로 `document`에서 멈춘다.
+ * 더 일찍 멈추면, 메뉴를 감싼 `Tooltip`이 돌아온 포커스로 열렸다가 같은 ESC에 닫히지 못하고 남는다.
+ */
+export function keepEscapeFromDialogs(event: Event | undefined, reason: OpenChangeReason | undefined) {
+  if (!event || reason !== "escape-key") return;
+  if (event.currentTarget === document) {
+    event.stopPropagation();
+    return;
+  }
+  const stop = (reached: Event) => {
+    if (reached === event) reached.stopPropagation();
+  };
+  document.addEventListener("keydown", stop, { once: true });
 }
 
 /** 패널이 화면보다 길면 화면 안에서 스크롤한다. */

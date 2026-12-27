@@ -36,6 +36,20 @@ const press = async (page, ...keys) => {
   for (const key of keys) await page.keyboard.press(key);
 };
 
+/** 메뉴가 열린 채 ESC를 누르면 메뉴만 닫히고 대화상자는 남는지 본다. 한 번 더 누르면 대화상자가 닫힌다. */
+async function expectEscapeClosesMenuFirst(page, returnTo) {
+  await press(page, "Escape");
+  await expect.poll(() => page.getByRole("menu").count()).toBe(0);
+  // 같은 ESC가 대화상자까지 갔다면 닫히는 움직임이 끝난 뒤 사라진다.
+  await page.waitForTimeout(500);
+  expect(await page.getByRole("dialog").count()).toBe(1);
+  expect(await focusedText(page)).toBe(returnTo);
+  // 툴팁이 남아 있으면 다음 ESC를 툴팁이 가져간다.
+  expect(await page.getByRole("tooltip").count()).toBe(0);
+  await press(page, "Escape");
+  await expect.poll(() => page.getByRole("dialog").count()).toBe(0);
+}
+
 describe("메뉴", () => {
   it("키보드로 열고 비활성 항목을 지나 하위 메뉴에서 고르면 버튼으로 돌아온다", () =>
     withPage("menu", async (page, expectLog) => {
@@ -99,11 +113,38 @@ describe("메뉴", () => {
       await expectLog("수정");
       await page.getByRole("button", { name: "모달 동작" }).click();
       await page.getByRole("menu").waitFor();
-      await press(page, "Escape");
-      await expect.poll(() => page.getByRole("menu").count()).toBe(0);
-      expect(await page.getByRole("dialog").count()).toBe(1);
-      await press(page, "Escape");
-      await expect.poll(() => page.getByRole("dialog").count()).toBe(0);
+      await expectEscapeClosesMenuFirst(page, "모달 동작");
+    }));
+
+  it("모달 안에서 하위 메뉴까지 펼치고 ESC를 누르면 메뉴만 모두 닫힌다", () =>
+    withPage("menu", async (page) => {
+      await page.getByRole("button", { name: "모달", exact: true }).click();
+      await page.getByRole("button", { name: "모달 동작" }).focus();
+      await press(page, "ArrowDown");
+      await expect.poll(() => focusedText(page)).toBe("수정");
+      await press(page, "ArrowDown");
+      await expect.poll(() => focusedText(page)).toContain("이동");
+      await press(page, "ArrowRight");
+      await expect.poll(() => focusedText(page)).toBe("보관함");
+      await expectEscapeClosesMenuFirst(page, "모달 동작");
+    }));
+
+  it("모달 안에서 툴팁이 달린 메뉴를 키보드로 열어도 ESC 한 번에 닫히고 툴팁이 남지 않는다", () =>
+    withPage("menu", async (page) => {
+      await page.getByRole("button", { name: "모달", exact: true }).click();
+      await page.getByRole("button", { name: "모달 더보기" }).press("Enter");
+      await page.getByRole("menu").waitFor();
+      await expectEscapeClosesMenuFirst(page, "모달 더보기");
+    }));
+
+  it("모달 안에서 오른쪽 클릭으로 연 메뉴도 ESC로 메뉴만 닫힌다", () =>
+    withPage("menu", async (page) => {
+      await page.getByRole("button", { name: "모달", exact: true }).click();
+      const target = page.getByRole("button", { name: "모달 오른쪽 클릭 대상" });
+      await target.focus();
+      await target.click({ button: "right" });
+      await page.getByRole("menu", { name: "모달 행 동작" }).waitFor();
+      await expectEscapeClosesMenuFirst(page, "모달 오른쪽 클릭 대상");
     }));
 
   it("오른쪽 클릭과 Shift+F10으로 열린다", () =>
@@ -397,6 +438,14 @@ describe("AppShell", () => {
       await link.click();
       await expect.poll(() => page.getByRole("dialog").count()).toBe(0);
       expect(new URL(page.url()).hash).toBe("#week");
+    }, { viewport: { width: 375, height: 700 } }));
+
+  it("좁은 화면의 옆 메뉴 안에서 연 메뉴는 ESC로 메뉴만 닫힌다", () =>
+    withPage("shell", async (page) => {
+      await page.getByRole("button", { name: "메뉴 열기" }).click();
+      await page.getByRole("button", { name: "계정" }).click();
+      await page.getByRole("menu").waitFor();
+      await expectEscapeClosesMenuFirst(page, "계정");
     }, { viewport: { width: 375, height: 700 } }));
 
   it("넓은 화면에서는 옆 메뉴가 보이고 첫 Tab은 본문 바로가기다", () =>
