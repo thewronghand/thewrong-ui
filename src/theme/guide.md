@@ -179,6 +179,57 @@ defineTheme({
 
 그 밖에 CSS로 움직이는 자리는 `animationTimingFunction: "steps(4)"`처럼 적는다. 사용자가 움직임 감소를 켜면 끊는 움직임도 멈춘다.
 
+### 테마가 움직임에 쓸 수 있는 값
+
+컴포넌트가 지금 상태를 CSS 변수와 `data-*`로 적어 둔다. 테마는 `var()`로 읽거나 조건으로 고른다. 쓰지 않으면 아무것도 바뀌지 않는다.
+
+| 이름표 | 값 | 뜻 |
+|---|---|---|
+| `segmented-control` `tabs-list` `menu` `select-list` | `--glide-start` `--glide-end` | 고른 칸이나 짚은 항목의 시작과 끝(px). 앞의 둘은 왼쪽부터, 뒤의 둘은 위부터 잰다 |
+| | `--glide-direction` | 마지막으로 옮겨 간 방향. 오른쪽이나 아래면 1, 왼쪽이나 위면 -1 |
+| | `--glide-on` | 고르거나 짚은 것이 있으면 1, 없으면 0. 없어도 마지막 자리는 남는다 |
+| | `gliding` | 자리를 잡은 뒤부터 붙는다. 전환은 여기에 적어야 처음 나타날 때 0에서 날아오지 않는다 |
+| `slider` | `--slider-value` | 0~1 |
+| `range-slider` | `--range-start` `--range-end` | 0~1 |
+| | `dragging` | 포인터로 손잡이를 잡은 동안 |
+| `progress` | `--progress-value` | 0~1. 진행률을 모르면 없다 |
+| | `resumed:a` `resumed:b` `--progress-resumed-from` | 0.6초 넘게 멈췄다가 다시 늘면 a와 b가 번갈아 붙고, 출발한 자리(0~1)가 적힌다. 두 조건에 이름이 다른 애니메이션을 걸면 매번 처음부터 돈다 |
+| `level-meter` | `--level-value` `--segment-count` | 0~1, 칸의 개수 |
+| `level-meter-segment` | `--segment-index` `tone` | 0부터 세는 순서, 켜지지 않아도 붙는 구간(`normal` `warning` `danger`) |
+| `rating` | `--rating-value` | 보이는 점수. 마우스로 가리킨 점수를 포함한다 |
+| `rating-star` | `--rating-index` | 0부터 세는 순서. 색을 채운 부분은 `rating-star-fill`이다 |
+| `split-pane-handle` | `--split-pane-size` | 칸의 지금 크기(px) |
+| `menu` `select-panel` `popover` `tooltip` | `side` | 실제로 뜬 쪽(`top` `right` `bottom` `left`) |
+| | `closing` | 닫히는 동안. `popover`를 뺀 셋은 여기에 `animation`을 적으면 끝날 때까지 남고, 적지 않은 `select-panel`과 `tooltip`은 바로 사라진다 |
+| `bottom-sheet` | `--sheet-pull` | 손잡이로 끌어 내린 거리(px). 놓으면 돌아가는 동안 줄어 0이 된다 |
+
+사용자가 움직임 줄이기를 켜면 `gliding`과 `resumed`가 붙은 요소, `select-panel`, `tooltip`에서는 그 요소와 `::before`, `::after`의 `animation`과 `transition`이 꺼진다. 표시는 바로 옮겨 가고 패널은 바로 사라진다. 다른 자리에 넣은 움직임은 `@keyframes`를 `@media (prefers-reduced-motion: no-preference)` 안에 적어 막는다.
+
+고른 탭의 밑줄이 옆으로 미끄러지게 하려면 이렇게 적는다.
+
+```js
+defineTheme({
+  name: "acme",
+  components: {
+    "tabs-list": {
+      base: {
+        "::after": {
+          content: '""',
+          position: "absolute",
+          bottom: "0",
+          left: "var(--glide-start)",
+          width: "calc(var(--glide-end) - var(--glide-start))",
+          height: "2px",
+          background: "var(--color-primary)",
+        },
+      },
+      gliding: { "::after": { transition: "left 240ms, width 240ms" } },
+    },
+    "select-panel": { closing: { animation: "ui-fade-out 150ms forwards" } },
+  },
+});
+```
+
 ## 다른 테마 이어받기
 
 ```js

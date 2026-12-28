@@ -155,6 +155,9 @@
 .ui-slider:focus-visible::-moz-range-thumb {
   box-shadow: 0 0 0 2px var(--color-bg-surface), 0 0 0 4px var(--color-focus-primary);
 }
+/* 포인터로 잡은 RangeSlider. 키를 누르면 표시가 사라져 링이 다시 보인다. */
+.ui-range-slider[data-by-pointer] .ui-slider::-webkit-slider-thumb { box-shadow: none; }
+.ui-range-slider[data-by-pointer] .ui-slider::-moz-range-thumb { box-shadow: none; }
 .ui-slider:disabled { cursor: not-allowed; }
 /* RangeSlider 안의 두 입력은 바깥 상자의 값을 물려받는다. 특이도는 테마의 `:disabled` 규칙과 같게 둔다. */
 .ui-slider:disabled:where(:not(.ui-range-slider > *)),
@@ -301,6 +304,10 @@
 @media (prefers-reduced-motion: reduce) {
   [class*="ui-motion-"],
   [data-closing] > .ui-motion-rise { animation: none !important; }
+  /* 테마가 움직임을 넣는 자리. 테마에는 움직임 줄이기를 고르는 조건이 없다. */
+  :is([data-ui="select-panel"], [data-ui="tooltip"], [data-gliding], [data-resumed]),
+  :is([data-ui="select-panel"], [data-ui="tooltip"], [data-gliding], [data-resumed])::before,
+  :is([data-ui="select-panel"], [data-ui="tooltip"], [data-gliding], [data-resumed])::after { animation: none !important; transition: none !important; }
 }
 
 @keyframes ui-fade-in { from { opacity: 0; } }

@@ -6,10 +6,12 @@ export function litSegments(value: number, segments: number): number {
   return Math.round((Math.min(100, Math.max(0, value)) / 100) * segments);
 }
 
-/** 켜진 칸의 색. 칸이 끝나는 자리로 정하므로 마지막 칸은 항상 위험색이다. */
-export function segmentTone(index: number, segments: number): string {
+export type SegmentTone = "normal" | "warning" | "danger";
+
+/** 칸의 구간. 칸이 끝나는 자리로 정하므로 마지막 칸은 항상 위험이다. */
+export function segmentTone(index: number, segments: number): SegmentTone {
   const end = (index + 1) / segments;
-  if (end > DANGER_FROM) return "bg-error";
-  if (end > WARNING_FROM) return "bg-warning";
-  return "bg-success";
+  if (end > DANGER_FROM) return "danger";
+  if (end > WARNING_FROM) return "warning";
+  return "normal";
 }

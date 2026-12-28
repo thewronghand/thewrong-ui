@@ -1,5 +1,5 @@
 import { Star } from "@/components/_shared/icons";
-import { forwardRef, useId, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { forwardRef, useId, useState, type ComponentPropsWithoutRef, type CSSProperties, type ReactNode } from "react";
 
 import { slot } from "@/components/_shared/slot";
 import { useControllable } from "@/components/_shared/use-controllable";
@@ -41,7 +41,7 @@ const SIZE_CLASS = { small: "[&_svg]:size-4", medium: "[&_svg]:size-6", large: "
  */
 export const Rating = forwardRef<HTMLDivElement, RatingProps>(
   (
-    { value, defaultValue = 0, onValueChange, max = 5, readOnly = false, disabled = false, size = "medium", name, icon, className, ...props },
+    { value, defaultValue = 0, onValueChange, max = 5, readOnly = false, disabled = false, size = "medium", name, icon, className, style, ...props },
     ref,
   ) => {
     const messages = useMessages();
@@ -54,9 +54,10 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(
     const renderStar = (position: number) => {
       const ratio = Math.min(1, Math.max(0, shown - (position - 1)));
       return (
-        <span aria-hidden="true" className="relative flex">
+        <span {...slot("rating-star")} aria-hidden="true" className="relative flex" style={{ "--rating-index": position - 1 } as CSSProperties}>
           <span className="flex text-border-default">{glyph}</span>
           <span
+            {...slot("rating-star-fill")}
             className={cn("absolute inset-0 overflow-hidden", disabled ? "text-icon-disabled" : "text-warning")}
             style={{ width: `${ratio * 100}%` }}
           >
@@ -67,10 +68,11 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(
     };
     const positions = Array.from({ length: max }, (_, index) => index + 1);
     const rootClass = cn("inline-flex items-center", SIZE_CLASS[size], className);
+    const rootStyle = { ...style, "--rating-value": shown } as CSSProperties;
 
     if (readOnly) {
       return (
-        <div {...slot("rating", { size, readonly: true, disabled })} role="img" aria-label={messages.rating(score, max)} {...props} ref={ref} className={cn(rootClass, "gap-0.5")}>
+        <div {...slot("rating", { size, readonly: true, disabled })} role="img" aria-label={messages.rating(score, max)} {...props} ref={ref} className={cn(rootClass, "gap-0.5")} style={rootStyle}>
           {positions.map((position) => <span key={position}>{renderStar(position)}</span>)}
           {name && <input type="hidden" name={name} value={score} />}
         </div>
@@ -78,7 +80,7 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(
     }
 
     return (
-      <div {...slot("rating", { size, readonly: false, disabled })} role="radiogroup" {...props} ref={ref} onPointerLeave={() => setHovered(null)} className={rootClass}>
+      <div {...slot("rating", { size, readonly: false, disabled })} role="radiogroup" {...props} ref={ref} onPointerLeave={() => setHovered(null)} className={rootClass} style={rootStyle}>
         {positions.map((position) => (
           <label
             key={position}

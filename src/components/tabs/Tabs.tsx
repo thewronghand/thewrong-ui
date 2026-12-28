@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { slot } from "@/components/_shared/slot";
+import { useGlide } from "@/components/_shared/use-glide";
 import { cn } from "@/lib/utils";
 import { nextTabIndex } from "./navigation";
 import type { TabsProps } from "./types";
@@ -30,6 +31,8 @@ export function Tabs<V extends string>({
     ?? items.find((item) => !item.disabled)?.value;
   const focusedValue = items.find((item) => item.value === focused && !item.disabled)?.value ?? selected;
 
+  const glideRef = useGlide("x", () => refs.current[items.findIndex((item) => item.value === selected)]);
+
   const select = (next: V) => {
     if (next === selected) return;
     if (value === undefined) setInternalValue(next);
@@ -50,10 +53,11 @@ export function Tabs<V extends string>({
     <div {...slot("tabs")} className={cn("w-full", className)}>
       <div
         {...slot("tabs-list")}
+        ref={glideRef}
         role="tablist"
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
-        className="flex gap-1 border-b border-border-subtle"
+        className="relative flex gap-1 border-b border-border-subtle"
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) setFocused(undefined);
         }}

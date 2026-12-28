@@ -57,4 +57,4 @@ hover/focus로 뜨는 짧은 힌트에 쓴다. 문자열은 한 줄, 불릿 목�
 
 | 이름 | 조건 |
 |---|---|
-| `tooltip` |  |
+| `tooltip` | `side:top \| right \| bottom \| left`, `closing` |

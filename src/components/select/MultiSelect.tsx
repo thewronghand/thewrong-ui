@@ -10,6 +10,7 @@ import {
   useFloating,
   useInteractions,
   useListNavigation,
+  useMergeRefs,
   useRole,
 } from "@floating-ui/react";
 import { FloatingPortal } from "@/components/_shared/floating-portal";
@@ -33,8 +34,11 @@ import {
   SLOT_GAP_CLASS,
   SLOT_ICON_SIZE_CLASS,
 } from "@/components/_shared/form-size-tokens";
+import { sideOf } from "@/components/_shared/side";
 import { slot } from "@/components/_shared/slot";
 import { useEarlyArrowFocus } from "@/components/_shared/use-early-arrow-focus";
+import { useGlide } from "@/components/_shared/use-glide";
+import { useLastOpenContent, usePresence } from "@/components/_shared/use-presence";
 import { useFieldControl } from "@/components/_shared/field-context";
 import {
   FLOATING_OUTLINE_PADDING_CLASS,
@@ -234,6 +238,8 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
       onOpenChange: setIsOpen,
       placement: "bottom-start",
       whileElementsMounted: autoUpdate,
+      // 테마가 scale로 여닫을 수 있도록 위치에는 transform을 쓰지 않는다.
+      transform: false,
       middleware: [
         offset(4),
         flip({ padding: 8 }),
@@ -265,6 +271,12 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
 
     const { getReferenceProps, getFloatingProps, getItemProps } =
       useInteractions([click, dismiss, role, earlyArrow, listNav]);
+
+    const presence = usePresence(isOpen);
+    const setPanel = useMergeRefs([refs.setFloating, presence.ref]);
+    const keepContent = useLastOpenContent(isOpen);
+    const glideRef = useGlide("y", () => (activeIndex === null ? null : listRef.current[activeIndex]), !isOpen);
+    const setOptionsList = useMergeRefs([optionsScrollRef, glideRef]);
 
     const hasOpenedOnceRef = useRef(false);
 
@@ -605,140 +617,147 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
         </SelectFloatingFrame>
         {/* form 제출용 hidden input — CSV 직렬화. */}
         {name && <input type="hidden" name={name} value={value.join(",")} />}
-        {isOpen && (
+        {presence.isMounted && (
           <FloatingPortal>
             <FloatingFocusManager
               context={context}
+              // 닫히는 애니메이션을 기다리지 않고 포커스를 바로 돌려준다.
+              disabled={!isOpen}
               modal={false}
               initialFocus={searchable ? -1 : 0}
             >
               <div
-                {...slot("select-panel")}
-                ref={refs.setFloating}
-                id={listboxId}
+                {...slot("select-panel", { side: sideOf(context.placement) })}
+                ref={setPanel}
                 style={floatingStyles}
-                {...getFloatingProps()}
+                // 닫히는 패널은 여는 칸과 이어진 목록이 아니다.
+                {...(isOpen ? { id: listboxId, ...getFloatingProps() } : { "aria-hidden": true })}
                 className={cn(
-                  "z-floating overflow-hidden rounded-surface border border-border-subtle bg-bg-surface text-fg-default shadow-overlay",
+                  "z-floating w-max overflow-hidden rounded-surface border border-border-subtle bg-bg-surface text-fg-default shadow-overlay",
                   panelClassName,
                 )}
               >
-                {searchable && (
-                  <div className="flex items-center gap-2 border-b border-border-subtle px-3 py-2">
-                    <Search
-                      className="h-4 w-4 shrink-0 text-fg-subtle"
-                      aria-hidden
-                    />
-                    <input
-                      ref={searchInputRef}
-                      type="text"
-                      value={searchQuery}
-                      onChange={handleSearchChange}
-                      onKeyDown={handleSearchKeyDown}
-                      placeholder={searchPlaceholder ?? messages.searchPlaceholder}
-                      className="flex-1 bg-transparent text-sm outline-hidden placeholder:text-fg-subtle"
-                    />
-                    {isSearchLoading && (
-                      <LoadingDots className="h-4 w-4 shrink-0 text-fg-subtle" />
+                {keepContent(() => (
+                  <>
+                    {searchable && (
+                      <div className="flex items-center gap-2 border-b border-border-subtle px-3 py-2">
+                        <Search
+                          className="h-4 w-4 shrink-0 text-fg-subtle"
+                          aria-hidden
+                        />
+                        <input
+                          ref={searchInputRef}
+                          type="text"
+                          value={searchQuery}
+                          onChange={handleSearchChange}
+                          onKeyDown={handleSearchKeyDown}
+                          placeholder={searchPlaceholder ?? messages.searchPlaceholder}
+                          className="flex-1 bg-transparent text-sm outline-hidden placeholder:text-fg-subtle"
+                        />
+                        {isSearchLoading && (
+                          <LoadingDots className="h-4 w-4 shrink-0 text-fg-subtle" />
+                        )}
+                      </div>
                     )}
-                  </div>
-                )}
-                {showSelectAll && filteredOptions.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={handleToggleAll}
-                    className="flex w-full items-center justify-between border-b border-border-subtle px-3 py-2 text-xs text-fg-muted transition-colors hover:bg-bg-subtle"
-                  >
-                    <span>
-                      {allDisplayedSelected ? messages.deselectAll : messages.selectAll}
-                    </span>
-                    <span className="text-fg-subtle">
-                      {messages.optionCount(selectableValues.length)}
-                    </span>
-                  </button>
-                )}
-                <div
-                  ref={optionsScrollRef}
-                  className="ui-scrollbar max-h-72 overflow-y-auto py-1"
-                >
-                  {filteredOptions.length === 0 ? (
-                    <div className="px-3 py-4 text-center text-sm text-fg-subtle">
-                      {isSearchLoading ? messages.searching : messages.noOptions}
-                    </div>
-                  ) : (
-                    filteredOptions.map((option, index) => {
-                      const optValue = String(option.value);
-                      const checked = valueSet.has(optValue);
-                      const isActive = activeIndex === index;
-                      return (
-                        <div
-                          key={optValue}
-                          {...slot("select-option", { active: isActive, selected: checked, disabled: option.disabled })}
-                          id={optionId(index)}
-                          ref={(node) => {
-                            listRef.current[index] = node;
-                          }}
-                          role="option"
-                          aria-selected={checked}
-                          aria-disabled={option.disabled || undefined}
-                          tabIndex={isActive ? 0 : -1}
-                          {...getItemProps({
-                            onClick: () => {
-                              if (option.disabled) return;
-                              toggle(optValue);
-                            },
-                            onKeyDown: (e) => {
-                              if (option.disabled) return;
-                              if (e.key === "Enter" || e.key === " ") {
-                                e.preventDefault();
-                                toggle(optValue);
-                              }
-                            },
-                          })}
-                          className={cn(
-                            "flex cursor-pointer items-start gap-3 px-3 py-2 text-sm transition-colors",
-                            option.disabled
-                              ? "cursor-not-allowed text-fg-disabled"
-                              : isActive
-                                ? "bg-bg-subtle text-fg-default"
-                                : "text-fg-default hover:bg-bg-subtle",
-                          )}
-                        >
-                          <span
-                            className={cn(
-                              "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-checkbox border",
-                              checked
-                                ? "border-primary-indicator bg-primary text-fg-on-primary"
-                                : "border-border-subtle",
-                            )}
-                            aria-hidden
-                          >
-                            {checked && (
-                              <Check className="h-3 w-3" strokeWidth={3} />
-                            )}
-                          </span>
-                          <div className="min-w-0 flex-1">
-                            <div
-                              className={cn("truncate", checked && "font-medium")}
-                            >
-                              {option.label}
-                            </div>
-                            {option.description && (
-                              <div className="mt-0.5 truncate text-xs text-fg-subtle">
-                                {option.description}
-                              </div>
-                            )}
-                          </div>
-                          {option.trailing && (
-                            <span className="shrink-0 text-xs text-fg-subtle">
-                              {option.trailing}
-                            </span>
-                          )}
+                    {showSelectAll && filteredOptions.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={handleToggleAll}
+                        className="flex w-full items-center justify-between border-b border-border-subtle px-3 py-2 text-xs text-fg-muted transition-colors hover:bg-bg-subtle"
+                      >
+                        <span>
+                          {allDisplayedSelected ? messages.deselectAll : messages.selectAll}
+                        </span>
+                        <span className="text-fg-subtle">
+                          {messages.optionCount(selectableValues.length)}
+                        </span>
+                      </button>
+                    )}
+                    <div
+                      {...slot("select-list")}
+                      ref={setOptionsList}
+                      className="ui-scrollbar relative max-h-72 overflow-y-auto py-1"
+                    >
+                      {filteredOptions.length === 0 ? (
+                        <div className="px-3 py-4 text-center text-sm text-fg-subtle">
+                          {isSearchLoading ? messages.searching : messages.noOptions}
                         </div>
-                      );
-                    })
-                  )}
-                </div>
+                      ) : (
+                        filteredOptions.map((option, index) => {
+                          const optValue = String(option.value);
+                          const checked = valueSet.has(optValue);
+                          const isActive = activeIndex === index;
+                          return (
+                            <div
+                              key={optValue}
+                              {...slot("select-option", { active: isActive, selected: checked, disabled: option.disabled })}
+                              id={optionId(index)}
+                              ref={(node) => {
+                                listRef.current[index] = node;
+                              }}
+                              role="option"
+                              aria-selected={checked}
+                              aria-disabled={option.disabled || undefined}
+                              tabIndex={isActive ? 0 : -1}
+                              {...getItemProps({
+                                onClick: () => {
+                                  if (option.disabled) return;
+                                  toggle(optValue);
+                                },
+                                onKeyDown: (e) => {
+                                  if (option.disabled) return;
+                                  if (e.key === "Enter" || e.key === " ") {
+                                    e.preventDefault();
+                                    toggle(optValue);
+                                  }
+                                },
+                              })}
+                              className={cn(
+                                "flex cursor-pointer items-start gap-3 px-3 py-2 text-sm transition-colors",
+                                option.disabled
+                                  ? "cursor-not-allowed text-fg-disabled"
+                                  : isActive
+                                    ? "bg-bg-subtle text-fg-default"
+                                    : "text-fg-default hover:bg-bg-subtle",
+                              )}
+                            >
+                              <span
+                                className={cn(
+                                  "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-checkbox border",
+                                  checked
+                                    ? "border-primary-indicator bg-primary text-fg-on-primary"
+                                    : "border-border-subtle",
+                                )}
+                                aria-hidden
+                              >
+                                {checked && (
+                                  <Check className="h-3 w-3" strokeWidth={3} />
+                                )}
+                              </span>
+                              <div className="min-w-0 flex-1">
+                                <div
+                                  className={cn("truncate", checked && "font-medium")}
+                                >
+                                  {option.label}
+                                </div>
+                                {option.description && (
+                                  <div className="mt-0.5 truncate text-xs text-fg-subtle">
+                                    {option.description}
+                                  </div>
+                                )}
+                              </div>
+                              {option.trailing && (
+                                <span className="shrink-0 text-xs text-fg-subtle">
+                                  {option.trailing}
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+                  </>
+                ))}
               </div>
             </FloatingFocusManager>
           </FloatingPortal>

@@ -215,7 +215,7 @@ export const RadioItem = forwardRef<HTMLInputElement, RadioItemProps>(
             "peer-enabled:peer-hover:border-border-default peer-enabled:peer-hover:bg-bg-subtle",
             "peer-checked:border-primary-indicator peer-checked:bg-primary-subtle",
             "peer-enabled:peer-checked:peer-hover:bg-primary-subtle",
-            "peer-focus:ring-control peer-focus:ring-focus-primary peer-focus:ring-offset-2 peer-focus:ring-offset-bg-surface",
+            "peer-focus-visible:ring-control peer-focus-visible:ring-focus-primary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-bg-surface",
             "peer-disabled:border-border-subtle peer-disabled:bg-bg-disabled peer-disabled:text-fg-disabled",
             "peer-disabled:[&_[data-radio-indicator]]:border-border-default peer-disabled:[&_[data-radio-indicator]]:bg-bg-radio-disabled-indicator",
             "peer-disabled:[&_[data-radio-dot]]:bg-icon-disabled peer-disabled:[&_[data-radio-leading]]:text-icon-disabled",

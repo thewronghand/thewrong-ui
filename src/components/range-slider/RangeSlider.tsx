@@ -1,4 +1,4 @@
-import { forwardRef, useRef, type ComponentPropsWithoutRef, type CSSProperties, type PointerEvent } from "react";
+import { forwardRef, useRef, useState, type ComponentPropsWithoutRef, type CSSProperties, type PointerEvent } from "react";
 
 import { slot } from "@/components/_shared/slot";
 import { useControllable } from "@/components/_shared/use-controllable";
@@ -76,6 +76,9 @@ export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
     const latestRef = useRef(current);
     latestRef.current = current;
     const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
+    const [isDragging, setIsDragging] = useState(false);
+    // 포인터로 잡아도 코드가 포커스를 옮기므로 브라우저는 `:focus-visible`로 본다. 키를 누를 때까지 링을 숨긴다.
+    const [isByPointer, setIsByPointer] = useState(false);
 
     const move = (thumb: 0 | 1, next: number) => {
       const moved = moveThumb(latestRef.current, thumb, next, { min, max, step, minGap });
@@ -98,6 +101,8 @@ export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
       };
       const target = valueAt(event.clientX);
       const thumb = nearestThumb(latestRef.current, target);
+      setIsDragging(true);
+      setIsByPointer(true);
       inputRefs.current[thumb]?.focus({ preventScroll: true });
       root.setPointerCapture(event.pointerId);
       move(thumb, target);
@@ -106,6 +111,7 @@ export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
         root.removeEventListener("pointermove", handleMove);
         root.removeEventListener("pointerup", handleEnd);
         root.removeEventListener("pointercancel", handleEnd);
+        setIsDragging(false);
         onValueCommit?.(latestRef.current);
       };
       root.addEventListener("pointermove", handleMove);
@@ -115,12 +121,13 @@ export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
 
     return (
       <div
-        {...slot("range-slider", { disabled })}
+        {...slot("range-slider", { disabled, dragging: isDragging })}
         role="group"
         {...props}
         ref={ref}
         onPointerDown={handlePointerDown}
         data-disabled={disabled || undefined}
+        data-by-pointer={isByPointer || undefined}
         className={cn("ui-range-slider", className)}
         style={
           {
@@ -146,6 +153,11 @@ export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
             value={current[thumb]}
             disabled={disabled}
             onChange={(event) => move(thumb, event.target.valueAsNumber)}
+            onKeyDown={() => setIsByPointer(false)}
+            onBlur={(event) => {
+              // 다른 손잡이로 옮기거나 창을 바꾼 것이면 돌아왔을 때도 그대로 둔다.
+              if (!inputRefs.current.includes(event.relatedTarget as HTMLInputElement | null) && document.activeElement !== event.target) setIsByPointer(false);
+            }}
             onKeyUp={(event) => {
               if (/^(Arrow|Page|Home|End)/.test(event.key)) onValueCommit?.(latestRef.current);
             }}

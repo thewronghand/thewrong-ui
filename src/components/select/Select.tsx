@@ -10,6 +10,7 @@ import {
   useFloating,
   useInteractions,
   useListNavigation,
+  useMergeRefs,
   useRole,
   useTypeahead,
 } from "@floating-ui/react";
@@ -35,8 +36,11 @@ import {
   SLOT_GAP_CLASS,
   SLOT_ICON_SIZE_CLASS,
 } from "@/components/_shared/form-size-tokens";
+import { sideOf } from "@/components/_shared/side";
 import { slot } from "@/components/_shared/slot";
 import { useEarlyArrowFocus } from "@/components/_shared/use-early-arrow-focus";
+import { useGlide } from "@/components/_shared/use-glide";
+import { useLastOpenContent, usePresence } from "@/components/_shared/use-presence";
 import { useReturnFocus } from "@/components/_shared/use-return-focus";
 import { useFieldControl } from "@/components/_shared/field-context";
 import {
@@ -321,6 +325,8 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
     onOpenChange: setIsOpen,
     placement: "bottom-start",
     whileElementsMounted: autoUpdate,
+    // 테마가 scale로 여닫을 수 있도록 위치에는 transform을 쓰지 않는다.
+    transform: false,
     middleware: [
       offset(4),
       flip({ padding: 8 }),
@@ -380,7 +386,8 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
   const listNav = useListNavigation(context, {
     listRef,
     activeIndex,
-    selectedIndex: startIndexRef.current ?? null,
+    // 닫힌 채 글자로 찾은 옵션까지 넘기면, 패널이 닫히는 동안 바뀐 것으로 보고 찾은 옵션을 비운다.
+    selectedIndex: isOpen ? (startIndexRef.current ?? null) : null,
     onNavigate: setActiveIndex,
     disabledIndices,
     virtual: searchable, // 검색 input이 포커스 보유, 옵션은 가상 활성화로만
@@ -399,6 +406,12 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
   const { getReferenceProps, getFloatingProps, getItemProps } = useInteractions(
     [click, dismiss, role, earlyArrow, listNav, typeahead],
   );
+
+  const presence = usePresence(isOpen);
+  const setPanel = useMergeRefs([refs.setFloating, presence.ref]);
+  const keepContent = useLastOpenContent(isOpen);
+  const glideRef = useGlide("y", () => (activeIndex === null ? null : listRef.current[activeIndex]), !isOpen);
+  const setOptionsList = useMergeRefs<HTMLDivElement>([setOptionsScrollNode, glideRef]);
 
   // 첫 마운트 시 useEffect(isOpen)이 isOpen=false 분기로 한 번 발화하면서 외부 검색 모드에 onSearchChange("")를
   // 부르면, 부모가 마운트 즉시 fetch를 시작해 트리거에 스피너가 떠있는 부작용이 생긴다. 첫 발화는 스킵.
@@ -924,10 +937,12 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
       </SelectFloatingFrame>
       {/* form 제출용 hidden input — name 지정 시. */}
       {name && <input type="hidden" name={name} value={value} />}
-      {isOpen && (
+      {presence.isMounted && (
         <FloatingPortal>
           <FloatingFocusManager
             context={context}
+            // 닫히는 애니메이션을 기다리지 않고 포커스를 바로 돌려준다.
+            disabled={!isOpen}
             modal={false}
             // searchable 모드에서는 -1로 두어 트리거 input이 포커스를 유지(검색 입력 가능).
             // 비-searchable에선 0으로 패널 안에 포커스를 넣는다. 시작 옵션으로 옮기는 것은 useListNavigation이다.
@@ -935,164 +950,167 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
             returnFocus={returnFocus.target}
           >
             <div
-              {...slot("select-panel")}
-              ref={refs.setFloating}
-              id={listboxId}
+              {...slot("select-panel", { side: sideOf(context.placement) })}
+              ref={setPanel}
               style={floatingStyles}
-              {...getFloatingProps()}
+              // 닫히는 패널은 여는 칸과 이어진 목록이 아니다.
+              {...(isOpen ? { id: listboxId, ...getFloatingProps() } : { "aria-hidden": true })}
               // flex flex-col — 화면이 낮아 패널이 줄면 안쪽 스크롤 영역도 함께 줄인다. 없으면 시작 옵션으로 스크롤할 때
               // overflow-hidden인 패널이 대신 밀려 위쪽 옵션에 마우스로 닿을 수 없다.
               className={cn(
-                "z-floating flex flex-col overflow-hidden rounded-surface border border-border-subtle bg-bg-surface shadow-overlay",
+                "z-floating flex w-max flex-col overflow-hidden rounded-surface border border-border-subtle bg-bg-surface shadow-overlay",
                 panelClassName,
               )}
             >
               {/* searchable 모드는 트리거 input이 검색 역할을 하므로 패널 안 별도 검색창 없음. */}
-              <div
-                ref={setOptionsScrollNode}
-                className="ui-scrollbar max-h-72 overflow-y-auto py-1"
-              >
-                {filteredOptions.length === 0 ? (
-                  <div className="px-3 py-4 text-center text-sm text-fg-subtle">
-                    {isSearchLoading ? messages.searching : messages.noOptions}
-                  </div>
-                ) : (
-                  filteredOptions.map((option, index) => {
-                    const isSelected = String(option.value) === value;
-                    const isActive = activeIndex === index;
-                    const action = option.action;
-                    const runnable = hasRunnableAction(option);
-                    const actionHintId = `${optionId(index)}-action`;
-                    return (
-                      <div
-                        key={String(option.value)}
-                        {...slot("select-option", { active: isActive, selected: isSelected, disabled: option.disabled })}
-                        id={optionId(index)}
-                        ref={(node) => {
-                          listRef.current[index] = node;
-                        }}
-                        role="option"
-                        aria-selected={isSelected}
-                        aria-disabled={option.disabled || undefined}
-                        aria-describedby={action ? actionHintId : undefined}
-                        aria-keyshortcuts={runnable ? "Shift+Enter" : undefined}
-                        tabIndex={isActive ? 0 : -1}
-                        {...getItemProps({
-                          onClick: () => {
-                            if (option.disabled) return;
-                            handleSelect(String(option.value));
-                          },
-                          onKeyDown: (e) => {
-                            if (runActionByKey(e, option)) return;
-                            if (option.disabled) return;
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.preventDefault();
+              {keepContent(() => (
+                <div
+                  {...slot("select-list")}
+                  ref={setOptionsList}
+                  className="ui-scrollbar relative max-h-72 overflow-y-auto py-1"
+                >
+                  {filteredOptions.length === 0 ? (
+                    <div className="px-3 py-4 text-center text-sm text-fg-subtle">
+                      {isSearchLoading ? messages.searching : messages.noOptions}
+                    </div>
+                  ) : (
+                    filteredOptions.map((option, index) => {
+                      const isSelected = String(option.value) === value;
+                      const isActive = activeIndex === index;
+                      const action = option.action;
+                      const runnable = hasRunnableAction(option);
+                      const actionHintId = `${optionId(index)}-action`;
+                      return (
+                        <div
+                          key={String(option.value)}
+                          {...slot("select-option", { active: isActive, selected: isSelected, disabled: option.disabled })}
+                          id={optionId(index)}
+                          ref={(node) => {
+                            listRef.current[index] = node;
+                          }}
+                          role="option"
+                          aria-selected={isSelected}
+                          aria-disabled={option.disabled || undefined}
+                          aria-describedby={action ? actionHintId : undefined}
+                          aria-keyshortcuts={runnable ? "Shift+Enter" : undefined}
+                          tabIndex={isActive ? 0 : -1}
+                          {...getItemProps({
+                            onClick: () => {
+                              if (option.disabled) return;
                               handleSelect(String(option.value));
-                            }
-                          },
-                        })}
-                        className={cn(
-                          "flex cursor-pointer items-start gap-3 px-3 py-2 text-sm transition-colors",
-                          option.disabled
-                            ? cn(
-                                "cursor-not-allowed text-fg-disabled",
-                                // 액션이 있는 비활성 옵션은 키보드로 도달하므로 활성 표시가 필요하다.
-                                // 액션 실행 후 status로 바뀐 옵션도(권장 흐름) 활성이 남아 있는 동안 표시를 유지한다.
-                                isActive &&
-                                  (runnable || hasStatus(option)) &&
-                                  "bg-bg-subtle",
-                              )
-                            : isSelected
+                            },
+                            onKeyDown: (e) => {
+                              if (runActionByKey(e, option)) return;
+                              if (option.disabled) return;
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                handleSelect(String(option.value));
+                              }
+                            },
+                          })}
+                          className={cn(
+                            "flex cursor-pointer items-start gap-3 px-3 py-2 text-sm transition-colors",
+                            option.disabled
                               ? cn(
-                                  "font-medium text-primary-fg",
-                                  isActive
-                                    ? "bg-primary-subtle"
-                                    : "bg-primary-subtle/60 hover:bg-primary-subtle/80",
+                                  "cursor-not-allowed text-fg-disabled",
+                                  // 액션이 있는 비활성 옵션은 키보드로 도달하므로 활성 표시가 필요하다.
+                                  // 액션 실행 후 status로 바뀐 옵션도(권장 흐름) 활성이 남아 있는 동안 표시를 유지한다.
+                                  isActive &&
+                                    (runnable || hasStatus(option)) &&
+                                    "bg-bg-subtle",
                                 )
-                              : isActive
-                                ? "bg-bg-subtle text-fg-default"
-                                : "text-fg-default hover:bg-bg-subtle",
-                        )}
-                      >
-                        <div className="min-w-0 flex-1">
-                          <div className="truncate">{option.label}</div>
-                          {option.description && (
-                            <div className="mt-0.5 truncate text-xs text-fg-subtle">
-                              {option.description}
-                            </div>
+                              : isSelected
+                                ? cn(
+                                    "font-medium text-primary-fg",
+                                    isActive
+                                      ? "bg-primary-subtle"
+                                      : "bg-primary-subtle/60 hover:bg-primary-subtle/80",
+                                  )
+                                : isActive
+                                  ? "bg-bg-subtle text-fg-default"
+                                  : "text-fg-default hover:bg-bg-subtle",
                           )}
-                        </div>
-                        {option.trailing && (
-                          <span className="shrink-0 text-xs text-fg-subtle">
-                            {option.trailing}
-                          </span>
-                        )}
-                        {hasStatus(option) && (
-                          <span className="shrink-0 text-xs text-fg-subtle">
-                            {option.status}
-                          </span>
-                        )}
-                        {action && (
-                          <>
-                            {/* 보조기술용 설명 — hidden이라 옵션 이름에는 섞이지 않고 aria-describedby로만 읽힌다. */}
-                            <span id={actionHintId} hidden>
-                              {action.disabled
-                                ? messages.actionUnavailable(action.label)
-                                : `${action.label}: Shift+Enter`}
+                        >
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate">{option.label}</div>
+                            {option.description && (
+                              <div className="mt-0.5 truncate text-xs text-fg-subtle">
+                                {option.description}
+                              </div>
+                            )}
+                          </div>
+                          {option.trailing && (
+                            <span className="shrink-0 text-xs text-fg-subtle">
+                              {option.trailing}
                             </span>
-                            {/* 시각 키보드 사용자용 단축키 힌트 — 활성 행에만. 보조기술은 위 설명으로 듣는다. */}
-                            {isActive && runnable && (
+                          )}
+                          {hasStatus(option) && (
+                            <span className="shrink-0 text-xs text-fg-subtle">
+                              {option.status}
+                            </span>
+                          )}
+                          {action && (
+                            <>
+                              {/* 보조기술용 설명 — hidden이라 옵션 이름에는 섞이지 않고 aria-describedby로만 읽힌다. */}
+                              <span id={actionHintId} hidden>
+                                {action.disabled
+                                  ? messages.actionUnavailable(action.label)
+                                  : `${action.label}: Shift+Enter`}
+                              </span>
+                              {/* 시각 키보드 사용자용 단축키 힌트 — 활성 행에만. 보조기술은 위 설명으로 듣는다. */}
+                              {isActive && runnable && (
+                                <span
+                                  aria-hidden
+                                  data-select-option-action-hint=""
+                                  className="shrink-0 text-xs text-fg-subtle"
+                                >
+                                  ⇧↵
+                                </span>
+                              )}
+                              {/* 포인터 전용 버튼. 포커스를 받을 수 없는 span + aria-hidden — option 안에 포커스 가능한 요소를
+                                  두면 nested-interactive가 되므로 button/tabIndex를 쓰지 않는다. 키보드·보조기술은 위 설명과 단축키로 접근한다.
+                                  mousedown 기본 동작을 막아 포커스가 옵션/검색 입력에 남고, click 전파를 막아 선택·닫힘을 차단한다. */}
                               <span
                                 aria-hidden
-                                data-select-option-action-hint=""
-                                className="shrink-0 text-xs text-fg-subtle"
+                                title={action.label}
+                                data-select-option-action=""
+                                data-disabled={action.disabled || undefined}
+                                onMouseDown={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                }}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  if (!action.disabled) action.onAction();
+                                }}
+                                className={cn(
+                                  "-my-0.5 flex size-6 shrink-0 items-center justify-center rounded-control-mini transition-colors [&_svg]:size-4",
+                                  action.disabled
+                                    ? "cursor-not-allowed text-fg-disabled"
+                                    : "cursor-pointer text-fg-muted hover:bg-bg-muted hover:text-fg-default",
+                                )}
                               >
-                                ⇧↵
+                                {action.icon}
                               </span>
-                            )}
-                            {/* 포인터 전용 버튼. 포커스를 받을 수 없는 span + aria-hidden — option 안에 포커스 가능한 요소를
-                                두면 nested-interactive가 되므로 button/tabIndex를 쓰지 않는다. 키보드·보조기술은 위 설명과 단축키로 접근한다.
-                                mousedown 기본 동작을 막아 포커스가 옵션/검색 입력에 남고, click 전파를 막아 선택·닫힘을 차단한다. */}
-                            <span
-                              aria-hidden
-                              title={action.label}
-                              data-select-option-action=""
-                              data-disabled={action.disabled || undefined}
-                              onMouseDown={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                              }}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                if (!action.disabled) action.onAction();
-                              }}
-                              className={cn(
-                                "-my-0.5 flex size-6 shrink-0 items-center justify-center rounded-control-mini transition-colors [&_svg]:size-4",
-                                action.disabled
-                                  ? "cursor-not-allowed text-fg-disabled"
-                                  : "cursor-pointer text-fg-muted hover:bg-bg-muted hover:text-fg-default",
-                              )}
-                            >
-                              {action.icon}
-                            </span>
-                          </>
-                        )}
-                      </div>
-                    );
-                  })
-                )}
-                {/* 무한스크롤 sentinel — onLoadMore가 있고 hasMore=true일 때만 노출.
-                    IntersectionObserver가 가시성 감지 시 onLoadMore 호출. */}
-                {onLoadMore && hasMore && (
-                  <div
-                    ref={setLoadMoreNode}
-                    aria-hidden
-                    className="flex items-center justify-center px-3 py-3 text-fg-subtle"
-                  >
-                    {isSearchLoading && <LoadingDots />}
-                  </div>
-                )}
-              </div>
+                            </>
+                          )}
+                        </div>
+                      );
+                    })
+                  )}
+                  {/* 무한스크롤 sentinel — onLoadMore가 있고 hasMore=true일 때만 노출.
+                      IntersectionObserver가 가시성 감지 시 onLoadMore 호출. */}
+                  {onLoadMore && hasMore && (
+                    <div
+                      ref={setLoadMoreNode}
+                      aria-hidden
+                      className="flex items-center justify-center px-3 py-3 text-fg-subtle"
+                    >
+                      {isSearchLoading && <LoadingDots />}
+                    </div>
+                  )}
+                </div>
+              ))}
             </div>
           </FloatingFocusManager>
         </FloatingPortal>

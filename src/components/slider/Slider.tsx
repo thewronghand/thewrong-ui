@@ -207,6 +207,7 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
           ...(snapPoints && sliderMarks(snapPoints, min, max)),
           ...style,
           "--slider-fill": `${sliderPercent(current, min, max)}%`,
+          "--slider-value": sliderPercent(current, min, max) / 100,
         } as CSSProperties}
       />
       {tooltipValue !== null && (

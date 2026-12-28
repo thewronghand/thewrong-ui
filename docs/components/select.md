@@ -141,7 +141,8 @@ import { Select, MultiSelect } from "@thewrong/ui/select";
 | `select` | `variant:box \| line \| big \| hero`, `size:mini \| small \| medium \| large`, `multiple`, `open`, `invalid`, `disabled`, `floating` |
 | `select-label` |  |
 | `select-help` |  |
-| `select-panel` |  |
+| `select-panel` | `side:top \| right \| bottom \| left`, `closing` |
+| `select-list` | `gliding` |
 | `select-option` | `active`, `selected`, `disabled` |
 
 ## 타입

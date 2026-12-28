@@ -46,3 +46,5 @@ import { Rating } from "@thewrong/ui/rating";
 | 이름 | 조건 |
 |---|---|
 | `rating` | `size:small \| medium \| large`, `readonly`, `disabled` |
+| `rating-star` |  |
+| `rating-star-fill` |  |

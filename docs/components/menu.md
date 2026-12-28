@@ -53,7 +53,7 @@ import { Menu } from "@thewrong/ui/menu";
 
 | 이름 | 조건 |
 |---|---|
-| `menu` |  |
+| `menu` | `side:top \| right \| bottom \| left`, `closing`, `gliding` |
 | `menu-item` | `danger`, `checked`, `disabled` |
 | `menu-label` |  |
 | `menu-separator` |  |

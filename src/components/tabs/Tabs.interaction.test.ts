@@ -7,6 +7,7 @@ vi.mock("react", async (importOriginal) => ({
   ...await importOriginal<typeof import("react")>(),
   useId: () => "tabs",
   useRef: () => ({ current: [] }),
+  useLayoutEffect: () => {},
   useState: (initial: unknown) => [initial, vi.fn()],
 }));
 

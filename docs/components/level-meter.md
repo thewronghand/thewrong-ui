@@ -43,4 +43,4 @@ LevelMeter — 마이크 입력처럼 계속 오르내리는 크기를 칸으로
 | 이름 | 조건 |
 |---|---|
 | `level-meter` |  |
-| `level-meter-segment` | `lit` |
+| `level-meter-segment` | `tone:normal \| warning \| danger`, `lit` |

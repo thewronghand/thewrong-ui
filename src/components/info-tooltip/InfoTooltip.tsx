@@ -15,6 +15,7 @@ import {
 import { type MouseEvent, type ReactNode, useId, useRef, useState } from "react";
 
 import { FloatingPortal } from "@/components/_shared/floating-portal";
+import { sideOf } from "@/components/_shared/side";
 import { slot } from "@/components/_shared/slot";
 import { usePresence } from "@/components/_shared/use-presence";
 import { useMessages } from "@/locale/context";
@@ -74,7 +75,7 @@ export function InfoTooltip({ content, position = "top", "aria-label": ariaLabel
   ]);
   const presence = usePresence(isOpen);
   const setFloating = useMergeRefs([refs.setFloating, presence.ref]);
-  const side = placement.split("-")[0] as keyof typeof ARROW_SIDE;
+  const side = sideOf(placement);
 
   return (
     <span className="inline-flex items-center">

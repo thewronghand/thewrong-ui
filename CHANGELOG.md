@@ -7,6 +7,9 @@
 - 완성된 테마 `paper`. 갱지에 인쇄한 시험지와 관공서 서식 모양이고, 다크는 칠판이다. 고른 칸은 색연필 동그라미와 형광펜, 스위치는 색연필로 칠한 동그라미, 토스트는 포스트잇으로 보인다. 손으로 그은 표시와 버튼, 입력칸, 메뉴, 대화상자의 테두리에는 색연필(다크는 분필)의 결이 있다. 글자와 아이콘은 잉크가 번진 것처럼 외곽선이 거칠다. 글꼴은 `@fontsource-variable/noto-serif-kr`와 `@fontsource/nanum-pen-script`를 설치하고 `@thewrong/ui/themes/paper-fonts.css`로 불러온다. 거친 본문 글꼴 Paper Myeongjo가 패키지에 들어가 내려받는 크기가 0.8MB에서 6.4MB로 커진다. 앱의 번들에는 `paper-fonts.css`를 불러올 때만 들어간다.
 - 차트 `BarChart`, `LineChart`, `PieChart`. `@thewrong/ui/chart`에서 가져온다. 막대와 선은 짚거나 방향키로 옮기면 그 자리의 값을 보이고, 스크린리더에는 같은 값을 표로 읽어 준다. 원은 값과 비율을 옆의 목록에 늘 적는다. 외부 차트 라이브러리를 쓰지 않는다.
 - 차트 색 토큰 `--color-chart-1` ~ `--color-chart-6`. `accent`나 `neutral`을 정한 테마에서는 `defineTheme`이 강조색에 맞춰 만들고, `tokens`로 바꿀 수 있다. `--chart-line-width`와 `--chart-dot`은 선 굵기와 도트의 크기를 정한다.
+- 테마가 움직임에 쓸 수 있는 값을 컴포넌트가 적는다. 고른 칸과 짚은 항목의 자리, 슬라이더와 진행률의 값, 별점, 떠 있는 것이 뜬 쪽, 시트를 끌어 내린 거리 등이다. 이름과 뜻은 `docs/components/theme.md`의 "테마가 움직임에 쓸 수 있는 값"에 있다. 지금 있는 테마의 모양은 그대로다.
+- `Select`, `MultiSelect`의 목록과 `Tooltip`에 닫히는 애니메이션을 넣을 수 있다. 테마의 `select-panel`과 `tooltip`에서 `closing`에 적는다. 적지 않으면 전처럼 바로 사라진다.
+- 이름표 `select-list`, `rating-star`, `rating-star-fill`.
 
 ### 고친 것
 
@@ -20,12 +23,17 @@
 - 고대비 모드에서 입력칸의 오류가 평소와 똑같이 보이던 것을 고쳤다. `Input`, `Textarea`, `Select`, `MultiSelect`, `NumberInput`, `DateInput`, `Autocomplete`, `TagInput`, `SegmentedCodeInput`, `FileInput`, `CheckboxGroup`의 테두리가 겹줄로 바뀐다.
 - 고대비 모드에서 `Chip`과 `FileInput`에 마우스를 올리거나 `FileInput`에 파일을 끌어 오면 테두리가 강조색으로 바뀐다. 라벨을 윗선에 끼운 입력칸에서 선이 라벨을 가로지르던 것도 고쳤다.
 - 고대비 모드의 `terminal` 테마에서 고르지 않은 체크박스의 칸이 보이지 않던 것을 고쳤다.
+- `BottomSheet`가 순식간에 사라지던 것을 고쳤다. 손잡이로 끌어 닫으면 놓은 자리에서 이어서 내려간다. `ResponsiveOverlay`의 시트와, 모바일에서 시트로 열리는 날짜 선택, `SearchBox`, 표의 프리셋도 함께 바뀐다.
+- `SegmentedControl`과 `Radio`를 마우스로 고를 때, `RangeSlider`를 마우스로 끌 때 포커스 링이 뜨던 것을 고쳤다. 키보드로 옮기면 그대로 보인다.
 
 ### 앱에서 바꿀 것
 
 - `Carousel`의 슬라이드를 담은 요소가 `data-ui="carousel"`의 바로 아래가 아니라 한 칸 안쪽에 있다. `> div`로 고르던 앱의 CSS만 `[data-ui="carousel"] [role="group"][tabindex="0"]`으로 고친다.
 - `npx @thewrong/ui theme`이나 `buildThemeCss`로 미리 만들어 둔 테마 CSS에는 차트 색이 없어 기본 색으로 보인다. 차트를 쓰면 다시 만든다.
 - 테마의 대비 검사가 차트 색도 본다. `tokens`로 바탕색만 바꾼 테마는 `buildThemeCss().problems`와 `npx @thewrong/ui theme`의 경고가 늘 수 있다. CSS는 그대로 만들어진다. `accent`를 적어 차트 색을 바탕에 맞추거나 `--color-chart-*`를 직접 적으면 사라진다.
+- `BottomSheet`가 닫히는 시간이 0.2초에서 0.4초로 늘었다. 닫힌 뒤의 화면을 정해 둔 시간만큼 기다려 확인하던 테스트는 시트가 사라질 때까지 기다리게 고친다.
+- `Select`, `MultiSelect`의 목록과 `Tooltip`은 자리를 `transform` 대신 `left`와 `top`으로 잡는다. 인라인 `transform`을 읽어 자리를 확인하던 곳만 `getBoundingClientRect()`로 고친다.
+- 마우스로 골랐을 때의 포커스를 직접 나타내려면 `:focus-visible` 대신 `:focus`를 쓴다.
 
 ## 0.19.0
 

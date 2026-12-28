@@ -50,4 +50,4 @@ Popover — `@floating-ui/react` 기반.
 
 | 이름 | 조건 |
 |---|---|
-| `popover` |  |
+| `popover` | `side:top \| right \| bottom \| left`, `closing` |
