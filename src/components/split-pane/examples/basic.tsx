@@ -1,30 +1,33 @@
-import { List, ListItem } from "@thewrong/ui/list";
 import { SplitPane } from "@thewrong/ui/split-pane";
-import { StatusText } from "@thewrong/ui/status-text";
 import { Text } from "@thewrong/ui/text";
+import { useState } from "react";
 
-const files = (
-  <List size="small">
-    <ListItem>intro.wav</ListItem>
-    <ListItem>verse.wav</ListItem>
-    <ListItem>chorus.wav</ListItem>
-  </List>
-);
-const log = (
-  <div style={{ padding: 12 }}>
-    <StatusText size="mini" color="success">Saved</StatusText>
-  </div>
-);
-
-/** Drag the lines to resize */
+/**
+ * Drag the lines to resize
+ *
+ * Double-click a line to go back to the first size.
+ */
 export default function Example() {
+  const [filesWidth, setFilesWidth] = useState(120);
+  const [logHeight, setLogHeight] = useState(64);
+  const files = (
+    <div style={{ padding: 12 }}>
+      <Text size="small" weight="medium">Files</Text>
+      <Text size="mini" color="muted">{filesWidth}px wide</Text>
+    </div>
+  );
+  const log = (
+    <div style={{ padding: 12 }}>
+      <Text size="small" weight="medium">Log</Text>
+      <Text size="mini" color="muted">{logHeight}px tall</Text>
+    </div>
+  );
   return (
-    <div style={{ width: "100%", height: 240 }}>
-      <SplitPane panel={files} defaultPanelSize={136} minPanelSize={96} handleLabel="Resize files">
-        <SplitPane panel={log} orientation="vertical" panelSide="end" defaultPanelSize={64} minPanelSize={40} minMainSize={64} handleLabel="Resize log">
+    <div style={{ width: "100%", height: 200 }}>
+      <SplitPane panel={files} panelSize={filesWidth} onPanelSizeChange={setFilesWidth} defaultPanelSize={120} minPanelSize={88} minMainSize={120} handleLabel="Resize files">
+        <SplitPane panel={log} panelSize={logHeight} onPanelSizeChange={setLogHeight} orientation="vertical" panelSide="end" defaultPanelSize={64} minPanelSize={60} minMainSize={64} handleLabel="Resize log">
           <div style={{ padding: 12 }}>
-            <Text size="small">verse.wav</Text>
-            <Text size="mini" color="muted">0:32, 48 kHz</Text>
+            <Text size="small">Drag the lines to resize</Text>
           </div>
         </SplitPane>
       </SplitPane>
