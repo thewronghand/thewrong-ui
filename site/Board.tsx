@@ -17,7 +17,7 @@ const WIDTHS: Record<string, number> = {
   toolbar: 300, "page-title": 170, "context-menu": 150, "theme-scope": 150, "locale-provider": 210, grid: 150, stack: 110, collapsible: 170, "animated-height": 170,
   card: 210, "side-nav": 160, "tree-view": 190, timeline: 220, radio: 180, "checkbox-group": 150, accordion: 230, chart: 260, "chart-line": 300, "chart-pie": 395, list: 210, "description-list": 210,
   table: 210, chat: 240, "file-input": 250, "empty-state": 210, carousel: 220,
-  "code-block": 380, "code-diff": 380, "search-box": 380, "transfer-list": 380, "app-shell": 380, "table-page-layout": 380,
+  "code-block": 380, "code-diff": 380, "search-box": 380, "transfer-list": 380, "split-pane": 380, "app-shell": 380, "table-page-layout": 380,
 };
 const ORDER = Object.keys(WIDTHS);
 const position = (name: string) => (name in WIDTHS ? ORDER.indexOf(name) : ORDER.length);
