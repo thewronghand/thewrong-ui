@@ -1,17 +1,17 @@
 import type { StyleRule, ThemeInput } from "@/theme";
 
-import { CHOSEN, ERROR, FG, LINE, PRIMARY, SURFACE, tint, type Pair } from "./colors";
+import { GRAY, CHOSEN, ERROR, FG, LINE, PRIMARY, SURFACE, tint, type Pair } from "./colors";
 import { REST } from "./drops";
 
 /**
  * 움직이지 않는 모양: 면, 반경, 여백. 상태를 나타내지 않는 선은 지우거나 옅게 둔다.
- * 테두리 없이 회색 면만으로 보이는 것은 표면색이 아니라 투명에 섞는다. 표면색에 섞으면 옅은 카드 위에서 카드와 같은 색이 된다.
+ * 회색 상자는 GRAY를 쓴다.
  */
 
 /** 메뉴처럼 화면 가까이에 뜨는 패널. */
 const PANEL_SHADOW: Pair = [`0 0 0 1px ${tint(FG, 5)}, 0 14px 36px -10px #3a16202e, 0 2px 6px #3a16200d`, "0 0 0 1px #ffffff0f, 0 16px 36px -10px #00000080"];
 /** 어두운 화면에서는 패널을 카드보다 밝히므로, 마우스를 올린 칸의 바탕도 함께 밝힌다. */
-const RAISED: Record<string, Pair> = { "--color-bg-surface": ["#ffffff", "#2f282b"], "--color-bg-subtle": ["#f4eeee", "#40373a"] };
+const RAISED: Record<string, Pair> = { "--color-bg-surface": ["#ffffff", "#2f282b"], "--color-bg-subtle": ["#f4eeee", "#40373a"], "--color-bg-muted": ["#ece5e5", "#4c4246"] };
 const panel = (style: StyleRule = {}) => ({ base: { borderColor: "transparent", borderRadius: "20px", boxShadow: PANEL_SHADOW, ...RAISED, ...style } });
 const item = { base: { alignItems: "center", minHeight: "38px", borderRadius: "14px", padding: "8px 12px" } };
 /**
@@ -37,23 +37,23 @@ const BUTTON = {
   "variant:danger appearance:transparent": pressable(ERROR, [12, 22], undefined, STRONG_ERROR),
   "appearance:filled": { fontWeight: "600", ":disabled": { backgroundColor: tint(FG, 4) } },
   "variant:secondary appearance:filled": {
-    backgroundColor: tint(PRIMARY, 26),
+    backgroundColor: tint(PRIMARY, 26, SURFACE),
     color: ["var(--color-primary-fg)", tint("var(--color-primary-fg)", 65, FG)],
     // 어두운 화면에서는 분홍이 밝아 많이 섞으면 밝은 글자가 묻힌다.
-    ":hover": { backgroundColor: [tint(PRIMARY, 40), tint(PRIMARY, 35)], color: ["var(--color-primary-fg)", FG] },
-    ":active": { backgroundColor: [tint(PRIMARY, 54), tint(PRIMARY, 44)], color: ["var(--color-primary-fg)", FG] },
+    ":hover": { backgroundColor: [tint(PRIMARY, 40, SURFACE), tint(PRIMARY, 35, SURFACE)], color: ["var(--color-primary-fg)", FG] },
+    ":active": { backgroundColor: [tint(PRIMARY, 54, SURFACE), tint(PRIMARY, 44, SURFACE)], color: ["var(--color-primary-fg)", FG] },
   },
-  "variant:tertiary appearance:filled": { backgroundColor: tint(FG, 7), color: FG, ...pressable(FG, [13, 19]) },
-  "variant:danger appearance:filled": { backgroundColor: tint(ERROR, 14), color: "var(--color-error-fg)", ...pressable(ERROR, [22, 30], undefined, STRONG_ERROR) },
+  "variant:tertiary appearance:filled": { backgroundColor: GRAY, color: FG, ...pressable(FG, [6, 12], GRAY) },
+  "variant:danger appearance:filled": { backgroundColor: tint(ERROR, 14, SURFACE), color: "var(--color-error-fg)", ...pressable(ERROR, [22, 30], SURFACE, STRONG_ERROR) },
 } as const;
 /** 읽는 것을 담는 면. 바탕이 짙어진 만큼 안의 회색과 선, 옅은 글도 더 짙게 한다. */
-const SOFT_FACE: Record<string, Pair> = { "--color-bg-faint": ["#f5f0f0", tint(FG, 5)], "--color-bg-subtle": ["#ebe2e3", "#3f3639"], "--color-bg-muted": ["#e0d6d8", "#4a4145"], "--color-border-subtle": ["#ddd3d5", "#4b4246"], "--color-fg-subtle": [tint(FG, 70), tint(FG, 84)] };
+const SOFT_FACE: Record<string, Pair> = { "--color-bg-faint": ["#f5f0f0", "#352e31"], "--color-bg-subtle": ["#ebe2e3", "#443b3e"], "--color-bg-muted": ["#e0d6d8", "#4f4549"], "--color-border-subtle": ["#ddd3d5", "#4b4246"], "--color-fg-subtle": [tint(FG, 70), tint(FG, 84)] };
 /** 고른 항목. 옆에 붙는 옅은 글도 분홍 위에서 읽히게 진하게 한다. */
 const CHOSEN_FACE = { backgroundColor: CHOSEN, "--color-fg-muted": tint(FG, 84), "--color-fg-subtle": tint(FG, 84) };
 /** 안에 분홍 테두리가 번지는 입력칸. 누르는 것은 면이고 쓰는 곳은 흰 바닥이다. */
 const field = (style: StyleRule = {}) => ({ base: style, disabled: { borderColor: "transparent", backgroundColor: tint(FG, 5) } });
-/** 테두리 없이 상태 색의 옅은 면만 남긴다. 중립은 카드와 같은 회색이라 놓인 면에 섞는다. */
-const STATUS_BOX = { base: { borderColor: "transparent", "--color-neutral-subtle": tint(FG, 8) } };
+/** 테두리 없이 상태 색의 옅은 면만 남긴다. */
+const STATUS_BOX = { base: { borderColor: "transparent", "--color-neutral-subtle": GRAY } };
 const CLOSE = { base: { borderRadius: "12px", padding: "6px", backgroundColor: tint(FG, 6) } };
 
 const PALE_BADGE: StyleRule = { backgroundColor: tint(FG, 15, SURFACE), color: FG };
@@ -62,7 +62,7 @@ export const STYLES: ThemeInput["components"] = {
   button: BUTTON,
   "icon-button": BUTTON,
   rating: { base: { "--color-warning": PRIMARY, "--color-border-default": tint(FG, 18) } },
-  "segmented-control": { base: { borderColor: "transparent", backgroundColor: tint(FG, 7), "--color-fg-muted": tint(FG, 78) } },
+  "segmented-control": { base: { borderColor: "transparent", backgroundColor: GRAY, "--color-fg-muted": tint(FG, 78) } },
   // 표시는 컨트롤 전체를 덮고 고른 칸만 남겨 그린다(pick.ts). 단색으로 적으면 axe가 오려 낸 것을 모르고 나머지 칸의 글자까지 이 색 위에 있다고 잰다.
   "segmented-control-indicator": { base: { background: `linear-gradient(${PRIMARY}, ${PRIMARY})` } },
   "segmented-control-option": { base: { ":checked": { color: "var(--color-fg-on-primary)" } } },
@@ -75,7 +75,7 @@ export const STYLES: ThemeInput["components"] = {
   "menu-item": item,
   "menu-separator": { base: { margin: "6px 12px" } },
   select: {
-    "variant:box": { borderColor: "transparent", backgroundColor: tint(FG, 7), "--color-fg-subtle": tint(FG, 78), fontWeight: "500", ":focus-visible": { borderColor: "var(--color-focus-primary)", boxShadow: "0 0 0 1px var(--color-focus-primary)" } },
+    "variant:box": { borderColor: "transparent", backgroundColor: GRAY, "--color-fg-subtle": tint(FG, 78), fontWeight: "500", ":focus-visible": { borderColor: "var(--color-focus-primary)", boxShadow: "0 0 0 1px var(--color-focus-primary)" } },
     "variant:box open": { backgroundColor: tint(PRIMARY, 34, SURFACE) },
     "variant:box invalid": { borderColor: ERROR },
   },
@@ -149,8 +149,8 @@ export const STYLES: ThemeInput["components"] = {
   "stepper-marker": {
     "status:completed": { borderColor: "transparent", backgroundColor: tint(PRIMARY, 40, SURFACE), color: FG },
     "status:current": { borderColor: "transparent" },
-    // 세로일 때 뒤로 지나는 선을 가려야 하므로, 카드마다 다시 정하는 불투명한 회색을 쓴다.
-    "status:pending": { borderColor: "transparent", backgroundColor: "var(--color-bg-muted)", color: tint(FG, 78) },
+    // 세로일 때 뒤로 지나는 선을 가려야 하므로, 투명해지면 안 된다.
+    "status:pending": { borderColor: "transparent", backgroundColor: GRAY, color: tint(FG, 78) },
     "status:skipped": { borderColor: tint(FG, 55) },
     "status:skipped-pending": { borderColor: tint(FG, 55) },
   },
@@ -176,25 +176,26 @@ export const STYLES: ThemeInput["components"] = {
     disabled: { borderColor: tint(FG, 10), backgroundColor: tint(FG, 5) },
     dragging: { borderColor: LINE, backgroundColor: tint(PRIMARY, 34, SURFACE) },
   },
-  "file-input-item": { base: { borderColor: "transparent", borderRadius: "14px", backgroundColor: tint(FG, 5), "--color-bg-subtle": tint(FG, 10), "--color-fg-subtle": tint(FG, 78) } },
+  "file-input-item": { base: { borderColor: "transparent", borderRadius: "14px", backgroundColor: GRAY, "--color-bg-subtle": tint(FG, 10), "--color-fg-subtle": tint(FG, 78) } },
   spinner: { base: { color: LINE } },
   skeleton: { base: { borderRadius: "10px" } },
 
-  alert: STATUS_BOX,
+  // 안에 단추나 칩을 담으므로 그것들의 회색을 한 단계 더 짙게 한다.
+  alert: { base: { borderColor: "transparent", "--color-neutral-subtle": ["#ebe4e4", "#3f373a"], "--color-bg-muted": ["#dad0d2", "#554a4e"] } },
   chip: STATUS_BOX,
   // 링을 버튼 안쪽에 그리므로 분홍 위의 글자색을 쓴다.
   "toggle-button": { pressed: { "--color-focus-primary": "var(--color-fg-on-primary)" } },
   badge: { "variant:weak": STATUS_BOX.base, "variant:fill color:neutral": PALE_BADGE, "variant:fill color:secondary": PALE_BADGE, "variant:fill color:error": { backgroundColor: tint(ERROR, 56, "#fff"), color: "#3d0f12" } },
   "timeline-marker": { icon: { borderColor: "transparent" } },
-  "kbd-key": { base: { borderColor: "transparent", borderRadius: "7px", backgroundColor: tint(FG, 8) } },
+  "kbd-key": { base: { borderColor: "transparent", borderRadius: "7px", backgroundColor: tint(FG, 8, GRAY), color: tint(FG, 84) } },
   card: {
     "variant:filled": SOFT_FACE,
-    "variant:filled interactive": { ":hover": { backgroundColor: ["#eee7e8", "#3a3235"] } },
+    "variant:filled interactive": { ":hover": { backgroundColor: ["#eee7e8", "#40383b"] } },
     selected: { backgroundColor: tint(PRIMARY, 14, SURFACE), "--color-bg-subtle": ["#f4e9eb", "#4b3f43"], "--color-bg-muted": ["#ebdee0", "#564a4e"], "--color-border-subtle": ["#e8dadd", "#5c4f53"] },
     "selected interactive": { ":hover": { backgroundColor: [tint(PRIMARY, 26, SURFACE), tint(PRIMARY, 20, SURFACE)] } },
   },
-  // 옅은 카드 안에서도 갈리게 카드보다 한 단계 짙다. 복사 단추가 글자를 가려야 해서 불투명하다.
-  "code-block": { base: { borderColor: "transparent", "--color-bg-faint": ["#e8e0e1", "#342d30"], "--color-bg-subtle": ["#dcd1d4", "#463c40"], "--color-border-subtle": tint(FG, 10), "--color-fg-subtle": tint(FG, 78) } },
+  // 옅은 카드 안에서도 갈리게 카드보다 짙다.
+  "code-block": { base: { borderColor: "transparent", "--color-bg-faint": ["#e8e0e1", "#292325"], "--color-bg-subtle": ["#dcd1d4", "#3d3437"], "--color-border-subtle": tint(FG, 10), "--color-fg-subtle": tint(FG, 78) } },
   "table-header-cell": { base: { borderRightWidth: "0" } },
   "table-cell": { base: { borderRightWidth: "0" } },
 };

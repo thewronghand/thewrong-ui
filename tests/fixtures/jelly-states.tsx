@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { Alert } from "@/components/alert";
+import { Avatar } from "@/components/avatar";
 import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
@@ -10,6 +11,7 @@ import { Chip } from "@/components/chip";
 import { CodeBlock } from "@/components/code-block";
 import { DatePicker } from "@/components/date-picker";
 import { Divider } from "@/components/divider";
+import { InfoTooltip } from "@/components/info-tooltip";
 import { Input } from "@/components/input";
 import { Kbd } from "@/components/kbd";
 import { LevelMeter } from "@/components/level-meter";
@@ -24,9 +26,10 @@ import { SegmentedControl } from "@/components/segmented-control";
 import { MultiSelect, Select } from "@/components/select";
 import { Skeleton } from "@/components/skeleton";
 import { Slider } from "@/components/slider";
-import { Pagination } from "@/components/table";
 import { Stepper } from "@/components/stepper";
+import { MiniTable, Pagination } from "@/components/table";
 import { Tabs } from "@/components/tabs";
+import { toast, ToastProvider } from "@/components/toast";
 import { ToggleButton } from "@/components/toggle-button";
 import { Tooltip } from "@/components/tooltip";
 import "@/styles/index.css";
@@ -73,11 +76,28 @@ const BUTTONS = APPEARANCES.flatMap((appearance) => VARIANTS.map((variant) => (
   <Button key={appearance + variant} size="small" variant={variant} appearance={appearance}>{`${appearance} ${variant}`}</Button>
 )));
 
-/** 분홍 면에 놓는 작은 것들. 면이 두 모드 모두 밝아 어두운 화면의 밝은 글자를 쓰면 묻힌다. */
-const SMALL = <><Kbd keys="K" /><Chip>칩</Chip><Badge color="neutral" variant="weak">배지</Badge></>;
+/** 분홍 면에 놓는 것들. 면이 두 모드 모두 밝아, 제 바탕 없이 어두운 화면의 밝은 글자를 쓰면 묻힌다. 테스트는 `data-part`마다 글자의 대비를 잰다. */
+const part = (name: string, content: ReactNode) => <span key={name} data-part={name} style={{ display: "inline-block", placeSelf: "start", verticalAlign: "top" }}>{content}</span>;
+const COLORS = ["neutral", "primary", "success", "warning", "error", "info"] as const;
+const SMALL = <span style={{ display: "grid", gridTemplateColumns: "repeat(3, auto)", gap: 4 }}>{[
+  part("단축키", <Kbd keys="K" />),
+  part("아바타", <Avatar name="가방" />),
+  ...COLORS.flatMap((color) => [
+    part(`${color} 칩`, <Chip color={color}>가방</Chip>),
+    part(`${color} 옅은 배지`, <Badge color={color} variant="weak">가방</Badge>),
+    part(`${color} 채운 배지`, <Badge color={color}>가방</Badge>),
+  ]),
+]}</span>;
+const LARGE = [
+  ...(["neutral", "success", "warning", "error", "info"] as const).map((color) => part(`${color} 알림`, <Alert color={color}>가방을 챙기세요</Alert>)),
+  part("코드 상자", <CodeBlock code="npm install" />),
+  part("누르는 카드", <Card variant="filled" title="가방" onClick={nothing} />),
+  part("카드", <Card title="가방">설명</Card>),
+  part("표", <MiniTable columns={[{ key: "name", header: "이름", accessor: () => "가방" }]} data={[{ name: "가방" }]} fillEmptyRows={false} />),
+];
 
-function Case({ name, children }: { name: string; children: ReactNode }) {
-  return <div data-case={name} style={{ padding: 6, width: 220 }}>{children}</div>;
+function Case({ name, width = 220, children }: { name: string; width?: number; children: ReactNode }) {
+  return <div data-case={name} style={{ padding: 6, width }}>{children}</div>;
 }
 
 createRoot(document.getElementById("root")!).render(
@@ -103,17 +123,20 @@ createRoot(document.getElementById("root")!).render(
     <Case name="칸 고름"><SegmentedControl aria-label="칸" options={PAIR} value="a" onValueChange={nothing} /></Case>
     <Case name="칸 고름 비활성"><SegmentedControl aria-label="비활성 칸" options={[{ ...PAIR[0]!, disabled: true }, PAIR[1]!]} value="a" onValueChange={nothing} /></Case>
     <Case name="탭"><Tabs defaultValue="b" items={PAIR.map((item) => ({ ...item, content: null }))} /></Case>
-    <Case name="분홍 버튼"><Button trailingIcon={SMALL}>저장</Button></Case>
-    <Case name="분홍 토글"><ToggleButton pressed>{SMALL}</ToggleButton></Case>
-    <Case name="보낸 말풍선"><ChatMessage side="sent">{SMALL}<Button variant="secondary">답장</Button><Card title="파일">설명</Card></ChatMessage></Case>
+    <Case name="분홍 버튼"><Button trailingIcon={SMALL} style={{ height: "auto" }}>저장</Button></Case>
+    <Case name="분홍 토글"><ToggleButton pressed style={{ height: "auto" }}>{SMALL}</ToggleButton></Case>
+    <Case name="보낸 말풍선" width={640}><ChatMessage side="sent">{SMALL}{LARGE}{BUTTONS}</ChatMessage></Case>
     <Case name="툴팁"><Tooltip content={SMALL}><Button variant="tertiary">도움말</Button></Tooltip></Case>
+    <Case name="물음표">{/* 글자가 가늘면 흐려진 가장자리만 찍혀 대비가 낮게 재진다. */}<InfoTooltip content={<div style={{ zoom: 1.6 }}>{SMALL}</div>} /></Case>
+    <Case name="토스트"><Button onClick={() => toast.success(SMALL, { duration: Infinity })}>알리기</Button></Case>
     <Case name="여는 것">
       <Menu trigger={<Button>메뉴</Button>} items={[{ label: "복사" }, { label: "못 고름", disabled: true }, { label: "더", children: [{ label: "안쪽" }] }]} />
       <Menu trigger={<Button>링크</Button>} items={[{ label: "열기", description: "새 창", href: "#open" }, { label: "지우기", description: "되돌릴 수 없음", href: "#remove", isDanger: true }]} />
       <Select aria-label="과일" options={FRUITS} value="" onValueChange={nothing} />
       <MultiSelect aria-label="여럿" showSelectAll options={FRUITS} value={[]} onValueChange={nothing} />
       <DatePicker value="2026-12-24" onValueChange={nothing}><Button>날짜</Button></DatePicker>
-      <Popover trigger={<Button>팝오버</Button>} content={<><List><ListItem onClick={nothing}>줄</ListItem></List>{BUTTONS}</>} />
+      <Popover trigger={<Button>팝오버</Button>} content={<><List><ListItem onClick={nothing}>줄</ListItem></List><Card variant="filled" title="가방" onClick={nothing} />{BUTTONS}</>} />
     </Case>
+    <ToastProvider />
   </div>,
 );

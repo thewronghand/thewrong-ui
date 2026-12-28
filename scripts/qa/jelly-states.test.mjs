@@ -124,22 +124,39 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
     expect(Math.max(...column.map((color) => contrast(color, column[0])))).toBeGreaterThan(1.15);
   }));
 
-  it("분홍 면에 놓은 단축키, 칩, 배지와 말풍선 안의 버튼, 카드의 글이 읽힌다", () => withPage(mode, async (page) => {
-    await page.getByRole("button", { name: "도움말" }).hover();
-    const tooltip = page.locator('[data-ui="tooltip"]');
-    await tooltip.waitFor();
-    const faces = { 툴팁: tooltip, ...Object.fromEntries(["분홍 버튼", "분홍 토글", "보낸 말풍선"].map((name) => [name, page.locator(`[data-case="${name}"]`)])) };
-    for (const [name, face] of Object.entries(faces)) {
-      const parts = ['[data-ui="kbd-key"]', '[data-ui="chip"]', '[data-ui="badge"]', ...(name === "보낸 말풍선" ? ['[data-ui="button"]', "text=파일", "text=설명"] : [])];
-      if (name === "보낸 말풍선") {
-        const button = face.locator('[data-ui="button"]');
-        const middle = (shot) => Math.floor(shot.height / 2) * shot.width;
-        const plain = await shoot(page, button);
-        expect(isSeen(pixel(plain, middle(plain) + 1), pixel(plain, middle(plain) + 14)), "버튼의 상자").toBe(true);
-        await button.hover();
-        expect(countChanged(plain, await shoot(page, button), isSeen), "버튼의 호버").toBeGreaterThan(plain.width * plain.height / 3);
-      }
-      for (const part of parts) expect(await readContrast(page, face.locator(part).first()), `${name} ${part}`).toBeGreaterThan(4.5);
+  it.each([
+    ["분홍 버튼", '[data-case="분홍 버튼"]'],
+    ["분홍 토글", '[data-case="분홍 토글"]'],
+    ["보낸 말풍선", '[data-case="보낸 말풍선"]'],
+    ["툴팁", '[data-ui="tooltip"]', (page) => page.getByRole("button", { name: "도움말" }).hover()],
+    ["물음표 도움말", '[data-ui="info-tooltip-content"]', (page) => page.locator('[data-ui="info-tooltip"]').hover()],
+    ["토스트", '[data-ui="toast"]', (page) => page.getByRole("button", { name: "알리기" }).click()],
+  ])("분홍 면에 놓은 것의 글이 읽힌다: %s", (_, target, open) => withPage(mode, async (page) => {
+    await open?.(page);
+    const face = page.locator(target);
+    await face.waitFor();
+    const parts = await face.locator("[data-part]").all();
+    expect(parts.length).toBeGreaterThanOrEqual(20);
+    for (const part of parts) expect(await readContrast(page, part), await part.getAttribute("data-part")).toBeGreaterThan(4.5);
+  }));
+
+  it("보낸 말풍선 안의 버튼과 누르는 카드는 가리킬 때와 누를 때 색이 달라지고 글이 읽힌다", () => withPage(mode, async (page) => {
+    const bubble = page.locator('[data-case="보낸 말풍선"]');
+    for (const name of [...APPEARANCES.flatMap((appearance) => VARIANTS.map((variant) => `${appearance} ${variant}`)), "누르는 카드"]) {
+      const target = name === "누르는 카드" ? bubble.locator(`[data-part="${name}"] [data-ui="card"]`) : bubble.getByRole("button", { name });
+      const plain = await shoot(page, target, 0);
+      const area = plain.width * plain.height;
+      expect(await readContrast(page, target), name).toBeGreaterThan(4.5);
+      await target.hover();
+      const hovered = await shoot(page, target, 0);
+      expect(countChanged(plain, hovered, isSeen), `${name} 호버`).toBeGreaterThan(area / 2);
+      expect(await readContrast(page, target), `${name} 호버한 글`).toBeGreaterThan(4.5);
+      if (name === "누르는 카드") continue;
+      await page.mouse.down();
+      expect(countChanged(hovered, await shoot(page, target, 0), isSeen), `${name} 누름`).toBeGreaterThan(area / 2);
+      expect(await readContrast(page, target), `${name} 누른 글`).toBeGreaterThan(4.5);
+      await page.mouse.up();
+      await page.mouse.move(1190, 2190);
     }
   }));
 
@@ -165,6 +182,7 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
     ["다음 달 단추", "날짜", '[data-ui="picker-navigation"] >> nth=1'],
     ["전체 선택", "여럿", '[data-ui="select-panel"] button'],
     ["팝오버 안의 줄", "팝오버", '[data-ui="popover"] [data-ui="list-item"]'],
+    ["팝오버 안의 채운 카드", "팝오버", '[data-ui="popover"] [data-ui="card"]'],
   ])("패널 안의 %s: 가리키면 색이 달라진다", (_, opener, target) => withPage(mode, async (page) => {
     await page.locator('[data-case="여는 것"]').locator(`button:text-is("${opener}"), [aria-label="${opener}"]`).first().click();
     const row = page.locator(target).first();

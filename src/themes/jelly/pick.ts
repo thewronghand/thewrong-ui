@@ -1,4 +1,4 @@
-import { LINE } from "./colors";
+import { GRAY, LINE, tint } from "./colors";
 import { drops, edge, FADED, flecks, TINT, ui, type Drop, type Fleck } from "./drops";
 import { eased, FLY, GLIDE, PRESS, SPRING } from "./motion";
 
@@ -100,10 +100,18 @@ const LISTS = ui("segmented-control", "tabs-list");
 const OPTION = `[data-ui="segmented-control-option"]`;
 const SWITCH = ui("switch", "switch-thumb");
 
+/** 분홍 면에 바로 놓인 투명한 버튼. 제 바탕을 가진 카드와 알림 안의 것은 뺀다. */
+const CLEAR_ON_PINK = `:is([data-ui="chat-bubble"][data-side="sent"], [data-ui="toast"]) ${ui("button", "icon-button")}[data-appearance="transparent"]:not(:disabled, [aria-disabled="true"], [data-pending], :is([data-ui="card"], [data-ui="alert"]) *)`;
+
 /** 움직이지 않아도 보이는 모양. */
 export const PICK = `
 ${ui("button", "icon-button")}[data-variant="tertiary"]:theme { --jelly-tint: color-mix(in oklab, var(--color-fg-default) 20%, var(--color-bg-surface)); }
 ${ui("button", "icon-button")}[data-variant="danger"]:theme { --jelly-tint: color-mix(in oklab, var(--color-error) 55%, var(--color-bg-surface)); }
+
+/* 분홍 면은 어두운 화면에서도 밝다. 바탕이 없는 버튼은 면의 글자색을 물려받는다. */
+${CLEAR_ON_PINK}:theme { color: inherit; }
+@media (hover: hover) { ${CLEAR_ON_PINK}:hover:theme { background: ${tint("currentcolor", 9)}; } }
+${CLEAR_ON_PINK}:active:theme { background: ${tint("currentcolor", 17)}; }
 
 /* 방울이 태어나는 위아래 끝은 높이를 알아야 정해진다. */
 ${ui("button", "icon-button", "toggle-button")}:theme { --jelly-tall: var(--spacing-control-medium); }
@@ -167,11 +175,11 @@ ${BOX}:theme > svg { scale: 1; opacity: 1; transition: none; clip-path: inset(-2
 
 /* 칩과 토글 버튼: 눌렸다가 채워지며 출렁인다. 상태 색을 가진 칩은 그 색의 옅은 바탕으로 찬다. */
 :is(${CHIP}, ${TOGGLE}):theme {
-  --jelly-empty: 6%; border-color: transparent; color: var(--color-fg-default);
-  background: color-mix(in oklab, var(--jelly-face, ${TINT}) calc(100% * clamp(0, var(--jelly-fill), 1)), color-mix(in oklab, var(--color-fg-default) var(--jelly-empty), transparent));
+  --jelly-empty: 0%; border-color: transparent; color: var(--color-fg-default);
+  background: color-mix(in oklab, var(--jelly-face, ${TINT}) calc(100% * clamp(0, var(--jelly-fill), 1)), color-mix(in oklab, var(--color-fg-default) var(--jelly-empty), ${GRAY}));
   scale: calc(1 + 0.05 * var(--jelly-press) + 0.09 * var(--jelly-wobble)) calc(1 - 0.12 * var(--jelly-press) - 0.16 * var(--jelly-wobble));
 }
-@media (hover: hover) { :is(${CHIP}, ${TOGGLE}):hover:theme { --jelly-empty: 10%; } }
+@media (hover: hover) { :is(${CHIP}, ${TOGGLE}):hover:theme { --jelly-empty: 6%; } }
 :is(${CHIP}[data-selected], ${TOGGLE}[data-pressed]):theme { color: var(--color-fg-on-primary); }
 ${(["success", "warning", "error", "info"] as const).map((color) => `${CHIP}[data-color="${color}"]:theme { --jelly-face: var(--color-${color}-subtle); --jelly-tint: var(--color-${color}); }
 ${CHIP}[data-selected][data-color="${color}"]:theme { border-color: var(--color-${color}-border); color: var(--color-${color}-fg); }`).join("\n")}
