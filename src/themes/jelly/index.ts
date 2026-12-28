@@ -11,6 +11,8 @@ import { REVEAL, REVEAL_KEYFRAMES, REVEAL_MOTION } from "./reveal";
 import { STYLES } from "./styles";
 
 const PINK: Pair = ["#f3bcc6", "#e3a0ae"];
+/** 마우스를 올리면 한 단계, 누르면 두 단계 진해진다. 움직임을 줄인 화면에서는 이 색이 누른 것을 알리는 전부다. */
+const DEEPER: Record<"hover" | "active", Pair> = { hover: ["#eca4b2", "#eebac5"], active: ["#e491a2", "#cf8898"] };
 /** 분홍 위의 글자. 분홍이 두 모드 모두 밝아 하나로 쓴다. */
 const INK = "#4b1c29";
 
@@ -29,8 +31,8 @@ export const jelly = defineTheme({
     "--motion-track": "1",
     "--splash-drops": "1",
     "--color-fg-on-primary": INK,
-    "--color-primary-hover": PINK,
-    "--color-primary-active": PINK,
+    "--color-primary-hover": DEEPER.hover,
+    "--color-primary-active": DEEPER.active,
     "--color-primary-fg": ["#8f3a50", "#f3b9c5"],
     ...COLORS,
     "--color-bg-overlay": ["#2a121a5c", "#0c0709a8"],

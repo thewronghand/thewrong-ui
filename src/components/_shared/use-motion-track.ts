@@ -5,16 +5,26 @@ import { ThemeScopeContext } from "@/lib/theme-scope";
 const listeners = new Set<() => void>();
 let watcher: MutationObserver | undefined;
 
-/** 페이지의 테마가 바뀔 때를 알린다. 컴포넌트가 많아도 지켜보는 것은 하나다. */
+const notifyAll = () => listeners.forEach((notify) => notify());
+/** 테마의 CSS는 첫 화면보다 늦게 올 수 있다. */
+const onLoad = ({ target }: Event) => {
+  if (target instanceof HTMLLinkElement) notifyAll();
+};
+
+/** 페이지의 테마가 바뀌거나 스타일시트가 더해질 때를 알린다. 컴포넌트가 많아도 지켜보는 것은 하나다. */
 function subscribe(listener: () => void) {
   if (listeners.size === 0 && typeof MutationObserver !== "undefined") {
-    watcher = new MutationObserver(() => listeners.forEach((notify) => notify()));
+    watcher = new MutationObserver(notifyAll);
     watcher.observe(document.documentElement, { attributeFilter: ["data-theme", "class", "style"] });
+    watcher.observe(document.head, { childList: true });
+    document.addEventListener("load", onLoad, true);
   }
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
-    if (listeners.size === 0) watcher?.disconnect();
+    if (listeners.size > 0) return;
+    watcher?.disconnect();
+    document.removeEventListener("load", onLoad, true);
   };
 }
 

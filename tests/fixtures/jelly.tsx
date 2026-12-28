@@ -11,6 +11,7 @@ import { Input } from "@/components/input";
 import { NumberInput } from "@/components/number-input";
 import { Radio } from "@/components/radio";
 import { SearchBox } from "@/components/search-box";
+import { Rating } from "@/components/rating";
 import { SegmentedControl } from "@/components/segmented-control";
 import { Slider } from "@/components/slider";
 import { Switch } from "@/components/switch";
@@ -49,6 +50,7 @@ function App() {
       <Edge name="checkbox"><Checkbox.Circle aria-label="체크" /></Edge>
       <Edge name="checkbox-group"><CheckboxGroup aria-label="묶음" options={[PAIR[0]!]} defaultValue={[]} /></Edge>
       <Edge name="radio"><Radio.Group>{PAIR.map(({ value, label }) => <Radio.Item key={value} name="radio" value={value} checked={option === value} onChange={() => setOption(value)}>{label}</Radio.Item>)}</Radio.Group></Edge>
+      <Edge name="rating"><Rating defaultValue={2} /></Edge>
       <Edge name="switch"><Switch aria-label="켜기" /></Edge>
       <Edge name="slider"><div style={{ width: 240 }}><Slider aria-label="크기" defaultValue={5} max={10} /></div></Edge>
       <Edge name="number-input"><NumberInput aria-label="수량" value={amount} onValueChange={setAmount} /></Edge>

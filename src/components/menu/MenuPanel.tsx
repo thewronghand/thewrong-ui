@@ -129,7 +129,11 @@ export function MenuPanel({
     if (context.open) setHasChosen(false);
   }, [context.open]);
   const { activeIndex, elementsRef } = navigation;
-  const glideRef = useGlide("y", () => (activeIndex === null ? null : elementsRef.current[activeIndex]), { isPaused: !context.open });
+  const glideRef = useGlide("y", () => {
+    const picked = activeIndex === null ? null : elementsRef.current[activeIndex];
+    // 고를 수 없는 항목은 짚어도 짚은 것으로 보이지 않는다.
+    return picked?.getAttribute("aria-disabled") === "true" ? null : picked;
+  }, { isPaused: !context.open });
   const setPanel = useMergeRefs([setFloating, glideRef]);
   // 한 항목이라도 아이콘이나 체크 자리가 있으면 글자 시작 위치를 맞춘다.
   const hasCheckSlot = items.some((entry) => isMenuAction(entry) && entry.checked !== undefined);

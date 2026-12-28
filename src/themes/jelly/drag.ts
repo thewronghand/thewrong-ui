@@ -176,8 +176,8 @@ ${RANGE}:theme::after {
     ${TINT};
 }
 ${RANGE}:theme > .ui-slider { height: 36px; }
-${RANGE}:not([data-by-pointer]):theme > .ui-slider:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--color-focus-primary); outline-offset: -1px; }
-${RANGE}:not([data-by-pointer]):theme > .ui-slider:focus-visible::-moz-range-thumb { outline: 2px solid var(--color-focus-primary); outline-offset: -1px; }
+${RANGE}:not([data-by-pointer]):theme > .ui-slider:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--color-fg-on-primary); outline-offset: -1px; }
+${RANGE}:not([data-by-pointer]):theme > .ui-slider:focus-visible::-moz-range-thumb { outline: 2px solid var(--color-fg-on-primary); outline-offset: -1px; }
 
 /* Progress: s는 값을 따라가는 몸통, osc는 훨씬 느슨하게 흔들리는 속살이다. 둘의 차이가 출렁임이라 많이 움직였을수록 크게 출렁인다. */
 ${PROGRESS}:theme {

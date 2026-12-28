@@ -73,7 +73,7 @@ export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
   ) => {
     const messages = useMessages();
     const rootRef = useRef<HTMLDivElement>(null);
-    useImperativeHandle(ref, () => rootRef.current!);
+    useImperativeHandle(ref, () => rootRef.current!, []);
     useOffscreen(rootRef);
     const [rawValue, setValue] = useControllable<RangeValue>(value, defaultValue ?? [min, max], onValueChange);
     const current = normalizeRange(rawValue, { min, max, step });

@@ -68,6 +68,7 @@ import {
   getNavDisabledIndices,
   hasRunnableAction,
   hasStatus,
+  showsActive,
 } from "./option-action";
 import { computeSelectPanelMaxWidth } from "./panel-width";
 import type { SelectCommonProps, SelectOption } from "./types";
@@ -412,7 +413,10 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
   const presence = usePresence(isOpen);
   const setPanel = useMergeRefs([refs.setFloating, presence.ref]);
   const keepContent = useLastOpenContent(isOpen);
-  const glideRef = useGlide("y", () => (activeIndex === null ? null : listRef.current[activeIndex]), { isPaused: !isOpen });
+  const glideRef = useGlide("y", () => {
+    const option = activeIndex === null ? undefined : filteredOptions[activeIndex];
+    return option && showsActive(option) ? listRef.current[activeIndex!] : null;
+  }, { isPaused: !isOpen });
   const setOptionsList = useMergeRefs<HTMLDivElement>([setOptionsScrollNode, glideRef]);
 
   // 첫 마운트 시 useEffect(isOpen)이 isOpen=false 분기로 한 번 발화하면서 외부 검색 모드에 onSearchChange("")를
@@ -1016,11 +1020,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
                             option.disabled
                               ? cn(
                                   "cursor-not-allowed text-fg-disabled",
-                                  // 액션이 있는 비활성 옵션은 키보드로 도달하므로 활성 표시가 필요하다.
-                                  // 액션 실행 후 status로 바뀐 옵션도(권장 흐름) 활성이 남아 있는 동안 표시를 유지한다.
-                                  isActive &&
-                                    (runnable || hasStatus(option)) &&
-                                    "bg-bg-subtle",
+                                  isActive && showsActive(option) && "bg-bg-subtle",
                                 )
                               : isSelected
                                 ? cn(

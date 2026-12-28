@@ -1,0 +1,62 @@
+import type { ReactNode } from "react";
+import { createRoot } from "react-dom/client";
+
+import { Button } from "@/components/button";
+import { Card } from "@/components/card";
+import { Chip } from "@/components/chip";
+import { DatePicker } from "@/components/date-picker";
+import { List, ListItem } from "@/components/list";
+import { Menu } from "@/components/menu";
+import { Popover } from "@/components/popover";
+import { RangeSlider } from "@/components/range-slider";
+import { SegmentedControl } from "@/components/segmented-control";
+import { MultiSelect, Select } from "@/components/select";
+import { Pagination } from "@/components/table";
+import { Tabs } from "@/components/tabs";
+import { ToggleButton } from "@/components/toggle-button";
+import "@/styles/index.css";
+import { buildThemeCss } from "@/theme";
+import { jelly } from "@/themes";
+
+const root = document.documentElement;
+root.dataset.theme = "jelly";
+/** 테마의 CSS는 첫 화면보다 늦게 올 수 있다. `?late`로 열면 테스트가 넣을 때까지 없다. */
+const addTheme = () => {
+  const style = document.createElement("style");
+  style.textContent = buildThemeCss(jelly).css;
+  document.head.append(style);
+};
+if (location.search === "?late") Object.assign(window, { addTheme });
+else addTheme();
+
+const nothing = () => {};
+const PAIR = [{ value: "a", label: "하나" }, { value: "b", label: "둘" }];
+const FRUITS = [{ value: "a", label: "사과", description: "아삭하다" }, { value: "b", label: "배", disabled: true }];
+
+function Case({ name, children }: { name: string; children: ReactNode }) {
+  return <div data-case={name} style={{ padding: 6, width: 280 }}>{children}</div>;
+}
+
+createRoot(document.getElementById("root")!).render(
+  <div data-ready="" className="bg-bg-surface text-fg-default" style={{ display: "flex", flexWrap: "wrap", padding: 8 }}>
+    <Case name="토글 버튼"><ToggleButton pressed>굵게</ToggleButton></Case>
+    <Case name="칩"><Chip selected onSelectedChange={nothing}>가방</Chip></Case>
+    <Case name="범위"><RangeSlider value={[20, 60]} onValueChange={nothing} /></Case>
+    <Case name="쪽 번호"><Pagination currentPage={1} totalPages={5} onPageChange={nothing} /></Case>
+    <Case name="검색하는 선택칸"><Select aria-label="검색" searchable options={PAIR} value="a" onValueChange={nothing} /></Case>
+    {(["primary", "secondary", "tertiary", "danger"] as const).map((variant) => <Case key={variant} name={`버튼 ${variant}`}><Button variant={variant}>저장</Button></Case>)}
+    <Case name="테두리 버튼"><Button appearance="outlined">저장</Button></Case>
+    <Case name="채운 카드"><Card variant="filled" title="가방" onClick={nothing} /></Case>
+    <Case name="고른 카드"><Card title="가방" onClick={nothing} isSelected /></Case>
+    <Case name="칸 고름"><SegmentedControl aria-label="칸" options={PAIR} value="a" onValueChange={nothing} /></Case>
+    <Case name="칸 고름 비활성"><SegmentedControl aria-label="비활성 칸" options={[{ ...PAIR[0]!, disabled: true }, PAIR[1]!]} value="a" onValueChange={nothing} /></Case>
+    <Case name="탭"><Tabs defaultValue="b" items={PAIR.map((item) => ({ ...item, content: null }))} /></Case>
+    <Case name="여는 것">
+      <Menu trigger={<Button>메뉴</Button>} items={[{ label: "복사" }, { label: "못 고름", disabled: true }, { label: "더", children: [{ label: "안쪽" }] }]} />
+      <Select aria-label="과일" options={FRUITS} value="" onValueChange={nothing} />
+      <MultiSelect aria-label="여럿" showSelectAll options={FRUITS} value={[]} onValueChange={nothing} />
+      <DatePicker value="2026-12-24" onValueChange={nothing}><Button>날짜</Button></DatePicker>
+      <Popover trigger={<Button>팝오버</Button>} content={<List><ListItem onClick={nothing}>줄</ListItem></List>} />
+    </Case>
+  </div>,
+);

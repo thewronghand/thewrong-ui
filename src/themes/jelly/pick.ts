@@ -38,13 +38,14 @@ const PICKED = `:where(:checked ~ :is(${BOX}, [data-ui="radio"]), ${MIXED}, ${CH
 const PRESSED = `:where(:enabled:active ~ :is(${BOX}, [data-ui="radio"]), label:active :enabled ~ :is(${BOX}, [data-ui="radio"]), ${CHIP}:active, ${TOGGLE}:active)`;
 const FILLED_BOX = `:is([data-ui="checkbox"]:not([data-variant="lineTransparent"]), ${ui("checkbox-group-box", "table-checkbox")})`;
 
-const BOX_DROPS: Drop[] = [
-  [[0.5, 5], [0.5, -6], 9, -15, 3],
-  [[0.5, 8], 0.5, 15, -6, 1.9],
-  [[0.5, -5], [0.5, -6], -8, -13, 2.3],
-  [0.5, [0.5, 7], 2, 15, 2.6, true],
-  [[0.5, -8], [0.5, 2], -15, 5, 1.9, true],
-  [[0.5, 7], [0.5, 6], 12, 11, 2.1, true],
+/** 가운데에서 잰다. */
+const BOX_DROPS: Fleck[] = [
+  [5, -6, 9, -15, 3],
+  [8, 0, 15, -6, 1.9],
+  [-5, -6, -8, -13, 2.3],
+  [0, 7, 2, 15, 2.6, true],
+  [-8, 2, -15, 5, 1.9, true],
+  [7, 6, 12, 11, 2.1, true],
 ];
 const CHIP_DROPS: Record<"left" | "right", Fleck[]> = {
   left: [
@@ -57,19 +58,19 @@ const CHIP_DROPS: Record<"left" | "right", Fleck[]> = {
     [-8, edge(1, -3), 6, 14, 2.7, true],
   ],
 };
-const STAR_DROPS: Drop[] = [
-  [[0.5, 7], [0.5, -7], 11, -14, 3],
-  [[0.5, 10], [0.5, 1], 16, -3, 1.9],
-  [[0.5, -8], [0.5, -6], -11, -13, 2.4],
-  [[0.5, -10], [0.5, 2], -15, 4, 2, true],
-  [[0.5, 5], [0.5, 9], 8, 14, 2.4, true],
+const STAR_DROPS: Fleck[] = [
+  [7, -7, 11, -14, 3],
+  [10, 1, 16, -3, 1.9],
+  [-8, -6, -11, -13, 2.4],
+  [-10, 2, -15, 4, 2, true],
+  [5, 9, 8, 14, 2.4, true],
 ];
 /** 점이 바닥에 닿는 순간 튄다. x는 점의 가운데에서 잰다. */
-const RADIO_DROPS: Drop[] = [
-  [0, [0.5, -7], 10, -10, 2.4],
-  [0, [0.5, -7], -9, -8, 1.6],
-  [0, [0.5, 6], 12, 7, 1.9, true],
-  [0, [0.5, -8], 1, -13, 1.7, true],
+const RADIO_DROPS: Fleck[] = [
+  [0, -7, 10, -10, 2.4],
+  [0, -7, -9, -8, 1.6],
+  [0, 6, 12, 7, 1.9, true],
+  [0, -8, 1, -13, 1.7, true],
 ];
 /** 도착한 쪽 끝에서 12px 안쪽에서 튄다. */
 const ARRIVED = { travel: "var(--jelly-b)", x: "50% + (50% - 12px) * var(--glide-direction, 1)", direction: "var(--glide-direction, 1)" };
@@ -119,6 +120,10 @@ ${PICKS}:theme {
   --jelly-wobble: calc(sin(var(--jelly-pop) * 17) * pow(1 - var(--jelly-pop), 2));
 }
 ${PICKED}:theme { --jelly-pop: 1; --jelly-fill: 1; }
+
+/* 고른 칩은 어두운 화면에서 링과 색이 같다. 링을 떼어 놓아야 보인다. */
+[data-ui="chip"][data-selected]:has(> [aria-pressed]:focus-visible):theme { outline: 2px solid var(--color-focus-primary); outline-offset: 2px; }
+[data-ui="chip"][data-selected]:theme > [aria-pressed]:focus-visible { box-shadow: none; }
 
 /* 체크박스: 분홍이 가운데서 부풀어 칸을 채우고, 체크가 왼쪽부터 그어진다. */
 ${BOX}:theme {
@@ -204,7 +209,8 @@ ${LISTS}:theme {
   transform: none !important; transition: none; top: 0; bottom: 0; width: 100% !important; border-radius: 0;
   clip-path: inset(calc(4px + var(--jelly-squash)) calc(100% - var(--jelly-end)) calc(4px + var(--jelly-squash)) var(--jelly-start) round var(--radius-control-small));
 }
-[data-ui="segmented-control"]:not(:has(:enabled)):theme > [data-ui="segmented-control-indicator"] { ${FADED} }
+[data-ui="segmented-control"]:has(:checked:disabled):theme > [data-ui="segmented-control-indicator"] { ${FADED} }
+:checked:disabled ~ ${OPTION}:theme { color: color-mix(in oklab, var(--color-fg-default) 45%, transparent); }
 /* 키보드로 옮기면 링이 칸이 아니라 젤리를 감싸 함께 늘어나고, 방울은 링 바깥에서 튄다. */
 :checked ~ ${OPTION}:theme { box-shadow: none; }
 :focus-visible ~ ${OPTION}:theme { --jelly-out: 4px; }
@@ -270,10 +276,10 @@ ${PICKS}:theme { transition: --jelly-pop 0s, --jelly-fill 160ms ease-out, ${UNPR
 ${PICKED}:theme { transition: --jelly-pop 800ms linear, ${FILL}, ${UNPRESS}, ${PICK_COLORS}; }
 ${PRESSED}:theme { --jelly-press: 1; }
 /* 표의 체크박스는 줄마다 있고 한꺼번에도 바뀌어 튀기지 않는다. */
-${ui("checkbox", "checkbox-group-box")}:theme::after { z-index: -2; ${drops(BOX_DROPS, { travel: "var(--jelly-b)" })} }
+${ui("checkbox", "checkbox-group-box")}:theme::after { z-index: -2; ${flecks(BOX_DROPS, { travel: "var(--jelly-b)", x: "50%" })} }
 [data-ui="radio"]:theme { transition: --jelly-pop 0s, --jelly-fill 240ms ease-out, ${UNPRESS}, ${PICK_COLORS}; }
 :checked ~ [data-ui="radio"]:theme { transition: --jelly-pop 800ms linear, --jelly-fill 520ms cubic-bezier(0.3, 0.6, 0.3, 1), ${UNPRESS}, ${PICK_COLORS}; }
-[data-ui="radio"]:theme::after { ${drops(RADIO_DROPS, { travel: "var(--jelly-b)", origin: ["var(--jelly-ratio)", "var(--jelly-inside)"] })} }
+[data-ui="radio"]:theme::after { ${flecks(RADIO_DROPS, { travel: "var(--jelly-b)", x: "100% * var(--jelly-ratio) + var(--jelly-inside)" })} }
 :is(${CHIP}, ${TOGGLE}):theme::before { z-index: -1; ${flecks(CHIP_DROPS.left, { travel: "var(--jelly-b)", x: "22%" })} }
 :is(${CHIP}, ${TOGGLE}):theme::after { z-index: -1; ${flecks(CHIP_DROPS.right, { travel: "var(--jelly-b)", x: "89%" })} }
 
@@ -282,7 +288,7 @@ ${STAR}:theme { transition: --jelly-pop 0s, --jelly-tap 0s, ${UNPRESS}; }
 label:is(:has(:checked), :has(~ label :checked)) > ${STAR}:theme { transition: --jelly-pop 750ms calc(28ms * max(0, var(--rating-value) - 1 - var(--rating-index))) linear, --jelly-tap 0s, ${UNPRESS}; }
 label:has(:checked):has(:checked) > ${STAR}:theme { transition: --jelly-tap 750ms linear, --jelly-press 120ms ease-out; }
 label:active:has(:enabled) > ${STAR}:theme { --jelly-press: 1; transition: --jelly-pop 0s, --jelly-tap 0s, --jelly-press 70ms ease-out; }
-label:has(:checked) > ${STAR}:theme::after { z-index: -1; ${drops(STAR_DROPS, { travel: "var(--jelly-b)" })} }
+label:has(:checked) > ${STAR}:theme::after { z-index: -1; ${flecks(STAR_DROPS, { travel: "var(--jelly-b)", x: "50%" })} }
 
 ${LISTS}[data-gliding]:theme { transition: ${["la", "ra"].map((edge) => `--jelly-${edge} 190ms cubic-bezier(0.3, 0, 0.2, 1)`).join(", ")}, ${["lb", "rb"].map((edge) => `--jelly-${edge} ${GLIDE} 40ms`).join(", ")}; }
 /* 표시가 건너가는 동안 기다렸다가 도착한 쪽 끝에서 튄다. */

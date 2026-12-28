@@ -28,7 +28,7 @@ const luminance = (color) => color.map((value) => value / 255).map((value) => (v
 const contrast = (one, other) => { const [low, high] = [luminance(one), luminance(other)].sort((a, b) => a - b); return (high + 0.05) / (low + 0.05); };
 
 describe("튀는 방울은 끝에 붙은 자리에서도 스크롤을 만들지 않는다", () => {
-  const EDGES = [["button", "button"], ["chip", "button"], ["toggle", "button"], ["tabs", '[role="tab"] >> nth=1'], ["segmented", "label >> nth=1"], ["checkbox", '[data-ui="checkbox"]'], ["checkbox-group", "label"], ["radio", "label >> nth=1"], ["switch", "label"], ["slider", "input"], ["number-input", "button >> nth=1"]];
+  const EDGES = [["button", "button"], ["chip", "button"], ["toggle", "button"], ["tabs", '[role="tab"] >> nth=1'], ["segmented", "label >> nth=1"], ["checkbox", '[data-ui="checkbox"]'], ["checkbox-group", "label"], ["radio", "label >> nth=1"], ["switch", "label"], ["rating", "label >> nth=4"], ["slider", "input"], ["number-input", "button >> nth=1"]];
   it.each(EDGES)("%s", async (name, selector) => {
     const page = await open();
     try {

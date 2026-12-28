@@ -48,21 +48,18 @@ interface Flight {
   travel: string;
   /** 크기를 정하는 진행(0~1). 0과 1에서 크기가 0이다. 생략하면 travel과 같다. */
   swell?: string;
-  /** 적으면 x를 이 자리(비율, 더 옮기는 거리)에서 잰다. 방울이 요소 밖으로 나가지 않을 만큼 안쪽이어야 한다. */
-  origin?: [ratio: string, px: string];
 }
 
 /**
  * 가장자리에서 튀는 방울을 그리는 가상 요소의 선언. 방울이 없는 동안에는 요소보다 커지지 않아 스크롤을 만들지 않는다.
  * 튀는 동안에도 방울이 닿는 데까지만 넓히고, 많이 튀는 방울의 자리는 `--splash-drops`가 2일 때만 잡는다.
  */
-export function drops(list: readonly Drop[], { travel, swell = travel, origin }: Flight): string {
+export function drops(list: readonly Drop[], { travel, swell = travel }: Flight): string {
   const reach = (side: "left" | "right" | "top" | "bottom", isMany: boolean) =>
     Math.max(0, ...list.filter((drop) => isMany || !drop[5]).map(([x, y, dx, dy, radius]) => {
       const [ratio, px] = spot(side === "left" || side === "right" ? x : y);
       const go = side === "left" || side === "right" ? dx : dy;
       const isFar = side === "right" || side === "bottom";
-      if (origin && (side === "left" || side === "right")) return 0;
       // 반대쪽 끝에서 태어난 방울은 이쪽으로 넘치지 않는다.
       if (isFar ? ratio < 0.5 : ratio > 0.5) return 0;
       return Math.ceil((isFar ? px + Math.max(0, go) : -px + Math.max(0, -go)) + radius);
@@ -76,7 +73,7 @@ export function drops(list: readonly Drop[], { travel, swell = travel, origin }:
   const images = list.map(([x, y, dx, dy, radius, isMany]) => {
     const [[rx, px], [ry, py]] = [spot(x), spot(y)];
     const fromTop = `${top} + ${height} * ${ry}${plus(py)}${plus(dy)} * ${travel}`;
-    const across = `${left} + ${width} * ${origin ? `${origin[0]} + ${origin[1]}` : rx}${plus(px)}${plus(dx)} * ${travel}`;
+    const across = `${left} + ${width} * ${rx}${plus(px)}${plus(dx)} * ${travel}`;
     return dot(across, fromTop, `${radius}px * var(--jelly-${isMany ? "many" : "few"})`);
   });
   return `content: ""; position: absolute; pointer-events: none; ${sizes(swell)}

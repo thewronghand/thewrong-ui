@@ -7,19 +7,21 @@ import { REST } from "./drops";
 
 /** 메뉴처럼 화면 가까이에 뜨는 패널. */
 const PANEL_SHADOW: Pair = [`0 0 0 1px ${tint(FG, 5)}, 0 14px 36px -10px #3a16202e, 0 2px 6px #3a16200d`, "0 0 0 1px #ffffff0f, 0 16px 36px -10px #00000080"];
-const panel = (style: StyleRule = {}) => ({ base: { borderColor: "transparent", borderRadius: "20px", boxShadow: PANEL_SHADOW, "--color-bg-surface": ["#ffffff", "#2f282b"] as Pair, ...style } });
+/** 어두운 화면에서는 패널을 카드보다 밝히므로, 마우스를 올린 칸의 바탕도 함께 밝힌다. */
+const RAISED: Record<string, Pair> = { "--color-bg-surface": ["#ffffff", "#2f282b"], "--color-bg-subtle": ["#f7f2f2", "#40373a"] };
+const panel = (style: StyleRule = {}) => ({ base: { borderColor: "transparent", borderRadius: "20px", boxShadow: PANEL_SHADOW, ...RAISED, ...style } });
 const item = { base: { alignItems: "center", minHeight: "38px", borderRadius: "14px", padding: "8px 12px" } };
 const FILLED = {
   "appearance:outlined": { fontWeight: "600", borderColor: tint(FG, 13) },
-  "variant:primary appearance:outlined": { borderColor: tint(PRIMARY, 48), backgroundColor: tint(PRIMARY, 10, SURFACE), ":hover": { backgroundColor: tint(PRIMARY, 20, SURFACE) } },
+  "variant:primary appearance:outlined": { borderColor: tint(PRIMARY, 48), backgroundColor: tint(PRIMARY, 10, SURFACE), ":hover": { backgroundColor: tint(PRIMARY, 28, SURFACE) }, ":active": { backgroundColor: tint(PRIMARY, 42, SURFACE) } },
   "variant:danger appearance:outlined": { borderColor: tint(ERROR, 34) },
   "variant:tertiary appearance:outlined": { ":hover": { backgroundColor: tint(FG, 6, SURFACE) } },
   "appearance:transparent": { fontWeight: "600" },
   "variant:tertiary appearance:transparent": { ":hover": { backgroundColor: tint(FG, 6) } },
-  "appearance:filled": { fontWeight: "600", ":hover": { filter: "saturate(1.12) brightness(0.985)" }, ":disabled": { backgroundColor: tint(FG, 4) } },
-  "variant:secondary appearance:filled": { backgroundColor: tint(PRIMARY, 26) },
-  "variant:tertiary appearance:filled": { backgroundColor: tint(FG, 7), color: FG },
-  "variant:danger appearance:filled": { backgroundColor: tint(ERROR, 14), color: "var(--color-error-fg)" },
+  "appearance:filled": { fontWeight: "600", ":disabled": { backgroundColor: tint(FG, 4) } },
+  "variant:secondary appearance:filled": { backgroundColor: tint(PRIMARY, 26), ":hover": { backgroundColor: tint(PRIMARY, 40) }, ":active": { backgroundColor: tint(PRIMARY, 54) } },
+  "variant:tertiary appearance:filled": { backgroundColor: tint(FG, 7), color: FG, ":hover": { backgroundColor: tint(FG, 13) }, ":active": { backgroundColor: tint(FG, 19) } },
+  "variant:danger appearance:filled": { backgroundColor: tint(ERROR, 14), color: "var(--color-error-fg)", ":hover": { backgroundColor: tint(ERROR, 22) }, ":active": { backgroundColor: tint(ERROR, 30) } },
 } as const;
 /** 고른 항목. 옆에 붙는 옅은 글도 분홍 위에서 읽히게 진하게 한다. */
 const CHOSEN_FACE = { backgroundColor: CHOSEN, "--color-fg-muted": tint(FG, 84), "--color-fg-subtle": tint(FG, 84) };
@@ -44,7 +46,7 @@ export const STYLES: ThemeInput["components"] = {
   progress: { base: { backgroundColor: REST } },
   "level-meter": { base: { height: "30px", gap: "3px" } },
 
-  menu: panel({ padding: "6px" }),
+  menu: panel({ padding: "6px", "--color-primary-subtle": CHOSEN }),
   "menu-item": item,
   "menu-separator": { base: { margin: "6px 12px" } },
   select: {
@@ -53,7 +55,7 @@ export const STYLES: ThemeInput["components"] = {
     "variant:box invalid": { borderColor: ERROR },
   },
   "select-panel": panel(),
-  "select-list": { base: { padding: "6px" } },
+  "select-list": { base: { padding: "6px", "--color-primary-subtle": CHOSEN } },
   "select-option": item,
   popover: panel(),
   tooltip: { base: { borderRadius: "13px", padding: "7px 12px", fontSize: "13px", fontWeight: "600" } },
@@ -114,7 +116,7 @@ export const STYLES: ThemeInput["components"] = {
   "command-palette-item": { base: { borderRadius: "14px", padding: "9px 12px" }, active: CHOSEN_FACE },
 
   "speed-dial-trigger": { base: { boxShadow: PANEL_SHADOW } },
-  "speed-dial-action": { base: { borderColor: "transparent", boxShadow: PANEL_SHADOW, "--color-bg-surface": ["#ffffff", "#2f282b"] } },
+  "speed-dial-action": { base: { borderColor: "transparent", boxShadow: PANEL_SHADOW, ...RAISED } },
 
   "side-nav-item": { base: { fontWeight: "500" }, current: { ...CHOSEN_FACE, color: FG, fontWeight: "600" } },
   "tree-view-item": { base: { borderRadius: "12px" }, selected: { ...CHOSEN_FACE, color: FG, fontWeight: "600" } },
@@ -126,7 +128,8 @@ export const STYLES: ThemeInput["components"] = {
     "status:skipped": { borderColor: tint(FG, 55) },
     "status:skipped-pending": { borderColor: tint(FG, 55) },
   },
-  "pagination-button": { base: { minWidth: "28px", borderRadius: "11px", fontFamily: "var(--font-control)" }, current: { backgroundColor: PRIMARY, color: "var(--color-fg-on-primary)" } },
+  // 링이 채움에 붙으면 어두운 화면에서 같은 색이라 묻히므로 바닥색 틈을 둔다.
+  "pagination-button": { base: { minWidth: "28px", borderRadius: "11px", fontFamily: "var(--font-control)" }, current: { backgroundColor: PRIMARY, color: "var(--color-fg-on-primary)", ":focus-visible": { boxShadow: `0 0 0 2px ${SURFACE}, 0 0 0 4px var(--color-focus-primary)` } } },
   "carousel-indicator": { current: { backgroundColor: LINE } },
   "picker-day": { base: { borderRadius: "12px" } },
   "picker-day-marker": { base: { borderRadius: "12px" } },
@@ -153,10 +156,17 @@ export const STYLES: ThemeInput["components"] = {
 
   alert: BORDERLESS,
   chip: BORDERLESS,
+  // 링을 버튼 안쪽에 그리므로 분홍 위의 글자색을 쓴다.
+  "toggle-button": { pressed: { "--color-focus-primary": "var(--color-fg-on-primary)" } },
   badge: { "variant:weak": { borderColor: "transparent" }, "variant:fill color:neutral": PALE_BADGE, "variant:fill color:secondary": PALE_BADGE, "variant:fill color:error": { backgroundColor: tint(ERROR, 56, "#fff"), color: "#3d0f12" } },
   "timeline-marker": { icon: { borderColor: "transparent" } },
   "kbd-key": { base: { borderColor: "transparent", borderRadius: "7px", backgroundColor: tint(FG, 8) } },
-  card: { "variant:filled": { "--color-bg-faint": SOFT }, selected: { backgroundColor: tint(PRIMARY, 14, SURFACE) } },
+  card: {
+    "variant:filled": { "--color-bg-faint": SOFT },
+    "variant:filled interactive": { ":hover": { backgroundColor: ["#ece4e5", "#3a3235"] } },
+    selected: { backgroundColor: tint(PRIMARY, 14, SURFACE) },
+    "selected interactive": { ":hover": { backgroundColor: tint(PRIMARY, 26, SURFACE) } },
+  },
   "code-block": { base: { borderColor: "transparent", "--color-bg-faint": SOFT } },
   "table-header-cell": { base: { borderRightWidth: "0" } },
   "table-cell": { base: { borderRightWidth: "0" } },

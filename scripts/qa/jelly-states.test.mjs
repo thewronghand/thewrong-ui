@@ -1,0 +1,128 @@
+import { PNG } from "pngjs";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { startFixtureBrowser } from "./fixture-browser.mjs";
+
+let fixture;
+beforeAll(async () => {
+  fixture = await startFixtureBrowser();
+}, 60000);
+afterAll(() => fixture?.close());
+
+async function withPage(mode, run, query = "") {
+  const page = await fixture.browser.newPage({ viewport: { width: 1200, height: 900 }, reducedMotion: "reduce" });
+  try {
+    page.setDefaultTimeout(8000);
+    await page.goto(`${fixture.base}tests/fixtures/jelly-states.html${query}`);
+    await page.waitForSelector("[data-ready]");
+    await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important }" });
+    await page.evaluate((isDark) => document.documentElement.classList.toggle("dark", isDark), mode === "dark");
+    await run(page);
+  } finally { await page.close(); }
+}
+
+const inCase = (page, name, selector) => page.locator(`[data-case="${name}"] ${selector}`).first();
+/** 링은 요소 바깥에 그려지므로 둘레까지 찍는다. */
+async function shoot(page, target, margin = 6) {
+  const { x, y, width, height } = await target.boundingBox();
+  return PNG.sync.read(await page.screenshot({ clip: { x: Math.round(x) - margin, y: Math.round(y) - margin, width: Math.round(width) + margin * 2, height: Math.round(height) + margin * 2 } }));
+}
+const pixel = ({ data }, index) => [...data.subarray(index * 4, index * 4 + 3)];
+const luminance = (color) => color.map((value) => value / 255).map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)).reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
+const contrast = (one, other) => { const [low, high] = [luminance(one), luminance(other)].sort((a, b) => a - b); return (high + 0.05) / (low + 0.05); };
+/** 두 사진에서 `isChanged(전, 후)`인 픽셀의 수. */
+const countChanged = (before, after, isChanged) => Array.from({ length: before.width * before.height }, (_, index) => index).filter((index) => isChanged(pixel(before, index), pixel(after, index))).length;
+const isSeen = (before, after) => Math.max(...before.map((value, channel) => Math.abs(value - after[channel]))) >= 5;
+
+describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
+  it.each([
+    ["토글 버튼", "button", "button"],
+    ["칩", "button", '[data-ui="chip"]'],
+    ["범위", "input", '[data-ui="range-slider"]'],
+    ["쪽 번호", '[aria-current="page"]', '[aria-current="page"]'],
+    ["검색하는 선택칸", "input", '[data-ui="select"]'],
+  ])("%s: 키보드 포커스가 둘레와 3:1이 넘는 선으로 보인다", (name, target, frame) => withPage(mode, async (page) => {
+    const box = inCase(page, name, frame);
+    const before = await shoot(page, box);
+    await page.keyboard.press("Shift");
+    await inCase(page, name, target).focus();
+    expect(countChanged(before, await shoot(page, box), (one, other) => contrast(one, other) > 3)).toBeGreaterThan(90);
+  }));
+
+  it.each([
+    ["버튼 primary", "button"], ["버튼 secondary", "button"], ["버튼 tertiary", "button"], ["버튼 danger", "button"], ["테두리 버튼", "button"],
+    ["채운 카드", '[data-ui="card"]'], ["고른 카드", '[data-ui="card"]'],
+  ])("%s: 움직임을 줄여도 가리킬 때와 누를 때 색이 달라진다", (name, target) => withPage(mode, async (page) => {
+    const box = inCase(page, name, target);
+    const { width, height } = await box.boundingBox();
+    const area = width * height;
+    const plain = await shoot(page, box, 0);
+    await box.hover();
+    const hovered = await shoot(page, box, 0);
+    expect(countChanged(plain, hovered, isSeen), "호버").toBeGreaterThan(area / 2);
+    await page.mouse.down();
+    if (name.includes("버튼")) expect(countChanged(hovered, await shoot(page, box, 0), isSeen), "누름").toBeGreaterThan(area / 2);
+    await page.mouse.up();
+  }));
+
+  it.each([
+    ["달력의 날짜", "날짜", '[data-ui="picker-day"]:not([data-selected], [data-outside])'],
+    ["전체 선택", "여럿", '[data-ui="select-panel"] button'],
+    ["팝오버 안의 줄", "팝오버", '[data-ui="popover"] [data-ui="list-item"]'],
+  ])("패널 안의 %s: 가리키면 색이 달라진다", (_, opener, target) => withPage(mode, async (page) => {
+    await page.locator('[data-case="여는 것"]').locator(`button:text-is("${opener}"), [aria-label="${opener}"]`).first().click();
+    const row = page.locator(target).first();
+    await row.waitFor();
+    await page.mouse.move(1190, 890);
+    const before = await shoot(page, row, 0);
+    await row.hover();
+    expect(countChanged(before, await shoot(page, row, 0), isSeen)).toBeGreaterThan(before.width * before.height / 3);
+  }));
+
+  it("메뉴에서 고를 수 없는 항목에는 표시가 없고, 하위 메뉴로 옮겨 가도 그것을 연 항목은 표시된다", () => withPage(mode, async (page) => {
+    await page.getByRole("button", { name: "메뉴", exact: true }).click();
+    const item = (name) => page.getByRole("menuitem", { name, exact: true });
+    const disabled = await shoot(page, item("못 고름"), 0);
+    await item("못 고름").hover({ force: true });
+    expect(countChanged(disabled, await shoot(page, item("못 고름"), 0), isSeen)).toBe(0);
+
+    const opener = await shoot(page, item("더"), 0);
+    await item("더").hover();
+    await item("안쪽").hover();
+    expect(countChanged(opener, await shoot(page, item("더"), 0), isSeen)).toBeGreaterThan(opener.width * opener.height / 2);
+  }));
+
+  it("선택칸에서 가리킨 옵션의 설명은 표시 위에서도 4.5:1이 넘고, 고를 수 없는 옵션에는 표시가 없다", () => withPage(mode, async (page) => {
+    await page.getByRole("combobox", { name: "과일" }).click();
+    const option = (name) => page.getByRole("option", { name });
+    const disabled = await shoot(page, option("배"), 0);
+    await option("배").hover({ force: true });
+    expect(countChanged(disabled, await shoot(page, option("배"), 0), isSeen)).toBe(0);
+
+    await option("사과").hover();
+    const shot = await shoot(page, option("사과").getByText("아삭하다"), 0);
+    const colors = Array.from({ length: shot.width * shot.height }, (_, index) => pixel(shot, index));
+    const face = colors[shot.width - 1];
+    expect(Math.max(...colors.map((color) => contrast(color, face)))).toBeGreaterThan(4.5);
+  }));
+
+  it("고른 칸만 비활성이면 표시와 글자가 흐려진다", () => withPage(mode, async (page) => {
+    const [enabled, disabled] = await Promise.all(["칸 고름", "칸 고름 비활성"].map(async (name) => {
+      const label = inCase(page, name, "label");
+      const { width, height } = await label.boundingBox();
+      return { label, width, height };
+    }));
+    const [one, other] = [await shoot(page, enabled.label, 0), await shoot(page, disabled.label, 0)];
+    expect(countChanged(one, other, isSeen)).toBeGreaterThan(enabled.width * enabled.height / 2);
+  }));
+});
+
+it("테마의 CSS가 컴포넌트보다 늦게 와도 고른 칸의 표시가 나타난다", () => withPage("light", async (page) => {
+  // 탭의 표시는 글자 아래의 짧은 줄이라 차지하는 넓이가 작다.
+  const boxes = [[inCase(page, "칸 고름", "label"), 0.5], [inCase(page, "탭", '[role="tab"] >> nth=1'), 0.05]];
+  await page.evaluate(() => window.addTheme());
+  const isPink = ([red, green]) => red - green > 15;
+  for (const [box, share] of boxes) {
+    await expect.poll(async () => { const shot = await shoot(page, box, 0); return countChanged(shot, shot, isPink) / (shot.width * shot.height); }).toBeGreaterThan(share);
+  }
+}, "?late"));
