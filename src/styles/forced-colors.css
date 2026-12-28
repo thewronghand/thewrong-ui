@@ -26,6 +26,8 @@
     outline-offset: 2px !important;
   }
   li:focus-visible:has(> [data-ui="tree-view-item"]) { outline: none !important; }
+  /* 포인터로 잡아 컴포넌트가 포커스를 옮겼을 뿐이다. */
+  .ui-range-slider[data-by-pointer] .ui-slider:focus-visible { outline: none !important; }
   /* 잘리는 상자 안에 있어 안쪽에 그리는 자리 */
   [data-ui="tabs-tab"]:focus-visible,
   [data-ui="accordion-trigger"]:focus-visible,

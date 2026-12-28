@@ -1,5 +1,24 @@
 # 변경 기록
 
+## 다음 버전
+
+### 새로 생긴 것
+
+- 테마가 움직임에 쓸 수 있는 값을 컴포넌트가 적는다. 고른 칸과 짚은 항목의 자리, 슬라이더와 진행률의 값, 별점, 떠 있는 것이 뜬 쪽, 시트를 끌어 내린 거리 등이다. 이름과 뜻은 `docs/components/theme.md`의 "테마가 움직임에 쓸 수 있는 값"에 있다. 지금 있는 테마의 모양은 그대로다.
+- `Select`, `MultiSelect`의 목록과 `Tooltip`에 닫히는 애니메이션을 넣을 수 있다. 테마의 `select-panel`과 `tooltip`에서 `closing`에 적는다. 적지 않으면 전처럼 바로 사라진다.
+- 이름표 `select-list`, `rating-star`, `rating-star-fill`.
+
+### 고친 것
+
+- `BottomSheet`가 순식간에 사라지던 것을 고쳤다. 손잡이로 끌어 닫으면 놓은 자리에서 이어서 내려간다. `ResponsiveOverlay`의 시트와, 모바일에서 시트로 열리는 날짜 선택, `SearchBox`, 표의 프리셋도 함께 바뀐다.
+- `SegmentedControl`과 `Radio`를 마우스로 고를 때, `RangeSlider`를 마우스로 끌 때 포커스 링이 뜨던 것을 고쳤다. 키보드로 옮기면 그대로 보인다.
+
+### 앱에서 바꿀 것
+
+- `BottomSheet`가 닫히는 시간이 0.2초에서 0.4초로 늘었다. 닫힌 뒤의 화면을 정해 둔 시간만큼 기다려 확인하던 테스트는 시트가 사라질 때까지 기다리게 고친다.
+- `Select`, `MultiSelect`의 목록과 `Tooltip`은 자리를 `transform` 대신 `left`와 `top`으로 잡는다. 인라인 `transform`을 읽어 자리를 확인하던 곳만 `getBoundingClientRect()`로 고친다.
+- 마우스로 골랐을 때의 포커스를 직접 나타내려면 `:focus-visible` 대신 `:focus`를 쓴다.
+
 ## 0.20.0
 
 ### 새로 생긴 것

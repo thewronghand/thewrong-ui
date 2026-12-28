@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, type MotionStyle, type TargetAndTransition, type Transition } from "motion/react";
+import { AnimatePresence, motion, useMotionValue, type MotionStyle, type TargetAndTransition, type Transition } from "motion/react";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
 import { slot } from "@/components/_shared/slot";
@@ -71,7 +71,8 @@ export interface OverlayForm {
   style?: (widthPx?: number) => MotionStyle;
   /** 닫혀 있을 때의 자리. 여기서 들어오고 여기로 나간다. */
   hidden: TargetAndTransition;
-  transitions: (motion: ThemedMotion) => Record<"backdrop" | "enter" | "exit", Transition>;
+  /** `backdropExit`를 적지 않으면 백드롭은 나타날 때와 같은 시간에 사라진다. */
+  transitions: (motion: ThemedMotion) => Record<"backdrop" | "enter" | "exit", Transition> & { backdropExit?: Transition };
 }
 
 export interface OverlaySurfaceProps extends OverlayProps {
@@ -128,6 +129,15 @@ export function OverlaySurface({
   const transitions = form.transitions(useThemedMotion());
   const { sheetProps, handleProps } = useBottomSheetDrag({ onDismiss: close, disabled: !dismissible });
 
+  // 손잡이로 끌린 거리. 여닫으며 지나는 자리는 끌린 것이 아니므로 한 번 끌기 시작한 뒤에만, 놓고 돌아갈 때까지 따라간다.
+  const pull = useMotionValue("0px");
+  const isPulled = useRef(false);
+  useLayoutEffect(() => {
+    if (open) return;
+    isPulled.current = false;
+    pull.set("0px");
+  }, [open, pull]);
+
   // 퇴장 모션으로 남은 패널이 브라우저의 기본 Tab 순서에 다시 들어가지 않게 한다.
   useLayoutEffect(() => {
     if (panel) panel.inert = !open;
@@ -162,7 +172,7 @@ export function OverlaySurface({
               {...form.slots.backdrop}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+              exit={{ opacity: 0, transition: transitions.backdropExit ?? transitions.backdrop }}
               transition={transitions.backdrop}
               onClick={() => {
                 // 자신이 top일 때만 닫힌다. ActionToast나 서브뷰가 위에 있으면 그쪽이 백드롭을 받는다.
@@ -190,8 +200,14 @@ export function OverlaySurface({
               exit={{ ...form.hidden, transition: transitions.exit }}
               transition={transitions.enter}
               {...(form.handle ? sheetProps : { drag: false as const })}
+              onDragStart={() => {
+                isPulled.current = true;
+              }}
+              onUpdate={({ y }) => {
+                if (isPulled.current) pull.set(`${Math.max(0, Number(y))}px`);
+              }}
               className={cn("fixed z-overlay flex flex-col overflow-hidden bg-bg-surface text-fg-default outline-none", form.className, className)}
-              style={form.style?.(widthPx)}
+              style={{ ...form.style?.(widthPx), ...(form.handle && { "--sheet-pull": pull }) }}
             >
               {form.handle && (
                 <div

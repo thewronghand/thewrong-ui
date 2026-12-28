@@ -8,6 +8,7 @@ import {
 } from "react";
 
 import { slot } from "@/components/_shared/slot";
+import { useGlide } from "@/components/_shared/use-glide";
 import { cn } from "@/lib/utils";
 import type { SegmentedControlProps } from "./types";
 
@@ -50,6 +51,7 @@ export function SegmentedControl<V extends string>({
   const groupName = name ?? generatedName;
 
   const labelRefs = useRef(new Map<V, HTMLLabelElement>());
+  const glideRef = useGlide("x", () => labelRefs.current.get(value));
   const observerRef = useRef<ResizeObserver | null>(null);
   const [indicator, setIndicator] = useState<{
     left: number;
@@ -139,6 +141,7 @@ export function SegmentedControl<V extends string>({
   return (
     <div
       {...slot("segmented-control")}
+      ref={glideRef}
       role="radiogroup"
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}
@@ -194,7 +197,7 @@ export function SegmentedControl<V extends string>({
                 "relative z-10 flex h-full w-full min-w-0 items-center justify-center gap-slot-small rounded-control-small px-2 py-1.5 text-control-small font-control-field font-medium text-fg-muted outline-none transition-colors duration-control ease-control",
                 !itemDisabled && "hover:text-fg-default",
                 "peer-checked:font-semibold peer-checked:text-fg-default",
-                "peer-focus:ring-control peer-focus:ring-focus-primary peer-focus:ring-offset-2 peer-focus:ring-offset-bg-surface",
+                "peer-focus-visible:ring-control peer-focus-visible:ring-focus-primary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-bg-surface",
                 "peer-disabled:text-fg-disabled peer-disabled:hover:bg-transparent peer-disabled:hover:text-fg-disabled",
               )}
             >

@@ -9,11 +9,14 @@ import {
   useFocus,
   useHover,
   useInteractions,
+  useMergeRefs,
 } from "@floating-ui/react";
 import { type FocusEvent, type MouseEvent, type PointerEvent, type ReactNode, type TouchEvent, useId, useLayoutEffect, useState } from "react";
 
 import { FloatingPortal } from "@/components/_shared/floating-portal";
+import { sideOf } from "@/components/_shared/side";
 import { slot } from "@/components/_shared/slot";
+import { useLastOpenContent, usePresence } from "@/components/_shared/use-presence";
 import { cn } from "@/lib/utils";
 
 const SHOWN = ":not([hidden], [hidden] *)";
@@ -125,6 +128,8 @@ export function Tooltip({
     placement: position,
     // hover/scroll 시 위치 자동 갱신.
     whileElementsMounted: autoUpdate,
+    // 테마가 scale로 여닫을 수 있도록 위치에는 transform을 쓰지 않는다.
+    transform: false,
     middleware: [
       offset(6),
       // 공간 부족 시 반대편으로 flip. 위/아래 툴팁은 옆으로 돌리면 이웃 요소를 덮으므로 좌/우만 축을 바꾼다.
@@ -207,6 +212,11 @@ export function Tooltip({
     dismiss,
   ]);
 
+  const presence = usePresence(isShown);
+  const setFloating = useMergeRefs([refs.setFloating, presence.ref]);
+  // 내용이 비어서 닫힐 때도 닫히는 동안에는 있던 내용을 보인다.
+  const shownContent = useLastOpenContent(isShown)(() => content);
+
   return (
     <>
       <span
@@ -244,22 +254,20 @@ export function Tooltip({
         {children}
         {isOff && <span id={descriptionId} hidden>{content}</span>}
       </span>
-      {isShown && (
+      {presence.isMounted && (
         <FloatingPortal>
           <div
-            {...slot("tooltip")}
-            ref={refs.setFloating}
+            {...slot("tooltip", { side: sideOf(context.placement) })}
+            ref={setFloating}
             style={floatingStyles}
-            {...getFloatingProps()}
-            id={tooltipId}
-            role="tooltip"
+            {...(isShown ? { ...getFloatingProps(), id: tooltipId, role: "tooltip" } : { "aria-hidden": true })}
             className={cn(
-              "z-floating pointer-events-none rounded-tooltip bg-bg-tooltip px-2 py-1 text-xs text-fg-tooltip",
+              "z-floating pointer-events-none w-max rounded-tooltip bg-bg-tooltip px-2 py-1 text-xs text-fg-tooltip",
               // 문자열 툴팁은 기존 한 줄 모양을 유지하고, ReactNode(불릿 목록 등)만 줄바꿈을 허용한다.
-              typeof content === "string" ? "whitespace-nowrap" : "max-w-xs",
+              typeof shownContent === "string" ? "whitespace-nowrap" : "max-w-xs",
             )}
           >
-            {content}
+            {shownContent}
           </div>
         </FloatingPortal>
       )}

@@ -37,5 +37,5 @@ Progress — 결정형 또는 불확정 진행률 바 원자.
 
 | 이름 | 조건 |
 |---|---|
-| `progress` | `size:small \| medium`, `indeterminate` |
+| `progress` | `size:small \| medium`, `resumed:a \| b`, `indeterminate` |
 | `progress-bar` |  |

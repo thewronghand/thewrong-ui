@@ -21,6 +21,8 @@ export interface SlotDefinition {
   control?: "sibling" | "inside";
   /** 테마가 새 값을 더할 수 있는 속성. 컴포넌트는 모르는 값을 기본 모양으로 그린다. */
   open?: string;
+  /** 컴포넌트가 그려진 요소에 바로 붙였다 떼는 속성과 상태. `slot()`에는 넘기지 않는다. */
+  direct?: readonly string[];
 }
 
 const TOAST_TYPES = ["success", "error", "loading", "blank"] as const;
@@ -33,6 +35,8 @@ const STATUS_TEXT_COLORS = ["neutral", "success", "warning", "error", "info"] as
 const TEXT_COLORS = ["default", "muted", "subtle", "accent", "success", "warning", "error", "inherit"] as const;
 const GAPS = ["none", "xsmall", "small", "medium", "large", "xlarge"] as const;
 const ORIENTATIONS = ["horizontal", "vertical"] as const;
+/** 떠 있는 것이 실제로 뜬 쪽. 자리가 모자라 뒤집혔으면 뒤집힌 쪽이다. */
+const SIDES = ["top", "right", "bottom", "left"] as const;
 const CHART_COLORS = ["1", "2", "3", "4", "5", "6", "neutral", "success", "warning", "error", "info"] as const;
 const STEP_STATUSES = ["completed", "current", "pending", "skipped", "skipped-pending"] as const;
 
@@ -222,7 +226,7 @@ export const SLOTS = {
   "kbd-key": { of: "kbd" },
 
   "level-meter": { of: "level-meter" },
-  "level-meter-segment": { of: "level-meter", states: ["lit"] },
+  "level-meter-segment": { of: "level-meter", values: { tone: ["normal", "warning", "danger"] }, states: ["lit"] },
 
   lightbox: { of: "lightbox" },
   "lightbox-backdrop": { of: "lightbox" },
@@ -238,7 +242,7 @@ export const SLOTS = {
   "loading-spinner": { of: "loading-spinner" },
   spinner: { of: "loading-spinner", values: { size: ["small", "medium", "large"] } },
 
-  menu: { of: "menu" },
+  menu: { of: "menu", values: { side: SIDES }, states: ["closing", "gliding"], direct: ["closing", "gliding"] },
   "menu-item": { of: "menu", states: ["danger", "checked", "disabled"] },
   "menu-label": { of: "menu" },
   "menu-separator": { of: "menu" },
@@ -260,9 +264,9 @@ export const SLOTS = {
   "page-title": { of: "page-title" },
   "page-title-subtitle": { of: "page-title" },
 
-  popover: { of: "popover" },
+  popover: { of: "popover", values: { side: SIDES }, states: ["closing"] },
 
-  progress: { of: "progress", values: { size: ["small", "medium"] }, states: ["indeterminate"] },
+  progress: { of: "progress", values: { size: ["small", "medium"], resumed: ["a", "b"] }, states: ["indeterminate"], direct: ["resumed"] },
   "progress-bar": { of: "progress" },
 
   "radio-group": { of: "radio" },
@@ -270,8 +274,10 @@ export const SLOTS = {
   "radio-indicator": { of: "radio", control: "inside" },
   "radio-dot": { of: "radio", control: "inside" },
 
-  "range-slider": { of: "range-slider", states: ["disabled"] },
+  "range-slider": { of: "range-slider", states: ["disabled", "dragging"] },
   rating: { of: "rating", values: { size: ["small", "medium", "large"] }, states: ["readonly", "disabled"] },
+  "rating-star": { of: "rating" },
+  "rating-star-fill": { of: "rating" },
 
   "search-box": { of: "search-box" },
   "search-box-chip": { of: "search-box" },
@@ -286,7 +292,7 @@ export const SLOTS = {
     states: ["active", "invalid", "disabled"],
   },
 
-  "segmented-control": { of: "segmented-control" },
+  "segmented-control": { of: "segmented-control", states: ["gliding"], direct: ["gliding"] },
   "segmented-control-indicator": { of: "segmented-control" },
   "segmented-control-option": { of: "segmented-control", control: "sibling" },
 
@@ -297,7 +303,8 @@ export const SLOTS = {
   },
   "select-label": { of: "select" },
   "select-help": { of: "select" },
-  "select-panel": { of: "select" },
+  "select-panel": { of: "select", values: { side: SIDES }, states: ["closing"], direct: ["closing"] },
+  "select-list": { of: "select", states: ["gliding"], direct: ["gliding"] },
   "select-option": { of: "select", states: ["active", "selected", "disabled"] },
 
   "side-nav": { of: "side-nav" },
@@ -356,7 +363,7 @@ export const SLOTS = {
   "table-page-layout-card": { of: "table-page-layout" },
 
   tabs: { of: "tabs" },
-  "tabs-list": { of: "tabs" },
+  "tabs-list": { of: "tabs", states: ["gliding"], direct: ["gliding"] },
   "tabs-tab": { of: "tabs", states: ["selected"] },
   "tabs-panel": { of: "tabs" },
 
@@ -399,7 +406,7 @@ export const SLOTS = {
   },
   "toolbar-menu-item": { of: "toolbar" },
 
-  tooltip: { of: "tooltip" },
+  tooltip: { of: "tooltip", values: { side: SIDES }, states: ["closing"], direct: ["closing"] },
 
   "transfer-list": { of: "transfer-list" },
   "transfer-list-pane": { of: "transfer-list" },
@@ -425,8 +432,10 @@ type ValueAttributes<N extends SlotName> = {
   [P in keyof Values<N>]: Values<N>[P] extends readonly (infer V)[] ? V | (P extends OpenAttribute<N> ? CustomVariant<N> : never) : never;
 };
 
+type Direct<N extends SlotName> = (typeof SLOTS)[N] extends { direct: readonly (infer D)[] } ? D & string : never;
+
 /** 이름표에 함께 넘겨야 하는 속성과 상태. 하나라도 빠지면 타입 오류다. */
-export type SlotAttributes<N extends SlotName> = ValueAttributes<N> & Record<States<N>, boolean | undefined>;
+export type SlotAttributes<N extends SlotName> = Omit<ValueAttributes<N> & Record<States<N>, boolean | undefined>, Direct<N>>;
 
 type ValueSelector<N extends SlotName> = {
   [P in keyof Values<N> & string]: ValueAttributes<N>[P] extends infer V extends string ? `${P}:${V}` : never;

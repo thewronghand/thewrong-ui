@@ -55,7 +55,7 @@ import { SegmentedControl } from "@thewrong/ui/segmented-control";
 
 | 이름 | 조건 |
 |---|---|
-| `segmented-control` |  |
+| `segmented-control` | `gliding` |
 | `segmented-control-indicator` |  |
 | `segmented-control-option` |  |
 

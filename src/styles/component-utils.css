@@ -155,6 +155,9 @@
 .ui-slider:focus-visible::-moz-range-thumb {
   box-shadow: 0 0 0 2px var(--color-bg-surface), 0 0 0 4px var(--color-focus-primary);
 }
+/* 포인터로 잡은 RangeSlider. 키를 누르면 표시가 사라져 링이 다시 보인다. */
+.ui-range-slider[data-by-pointer] .ui-slider::-webkit-slider-thumb { box-shadow: none; }
+.ui-range-slider[data-by-pointer] .ui-slider::-moz-range-thumb { box-shadow: none; }
 .ui-slider:disabled { cursor: not-allowed; }
 /* RangeSlider 안의 두 입력은 바깥 상자의 값을 물려받는다. 특이도는 테마의 `:disabled` 규칙과 같게 둔다. */
 .ui-slider:disabled:where(:not(.ui-range-slider > *)),

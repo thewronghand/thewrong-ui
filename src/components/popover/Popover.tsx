@@ -21,10 +21,11 @@ import {
   useMergeRefs,
   useRole,
 } from "@floating-ui/react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useIsPresent } from "motion/react";
 
 import { FloatingPortal } from "@/components/_shared/floating-portal";
 import { useThemedMotion } from "@/components/_shared/themed-motion";
+import { sideOf } from "@/components/_shared/side";
 import { slot } from "@/components/_shared/slot";
 import { Button } from "@/components/button";
 import { UnstyledButton } from "@/components/unstyled-button";
@@ -83,6 +84,33 @@ export interface PopoverProps {
   className?: string;
 }
 
+interface PopoverCardProps {
+  side: ReturnType<typeof sideOf>;
+  className?: string;
+  children: ReactNode;
+}
+
+/** 보이는 상자. 닫히는 동안에는 `AnimatePresence`가 바깥을 다시 그리지 않으므로 닫히는 중인지를 여기서 읽는다. */
+function PopoverCard({ side, className, children }: PopoverCardProps) {
+  const isPresent = useIsPresent();
+  const { seconds } = useThemedMotion();
+  return (
+    <motion.div
+      {...slot("popover", { side, closing: !isPresent })}
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.95 }}
+      transition={{ duration: seconds(0.15) }}
+      className={cn(
+        "bg-bg-surface text-fg-default rounded-surface shadow-tooltip border border-border-subtle p-4 min-w-60 max-w-[320px]",
+        className,
+      )}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 /**
  * Popover — `@floating-ui/react` 기반.
  *
@@ -121,7 +149,6 @@ export function Popover({
     onOpenChange?.(next);
   };
 
-  const { seconds } = useThemedMotion();
   const { refs, floatingStyles, context } = useFloating({
     open: isOpen,
     onOpenChange: handleOpenChange,
@@ -191,19 +218,9 @@ export function Popover({
               {...getFloatingProps()}
               className="z-floating"
             >
-              <motion.div
-                {...slot("popover")}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: seconds(0.15) }}
-                className={cn(
-                  "bg-bg-surface text-fg-default rounded-surface shadow-tooltip border border-border-subtle p-4 min-w-60 max-w-[320px]",
-                  className,
-                )}
-              >
+              <PopoverCard side={sideOf(context.placement)} className={className}>
                 {typeof content === "function" ? content(close) : content}
-              </motion.div>
+              </PopoverCard>
             </div>
           )}
         </AnimatePresence>

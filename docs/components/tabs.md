@@ -41,7 +41,7 @@ value가 활성 항목에 없으면 첫 활성 탭을 표시하며 onValueChange
 | 이름 | 조건 |
 |---|---|
 | `tabs` |  |
-| `tabs-list` |  |
+| `tabs-list` | `gliding` |
 | `tabs-tab` | `selected` |
 | `tabs-panel` |  |
 

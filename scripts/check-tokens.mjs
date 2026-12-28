@@ -193,8 +193,8 @@ function isTokenCandidate(cls) {
 }
 
 
-// 이 값은 실제 클래스가 아닌 문자열이다 (tailwind-merge 그룹 키·CSS 설명).
-const NOT_CLASS = new Set(["border-w", "ring-w", "z-index"]);
+// 이 값은 실제 클래스가 아닌 문자열이다 (tailwind-merge 그룹 키·CSS 설명·ResizeObserver가 잴 상자).
+const NOT_CLASS = new Set(["border-box", "border-w", "ring-w", "z-index"]);
 // `bottom-*` 유틸리티처럼 읽히지만 BottomSheet의 이름표다.
 const BOTTOM_SHEET_SLOT = /^bottom-sheet(?:-(?:backdrop|header|title|close|body|footer|handle))?$/;
 const KNOWN_UNDEFINED = new Set();

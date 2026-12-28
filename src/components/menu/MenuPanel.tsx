@@ -26,7 +26,9 @@ import { Check, ChevronRight } from "@/components/_shared/icons";
 import { useEffect, useRef, useState, type CSSProperties, type HTMLProps, type ReactNode, type RefCallback } from "react";
 
 import { useEarlyArrowFocus } from "@/components/_shared/use-early-arrow-focus";
+import { sideOf } from "@/components/_shared/side";
 import { slot } from "@/components/_shared/slot";
+import { useGlide } from "@/components/_shared/use-glide";
 import { renderDefaultLink } from "@/components/_shared/default-link";
 import type { RenderLink } from "@/components/_shared/render-link";
 import { usePresence } from "@/components/_shared/use-presence";
@@ -126,6 +128,8 @@ export function MenuPanel({
     if (context.open) setHasChosen(false);
   }, [context.open]);
   const { activeIndex, elementsRef } = navigation;
+  const glideRef = useGlide("y", () => (activeIndex === null ? null : elementsRef.current[activeIndex]));
+  const setPanel = useMergeRefs([setFloating, glideRef]);
   // 한 항목이라도 아이콘이나 체크 자리가 있으면 글자 시작 위치를 맞춘다.
   const hasCheckSlot = items.some((entry) => isMenuAction(entry) && entry.checked !== undefined);
   const hasIconSlot = items.some((entry) => isMenuAction(entry) && entry.icon);
@@ -261,8 +265,8 @@ export function MenuPanel({
         returnFocus={!isNested && !hasChosen}
       >
         <div
-          {...slot("menu")}
-          ref={setFloating}
+          {...slot("menu", { side: sideOf(context.placement) })}
+          ref={setPanel}
           style={{ ...floatingStyles, transformOrigin: getOrigin(context.placement) }}
           {...getFloatingProps()}
           {...(label ? { "aria-label": label, "aria-labelledby": undefined } : {})}

@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 
 import { motionSteps } from "@/components/_shared/motion-scale";
 import { slot } from "@/components/_shared/slot";
@@ -230,6 +230,7 @@ export const SplitPane = forwardRef<HTMLDivElement, SplitPaneProps>(function Spl
           aria-valuemin={minPanelSize}
           aria-valuemax={Number.isFinite(limit) ? Math.round(limit) : shown}
           aria-valuetext={`${shown}px`}
+          style={{ "--split-pane-size": `${shown}px` } as CSSProperties}
           onPointerDown={startDrag}
           onPointerMove={moveDrag}
           onPointerUp={endDrag}
