@@ -189,12 +189,13 @@ async function findInvisibleFocus(page) {
 }
 
 describe("키보드 포커스", () => {
+  // 예제가 늘수록 오래 걸린다. WebKit은 CI에서 100초를 넘기도 한다.
   it.concurrent("모든 예제에서 보인다", async () => {
     const page = await openExamples();
     try {
       expect(await findInvisibleFocus(page)).toEqual([]);
     } finally { await page.close(); }
-  }, 120000);
+  }, 240000);
 
   it.concurrent.skipIf(engine === "webkit")("고대비 모드에서도 보인다", async () => {
     const page = await openExamples({ forcedColors: "active" });

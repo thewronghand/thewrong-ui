@@ -33,6 +33,7 @@ const STATUS_TEXT_COLORS = ["neutral", "success", "warning", "error", "info"] as
 const TEXT_COLORS = ["default", "muted", "subtle", "accent", "success", "warning", "error", "inherit"] as const;
 const GAPS = ["none", "xsmall", "small", "medium", "large", "xlarge"] as const;
 const ORIENTATIONS = ["horizontal", "vertical"] as const;
+const CHART_COLORS = ["1", "2", "3", "4", "5", "6", "neutral", "success", "warning", "error", "info"] as const;
 const STEP_STATUSES = ["completed", "current", "pending", "skipped", "skipped-pending"] as const;
 
 export const SLOTS = {
@@ -109,6 +110,23 @@ export const SLOTS = {
   carousel: { of: "carousel" },
   "carousel-slide": { of: "carousel" },
   "carousel-indicator": { of: "carousel", states: ["current"] },
+
+  chart: { of: "chart", values: { type: ["bar", "line", "pie"] } },
+  "chart-marks": { of: "chart", values: { type: ["bar", "line", "pie"] } },
+  "chart-legend": { of: "chart" },
+  "chart-swatch": { of: "chart", values: { color: CHART_COLORS, shape: ["square", "line"] } },
+  "chart-axis": { of: "chart" },
+  "chart-grid": { of: "chart", states: ["zero"] },
+  "chart-cursor": { of: "chart", values: { shape: ["band", "line"] } },
+  "chart-tooltip": { of: "chart" },
+  "chart-bar": { of: "chart", values: { color: CHART_COLORS, orientation: ORIENTATIONS } },
+  "chart-value": { of: "chart" },
+  "chart-lines": { of: "chart" },
+  "chart-line": { of: "chart", values: { color: CHART_COLORS } },
+  "chart-area": { of: "chart", values: { color: CHART_COLORS } },
+  "chart-point": { of: "chart", values: { color: CHART_COLORS }, states: ["active"] },
+  "chart-slice": { of: "chart", values: { color: CHART_COLORS }, states: ["active"] },
+  "chart-center": { of: "chart" },
 
   "chat-composer": { of: "chat", states: ["disabled"] },
   "chat-message": { of: "chat", values: { side: ["sent", "received", "system"] } },

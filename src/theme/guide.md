@@ -143,6 +143,18 @@ defineTheme({
 
 앱이 만든 스크롤 영역에는 `className="ui-scrollbar"`를 붙인다. 페이지 전체는 `<html class="ui-scrollbar">`로 적고, 스크롤바가 생기고 사라질 때 폭이 흔들리지 않게 `html { scrollbar-gutter: stable; }`을 함께 둔다. Firefox에서는 막대의 색만 따르고, 굵기는 브라우저의 얇은 스크롤바를 쓴다.
 
+### 차트
+
+`accent`나 `neutral`을 정하면 차트 색 6개도 함께 만든다. 첫 색은 강조색이고, 나머지는 색각 이상에서도 이웃한 색과 구분되고 바탕과 3:1을 넘는 것으로 고른다. 직접 정하려면 토큰에 적는다.
+
+| 토큰 | 정하는 것 |
+|---|---|
+| `--color-chart-1` ~ `--color-chart-6` | 계열의 색. 순서대로 쓴다 |
+| `--chart-line-width` | 선 굵기. 기본 2px |
+| `--chart-dot` | 선과 원을 찍을 네모의 크기. 기본값 0이면 매끈하게 그린다 |
+
+막대, 원의 조각, 범례의 무늬는 `chart-bar`, `chart-slice`, `chart-swatch`의 `background`에 적는다. 계열의 색은 `var(--chart-series)`로 읽는다.
+
 ### 끊어지는 움직임
 
 자리를 옮기는 움직임은 `--motion-steps`에 적은 횟수로 끊는다. `Drawer`, `BottomSheet`, `ModalSubView`, 날짜 선택 시트, `Carousel`, 대화의 "맨 아래로", 표의 프리셋 표시와 컬럼 끌기가 따른다. `SplitPane`의 경계는 횟수와 상관없이 16px씩 끊어 끌린다. 한 칸에 50ms씩 머물고, 2 이상일 때만 끊는다. 컬럼 끌기는 횟수와 상관없이 세 번에 옮긴다.

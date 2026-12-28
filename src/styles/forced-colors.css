@@ -343,4 +343,28 @@
     outline: 2px solid GrayText !important;
     outline-offset: -2px !important;
   }
+
+  /* ── 차트. 계열을 색으로 구분하므로 시스템 색 대신, 검정과 흰 바탕 모두에서 3:1을 넘는 색으로 그린다. ── */
+  :is([data-ui="chart-bar"], [data-ui="chart-slice"], [data-ui="chart-swatch"], [data-ui="chart-area"], [data-ui="chart-point"]) {
+    forced-color-adjust: none !important;
+    background: var(--chart-series) !important;
+    mask-image: none !important;
+  }
+  :is([data-ui="chart-bar"], [data-ui="chart-swatch"]) { box-shadow: none !important; }
+  [data-ui="chart-point"] { --color-bg-surface: Canvas !important; }
+  [data-ui="chart-lines"] { mask-image: none !important; }
+  [data-ui^="chart-"][data-color="1"] { --chart-series: #8a5cf0 !important; }
+  [data-ui^="chart-"][data-color="2"] { --chart-series: #d06000 !important; }
+  [data-ui^="chart-"][data-color="3"] { --chart-series: #00897b !important; }
+  [data-ui^="chart-"]:is([data-color="4"], [data-color="error"]) { --chart-series: #d83a45 !important; }
+  [data-ui^="chart-"]:is([data-color="5"], [data-color="success"]) { --chart-series: #4a9a3a !important; }
+  [data-ui^="chart-"][data-color="6"] { --chart-series: #c2459a !important; }
+  [data-ui^="chart-"][data-color="info"] { --chart-series: #2f86d6 !important; }
+  [data-ui^="chart-"][data-color="warning"] { --chart-series: #d06000 !important; }
+  [data-ui^="chart-"][data-color="neutral"] { --chart-series: CanvasText !important; }
+  :is([data-ui="chart-grid"], [data-ui="chart-cursor"]) { forced-color-adjust: none !important; opacity: 1 !important; }
+  [data-ui="chart-grid"] { background: CanvasText !important; }
+  [data-ui="chart-grid"]:not([data-zero]) { opacity: 0.25 !important; }
+  [data-ui="chart-cursor"] { background: Highlight !important; }
+  [data-ui="chart-cursor"][data-shape="band"] { background: none !important; outline: 1px solid Highlight !important; }
 }

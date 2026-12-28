@@ -1,3 +1,4 @@
+import { chartColors } from "./chart-colors";
 import { reconnectAliases, type ThemeMode } from "./contrast";
 import type { ThemeInput, ThemeValue } from "./define-theme";
 import { accentColors, neutralColors, statusColors, type StatusName, type Surfaces } from "./roles";
@@ -15,6 +16,27 @@ export type TokenInput = Pick<
 export const valueFor = (mode: ThemeMode, value: ThemeValue): string =>
   typeof value === "string" ? value : value[mode === "light" ? 0 : 1];
 
+/** 역할 색은 기본 배경이 아니라 이 테마에서 실제로 놓일 배경을 보고 고른다. */
+function surfacesOf({ neutral, tokens }: TokenInput, mode: ThemeMode): Surfaces {
+  const own = Object.entries(tokens ?? {}).flatMap(([name, value]) => {
+    const color = value === undefined ? "" : valueFor(mode, value);
+    return name in BASE_COLORS[mode] && /^#[\da-f]{6}$/i.test(color) ? [[name, color.toLowerCase()]] : [];
+  });
+  return { ...BASE_COLORS[mode], ...(neutral !== undefined && neutralColors(mode, valueFor(mode, neutral))), ...Object.fromEntries(own) };
+}
+
+/** 같은 번호가 두 모드에서 같은 색조가 되도록 라이트와 다크를 함께 고른다. */
+function chartTokens(theme: TokenInput) {
+  const byMode = <T>(read: (mode: ThemeMode) => T) => ({ light: read("light"), dark: read("dark") });
+  return chartColors(
+    byMode((mode) => (theme.accent === undefined ? BASE_COLORS[mode]["--color-chart-1"] : valueFor(mode, theme.accent))),
+    byMode((mode) => {
+      const surfaces = surfacesOf(theme, mode);
+      return [surfaces["--color-bg-surface"], surfaces["--color-bg-page"]];
+    }),
+  );
+}
+
 /** 기준 색이나 단계 하나에서 만들어지는 토큰. 직접 적은 토큰과 별칭은 들어 있지 않다. */
 export function generatedTokens(theme: TokenInput, mode: ThemeMode): Map<string, string> {
   const generated = new Map<string, string>();
@@ -23,13 +45,9 @@ export function generatedTokens(theme: TokenInput, mode: ThemeMode): Map<string,
   };
   if (theme.neutral !== undefined) add(neutralColors(mode, valueFor(mode, theme.neutral)));
 
-  // 역할 색은 기본 배경이 아니라 이 테마에서 실제로 놓일 배경을 보고 고른다.
-  const own = Object.entries(theme.tokens ?? {}).flatMap(([name, value]) => {
-    const color = value === undefined ? "" : valueFor(mode, value);
-    return name in BASE_COLORS[mode] && /^#[\da-f]{6}$/i.test(color) ? [[name, color.toLowerCase()]] : [];
-  });
-  const surfaces: Surfaces = { ...BASE_COLORS[mode], ...Object.fromEntries(generated), ...Object.fromEntries(own) };
+  const surfaces = surfacesOf(theme, mode);
   if (theme.accent !== undefined) add(accentColors(mode, valueFor(mode, theme.accent), surfaces));
+  if (theme.accent !== undefined || theme.neutral !== undefined) add(chartTokens(theme)[mode]);
   for (const status of STATUSES) {
     // 배경이 물들면 회색 위에 놓이던 기본 상태 색이 어긋나 보이므로 같은 색을 새 배경에 맞춰 다시 만든다.
     const byDefault = status === "info" ? DEFAULT_INFO : BASE_COLORS.light[`--color-${status}`];

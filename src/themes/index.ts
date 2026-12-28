@@ -123,6 +123,15 @@ const doubleRule = (angle: string): [string, string] => {
 };
 const HIDDEN = { display: "none" };
 const SQUARE = { base: { borderRadius: "0" } };
+/** 차트의 면. 첫 계열은 채운 칸(█)이고 나머지는 줄과 점으로 찍어 색 말고도 구분된다. */
+const CHART_FILL = Object.fromEntries(
+  ([
+    [2, "repeating-linear-gradient(0deg, var(--chart-series) 0 2px, transparent 2px 4px)"],
+    [3, "repeating-conic-gradient(var(--chart-series) 0 25%, transparent 0 50%) 0 0 / 6px 6px"],
+    [4, "repeating-linear-gradient(90deg, var(--chart-series) 0 2px, transparent 2px 4px)"],
+    [6, "repeating-linear-gradient(0deg, var(--chart-series) 0 4px, transparent 4px 6px)"],
+  ] as const).map(([color, pattern]) => [`color:${color}`, { background: `${pattern}, color-mix(in srgb, var(--chart-series) 40%, transparent)` }]),
+);
 /** 떠 있는 상자의 그림자. 번지지 않는 네모를 오른쪽 아래로 민다. */
 const BLOCK_SHADOW: [string, string] = ["10px 10px 0 #00000026", "10px 10px 0 #ffb00026"];
 /** 호박색 단말기 화면(TUI). 크기가 하나인 고정폭 글자, 대괄호 버튼, 반전된 선택, 선 상자에 끼운 제목. 개발 도구와 로그 화면에 맞는다. */
@@ -157,6 +166,8 @@ export const terminal = defineTheme({
     "--shadow-control-src": "0 0 #0000",
     "--shadow-surface-src": "0 0 #0000",
     "--radius-level-meter": "0px",
+    "--chart-dot": "3px",
+    "--chart-line-width": "3px",
     // 글자 화면의 스크롤바. 채운 칸(█)이 점무늬(░) 위를 오간다.
     "--scrollbar-size": "12px",
     "--scrollbar-radius": "0",
@@ -295,6 +306,14 @@ export const terminal = defineTheme({
 
     progress: { base: { height: "1lh", borderRadius: "0", background: shade("var(--color-border-subtle)") } },
     "progress-bar": { base: { borderRadius: "0", backgroundColor: "var(--color-primary)" } },
+    // 막대는 한 칸씩 쌓이고 선은 한 칸씩 그어진다.
+    "chart-marks": { base: { animation: "ui-chart-in 360ms steps(8)" }, "type:pie": { animation: "ui-chart-sweep 480ms steps(12)" } },
+    "chart-bar": CHART_FILL,
+    "chart-slice": CHART_FILL,
+    "chart-swatch": { ...CHART_FILL, "shape:line": { background: "var(--chart-series)" } },
+    "chart-grid": { base: { opacity: "0.5" }, zero: { opacity: "1" } },
+    "chart-point": SQUARE,
+    "chart-tooltip": { base: { border: frame("1px solid") } },
     slider: { base: { ...SLIDER, ":disabled": SLIDER_OFF } },
     "range-slider": { base: SLIDER, disabled: SLIDER_OFF },
     skeleton: { base: { borderRadius: "0", background: shade("var(--color-border-subtle)") } },
