@@ -207,7 +207,7 @@ describe("테마가 바꾸는 움직임과 상태 표시", () => {
   /** 다음 버튼을 누르고 멈출 때까지 지나간 스크롤 위치. */
   async function slide(page, name) {
     const carousel = page.getByRole("region", { name });
-    const track = carousel.locator("> div").first();
+    const track = carousel.locator('[role="group"][tabindex="0"]');
     await track.evaluate((node) => {
       window.positions = [];
       node.addEventListener("scroll", () => window.positions.push(Math.round(node.scrollLeft)));

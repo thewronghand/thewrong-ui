@@ -14,6 +14,14 @@
 - `Kbd`의 글자가 칸의 위쪽으로 치우쳐 보이던 것을 고쳤다. 버튼 안에 넣는 `mini` 크기에서 두드러졌다. CSS `text-box`를 지원하지 않는 브라우저에서는 그대로 보인다.
 - `SearchBox`의 "완전일치" 토글이 아이콘을 바꾼 테마(`ink`, `carrot`, `terminal`, `rpg`)에서 키보드 포커스를 표시하지 않던 것을 고쳤다.
 - `Modal`, `Drawer`, `BottomSheet`, `AppShell`의 모바일 메뉴 안에서 연 `Menu`와 `ContextMenu`에서 ESC를 누르면 메뉴를 담은 창까지 닫히던 것을 고쳤다. 메뉴만 닫히고, 한 번 더 누르면 창이 닫힌다.
+- `Carousel`의 슬라이드 목록에 키보드로 포커스하면 선이 슬라이드에 가려 거의 보이지 않던 것을 고쳤다. 선을 슬라이드 위에 그리고, 사진 위에서도 보이게 안쪽에 바탕색 선을 겹친다.
+- 고대비 모드에서 입력칸의 오류가 평소와 똑같이 보이던 것을 고쳤다. `Input`, `Textarea`, `Select`, `MultiSelect`, `NumberInput`, `DateInput`, `Autocomplete`, `TagInput`, `SegmentedCodeInput`, `FileInput`, `CheckboxGroup`의 테두리가 겹줄로 바뀐다.
+- 고대비 모드에서 `Chip`과 `FileInput`에 마우스를 올리거나 `FileInput`에 파일을 끌어 오면 테두리가 강조색으로 바뀐다. 라벨을 윗선에 끼운 입력칸에서 선이 라벨을 가로지르던 것도 고쳤다.
+- 고대비 모드의 `terminal` 테마에서 고르지 않은 체크박스의 칸이 보이지 않던 것을 고쳤다.
+
+### 앱에서 바꿀 것
+
+- `Carousel`의 슬라이드를 담은 요소가 `data-ui="carousel"`의 바로 아래가 아니라 한 칸 안쪽에 있다. `> div`로 고르던 앱의 CSS만 `[data-ui="carousel"] [role="group"][tabindex="0"]`으로 고친다.
 
 ## 0.19.0
 

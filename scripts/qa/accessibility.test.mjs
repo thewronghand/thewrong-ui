@@ -15,6 +15,14 @@ const EXCEPTIONS = [
   },
 ];
 
+/** 페이지 안에서 찍은 PNG(base64)의 픽셀을 읽는 `readImage`. */
+const IMAGE_READER = `window.readImage = async (data) => {
+  const image = await createImageBitmap(await (await fetch("data:image/png;base64," + data)).blob());
+  const context = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height }).getContext("2d");
+  context.drawImage(image, 0, 0);
+  return context;
+};`;
+
 let fixture;
 
 beforeAll(async () => {
@@ -204,6 +212,55 @@ describe("키보드 포커스", () => {
   }, 120000);
 });
 
+// 화면이 조금이라도 바뀌었는지만 보면 슬라이드의 둥근 귀퉁이로 새어 나온 선도 통과한다. 네 변의 가운데에서 바뀐 픽셀의 대비를 잰다.
+it.each(engine === "webkit" ? ["none"] : ["none", "active"])("모든 테마에서 Carousel의 포커스 선이 슬라이드에 가리지 않는다 (forced-colors: %s)", async (forcedColors) => {
+  const page = await fixture.browser.newPage({ viewport: { width: 420, height: 200 }, reducedMotion: "reduce", forcedColors });
+  try {
+    await page.goto(`${fixture.base}tests/fixtures/examples.html?only=carousel`);
+    await page.waitForSelector("[data-ready]", { state: "attached" });
+    await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important }" });
+    await page.keyboard.press("Shift");
+    await page.addScriptTag({ content: IMAGE_READER });
+    const track = page.locator('[data-ui="carousel"] [role="group"][tabindex="0"]');
+    const hidden = [];
+    for (const theme of THEMES) for (const mode of ["light", "dark"]) {
+      await page.evaluate(([name, isDark]) => { document.documentElement.dataset.theme = name; document.documentElement.classList.toggle("dark", isDark); }, [theme, mode === "dark"]);
+      await track.blur();
+      const { x, y, width, height } = await track.boundingBox();
+      const before = await page.screenshot();
+      await track.focus();
+      const after = await page.screenshot();
+      const middle = { x: Math.round(x + width / 2), y: Math.round(y + height / 2) };
+      // 변마다 선이 걸치는 안팎 2px씩, 길이 10px.
+      const strips = {
+        위: [middle.x - 5, Math.round(y) - 2, 10, 4],
+        아래: [middle.x - 5, Math.round(y + height) - 2, 10, 4],
+        왼쪽: [Math.round(x) - 2, middle.y - 5, 4, 10],
+        오른쪽: [Math.round(x + width) - 2, middle.y - 5, 4, 10],
+      };
+      const clear = await page.evaluate(async ([images, strips]) => {
+        const [before, after] = await Promise.all(images.map(window.readImage));
+        const luminance = (pixels, index) => [0.2126, 0.7152, 0.0722].reduce((sum, weight, channel) => {
+          const value = pixels[index + channel] / 255;
+          return sum + weight * (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+        }, 0);
+        return Object.fromEntries(Object.entries(strips).map(([side, strip]) => {
+          const [old, next] = [before, after].map((context) => context.getImageData(...strip).data);
+          let count = 0;
+          for (let index = 0; index < old.length; index += 4) {
+            const [low, high] = [luminance(old, index), luminance(next, index)].sort((a, b) => a - b);
+            if ((high + 0.05) / (low + 0.05) >= 3) count += 1;
+          }
+          return [side, count];
+        }));
+      }, [[before, after].map((png) => png.toString("base64")), strips]);
+      // 40px 가운데 절반이면 굵기 2px의 선이 끊기지 않고 보인다.
+      for (const [side, count] of Object.entries(clear)) if (count < 20) hidden.push(`${theme} ${mode} ${side} ${count}`);
+    }
+    expect(hidden).toEqual([]);
+  } finally { await page.close(); }
+}, 60000);
+
 it("오류 상태의 입력칸은 모양마다 포커스를 표시한다", async () => {
   const page = await fixture.browser.newPage({ reducedMotion: "reduce" });
   try {
@@ -225,6 +282,53 @@ it("오류 상태의 입력칸은 모양마다 포커스를 표시한다", async
 
 // WebKit에는 고대비 모드가 없다.
 describe.skipIf(engine === "webkit")("고대비 모드", () => {
+  it("모든 테마에서 입력칸의 오류, Chip과 FileInput의 호버, 끌어다 놓는 중이 평소와 달라 보인다", async () => {
+    // 화면보다 긴 자리를 찍으면 Chromium이 고대비 모드를 끄므로 한 화면에 모두 놓는다.
+    const page = await fixture.browser.newPage({ viewport: { width: 1300, height: 2000 }, forcedColors: "active", reducedMotion: "reduce" });
+    try {
+      await page.goto(`${fixture.base}tests/fixtures/theme-states.html`);
+      await page.waitForSelector("[data-ready]");
+      await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important } [data-ready] { display: grid; grid-template-columns: repeat(3, 400px) }" });
+      await page.addScriptTag({ content: IMAGE_READER });
+      const at = (name, state) => `[data-case="${name}"] [data-state="${state}"]`;
+      const invalid = await page.locator('[data-state="오류"]').evaluateAll((nodes) => nodes.map((node) => node.parentElement.dataset.case));
+      expect(invalid.length).toBeGreaterThan(15);
+      await page.locator(`${at("file-input", "끌기")} [data-ui]`).first().dispatchEvent("dragenter");
+      await page.waitForSelector(`${at("file-input", "끌기")} [data-dragging]`);
+      const same = [];
+      for (const theme of THEMES) {
+        await page.evaluate((name) => { document.documentElement.dataset.theme = name; }, theme);
+        expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(2000);
+        const shots = {};
+        for (const [name, target] of [["평소", null], ["chip", at("chip", "호버")], ["file-input", at("file-input", "호버")]]) {
+          if (target) await page.locator(`${target} [data-ui]`).first().hover();
+          else await page.mouse.move(1299, 1999);
+          shots[name] = (await page.screenshot()).toString("base64");
+        }
+        const pairs = [
+          ...invalid.map((name) => [`${name} 오류`, ["평소", at(name, "평소")], ["평소", at(name, "오류")]]),
+          ["file-input 끌기", ["평소", at("file-input", "평소")], ["평소", at("file-input", "끌기")]],
+          ...["chip", "file-input"].map((name) => [`${name} 호버`, ["평소", at(name, "호버")], [name, at(name, "호버")]]),
+        ];
+        same.push(...await page.evaluate(async ([shots, pairs, theme]) => {
+          const images = Object.fromEntries(await Promise.all(Object.entries(shots).map(async ([name, data]) => [name, await window.readImage(data)])));
+          const read = ([shot, selector], { width, height }) => {
+            const { left, top } = document.querySelector(selector).getBoundingClientRect();
+            return images[shot].getImageData(Math.round(left), Math.round(top), Math.round(width), Math.round(height)).data;
+          };
+          return pairs.flatMap(([name, plain, changed]) => {
+            const size = document.querySelector(plain[1]).getBoundingClientRect();
+            const [before, after] = [read(plain, size), read(changed, size)];
+            let count = 0;
+            for (let index = 0; index < before.length; index += 4) if ([0, 1, 2].some((channel) => Math.abs(before[index + channel] - after[index + channel]) > 40)) count += 1;
+            return count < 30 ? [`${theme} ${name} ${count}`] : [];
+          });
+        }, [shots, pairs, theme]));
+      }
+      expect(same).toEqual([]);
+    } finally { await page.close(); }
+  }, 60000);
+
   it("그림으로 그린 테두리와 화살표 자리가 시스템 색을 따른다", async () => {
     const page = await openExamples({ forcedColors: "active" });
     try {
@@ -446,7 +550,7 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
     try {
       const hidden = [];
       await page.evaluate((dark) => document.documentElement.classList.toggle("dark", dark), isDark);
-      for (const theme of ["default", "rpg", "paper"]) {
+      for (const theme of ["default", "terminal", "rpg", "paper"]) {
         await page.evaluate((name) => { document.documentElement.dataset.theme = name; }, theme);
         for (const slot of ["checkbox", "checkbox-group-box", "table-checkbox", "switch"]) {
           // 일부만 고른 칸은 강조색으로 채워진다.
