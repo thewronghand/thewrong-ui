@@ -11,7 +11,8 @@ const STEPS = [1, 2, 2.5, 5, 10];
 export function niceScale(values: readonly number[], targetCount: number): Scale {
   let min = Math.min(...minMax(values));
   let max = Math.max(...minMax(values));
-  if (min === max) {
+  // 0.1 + 0.2와 0.3처럼 계산 오차만큼만 다른 값은 같은 값으로 본다.
+  if (max - min <= Math.max(Math.abs(min), Math.abs(max)) * 1e-12) {
     if (min === 0) max = 1;
     else [min, max] = [Math.min(0, min), Math.max(0, max)];
   }
@@ -21,9 +22,11 @@ export function niceScale(values: readonly number[], targetCount: number): Scale
   // 사람 수처럼 정수만 있는 값에 0.5나 2.5 눈금을 긋지 않는다.
   if (!Number.isInteger(step) && values.every(Number.isInteger)) step = step < 1 ? 1 : step * 2;
 
+  // 2.5처럼 한 자리 더 쓰는 간격까지 담는다.
+  const digits = 1 - Math.floor(Math.log10(step));
   const first = Math.floor(min / step + 1e-9);
   const last = Math.ceil(max / step - 1e-9);
-  const ticks = Array.from({ length: last - first + 1 }, (_, index) => clean((first + index) * step));
+  const ticks = Array.from({ length: last - first + 1 }, (_, index) => toDecimals((first + index) * step, digits));
   return { min: ticks[0]!, max: ticks[ticks.length - 1]!, ticks };
 }
 
@@ -39,8 +42,16 @@ export function minMax(values: readonly number[]): [min: number, max: number] {
   return [min, max];
 }
 
-/** 0.1 + 0.2 같은 꼬리를 지운다. */
-export const clean = (value: number) => Number(value.toPrecision(12)) || 0;
+const toDecimals = (value: number, digits: number) => Number(value.toFixed(Math.min(100, Math.max(0, digits)))) || 0;
+
+/** 소수 자릿수. 1e-9처럼 적히는 수도 센다. */
+function countDecimals(value: number): number {
+  const [digits = "", exponent = "0"] = String(value).split("e");
+  return Math.max(0, (digits.split(".")[1] ?? "").length - Number(exponent));
+}
+
+/** 합. 0.1 + 0.2 같은 꼬리가 남지 않게, 더한 수들의 소수 자리까지만 남긴다. */
+export const sum = (values: readonly number[]) => toDecimals(values.reduce((total, value) => total + value, 0), Math.max(0, ...values.map(countDecimals)));
 
 /** 축에서의 자리(0~100). */
 export const toPercent = (scale: Scale, value: number) => ((value - scale.min) / (scale.max - scale.min)) * 100;

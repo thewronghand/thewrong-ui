@@ -2,19 +2,24 @@ import { memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties,
 
 import { slot } from "@/components/_shared/slot";
 import { useClickOutside } from "@/hooks/useClickOutside";
+import { Portal } from "@/lib/Portal";
 import { cn } from "@/lib/utils";
 
 import { AxisLabels, longestTexts, Sizer } from "./AxisLabels";
 import { Legend, Swatch } from "./Legend";
 import { toPercent, type Scale } from "./scale";
 import { colorName, markStyle, type SeriesValues } from "./series";
+import { useSize } from "./use-plot";
 
 interface AxisFrameProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "aria-label"> {
   rootRef: Ref<HTMLDivElement>;
   label: string;
   type: "bar" | "line";
   isHorizontal?: boolean;
-  height: number | string;
+  /** 비우면 `minPlotHeight`에 범례와 축을 더한 만큼 높아진다. */
+  height?: number | string;
+  /** 범례와 축을 뺀 그림의 가장 작은 높이(px). */
+  minPlotHeight?: number;
   /** 칸 이름. */
   categories: readonly string[];
   series: readonly SeriesValues[];
@@ -33,6 +38,8 @@ interface AxisFrameProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"
 const formatOrEmpty = (value: number | null | undefined, formatValue: (value: number) => string) => (value == null ? "–" : formatValue(value));
 const FORWARD = ["ArrowRight", "ArrowDown"];
 const BACKWARD = ["ArrowLeft", "ArrowUp"];
+/** 세로로 늘어놓은 이름 한 줄의 높이(px). */
+const NAME = 16;
 
 /** 막대와 선 차트가 함께 쓰는 틀. 범례, 축, 눈금선, 짚은 칸의 값, 스크린리더용 표를 그린다. */
 export function AxisFrame({
@@ -41,6 +48,7 @@ export function AxisFrame({
   type,
   isHorizontal = false,
   height,
+  minPlotHeight = 0,
   categories,
   series,
   scale,
@@ -56,6 +64,7 @@ export function AxisFrame({
 }: AxisFrameProps) {
   const [active, setActive] = useState<{ index: number; by: "pointer" | "touch" | "keyboard" } | null>(null);
   const area = useRef<HTMLDivElement>(null);
+  const axis = useSize<HTMLDivElement>();
   const clear = () => setActive(null);
   useClickOutside(area, clear, active?.by === "touch");
   // 짚어서 연 값은 포커스가 다른 곳에 있어도 ESC로 닫는다.
@@ -103,18 +112,20 @@ export function AxisFrame({
   const read = (value: number | null | undefined) => formatOrEmpty(value, formatValue);
   const ticks = scale.ticks.map(formatTick);
   const names = isHorizontal ? categories : ticks;
+  // 줄이 이름보다 좁으면 일정한 간격으로 솎는다.
+  const nameStep = axis.height === 0 ? 1 : Math.max(1, Math.ceil((NAME * count) / axis.height));
 
   return (
     <div {...slot("chart", { type })} {...props} ref={rootRef} className={cn("relative flex w-full min-w-0 flex-col text-xs text-fg-muted", className)} style={{ height, ...style }}>
       {series.length > 1 && <Legend series={series} shape={isBand ? "square" : "line"} />}
       <div
-        className="grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] gap-x-2"
-        style={{ paddingTop: headroom?.top ?? 8 }}
+        className="grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)] gap-x-2"
+        style={{ paddingTop: headroom?.top ?? 8, gridTemplateRows: `minmax(${minPlotHeight}px, 1fr) auto` }}
       >
-        <div aria-hidden="true" {...slot("chart-axis")} className="relative max-w-32 tabular-nums" style={{ marginBottom: headroom?.bottom }}>
+        <div ref={axis.ref} aria-hidden="true" {...slot("chart-axis")} className="relative max-w-32 tabular-nums" style={{ marginBottom: headroom?.bottom }}>
           <Sizer texts={longestTexts(names)} className="h-0 max-w-32 overflow-hidden" />
           {isHorizontal
-            ? categories.map((name, row) => (
+            ? categories.map((name, row) => row % nameStep === 0 && (
                 <span key={row} className="absolute right-0 max-w-full -translate-y-1/2 truncate leading-none py-0.5" style={{ top: `${center(row) * 100}%` }}>
                   {name}
                 </span>
@@ -242,32 +253,55 @@ interface TooltipProps {
   children: ReactNode;
 }
 
-/** 짚은 칸을 가리지 않게 옆에 둔다. 가로 막대는 아래나 위에 둔다. 자리가 모자라면 차트를 벗어나지 않는 데까지만 민다. */
-function Tooltip({ area, center, half, isHorizontal, children }: TooltipProps) {
+/** 칸과 툴팁 사이, 화면 끝과 툴팁 사이(px). */
+const GAP = 8;
+
+/**
+ * 짚은 칸을 가리지 않게 옆에 둔다. 가로 막대는 아래나 위에 둔다. 자리가 모자라면 화면을 벗어나지 않는 데까지만 민다.
+ * 대화상자나 카드가 넘친 것을 잘라도 보이게 차트 밖에 그린다. 스크린리더에는 표와 라이브 영역이 읽어 준다.
+ */
+function TooltipContent({ area, center, half, isHorizontal, children }: TooltipProps) {
   const ref = useRef<HTMLDivElement>(null);
   // 내용과 차트의 크기에 따라 자리가 달라지므로 그릴 때마다 잰다.
   useLayoutEffect(() => {
-    const [tooltip, plot] = [ref.current, area.current];
-    const chart = plot?.closest<HTMLElement>("[data-ui=chart]");
-    if (!tooltip || !plot || !chart) return;
-    const cell = plot.offsetParent as HTMLElement;
-    const before = { left: cell.offsetLeft + plot.offsetLeft, top: cell.offsetTop + plot.offsetTop };
-    const length = isHorizontal ? plot.offsetHeight : plot.offsetWidth;
-    const size = isHorizontal ? tooltip.offsetHeight : tooltip.offsetWidth;
-    const gap = isHorizontal ? 4 : 8;
-    const [start, end] = [(center - half) * length - gap - size, (center + half) * length + gap];
-    const [left, top] = isHorizontal
-      ? [Math.min(8, chart.offsetWidth - before.left - tooltip.offsetWidth), center > 0.5 && start >= -before.top ? start : end]
-      : [Math.max(-before.left, Math.min(center > 0.5 ? start : end, chart.offsetWidth - before.left - size)), 0];
-    Object.assign(tooltip.style, { left: `${left}px`, top: `${top}px` });
+    const place = () => {
+      const [tooltip, plot] = [ref.current, area.current?.getBoundingClientRect()];
+      if (!tooltip || !plot) return;
+      const { offsetWidth: width, offsetHeight: height } = tooltip;
+      const [from, length, size, screen] = isHorizontal ? [plot.top, plot.height, height, window.innerHeight] : [plot.left, plot.width, width, window.innerWidth];
+      const [before, after] = [from + (center - half) * length - GAP - size, from + (center + half) * length + GAP];
+      const [fitsBefore, fitsAfter] = [before >= GAP, after + size <= screen - GAP];
+      const main = fitsBefore && (center > 0.5 || !fitsAfter) ? before : after;
+      const inside = (value: number, own: number, limit: number) => Math.max(GAP, Math.min(value, limit - own - GAP));
+      tooltip.style.left = `${inside(isHorizontal ? plot.left + GAP : main, width, window.innerWidth)}px`;
+      tooltip.style.top = `${inside(isHorizontal ? main : plot.top, height, window.innerHeight)}px`;
+      // 차트가 화면 밖으로 밀려나면 화면 끝에 홀로 남지 않게 숨긴다.
+      tooltip.style.visibility = plot.bottom < 0 || plot.top > window.innerHeight ? "hidden" : "";
+    };
+    place();
+    window.addEventListener("scroll", place, true);
+    window.addEventListener("resize", place);
+    return () => {
+      window.removeEventListener("scroll", place, true);
+      window.removeEventListener("resize", place);
+    };
   });
   return (
     <div
       ref={ref}
+      aria-hidden="true"
       {...slot("chart-tooltip")}
-      className="ui-motion-fade pointer-events-none absolute z-10 w-max max-w-64 rounded-control-mini border border-border-subtle bg-bg-surface px-2.5 py-2 text-fg-default shadow-tooltip"
+      className="ui-motion-fade z-floating pointer-events-none fixed left-0 top-0 w-max max-w-[min(16rem,calc(100vw-1rem))] rounded-control-mini border border-border-subtle bg-bg-surface px-2.5 py-2 text-xs text-fg-default shadow-tooltip"
     >
       {children}
     </div>
+  );
+}
+
+function Tooltip(props: TooltipProps) {
+  return (
+    <Portal>
+      <TooltipContent {...props} />
+    </Portal>
   );
 }

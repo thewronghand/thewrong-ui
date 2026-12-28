@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatPercent, niceScale, pickLabels, toNumber } from "./scale";
+import { formatPercent, niceScale, pickLabels, sum, toNumber } from "./scale";
 
 describe("niceScale", () => {
   it.each([
@@ -24,8 +24,12 @@ describe("niceScale", () => {
     expect(niceScale([-80], 4).max).toBe(0);
   });
 
+  it.each([[[0.1 + 0.2, 0.3]], [[33.3 * 3, 99.9]], [[-0.3, -0.1 - 0.2]]])("계산 오차만큼만 다른 %j는 같은 값으로 본다", (values) => {
+    expect(niceScale(values, 4)).toEqual(niceScale(values.slice(1), 4));
+  });
+
   it("아주 작거나 큰 값, 아주 많은 값도 모두 축 안에 둔다", () => {
-    for (const values of [[1e-9, 3e-9], [2e15, 9e15], [1, 1.0000001], Array.from({ length: 200_000 }, (_, index) => index)]) {
+    for (const values of [[1e-9, 3e-9], [2e15, 9e15], [1, 1.0000001], [1234567890123, 1234567890129], Array.from({ length: 200_000 }, (_, index) => index)]) {
       const { min, max, ticks } = niceScale(values, 5);
       expect(min).toBeLessThanOrEqual(values[0]!);
       expect(max).toBeGreaterThanOrEqual(values[values.length - 1]!);
@@ -33,6 +37,19 @@ describe("niceScale", () => {
       expect(ticks.length).toBeLessThanOrEqual(8);
     }
   });
+});
+
+it.each([
+  [[0.1, 0.2], 0.3],
+  [[1.1, 2.2, 0.05], 3.35],
+  [[1234567890123], 1234567890123],
+  [[1234567890123, 0.5], 1234567890123.5],
+  [[9007199254740990, 1], 9007199254740991],
+  [[1e-9, 2e-9], 3e-9],
+  [[-0.1, -0.2], -0.3],
+  [[1e21, 1e21], 2e21],
+])("%j의 합은 %d이다", (values, total) => {
+  expect(sum(values)).toBe(total);
 });
 
 it("숫자가 아니면 빈 값으로 본다", () => {

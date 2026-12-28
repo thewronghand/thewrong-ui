@@ -22,17 +22,18 @@ async function withSection(name, run, options = {}) {
     await page.close();
   }
 }
-const tooltip = (scope) => scope.locator("[data-ui=chart-tooltip]");
+/** 툴팁은 차트 밖(document.body)에 그린다. */
+const tooltip = (page) => page.locator("[data-ui=chart-tooltip]");
 
 describe("값 읽기", () => {
   it("짚은 칸의 모든 계열을 보이고 벗어나면 닫는다", () => withSection("막대", async (section, page) => {
     const box = await section.getByRole("img").boundingBox();
     await page.mouse.move(box.x + box.width * 0.3, box.y + 50);
-    await expect.poll(() => tooltip(section).innerText()).toMatch(/2월\s+매출\s+1,380\s+비용\s+940/);
+    await expect.poll(() => tooltip(page).innerText()).toMatch(/2월\s+매출\s+1,380\s+비용\s+940/);
     await page.mouse.move(box.x + box.width * 0.99, box.y + 50);
-    await expect.poll(() => tooltip(section).innerText()).toMatch(/4월\s+매출\s+1,590\s+비용\s+–/);
+    await expect.poll(() => tooltip(page).innerText()).toMatch(/4월\s+매출\s+1,590\s+비용\s+–/);
     await page.mouse.move(5, 5);
-    await expect.poll(() => tooltip(section).count()).toBe(0);
+    await expect.poll(() => tooltip(page).count()).toBe(0);
   }));
 
   it("방향키, Home, End로 옮기고 스크린리더에 읽어 준다", () => withSection("선", async (section, page) => {
@@ -44,7 +45,7 @@ describe("값 읽기", () => {
       await expect.poll(() => live.textContent()).toBe(text);
     }
     await page.keyboard.press("Escape");
-    await expect.poll(() => tooltip(section).count()).toBe(0);
+    await expect.poll(() => tooltip(page).count()).toBe(0);
   }));
 
   it("같은 값을 표로도 담는다", () => withSection("막대", async (section) => {
@@ -70,39 +71,62 @@ describe("값 읽기", () => {
     const box = await section.getByRole("img").boundingBox();
     await page.touchscreen.tap(box.x + box.width * 0.6, box.y + 60);
     await page.waitForTimeout(100);
-    expect(await tooltip(section).innerText()).toContain("3월");
+    expect(await tooltip(page).innerText()).toContain("3월");
     await page.touchscreen.tap(5, 5);
-    await expect.poll(() => tooltip(section).count()).toBe(0);
+    await expect.poll(() => tooltip(page).count()).toBe(0);
   }, { hasTouch: true }));
 });
 
 describe("툴팁의 자리", () => {
-  it.each(["한 칸", "세 칸", "한 줄"])("%s에서도 차트의 왼쪽, 오른쪽, 위로 넘치지 않는다", (name) => withSection(name, async (section, page) => {
+  /** 짚은 툴팁이 화면 안에 있고, 자르는 상자에 가리지 않는다. */
+  const expectVisible = async (page) => {
+    await tooltip(page).waitFor();
+    await expect.poll(() => tooltip(page).evaluate((element) => {
+      const { left, right, top, bottom } = element.getBoundingClientRect();
+      element.style.pointerEvents = "auto";
+      const corners = [[left + 6, top + 6], [right - 6, top + 6], [left + 6, bottom - 6], [right - 6, bottom - 6]];
+      const isOnTop = corners.every(([x, y]) => element.contains(document.elementFromPoint(x, y)));
+      element.style.pointerEvents = "";
+      return isOnTop && left >= 0 && top >= 0 && right <= window.innerWidth && bottom <= window.innerHeight;
+    })).toBe(true);
+  };
+
+  it.each(["한 칸", "세 칸", "한 줄", "긴 이름"])("%s인 차트가 좁은 화면에 있어도 모두 보인다", (name) => withSection(name, async (section, page) => {
+    await section.scrollIntoViewIfNeeded();
     const plot = await section.getByRole("img").boundingBox();
-    const chart = await section.locator("[data-ui=chart]").boundingBox();
-    await page.mouse.move(plot.x + plot.width / 2, plot.y + plot.height / 2);
-    await tooltip(section).waitFor();
-    const box = await tooltip(section).boundingBox();
-    expect(box.x).toBeGreaterThanOrEqual(chart.x - 0.5);
-    expect(box.x + box.width).toBeLessThanOrEqual(chart.x + chart.width + 0.5);
-    expect(box.y).toBeGreaterThanOrEqual(chart.y - 0.5);
-  }));
+    for (const at of [0.1, 0.5, 0.9]) {
+      await page.mouse.move(plot.x + plot.width * at, plot.y + plot.height * at);
+      await expectVisible(page);
+    }
+  }, { viewport: { width: 300, height: 400 } }));
+
+  it("넘친 것을 자르는 대화상자 안에서도 모든 줄의 값이 보인다", () => withSection("대화상자", async (section, page) => {
+    await section.getByRole("button", { name: "열기" }).click();
+    const chart = page.getByRole("dialog").getByRole("img", { name: "대화상자 안 구성" });
+    await chart.scrollIntoViewIfNeeded();
+    for (const at of [0.25, 0.75]) {
+      const plot = await chart.boundingBox();
+      await page.mouse.move(plot.x + 40, plot.y + plot.height * at);
+      await expect.poll(() => tooltip(page).innerText()).toContain(at < 0.5 ? "1번째" : "2번째");
+      await expectVisible(page);
+    }
+  }, { viewport: { width: 700, height: 700 } }));
 
   it("자리가 있으면 짚은 막대를 가리지 않는다", () => withSection("막대", async (section, page) => {
     const plot = await section.getByRole("img").boundingBox();
     for (const at of [0.1, 0.4, 0.6, 0.9]) {
       await page.mouse.move(plot.x + plot.width * at, plot.y + 50);
-      await tooltip(section).waitFor();
-      const [box, band] = await Promise.all([tooltip(section).boundingBox(), section.locator("[data-ui=chart-cursor]").boundingBox()]);
+      await tooltip(page).waitFor();
+      const [box, band] = await Promise.all([tooltip(page).boundingBox(), section.locator("[data-ui=chart-cursor]").boundingBox()]);
       expect(box.x >= band.x + band.width || box.x + box.width <= band.x).toBe(true);
     }
   }));
 
   it("마우스로 연 값은 포커스가 다른 곳에 있어도 ESC로 닫힌다", () => withSection("막대", async (section, page) => {
     await section.getByRole("img").hover();
-    await tooltip(section).waitFor();
+    await tooltip(page).waitFor();
     await page.keyboard.press("Escape");
-    await expect.poll(() => tooltip(section).count()).toBe(0);
+    await expect.poll(() => tooltip(page).count()).toBe(0);
   }));
 });
 
@@ -131,6 +155,28 @@ describe("그림", () => {
 
   it("소수를 쌓은 합에 꼬리가 없다", () => withSection("소수의 합", async (section) => {
     expect(await section.locator("[data-ui=chart-value]").allInnerTexts()).toEqual(["0.3", "3.3"]);
+  }));
+
+  it("13자리 정수도 막대 위에 그대로 적고, 합이 0이면 0을 적는다", () => withSection("큰 수", async (section) => {
+    expect(await section.locator("[data-ui=chart-value]").allInnerTexts()).toEqual(["1,234,567,890,123", "2,345,678,901,240", "0"]);
+  }));
+
+  it("계산 오차만큼만 다른 값도 선으로 그린다", () => withSection("거의 같은 값", async (section) => {
+    expect(await section.locator("[data-ui=chart-line]").getAttribute("d")).toMatch(/^M[\d.]+ [\d.]+(L[\d.]+ [\d.]+){2}$/);
+    expect(await section.locator("[data-ui=chart-grid]").count()).toBeGreaterThan(2);
+  }));
+
+  it("범례가 여러 줄로 접혀도 가로 막대의 높이가 줄지 않는다", () => withSection("접힌 범례", async (section) => {
+    expect((await section.locator("[data-ui=chart-legend]").boundingBox()).height).toBeGreaterThan(40);
+    expect((await section.getByRole("img").boundingBox()).height).toBeGreaterThanOrEqual(32);
+    const [chart, area] = await Promise.all([section.locator("[data-ui=chart]").boundingBox(), section.boundingBox()]);
+    expect(chart.height).toBeCloseTo(area.height, 0);
+  }));
+
+  it("줄보다 낮은 가로 막대에서 이름이 겹치지 않는다", () => withSection("낮은 가로 막대", async (section) => {
+    const names = await section.locator("[data-ui=chart-axis]").first().locator("span.absolute").evaluateAll((spans) => spans.map((span) => span.getBoundingClientRect()).map(({ top, bottom }) => ({ top, bottom })));
+    expect(names.length).toBeGreaterThan(4);
+    names.slice(1).forEach(({ top }, index) => expect(top).toBeGreaterThanOrEqual(names[index].bottom - 0.5));
   }));
 
   const boxes = (section) => section.locator("[data-ui=chart-bar]").evaluateAll((bars) => bars.map((bar) => {
@@ -180,9 +226,9 @@ describe("그림", () => {
     await section.getByRole("button").click();
     await section.getByRole("img").focus();
     await page.keyboard.press("End");
-    await expect.poll(() => tooltip(section).innerText()).toContain("4월");
+    await expect.poll(() => tooltip(page).innerText()).toContain("4월");
     await section.getByRole("button").evaluate((button) => button.click());
-    await expect.poll(() => tooltip(section).count()).toBe(0);
+    await expect.poll(() => tooltip(page).count()).toBe(0);
     expect(await section.getByRole("table").getByRole("row").count()).toBe(3);
   }));
 

@@ -7,7 +7,7 @@ import { useMessages } from "@/locale/context";
 import { AxisFrame } from "./AxisFrame";
 import { longestTexts, Sizer } from "./AxisLabels";
 import { EmptyChart } from "./EmptyChart";
-import { clean, niceScale, toPercent, type Scale } from "./scale";
+import { niceScale, sum, toPercent, type Scale } from "./scale";
 import { colorName, formatNumber, markStyle, presentValues, readSeries, type SeriesValues } from "./series";
 import type { AxisChartProps, ChartColor } from "./types";
 import { useSize } from "./use-plot";
@@ -76,9 +76,8 @@ function Bar({ segment: { color, from, to, isEnd }, scale, isHorizontal }: { seg
   );
 }
 
-/** 이름을 모두 읽을 수 있는 막대 한 줄의 높이와 축의 높이(px). */
+/** 이름을 모두 읽을 수 있는 막대 한 줄의 높이(px). */
 const ROW = 32;
-const AXIS = 36;
 /** 가로 막대에서 값의 자리를 빼고도 남아야 하는 폭(px). 이보다 좁으면 값을 적지 않는다. */
 const MIN_WIDTH = 96;
 
@@ -106,7 +105,6 @@ function BarChartInner<T>(
   const isHorizontal = orientation === "horizontal";
   const rows = readSeries(data, series);
   const barsPerRow = isStacked ? 1 : Math.max(1, series.length);
-  const box = height ?? (isHorizontal ? data.length * Math.max(ROW, barsPerRow * 14 + 12) + AXIS + (series.length > 1 ? 24 : 0) : 240);
 
   if (presentValues(rows).length === 0)
     return <EmptyChart {...props} aria-label={label} rootRef={ref} type="bar" height={height ?? 240}>{emptyMessage ?? messages.noData}</EmptyChart>;
@@ -116,9 +114,10 @@ function BarChartInner<T>(
   const hasNegative = ends.some((end) => end < 0);
 
   // 양쪽으로 쌓은 막대는 끝이 둘이라 합을 적을 자리가 없다.
-  const totals = bars.map(([segments = []]) => {
-    const isMixed = segments.some(({ to }) => to > 0) && segments.some(({ to }) => to < 0);
-    return segments.length === 0 || isMixed ? null : clean(segments.reduce((sum, { to, from }) => sum + to - from, 0));
+  const totals = data.map((_, index) => {
+    const values = rows.map((row) => row.values[index]).filter((value) => value != null);
+    const isMixed = values.some((value) => value > 0) && values.some((value) => value < 0);
+    return values.length === 0 || isMixed ? null : sum(values);
   });
   const texts = hasValues && barsPerRow === 1 ? totals.map((total) => (total === null ? null : formatValue(total))) : [];
   const band = (isHorizontal ? plot.height : plot.width) / data.length;
@@ -140,7 +139,8 @@ function BarChartInner<T>(
       label={label}
       type="bar"
       isHorizontal={isHorizontal}
-      height={box}
+      height={height ?? (isHorizontal ? undefined : 240)}
+      minPlotHeight={height === undefined && isHorizontal ? data.length * Math.max(ROW, barsPerRow * 14 + 12) : undefined}
       categories={data.map((row) => String(row[category] ?? ""))}
       series={rows}
       scale={scale}

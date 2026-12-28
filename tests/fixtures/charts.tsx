@@ -36,6 +36,7 @@ function InModal() {
       <button type="button" onClick={() => setOpen(true)}>열기</button>
       <Modal open={open} onOpenChange={setOpen} title="매출">
         <LineChart aria-label="대화상자 안 매출" data={DATA} category="month" series={SERIES} />
+        <BarChart aria-label="대화상자 안 구성" data={sixOf(2)} category="name" series={SIX} orientation="horizontal" isStacked />
       </Modal>
     </section>
   );
@@ -60,6 +61,11 @@ createRoot(document.getElementById("root")!).render(
     <section aria-label="세 칸" style={{ width: 240 }}><BarChart aria-label="세 칸" data={sixOf(3)} category="name" series={SIX} /></section>
     <section aria-label="한 줄" style={{ width: 240 }}><BarChart aria-label="한 줄" data={sixOf(1)} category="name" series={SIX} orientation="horizontal" isStacked /></section>
     <section aria-label="소수의 합"><BarChart aria-label="소수의 합" data={[{ name: "가", a: 0.1, b: 0.2 }, { name: "나", a: 1.1, b: 2.2 }]} category="name" series={[{ key: "a", label: "A" }, { key: "b", label: "B" }]} isStacked hasValues /></section>
+    <section aria-label="긴 이름" style={{ width: 200, marginLeft: -24 }}><BarChart aria-label="긴 이름" data={sixOf(1).map((row): Record<string, string | number> => ({ ...row, name: "이번 분기에 새로 들어온 고객이 처음으로 남긴 문의" }))} category="name" series={SIX} orientation="horizontal" isStacked /></section>
+    <section aria-label="큰 수"><BarChart aria-label="큰 수" data={[{ name: "2025", a: 1234567890123, b: 0 }, { name: "2026", a: 2345678901239, b: 1 }, { name: "2027", a: 0, b: 0 }]} category="name" series={[{ key: "a", label: "A" }, { key: "b", label: "B" }]} orientation="horizontal" isStacked hasValues /></section>
+    <section aria-label="거의 같은 값"><LineChart aria-label="거의 같은 값" data={[{ name: "가", a: 0.1 + 0.2 }, { name: "나", a: 0.3 }, { name: "다", a: 0.3 }]} category="name" series={[{ key: "a", label: "A" }]} /></section>
+    <section aria-label="접힌 범례" style={{ width: 280 }}><BarChart aria-label="접힌 범례" data={sixOf(1)} category="name" series={SIX.map((item) => ({ ...item, label: `${item.label}으로 끝낸 작업` }))} orientation="horizontal" isStacked /></section>
+    <section aria-label="낮은 가로 막대"><BarChart aria-label="낮은 가로 막대" data={sixOf(20)} category="name" series={SIX.slice(0, 1)} orientation="horizontal" height={200} /></section>
     <Growing />
     <InModal />
   </main>,
