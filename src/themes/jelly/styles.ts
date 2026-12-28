@@ -3,7 +3,10 @@ import type { StyleRule, ThemeInput } from "@/theme";
 import { CHOSEN, ERROR, FG, LINE, PRIMARY, SOFT, SURFACE, tint, type Pair } from "./colors";
 import { REST } from "./drops";
 
-/** 움직이지 않는 모양: 면, 반경, 여백. 상태를 나타내지 않는 선은 지우거나 옅게 둔다. */
+/**
+ * 움직이지 않는 모양: 면, 반경, 여백. 상태를 나타내지 않는 선은 지우거나 옅게 둔다.
+ * 테두리 없이 회색 면만으로 보이는 것은 표면색이 아니라 투명에 섞는다. 표면색에 섞으면 옅은 카드 위에서 카드와 같은 색이 된다.
+ */
 
 /** 메뉴처럼 화면 가까이에 뜨는 패널. */
 const PANEL_SHADOW: Pair = [`0 0 0 1px ${tint(FG, 5)}, 0 14px 36px -10px #3a16202e, 0 2px 6px #3a16200d`, "0 0 0 1px #ffffff0f, 0 16px 36px -10px #00000080"];
@@ -33,10 +36,15 @@ const BUTTON = {
   "variant:tertiary appearance:transparent": pressable(FG, [6, 12], undefined, STRONG),
   "variant:danger appearance:transparent": pressable(ERROR, [12, 22], undefined, STRONG_ERROR),
   "appearance:filled": { fontWeight: "600", ":disabled": { backgroundColor: tint(FG, 4) } },
-  "variant:secondary appearance:filled": { backgroundColor: tint(PRIMARY, 26), ...pressable(PRIMARY, [40, 54], undefined, ["var(--color-primary-fg)", FG]) },
+  "variant:secondary appearance:filled": {
+    backgroundColor: tint(PRIMARY, 26),
+    // 어두운 화면에서는 분홍이 밝아 많이 섞으면 밝은 글자가 묻힌다.
+    ":hover": { backgroundColor: [tint(PRIMARY, 40), tint(PRIMARY, 35)], color: ["var(--color-primary-fg)", FG] },
+    ":active": { backgroundColor: [tint(PRIMARY, 54), tint(PRIMARY, 44)], color: ["var(--color-primary-fg)", FG] },
+  },
   "variant:tertiary appearance:filled": { backgroundColor: tint(FG, 7), color: FG, ...pressable(FG, [13, 19]) },
   "variant:danger appearance:filled": { backgroundColor: tint(ERROR, 14), color: "var(--color-error-fg)", ...pressable(ERROR, [22, 30], undefined, STRONG_ERROR) },
-};
+} as const;
 /** 읽는 것을 담는 면. 바탕이 짙어진 만큼 안에서 마우스를 올린 칸도 더 짙게 한다. */
 const SOFT_FACE: Record<string, Pair> = { "--color-bg-faint": SOFT, "--color-bg-subtle": ["#ebe2e3", "#3f3639"] };
 /** 고른 항목. 옆에 붙는 옅은 글도 분홍 위에서 읽히게 진하게 한다. */
@@ -53,7 +61,7 @@ export const STYLES: ThemeInput["components"] = {
   button: BUTTON,
   "icon-button": BUTTON,
   rating: { base: { "--color-warning": PRIMARY, "--color-border-default": tint(FG, 18) } },
-  "segmented-control": { base: { borderColor: "transparent", backgroundColor: tint(FG, 7, SURFACE) } },
+  "segmented-control": { base: { borderColor: "transparent", backgroundColor: tint(FG, 7) } },
   // 표시는 컨트롤 전체를 덮고 고른 칸만 남겨 그린다(pick.ts). 단색으로 적으면 axe가 오려 낸 것을 모르고 나머지 칸의 글자까지 이 색 위에 있다고 잰다.
   "segmented-control-indicator": { base: { background: `linear-gradient(${PRIMARY}, ${PRIMARY})` } },
   "segmented-control-option": { base: { ":checked": { color: "var(--color-fg-on-primary)" } } },
@@ -66,7 +74,7 @@ export const STYLES: ThemeInput["components"] = {
   "menu-item": item,
   "menu-separator": { base: { margin: "6px 12px" } },
   select: {
-    "variant:box": { borderColor: "transparent", backgroundColor: tint(FG, 7, SURFACE), fontWeight: "500", ":focus-visible": { borderColor: "var(--color-focus-primary)", boxShadow: "0 0 0 1px var(--color-focus-primary)" } },
+    "variant:box": { borderColor: "transparent", backgroundColor: tint(FG, 7), "--color-fg-subtle": tint(FG, 78), fontWeight: "500", ":focus-visible": { borderColor: "var(--color-focus-primary)", boxShadow: "0 0 0 1px var(--color-focus-primary)" } },
     "variant:box open": { backgroundColor: tint(PRIMARY, 34, SURFACE) },
     "variant:box invalid": { borderColor: ERROR },
   },
@@ -140,7 +148,7 @@ export const STYLES: ThemeInput["components"] = {
   "stepper-marker": {
     "status:completed": { borderColor: "transparent", backgroundColor: tint(PRIMARY, 40, SURFACE), color: FG },
     "status:current": { borderColor: "transparent" },
-    "status:pending": { borderColor: "transparent", backgroundColor: tint(FG, 7, SURFACE) },
+    "status:pending": { borderColor: "transparent", backgroundColor: tint(FG, 7) },
     "status:skipped": { borderColor: tint(FG, 55) },
     "status:skipped-pending": { borderColor: tint(FG, 55) },
   },
@@ -166,7 +174,7 @@ export const STYLES: ThemeInput["components"] = {
     disabled: { borderColor: tint(FG, 10), backgroundColor: tint(FG, 5) },
     dragging: { borderColor: LINE, backgroundColor: tint(PRIMARY, 34, SURFACE) },
   },
-  "file-input-item": { base: { borderColor: "transparent", borderRadius: "14px", backgroundColor: tint(FG, 5) } },
+  "file-input-item": { base: { borderColor: "transparent", borderRadius: "14px", backgroundColor: tint(FG, 5), "--color-bg-subtle": tint(FG, 10) } },
   spinner: { base: { color: LINE } },
   skeleton: { base: { borderRadius: "10px" } },
 
@@ -180,7 +188,7 @@ export const STYLES: ThemeInput["components"] = {
   card: {
     "variant:filled": SOFT_FACE,
     "variant:filled interactive": { ":hover": { backgroundColor: ["#ece4e5", "#3a3235"] } },
-    selected: { backgroundColor: tint(PRIMARY, 14, SURFACE), "--color-bg-subtle": ["#f4e9eb", "#4b3f43"] },
+    selected: { backgroundColor: tint(PRIMARY, 14, SURFACE), "--color-bg-subtle": ["#f4e9eb", "#4b3f43"], "--color-bg-muted": ["#ebdee0", "#564a4e"] },
     "selected interactive": { ":hover": { backgroundColor: tint(PRIMARY, 26, SURFACE) } },
   },
   "code-block": { base: { borderColor: "transparent", ...SOFT_FACE } },

@@ -3,7 +3,7 @@
 /** 몸통과 방울의 색. 한 부분만 다르게 할 때 `--jelly-tint`를 적는다. */
 export const TINT = "var(--jelly-tint, var(--color-primary))";
 /** 젤리가 지나갈 빈 자리. */
-export const REST = "color-mix(in oklab, var(--color-fg-default) 10%, var(--color-bg-surface))";
+export const REST = "color-mix(in oklab, var(--color-fg-default) 10%, transparent)";
 /** 안쪽에 떠다니는 방울. */
 export const FIZZ = `color-mix(in srgb, #fff 58%, ${TINT})`;
 /** 비활성인 젤리. */

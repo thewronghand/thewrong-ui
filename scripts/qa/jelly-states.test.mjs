@@ -37,11 +37,14 @@ const isSeen = (before, after) => Math.max(...before.map((value, channel) => Mat
 const APPEARANCES = ["filled", "outlined", "transparent"];
 const VARIANTS = ["primary", "secondary", "tertiary", "danger"];
 
-/** 글자가 담긴 자리에서 바탕과 가장 뚜렷하게 갈리는 픽셀의 대비. */
+/** 글자와 바탕의 대비. 가장 넓은 색을 바탕으로, 그것과 가장 뚜렷하게 갈리는 색을 글자로 본다. 둥근 모서리 밖은 재지 않도록 가운데만 읽는다. */
 async function readContrast(page, text) {
   const shot = await shoot(page, text, 0);
-  const colors = Array.from({ length: shot.width * shot.height }, (_, index) => pixel(shot, index));
-  return Math.max(...colors.map((color) => contrast(color, colors[shot.width - 1])));
+  const isInside = (index) => { const [x, y] = [index % shot.width, Math.floor(index / shot.width)]; return Math.min(x, shot.width - 1 - x) >= shot.width * 0.1 && Math.min(y, shot.height - 1 - y) >= shot.height * 0.1; };
+  const colors = Array.from({ length: shot.width * shot.height }, (_, index) => index).filter(isInside).map((index) => pixel(shot, index));
+  const counts = Map.groupBy(colors, String);
+  const [face] = [...counts.values()].sort((one, other) => other.length - one.length)[0];
+  return Math.max(...colors.map((color) => contrast(color, face)));
 }
 
 describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
@@ -102,6 +105,17 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
     const shot = await shoot(page, inCase(page, "채운 카드 안의 입력칸", '[data-ui="input"]'));
     const middle = Math.floor(shot.height / 2) * shot.width;
     expect(isSeen(pixel(shot, middle + 1), pixel(shot, middle + 14))).toBe(true);
+  }));
+
+  it.each(["채운 카드", "고른 카드"])("%s 안에서도 테두리 없는 상자들이 카드와 구분된다", (place) => withPage(mode, async (page) => {
+    for (const [slot, x] of [["chip", 6], ["toggle-button", 6], ["select", 8], ["segmented-control", 3], ["slider", -12], ["progress", -8], ["level-meter", -1], ["skeleton", 8]]) {
+      const box = inCase(page, `${place} 안의 상자`, `[data-ui="${slot}"]`);
+      const shot = await shoot(page, box);
+      const row = Math.floor(shot.height / 2) * shot.width;
+      const inside = x > 0 ? 6 + x : shot.width - 7 + x;
+      const [face, card] = [pixel(shot, row + inside), pixel(shot, row + 1)];
+      expect(isSeen(face, card), `${slot} ${face} / ${card}`).toBe(true);
+    }
   }));
 
   it("비활성 숫자칸의 바탕은 한 겹이다", () => withPage(mode, async (page) => {

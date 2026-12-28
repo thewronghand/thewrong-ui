@@ -222,7 +222,7 @@ ${PROGRESS}[data-size="small"]:theme { --jelly-ball: 1.82; }
   --jelly-trail: clamp(0, (var(--jelly-osc) * (var(--segment-count) + 0.7) - var(--segment-index)) / 3, 1);
   --jelly-tall: calc(6px + 3px * var(--jelly-trail) * (1 - var(--jelly-lit)) + var(--jelly-lit) * (12px + 12px * var(--jelly-bump) * exp(-0.16 * pow(var(--jelly-d) - 2.1, 2))));
   height: 30px; transition: none; clip-path: inset(calc((30px - var(--jelly-tall)) / 2) calc((50% - 3px - 1.5px * var(--jelly-trail)) * (1 - var(--jelly-lit))) round 6px);
-  background: color-mix(in oklab, var(--jelly-tone, ${TINT}) calc(100% * max(var(--jelly-lit), 0.75 * var(--jelly-trail))), color-mix(in oklab, var(--color-fg-default) 18%, var(--color-bg-surface)));
+  background: color-mix(in oklab, var(--jelly-tone, ${TINT}) calc(100% * max(var(--jelly-lit), 0.75 * var(--jelly-trail))), color-mix(in oklab, var(--color-fg-default) 18%, transparent));
 }
 [data-ui="level-meter-segment"][data-tone="warning"]:theme { --jelly-tone: color-mix(in oklab, var(--color-warning) 62%, ${TINT}); }
 [data-ui="level-meter-segment"][data-tone="danger"]:theme { --jelly-tone: color-mix(in oklab, var(--color-error) 72%, ${TINT}); }

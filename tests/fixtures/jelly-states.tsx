@@ -6,14 +6,18 @@ import { Card } from "@/components/card";
 import { Chip } from "@/components/chip";
 import { DatePicker } from "@/components/date-picker";
 import { Input } from "@/components/input";
+import { LevelMeter } from "@/components/level-meter";
 import { List, ListItem } from "@/components/list";
 import { Menu } from "@/components/menu";
 import { NumberInput } from "@/components/number-input";
 import { Popover } from "@/components/popover";
+import { Progress } from "@/components/progress";
 import { Radio } from "@/components/radio";
 import { RangeSlider } from "@/components/range-slider";
 import { SegmentedControl } from "@/components/segmented-control";
 import { MultiSelect, Select } from "@/components/select";
+import { Skeleton } from "@/components/skeleton";
+import { Slider } from "@/components/slider";
 import { Pagination } from "@/components/table";
 import { Tabs } from "@/components/tabs";
 import { ToggleButton } from "@/components/toggle-button";
@@ -39,6 +43,18 @@ const FRUITS = [{ value: "a", label: "사과", description: "아삭하다" }, { 
 const APPEARANCES = ["filled", "outlined", "transparent"] as const;
 const VARIANTS = ["primary", "secondary", "tertiary", "danger"] as const;
 /** 버튼은 색이 다른 면에 놓여도 호버와 누름이 보여야 한다. */
+const BOXES = (
+  <div style={{ display: "grid", gap: 14, justifyItems: "start" }}>
+    <Chip onSelectedChange={nothing}>가방</Chip>
+    <ToggleButton>굵게</ToggleButton>
+    <Select aria-label="상자" options={PAIR} value="a" onValueChange={nothing} />
+    <SegmentedControl aria-label="상자" options={PAIR} value="a" onValueChange={nothing} />
+    <Slider aria-label="상자" className="w-full" value={40} onValueChange={nothing} />
+    <Progress className="w-full" value={40} />
+    <LevelMeter className="w-full" aria-label="상자" value={40} />
+    <Skeleton className="h-6 w-full" />
+  </div>
+);
 const BUTTONS = APPEARANCES.flatMap((appearance) => VARIANTS.map((variant) => (
   <Button key={appearance + variant} size="small" variant={variant} appearance={appearance}>{`${appearance} ${variant}`}</Button>
 )));
@@ -62,6 +78,8 @@ createRoot(document.getElementById("root")!).render(
     <Case name="채운 카드 안의 버튼"><Card variant="filled">{BUTTONS}</Card></Case>
     <Case name="고른 카드 안의 버튼"><Card isSelected>{BUTTONS}</Card></Case>
     <Case name="채운 카드 안의 입력칸"><Card variant="filled"><Input aria-label="비활성" disabled /></Card></Case>
+    <Case name="채운 카드 안의 상자"><Card variant="filled">{BOXES}</Card></Case>
+    <Case name="고른 카드 안의 상자"><Card isSelected>{BOXES}</Card></Case>
     <Case name="비활성 숫자칸"><NumberInput aria-label="수량" value={3} disabled /></Case>
     <Case name="고른 카드"><Card title="가방" onClick={nothing} isSelected /></Case>
     <Case name="고른 라디오"><Radio.Group><Radio.Item name="radio" value="a" checked onChange={nothing}>하나</Radio.Item></Radio.Group></Case>

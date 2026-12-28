@@ -168,7 +168,7 @@ ${BOX}:theme > svg { scale: 1; opacity: 1; transition: none; clip-path: inset(-2
 /* 칩과 토글 버튼: 눌렸다가 채워지며 출렁인다. 상태 색을 가진 칩은 그 색의 옅은 바탕으로 찬다. */
 :is(${CHIP}, ${TOGGLE}):theme {
   --jelly-empty: 6%; border-color: transparent; color: var(--color-fg-default);
-  background: color-mix(in oklab, var(--jelly-face, ${TINT}) calc(100% * clamp(0, var(--jelly-fill), 1)), color-mix(in oklab, var(--color-fg-default) var(--jelly-empty), var(--color-bg-surface)));
+  background: color-mix(in oklab, var(--jelly-face, ${TINT}) calc(100% * clamp(0, var(--jelly-fill), 1)), color-mix(in oklab, var(--color-fg-default) var(--jelly-empty), transparent));
   scale: calc(1 + 0.05 * var(--jelly-press) + 0.09 * var(--jelly-wobble)) calc(1 - 0.12 * var(--jelly-press) - 0.16 * var(--jelly-wobble));
 }
 @media (hover: hover) { :is(${CHIP}, ${TOGGLE}):hover:theme { --jelly-empty: 10%; } }
