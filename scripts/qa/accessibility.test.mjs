@@ -252,6 +252,33 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
     } finally { await page.close(); }
   }, 60000);
 
+  it("모든 테마에서 비활성 표시가 흐려지지 않고, 고른 탭의 줄이 목록의 밑줄보다 굵고, NumberInput 안쪽에 선이 없다", async () => {
+    const page = await fixture.browser.newPage({ forcedColors: "active", reducedMotion: "reduce" });
+    try {
+      await page.goto(`${fixture.base}tests/fixtures/forced-colors.html`);
+      await page.waitForSelector("[data-ready]", { state: "attached" });
+      const broken = await page.evaluate((themes) => {
+        const at = (name, slot) => document.querySelector(`[data-case="${name}"] [data-ui="${slot}"]`);
+        const dot = at("비활성 라디오", "radio-dot");
+        const thumb = at("비활성 스위치", "switch-thumb");
+        const tab = document.querySelector('[data-case="탭"] [data-ui="tabs-tab"][data-selected]');
+        const field = document.querySelector('[data-case="숫자 라벨"] [data-ui="number-input"] [data-ui="input"]');
+        return themes.flatMap((theme) => {
+          document.documentElement.dataset.theme = theme;
+          const { borderBottomWidth, borderBottomStyle } = getComputedStyle(tab);
+          const checks = {
+            라디오: getComputedStyle(dot).opacity === "1",
+            스위치: getComputedStyle(thumb).opacity === "1",
+            탭: Number.parseFloat(borderBottomWidth) >= 2 && borderBottomStyle !== "none",
+            숫자칸: getComputedStyle(field, "::before").content === "none",
+          };
+          return Object.entries(checks).filter(([, isFine]) => !isFine).map(([name]) => `${theme} ${name}`);
+        });
+      }, THEMES);
+      expect(broken).toEqual([]);
+    } finally { await page.close(); }
+  }, 60000);
+
   // 덧그린 선은 칸 밖으로 조금 나간다. 칸이 안쪽을 자르거나, 테두리를 비운 칸에 선이 생기면 모양이 깨진다.
   it("paper에서 덧그린 테두리는 잘리지 않고, 테두리가 없는 칸에는 생기지 않는다", async () => {
     const page = await openExamples();

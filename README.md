@@ -124,4 +124,4 @@ The browser tests need Chromium: `npx playwright install chromium`. The rules fo
 
 ## License
 
-[MIT](https://github.com/thewronghand/thewrong-ui/blob/main/LICENSE)
+[MIT](https://github.com/thewronghand/thewrong-ui/blob/main/LICENSE). The Paper Myeongjo font that ships with the `paper` theme is under the [SIL Open Font License 1.1](https://github.com/thewronghand/thewrong-ui/blob/main/src/themes/fonts/paper/OFL.txt).

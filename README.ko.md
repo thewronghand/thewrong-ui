@@ -149,4 +149,4 @@ npm run looks      # main과 모양이 달라진 곳을 전후 사진으로 보�
 
 ## 라이선스
 
-[MIT](https://github.com/thewronghand/thewrong-ui/blob/main/LICENSE)
+[MIT](https://github.com/thewronghand/thewrong-ui/blob/main/LICENSE). `paper` 테마에 함께 담은 글꼴 Paper Myeongjo는 [SIL Open Font License 1.1](https://github.com/thewronghand/thewrong-ui/blob/main/src/themes/fonts/paper/OFL.txt)을 따른다.
