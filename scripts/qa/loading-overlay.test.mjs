@@ -422,6 +422,35 @@ it("고대비 모드에서 덮개가 대화상자의 테두리를 가리지 않�
   expect(style).toEqual({ isTransparent: true, backgroundImage: "none", backdropFilter: "none" });
 });
 
+it.each(["default", "paper", "terminal", "rpg"])("덮은 내용이 덮개 밖으로 삐져나오지 않는다 (%s)", async (theme) => {
+  const page = await open({ deviceScaleFactor: 2, reducedMotion: "reduce" }, "?edge");
+  await page.evaluate((name) => document.documentElement.setAttribute("data-theme", name), theme);
+  await cover(page).waitFor();
+  const { x, y, width, height } = await cover(page).boundingBox();
+  const around = [
+    { x: x - 20, y: y - 20, width: width + 40, height: 20 },
+    { x: x - 20, y: y + height, width: width + 40, height: 20 },
+    { x: x - 20, y, width: 20, height },
+    { x: x + width, y, width: 20, height },
+  ];
+  const shoot = async () => {
+    const shots = [];
+    for (const clip of around) shots.push((await page.screenshot({ clip, animations: "disabled" })).toString("base64"));
+    return shots;
+  };
+  const covered = await shoot();
+  await page.getByTestId("form").evaluate((element) => { element.style.visibility = "hidden"; });
+  expect(await shoot()).toEqual(covered);
+  // 덮개를 넓히느라 감싼 스크롤 영역에 스크롤바가 생기면 안 된다.
+  const grown = await page.getByTestId("page").evaluate((region) => {
+    const size = () => [region.scrollWidth, region.scrollHeight];
+    const shown = size();
+    region.querySelector('[data-ui="loading-overlay"]').style.display = "none";
+    return shown.map((length, index) => length - size()[index]);
+  });
+  expect(grown).toEqual([0, 0]);
+});
+
 it("금방 끝나면 덮개를 그리지 않고, 한 번 그리면 바로 지우지 않는다", async () => {
   const page = await open();
   // 화면 안에서 재어 테스트와 브라우저 사이의 지연이 섞이지 않게 한다.

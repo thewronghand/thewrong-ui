@@ -4,14 +4,16 @@ import { Toaster } from "react-hot-toast";
 
 import { showActionToast } from "@/components/action-toast";
 import { Button } from "@/components/button";
+import { Checkbox } from "@/components/checkbox";
 import { CommandPalette } from "@/components/command-palette";
+import { Input } from "@/components/input";
 import { LoadingOverlay } from "@/components/loading-overlay";
 import { LocaleProvider, ko } from "@/components/locale-provider";
 import { Modal, ModalSubView, StandardModal } from "@/components/modal";
 import { Popover } from "@/components/popover";
 import "@/styles/index.css";
 import { buildThemeCss } from "@/theme";
-import { rpg, terminal } from "@/themes";
+import { paper, rpg, terminal } from "@/themes";
 
 declare global {
   interface Window {
@@ -176,9 +178,24 @@ function OverlayBehindDialog() {
   );
 }
 
+/** 덮개의 가장자리에 선이 닿는 폼. 여백이 없다. */
+function FormAtEdge() {
+  return (
+    <div style={{ padding: 40, width: 400 }}>
+      <LoadingOverlay loading data-testid="page">
+        <div data-testid="form">
+          <Checkbox.Line aria-label="동의" defaultChecked />
+          <Input variant="big" aria-label="주소" />
+          <Input variant="box" aria-label="이름" />
+        </div>
+      </LoadingOverlay>
+    </div>
+  );
+}
+
 const style = document.createElement("style");
-style.textContent = buildThemeCss(terminal).css + buildThemeCss(rpg).css;
+style.textContent = buildThemeCss(terminal).css + buildThemeCss(rpg).css + buildThemeCss(paper).css;
 document.head.append(style);
-const SCREENS: Record<string, () => ReactNode> = { "?nested": NestedOverlays, "?panel": OverlayInPanel, "?palette": OverlayBehindDialog, "?behind": OverlayBehindDialog };
+const SCREENS: Record<string, () => ReactNode> = { "?nested": NestedOverlays, "?panel": OverlayInPanel, "?palette": OverlayBehindDialog, "?behind": OverlayBehindDialog, "?edge": FormAtEdge };
 const Screen = SCREENS[location.search] ?? Page;
 createRoot(document.getElementById("root")!).render(<LocaleProvider messages={ko}><StrictMode><div data-ready=""><Screen /></div></StrictMode></LocaleProvider>);

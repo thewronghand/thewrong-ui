@@ -22,7 +22,8 @@ import { LoadingOverlay } from "@thewrong/ui/loading-overlay";
 - 펼쳐진 `Select`, `Menu`, `Popover`의 패널은 덮개가 막지 않는다. 닫은 뒤 `loading`을 켠다.
 - 덮개는 0.2초 뒤에 그리고, 그린 뒤에는 적어도 0.4초 남긴다. 조작은 `loading`이 되는 즉시 막는다.
 - 스피너와 문구는 높이 60px쯤을 차지한다. 입력 한 칸처럼 낮은 내용은 `message=""`로 문구를 빼거나 더 넓은 영역을 덮는다.
-- 덮개가 여백까지 덮어야 하면 `className="-m-3 p-3 rounded-surface"`처럼 감싸는 상자를 넓힌다.
+- 덮개는 감싼 내용의 크기만큼만 덮는다. 카드나 패널에 담긴 폼은 폼이 아니라 여백이 있는 상자를 감싸야 여백까지 덮인다. `className="rounded-surface"`를 주면 덮개의 모서리가 상자와 맞는다.
+- 바깥 상자를 감쌀 수 없으면 `className="-m-3 p-3 rounded-surface"`처럼 여백만큼 덮개를 넓힌다.
 
 ## LoadingOverlay
 
