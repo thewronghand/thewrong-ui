@@ -22,7 +22,7 @@ export const SPEECH: Record<"face" | "text" | "ring" | "error" | "errorText", Pa
   face: [PRIMARY, "#5c3440"],
   text: ["var(--color-fg-on-primary)", FG],
   ring: ["var(--color-fg-on-primary)", PRIMARY],
-  error: [tint(ERROR, 56, "#fff"), "#702f2c"],
+  error: [tint(ERROR, 56, "#fff"), "#5a2321"],
   errorText: ["#3d0f12", FG],
 };
 /** 바탕과 3:1을 넘는 분홍. 선이나 작은 점처럼 가는 것에 쓴다. */

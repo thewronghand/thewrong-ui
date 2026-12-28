@@ -134,6 +134,7 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
       const [face, card] = [pixel(shot, row + inside), pixel(shot, row + 1)];
       expect(isSeen(face, card), `${slot}${state} ${face} / ${card}`).toBe(true);
     }
+    expect(await readContrast(page, inCase(page, `${place} 안의 상자`, '[data-ui="select"][data-invalid] span')), "오류인 선택칸의 글").toBeGreaterThan(4.5);
   }));
 
   it.each(["채운 카드", "고른 카드", "중립 알림"])("%s 안에서도 구분선이 보인다", (place) => withPage(mode, async (page) => {

@@ -84,7 +84,7 @@ export const STYLES: ThemeInput["components"] = {
     "variant:box": { borderColor: "transparent", backgroundColor: GRAY, "--color-fg-subtle": tint(FG, 78), fontWeight: "500", ":focus-visible": { borderColor: "var(--color-focus-primary)", boxShadow: "0 0 0 1px var(--color-focus-primary)" } },
     "variant:box disabled": { backgroundColor: tint(FG, 5) },
     "variant:box open": { backgroundColor: tint(PRIMARY, 34, SURFACE) },
-    "variant:box invalid": { borderColor: ERROR },
+    "variant:box invalid": { borderColor: ERROR, "--color-fg-danger": STRONG_ERROR },
   },
   "select-panel": panel(),
   "select-list": { base: { padding: "6px", "--color-primary-subtle": CHOSEN } },

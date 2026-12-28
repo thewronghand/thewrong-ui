@@ -69,6 +69,7 @@ const BOXES = (
     <Stepper orientation="vertical" steps={["1", "2", "3"].map((id) => ({ id, label: "단계" }))} currentStep={0} />
     <ToggleButton>굵게</ToggleButton>
     <Select aria-label="상자" options={PAIR} value="a" onValueChange={nothing} />
+    <Select aria-label="오류" options={PAIR} value="" hasError onValueChange={nothing} />
     <SegmentedControl aria-label="상자" options={PAIR} value="a" onValueChange={nothing} />
     <Slider aria-label="상자" className="w-full" value={40} onValueChange={nothing} />
     <Progress className="w-full" value={40} />
