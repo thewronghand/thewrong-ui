@@ -303,7 +303,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   [class*="ui-motion-"],
-  [data-closing] > .ui-motion-rise { animation: none !important; }
+  [data-closing] > .ui-motion-rise,
+  /* 테마가 움직임을 넣는 자리. 테마에는 움직임 줄이기를 고르는 조건이 없다. */
+  [data-ui="select-panel"],
+  [data-ui="tooltip"] { animation: none !important; }
+  [data-gliding],
+  [data-gliding]::before,
+  [data-gliding]::after { transition: none !important; }
 }
 
 @keyframes ui-fade-in { from { opacity: 0; } }

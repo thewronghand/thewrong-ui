@@ -211,6 +211,8 @@ defineTheme({
 | | `closing` | 닫히는 동안. `popover`를 뺀 셋은 여기에 `animation`을 적으면 끝날 때까지 남고, 적지 않은 `select-panel`과 `tooltip`은 바로 사라진다 |
 | `bottom-sheet` | `--sheet-pull` | 손잡이로 끌어 내린 거리(px). 놓으면 돌아가는 동안 줄어 0이 된다 |
 
+사용자가 움직임 줄이기를 켜면 `gliding`의 전환과 `select-panel`, `tooltip`의 애니메이션은 꺼진다. 표시는 바로 옮겨 가고 패널은 바로 사라지므로 테마가 따로 막지 않아도 된다.
+
 고른 탭의 밑줄이 옆으로 미끄러지게 하려면 이렇게 적는다.
 
 ```js

@@ -128,7 +128,7 @@ export function MenuPanel({
     if (context.open) setHasChosen(false);
   }, [context.open]);
   const { activeIndex, elementsRef } = navigation;
-  const glideRef = useGlide("y", () => (activeIndex === null ? null : elementsRef.current[activeIndex]));
+  const glideRef = useGlide("y", () => (activeIndex === null ? null : elementsRef.current[activeIndex]), !context.open);
   const setPanel = useMergeRefs([setFloating, glideRef]);
   // 한 항목이라도 아이콘이나 체크 자리가 있으면 글자 시작 위치를 맞춘다.
   const hasCheckSlot = items.some((entry) => isMenuAction(entry) && entry.checked !== undefined);

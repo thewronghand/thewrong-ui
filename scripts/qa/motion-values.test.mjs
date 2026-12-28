@@ -259,6 +259,20 @@ describe("닫히는 움직임", () => {
     expect(await page.evaluate(async () => { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); await new Promise(requestAnimationFrame); return document.querySelectorAll('[data-ui="tooltip"]').length; })).toBe(0);
   });
 
+  it("움직임 줄이기를 켜면 테마가 넣은 움직임이 있어도 바로 닫히고 표시도 바로 옮겨 간다", async () => {
+    const page = await open({ theme: "moving", reducedMotion: "reduce" });
+    await button(page, "위 끝").focus();
+    await ui(page, "tooltip").waitFor();
+    expect(await page.evaluate(async () => { document.activeElement.blur(); await new Promise(requestAnimationFrame); return document.querySelectorAll('[data-ui="tooltip"]').length; })).toBe(0);
+    for (const name of ["과일", "여럿"]) {
+      await page.getByRole("combobox", { name, exact: true }).click();
+      await ui(page, "select-panel").waitFor();
+      expect(await closeAndRead(page, PRESS_ESCAPE), name).toMatchObject({ isLeft: false });
+    }
+    await page.getByRole("tab", { name: "탭 c" }).click();
+    expect(await ui(page, "tabs-list").evaluate((list) => getComputedStyle(list, "::after").left === list.style.getPropertyValue("--glide-start"))).toBe(true);
+  });
+
   it("닫히는 애니메이션이 있으면 닫기 직전의 모습으로 남고, 포커스와 값은 바로 바뀐다", async () => {
     const page = await open({ theme: "moving" });
     const panel = ui(page, "select-panel");
@@ -307,6 +321,19 @@ describe("닫히는 움직임", () => {
     expect(await closeAndRead(page, PRESS_ESCAPE)).toEqual(LEAVING);
     expect(await panel.locator("input").inputValue()).toBe("배");
     await panel.waitFor({ state: "detached" });
+  });
+
+  it("Menu는 닫히는 동안 짚은 항목의 표시를 남긴다", async () => {
+    const page = await open({ theme: "moving" });
+    await button(page, "아래 메뉴").click();
+    await page.keyboard.press("ArrowDown");
+    await expect.poll(() => variable(ui(page, "menu"), "--glide-on")).toBe("1");
+    expect(await page.evaluate(async (code) => {
+      const menu = document.querySelector('[data-ui="menu"]');
+      new Function(code)();
+      await new Promise(requestAnimationFrame);
+      return [menu.hasAttribute("data-closing"), menu.style.getPropertyValue("--glide-on")];
+    }, PRESS_ESCAPE)).toEqual([true, "1"]);
   });
 
   it("Tooltip은 닫히는 동안 내용만 남기고 설명은 바로 끊는다", async () => {
