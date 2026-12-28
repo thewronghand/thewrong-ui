@@ -24,7 +24,7 @@ import type { LoadingOverlayProps } from "./types";
  * @example
  * ```tsx
  * <LoadingOverlay loading={query.isLoading} className="rounded-surface">
- *   <ProfileForm value={query.data ?? EMPTY_PROFILE} />
+ *   <Card><ProfileForm value={query.data ?? EMPTY_PROFILE} /></Card>
  * </LoadingOverlay>
  * ```
  */

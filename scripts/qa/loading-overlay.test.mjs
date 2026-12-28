@@ -1,5 +1,6 @@
 import { afterAll, afterEach, beforeAll, expect, it } from "vitest";
 
+import { readPng } from "../looks/pixels.mjs";
 import { startFixtureBrowser } from "./fixture-browser.mjs";
 
 let fixture;
@@ -420,6 +421,58 @@ it("고대비 모드에서 덮개가 대화상자의 테두리를 가리지 않�
     return { isTransparent: backgroundColor.endsWith(", 0)"), backgroundImage, backdropFilter };
   });
   expect(style).toEqual({ isTransparent: true, backgroundImage: "none", backdropFilter: "none" });
+});
+
+it.each(["default", "paper", "terminal", "rpg"])("덮은 내용이 덮개 밖으로 삐져나오지 않는다 (%s)", async (theme) => {
+  const page = await open({ deviceScaleFactor: 2, reducedMotion: "reduce" }, "?edge");
+  await page.evaluate((name) => document.documentElement.setAttribute("data-theme", name), theme);
+  await cover(page).waitFor();
+  const box = await cover(page).boundingBox();
+  expect(Object.values(box).every(Number.isInteger), JSON.stringify(box)).toBe(true);
+  const clip = { x: box.x - 20, y: box.y - 20, width: box.width + 40, height: box.height + 40 };
+  const shoot = async () => readPng(await page.screenshot({ clip, animations: "disabled" }));
+  const covered = await shoot();
+  await page.getByTestId("form").evaluate((element) => { element.style.visibility = "hidden"; });
+  const empty = await shoot();
+  // 덮개의 왼쪽 위에서 잰 자리로 모은다.
+  const outside = [];
+  for (let i = 0; i < covered.data.length; i += 4) {
+    const [x, y] = [((i / 4) % covered.width) / 2 - 20, Math.floor(i / 4 / covered.width) / 2 - 20];
+    if (x >= 0 && x < box.width && y >= 0 && y < box.height) continue;
+    if ([0, 1, 2].some((channel) => covered.data[i + channel] !== empty.data[i + channel])) outside.push(`${x},${y}`);
+  }
+  expect(outside).toEqual([]);
+  // 덮개를 넓히느라 감싼 스크롤 영역에 스크롤바가 생기면 안 된다.
+  const grown = await page.getByTestId("page").evaluate((region) => {
+    const size = () => [region.scrollWidth, region.scrollHeight];
+    const shown = size();
+    region.querySelector('[data-ui="loading-overlay"]').style.display = "none";
+    return shown.map((length, index) => length - size()[index]);
+  });
+  expect(grown).toEqual([0, 0]);
+});
+
+it.each(["light", "dark"])("paper의 덮개가 카드 뒤에 겹친 종이를 자르지 않는다 (%s)", async (mode) => {
+  const page = await open({ reducedMotion: "reduce" }, "?stacked");
+  await page.evaluate((isDark) => {
+    document.documentElement.setAttribute("data-theme", "paper");
+    document.documentElement.classList.toggle("dark", isDark);
+  }, mode === "dark");
+  const { x, y, width, height } = await page.getByTestId("page").boundingBox();
+  // 첫째 종이의 선은 3px 밖에서, 둘째 종이의 선은 7px 밖에서 시작한다.
+  const beside = [{ x: x + width + 3, y: y - 10, width: 15, height: height + 25 }, { x: x - 10, y: y + height + 3, width: width + 25, height: 15 }];
+  const shoot = async () => {
+    const shots = [];
+    for (const clip of beside) shots.push((await page.screenshot({ clip, animations: "disabled" })).toString("base64"));
+    return shots;
+  };
+  const plain = await shoot();
+  await page.locator('[data-ui="card"]').evaluate((card) => { card.style.boxShadow = "none"; });
+  expect(await shoot()).not.toEqual(plain);
+  await page.locator('[data-ui="card"]').evaluate((card) => { card.style.boxShadow = ""; });
+  await setLoading(page, true);
+  await cover(page).waitFor();
+  expect(await shoot()).toEqual(plain);
 });
 
 it("금방 끝나면 덮개를 그리지 않고, 한 번 그리면 바로 지우지 않는다", async () => {

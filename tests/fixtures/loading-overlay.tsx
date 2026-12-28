@@ -4,14 +4,17 @@ import { Toaster } from "react-hot-toast";
 
 import { showActionToast } from "@/components/action-toast";
 import { Button } from "@/components/button";
+import { Card } from "@/components/card";
+import { Checkbox } from "@/components/checkbox";
 import { CommandPalette } from "@/components/command-palette";
+import { Input } from "@/components/input";
 import { LoadingOverlay } from "@/components/loading-overlay";
 import { LocaleProvider, ko } from "@/components/locale-provider";
 import { Modal, ModalSubView, StandardModal } from "@/components/modal";
 import { Popover } from "@/components/popover";
 import "@/styles/index.css";
 import { buildThemeCss } from "@/theme";
-import { rpg, terminal } from "@/themes";
+import { paper, rpg, terminal } from "@/themes";
 
 declare global {
   interface Window {
@@ -176,9 +179,36 @@ function OverlayBehindDialog() {
   );
 }
 
+/** 덮개의 가장자리에 선이 닿는 폼. 여백이 없다. */
+function FormAtEdge() {
+  return (
+    <div style={{ padding: 40, width: 400 }}>
+      <LoadingOverlay loading data-testid="page">
+        {/* 칸을 글줄에 놓으면 글꼴에 따라 높이에 소수점이 생겨, 덮개의 끝이 픽셀 중간에 걸린다. */}
+        <div data-testid="form" style={{ display: "flex", flexDirection: "column" }}>
+          <Checkbox.Line aria-label="동의" defaultChecked />
+          <Input variant="big" aria-label="주소" />
+          <Input variant="box" aria-label="이름" />
+        </div>
+      </LoadingOverlay>
+    </div>
+  );
+}
+
+/** 그림자 대신 겹친 종이가 상자 밖에 그려지는 카드. */
+function StackedCard() {
+  const [loading, setLoading] = useState(false);
+  window.setLoading = (next) => setLoading(!!next);
+  return (
+    <div style={{ padding: 40, width: 400 }}>
+      <LoadingOverlay loading={loading} data-testid="page"><Card variant="elevated"><Input variant="box" aria-label="이름" /></Card></LoadingOverlay>
+    </div>
+  );
+}
+
 const style = document.createElement("style");
-style.textContent = buildThemeCss(terminal).css + buildThemeCss(rpg).css;
+style.textContent = buildThemeCss(terminal).css + buildThemeCss(rpg).css + buildThemeCss(paper).css;
 document.head.append(style);
-const SCREENS: Record<string, () => ReactNode> = { "?nested": NestedOverlays, "?panel": OverlayInPanel, "?palette": OverlayBehindDialog, "?behind": OverlayBehindDialog };
+const SCREENS: Record<string, () => ReactNode> = { "?nested": NestedOverlays, "?panel": OverlayInPanel, "?palette": OverlayBehindDialog, "?behind": OverlayBehindDialog, "?edge": FormAtEdge, "?stacked": StackedCard };
 const Screen = SCREENS[location.search] ?? Page;
 createRoot(document.getElementById("root")!).render(<LocaleProvider messages={ko}><StrictMode><div data-ready=""><Screen /></div></StrictMode></LocaleProvider>);
