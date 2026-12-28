@@ -60,7 +60,7 @@ function Case({ name, states }: { name: string; states: Record<string, ReactNode
 
 createRoot(document.getElementById("root")!).render(
   <div data-ready="">
-    <Case name="file-input" states={{ 평소: <FileInput />, 오류: <FileInput hasError />, 끌기: <FileInput />, 호버: <FileInput /> }} />
+    <Case name="file-input" states={{ 평소: <FileInput />, 오류: <FileInput hasError />, 끌기: <FileInput />, 호버: <FileInput />, "오류 끌기": <FileInput hasError />, "오류 호버": <FileInput hasError /> }} />
     <Case
       name="segmented-code-input-cell"
       states={{

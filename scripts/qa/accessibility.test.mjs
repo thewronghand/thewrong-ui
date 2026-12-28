@@ -284,31 +284,37 @@ it("오류 상태의 입력칸은 모양마다 포커스를 표시한다", async
 describe.skipIf(engine === "webkit")("고대비 모드", () => {
   it("모든 테마에서 입력칸의 오류, Chip과 FileInput의 호버, 끌어다 놓는 중이 평소와 달라 보인다", async () => {
     // 화면보다 긴 자리를 찍으면 Chromium이 고대비 모드를 끄므로 한 화면에 모두 놓는다.
-    const page = await fixture.browser.newPage({ viewport: { width: 1300, height: 2000 }, forcedColors: "active", reducedMotion: "reduce" });
+    const page = await fixture.browser.newPage({ viewport: { width: 1300, height: 2400 }, forcedColors: "active", reducedMotion: "reduce" });
     try {
       await page.goto(`${fixture.base}tests/fixtures/theme-states.html`);
       await page.waitForSelector("[data-ready]");
       await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important } [data-ready] { display: grid; grid-template-columns: repeat(3, 400px) }" });
       await page.addScriptTag({ content: IMAGE_READER });
       const at = (name, state) => `[data-case="${name}"] [data-state="${state}"]`;
+      const HOVERS = [["chip", "호버"], ["file-input", "호버"], ["file-input", "오류 호버"]];
       const invalid = await page.locator('[data-state="오류"]').evaluateAll((nodes) => nodes.map((node) => node.parentElement.dataset.case));
       expect(invalid.length).toBeGreaterThan(15);
-      await page.locator(`${at("file-input", "끌기")} [data-ui]`).first().dispatchEvent("dragenter");
-      await page.waitForSelector(`${at("file-input", "끌기")} [data-dragging]`);
+      for (const state of ["끌기", "오류 끌기"]) {
+        await page.locator(`${at("file-input", state)} [data-ui]`).first().dispatchEvent("dragenter");
+        await page.waitForSelector(`${at("file-input", state)} [data-dragging]`);
+      }
+      // 끌면 아이콘도 올라간다. 테두리만 견준다.
+      await page.addStyleTag({ content: '[data-ui="file-input"] svg { translate: none !important }' });
       const same = [];
       for (const theme of THEMES) {
         await page.evaluate((name) => { document.documentElement.dataset.theme = name; }, theme);
-        expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(2000);
+        expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(2400);
         const shots = {};
-        for (const [name, target] of [["평소", null], ["chip", at("chip", "호버")], ["file-input", at("file-input", "호버")]]) {
+        for (const [name, target] of [["평소", null], ...HOVERS.map(([name, state]) => [`${name} ${state}`, at(name, state)])]) {
           if (target) await page.locator(`${target} [data-ui]`).first().hover();
-          else await page.mouse.move(1299, 1999);
+          else await page.mouse.move(1299, 2399);
           shots[name] = (await page.screenshot()).toString("base64");
         }
         const pairs = [
           ...invalid.map((name) => [`${name} 오류`, ["평소", at(name, "평소")], ["평소", at(name, "오류")]]),
           ["file-input 끌기", ["평소", at("file-input", "평소")], ["평소", at("file-input", "끌기")]],
-          ...["chip", "file-input"].map((name) => [`${name} 호버`, ["평소", at(name, "호버")], [name, at(name, "호버")]]),
+          ["file-input 오류 끌기", ["평소", at("file-input", "오류")], ["평소", at("file-input", "오류 끌기")]],
+          ...HOVERS.map(([name, state]) => [`${name} ${state}`, ["평소", at(name, state)], [`${name} ${state}`, at(name, state)]]),
         ];
         same.push(...await page.evaluate(async ([shots, pairs, theme]) => {
           const images = Object.fromEntries(await Promise.all(Object.entries(shots).map(async ([name, data]) => [name, await window.readImage(data)])));
@@ -398,7 +404,7 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
     } finally { await page.close(); }
   }, 60000);
 
-  it("모든 테마에서 비활성 표시가 흐려지지 않고, 고른 탭의 줄이 목록의 밑줄보다 굵고, NumberInput 안쪽에 선이 없다", async () => {
+  it("모든 테마에서 비활성 표시가 흐려지지 않고, 고른 탭의 줄이 목록의 밑줄보다 굵고, NumberInput 안쪽과 띄운 라벨 자리에 선이 없다", async () => {
     const page = await fixture.browser.newPage({ forcedColors: "active", reducedMotion: "reduce" });
     try {
       await page.goto(`${fixture.base}tests/fixtures/forced-colors.html`);
@@ -409,6 +415,11 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
         const thumb = at("비활성 스위치", "switch-thumb");
         const tab = document.querySelector('[data-case="탭"] [data-ui="tabs-tab"][data-selected]');
         const field = document.querySelector('[data-case="숫자 라벨"] [data-ui="number-input"] [data-ui="input"]');
+        const floating = [...document.querySelectorAll('[data-case$="띄운 라벨"] [data-ui][data-floating]')];
+        const probe = Object.assign(document.createElement("i"), { style: "color: Canvas; forced-color-adjust: none" });
+        document.body.append(probe);
+        const canvas = getComputedStyle(probe).color;
+        if (floating.length !== 7) return [`띄운 라벨 ${floating.length}개`];
         return themes.flatMap((theme) => {
           document.documentElement.dataset.theme = theme;
           const { borderBottomWidth, borderBottomStyle } = getComputedStyle(tab);
@@ -417,6 +428,8 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
             스위치: getComputedStyle(thumb).opacity === "1",
             탭: Number.parseFloat(borderBottomWidth) >= 2 && borderBottomStyle !== "none",
             숫자칸: getComputedStyle(field, "::before").content === "none",
+            // 선은 안쪽의 fieldset이 라벨 자리를 비우고 그린다. 바깥 상자의 테두리가 보이면 라벨을 가로지른다.
+            "띄운 라벨": floating.every((node) => getComputedStyle(node).borderTopColor === canvas && getComputedStyle(node.querySelector("fieldset")).borderTopColor !== canvas),
           };
           return Object.entries(checks).filter(([, isFine]) => !isFine).map(([name]) => `${theme} ${name}`);
         });
