@@ -7,7 +7,7 @@ import { useMessages } from "@/locale/context";
 import { AxisFrame } from "./AxisFrame";
 import { longestTexts, Sizer } from "./AxisLabels";
 import { EmptyChart } from "./EmptyChart";
-import { niceScale, toPercent, type Scale } from "./scale";
+import { clean, niceScale, toPercent, type Scale } from "./scale";
 import { colorName, formatNumber, markStyle, presentValues, readSeries, type SeriesValues } from "./series";
 import type { AxisChartProps, ChartColor } from "./types";
 import { useSize } from "./use-plot";
@@ -17,7 +17,7 @@ export interface BarChartProps<T> extends AxisChartProps<T> {
   orientation?: "vertical" | "horizontal";
   /** 계열을 한 막대에 쌓는다. 더한 값에 뜻이 있을 때만 쓴다. @default false */
   isStacked?: boolean;
-  /** 막대 끝에 값을 적는다. 쌓은 막대에는 합을 적고, 나란히 놓은 여러 계열이나 자리가 모자란 때는 적지 않는다. @default false */
+  /** 막대 끝에 값을 적는다. 쌓은 막대에는 합을 적는다. 나란히 놓은 여러 계열, 자리가 모자란 때, 양수와 음수가 섞여 끝이 둘인 막대에는 적지 않으므로 툴팁에서 읽는다. @default false */
   hasValues?: boolean;
   /** 축이 적어도 여기까지 이어진다. 여러 차트의 눈금을 맞출 때 쓴다. */
   max?: number;
@@ -79,6 +79,8 @@ function Bar({ segment: { color, from, to, isEnd }, scale, isHorizontal }: { seg
 /** 이름을 모두 읽을 수 있는 막대 한 줄의 높이와 축의 높이(px). */
 const ROW = 32;
 const AXIS = 36;
+/** 가로 막대에서 값의 자리를 빼고도 남아야 하는 폭(px). 이보다 좁으면 값을 적지 않는다. */
+const MIN_WIDTH = 96;
 
 function BarChartInner<T>(
   {
@@ -111,19 +113,24 @@ function BarChartInner<T>(
 
   const bars = data.map((_, index) => toBars(rows, index, isStacked));
   const ends = bars.flat(2).map(({ to }) => to);
-  const length = isHorizontal ? plot.width : plot.height;
-  const scale = niceScale([0, ...ends, ...(max === undefined ? [] : [max])], length === 0 ? 4 : Math.min(6, Math.max(2, Math.floor(length / (isHorizontal ? 80 : 44)))));
+  const hasNegative = ends.some((end) => end < 0);
 
   // 양쪽으로 쌓은 막대는 끝이 둘이라 합을 적을 자리가 없다.
   const totals = bars.map(([segments = []]) => {
     const isMixed = segments.some(({ to }) => to > 0) && segments.some(({ to }) => to < 0);
-    return segments.length === 0 || isMixed ? null : segments.reduce((sum, { to, from }) => sum + to - from, 0);
+    return segments.length === 0 || isMixed ? null : clean(segments.reduce((sum, { to, from }) => sum + to - from, 0));
   });
   const texts = hasValues && barsPerRow === 1 ? totals.map((total) => (total === null ? null : formatValue(total))) : [];
   const band = (isHorizontal ? plot.height : plot.width) / data.length;
-  const fits = isHorizontal ? band >= 14 : valueLabel.width <= band;
-  const hasNegative = scale.min < 0;
-  const room = (isHorizontal ? valueLabel.width + 8 : 20) * (texts.length > 0 ? 1 : 0);
+  const room = isHorizontal ? valueLabel.width + 8 : 20;
+  const width = plot.width - room * (hasNegative ? 2 : 1);
+  const isRoomy = texts.length > 0 && (plot.width === 0 || (isHorizontal ? band >= 14 && width >= MIN_WIDTH : valueLabel.width <= band));
+  // 세로에서는 값을 적지 않게 되어도 위의 자리를 남긴다. 폭에 따라 막대의 높이가 바뀌지 않게 하려는 것이다.
+  const hasRoom = isHorizontal ? isRoomy : texts.length > 0;
+  const headroom = !hasRoom ? undefined : isHorizontal ? { right: room, left: hasNegative ? room : undefined } : { top: room, bottom: hasNegative ? room : undefined };
+
+  const length = isHorizontal ? (hasRoom ? width : plot.width) : plot.height;
+  const scale = niceScale([0, ...ends, ...(max === undefined ? [] : [max])], length <= 0 ? 4 : Math.min(6, Math.max(2, Math.floor(length / (isHorizontal ? 80 : 44)))));
   const zero = toPercent(scale, 0);
 
   return (
@@ -138,12 +145,12 @@ function BarChartInner<T>(
       series={rows}
       scale={scale}
       plotRef={plot.ref}
-      headroom={room === 0 ? undefined : isHorizontal ? { right: room, left: hasNegative ? room : undefined } : { top: room, bottom: hasNegative ? room : undefined }}
+      headroom={headroom}
       revealFrom={isHorizontal ? `-24px ${100 - zero}% -24px ${zero}%` : `${100 - zero}% -24px ${zero}% -24px`}
       formatValue={formatValue}
       formatTick={formatTick ?? formatValue}
     >
-      {texts.length > 0 && <span className="absolute"><Sizer texts={longestTexts(texts.filter((text) => text !== null))} sizerRef={valueLabel.ref} /></span>}
+      {texts.length > 0 && <Sizer texts={longestTexts(texts.filter((text) => text !== null))} sizerRef={valueLabel.ref} className="absolute w-max" />}
       {bars.map((group, index) => (
         <div
           key={index}
@@ -153,7 +160,7 @@ function BarChartInner<T>(
           {group.map((segments, bar) => (
             <div key={bar} className={cn("relative min-w-0 flex-1", isHorizontal ? "max-h-6 w-full" : "max-w-6")}>
               {segments.map((segment, order) => <Bar key={order} segment={segment} scale={scale} isHorizontal={isHorizontal} />)}
-              {fits && texts[index] != null && (
+              {isRoomy && texts[index] != null && (
                 <span
                   {...slot("chart-value")}
                   className={cn("absolute whitespace-nowrap leading-none tabular-nums text-fg-default", isHorizontal ? "top-1/2 -translate-y-1/2" : "left-1/2 -translate-x-1/2")}

@@ -46,7 +46,7 @@ import { BarChart, LineChart, PieChart } from "@thewrong/ui/chart";
 | `aria-label` (필수) | `string` |  | 무엇을 나타낸 차트인지. 스크린리더가 읽는다. |
 | `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | `horizontal`은 이름이 길거나 순위를 보일 때 쓴다. |
 | `isStacked` | `boolean` | `false` | 계열을 한 막대에 쌓는다. 더한 값에 뜻이 있을 때만 쓴다. |
-| `hasValues` | `boolean` | `false` | 막대 끝에 값을 적는다. 쌓은 막대에는 합을 적고, 나란히 놓은 여러 계열이나 자리가 모자란 때는 적지 않는다. |
+| `hasValues` | `boolean` | `false` | 막대 끝에 값을 적는다. 쌓은 막대에는 합을 적는다. 나란히 놓은 여러 계열, 자리가 모자란 때, 양수와 음수가 섞여 끝이 둘인 막대에는 적지 않으므로 툴팁에서 읽는다. |
 | `max` | `number` |  | 축이 적어도 여기까지 이어진다. 여러 차트의 눈금을 맞출 때 쓴다. |
 | `height` | `string \| number` | `세로는 240, 가로는 막대 수에 맞춘 높이` | 범례와 축을 포함한 높이. |
 | `formatValue` | `(value: number) => string` | `천 단위 구분` | 툴팁, 막대 위의 값, 스크린리더에 쓰는 글자. |

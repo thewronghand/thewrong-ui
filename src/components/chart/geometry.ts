@@ -21,9 +21,6 @@ const at = (value: number) => Number(value.toFixed(2));
 
 export const linePath = (points: readonly Point[]) => points.map(({ x, y }, index) => `${index === 0 ? "M" : "L"}${at(x)} ${at(y)}`).join("");
 
-export const areaPath = (points: readonly Point[], baseline: number) =>
-  points.length < 2 ? "" : `${linePath(points)}L${at(points[points.length - 1]!.x)} ${at(baseline)}L${at(points[0]!.x)} ${at(baseline)}Z`;
-
 /** 선을 `dot` 크기의 네모로 찍는다. 도트로 그리는 테마에서 비스듬한 선이 매끈해지지 않게 한다. */
 export function dottedLinePath(points: readonly Point[], dot: number, thickness: number): string {
   const cell = (value: number) => Math.round(value / dot);

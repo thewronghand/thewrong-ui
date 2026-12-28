@@ -15,6 +15,7 @@ describe("niceScale", () => {
 
   it("정수만 있으면 1보다 잘게 나누지 않는다", () => {
     expect(niceScale([0, 2], 5).ticks).toEqual([0, 1, 2]);
+    expect(niceScale([0, 10, 7], 4).ticks).toEqual([0, 5, 10]);
   });
 
   it("값이 모두 같아도 축이 생긴다", () => {

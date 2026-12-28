@@ -18,8 +18,8 @@ export function niceScale(values: readonly number[], targetCount: number): Scale
   const raw = (max - min) / Math.max(1, targetCount);
   const power = 10 ** Math.floor(Math.log10(raw));
   let step = power * STEPS.find((candidate) => candidate * power >= raw * 0.999)!;
-  // 사람 수처럼 정수만 있는 값에 0.5 눈금을 긋지 않는다.
-  if (step < 1 && values.every(Number.isInteger)) step = 1;
+  // 사람 수처럼 정수만 있는 값에 0.5나 2.5 눈금을 긋지 않는다.
+  if (!Number.isInteger(step) && values.every(Number.isInteger)) step = step < 1 ? 1 : step * 2;
 
   const first = Math.floor(min / step + 1e-9);
   const last = Math.ceil(max / step - 1e-9);
@@ -40,7 +40,7 @@ export function minMax(values: readonly number[]): [min: number, max: number] {
 }
 
 /** 0.1 + 0.2 같은 꼬리를 지운다. */
-const clean = (value: number) => Number(value.toPrecision(12)) || 0;
+export const clean = (value: number) => Number(value.toPrecision(12)) || 0;
 
 /** 축에서의 자리(0~100). */
 export const toPercent = (scale: Scale, value: number) => ((value - scale.min) / (scale.max - scale.min)) * 100;

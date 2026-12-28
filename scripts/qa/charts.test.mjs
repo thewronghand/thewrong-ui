@@ -76,7 +76,63 @@ describe("값 읽기", () => {
   }, { hasTouch: true }));
 });
 
+describe("툴팁의 자리", () => {
+  it.each(["한 칸", "세 칸", "한 줄"])("%s에서도 차트의 왼쪽, 오른쪽, 위로 넘치지 않는다", (name) => withSection(name, async (section, page) => {
+    const plot = await section.getByRole("img").boundingBox();
+    const chart = await section.locator("[data-ui=chart]").boundingBox();
+    await page.mouse.move(plot.x + plot.width / 2, plot.y + plot.height / 2);
+    await tooltip(section).waitFor();
+    const box = await tooltip(section).boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(chart.x - 0.5);
+    expect(box.x + box.width).toBeLessThanOrEqual(chart.x + chart.width + 0.5);
+    expect(box.y).toBeGreaterThanOrEqual(chart.y - 0.5);
+  }));
+
+  it("자리가 있으면 짚은 막대를 가리지 않는다", () => withSection("막대", async (section, page) => {
+    const plot = await section.getByRole("img").boundingBox();
+    for (const at of [0.1, 0.4, 0.6, 0.9]) {
+      await page.mouse.move(plot.x + plot.width * at, plot.y + 50);
+      await tooltip(section).waitFor();
+      const [box, band] = await Promise.all([tooltip(section).boundingBox(), section.locator("[data-ui=chart-cursor]").boundingBox()]);
+      expect(box.x >= band.x + band.width || box.x + box.width <= band.x).toBe(true);
+    }
+  }));
+
+  it("마우스로 연 값은 포커스가 다른 곳에 있어도 ESC로 닫힌다", () => withSection("막대", async (section, page) => {
+    await section.getByRole("img").hover();
+    await tooltip(section).waitFor();
+    await page.keyboard.press("Escape");
+    await expect.poll(() => tooltip(section).count()).toBe(0);
+  }));
+});
+
 describe("그림", () => {
+  it("가로 막대는 어떤 폭에서도 떨리지 않고, 값을 적은 글자가 차트 안에 있다", () => withSection("폭이 바뀌는 가로 막대", async (section, page) => {
+    const results = [];
+    for (const width of [200, 248, 288, 328, 360, 400, 480]) {
+      await section.evaluate((element, size) => { element.style.width = `${size}px`; }, width);
+      await page.waitForTimeout(100);
+      results.push(await section.evaluate(async (element, size) => {
+        const plot = element.querySelector("[role=img]");
+        const chart = element.querySelector("[data-ui=chart]").getBoundingClientRect();
+        const widths = new Set();
+        for (let frame = 0; frame < 20; frame += 1) {
+          await new Promise(requestAnimationFrame);
+          widths.add(plot.offsetWidth);
+        }
+        const values = [...element.querySelectorAll("[data-ui=chart-value]")].map((value) => value.getBoundingClientRect());
+        return { size, widths: widths.size, isWide: plot.offsetWidth >= 60, values: values.length, isInside: values.every(({ left, right }) => left >= chart.left - 0.5 && right <= chart.right + 0.5) };
+      }, width));
+    }
+    for (const result of results) expect(result).toMatchObject({ widths: 1, isWide: true, isInside: true });
+    expect(results[0].values).toBe(0);
+    expect(results.at(-1).values).toBe(4);
+  }));
+
+  it("소수를 쌓은 합에 꼬리가 없다", () => withSection("소수의 합", async (section) => {
+    expect(await section.locator("[data-ui=chart-value]").allInnerTexts()).toEqual(["0.3", "3.3"]);
+  }));
+
   const boxes = (section) => section.locator("[data-ui=chart-bar]").evaluateAll((bars) => bars.map((bar) => {
     const { top, bottom, left, right, height, width } = bar.getBoundingClientRect();
     return { top, bottom, left, right, height, width };

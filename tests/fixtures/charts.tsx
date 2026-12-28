@@ -41,6 +41,11 @@ function InModal() {
   );
 }
 
+/** 폭을 바꿔 가며 볼 차트. */
+const NARROW = [{ name: "처음 시작하기", value: 312000 }, { name: "테마 만들기", value: -241000 }, { name: "표에서 여러 행 고르기", value: 118000 }, { name: "버전 올리기", value: 64000 }];
+const SIX = ["검색", "직접 방문", "소셜", "이메일", "광고", "제휴"].map((label) => ({ key: label, label }));
+const sixOf = (count: number) => Array.from({ length: count }, (_, index) => ({ name: `${index + 1}번째`, ...Object.fromEntries(SIX.map(({ key }) => [key, 1000 + index])) })) as Record<string, string | number>[];
+
 createRoot(document.getElementById("root")!).render(
   <main style={{ width: 480, padding: 40 }}>
     <section aria-label="막대"><BarChart aria-label="월별 매출과 비용" data={DATA} category="month" series={SERIES} /></section>
@@ -50,6 +55,11 @@ createRoot(document.getElementById("root")!).render(
     <section aria-label="좁은 막대" style={{ width: 150 }}><BarChart aria-label="좁은 매출" data={DATA} category="month" series={[{ key: "sales", label: "매출" }]} hasValues /></section>
     <section aria-label="선"><LineChart aria-label="매출 흐름" data={DATA} category="month" series={SERIES} hasArea /></section>
     <section aria-label="원"><PieChart aria-label="비중" data={[{ label: "검색", value: 3 }, { label: "직접", value: 1 }, { label: "없음", value: 0 }]} /></section>
+    <section aria-label="폭이 바뀌는 가로 막대"><BarChart aria-label="값" data={NARROW} category="name" series={[{ key: "value", label: "값" }]} orientation="horizontal" hasValues formatValue={(value) => `${value.toLocaleString("en")}원`} /></section>
+    <section aria-label="한 칸" style={{ width: 240 }}><BarChart aria-label="한 칸" data={sixOf(1)} category="name" series={SIX} /></section>
+    <section aria-label="세 칸" style={{ width: 240 }}><BarChart aria-label="세 칸" data={sixOf(3)} category="name" series={SIX} /></section>
+    <section aria-label="한 줄" style={{ width: 240 }}><BarChart aria-label="한 줄" data={sixOf(1)} category="name" series={SIX} orientation="horizontal" isStacked /></section>
+    <section aria-label="소수의 합"><BarChart aria-label="소수의 합" data={[{ name: "가", a: 0.1, b: 0.2 }, { name: "나", a: 1.1, b: 2.2 }]} category="name" series={[{ key: "a", label: "A" }, { key: "b", label: "B" }]} isStacked hasValues /></section>
     <Growing />
     <InModal />
   </main>,
