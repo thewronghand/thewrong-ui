@@ -1,7 +1,7 @@
 import { defineTheme } from "@/theme";
 
 import { CHOOSE, CHOOSE_MOTION } from "./choose";
-import { COLORS, type Pair } from "./colors";
+import { COLORS, ON_PINK, type Pair } from "./colors";
 import { DRAG, DRAG_KEYFRAMES, DRAG_MOTION } from "./drag";
 import { FIELD, FIELD_KEYFRAMES, FIELD_MOTION } from "./field";
 import { FLOAT, FLOAT_KEYFRAMES, FLOAT_MOTION } from "./float";
@@ -48,6 +48,7 @@ export const jelly = defineTheme({
   components: STYLES,
   // 하나라도 모르는 브라우저와 고대비에는 위의 모양만 쓴다. 상태를 그리는 식이 반만 읽히면 켠 것이 꺼져 보인다.
   css: `${PROPERTIES}
+${ON_PINK}
 ${KEYFRAMES}
 ${DRAG_KEYFRAMES}
 ${FLOAT_KEYFRAMES}

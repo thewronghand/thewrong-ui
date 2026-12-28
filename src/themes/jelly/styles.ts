@@ -1,6 +1,6 @@
 import type { StyleRule, ThemeInput } from "@/theme";
 
-import { CHOSEN, ERROR, FG, LINE, PRIMARY, SOFT, SURFACE, tint, type Pair } from "./colors";
+import { CHOSEN, ERROR, FG, LINE, PRIMARY, SURFACE, tint, type Pair } from "./colors";
 import { REST } from "./drops";
 
 /**
@@ -47,7 +47,7 @@ const BUTTON = {
   "variant:danger appearance:filled": { backgroundColor: tint(ERROR, 14), color: "var(--color-error-fg)", ...pressable(ERROR, [22, 30], undefined, STRONG_ERROR) },
 } as const;
 /** 읽는 것을 담는 면. 바탕이 짙어진 만큼 안의 회색과 선, 옅은 글도 더 짙게 한다. */
-const SOFT_FACE: Record<string, Pair> = { "--color-bg-faint": SOFT, "--color-bg-subtle": ["#ebe2e3", "#3f3639"], "--color-bg-muted": ["#e0d6d8", "#4a4145"], "--color-border-subtle": ["#ddd3d5", "#4b4246"], "--color-fg-subtle": [tint(FG, 78), tint(FG, 84)] };
+const SOFT_FACE: Record<string, Pair> = { "--color-bg-faint": ["#f5f0f0", tint(FG, 5)], "--color-bg-subtle": ["#ebe2e3", "#3f3639"], "--color-bg-muted": ["#e0d6d8", "#4a4145"], "--color-border-subtle": ["#ddd3d5", "#4b4246"], "--color-fg-subtle": [tint(FG, 70), tint(FG, 84)] };
 /** 고른 항목. 옆에 붙는 옅은 글도 분홍 위에서 읽히게 진하게 한다. */
 const CHOSEN_FACE = { backgroundColor: CHOSEN, "--color-fg-muted": tint(FG, 84), "--color-fg-subtle": tint(FG, 84) };
 /** 안에 분홍 테두리가 번지는 입력칸. 누르는 것은 면이고 쓰는 곳은 흰 바닥이다. */

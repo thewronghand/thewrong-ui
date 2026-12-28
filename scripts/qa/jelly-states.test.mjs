@@ -10,7 +10,7 @@ beforeAll(async () => {
 afterAll(() => fixture?.close());
 
 async function withPage(mode, run, query = "") {
-  const page = await fixture.browser.newPage({ viewport: { width: 1200, height: 1500 }, reducedMotion: "reduce" });
+  const page = await fixture.browser.newPage({ viewport: { width: 1200, height: 2200 }, reducedMotion: "reduce" });
   try {
     page.setDefaultTimeout(8000);
     await page.goto(`${fixture.base}tests/fixtures/jelly-states.html${query}`);
@@ -124,6 +124,25 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
     expect(Math.max(...column.map((color) => contrast(color, column[0])))).toBeGreaterThan(1.15);
   }));
 
+  it("분홍 면에 놓은 단축키, 칩, 배지와 말풍선 안의 버튼, 카드의 글이 읽힌다", () => withPage(mode, async (page) => {
+    await page.getByRole("button", { name: "도움말" }).hover();
+    const tooltip = page.locator('[data-ui="tooltip"]');
+    await tooltip.waitFor();
+    const faces = { 툴팁: tooltip, ...Object.fromEntries(["분홍 버튼", "분홍 토글", "보낸 말풍선"].map((name) => [name, page.locator(`[data-case="${name}"]`)])) };
+    for (const [name, face] of Object.entries(faces)) {
+      const parts = ['[data-ui="kbd-key"]', '[data-ui="chip"]', '[data-ui="badge"]', ...(name === "보낸 말풍선" ? ['[data-ui="button"]', "text=파일", "text=설명"] : [])];
+      if (name === "보낸 말풍선") {
+        const button = face.locator('[data-ui="button"]');
+        const middle = (shot) => Math.floor(shot.height / 2) * shot.width;
+        const plain = await shoot(page, button);
+        expect(isSeen(pixel(plain, middle(plain) + 1), pixel(plain, middle(plain) + 14)), "버튼의 상자").toBe(true);
+        await button.hover();
+        expect(countChanged(plain, await shoot(page, button), isSeen), "버튼의 호버").toBeGreaterThan(plain.width * plain.height / 3);
+      }
+      for (const part of parts) expect(await readContrast(page, face.locator(part).first()), `${name} ${part}`).toBeGreaterThan(4.5);
+    }
+  }));
+
   it("세로 단계 표시의 선이 아직 가지 않은 단계의 동그라미에 비치지 않는다", () => withPage(mode, async (page) => {
     for (const place of ["채운 카드", "고른 카드"]) {
       const marker = page.locator(`[data-case="${place} 안의 상자"] [data-ui="stepper-marker"]`).nth(2);
@@ -150,7 +169,7 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
     await page.locator('[data-case="여는 것"]').locator(`button:text-is("${opener}"), [aria-label="${opener}"]`).first().click();
     const row = page.locator(target).first();
     await row.waitFor();
-    await page.mouse.move(1190, 1490);
+    await page.mouse.move(1190, 2190);
     const before = await shoot(page, row, 0);
     await row.hover();
     expect(countChanged(before, await shoot(page, row, 0), isSeen)).toBeGreaterThan(before.width * before.height / 3);

@@ -9,8 +9,6 @@ export const PRIMARY = "var(--color-primary)";
 export const ERROR = "var(--color-error)";
 /** 고른 항목의 바탕. 어두운 화면에서는 옅은 설명 글까지 4.5:1로 읽히도록 덜 섞는다. */
 export const CHOSEN: Pair = [tint(PRIMARY, 48), tint(PRIMARY, 30)];
-/** 읽는 것을 담는 옅은 면. */
-export const SOFT: Pair = ["#f5f0f0", "#2d2729"];
 /** 바탕과 3:1을 넘는 분홍. 선이나 작은 점처럼 가는 것에 쓴다. */
 export const LINE = "var(--color-border-primary)";
 
@@ -77,3 +75,31 @@ export const COLORS: Record<string, Pair> = {
   "--color-primary-indicator": ["#cc6d85", "#d98fa0"],
   "--color-focus-danger": ["#c8433f", "#e48e86"],
 };
+
+const INK = "var(--color-fg-on-primary)";
+const PALE_BUTTON = ':is([data-ui="button"], [data-ui="icon-button"])[data-variant="secondary"][data-appearance="filled"]:not(:disabled, [aria-disabled="true"], [data-pending], [data-loading])';
+const SENT = '[data-ui="chat-bubble"][data-side="sent"]:not([data-plain])';
+const PINK_FACES = [
+  '[data-ui="tooltip"]',
+  '[data-ui="toast"]',
+  SENT,
+  '[data-ui="toggle-button"][data-pressed]:not(:disabled)',
+  ':checked:enabled ~ [data-ui="segmented-control-option"]',
+  ':is([data-ui="button"], [data-ui="icon-button"])[data-variant="primary"][data-appearance="filled"]:not(:disabled, [aria-disabled="true"], [data-pending], [data-loading])',
+];
+/**
+ * 분홍 면은 어두운 화면에서도 밝다. 그 안에 놓은 단축키, 배지, 버튼이 어두운 화면의 밝은 글자를 쓰면 묻히므로,
+ * 면 안에서는 밝은 화면의 회색과 분홍 위의 글자색을 쓴다.
+ */
+export const ON_PINK = `@media (forced-colors: none) {
+:is(${PINK_FACES.join(", ")}):theme {
+  ${Object.entries(NEUTRALS).map(([token, [light]]) => `${token}: ${light};`).join(" ")}
+  ${["fg-default", "fg-muted", "fg-subtle", "neutral-fg", "primary-fg"].map((token) => `--color-${token}: ${INK};`).join(" ")}
+}
+/* 여기서 고치는 링은 면 안쪽에 있는 것의 링이다. */
+:is([data-ui="toast"], ${SENT}):theme { --color-focus-primary: ${INK}; }
+/* 옅은 분홍 버튼은 분홍 말풍선과 같은 색이 된다. */
+${SENT}:theme ${PALE_BUTTON} { background-color: ${tint(INK, 10)}; }
+@media (hover: hover) { ${SENT}:theme ${PALE_BUTTON}:hover { background-color: ${tint(INK, 18)}; } }
+${SENT}:theme ${PALE_BUTTON}:active { background-color: ${tint(INK, 26)}; }
+}`;
