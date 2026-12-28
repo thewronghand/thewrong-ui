@@ -34,6 +34,13 @@ const contrast = (one, other) => { const [low, high] = [luminance(one), luminanc
 const countChanged = (before, after, isChanged) => Array.from({ length: before.width * before.height }, (_, index) => index).filter((index) => isChanged(pixel(before, index), pixel(after, index))).length;
 const isSeen = (before, after) => Math.max(...before.map((value, channel) => Math.abs(value - after[channel]))) >= 5;
 
+/** 글자가 담긴 자리에서 바탕과 가장 뚜렷하게 갈리는 픽셀의 대비. */
+async function readContrast(page, text) {
+  const shot = await shoot(page, text, 0);
+  const colors = Array.from({ length: shot.width * shot.height }, (_, index) => pixel(shot, index));
+  return Math.max(...colors.map((color) => contrast(color, colors[shot.width - 1])));
+}
+
 describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
   it.each([
     ["토글 버튼", "button", "button"],
@@ -50,8 +57,8 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
   }));
 
   it.each([
-    ["버튼 primary", "button"], ["버튼 secondary", "button"], ["버튼 tertiary", "button"], ["버튼 danger", "button"], ["테두리 버튼", "button"],
-    ["채운 카드", '[data-ui="card"]'], ["고른 카드", '[data-ui="card"]'],
+    ...["filled", "outlined", "transparent"].flatMap((appearance) => ["primary", "secondary", "tertiary", "danger"].map((variant) => [`${appearance} ${variant} 버튼`, "button"])),
+    ["채운 카드 안의 줄", '[data-ui="list-item"]'], ["채운 카드", '[data-ui="card"]'], ["고른 카드", '[data-ui="card"]'],
   ])("%s: 움직임을 줄여도 가리킬 때와 누를 때 색이 달라진다", (name, target) => withPage(mode, async (page) => {
     const box = inCase(page, name, target);
     const { width, height } = await box.boundingBox();
@@ -67,6 +74,7 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
 
   it.each([
     ["달력의 날짜", "날짜", '[data-ui="picker-day"]:not([data-selected], [data-outside])'],
+    ["다음 달 단추", "날짜", '[data-ui="picker-navigation"] >> nth=1'],
     ["전체 선택", "여럿", '[data-ui="select-panel"] button'],
     ["팝오버 안의 줄", "팝오버", '[data-ui="popover"] [data-ui="list-item"]'],
   ])("패널 안의 %s: 가리키면 색이 달라진다", (_, opener, target) => withPage(mode, async (page) => {
@@ -100,10 +108,27 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
     expect(countChanged(disabled, await shoot(page, option("배"), 0), isSeen)).toBe(0);
 
     await option("사과").hover();
-    const shot = await shoot(page, option("사과").getByText("아삭하다"), 0);
-    const colors = Array.from({ length: shot.width * shot.height }, (_, index) => pixel(shot, index));
-    const face = colors[shot.width - 1];
-    expect(Math.max(...colors.map((color) => contrast(color, face)))).toBeGreaterThan(4.5);
+    expect(await readContrast(page, option("사과").getByText("아삭하다"))).toBeGreaterThan(4.5);
+  }));
+
+  it("메뉴에서 가리킨 링크의 글은 표시 위에서도 4.5:1이 넘고, 위험한 링크의 표시는 붉다", () => withPage(mode, async (page) => {
+    await page.getByRole("button", { name: "링크", exact: true }).click();
+    const faces = [];
+    for (const [name, description] of [["열기", "새 창"], ["지우기", "되돌릴 수 없음"]]) {
+      const item = page.getByRole("menuitem", { name });
+      await item.hover();
+      for (const text of [name, description]) expect(await readContrast(page, item.getByText(text, { exact: true })), text).toBeGreaterThan(4.5);
+      // 라이트에서는 두 색이 가까워 픽셀이 아니라 칠하는 값으로 견준다.
+      faces.push(await page.locator('[data-ui="menu"]').evaluate((menu) => getComputedStyle(menu, "::before").backgroundColor));
+    }
+    expect(faces[0]).not.toBe(faces[1]);
+  }));
+
+  it("고른 라디오도 가리키면 테두리가 진해진다", () => withPage(mode, async (page) => {
+    const radio = inCase(page, "고른 라디오", '[data-ui="radio"]');
+    const before = await shoot(page, radio, 0);
+    await inCase(page, "고른 라디오", "label").hover();
+    expect(countChanged(before, await shoot(page, radio, 0), isSeen)).toBeGreaterThan(before.width * 2);
   }));
 
   it("고른 칸만 비활성이면 표시와 글자가 흐려진다", () => withPage(mode, async (page) => {

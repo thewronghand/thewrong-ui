@@ -1,3 +1,4 @@
+import { LINE } from "./colors";
 import { drops, edge, FADED, flecks, TINT, ui, type Drop, type Fleck } from "./drops";
 import { eased, FLY, GLIDE, PRESS, SPRING } from "./motion";
 
@@ -156,6 +157,7 @@ ${BOX}:theme > svg { scale: 1; opacity: 1; transition: none; clip-path: inset(-2
 :enabled ~ [data-ui="radio"]:theme { background: radial-gradient(circle at calc(100% * var(--jelly-ratio) + var(--jelly-inside)) 50%, color-mix(in oklab, ${TINT} 24%, var(--color-bg-surface)) calc(100% * var(--jelly-fill)), #0000 calc(100% * var(--jelly-fill) + 1px)) border-box, var(--color-bg-surface); }
 :enabled:hover ~ [data-ui="radio"]:theme { border-color: color-mix(in oklab, var(--color-fg-default) 30%, transparent); }
 :enabled:checked ~ [data-ui="radio"]:theme, :enabled:checked ~ * [data-ui="radio-indicator"]:theme { border-color: ${TINT}; }
+:enabled:checked:hover ~ [data-ui="radio"]:theme { border-color: ${LINE}; }
 [data-ui="radio-indicator"]:theme { overflow: hidden; }
 [data-ui="radio-dot"]:theme {
   transition: none; translate: 0 calc(-18px * (1 - var(--jelly-fall) * var(--jelly-fall)) + 2px * var(--jelly-flat));

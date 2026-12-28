@@ -18,7 +18,7 @@ export const LINE = "var(--color-border-primary)";
 const NEUTRALS: Record<string, Pair> = {
   "--color-bg-page": ["#faf7f6", "#181516"],
   "--color-bg-surface": ["#ffffff", "#231e20"],
-  "--color-bg-subtle": ["#f7f2f2", "#302a2c"],
+  "--color-bg-subtle": ["#f4eeee", "#302a2c"],
   "--color-bg-faint": ["#fbf8f7", "#2a2426"],
   "--color-bg-muted": ["#ece5e5", "#3a3235"],
   "--color-bg-disabled": ["#ece6e6", "#332c2f"],
@@ -53,6 +53,7 @@ const STATUS: Record<string, Pair> = {
   "--color-info-subtle": ["#e6eaf7", "#2d3247"],
   "--color-info-fg": ["#4c5e9f", "#b1bdec"],
   "--color-error-subtle": ["#fae3e1", "#462a2a"],
+  "--color-error-muted": ["#f3d0ce", "#5d3535"],
   "--color-error-surface": ["#fae3e1", "#462a2a"],
   "--color-error-fg": ["#a92c2b", "#f3aca6"],
 };

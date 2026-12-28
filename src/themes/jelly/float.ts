@@ -87,10 +87,11 @@ ${LISTS}:theme::before {
   top: var(--jelly-start); height: calc(var(--jelly-end) - var(--jelly-start)); left: calc(6px + var(--jelly-thin)); right: calc(6px + var(--jelly-thin));
   border-radius: 14px; background: var(--color-primary-subtle); opacity: var(--jelly-on); scale: calc(0.9 + 0.1 * var(--jelly-on));
 }
-[data-ui="menu"]:has([data-danger][tabindex="0"]):theme::before { background: color-mix(in oklab, var(--color-error) 15%, transparent); }
+[data-ui="menu"]:has(:is([data-danger][tabindex="0"], [tabindex="0"] > [data-danger])):theme::before { background: color-mix(in oklab, var(--color-error) 15%, transparent); }
 ${ITEMS}:theme { background: none; }
 /* 짚은 항목의 옅은 글도 분홍 위에서 읽히게 진하게 한다. */
-:is([data-ui="menu-item"][tabindex="0"], [data-ui="select-option"][data-active]):theme { --color-fg-muted: ${tint(FG, 84)}; --color-fg-subtle: ${tint(FG, 84)}; }
+/* 링크인 메뉴 항목은 바깥 요소가 tabindex를 갖는다. */
+:is([data-ui="menu-item"][tabindex="0"], [role="menuitem"][tabindex="0"] > [data-ui="menu-item"], [data-ui="select-option"][data-active]):theme { --color-fg-muted: ${tint(FG, 84)}; --color-fg-subtle: ${tint(FG, 84)}; }
 /* 하위 메뉴로 들어가면 젤리는 그쪽으로 가고, 연 항목에는 바탕이 남는다. */
 [data-ui="menu-item"][aria-expanded="true"]:not([tabindex="0"]):theme { background: var(--color-primary-subtle); }
 /* 검색하는 Select는 안쪽 입력이 포커스를 받는다. */
@@ -98,6 +99,9 @@ ${ITEMS}:theme { background: none; }
 [data-ui="menu-item"]:not([data-danger], [data-disabled]):theme svg:not([data-icon="check"]) { color: color-mix(in oklab, var(--color-primary-fg) 80%, transparent); }
 [data-ui="select-option"][data-selected]:not([data-disabled]):theme { color: var(--color-fg-default); font-weight: 600; }
 [data-ui="select-option"][data-selected]:theme::after { content: ""; flex: none; align-self: center; width: 9px; height: 9px; border-radius: 50%; background: oklch(from var(--color-primary) calc(l - 0.13) calc(c * 1.25) h); }
+
+/* 넘길 달이 없어도 포커스를 잃지 않게 disabled 대신 aria-disabled만 붙는다. */
+[data-ui="picker-navigation"]:not([aria-disabled]):hover:theme { background: ${tint(FG, 14)}; }
 
 /* 아래에 작은 방울 둘이 따라 올라온다. */
 [data-ui="tooltip"]:theme { --jelly-away: 1; }

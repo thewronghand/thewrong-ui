@@ -8,6 +8,7 @@ import { DatePicker } from "@/components/date-picker";
 import { List, ListItem } from "@/components/list";
 import { Menu } from "@/components/menu";
 import { Popover } from "@/components/popover";
+import { Radio } from "@/components/radio";
 import { RangeSlider } from "@/components/range-slider";
 import { SegmentedControl } from "@/components/segmented-control";
 import { MultiSelect, Select } from "@/components/select";
@@ -34,7 +35,7 @@ const PAIR = [{ value: "a", label: "하나" }, { value: "b", label: "둘" }];
 const FRUITS = [{ value: "a", label: "사과", description: "아삭하다" }, { value: "b", label: "배", disabled: true }];
 
 function Case({ name, children }: { name: string; children: ReactNode }) {
-  return <div data-case={name} style={{ padding: 6, width: 280 }}>{children}</div>;
+  return <div data-case={name} style={{ padding: 6, width: 220 }}>{children}</div>;
 }
 
 createRoot(document.getElementById("root")!).render(
@@ -44,15 +45,19 @@ createRoot(document.getElementById("root")!).render(
     <Case name="범위"><RangeSlider value={[20, 60]} onValueChange={nothing} /></Case>
     <Case name="쪽 번호"><Pagination currentPage={1} totalPages={5} onPageChange={nothing} /></Case>
     <Case name="검색하는 선택칸"><Select aria-label="검색" searchable options={PAIR} value="a" onValueChange={nothing} /></Case>
-    {(["primary", "secondary", "tertiary", "danger"] as const).map((variant) => <Case key={variant} name={`버튼 ${variant}`}><Button variant={variant}>저장</Button></Case>)}
-    <Case name="테두리 버튼"><Button appearance="outlined">저장</Button></Case>
+    {(["filled", "outlined", "transparent"] as const).flatMap((appearance) => (["primary", "secondary", "tertiary", "danger"] as const).map((variant) => (
+      <Case key={appearance + variant} name={`${appearance} ${variant} 버튼`}><Button variant={variant} appearance={appearance}>저장</Button></Case>
+    )))}
     <Case name="채운 카드"><Card variant="filled" title="가방" onClick={nothing} /></Case>
+    <Case name="채운 카드 안의 줄"><Card variant="filled"><List><ListItem onClick={nothing}>줄</ListItem></List></Card></Case>
     <Case name="고른 카드"><Card title="가방" onClick={nothing} isSelected /></Case>
+    <Case name="고른 라디오"><Radio.Group><Radio.Item name="radio" value="a" checked onChange={nothing}>하나</Radio.Item></Radio.Group></Case>
     <Case name="칸 고름"><SegmentedControl aria-label="칸" options={PAIR} value="a" onValueChange={nothing} /></Case>
     <Case name="칸 고름 비활성"><SegmentedControl aria-label="비활성 칸" options={[{ ...PAIR[0]!, disabled: true }, PAIR[1]!]} value="a" onValueChange={nothing} /></Case>
     <Case name="탭"><Tabs defaultValue="b" items={PAIR.map((item) => ({ ...item, content: null }))} /></Case>
     <Case name="여는 것">
       <Menu trigger={<Button>메뉴</Button>} items={[{ label: "복사" }, { label: "못 고름", disabled: true }, { label: "더", children: [{ label: "안쪽" }] }]} />
+      <Menu trigger={<Button>링크</Button>} items={[{ label: "열기", description: "새 창", href: "#open" }, { label: "지우기", description: "되돌릴 수 없음", href: "#remove", isDanger: true }]} />
       <Select aria-label="과일" options={FRUITS} value="" onValueChange={nothing} />
       <MultiSelect aria-label="여럿" showSelectAll options={FRUITS} value={[]} onValueChange={nothing} />
       <DatePicker value="2026-12-24" onValueChange={nothing}><Button>날짜</Button></DatePicker>
