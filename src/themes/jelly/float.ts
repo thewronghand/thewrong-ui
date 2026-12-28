@@ -101,7 +101,7 @@ ${ITEMS}:theme { background: none; }
 [data-ui="select-option"][data-selected]:theme::after { content: ""; flex: none; align-self: center; width: 9px; height: 9px; border-radius: 50%; background: oklch(from var(--color-primary) calc(l - 0.13) calc(c * 1.25) h); }
 
 /* 넘길 달이 없어도 포커스를 잃지 않게 disabled 대신 aria-disabled만 붙는다. */
-[data-ui="picker-navigation"]:not([aria-disabled]):hover:theme { background: ${tint(FG, 14)}; }
+@media (hover: hover) { [data-ui="picker-navigation"]:not([aria-disabled]):hover:theme { background: ${tint(FG, 14)}; } }
 
 /* 아래에 작은 방울 둘이 따라 올라온다. */
 [data-ui="tooltip"]:theme { --jelly-away: 1; }

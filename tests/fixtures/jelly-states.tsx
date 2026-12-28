@@ -5,6 +5,7 @@ import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { Chip } from "@/components/chip";
 import { DatePicker } from "@/components/date-picker";
+import { Input } from "@/components/input";
 import { List, ListItem } from "@/components/list";
 import { Menu } from "@/components/menu";
 import { Popover } from "@/components/popover";
@@ -34,6 +35,11 @@ const nothing = () => {};
 const PAIR = [{ value: "a", label: "하나" }, { value: "b", label: "둘" }];
 const FRUITS = [{ value: "a", label: "사과", description: "아삭하다" }, { value: "b", label: "배", disabled: true }];
 
+/** 면이 바뀌면 호버와 누름의 색도 그에 맞춰 바뀌어야 하는 버튼들. */
+const PLAIN_BUTTONS = ([["primary", "transparent"], ["secondary", "outlined"], ["secondary", "transparent"]] as const).map(([variant, appearance]) => (
+  <Button key={variant + appearance} variant={variant} appearance={appearance}>{`${appearance} ${variant}`}</Button>
+));
+
 function Case({ name, children }: { name: string; children: ReactNode }) {
   return <div data-case={name} style={{ padding: 6, width: 220 }}>{children}</div>;
 }
@@ -50,6 +56,8 @@ createRoot(document.getElementById("root")!).render(
     )))}
     <Case name="채운 카드"><Card variant="filled" title="가방" onClick={nothing} /></Case>
     <Case name="채운 카드 안의 줄"><Card variant="filled"><List><ListItem onClick={nothing}>줄</ListItem></List></Card></Case>
+    <Case name="채운 카드 안의 버튼"><Card variant="filled">{PLAIN_BUTTONS}</Card></Case>
+    <Case name="채운 카드 안의 입력칸"><Card variant="filled"><Input aria-label="비활성" disabled /></Card></Case>
     <Case name="고른 카드"><Card title="가방" onClick={nothing} isSelected /></Case>
     <Case name="고른 라디오"><Radio.Group><Radio.Item name="radio" value="a" checked onChange={nothing}>하나</Radio.Item></Radio.Group></Case>
     <Case name="칸 고름"><SegmentedControl aria-label="칸" options={PAIR} value="a" onValueChange={nothing} /></Case>
@@ -61,7 +69,7 @@ createRoot(document.getElementById("root")!).render(
       <Select aria-label="과일" options={FRUITS} value="" onValueChange={nothing} />
       <MultiSelect aria-label="여럿" showSelectAll options={FRUITS} value={[]} onValueChange={nothing} />
       <DatePicker value="2026-12-24" onValueChange={nothing}><Button>날짜</Button></DatePicker>
-      <Popover trigger={<Button>팝오버</Button>} content={<List><ListItem onClick={nothing}>줄</ListItem></List>} />
+      <Popover trigger={<Button>팝오버</Button>} content={<><List><ListItem onClick={nothing}>줄</ListItem></List>{PLAIN_BUTTONS}</>} />
     </Case>
   </div>,
 );

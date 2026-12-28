@@ -229,7 +229,8 @@ ${PROGRESS}[data-size="small"]:theme { --jelly-ball: 1.82; }
 
 /* SplitPane: 경계에 붙은 젤리 손잡이. 잡으면 꾹 눌려 납작해지고 놓으면 되돌아온다. */
 ${HANDLE}:theme { --jelly-grip: 0; --jelly-swell: 0; background: color-mix(in oklab, var(--color-fg-default) 9%, transparent); }
-${HANDLE}:is(:hover, [data-dragging]):theme { --jelly-swell: 1; }
+${HANDLE}[data-dragging]:theme { --jelly-swell: 1; }
+@media (hover: hover) { ${HANDLE}:hover:theme { --jelly-swell: 1; } }
 ${HANDLE}[data-dragging]:theme { --jelly-grip: 1; }
 ${HANDLE}:theme::after {
   --jelly-half: calc(-4px - var(--jelly-swell) * 1px - 4.5px * var(--jelly-grip)); --jelly-long: calc(38px + 4px * var(--jelly-swell) - 17px * var(--jelly-grip));

@@ -68,8 +68,33 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
     const hovered = await shoot(page, box, 0);
     expect(countChanged(plain, hovered, isSeen), "호버").toBeGreaterThan(area / 2);
     await page.mouse.down();
+    if (name.includes("tertiary")) expect(await readContrast(page, box), "누른 글자").toBeGreaterThan(4.5);
     if (name.includes("버튼")) expect(countChanged(hovered, await shoot(page, box, 0), isSeen), "누름").toBeGreaterThan(area / 2);
     await page.mouse.up();
+  }));
+
+  it.each(["채운 카드", "팝오버"])("%s 안의 버튼은 가리킬 때보다 누를 때 바탕에서 더 멀어진다", (place) => withPage(mode, async (page) => {
+    if (place === "팝오버") await page.getByRole("button", { name: "팝오버" }).click();
+    const box = place === "팝오버" ? page.locator('[data-ui="popover"]') : page.locator('[data-case="채운 카드 안의 버튼"]');
+    for (const name of ["transparent primary", "outlined secondary", "transparent secondary"]) {
+      const button = box.getByRole("button", { name });
+      const face = async () => { const shot = await shoot(page, button, 0); return pixel(shot, Math.floor(shot.height / 2) * shot.width + 6); };
+      const far = (one, other) => Math.max(...one.map((value, channel) => Math.abs(value - other[channel])));
+      const plain = await face();
+      await button.hover();
+      const hovered = await face();
+      await page.mouse.down();
+      const pressed = await face();
+      await page.mouse.up();
+      expect(far(hovered, plain), `${name} 호버`).toBeGreaterThanOrEqual(5);
+      expect(far(pressed, plain) - far(hovered, plain), `${name} 누름`).toBeGreaterThanOrEqual(5);
+    }
+  }));
+
+  it("채운 카드 안에서도 비활성 입력칸의 윤곽이 보인다", () => withPage(mode, async (page) => {
+    const shot = await shoot(page, inCase(page, "채운 카드 안의 입력칸", '[data-ui="input"]'));
+    const middle = Math.floor(shot.height / 2) * shot.width;
+    expect(isSeen(pixel(shot, middle + 1), pixel(shot, middle + 14))).toBe(true);
   }));
 
   it.each([

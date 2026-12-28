@@ -7,28 +7,28 @@ import { REST } from "./drops";
 
 /** 메뉴처럼 화면 가까이에 뜨는 패널. */
 const PANEL_SHADOW: Pair = [`0 0 0 1px ${tint(FG, 5)}, 0 14px 36px -10px #3a16202e, 0 2px 6px #3a16200d`, "0 0 0 1px #ffffff0f, 0 16px 36px -10px #00000080"];
-/** 어두운 화면에서는 패널을 카드보다 밝히므로, 마우스를 올린 칸의 바탕도 함께 밝힌다. */
-const RAISED: Record<string, Pair> = { "--color-bg-surface": ["#ffffff", "#2f282b"], "--color-bg-subtle": ["#f4eeee", "#40373a"] };
+/** 어두운 화면에서는 패널을 카드보다 밝히므로, 마우스를 올리고(subtle) 누른(muted) 칸의 바탕도 함께 밝힌다. */
+const RAISED: Record<string, Pair> = { "--color-bg-surface": ["#ffffff", "#2f282b"], "--color-bg-subtle": ["#f4eeee", "#40373a"], "--color-bg-muted": ["#ece5e5", "#4e4448"] };
 const panel = (style: StyleRule = {}) => ({ base: { borderColor: "transparent", borderRadius: "20px", boxShadow: PANEL_SHADOW, ...RAISED, ...style } });
 const item = { base: { alignItems: "center", minHeight: "38px", borderRadius: "14px", padding: "8px 12px" } };
 const FILLED = {
   "appearance:outlined": { fontWeight: "600", borderColor: tint(FG, 13) },
   "variant:primary appearance:outlined": { borderColor: tint(PRIMARY, 48), backgroundColor: tint(PRIMARY, 10, SURFACE), ":hover": { backgroundColor: tint(PRIMARY, 28, SURFACE) }, ":active": { backgroundColor: tint(PRIMARY, 42, SURFACE) } },
   "variant:danger appearance:outlined": { borderColor: tint(ERROR, 34) },
-  "variant:tertiary appearance:outlined": { ":hover": { backgroundColor: tint(FG, 6, SURFACE) }, ":active": { backgroundColor: tint(FG, 12, SURFACE) } },
+  "variant:tertiary appearance:outlined": { ":hover": { backgroundColor: tint(FG, 6, SURFACE), color: "var(--color-fg-muted)" }, ":active": { backgroundColor: tint(FG, 12, SURFACE), color: "var(--color-fg-muted)" } },
   "appearance:transparent": { fontWeight: "600" },
-  "variant:tertiary appearance:transparent": { ":hover": { backgroundColor: tint(FG, 6) }, ":active": { backgroundColor: tint(FG, 12) } },
+  "variant:tertiary appearance:transparent": { ":hover": { backgroundColor: tint(FG, 6), color: "var(--color-fg-muted)" }, ":active": { backgroundColor: tint(FG, 12), color: "var(--color-fg-muted)" } },
   "appearance:filled": { fontWeight: "600", ":disabled": { backgroundColor: tint(FG, 4) } },
   "variant:secondary appearance:filled": { backgroundColor: tint(PRIMARY, 26), ":hover": { backgroundColor: tint(PRIMARY, 40) }, ":active": { backgroundColor: tint(PRIMARY, 54) } },
   "variant:tertiary appearance:filled": { backgroundColor: tint(FG, 7), color: FG, ":hover": { backgroundColor: tint(FG, 13) }, ":active": { backgroundColor: tint(FG, 19) } },
   "variant:danger appearance:filled": { backgroundColor: tint(ERROR, 14), color: "var(--color-error-fg)", ":hover": { backgroundColor: tint(ERROR, 22) }, ":active": { backgroundColor: tint(ERROR, 30) } },
 } as const;
-/** 읽는 것을 담는 면. 바탕이 짙어진 만큼 안에서 마우스를 올린 칸도 더 짙게 한다. */
-const SOFT_FACE: Record<string, Pair> = { "--color-bg-faint": SOFT, "--color-bg-subtle": ["#ebe2e3", "#3f3639"] };
+/** 읽는 것을 담는 면. 바탕이 짙어진 만큼 안에서 마우스를 올리고(subtle) 누른(muted) 칸도 더 짙게 한다. */
+const SOFT_FACE: Record<string, Pair> = { "--color-bg-faint": SOFT, "--color-bg-subtle": ["#ebe2e3", "#3f3639"], "--color-bg-muted": ["#dfd5d7", "#4d4347"] };
 /** 고른 항목. 옆에 붙는 옅은 글도 분홍 위에서 읽히게 진하게 한다. */
 const CHOSEN_FACE = { backgroundColor: CHOSEN, "--color-fg-muted": tint(FG, 84), "--color-fg-subtle": tint(FG, 84) };
 /** 안에 분홍 테두리가 번지는 입력칸. 누르는 것은 면이고 쓰는 곳은 흰 바닥이다. */
-const field = (style: StyleRule = {}) => ({ base: style, disabled: { borderColor: "transparent", backgroundColor: SOFT } });
+const field = (style: StyleRule = {}) => ({ base: style, disabled: { borderColor: "transparent", backgroundColor: tint(FG, 5) } });
 /** 테두리 없이 상태 색의 옅은 면만 남긴다. */
 const BORDERLESS = { base: { borderColor: "transparent" } };
 const CLOSE = { base: { borderRadius: "12px", padding: "6px", backgroundColor: tint(FG, 6) } };
@@ -105,7 +105,7 @@ export const STYLES: ThemeInput["components"] = {
   "chat-composer": field({ borderRadius: "20px" }),
   "segmented-code-input-cell": {
     "variant:line": { borderRadius: "0" },
-    "variant:box disabled": { borderColor: "transparent", backgroundColor: SOFT },
+    "variant:box disabled": { borderColor: "transparent", backgroundColor: tint(FG, 5) },
   },
   "editable-text": { base: { borderRadius: "10px", ":hover": { backgroundColor: tint(FG, 6) } } },
 

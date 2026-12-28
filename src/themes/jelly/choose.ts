@@ -39,7 +39,7 @@ ${DAY}:theme > span[aria-hidden]:not([data-ui]) { background: ${BAND}; }
 [role="gridcell"]:first-child > ${DAY}:theme > span[aria-hidden]:not([data-ui]) { border-start-start-radius: 12px; border-end-start-radius: 12px; }
 [role="gridcell"]:last-child > ${DAY}:theme > span[aria-hidden]:not([data-ui]) { border-start-end-radius: 12px; border-end-end-radius: 12px; }
 ${DAY}[data-outside]:theme > span[aria-hidden]:not([data-ui]) { background: ${tint(PRIMARY, 16, SURFACE)}; }
-${DAY}[data-between]:not([data-disabled]):hover:theme > [data-ui="picker-day-marker"] { background: ${tint(PRIMARY, 60, SURFACE)}; }
+@media (hover: hover) { ${DAY}[data-between]:not([data-disabled]):hover:theme > [data-ui="picker-day-marker"] { background: ${tint(PRIMARY, 60, SURFACE)}; } }
 /* 달은 칸 사이가 떨어져 있어, 칸이 사이를 메우고 이어지지 않는 쪽만 둥글린다. */
 ${MONTH_CELL} { background: ${BAND}; border-radius: 13px; }
 ${MONTH_CELL}:has(+ [aria-selected="true"]) { border-start-end-radius: 0; border-end-end-radius: 0; box-shadow: 8px 0 ${BAND}; }
