@@ -134,8 +134,6 @@ createRoot(document.getElementById("root")!).render(
     <Case name="채운 카드 안의 입력칸"><Card variant="filled"><Input aria-label="비활성" disabled /></Card></Case>
     <Case name="채운 카드 안의 상자"><Card variant="filled">{BOXES}</Card></Case>
     <Case name="고른 카드 안의 상자"><Card isSelected>{BOXES}</Card></Case>
-    <Case name="중립 알림 안의 상자"><Alert color="neutral">{BOXES}</Alert></Case>
-    <Case name="오류 알림 안의 상자"><Alert color="error">{BOXES}</Alert></Case>
     <Case name="비활성 숫자칸"><NumberInput aria-label="수량" value={3} disabled /></Case>
     <Case name="고른 카드"><Card title="가방" onClick={nothing} isSelected /></Case>
     <Case name="고른 라디오"><Radio.Group><Radio.Item name="radio" value="a" checked onChange={nothing}>하나</Radio.Item></Radio.Group></Case>
@@ -144,10 +142,14 @@ createRoot(document.getElementById("root")!).render(
     <Case name="탭"><Tabs defaultValue="b" items={PAIR.map((item) => ({ ...item, content: null }))} /></Case>
     <Case name="분홍 버튼"><Button trailingIcon={SMALL} style={{ height: "auto" }}>저장</Button></Case>
     <Case name="분홍 토글"><ToggleButton pressed style={{ height: "auto" }}>{SMALL}</ToggleButton></Case>
-    <Case name="보낸 말풍선" width={640}><ChatMessage side="sent">{SMALL}{BARE}{LARGE}{BUTTONS}</ChatMessage></Case>
-    <Case name="툴팁"><Tooltip content={<>{SMALL}{BARE}</>}><Button variant="tertiary">도움말</Button></Tooltip></Case>
     <Case name="물음표"><InfoTooltip content={<>{SMALL}{BARE}</>} /></Case>
     <Case name="토스트"><Button onClick={() => toast.success(<>{SMALL}{BARE}</>, { duration: Infinity })}>알리기</Button></Case>
+    <Case name="빈 선택칸"><Select aria-label="빈 선택칸" options={PAIR} value="" onValueChange={nothing} /></Case>
+    <Case name="비활성 선택칸"><Select aria-label="비활성 선택칸" options={PAIR} value="" disabled onValueChange={nothing} /></Case>
+    <Case name="보낸 말풍선" width={640}><ChatMessage side="sent">{SMALL}{BARE}{LARGE}{BUTTONS}</ChatMessage></Case>
+    <Case name="중립 알림 안의 상자"><Alert color="neutral">{BOXES}</Alert></Case>
+    <Case name="오류 알림 안의 상자"><Alert color="error">{BOXES}</Alert></Case>
+    <Case name="툴팁"><Tooltip content={<>{SMALL}{BARE}</>}><Button variant="tertiary">도움말</Button></Tooltip></Case>
     <Case name="여는 것">
       <Menu trigger={<Button>메뉴</Button>} items={[{ label: "복사" }, { label: "못 고름", disabled: true }, { label: "더", children: [{ label: "안쪽" }] }]} />
       <Menu trigger={<Button>링크</Button>} items={[{ label: "열기", description: "새 창", href: "#open" }, { label: "지우기", description: "되돌릴 수 없음", href: "#remove", isDanger: true }]} />

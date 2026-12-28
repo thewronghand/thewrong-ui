@@ -56,7 +56,8 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
     ["검색하는 선택칸", "input", '[data-ui="select"]'],
     ["보낸 말풍선", '[data-ui="list-item"] button', '[data-ui="list-item"]'],
     ["보낸 말풍선", '[data-ui="accordion-trigger"]', '[data-ui="accordion-trigger"]'],
-    ["보낸 말풍선", '[data-variant="primary"][data-appearance="transparent"]', '[data-variant="primary"][data-appearance="transparent"]'],
+    ...["primary", "tertiary"].map((variant) => ["보낸 말풍선", ...Array(2).fill(`[data-variant="${variant}"][data-appearance="transparent"]`)]),
+    ...["filled tertiary 버튼", "채운 카드 안의 버튼", "고른 카드 안의 버튼"].map((name) => [name, ...Array(2).fill('[data-variant="tertiary"][data-appearance="filled"]')]),
   ])("%s: 키보드 포커스가 둘레와 3:1이 넘는 선으로 보인다", (name, target, frame) => withPage(mode, async (page) => {
     const box = inCase(page, name, frame);
     const before = await shoot(page, box);
@@ -80,6 +81,14 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
     if (name.includes("버튼")) expect(await readContrast(page, box), "누른 글자").toBeGreaterThan(4.5);
     if (name.includes("버튼")) expect(countChanged(hovered, await shoot(page, box, 0), isSeen), "누름").toBeGreaterThan(area / 2);
     await page.mouse.up();
+  }));
+
+  it("채운 버튼은 종류마다 면의 색이 갈리고, 못 고르는 선택칸은 비어 있는 것과 면이 다르다", () => withPage(mode, async (page) => {
+    const face = async (name, target) => { const shot = await shoot(page, inCase(page, name, target), 0); return pixel(shot, Math.floor(shot.height / 2) * shot.width + 6); };
+    const isApart = (one, other, least) => expect(Math.max(...one.map((value, channel) => Math.abs(value - other[channel]))), `${one} / ${other}`).toBeGreaterThanOrEqual(least);
+    for (const [index, one] of VARIANTS.entries())
+      for (const other of VARIANTS.slice(index + 1)) isApart(await face(`filled ${one} 버튼`, "button"), await face(`filled ${other} 버튼`, "button"), 15);
+    isApart(await face("빈 선택칸", '[data-ui="select"]'), await face("비활성 선택칸", '[data-ui="select"]'), 5);
   }));
 
   it.each(["채운 카드", "고른 카드", "팝오버"])("%s 안의 버튼은 가리킬 때와 누를 때 바탕에서 차례로 멀어지고 글자가 읽힌다", (place) => withPage(mode, async (page) => {

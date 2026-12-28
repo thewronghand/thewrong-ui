@@ -44,7 +44,13 @@ const BUTTON = {
     ":active": { backgroundColor: [tint(PRIMARY, 54, SURFACE), tint(PRIMARY, 44, SURFACE)], color: ["var(--color-primary-fg)", FG] },
   },
   "variant:tertiary appearance:filled": { backgroundColor: GRAY, color: FG, ...pressable(FG, [6, 12], GRAY) },
-  "variant:danger appearance:filled": { backgroundColor: tint(ERROR, 14, GRAY), color: STRONG_ERROR, ...pressable(ERROR, [21, 28], GRAY, STRONG_ERROR) },
+  // 어두운 화면에서는 붉은색을 조금 섞으면 secondary와 색이 같아진다.
+  "variant:danger appearance:filled": {
+    backgroundColor: [tint(ERROR, 14, GRAY), "#742f2d"],
+    color: STRONG_ERROR,
+    ":hover": { backgroundColor: [tint(ERROR, 21, GRAY), "#843735"] },
+    ":active": { backgroundColor: [tint(ERROR, 28, GRAY), "#943f3c"] },
+  },
 } as const;
 /** 읽는 것을 담는 면. 바탕이 짙어진 만큼 안의 회색과 선, 옅은 글도 더 짙게 한다. */
 const SOFT_FACE: Record<string, Pair> = { "--color-bg-faint": ["#f5f0f0", "#3f373a"], "--color-bg-subtle": ["#ebe2e3", "#4d4448"], "--color-bg-muted": ["#e0d6d8", "#584d51"], "--color-border-subtle": ["#ddd3d5", "#564b4f"], "--color-fg-subtle": [tint(FG, 70), tint(FG, 84)] };
@@ -76,6 +82,7 @@ export const STYLES: ThemeInput["components"] = {
   "menu-separator": { base: { margin: "6px 12px" } },
   select: {
     "variant:box": { borderColor: "transparent", backgroundColor: GRAY, "--color-fg-subtle": tint(FG, 78), fontWeight: "500", ":focus-visible": { borderColor: "var(--color-focus-primary)", boxShadow: "0 0 0 1px var(--color-focus-primary)" } },
+    "variant:box disabled": { backgroundColor: tint(FG, 5) },
     "variant:box open": { backgroundColor: tint(PRIMARY, 34, SURFACE) },
     "variant:box invalid": { borderColor: ERROR },
   },
@@ -184,7 +191,7 @@ export const STYLES: ThemeInput["components"] = {
   skeleton: { base: { borderRadius: "10px" } },
 
   // 안에 단추나 칩을 담으므로 그것들의 회색과 선을 한 단계 더 짙게 한다.
-  alert: { base: { borderColor: "transparent", "--color-neutral-subtle": ["#efe8e8", "#4a4145"], "--color-bg-muted": ["#dfd6d8", "#5f5458"], "--color-bg-disabled": ["#dfd6d8", "#5f5458"], "--color-border-subtle": ["#ddd3d5", "#64595d"] } },
+  alert: { base: { borderColor: "transparent", "--color-neutral-subtle": ["#efe8e8", "#463d41"], "--color-fg-subtle": [tint(FG, 78), tint(FG, 84)], "--color-bg-muted": ["#dfd6d8", "#5f5458"], "--color-bg-disabled": ["#dfd6d8", "#5f5458"], "--color-border-subtle": ["#ddd3d5", "#64595d"] } },
   chip: STATUS_BOX,
   // 링을 버튼 안쪽에 그리므로 분홍 위의 글자색을 쓴다.
   "toggle-button": { pressed: { "--color-focus-primary": "var(--color-fg-on-primary)" } },

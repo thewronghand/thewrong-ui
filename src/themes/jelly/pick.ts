@@ -113,6 +113,9 @@ ${CLEAR_ON_PINK}:theme { color: inherit; }
 @media (hover: hover) { ${CLEAR_ON_PINK}:hover:theme { background: ${tint("currentcolor", 9)}; } }
 ${CLEAR_ON_PINK}:active:theme { background: ${tint("currentcolor", 17)}; }
 
+/* 회색 버튼의 링은 옅은 선의 색이라 회색 면 위에서 보이지 않는다. */
+${ui("button", "icon-button")}[data-variant="tertiary"]:focus-visible:theme { --tw-ring-color: var(--color-focus-primary); }
+
 /* 방울이 태어나는 위아래 끝은 높이를 알아야 정해진다. */
 ${ui("button", "icon-button", "toggle-button")}:theme { --jelly-tall: var(--spacing-control-medium); }
 ${(["mini", "small", "large"] as const).map((size) => `${ui("button", "icon-button", "toggle-button")}[data-size="${size}"]:theme { --jelly-tall: var(--spacing-control-${size}); }`).join("\n")}
