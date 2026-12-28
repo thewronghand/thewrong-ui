@@ -42,4 +42,5 @@ import { ThemeScope } from "@thewrong/ui/theme-scope";
 
 | 이름 | 조건 |
 |---|---|
+| `splash` | `of:menu \| select-panel \| popover \| modal \| drawer \| bottom-sheet \| toast`, `side:top \| right \| bottom \| left`, `type:success \| error \| loading \| blank` |
 | `theme-scope` |  |

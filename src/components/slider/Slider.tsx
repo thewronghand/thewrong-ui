@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useRef, useState, type CSSProperties } from "react";
 import { slot } from "@/components/_shared/slot";
+import { useOffscreen } from "@/components/_shared/use-offscreen";
 import { cn } from "@/lib/utils";
 import { SliderValueTooltip } from "./SliderValueTooltip";
 import type { SliderProps } from "./types";
@@ -98,6 +99,8 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
     form.addEventListener("reset", reset);
     return () => form.removeEventListener("reset", reset);
   }, [value, initialValue]);
+
+  useOffscreen(inputRef);
 
   // 네이티브 range는 입력 밖에서 손을 떼도 드래그가 이어지므로 window에서 끝을 받는다.
   // 조상이 pointerup 전파를 막아도 받도록 capture로 듣는다.

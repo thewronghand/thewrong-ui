@@ -25,6 +25,7 @@ const MODAL_FORM: OverlayForm = {
     body: slot("modal-body"),
     footer: slot("modal-footer"),
   },
+  splash: { of: "modal", className: "left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" },
   className:
     "left-1/2 top-1/2 max-h-[90vh] w-[calc(100vw-2rem)] max-w-[calc(100vw-2rem)] rounded-surface shadow-overlay sm:w-auto sm:min-w-[320px] sm:max-w-[90vw]",
   bodyClassName: "overflow-x-hidden",

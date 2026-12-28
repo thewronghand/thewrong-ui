@@ -4,7 +4,7 @@ category: 유틸
 summary: 기준 색 몇 개로 테마 CSS를 만들고 컴포넌트 모양, variant, 아이콘까지 바꾸기
 ---
 
-완성된 테마를 그대로 쓰려면 CSS만 불러온다. `carrot`, `harbor`, `ink`, `terminal`, `rpg`, `paper`가 있다.
+완성된 테마를 그대로 쓰려면 CSS만 불러온다. `carrot`, `harbor`, `ink`, `terminal`, `rpg`, `paper`, `jelly`가 있다.
 
 ```ts
 import "@thewrong/ui/styles.css";
@@ -34,6 +34,13 @@ Neo둥근모는 16px의 배수에서만 도트가 화면의 점과 맞는다. `r
 ```ts
 import "@thewrong/ui/themes/paper-fonts.css"; // npm i @fontsource-variable/noto-serif-kr @fontsource/nanum-pen-script
 import "@thewrong/ui/themes/paper.css";
+```
+
+`jelly`는 무광 연분홍 젤리 모양이고, 누르거나 고르면 출렁이며 방울이 튄다. 방울의 양은 [튀는 방울](#튀는-방울)에서 바꾼다. Pretendard로 보이게 만들었다. `pretendard`를 설치하고 글꼴 CSS를 함께 불러온다. 생략하면 기기의 고딕 글꼴로 보인다.
+
+```ts
+import "@thewrong/ui/themes/jelly-fonts.css"; // npm i pretendard
+import "@thewrong/ui/themes/jelly.css";
 ```
 
 `carrot`의 주황 위 흰 글자는 대비가 2.9:1로 WCAG AA 기준(4.5:1)보다 낮다. 기기에서 높은 대비를 고르면 5:1을 넘는 짙은 주황으로 바뀐다. 항상 기준을 지켜야 하면 `extends: carrot`으로 이어받아 `accent`를 `#c24100`으로 적는다.
@@ -80,6 +87,7 @@ npx @thewrong/ui theme --accent "#0f766e" --neutral "#64748b" --out theme.css   
 | `tokens` | 토큰을 직접 바꾼다. 위의 항목보다 우선한다 |
 | `components` | 컴포넌트의 모양 |
 | `variants` | 새 variant |
+| `css` | `components`로 적을 수 없는 것만 적는 CSS. [직접 쓰는 CSS](#직접-쓰는-css) |
 | `icons` | 아이콘 그림 |
 | `appIcons` | 앱이 `createIcon`으로 만든 아이콘의 그림 |
 | `conditions` | 화면 폭, 입력 장치, 대비 설정에 따라 덮을 값 |
@@ -201,6 +209,9 @@ defineTheme({
 | `split-pane-handle` | `--split-pane-size` | 칸의 지금 크기(px) |
 | `menu` `select-panel` `popover` `tooltip` | `side` | 실제로 뜬 쪽(`top` `right` `bottom` `left`) |
 | | `closing` | 닫히는 동안. `popover`를 뺀 셋은 여기에 `animation`을 적으면 끝날 때까지 남고, 적지 않은 `select-panel`과 `tooltip`은 바로 사라진다 |
+| `slider` `range-slider` `progress` | `offscreen` | 화면 밖에 있는 동안. 끝없이 도는 애니메이션을 여기서 멈춘다 |
+| `number-input` | `stepped:a` `stepped:b` `--step-direction` | 숫자가 바뀔 때마다 a와 b가 번갈아 붙고, 늘었으면 1, 줄었으면 -1이 적힌다 |
+| `select-panel` `popover` `tooltip` | `--opener-x` `--opener-y` | 패널 안에서 잰, 연 버튼의 가운데(px). `transform-origin`에 쓰면 버튼에서 자라난다 |
 | `bottom-sheet` | `--sheet-pull` | 손잡이로 끌어 내린 거리(px). 놓으면 돌아가는 동안 줄어 0이 된다 |
 
 사용자가 움직임 줄이기를 켜면 `gliding`과 `resumed`가 붙은 요소, `select-panel`, `tooltip`에서는 그 요소와 `::before`, `::after`의 `animation`과 `transition`이 꺼진다. 표시는 바로 옮겨 가고 패널은 바로 사라진다. 다른 자리에 넣은 움직임은 `@keyframes`를 `@media (prefers-reduced-motion: no-preference)` 안에 적어 막는다.
@@ -229,6 +240,38 @@ defineTheme({
   },
 });
 ```
+
+### 튀는 방울
+
+`jelly`에서 튀는 방울의 양은 `--splash-drops`로 바꾼다. 0이면 튀지 않고, 1이면 조금, 2면 많이 튄다. 다른 테마의 기본값은 0이다.
+
+```css
+:root { --splash-drops: 0; }
+```
+
+화면의 한 부분만 바꾸려면 `ThemeScope`의 `style`에 이 변수를 적는다. Tailwind 클래스로 적으면 테마가 이긴다.
+
+메뉴, 선택 목록, 팝오버, 대화상자, 시트, 토스트는 넘친 것을 자르므로, 값이 0보다 크면 이름표 `splash`를 패널 뒤에 같은 크기로 한 번 그린다. 직접 만드는 테마는 여기에 가상 요소와 끝이 있는 `animation`을 적는다. 애니메이션이 모두 끝나면 요소가 사라진다. 움직임 줄이기에서는 그리지 않는다.
+
+## 직접 쓰는 CSS
+
+`components`로 적을 수 없을 때만 `css`에 적는다. `@keyframes`, `@property`, 브라우저가 그리는 부품(`::-moz-range-track`), 옆 요소의 상태를 읽는 선택자(`:checked ~`)가 그렇다.
+
+```js
+defineTheme({
+  name: "acme",
+  components: { button: { ":active": { animation: "acme-press 300ms" } } },
+  css: `
+    @keyframes acme-press { 40% { scale: 0.96; } }
+    [data-ui="slider"]:theme::-moz-range-progress { background: var(--color-primary); }
+  `,
+});
+```
+
+- 선택자마다 `:theme`을 이름표 바로 뒤에 붙인다. 그 테마가 적용된 요소로 바뀌며, 다른 테마의 `ThemeScope` 안에는 걸리지 않는다. 빠진 선택자가 있으면 오류가 난다.
+- `[라이트, 다크]` 쌍은 쓸 수 없다. 두 모드에서 다른 값은 `tokens`나 `components`에 적고 `var()`로 읽는다.
+- `extends`로 이어받으면 받은 CSS 뒤에 새로 적은 CSS가 붙는다.
+- `@keyframes`와 `@property`의 이름은 앱 전체가 함께 쓰므로 테마 이름을 앞에 붙인다.
 
 ## 다른 테마 이어받기
 

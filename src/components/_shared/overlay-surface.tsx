@@ -1,7 +1,8 @@
 import { AnimatePresence, motion, useMotionValue, type MotionStyle, type TargetAndTransition, type Transition } from "motion/react";
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode, type RefObject } from "react";
 
 import { slot } from "@/components/_shared/slot";
+import { Splash } from "@/components/_shared/splash";
 import { useThemedMotion, type ThemedMotion } from "@/components/_shared/themed-motion";
 import { LoadingCover } from "@/components/loading-overlay/LoadingCover";
 import { ModalFocusTrapContext, useModalSubViews } from "@/components/modal/ModalFocusTrapContext";
@@ -63,6 +64,8 @@ type SlotProps = ReturnType<typeof slot>;
 /** 패널이 놓이는 자리와 움직임. 열고 닫는 규칙은 모양과 상관없이 `OverlaySurface`가 맡는다. */
 export interface OverlayForm {
   slots: Record<"backdrop" | "root" | "header" | "title" | "close" | "body" | "footer", SlotProps>;
+  /** 튀는 방울이 패널과 같은 자리를 잡는 클래스. */
+  splash: Pick<ComponentProps<typeof Splash>, "of" | "className">;
   /** 있으면 위쪽에 손잡이를 그리고, 아래로 끌어 닫을 수 있다. */
   handle?: SlotProps;
   className: string;
@@ -121,6 +124,7 @@ export function OverlaySurface({
   const overlayId = useId();
   const titleId = useId();
   const [panel, setPanel] = useState<HTMLDivElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
   const body = useRef<HTMLDivElement>(null);
   // `loading`을 `undefined`로 되돌려도 덮개가 남아 있어야 맡은 포커스를 돌려준다.
   const hasCover = useRef(false);
@@ -140,6 +144,7 @@ export function OverlaySurface({
 
   // 퇴장 모션으로 남은 패널이 브라우저의 기본 Tab 순서에 다시 들어가지 않게 한다.
   useLayoutEffect(() => {
+    panelRef.current = panel;
     if (panel) panel.inert = !open;
   }, [panel, open]);
 
@@ -182,6 +187,7 @@ export function OverlaySurface({
             />
           )}
         </AnimatePresence>
+        <Splash {...form.splash} panel={panelRef} isShown={open && panel !== null} className={cn("fixed z-overlay", form.splash.className)} />
         {/* AnimatePresence의 직접 자식이 motion.div여야 exit이 동작한다. */}
         <AnimatePresence onExitComplete={onExitComplete}>
           {open && (

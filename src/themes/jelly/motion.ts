@@ -1,0 +1,125 @@
+/** 젤리의 용수철. 식으로 계산한 자세를 `linear()`와 키프레임으로 적어, 앱에서는 CSS만으로 움직인다. */
+
+const round = (value: number, digits = 3) => +value.toFixed(digits);
+
+function wave(damping: number, hertz: number) {
+  const omega = 2 * Math.PI * hertz;
+  const ring = omega * Math.sqrt(1 - damping ** 2);
+  return {
+    /** 당겼다 놓은 용수철. 1에서 0으로 지나치며 돌아온다. */
+    settle: (t: number) => Math.exp(-damping * omega * t) * (Math.cos(ring * t) + ((damping * omega) / ring) * Math.sin(ring * t)),
+    /** 가만히 있다 한 번 맞은 용수철. 0에서 솟았다가 잦아든다. */
+    hit: (t: number) => (t < 0 ? 0 : Math.exp(-damping * omega * t) * Math.sin(ring * t)),
+    /** 흔들림이 0.4% 아래로 잦아드는 시간(초). */
+    seconds: Math.log(250) / (damping * omega),
+  };
+}
+
+function spring(damping: number, hertz: number, count: number) {
+  const { settle, seconds } = wave(damping, hertz);
+  const steps = Array.from({ length: count }, (_, index) => round(1 - settle((index / count) * seconds)));
+  return { ms: `${Math.round(seconds * 1000)}ms`, curve: `linear(${[...steps, 1].join(", ")})` };
+}
+
+/** 놓으면 한두 번 출렁이다 멈춘다. glide는 조금 덜, jiggle은 훨씬 오래 흔들린다. */
+const SPRINGS = { spring: spring(0.42, 3.4, 40), glide: spring(0.52, 3, 40), jiggle: spring(0.17, 2.3, 90) };
+
+/** `transition`에 쓰는 시간과 곡선. 곡선은 길어서 테마를 켠 요소에 변수로 한 번만 적는다. */
+export const SPRING = `${SPRINGS.spring.ms} var(--jelly-spring)`;
+export const GLIDE = `${SPRINGS.glide.ms} var(--jelly-glide)`;
+export const JIGGLE = `${SPRINGS.jiggle.ms} var(--jelly-jiggle)`;
+/** 놓은 방울이 날아가는 곡선. */
+export const FLY = "cubic-bezier(0.12, 0.7, 0.35, 1)";
+/** 등록한 숫자 하나로 세제곱 감속을 만든다. */
+export const eased = (progress: string) => `1 - pow(1 - ${progress}, 3)`;
+
+export const CURVES = `:theme:where(:root, [data-theme]) {
+${Object.entries(SPRINGS).map(([name, { curve }]) => `  --jelly-${name}: ${curve};`).join("\n")}
+}`;
+
+/** 전환과 애니메이션으로 움직이는 값. 등록해야 사이 값을 그린다. 이름은 앱 전체에서 하나라 `jelly-`를 붙인다. */
+const NUMBERS = {
+  pop: 0, fill: 0, press: 0, burst: 1, tap: 0, step: 1, level: 0, p: 0, q: 0,
+  s: 0, s2: 0, osc: 0, e1: 0, e2: 0, slosh: 1, from: 0, place: 0, w1: 0, w2: 0,
+  spill: 1, right: 0, left: 0, "fall-1": 0, "fall-2": 0, "fall-3": 0,
+  grip: 0, swell: 0, time: 0, on: 0, bulge: 0,
+};
+const LENGTHS = ["la", "lb", "ra", "rb", "late"];
+export const PROPERTIES = [
+  ...Object.entries(NUMBERS).map(([name, initial]) => [name, "number", initial] as const),
+  ...LENGTHS.map((name) => [name, "length", "0px"] as const),
+].map(([name, syntax, initial]) => `@property --jelly-${name} { syntax: "<${syntax}>"; inherits: true; initial-value: ${initial}; }`).join("\n");
+
+function keyframes(name: string, seconds: number, pose: (time: number) => string, rest: string, count: number) {
+  const steps = Array.from({ length: count }, (_, index) => `${round((index / count) * 100, 1)}% { ${pose((index / count) * seconds)} }`);
+  return `@keyframes jelly-${name} { ${steps.join(" ")} to { ${rest} } }`;
+}
+const count = (name: string, property = name) => `@keyframes jelly-${name} { from { --jelly-${property}: 0; } to { --jelly-${property}: 1; } }`;
+
+const popping = wave(0.42, 3.3);
+const bubble = wave(0.36, 3.6);
+const thud = wave(0.26, 3.4);
+const slide = wave(0.3, 2.9);
+const hop = wave(0.4, 3);
+
+/** 한쪽으로 늘어난 만큼 다른 쪽이 좁아진다. */
+function popPose(time: number) {
+  const swing = popping.settle(time);
+  const start = Math.exp(-time / 0.05);
+  return [round(1 - 0.24 * start + 0.22 * swing * (1 - start)), round(1 - 0.48 * swing)] as const;
+}
+
+/** 옆이나 아래에서 밀려 들어온다. 앞선 가장자리가 볼록하게 나오고, 다 들어오면 몸이 늘었다 줄며 출렁인다. */
+const slideIn = (axis: "x" | "y") =>
+  keyframes(`slide-${axis}`, 1.05, (time) => {
+    const progress = Math.min(1, time / 0.3);
+    const hit = slide.hit(time - 0.2);
+    const stretch = round(1 + 0.055 * hit);
+    const left = `${round(100 * (1 - progress) ** 1.7, 2)}%`;
+    const bulge = round(Math.min(1, (1 - progress) * 0.9 + Math.max(0, hit) * 0.75));
+    return `transform: ${axis === "x" ? `translateX(${left}) scale(${stretch}, 1)` : `translateY(${left}) scale(1, ${stretch})`}; --jelly-bulge: ${bulge};`;
+  }, "transform: none; --jelly-bulge: 0;", 60);
+
+/** 1초에 12번만 바뀌는 느린 흔들림. 폭이 몇 px이라 매 프레임 그리지 않아도 이어져 보인다. */
+function drift(name: string, frames: number, from: 1 | -1) {
+  const steps = Array.from({ length: frames }, (_, index) => `${round((index / frames) * 100, 4)}% { --jelly-${name}: ${round(from * Math.cos((Math.PI * index) / (frames - 1)), 2)}; }`);
+  return `@keyframes jelly-drift-${name} { ${steps.join(" ")} }`;
+}
+/** 안쪽 방울 둘이 떠다니는 박자. 바뀌는 순간이 서로 맞아야 다시 그리는 횟수가 늘지 않는다. */
+const DRIFTS = { w1: 28, w2: 37 };
+export const DRIFT = Object.entries(DRIFTS).map(([name, frames]) => `jelly-drift-${name} calc(${frames}s / 12) step-end infinite alternate`).join(", ");
+
+export const TIMES = { popY: "jelly-pop-y 620ms linear", popX: "jelly-pop-x 620ms linear", bubble: "jelly-bubble 600ms linear", land: "jelly-land 950ms linear", slideX: "jelly-slide-x 1050ms linear", slideY: "jelly-slide-y 1050ms linear", toast: "jelly-toast 800ms linear" };
+
+export const KEYFRAMES = [
+  keyframes("pop-y", 0.62, (time) => { const [cross, along] = popPose(time); return `scale: ${cross} ${along};`; }, "scale: 1;", 44),
+  keyframes("pop-x", 0.62, (time) => { const [cross, along] = popPose(time); return `scale: ${along} ${cross};`; }, "scale: 1;", 44),
+  keyframes("bubble", 0.6, (time) => {
+    const swing = bubble.settle(time);
+    const start = Math.exp(-time / 0.045);
+    return `scale: ${round(1 - 0.75 * start + 0.3 * swing * (1 - start))} ${round(1 - 0.75 * swing)};`;
+  }, "scale: 1;", 44),
+  // 떨어지는 0.19초 동안은 길쭉하고, 바닥에 닿으면 납작해졌다가 통통거린다.
+  keyframes("land", 0.95, (time) => {
+    const fall = Math.min(1, time / 0.19);
+    const squash = thud.hit(time - 0.19);
+    const stretch = fall < 1 ? 0.05 * fall : 0.05 * Math.exp(-(time - 0.19) / 0.03);
+    return `transform: translate(-50%, calc(-50% - ${round(64 * (1 - fall * fall), 1)}px)) scale(${round(1 - 0.6 * stretch + 0.055 * squash)}, ${round(1 + stretch - 0.11 * squash)});`;
+  }, "transform: translate(-50%, -50%);", 56),
+  slideIn("x"),
+  slideIn("y"),
+  keyframes("toast", 0.8, (time) => {
+    const swing = hop.settle(time);
+    const start = Math.exp(-time / 0.07);
+    return `transform: translateY(calc(var(--jelly-below) * ${round(150 * swing, 1)}%)) scale(${round(1 - 0.45 * start + 0.3 * swing * (1 - start))}, ${round(1 - 0.4 * swing)});`;
+  }, "transform: none;", 50),
+  drift("w1", DRIFTS.w1, -1),
+  drift("w2", DRIFTS.w2, 1),
+  count("burst"),
+  count("pop"),
+  // 이름이 달라야 값이 다시 바뀔 때 처음부터 돈다.
+  count("spill-a", "spill"),
+  count("spill-b", "spill"),
+  count("step-a", "step"),
+  count("step-b", "step"),
+].join("\n");

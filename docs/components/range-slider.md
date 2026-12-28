@@ -50,7 +50,7 @@ import { RangeSlider } from "@thewrong/ui/range-slider";
 
 | 이름 | 조건 |
 |---|---|
-| `range-slider` | `disabled`, `dragging` |
+| `range-slider` | `disabled`, `dragging`, `offscreen` |
 
 ## 타입
 

@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 
 import { normalizeHex } from "./color";
+import { checkCss } from "./custom-css";
 import { generatedTokens } from "./declared-tokens";
 import { ICON_NAME, ICON_NAME_RULE, ICONS, type IconName } from "./icons";
 import { MOTION_PRESETS, RADIUS_PRESETS, type MotionPreset, type RadiusPreset, type TextScale } from "./shape";
@@ -89,6 +90,12 @@ export interface ThemeInput {
   icons?: { [I in IconName]?: string };
   /** 앱이 `createIcon`으로 등록한 아이콘의 그림. 키는 `createIcon`에 준 이름이고 값은 `icons`와 같다. */
   appIcons?: Readonly<Record<string, string>>;
+  /**
+   * `components`로 적을 수 없는 것(`@property`, `@keyframes`, 브라우저가 그리는 부품, `:has()`)만 적는 CSS.
+   * 테마 밖으로 새지 않도록 선택자마다 테마를 켠 자리를 뜻하는 `:theme`을 붙인다. 예: `[data-ui="slider"]:theme::-webkit-slider-thumb`.
+   * 다른 이름과 겹치지 않도록 `@property`와 `@keyframes`의 이름은 테마 이름으로 시작한다. `components`보다 뒤에 놓인다.
+   */
+  css?: string;
   /** 화면 폭, 입력 장치, 대비 설정에 따라 덮을 값. */
   conditions?: readonly ThemeCondition[];
 }
@@ -98,7 +105,7 @@ export type Theme = Readonly<Omit<ThemeInput, "extends">> & { readonly [validate
 
 const BUILT_IN_THEMES = ["quiet", "high-contrast", "default"];
 const SEEDS = ["accent", "neutral", "success", "warning", "error", "info"] as const;
-const INPUT_KEYS = ["name", "extends", ...SEEDS, "radius", "font", "text", "motion", "tokens", "components", "variants", "icons", "appIcons", "conditions"];
+const INPUT_KEYS = ["name", "extends", ...SEEDS, "radius", "font", "text", "motion", "tokens", "components", "variants", "icons", "appIcons", "css", "conditions"];
 const CONDITION_KEYS = ["when", "radius", "text", "tokens", "components"];
 
 function distance(first: string, second: string): number {
@@ -281,6 +288,7 @@ function inherit({ extends: base, ...own }: ThemeInput): Omit<ThemeInput, "exten
     variants: mergeDeep(rest.variants, own.variants),
     icons: mergeDeep(rest.icons, own.icons),
     appIcons: mergeDeep(rest.appIcons, own.appIcons),
+    css: [rest.css, own.css].filter((css) => css !== undefined).join("\n") || undefined,
     conditions: [...(rest.conditions ?? []), ...(own.conditions ?? [])],
   } as Omit<ThemeInput, "extends">;
   return Object.fromEntries(Object.entries(merged).filter(([, value]) => value !== undefined));
@@ -328,6 +336,7 @@ export function defineTheme(input: ThemeInput): Theme {
   checkTokens(input.tokens ?? {});
   checkVariants(input.variants ?? {});
   checkIcons(input.icons ?? {}, input.appIcons ?? {});
+  if (input.css !== undefined) checkCss(input.css);
 
   const theme = inherit(input);
   checkComponents(theme.components ?? {}, theme.variants);

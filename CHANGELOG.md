@@ -5,11 +5,14 @@
 ### 새로 생긴 것
 
 - 완성된 테마 `paper`. 갱지에 인쇄한 시험지와 관공서 서식 모양이고, 다크는 칠판이다. 고른 칸은 색연필 동그라미와 형광펜, 스위치는 색연필로 칠한 동그라미, 토스트는 포스트잇으로 보인다. 손으로 그은 표시와 버튼, 입력칸, 메뉴, 대화상자의 테두리에는 색연필(다크는 분필)의 결이 있다. 글자와 아이콘은 잉크가 번진 것처럼 외곽선이 거칠다. 글꼴은 `@fontsource-variable/noto-serif-kr`와 `@fontsource/nanum-pen-script`를 설치하고 `@thewrong/ui/themes/paper-fonts.css`로 불러온다. 거친 본문 글꼴 Paper Myeongjo가 패키지에 들어가 내려받는 크기가 0.8MB에서 6.4MB로 커진다. 앱의 번들에는 `paper-fonts.css`를 불러올 때만 들어간다.
+- 완성된 테마 `jelly`. 무광 연분홍 젤리 모양이고, 누르거나 고르면 출렁이며 방울이 튄다. 글꼴은 `pretendard`를 설치하고 `@thewrong/ui/themes/jelly-fonts.css`로 불러온다.
 - 차트 `BarChart`, `LineChart`, `PieChart`. `@thewrong/ui/chart`에서 가져온다. 막대와 선은 짚거나 방향키로 옮기면 그 자리의 값을 보이고, 스크린리더에는 같은 값을 표로 읽어 준다. 원은 값과 비율을 옆의 목록에 늘 적는다. 외부 차트 라이브러리를 쓰지 않는다.
 - 차트 색 토큰 `--color-chart-1` ~ `--color-chart-6`. `accent`나 `neutral`을 정한 테마에서는 `defineTheme`이 강조색에 맞춰 만들고, `tokens`로 바꿀 수 있다. `--chart-line-width`와 `--chart-dot`은 선 굵기와 도트의 크기를 정한다.
 - 테마가 움직임에 쓸 수 있는 값을 컴포넌트가 적는다. 고른 칸과 짚은 항목의 자리, 슬라이더와 진행률의 값, 별점, 떠 있는 것이 뜬 쪽, 시트를 끌어 내린 거리 등이다. 이름과 뜻은 `docs/components/theme.md`의 "테마가 움직임에 쓸 수 있는 값"에 있다. 지금 있는 테마의 모양은 그대로다.
 - `Select`, `MultiSelect`의 목록과 `Tooltip`에 닫히는 애니메이션을 넣을 수 있다. 테마의 `select-panel`과 `tooltip`에서 `closing`에 적는다. 적지 않으면 전처럼 바로 사라진다.
-- 이름표 `select-list`, `rating-star`, `rating-star-fill`.
+- `jelly`에서 튀는 방울의 양을 정하는 토큰 `--splash-drops`. 0은 없음, 1은 조금(기본), 2는 많이다. 앱의 `:root`나 `ThemeScope`에서 바꾼다. 다른 테마에서는 0이고 화면이 그대로다.
+- `defineTheme`의 `css`. `components`로 적을 수 없는 `@keyframes`나 브라우저가 그리는 부품의 모양을 CSS로 적는다. 선택자에 `:theme`을 붙여 그 테마 안에만 걸리게 한다.
+- 이름표 `select-list`, `rating-star`, `rating-star-fill`, `splash`. `checkbox`에 `color`, `number-input`에 `stepped`, `slider`, `range-slider`, `progress`에 `offscreen` 조건.
 
 ### 고친 것
 

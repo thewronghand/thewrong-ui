@@ -51,5 +51,5 @@ import { NumberInput } from "@thewrong/ui/number-input";
 
 | 이름 | 조건 |
 |---|---|
-| `number-input` | `size:mini \| small \| medium \| large`, `invalid`, `disabled` |
+| `number-input` | `size:mini \| small \| medium \| large`, `stepped:a \| b`, `invalid`, `disabled` |
 | `number-input-button` |  |

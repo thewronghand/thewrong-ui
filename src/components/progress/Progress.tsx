@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 
 import { slot } from "@/components/_shared/slot";
+import { useOffscreen } from "@/components/_shared/use-offscreen";
 import { cn } from "@/lib/utils";
 import type { ProgressProps, ProgressSize } from "./types";
 
@@ -59,6 +60,7 @@ export function Progress({
   const clamped =
     value === undefined ? undefined : Math.min(100, Math.max(0, value));
   const ref = useResumed(clamped);
+  useOffscreen(ref);
 
   return (
     <div

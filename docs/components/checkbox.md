@@ -84,5 +84,5 @@ Checkbox.LineTransparent 컴포넌트 — 투명한 라인 스타일의 체크�
 
 | 이름 | 조건 |
 |---|---|
-| `checkbox` | `variant:circle \| line \| lineTransparent` |
+| `checkbox` | `variant:circle \| line \| lineTransparent`, `color:primary \| secondary \| neutral` |
 | `checkbox-label` |  |

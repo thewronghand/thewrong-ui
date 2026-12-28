@@ -80,6 +80,16 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
     const current = value === undefined ? internal : value;
     const holdRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+    const rootRef = useRef<HTMLDivElement>(null);
+    /** 숫자가 어느 쪽으로 바뀌었는지 테마에 알린다. 누르고 있는 동안에는 손을 뗄 때 한 번만 알린다. */
+    const markStep = (direction: number) => {
+      const root = rootRef.current;
+      if (!root) return;
+      root.style.setProperty("--step-direction", String(Math.sign(direction)));
+      root.dataset.stepped = root.dataset.stepped === "a" ? "b" : "a";
+    };
+    const arrowRef = useRef(0);
+
     // 이어서 바뀐 뒤 손을 떼면 click이 한 번 더 오므로 그것은 세지 않는다.
     const hasRepeatedRef = useRef(false);
 
@@ -135,7 +145,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
           aria-label={getStepLabel(count)}
           disabled={isBlocked}
           onClick={() => {
-            if (!hasRepeatedRef.current) stepBy(count);
+            if (hasRepeatedRef.current || stepBy(count)) markStep(count);
             hasRepeatedRef.current = false;
           }}
           onPointerDown={(event) => {
@@ -144,6 +154,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
           onPointerUp={stopHold}
           onPointerLeave={() => {
             stopHold();
+            if (hasRepeatedRef.current) markStep(count);
             hasRepeatedRef.current = false;
           }}
           onPointerCancel={stopHold}
@@ -160,6 +171,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
     return (
       <div
         {...slot("number-input", { size, invalid: props.hasError, disabled })}
+        ref={rootRef}
         className={cn(
           "inline-flex w-40 items-center overflow-hidden border-control bg-bg-surface transition-colors",
           RADIUS_CLASS[size],
@@ -175,7 +187,15 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
           variant="box"
           size={size}
           value={current}
-          onValueChange={(next) => setValue(next === "" ? null : Number(next))}
+          onKeyDown={(event) => {
+            props.onKeyDown?.(event);
+            arrowRef.current = event.repeat ? 0 : event.key === "ArrowUp" ? 1 : event.key === "ArrowDown" ? -1 : 0;
+          }}
+          onValueChange={(next) => {
+            if (arrowRef.current !== 0) markStep(arrowRef.current);
+            arrowRef.current = 0;
+            setValue(next === "" ? null : Number(next));
+          }}
           emitEmpty
           decimalPlaces={decimalPlaces}
           allowNegative={allowNegative}

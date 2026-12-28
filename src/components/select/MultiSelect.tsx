@@ -34,8 +34,9 @@ import {
   SLOT_GAP_CLASS,
   SLOT_ICON_SIZE_CLASS,
 } from "@/components/_shared/form-size-tokens";
-import { sideOf } from "@/components/_shared/side";
+import { openerPosition, sideOf } from "@/components/_shared/side";
 import { slot } from "@/components/_shared/slot";
+import { Splash } from "@/components/_shared/splash";
 import { useEarlyArrowFocus } from "@/components/_shared/use-early-arrow-focus";
 import { useGlide } from "@/components/_shared/use-glide";
 import { useLastOpenContent, usePresence } from "@/components/_shared/use-presence";
@@ -254,6 +255,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
           },
           padding: 8,
         }),
+        openerPosition,
       ],
     });
 
@@ -619,6 +621,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
         {name && <input type="hidden" name={name} value={value.join(",")} />}
         {presence.isMounted && (
           <FloatingPortal>
+            <Splash of="select-panel" side={sideOf(context.placement)} panel={refs.floating} isShown={isOpen} className="z-floating" style={floatingStyles} />
             <FloatingFocusManager
               context={context}
               // 닫히는 애니메이션을 기다리지 않고 포커스를 바로 돌려준다.

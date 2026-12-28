@@ -28,6 +28,7 @@ import { useEffect, useRef, useState, type CSSProperties, type HTMLProps, type R
 import { useEarlyArrowFocus } from "@/components/_shared/use-early-arrow-focus";
 import { sideOf } from "@/components/_shared/side";
 import { slot } from "@/components/_shared/slot";
+import { Splash } from "@/components/_shared/splash";
 import { useGlide } from "@/components/_shared/use-glide";
 import { renderDefaultLink } from "@/components/_shared/default-link";
 import type { RenderLink } from "@/components/_shared/render-link";
@@ -256,6 +257,7 @@ export function MenuPanel({
 
   return (
     <FloatingPortal>
+      <Splash of="menu" side={sideOf(context.placement)} panel={context.refs.floating} isShown={context.open} className="z-floating" style={floatingStyles} />
       <FloatingFocusManager
         context={context}
         // 닫히는 애니메이션을 기다리지 않고 포커스를 바로 돌려준다.

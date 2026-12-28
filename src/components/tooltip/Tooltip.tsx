@@ -14,7 +14,7 @@ import {
 import { type FocusEvent, type MouseEvent, type PointerEvent, type ReactNode, type TouchEvent, useId, useLayoutEffect, useState } from "react";
 
 import { FloatingPortal } from "@/components/_shared/floating-portal";
-import { sideOf } from "@/components/_shared/side";
+import { openerPosition, sideOf } from "@/components/_shared/side";
 import { slot } from "@/components/_shared/slot";
 import { useLastOpenContent, usePresence } from "@/components/_shared/use-presence";
 import { cn } from "@/lib/utils";
@@ -139,6 +139,7 @@ export function Tooltip({
       }),
       // viewport 경계로 shift, 8px 여백.
       shift({ padding: 8 }),
+      openerPosition,
     ],
   });
 

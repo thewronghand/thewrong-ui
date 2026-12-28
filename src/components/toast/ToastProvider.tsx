@@ -1,7 +1,9 @@
 import { CircleCheck, CircleX, Info, Loader2 } from "@/components/_shared/icons";
-import { Toaster, resolveValue, toast } from "react-hot-toast";
+import { useRef } from "react";
+import { Toaster, resolveValue, toast, type Toast } from "react-hot-toast";
 
 import { slot } from "@/components/_shared/slot";
+import { Splash } from "@/components/_shared/splash";
 import { useIsMobile } from "@/hooks";
 import { cn } from "@/lib/utils";
 import { useMessages } from "@/locale/context";
@@ -17,6 +19,72 @@ const TYPE_ICON_CLASS = {
   loading: "animate-spin text-fg-toast",
   blank: "text-toast-tone-info",
 };
+
+interface ToastCardProps {
+  toast: Toast;
+  isMobile: boolean;
+}
+
+function ToastCard({ toast: item, isMobile }: ToastCardProps) {
+  const messages = useMessages();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const iconSizeClass = isMobile ? "w-4 h-4" : "w-4.5 h-4.5";
+  // 직접 그리는 토스트는 여기로 오지 않는다. 타입에만 남아 있다.
+  const type = item.type === "custom" ? "blank" : item.type;
+  const Icon = TYPE_ICON[type];
+  return (
+    <>
+      <Splash of="toast" side={isMobile ? "top" : "bottom"} type={type} panel={panelRef} isShown={item.visible && Boolean(item.height)} className="absolute -z-10" />
+      <div
+        ref={panelRef}
+        {...slot("toast", { type, closing: !item.visible })}
+        className={cn(
+          "pointer-events-auto flex w-[min(680px,calc(100vw-32px))] items-center rounded-toast bg-bg-toast leading-[1.3] font-medium text-fg-toast shadow-[0_3px_10px_rgba(0,0,0,0.1),0_3px_3px_rgba(0,0,0,0.05)] will-change-transform",
+          isMobile ? "px-3 py-3 text-[12px]" : "px-3 py-3.5 text-[14px]",
+          // 높이를 재기 전에는 쌓일 자리를 모른다.
+          item.height ? "ui-toast" : "opacity-0",
+          item.className,
+        )}
+        style={item.style}
+      >
+        <div className="flex items-center justify-center gap-2 flex-1 min-w-0">
+          <Icon
+            {...slot("toast-icon", { type })}
+            className={cn("shrink-0", iconSizeClass, TYPE_ICON_CLASS[type])}
+            strokeWidth={2}
+          />
+          <span
+            {...slot("toast-message", { type })}
+            className={cn(
+              isMobile ? "text-xs" : "text-sm",
+              "text-fg-toast whitespace-pre-line min-w-0 break-keep wrap-break-word",
+            )}
+          >
+            <div {...item.ariaProps} className="mx-2.5 my-1 flex flex-auto justify-center whitespace-pre-line">
+              {resolveValue(item.message, item)}
+            </div>
+          </span>
+        </div>
+        {item.type !== "loading" && (
+          <button
+            {...slot("toast-close")}
+            type="button"
+            onClick={() => toast.dismiss(item.id)}
+            className="ml-2 shrink-0 text-fg-toast-muted hover:text-fg-toast-hover transition-colors cursor-pointer"
+            aria-label={messages.close}
+          >
+            <CircleX
+              className={iconSizeClass}
+              fill="currentColor"
+              stroke="var(--color-bg-toast)"
+              strokeWidth={2}
+            />
+          </button>
+        )}
+      </div>
+    </>
+  );
+}
 
 /**
  * ToastProvider — 토스트 디자인이 적용된 react-hot-toast Toaster 래퍼.
@@ -44,7 +112,6 @@ const TYPE_ICON_CLASS = {
  * ```
  */
 export function ToastProvider({ children }: ToastProviderProps) {
-  const messages = useMessages();
   const isMobile = useIsMobile();
   const position = isMobile ? "top-center" : "bottom-center";
 
@@ -60,60 +127,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
         containerClassName="ui-toaster"
         toastOptions={{ duration: 3000 }}
       >
-        {(t) => {
-          const iconSizeClass = isMobile ? "w-4 h-4" : "w-4.5 h-4.5";
-          // 직접 그리는 토스트는 여기로 오지 않는다. 타입에만 남아 있다.
-          const type = t.type === "custom" ? "blank" : t.type;
-          const Icon = TYPE_ICON[type];
-          return (
-            <div
-              {...slot("toast", { type, closing: !t.visible })}
-              className={cn(
-                "pointer-events-auto flex w-[min(680px,calc(100vw-32px))] items-center rounded-toast bg-bg-toast leading-[1.3] font-medium text-fg-toast shadow-[0_3px_10px_rgba(0,0,0,0.1),0_3px_3px_rgba(0,0,0,0.05)] will-change-transform",
-                isMobile ? "px-3 py-3 text-[12px]" : "px-3 py-3.5 text-[14px]",
-                // 높이를 재기 전에는 쌓일 자리를 모른다.
-                t.height ? "ui-toast" : "opacity-0",
-                t.className,
-              )}
-              style={t.style}
-            >
-              <div className="flex items-center justify-center gap-2 flex-1 min-w-0">
-                <Icon
-                  {...slot("toast-icon", { type })}
-                  className={cn("shrink-0", iconSizeClass, TYPE_ICON_CLASS[type])}
-                  strokeWidth={2}
-                />
-                <span
-                  {...slot("toast-message", { type })}
-                  className={cn(
-                    isMobile ? "text-xs" : "text-sm",
-                    "text-fg-toast whitespace-pre-line min-w-0 break-keep wrap-break-word",
-                  )}
-                >
-                  <div {...t.ariaProps} className="mx-2.5 my-1 flex flex-auto justify-center whitespace-pre-line">
-                    {resolveValue(t.message, t)}
-                  </div>
-                </span>
-              </div>
-              {t.type !== "loading" && (
-                <button
-                  {...slot("toast-close")}
-                  type="button"
-                  onClick={() => toast.dismiss(t.id)}
-                  className="ml-2 shrink-0 text-fg-toast-muted hover:text-fg-toast-hover transition-colors cursor-pointer"
-                  aria-label={messages.close}
-                >
-                  <CircleX
-                    className={iconSizeClass}
-                    fill="currentColor"
-                    stroke="var(--color-bg-toast)"
-                    strokeWidth={2}
-                  />
-                </button>
-              )}
-            </div>
-          );
-        }}
+        {(t) => <ToastCard toast={t} isMobile={isMobile} />}
       </Toaster>
     </>
   );
