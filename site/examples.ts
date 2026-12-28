@@ -4,7 +4,7 @@ import manifest from "../docs/manifest.json";
 
 export type Entry = (typeof manifest)["entries"][number];
 
-const modules = import.meta.glob<ComponentType>(["../src/components/*/examples/*.tsx", "!**/basic.tsx"], { import: "default" });
+const modules = import.meta.glob<ComponentType>(["../src/components/*/examples/*.tsx", "!**/basic.tsx", "!**/chart/examples/{line,pie}.tsx"], { import: "default" });
 const sources = import.meta.glob<string>("../src/components/*/examples/*.tsx", { query: "?raw", import: "default" });
 
 export interface Example {
@@ -35,9 +35,9 @@ export const topics = manifest.topics.map((topic) => ({ ...topic, title: TITLES[
 /** 화면이 있는 컴포넌트. hooks, lib, theme은 빠진다. */
 export const components = entries.filter(({ name }) => `../src/components/${name}/examples/basic.tsx` in sources);
 
-/** 대표 예제는 전체 목록이 한꺼번에 쓰므로 한 묶음으로 받는다. */
-const loadComponent = (name: string, id: string) =>
-  id === "basic" ? import("./basics").then(({ getBasic }) => getBasic(name)) : modules[`../src/components/${name}/examples/${id}.tsx`]!();
+/** 전체 목록에 나오는 예제는 한꺼번에 쓰므로 한 묶음으로 받는다. */
+const loadComponent = async (name: string, id: string) =>
+  modules[`../src/components/${name}/examples/${id}.tsx`]?.() ?? (await import("./basics")).getExample(name, id)!;
 
 export function readSource(source: string): Pick<Example, "title" | "note" | "code"> {
   const comment = source.match(/\/\*\*([\s\S]*?)\*\/\n(?=export default)/);
