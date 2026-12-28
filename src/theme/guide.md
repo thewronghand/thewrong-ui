@@ -214,7 +214,7 @@ defineTheme({
 | `select-panel` `popover` `tooltip` | `--opener-x` `--opener-y` | 패널 안에서 잰, 연 버튼의 가운데(px). `transform-origin`에 쓰면 버튼에서 자라난다 |
 | `bottom-sheet` | `--sheet-pull` | 손잡이로 끌어 내린 거리(px). 놓으면 돌아가는 동안 줄어 0이 된다 |
 
-사용자가 움직임 줄이기를 켜면 `gliding`과 `resumed`가 붙은 요소, `select-panel`, `tooltip`에서는 그 요소와 `::before`, `::after`의 `animation`과 `transition`이 꺼진다. 표시는 바로 옮겨 가고 패널은 바로 사라진다. 다른 자리에 넣은 움직임은 `@keyframes`를 `@media (prefers-reduced-motion: no-preference)` 안에 적어 막는다.
+사용자가 움직임 줄이기를 켜면 `gliding`과 `resumed`가 붙은 요소, `select-panel`, `tooltip`에서는 그 요소와 `::before`, `::after`의 `animation`과 `transition`이 꺼진다. 표시는 바로 옮겨 가고 패널은 바로 사라진다. 다른 자리에 넣은 움직임은 `@keyframes`를 `@media (prefers-reduced-motion: no-preference)` 안에 적어 막는다. `transition`은 `css` 칸의 `@media (prefers-reduced-motion: reduce)` 안에 `transition: none`을 적어 끈다.
 
 고른 탭의 밑줄이 옆으로 미끄러지게 하려면 이렇게 적는다.
 

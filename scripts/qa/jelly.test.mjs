@@ -1,0 +1,149 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { startFixtureBrowser } from "./fixture-browser.mjs";
+
+let fixture;
+beforeAll(async () => {
+  fixture = await startFixtureBrowser();
+}, 60000);
+afterAll(() => fixture?.close());
+
+async function open(options) {
+  const page = await fixture.browser.newPage({ viewport: { width: 1200, height: 1100 }, ...options });
+  page.setDefaultTimeout(8000);
+  await page.goto(`${fixture.base}tests/fixtures/jelly.html`);
+  await page.waitForSelector("[data-ready]");
+  return page;
+}
+
+/** 그 자리에 칠해지는 색을 흰 바탕 위의 sRGB로 읽는다. 계산된 값은 `oklab()`로도 나온다. */
+function readPaint(node, property) {
+  const context = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+  context.fillStyle = getComputedStyle(node)[property];
+  context.fillRect(0, 0, 1, 1);
+  return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
+}
+const luminance = (color) => color.map((value) => value / 255).map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)).reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
+const contrast = (one, other) => { const [low, high] = [luminance(one), luminance(other)].sort((a, b) => a - b); return (high + 0.05) / (low + 0.05); };
+
+describe("튀는 방울은 끝에 붙은 자리에서도 스크롤을 만들지 않는다", () => {
+  const EDGES = [["button", "button"], ["chip", "button"], ["toggle", "button"], ["tabs", '[role="tab"] >> nth=1'], ["segmented", "label >> nth=1"], ["checkbox", '[data-ui="checkbox"]'], ["checkbox-group", "label"], ["radio", "label >> nth=1"], ["switch", "label"], ["slider", "input"], ["number-input", "button >> nth=1"]];
+  it.each(EDGES)("%s", async (name, selector) => {
+    const page = await open();
+    try {
+      const edge = page.locator(`[data-edge="${name}"]`);
+      const { x, y, width, height } = await edge.locator(selector).first().boundingBox();
+      await edge.evaluate((box) => {
+        const seen = { grown: [0, 0], moving: 0 };
+        const start = [box.scrollWidth, box.scrollHeight];
+        window.seen = seen;
+        (function watch() {
+          seen.grown = [box.scrollWidth, box.scrollHeight].map((size, index) => Math.max(seen.grown[index], size - start[index]));
+          seen.moving += box.getAnimations({ subtree: true }).filter((animation) => /^(--)?jelly/.test(animation.animationName ?? animation.transitionProperty)).length;
+          requestAnimationFrame(watch);
+        })();
+      });
+      const isSlider = name === "slider";
+      await page.mouse.move(x + width * (isSlider ? 0.9 : 0.5), y + height / 2);
+      await page.mouse.down();
+      await page.waitForTimeout(100);
+      if (isSlider) await page.mouse.move(x + width * 0.98, y + height / 2, { steps: 4 });
+      await page.mouse.up();
+      await page.waitForTimeout(900);
+      const { grown, moving } = await page.evaluate(() => window.seen);
+      expect(moving).toBeGreaterThan(0);
+      expect(grown).toEqual([0, 0]);
+    } finally { await page.close(); }
+  });
+});
+
+// 자리를 인라인 transform으로 잡는 패널에 `scale`을 겹치면 옮긴 거리까지 줄어 화면 왼쪽 위에서 날아온다.
+it.each([
+  ["picker-panel", (page) => page.locator('[data-ui="date-input"] button').first().click()],
+  ["search-box-panel", (page) => page.locator('[data-ui="search-box-field"]').first().click()],
+  ["info-tooltip-content", (page) => page.locator('[data-ui="info-tooltip"]').hover()],
+])("%s는 자기 자리에서 자라 나온다", async (slot, show) => {
+  const page = await open();
+  try {
+    await page.evaluate((name) => {
+      window.places = [];
+      (function watch() {
+        const panel = document.querySelector(`[data-ui="${name}"]`);
+        if (panel) { const { left, top } = panel.getBoundingClientRect(); window.places.push([left, top]); }
+        requestAnimationFrame(watch);
+      })();
+    }, slot);
+    await show(page);
+    await page.locator(`[data-ui="${slot}"]`).waitFor();
+    await page.waitForTimeout(900);
+    const places = await page.evaluate(() => window.places);
+    const [left, top] = places.at(-1);
+    expect(left).toBeGreaterThan(100);
+    expect(Math.min(...places.map(([x]) => x)) - left).toBeGreaterThan(-20);
+    expect(Math.min(...places.map(([, y]) => y)) - top).toBeGreaterThan(-20);
+  } finally { await page.close(); }
+});
+
+describe.each(["light", "dark"])("상태 구분 (%s)", (mode) => {
+  it("입력칸의 포커스 선과 위험 버튼의 포커스 링은 바탕과 3:1이 넘고, 오류와 비활성은 포커스 여부와 관계없이 따로 보인다", async () => {
+    const page = await open({ reducedMotion: "reduce" });
+    try {
+      await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important }" });
+      await page.evaluate((isDark) => document.documentElement.classList.toggle("dark", isDark), mode === "dark");
+      const surface = await page.locator("section").first().evaluate(readPaint, "backgroundColor");
+      const box = (name) => page.getByRole("textbox", { name, exact: true }).locator("xpath=ancestor-or-self::*[@data-ui][last()]");
+      const paint = async (name) => ({ line: await box(name).evaluate(readPaint, "borderTopColor"), face: await box(name).evaluate(readPaint, "backgroundColor"), ring: await box(name).evaluate((node) => getComputedStyle(node).boxShadow) });
+      const plain = await paint("평소"), invalid = await paint("오류"), disabled = await paint("비활성");
+      expect(contrast(invalid.line, surface)).toBeGreaterThan(3);
+      expect(disabled.face).not.toEqual(plain.face);
+
+      await page.getByRole("textbox", { name: "평소" }).focus();
+      const focused = await paint("평소");
+      expect(contrast(focused.line, surface)).toBeGreaterThan(3);
+      expect(focused.ring).not.toBe(plain.ring);
+      await page.getByRole("textbox", { name: "여러 줄" }).focus();
+      expect((await paint("여러 줄")).line).toEqual(focused.line);
+      await page.getByRole("textbox", { name: "오류" }).focus();
+      const both = await paint("오류");
+      expect(both.line).toEqual(invalid.line);
+      expect(both.line).not.toEqual(focused.line);
+      expect(both.ring).not.toBe(focused.ring);
+
+      await page.keyboard.press("Tab");
+      const danger = page.getByRole("button", { name: "지우기" });
+      await danger.focus();
+      const ring = await danger.evaluate((node, read) => {
+        const { outlineStyle, outlineColor, boxShadow } = getComputedStyle(node);
+        const probe = document.body.appendChild(document.createElement("i"));
+        probe.style.color = outlineStyle === "none" ? boxShadow.match(/(?:rgba?|oklab|color)\([^)]*\)(?= 0px 0px 0px [1-9])/g).at(-1) : outlineColor;
+        const color = new Function(`return (${read})(...arguments)`)(probe, "color");
+        probe.remove();
+        return color;
+      }, readPaint.toString());
+      expect(contrast(ring, surface)).toBeGreaterThan(3);
+    } finally { await page.close(); }
+  });
+
+  it("표의 줄무늬, 마우스를 올린 행, 고른 행이 서로 다르고 어느 것도 새까맣지 않다", async () => {
+    const page = await open({ reducedMotion: "reduce" });
+    try {
+      await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important }" });
+      await page.evaluate((isDark) => document.documentElement.classList.toggle("dark", isDark), mode === "dark");
+      const rows = page.locator('[data-ui="table-row"]');
+      const cell = (index) => rows.nth(index).locator("td").first();
+      const row = (index) => rows.nth(index).evaluate(readPaint, "backgroundColor");
+      const surface = await page.locator("section").first().evaluate(readPaint, "backgroundColor");
+      const faces = { 홀수: await row(0), 짝수: await row(1), 고름: await row(2) };
+      await cell(1).hover();
+      faces.호버 = await row(1);
+      await cell(2).hover();
+      faces["고르고 호버"] = await row(2);
+      const names = Object.keys(faces);
+      const same = names.flatMap((name, index) => names.slice(index + 1).filter((other) => Math.hypot(...faces[name].map((value, channel) => value - faces[other][channel])) < 4).map((other) => `${name} = ${other}`));
+      expect(same).toEqual([]);
+      // 표만 화면에서 도려낸 듯 어둡던 것을 막는다.
+      for (const name of ["홀수", "짝수"]) expect(contrast(faces[name], surface), name).toBeLessThan(1.15);
+      for (const name of names) expect(contrast(await cell(2).evaluate(readPaint, "color"), faces[name]), name).toBeGreaterThan(4.5);
+    } finally { await page.close(); }
+  });
+});

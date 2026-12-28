@@ -1,0 +1,162 @@
+import type { StyleRule, ThemeInput } from "@/theme";
+
+import { CHOSEN, ERROR, FG, LINE, PRIMARY, SOFT, SURFACE, tint, type Pair } from "./colors";
+import { REST } from "./drops";
+
+/** 움직이지 않는 모양: 면, 반경, 여백. 상태를 나타내지 않는 선은 지우거나 옅게 둔다. */
+
+/** 메뉴처럼 화면 가까이에 뜨는 패널. */
+const PANEL_SHADOW: Pair = [`0 0 0 1px ${tint(FG, 5)}, 0 14px 36px -10px #3a16202e, 0 2px 6px #3a16200d`, "0 0 0 1px #ffffff0f, 0 16px 36px -10px #00000080"];
+const panel = (style: StyleRule = {}) => ({ base: { borderColor: "transparent", borderRadius: "20px", boxShadow: PANEL_SHADOW, "--color-bg-surface": ["#ffffff", "#2f282b"] as Pair, ...style } });
+const item = { base: { alignItems: "center", minHeight: "38px", borderRadius: "14px", padding: "8px 12px" } };
+const FILLED = {
+  "appearance:outlined": { fontWeight: "600", borderColor: tint(FG, 13) },
+  "variant:primary appearance:outlined": { borderColor: tint(PRIMARY, 48), backgroundColor: tint(PRIMARY, 10, SURFACE), ":hover": { backgroundColor: tint(PRIMARY, 20, SURFACE) } },
+  "variant:danger appearance:outlined": { borderColor: tint(ERROR, 34) },
+  "variant:tertiary appearance:outlined": { ":hover": { backgroundColor: tint(FG, 6, SURFACE) } },
+  "appearance:transparent": { fontWeight: "600" },
+  "variant:tertiary appearance:transparent": { ":hover": { backgroundColor: tint(FG, 6) } },
+  "appearance:filled": { fontWeight: "600", ":hover": { filter: "saturate(1.12) brightness(0.985)" }, ":disabled": { backgroundColor: tint(FG, 4) } },
+  "variant:secondary appearance:filled": { backgroundColor: tint(PRIMARY, 26) },
+  "variant:tertiary appearance:filled": { backgroundColor: tint(FG, 7), color: FG },
+  "variant:danger appearance:filled": { backgroundColor: tint(ERROR, 14), color: "var(--color-error-fg)" },
+} as const;
+/** 고른 항목. 옆에 붙는 옅은 글도 분홍 위에서 읽히게 진하게 한다. */
+const CHOSEN_FACE = { backgroundColor: CHOSEN, "--color-fg-muted": tint(FG, 84), "--color-fg-subtle": tint(FG, 84) };
+/** 안에 분홍 테두리가 번지는 입력칸. 누르는 것은 면이고 쓰는 곳은 흰 바닥이다. */
+const field = (style: StyleRule = {}) => ({ base: style, disabled: { borderColor: "transparent", backgroundColor: SOFT } });
+/** 테두리 없이 상태 색의 옅은 면만 남긴다. */
+const BORDERLESS = { base: { borderColor: "transparent" } };
+const CLOSE = { base: { borderRadius: "12px", padding: "6px", backgroundColor: tint(FG, 6) } };
+
+const PALE_BADGE: StyleRule = { backgroundColor: tint(FG, 15, SURFACE), color: FG };
+
+export const STYLES: ThemeInput["components"] = {
+  button: FILLED,
+  "icon-button": FILLED,
+  rating: { base: { "--color-warning": PRIMARY, "--color-border-default": tint(FG, 18) } },
+  "segmented-control": { base: { borderColor: "transparent", backgroundColor: tint(FG, 7, SURFACE) } },
+  "segmented-control-indicator": { base: { backgroundColor: PRIMARY } },
+  "segmented-control-option": { base: { ":checked": { color: "var(--color-fg-on-primary)" } } },
+  // 끝을 모르는 막대의 빗금은 진한 글자색으로 그려진다. 몸통과 같은 색으로 바꿔 옅은 바탕 위의 분홍 빗금으로 만든다.
+  "progress-bar": { base: { "--color-primary-fg": PRIMARY } },
+  progress: { base: { backgroundColor: REST } },
+  "level-meter": { base: { height: "30px", gap: "3px" } },
+
+  menu: panel({ padding: "6px" }),
+  "menu-item": item,
+  "menu-separator": { base: { margin: "6px 12px" } },
+  select: {
+    "variant:box": { borderColor: "transparent", backgroundColor: tint(FG, 7, SURFACE), fontWeight: "500", ":focus-visible": { borderColor: "var(--color-focus-primary)", boxShadow: "0 0 0 1px var(--color-focus-primary)" } },
+    "variant:box open": { backgroundColor: tint(PRIMARY, 34, SURFACE) },
+    "variant:box invalid": { borderColor: ERROR },
+  },
+  "select-panel": panel(),
+  "select-list": { base: { padding: "6px" } },
+  "select-option": item,
+  popover: panel(),
+  tooltip: { base: { borderRadius: "13px", padding: "7px 12px", fontSize: "13px", fontWeight: "600" } },
+
+  // 토스트의 색은 ActionToast와 함께 쓰므로 토스트에만 적는다.
+  toast: {
+    base: {
+      "--color-bg-toast": PRIMARY,
+      "--color-fg-toast": "var(--color-fg-on-primary)",
+      "--color-fg-toast-muted": tint("var(--color-fg-toast)", 45),
+      "--color-fg-toast-hover": "var(--color-fg-toast)",
+      width: "fit-content",
+      maxWidth: "calc(100vw - 32px)",
+      borderRadius: "20px",
+      padding: "10px 14px 10px 16px",
+      fontWeight: "600",
+      boxShadow: "0 12px 28px -12px #3a162066",
+    },
+    "type:error": { "--color-bg-toast": tint(ERROR, 56, "#fff"), "--color-fg-toast": "#3d0f12" },
+  },
+  "toast-icon": { base: { color: "inherit" } },
+  "toast-message": { base: { fontSize: "14px" } },
+
+  modal: { base: { borderRadius: "26px" } },
+  drawer: { base: { borderTopLeftRadius: "26px", borderBottomLeftRadius: "26px", boxShadow: "var(--shadow-overlay-src)" } },
+  "drawer-header": { base: { borderBottomColor: "transparent", paddingTop: "18px" } },
+  "bottom-sheet": { base: { borderTopLeftRadius: "28px", borderTopRightRadius: "28px" } },
+  "bottom-sheet-handle": { base: { width: "44px", height: "6px" } },
+  "modal-close": CLOSE,
+  "drawer-close": CLOSE,
+  "bottom-sheet-close": CLOSE,
+
+  input: {
+    ...field(),
+    "variant:line": { borderRadius: "0", backgroundColor: "transparent" },
+    "variant:big": { borderRadius: "17px" },
+    "variant:hero": { borderRadius: "19px" },
+  },
+  textarea: field(),
+  autocomplete: field(),
+  "tag-input": field(),
+  "date-input": field({ borderRadius: "var(--radius-control-small)" }),
+  "time-input": field(),
+  "number-input": field(),
+  "chat-composer": field({ borderRadius: "20px" }),
+  "segmented-code-input-cell": {
+    "variant:line": { borderRadius: "0" },
+    "variant:box disabled": { borderColor: "transparent", backgroundColor: SOFT },
+  },
+  "editable-text": { base: { borderRadius: "10px", ":hover": { backgroundColor: tint(FG, 6) } } },
+
+  "suggestion-panel": panel({ padding: "6px" }),
+  "suggestion-option": { base: { borderRadius: "14px", padding: "9px 12px" }, active: CHOSEN_FACE },
+  "search-box-panel": panel({ padding: "6px" }),
+  "search-box-option": { base: { borderRadius: "14px", padding: "8px 12px" } },
+  "picker-panel": panel(),
+  "command-palette": panel({ borderRadius: "26px" }),
+  "command-palette-item": { base: { borderRadius: "14px", padding: "9px 12px" }, active: CHOSEN_FACE },
+
+  "speed-dial-trigger": { base: { boxShadow: PANEL_SHADOW } },
+  "speed-dial-action": { base: { borderColor: "transparent", boxShadow: PANEL_SHADOW, "--color-bg-surface": ["#ffffff", "#2f282b"] } },
+
+  "side-nav-item": { base: { fontWeight: "500" }, current: { ...CHOSEN_FACE, color: FG, fontWeight: "600" } },
+  "tree-view-item": { base: { borderRadius: "12px" }, selected: { ...CHOSEN_FACE, color: FG, fontWeight: "600" } },
+  "list-item": { selected: CHOSEN_FACE },
+  "stepper-marker": {
+    "status:completed": { borderColor: "transparent", backgroundColor: tint(PRIMARY, 40, SURFACE), color: FG },
+    "status:current": { borderColor: "transparent" },
+    "status:pending": { borderColor: "transparent", backgroundColor: tint(FG, 7, SURFACE) },
+    "status:skipped": { borderColor: tint(FG, 55) },
+    "status:skipped-pending": { borderColor: tint(FG, 55) },
+  },
+  "pagination-button": { base: { minWidth: "28px", borderRadius: "11px", fontFamily: "var(--font-control)" }, current: { backgroundColor: PRIMARY, color: "var(--color-fg-on-primary)" } },
+  "carousel-indicator": { current: { backgroundColor: LINE } },
+  "picker-day": { base: { borderRadius: "12px" } },
+  "picker-day-marker": { base: { borderRadius: "12px" } },
+  "picker-month": { base: { borderRadius: "13px" }, between: { backgroundColor: tint(PRIMARY, 34) }, selected: { backgroundColor: PRIMARY } },
+  "picker-navigation": { base: { borderColor: "transparent", borderRadius: "11px", backgroundColor: tint(FG, 6) } },
+
+  accordion: { base: { borderTopColor: "transparent" } },
+  "accordion-trigger": { base: { borderRadius: "14px" } },
+  "chat-bubble": { base: { borderRadius: "19px" }, "side:sent": { borderBottomRightRadius: "7px" }, "side:received": { borderBottomLeftRadius: "7px" }, plain: { borderRadius: "0" } },
+  "chat-typing": { base: { borderRadius: "19px" } },
+  "chat-scroll-button": { base: { borderColor: "transparent", boxShadow: PANEL_SHADOW } },
+  "lightbox-backdrop": { base: { backgroundColor: "#241c1f" } },
+  "info-tooltip-content": { base: { borderRadius: "14px", padding: "9px 13px", fontWeight: "500" } },
+  "empty-state-icon": { base: { borderRadius: "36%", backgroundColor: tint(PRIMARY, 34), color: "var(--color-primary-fg)" } },
+  "file-input": {
+    base: { borderColor: tint(FG, 20), borderRadius: "22px" },
+    invalid: { borderColor: "var(--color-border-danger)", backgroundColor: tint(ERROR, 7, SURFACE) },
+    disabled: { borderColor: tint(FG, 10), backgroundColor: SOFT },
+    dragging: { borderColor: LINE, backgroundColor: tint(PRIMARY, 34, SURFACE) },
+  },
+  "file-input-item": { base: { borderColor: "transparent", borderRadius: "14px", backgroundColor: SOFT } },
+  spinner: { base: { color: LINE } },
+  skeleton: { base: { borderRadius: "10px" } },
+
+  alert: BORDERLESS,
+  chip: BORDERLESS,
+  badge: { "variant:weak": { borderColor: "transparent" }, "variant:fill color:neutral": PALE_BADGE, "variant:fill color:secondary": PALE_BADGE, "variant:fill color:error": { backgroundColor: tint(ERROR, 56, "#fff"), color: "#3d0f12" } },
+  "timeline-marker": { icon: { borderColor: "transparent" } },
+  "kbd-key": { base: { borderColor: "transparent", borderRadius: "7px", backgroundColor: tint(FG, 8) } },
+  card: { "variant:filled": { "--color-bg-faint": SOFT }, selected: { backgroundColor: tint(PRIMARY, 14, SURFACE) } },
+  "code-block": { base: { borderColor: "transparent", "--color-bg-faint": SOFT } },
+  "table-header-cell": { base: { borderRightWidth: "0" } },
+  "table-cell": { base: { borderRightWidth: "0" } },
+};

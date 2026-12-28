@@ -28,6 +28,8 @@ const SPRINGS = { spring: spring(0.42, 3.4, 40), glide: spring(0.52, 3, 40), jig
 export const SPRING = `${SPRINGS.spring.ms} var(--jelly-spring)`;
 export const GLIDE = `${SPRINGS.glide.ms} var(--jelly-glide)`;
 export const JIGGLE = `${SPRINGS.jiggle.ms} var(--jelly-jiggle)`;
+/** 누르는 순간. 놓으면 용수철로 돌아온다. */
+export const PRESS = "90ms cubic-bezier(0.3, 0, 0.3, 1)";
 /** 놓은 방울이 날아가는 곡선. */
 export const FLY = "cubic-bezier(0.12, 0.7, 0.35, 1)";
 /** 등록한 숫자 하나로 세제곱 감속을 만든다. */
@@ -43,6 +45,7 @@ const NUMBERS = {
   s: 0, s2: 0, osc: 0, e1: 0, e2: 0, slosh: 1, from: 0, place: 0, w1: 0, w2: 0,
   spill: 1, right: 0, left: 0, "fall-1": 0, "fall-2": 0, "fall-3": 0,
   grip: 0, swell: 0, time: 0, on: 0, bulge: 0,
+  focus: 0, live: 0, show: 0,
 };
 const LENGTHS = ["la", "lb", "ra", "rb", "late"];
 export const PROPERTIES = [
@@ -89,11 +92,17 @@ function drift(name: string, frames: number, from: 1 | -1) {
 const DRIFTS = { w1: 28, w2: 37 };
 export const DRIFT = Object.entries(DRIFTS).map(([name, frames]) => `jelly-drift-${name} calc(${frames}s / 12) step-end infinite alternate`).join(", ");
 
-export const TIMES = { popY: "jelly-pop-y 620ms linear", popX: "jelly-pop-x 620ms linear", bubble: "jelly-bubble 600ms linear", land: "jelly-land 950ms linear", slideX: "jelly-slide-x 1050ms linear", slideY: "jelly-slide-y 1050ms linear", toast: "jelly-toast 800ms linear" };
+export const TIMES = { popY: "jelly-pop-y 620ms linear", popX: "jelly-pop-x 620ms linear", puff: "jelly-puff 620ms linear", row: "jelly-row 620ms linear", unfold: "jelly-unfold 620ms linear", bubble: "jelly-bubble 600ms linear", land: "jelly-land 950ms linear", slideX: "jelly-slide-x 1050ms linear", slideY: "jelly-slide-y 1050ms linear", toast: "jelly-toast 800ms linear" };
 
 export const KEYFRAMES = [
   keyframes("pop-y", 0.62, (time) => { const [cross, along] = popPose(time); return `scale: ${cross} ${along};`; }, "scale: 1;", 44),
   keyframes("pop-x", 0.62, (time) => { const [cross, along] = popPose(time); return `scale: ${along} ${cross};`; }, "scale: 1;", 44),
+  // 컴포넌트가 `scale`을 움직이는 요소에 겹쳐 쓰도록 `transform`으로 적는다.
+  keyframes("puff", 0.62, (time) => { const [cross, along] = popPose(time); return `transform: scale(${along}, ${cross});`; }, "transform: none;", 44),
+  // 인라인 `transform`으로 자리를 잡는 패널은 `scale`을 쓰면 옮긴 거리까지 줄어 딴 곳에서 날아온다. 자리 뒤에 더하도록(`animation-composition: add`) 적는다.
+  keyframes("unfold", 0.62, (time) => { const [cross, along] = popPose(time); return `transform: scale(${cross}, ${along});`; }, "transform: none;", 44),
+  // 폭이 넓은 줄은 옆으로 늘리면 상자를 넘으므로 높이만 출렁인다.
+  keyframes("row", 0.62, (time) => `transform: scale(1, ${popPose(time)[1]});`, "transform: none;", 30),
   keyframes("bubble", 0.6, (time) => {
     const swing = bubble.settle(time);
     const start = Math.exp(-time / 0.045);

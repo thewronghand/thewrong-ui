@@ -135,16 +135,16 @@ const dropCount = (locator) =>
     let count = 0;
     const until = performance.now() + 900;
     while (performance.now() < until) {
-      // 반지름이 있는 방울만 센다. 크기는 `radial-gradient(… rgb(…) Npx, …)`의 첫 px이다.
-      const image = getComputedStyle(node, "::after").backgroundImage;
-      count = Math.max(count, image.split("radial-gradient").slice(1).filter((part) => Number(part.match(/([-\d.]+)px, rgba\(0, 0, 0, 0\) ([-\d.]+)px/)?.[2] ?? 0) > 0.6).length);
+      // 지름 10px인 원의 그림자를 줄여 그린다. 줄인 길이가 5px이면 보이지 않는다.
+      const spreads = ["::before", "::after"].flatMap((name) => [...getComputedStyle(node, name).boxShadow.matchAll(/ 0px (-?[\d.]+)px/g)]);
+      count = Math.max(count, spreads.filter(([, spread]) => Number(spread) > -4.4).length);
       await new Promise(requestAnimationFrame);
     }
     return count;
   });
 
 describe("방울의 양", () => {
-  // 계산된 그라데이션을 적는 방식이 브라우저마다 다르다.
+  // 계산된 그림자를 적는 방식이 브라우저마다 다르다.
   it.skipIf(engine !== "chromium")("앱의 :root에서 바꾼 --splash-drops를 따른다. 테마보다 먼저 적어도 된다", async () => {
     const counts = [];
     for (const query of ["theme=jelly&drops=0", "theme=jelly", "theme=jelly&drops=2", "theme=jelly&first=2"]) {
