@@ -23,7 +23,8 @@ async function withPage(name, run, options = {}) {
   });
   try {
     await page.goto(`${fixture.base}tests/fixtures/added-components.html?case=${name}`);
-    await page.getByLabel("기록").waitFor({ state: "attached" });
+    // 화면은 그려졌어도 단축키를 듣기 전일 수 있다. 그때 누른 키는 사라진다.
+    await page.locator("html[data-ready]").waitFor({ state: "attached" });
     await run(page, async (expected) => expect.poll(() => page.getByLabel("기록").textContent()).toBe(expected));
     expect(errors).toEqual([]);
   } finally {
