@@ -245,8 +245,7 @@ export function Stepper({
                   "absolute bg-border-subtle",
                   orientation === "horizontal"
                     ? "left-[calc(50%+18px)] right-[calc(-50%+18px)] top-3.5 h-px"
-                    : // 위 동그라미(28px)에서 8px 띄워 시작해, 단계 사이 간격(20px)을 지나 다음 동그라미의 윗변에서 끝난다.
-                      "left-3.5 top-9 h-[calc(100%-16px)] w-px",
+                    : "left-3.5 top-9 h-[calc(100%+4px)] w-px",
                 )}
                 aria-hidden="true"
               />

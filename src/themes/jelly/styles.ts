@@ -38,6 +38,7 @@ const BUTTON = {
   "appearance:filled": { fontWeight: "600", ":disabled": { backgroundColor: tint(FG, 4) } },
   "variant:secondary appearance:filled": {
     backgroundColor: tint(PRIMARY, 26),
+    color: ["var(--color-primary-fg)", tint("var(--color-primary-fg)", 65, FG)],
     // 어두운 화면에서는 분홍이 밝아 많이 섞으면 밝은 글자가 묻힌다.
     ":hover": { backgroundColor: [tint(PRIMARY, 40), tint(PRIMARY, 35)], color: ["var(--color-primary-fg)", FG] },
     ":active": { backgroundColor: [tint(PRIMARY, 54), tint(PRIMARY, 44)], color: ["var(--color-primary-fg)", FG] },
@@ -45,8 +46,8 @@ const BUTTON = {
   "variant:tertiary appearance:filled": { backgroundColor: tint(FG, 7), color: FG, ...pressable(FG, [13, 19]) },
   "variant:danger appearance:filled": { backgroundColor: tint(ERROR, 14), color: "var(--color-error-fg)", ...pressable(ERROR, [22, 30], undefined, STRONG_ERROR) },
 } as const;
-/** 읽는 것을 담는 면. 바탕이 짙어진 만큼 안에서 마우스를 올린 칸도 더 짙게 한다. */
-const SOFT_FACE: Record<string, Pair> = { "--color-bg-faint": SOFT, "--color-bg-subtle": ["#ebe2e3", "#3f3639"], "--color-bg-muted": ["#e0d6d8", "#4a4145"] };
+/** 읽는 것을 담는 면. 바탕이 짙어진 만큼 안의 회색과 선, 옅은 글도 더 짙게 한다. */
+const SOFT_FACE: Record<string, Pair> = { "--color-bg-faint": SOFT, "--color-bg-subtle": ["#ebe2e3", "#3f3639"], "--color-bg-muted": ["#e0d6d8", "#4a4145"], "--color-border-subtle": ["#ddd3d5", "#4b4246"], "--color-fg-subtle": [tint(FG, 78), tint(FG, 84)] };
 /** 고른 항목. 옆에 붙는 옅은 글도 분홍 위에서 읽히게 진하게 한다. */
 const CHOSEN_FACE = { backgroundColor: CHOSEN, "--color-fg-muted": tint(FG, 84), "--color-fg-subtle": tint(FG, 84) };
 /** 안에 분홍 테두리가 번지는 입력칸. 누르는 것은 면이고 쓰는 곳은 흰 바닥이다. */
@@ -148,7 +149,8 @@ export const STYLES: ThemeInput["components"] = {
   "stepper-marker": {
     "status:completed": { borderColor: "transparent", backgroundColor: tint(PRIMARY, 40, SURFACE), color: FG },
     "status:current": { borderColor: "transparent" },
-    "status:pending": { borderColor: "transparent", backgroundColor: tint(FG, 8), color: tint(FG, 78) },
+    // 세로일 때 뒤로 지나는 선을 가려야 하므로, 카드마다 다시 정하는 불투명한 회색을 쓴다.
+    "status:pending": { borderColor: "transparent", backgroundColor: "var(--color-bg-muted)", color: tint(FG, 78) },
     "status:skipped": { borderColor: tint(FG, 55) },
     "status:skipped-pending": { borderColor: tint(FG, 55) },
   },
@@ -188,7 +190,7 @@ export const STYLES: ThemeInput["components"] = {
   card: {
     "variant:filled": SOFT_FACE,
     "variant:filled interactive": { ":hover": { backgroundColor: ["#eee7e8", "#3a3235"] } },
-    selected: { backgroundColor: tint(PRIMARY, 14, SURFACE), "--color-bg-subtle": ["#f4e9eb", "#4b3f43"], "--color-bg-muted": ["#ebdee0", "#564a4e"] },
+    selected: { backgroundColor: tint(PRIMARY, 14, SURFACE), "--color-bg-subtle": ["#f4e9eb", "#4b3f43"], "--color-bg-muted": ["#ebdee0", "#564a4e"], "--color-border-subtle": ["#e8dadd", "#5c4f53"] },
     "selected interactive": { ":hover": { backgroundColor: [tint(PRIMARY, 26, SURFACE), tint(PRIMARY, 20, SURFACE)] } },
   },
   // 옅은 카드 안에서도 갈리게 카드보다 한 단계 짙다. 복사 단추가 글자를 가려야 해서 불투명하다.

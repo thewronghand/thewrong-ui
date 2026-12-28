@@ -8,6 +8,7 @@ import { Card } from "@/components/card";
 import { Chip } from "@/components/chip";
 import { CodeBlock } from "@/components/code-block";
 import { DatePicker } from "@/components/date-picker";
+import { Divider } from "@/components/divider";
 import { Input } from "@/components/input";
 import { LevelMeter } from "@/components/level-meter";
 import { List, ListItem } from "@/components/list";
@@ -62,6 +63,7 @@ const BOXES = (
     <Progress className="w-full" value={40} />
     <LevelMeter className="w-full" aria-label="상자" value={40} />
     <Skeleton className="h-6 w-full" />
+    <Divider className="w-full" />
   </div>
 );
 const BUTTONS = APPEARANCES.flatMap((appearance) => VARIANTS.map((variant) => (

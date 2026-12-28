@@ -118,6 +118,12 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
     }
   }));
 
+  it.each(["채운 카드", "고른 카드"])("%s 안에서도 구분선이 보인다", (place) => withPage(mode, async (page) => {
+    const shot = await shoot(page, inCase(page, `${place} 안의 상자`, '[data-ui="divider"]'));
+    const column = Array.from({ length: shot.height }, (_, y) => pixel(shot, y * shot.width + 40));
+    expect(Math.max(...column.map((color) => contrast(color, column[0])))).toBeGreaterThan(1.15);
+  }));
+
   it("세로 단계 표시의 선이 아직 가지 않은 단계의 동그라미에 비치지 않는다", () => withPage(mode, async (page) => {
     for (const place of ["채운 카드", "고른 카드"]) {
       const marker = page.locator(`[data-case="${place} 안의 상자"] [data-ui="stepper-marker"]`).nth(2);
