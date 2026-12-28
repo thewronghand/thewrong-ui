@@ -78,7 +78,7 @@ it("모든 테마에서 오류, 끌어다 놓는 중, 호버, 읽기 전용, 모
 
 // 계산한 값은 달라도 그림에 가리거나 바탕에 묻혀 화면은 그대로일 수 있다. 찍어서 견준다.
 it("paper에서 큰 입력칸의 테두리, 고른 동그란 체크 칸, 지우는 버튼과 완전일치 토글의 포커스가 화면에 보인다", async () => {
-  const page = await fixture.browser.newPage({ viewport: { width: 1000, height: 2000 }, reducedMotion: "reduce" });
+  const page = await fixture.browser.newPage({ viewport: { width: 1000, height: 2400 }, reducedMotion: "reduce" });
   try {
     await page.goto(`${fixture.base}tests/fixtures/theme-states.html`);
     await page.waitForSelector("[data-ready]");
@@ -213,6 +213,7 @@ describe("키보드 포커스", () => {
 });
 
 // 화면이 조금이라도 바뀌었는지만 보면 슬라이드의 둥근 귀퉁이로 새어 나온 선도 통과한다. 네 변의 가운데에서 바뀐 픽셀의 대비를 잰다.
+// 고대비 모드의 색은 사용자가 고르므로(Firefox의 기본 강조색은 흰 바탕과 3:1이 안 된다) 대비 대신 색이 바뀌었는지만 본다.
 it.each(engine === "webkit" ? ["none"] : ["none", "active"])("모든 테마에서 Carousel의 포커스 선이 슬라이드에 가리지 않는다 (forced-colors: %s)", async (forcedColors) => {
   const page = await fixture.browser.newPage({ viewport: { width: 420, height: 200 }, reducedMotion: "reduce", forcedColors });
   try {
@@ -238,7 +239,7 @@ it.each(engine === "webkit" ? ["none"] : ["none", "active"])("모든 테마에�
         왼쪽: [Math.round(x) - 2, middle.y - 5, 4, 10],
         오른쪽: [Math.round(x + width) - 2, middle.y - 5, 4, 10],
       };
-      const clear = await page.evaluate(async ([images, strips]) => {
+      const clear = await page.evaluate(async ([images, strips, isForced]) => {
         const [before, after] = await Promise.all(images.map(window.readImage));
         const luminance = (pixels, index) => [0.2126, 0.7152, 0.0722].reduce((sum, weight, channel) => {
           const value = pixels[index + channel] / 255;
@@ -249,11 +250,12 @@ it.each(engine === "webkit" ? ["none"] : ["none", "active"])("모든 테마에�
           let count = 0;
           for (let index = 0; index < old.length; index += 4) {
             const [low, high] = [luminance(old, index), luminance(next, index)].sort((a, b) => a - b);
-            if ((high + 0.05) / (low + 0.05) >= 3) count += 1;
+            const isChanged = [0, 1, 2].some((channel) => Math.abs(old[index + channel] - next[index + channel]) > 40);
+            if (isForced ? isChanged : (high + 0.05) / (low + 0.05) >= 3) count += 1;
           }
           return [side, count];
         }));
-      }, [[before, after].map((png) => png.toString("base64")), strips]);
+      }, [[before, after].map((png) => png.toString("base64")), strips, forcedColors === "active"]);
       // 40px 가운데 절반이면 굵기 2px의 선이 끊기지 않고 보인다.
       for (const [side, count] of Object.entries(clear)) if (count < 20) hidden.push(`${theme} ${mode} ${side} ${count}`);
     }
