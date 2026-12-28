@@ -26,6 +26,7 @@ export const jelly = defineTheme({
   radius: 15,
   font: '"Pretendard Variable", "Apple SD Gothic Neo", sans-serif',
   tokens: {
+    "--motion-track": "1",
     "--splash-drops": "1",
     "--color-fg-on-primary": INK,
     "--color-primary-hover": PINK,

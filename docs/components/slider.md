@@ -48,5 +48,5 @@ RTL이나 세로 슬라이더에서는 두 prop 없이 쓰고 값은 옆에 따�
 
 | 이름 | 조건 |
 |---|---|
-| `slider` | `offscreen` |
+| `slider` |  |
 | `slider-tooltip` |  |

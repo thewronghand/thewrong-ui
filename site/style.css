@@ -43,33 +43,37 @@ body {
   white-space: nowrap;
 }
 
-/* 조합한 예시: 높이가 제각각인 카드를 빈틈없이 쌓는다. */
+/*
+ * 조합한 예시: 높이가 제각각인 카드를 빈틈없이 쌓는다. 카드마다 차지할 줄 수는 use-stack.ts가 잰다.
+ * columns로 놓으면 카드 하나의 높이가 바뀔 때마다 브라우저가 모든 카드를 다시 배치해, 아코디언처럼 높이가 움직이는 것이 끊긴다.
+ */
 .wall {
-  columns: 5;
+  --wall-columns: 5;
+  display: grid;
+  grid-template-columns: repeat(var(--wall-columns), minmax(0, 1fr));
+  grid-auto-rows: 1px;
+  grid-auto-flow: dense;
+  align-items: start;
   column-gap: 16px;
-}
-.wall > * {
-  break-inside: avoid;
-  margin-bottom: 16px;
 }
 @media (max-width: 1700px) {
   .wall {
-    columns: 4;
+    --wall-columns: 4;
   }
 }
 @media (max-width: 1240px) {
   .wall {
-    columns: 3;
+    --wall-columns: 3;
   }
 }
 @media (max-width: 900px) {
   .wall {
-    columns: 2;
+    --wall-columns: 2;
   }
 }
 @media (max-width: 620px) {
   .wall {
-    columns: 1;
+    --wall-columns: 1;
   }
   .board > section {
     min-width: 0;

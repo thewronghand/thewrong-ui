@@ -73,6 +73,21 @@
   --table-cell-font-weight: var(--font-weight-table-emphasis);
 }
 
+/* 연 버튼의 자리. 떠 있는 패널이 움직일 때마다 바뀌므로, 물려주지 않아야 안쪽의 항목 전체가 스타일을 다시 계산하지 않는다. */
+@property --opener-x {
+  syntax: "*";
+  inherits: false;
+}
+@property --opener-y {
+  syntax: "*";
+  inherits: false;
+}
+/* 자리를 잡는 바깥 요소와 이름표가 붙은 패널이 따로다. */
+[data-ui="popover"] {
+  --opener-x: inherit;
+  --opener-y: inherit;
+}
+
 /* 원 차트가 돌며 차는 각도. 등록해야 사이 값으로 움직인다. */
 @property --chart-sweep {
   syntax: "<angle>";

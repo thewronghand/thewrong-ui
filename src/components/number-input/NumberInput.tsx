@@ -81,7 +81,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
     const holdRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const rootRef = useRef<HTMLDivElement>(null);
-    /** 숫자가 어느 쪽으로 바뀌었는지 테마에 알린다. 누르고 있는 동안에는 손을 뗄 때 한 번만 알린다. */
+    /** 숫자가 어느 쪽으로 바뀌었는지 테마에 알린다. 누르고 있는 동안에는 손을 뗄 때 한 번만 알린다. `jelly`만 쓰는 연출이라 공개 이름으로 적어 두지 않았다. */
     const markStep = (direction: number) => {
       const root = rootRef.current;
       if (!root) return;

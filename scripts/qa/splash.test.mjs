@@ -197,13 +197,19 @@ describe("jelly가 다시 그린 부품", () => {
     const page = await open({ reducedMotion: "reduce" });
     for (const [name, value] of [["셋", 2.4], ["열", 7.5]]) {
       const filled = await page.locator(`[data-ui="rating"][aria-label="${name}"] [data-ui="rating-star-fill"]`).evaluateAll((fills) =>
-        fills.reduce((sum, fill) => sum + fill.getBoundingClientRect().width / fill.parentElement.getBoundingClientRect().width, 0));
+        fills.reduce((sum, fill) => sum + 1 - parseFloat(getComputedStyle(fill).clipPath.replace("inset(", "").split(" ")[1]) / 100, 0));
       expect(filled).toBeCloseTo(value, 1);
     }
     for (const dir of ["ltr", "rtl"]) {
       const group = page.getByRole("radiogroup", { name: dir });
       const middle = (selector) => group.locator(selector).evaluate((node) => { const box = node.getBoundingClientRect(); return box.x + box.width / 2; });
-      expect(Math.abs((await middle('[data-ui="segmented-control-indicator"]')) - (await middle('label:has(:checked) [data-ui="segmented-control-option"]')))).toBeLessThanOrEqual(1);
+      // 표시는 컨트롤 전체를 덮고 clip-path로 고른 칸만 남긴다.
+      const mark = await group.locator('[data-ui="segmented-control-indicator"]').evaluate((node) => {
+        const { clipPath } = getComputedStyle(node);
+        const [, end, start] = clipPath.match(/calc\(100% - ([\d.]+)px\) \S+ ([\d.]+)px/).map(Number);
+        return node.getBoundingClientRect().x + (start + end) / 2;
+      });
+      expect(Math.abs(mark - (await middle('label:has(:checked) [data-ui="segmented-control-option"]')))).toBeLessThanOrEqual(1);
     }
   });
 });

@@ -10,6 +10,7 @@ vi.mock("react", async (importOriginal) => ({
   useLayoutEffect: () => {},
   useState: (initial: unknown) => [initial, vi.fn()],
 }));
+vi.mock("@/components/_shared/use-motion-track", () => ({ useMotionTrack: () => false }));
 
 type Tab = ReactElement<{
   ref: (node: { focus: () => void }) => void;

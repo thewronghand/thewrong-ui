@@ -258,7 +258,7 @@ export const SLOTS = {
   "modal-sub-view-header": { of: "modal" },
   "modal-sub-view-backdrop": { of: "modal" },
 
-  "number-input": { of: "number-input", values: { size: SIZES, stepped: ["a", "b"] }, states: ["invalid", "disabled"], direct: ["stepped"] },
+  "number-input": { of: "number-input", values: { size: SIZES }, states: ["invalid", "disabled"] },
   "number-input-button": { of: "number-input" },
 
   "page-title": { of: "page-title" },
@@ -266,7 +266,7 @@ export const SLOTS = {
 
   popover: { of: "popover", values: { side: SIDES }, states: ["closing"] },
 
-  progress: { of: "progress", values: { size: ["small", "medium"], resumed: ["a", "b"] }, states: ["indeterminate", "offscreen"], direct: ["resumed", "offscreen"] },
+  progress: { of: "progress", values: { size: ["small", "medium"] }, states: ["indeterminate"] },
   "progress-bar": { of: "progress" },
 
   "radio-group": { of: "radio" },
@@ -274,7 +274,7 @@ export const SLOTS = {
   "radio-indicator": { of: "radio", control: "inside" },
   "radio-dot": { of: "radio", control: "inside" },
 
-  "range-slider": { of: "range-slider", states: ["disabled", "dragging", "offscreen"], direct: ["offscreen"] },
+  "range-slider": { of: "range-slider", states: ["disabled", "dragging"] },
   rating: { of: "rating", values: { size: ["small", "medium", "large"] }, states: ["readonly", "disabled"] },
   "rating-star": { of: "rating" },
   "rating-star-fill": { of: "rating" },
@@ -313,7 +313,7 @@ export const SLOTS = {
 
   skeleton: { of: "skeleton" },
 
-  slider: { of: "slider", states: ["offscreen"], direct: ["offscreen"] },
+  slider: { of: "slider" },
   "slider-tooltip": { of: "slider" },
 
   "speed-dial": { of: "speed-dial" },

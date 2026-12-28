@@ -14,6 +14,7 @@ vi.mock("react", async (importOriginal) => ({
   useRef: () => ({ current: null }),
   useState: (initial: number) => [initial, mocks.setValue],
 }));
+vi.mock("@/components/_shared/use-motion-track", () => ({ useMotionTrack: () => false }));
 
 type Input = ReactElement<{
   ref: (node: { form: EventTarget } | null) => void;

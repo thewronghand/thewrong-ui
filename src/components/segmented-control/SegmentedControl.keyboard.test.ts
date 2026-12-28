@@ -10,6 +10,8 @@ vi.mock("react", async (importOriginal) => ({
   useState: (value: unknown) => [value, () => {}],
 }));
 
+vi.mock("@/components/_shared/use-glide", () => ({ useGlide: () => () => {} }));
+
 import { SegmentedControl } from "./SegmentedControl";
 
 class RadioInput {

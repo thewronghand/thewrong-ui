@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { engine } from "./browser.mjs";
 import { startFixtureBrowser } from "./fixture-browser.mjs";
 
 let fixture;
@@ -53,6 +54,25 @@ describe("튀는 방울은 끝에 붙은 자리에서도 스크롤을 만들지 
       const { grown, moving } = await page.evaluate(() => window.seen);
       expect(moving).toBeGreaterThan(0);
       expect(grown).toEqual([0, 0]);
+    } finally { await page.close(); }
+  });
+});
+
+// 화면 배치를 다시 계산하면, 여러 단(columns)으로 놓인 화면에서는 그 계산이 매 프레임 페이지 전체로 번져 끊긴다.
+describe.runIf(engine === "chromium")("고른 표시가 건너가는 동안 화면 배치를 다시 계산하지 않는다", () => {
+  it.each([["tabs", '[role="tab"] >> nth=1'], ["segmented", "label >> nth=1"]])("%s", async (name, selector) => {
+    const page = await open();
+    try {
+      const edge = page.locator(`[data-edge="${name}"]`);
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send("Performance.enable");
+      const count = async () => (await cdp.send("Performance.getMetrics")).metrics.find((metric) => metric.name === "LayoutCount").value;
+      await edge.locator(selector).click();
+      const isMoving = () => edge.evaluate((box) => box.getAnimations({ subtree: true }).some((animation) => /^--jelly-[lr][ab]$/.test(animation.transitionProperty)));
+      const [before, wasMoving] = [await count(), await isMoving()];
+      await page.waitForTimeout(400);
+      expect(wasMoving).toBe(true);
+      expect((await count()) - before).toBeLessThanOrEqual(2);
     } finally { await page.close(); }
   });
 });

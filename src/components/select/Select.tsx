@@ -412,7 +412,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
   const presence = usePresence(isOpen);
   const setPanel = useMergeRefs([refs.setFloating, presence.ref]);
   const keepContent = useLastOpenContent(isOpen);
-  const glideRef = useGlide("y", () => (activeIndex === null ? null : listRef.current[activeIndex]), !isOpen);
+  const glideRef = useGlide("y", () => (activeIndex === null ? null : listRef.current[activeIndex]), { isPaused: !isOpen });
   const setOptionsList = useMergeRefs<HTMLDivElement>([setOptionsScrollNode, glideRef]);
 
   // 첫 마운트 시 useEffect(isOpen)이 isOpen=false 분기로 한 번 발화하면서 외부 검색 모드에 onSearchChange("")를

@@ -167,12 +167,12 @@ ${RANGE}:theme::after {
   --jelly-edge1: calc(13px + var(--jelly-x1)); --jelly-edge2: calc(13px + var(--jelly-x2));
   /* 방울은 손잡이 곁에 산다. 두 손잡이가 가까우면 작아진다. */
   --jelly-room: clamp(0px, ((100cqw - 30px) * (var(--jelly-e2) - var(--jelly-e1)) - 34px) / 40, 1px);
-  top: 1px; left: var(--jelly-x1); right: var(--jelly-x2);
-  border-radius: var(--jelly-n1) var(--jelly-n2) var(--jelly-n2) var(--jelly-n1) / min(var(--jelly-t1), var(--jelly-edge1)) min(var(--jelly-t2), var(--jelly-edge2)) min(34px - var(--jelly-t2), var(--jelly-edge2)) min(34px - var(--jelly-t1), var(--jelly-edge1));
+  top: 1px; left: 0; right: 0; border-radius: 0;
+  clip-path: inset(0 var(--jelly-x2) 0 var(--jelly-x1) round var(--jelly-n1) var(--jelly-n2) var(--jelly-n2) var(--jelly-n1) / min(var(--jelly-t1), var(--jelly-edge1)) min(var(--jelly-t2), var(--jelly-edge2)) min(34px - var(--jelly-t2), var(--jelly-edge2)) min(34px - var(--jelly-t1), var(--jelly-edge1)));
   background:
-    ${dot("100% - var(--jelly-n2) - 28px + 10px * cos(var(--jelly-turn)) + 3.5px * var(--jelly-w1) + 9px * var(--jelly-lean)", "50% + 5px * sin(var(--jelly-turn)) + 2.5px * var(--jelly-w2) - 5px * var(--jelly-push)", "3.9 * var(--jelly-room)", FIZZ)},
-    ${dot("100% - var(--jelly-n2) - 28px - 11px * cos(var(--jelly-turn)) - 4px * var(--jelly-w2) + 6px * var(--jelly-push)", "50% - 7px * sin(var(--jelly-turn)) + 3px * var(--jelly-w1) + 5px * var(--jelly-lean)", "2.4 * var(--jelly-room)", FIZZ)},
-    ${dot("var(--jelly-n1) + 28px + 7px * sin(var(--jelly-turn)) - 4px * var(--jelly-w1) - 8px * var(--jelly-lean)", "50% + 6px * cos(var(--jelly-turn)) - 3px * var(--jelly-w2) + 5px * var(--jelly-push)", "3.2 * var(--jelly-room)", FIZZ)},
+    ${dot("100% - var(--jelly-x2) - var(--jelly-n2) - 28px + 10px * cos(var(--jelly-turn)) + 3.5px * var(--jelly-w1) + 9px * var(--jelly-lean)", "50% + 5px * sin(var(--jelly-turn)) + 2.5px * var(--jelly-w2) - 5px * var(--jelly-push)", "3.9 * var(--jelly-room)", FIZZ)},
+    ${dot("100% - var(--jelly-x2) - var(--jelly-n2) - 28px - 11px * cos(var(--jelly-turn)) - 4px * var(--jelly-w2) + 6px * var(--jelly-push)", "50% - 7px * sin(var(--jelly-turn)) + 3px * var(--jelly-w1) + 5px * var(--jelly-lean)", "2.4 * var(--jelly-room)", FIZZ)},
+    ${dot("var(--jelly-x1) + var(--jelly-n1) + 28px + 7px * sin(var(--jelly-turn)) - 4px * var(--jelly-w1) - 8px * var(--jelly-lean)", "50% + 6px * cos(var(--jelly-turn)) - 3px * var(--jelly-w2) + 5px * var(--jelly-push)", "3.2 * var(--jelly-room)", FIZZ)},
     ${TINT};
 }
 ${RANGE}:theme > .ui-slider { height: 36px; }

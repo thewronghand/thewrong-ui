@@ -260,6 +260,7 @@
   --duration-slow: var(--p-duration-slow);
   --motion-scale: 1;
   --motion-steps: 0;
+  --motion-track: 0;
   --splash-drops: 0;
   --ease-spin: linear;
   --ease-pulse: cubic-bezier(0.4, 0, 0.6, 1);

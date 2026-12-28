@@ -85,12 +85,13 @@ const SEGMENT_DROPS: Fleck[] = [
   [0, "-2px - var(--jelly-out, 0px)", 1, -16, 2, true],
   [0, "25px + var(--jelly-out, 0px)", 10, 12, 2.2, true],
 ];
+/** 켜졌을 때의 손잡이 가장자리. 트랙의 끝에서 잰다. */
 const SWITCH_DROPS: Drop[] = [
-  [0.96, [0, 3], 11, -11, 2.9],
-  [[1, -4], 0.5, 15, 3, 1.9],
-  [0.96, [1, -3], 8, 14, 2.7, true],
-  [0.7, [0, 3], 1, -15, 1.8, true],
-  [0.72, [1, -3], 3, 12, 2, true],
+  [[1, -4], [0, 6], 11, -11, 2.9],
+  [[1, -7], 0.5, 15, 3, 1.9],
+  [[1, -4], [1, -6], 8, 14, 2.7, true],
+  [[1, -10], [0, 6], 1, -15, 1.8, true],
+  [[1, -9], [1, -6], 3, 12, 2, true],
 ];
 
 const LISTS = ui("segmented-control", "tabs-list");
@@ -174,7 +175,8 @@ ${CHIP}[data-selected][data-color="${color}"]:theme { border-color: var(--color-
  */
 [data-ui="rating"]:theme { --jelly-level: var(--rating-value); }
 [data-ui="rating"]:theme > label { scale: none; transition: none; }
-[data-ui="rating-star-fill"]:theme { width: calc(100% * clamp(0, var(--jelly-level) - var(--rating-index), 1)) !important; }
+[data-ui="rating-star-fill"]:theme { width: 100% !important; clip-path: inset(0 calc(100% - 100% * clamp(0, var(--jelly-level) - var(--rating-index), 1)) 0 0); }
+[data-ui="rating-star-fill"]:dir(rtl):theme { clip-path: inset(0 0 0 calc(100% - 100% * clamp(0, var(--jelly-level) - var(--rating-index), 1))); }
 ${STAR}:theme {
   --jelly-tap: 0; --jelly-at: var(--jelly-pop); --jelly-b: calc(${eased("var(--jelly-at)")});
   --jelly-hop: clamp(0, var(--jelly-at) * 2.7, 1); --jelly-land: clamp(0, (var(--jelly-at) - 0.36) / 0.64, 1);
@@ -184,6 +186,11 @@ ${STAR}:theme {
 }
 label:has(:checked) > ${STAR}:theme { --jelly-tap: 1; --jelly-at: var(--jelly-tap); }
 
+/*
+ * 고른 자리를 따라 움직이는 모양은 자리나 크기를 바꾸지 않고 clip-path로 오려 그린다. left나 width를 바꾸면 화면 배치를 매번 다시 계산하고,
+ * 여러 단(columns)으로 놓인 화면에서는 그 계산이 페이지 전체로 번져 끊긴다. 오려 낼 수 없으면 contain: layout size로 그 칸 안에 가둔다.
+ * 크기에 움직이는 값을 넣으면 결과가 같아도 다시 계산한다.
+ */
 /* 옮겨 다니는 표시: 앞쪽 끝이 먼저 건너가고 뒤쪽 끝이 용수철로 따라붙는다. 뒤쪽이 지나치면 그만큼 눌려 좁아졌다가 돌아온다. */
 ${LISTS}:theme {
   --jelly-la: var(--glide-start, 0px); --jelly-lb: var(--glide-start, 0px); --jelly-ra: var(--glide-end, 0px); --jelly-rb: var(--glide-end, 0px);
@@ -194,20 +201,25 @@ ${LISTS}:theme {
 }
 [data-ui="segmented-control-indicator"]:theme {
   --jelly-squash: clamp(-2px, 0.07 * var(--jelly-pull), 5px);
-  transform: none !important; transition: none; left: var(--jelly-start); width: calc(var(--jelly-end) - var(--jelly-start)) !important;
-  top: calc(4px + var(--jelly-squash)); bottom: calc(4px + var(--jelly-squash));
+  transform: none !important; transition: none; top: 0; bottom: 0; width: 100% !important; border-radius: 0;
+  clip-path: inset(calc(4px + var(--jelly-squash)) calc(100% - var(--jelly-end)) calc(4px + var(--jelly-squash)) var(--jelly-start) round var(--radius-control-small));
 }
 [data-ui="segmented-control"]:not(:has(:enabled)):theme > [data-ui="segmented-control-indicator"] { ${FADED} }
 /* 키보드로 옮기면 링이 칸이 아니라 젤리를 감싸 함께 늘어나고, 방울은 링 바깥에서 튄다. */
 :checked ~ ${OPTION}:theme { box-shadow: none; }
 :focus-visible ~ ${OPTION}:theme { --jelly-out: 4px; }
-[data-ui="segmented-control"]:has(:checked:focus-visible):theme > [data-ui="segmented-control-indicator"] { outline: 2px solid var(--color-focus-primary); outline-offset: 2px; }
+[data-ui="segmented-control"]:has(:checked:focus-visible):theme::before {
+  --jelly-squash: clamp(-2px, 0.07 * var(--jelly-pull), 5px); content: ""; position: absolute; pointer-events: none; opacity: var(--glide-on, 0);
+  left: var(--jelly-start); width: calc(var(--jelly-end) - var(--jelly-start)); top: calc(4px + var(--jelly-squash)); bottom: calc(4px + var(--jelly-squash));
+  border-radius: var(--radius-control-small); outline: 2px solid var(--color-focus-primary); outline-offset: 2px;
+}
 ${ui("tabs-tab", "segmented-control-option")}:theme { --jelly-pop: 0; --jelly-b: calc(${eased("var(--jelly-pop)")}); }
 :is([data-ui="tabs-tab"][data-selected], :checked ~ ${OPTION}):theme { --jelly-pop: 1; }
 [data-ui="tabs-tab"]:theme { border-color: transparent; }
 [data-ui="tabs-list"]:theme::after {
-  content: ""; position: absolute; bottom: -2px; pointer-events: none; border-radius: 9px; background: ${TINT}; opacity: var(--glide-on, 0);
-  left: calc(var(--jelly-start) + 8px); width: calc(var(--jelly-end) - var(--jelly-start) - 16px); height: clamp(2.5px, 4px - 0.05 * var(--jelly-pull), 8px);
+  content: ""; position: absolute; bottom: -2px; pointer-events: none; background: ${TINT}; opacity: var(--glide-on, 0);
+  left: 0; width: max(100%, var(--glide-end, 0px)); height: 8px;
+  clip-path: inset(calc(8px - clamp(2.5px, 4px - 0.05 * var(--jelly-pull), 8px)) calc(100% - var(--jelly-end) + 8px) 0 calc(var(--jelly-start) + 8px) round 9px);
 }
 
 /* 스위치: 앞 끝(p)이 먼저 건너가고 뒤 끝(q)이 따라붙는다. 뒤 끝이 벽을 지나치려 하면 그만큼 벽에 눌려 좁아진다. */
@@ -220,13 +232,22 @@ ${SWITCH}[data-size="small"]:theme { --jelly-w: 38px; --jelly-h: 22px; }
 }
 /* 채움은 손잡이를 따라 진해진다. */
 [data-ui="switch"]:theme::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: ${TINT}; opacity: clamp(0, var(--jelly-q), 1); }
+/* 손잡이는 그림자가 있어 오려 낼 수 없다. 요소는 트랙만 한 채로 두고 안쪽의 가상 요소만 움직인다. */
 [data-ui="switch-thumb"]:theme {
   --jelly-run: calc(var(--jelly-w) - var(--jelly-h)); --jelly-tail: min(var(--jelly-p), var(--jelly-q)); --jelly-head: max(var(--jelly-p), var(--jelly-q));
   --jelly-pull: calc(var(--jelly-head) - var(--jelly-tail)); --jelly-bump: max(0, var(--jelly-q) - 1, 0 - var(--jelly-q));
   --jelly-y: calc(3px + var(--jelly-pull) * 3px * (1 - var(--jelly-bump)) - var(--jelly-bump) * 3px);
-  contain: layout; translate: none; top: var(--jelly-y); bottom: var(--jelly-y); height: auto; background: #fff; box-shadow: 0 1px 3px #0000002e;
-  left: calc(3px + var(--jelly-run) * (clamp(0, var(--jelly-tail), 1) + max(0, var(--jelly-q) - 1) * 0.9));
-  width: calc(var(--jelly-h) - 6px + var(--jelly-run) * (min(var(--jelly-head), 1) - max(var(--jelly-tail), 0)) - var(--jelly-run) * var(--jelly-bump) * 0.9);
+  --jelly-x: calc(3px + var(--jelly-run) * (clamp(0, var(--jelly-tail), 1) + max(0, var(--jelly-q) - 1) * 0.9));
+  --jelly-long: calc(var(--jelly-h) - 6px + var(--jelly-run) * (min(var(--jelly-head), 1) - max(var(--jelly-tail), 0)) - var(--jelly-run) * var(--jelly-bump) * 0.9);
+  contain: layout size; translate: none; top: 0; left: 0; width: var(--jelly-w); height: var(--jelly-h); background: none; box-shadow: none;
+}
+[data-ui="switch-thumb"]:theme::before {
+  content: ""; position: absolute; top: var(--jelly-y); bottom: var(--jelly-y); left: var(--jelly-x); width: var(--jelly-long); border-radius: 99px; background: #fff; box-shadow: 0 1px 3px #0000002e;
+}
+/* 고대비에서는 라이브러리가 손잡이 요소의 바탕을 시스템 색으로 칠하므로 그 요소를 오려 쓴다. */
+@media (forced-colors: active) {
+  [data-ui="switch-thumb"]:theme { clip-path: inset(var(--jelly-y) calc(100% - var(--jelly-x) - var(--jelly-long)) var(--jelly-y) var(--jelly-x) round 99px); }
+  [data-ui="switch-thumb"]:theme::before { display: none; }
 }
 :disabled ~ ${SWITCH}:theme { ${FADED} }`;
 

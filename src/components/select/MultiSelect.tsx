@@ -277,7 +277,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
     const presence = usePresence(isOpen);
     const setPanel = useMergeRefs([refs.setFloating, presence.ref]);
     const keepContent = useLastOpenContent(isOpen);
-    const glideRef = useGlide("y", () => (activeIndex === null ? null : listRef.current[activeIndex]), !isOpen);
+    const glideRef = useGlide("y", () => (activeIndex === null ? null : listRef.current[activeIndex]), { isPaused: !isOpen });
     const setOptionsList = useMergeRefs([optionsScrollRef, glideRef]);
 
     const hasOpenedOnceRef = useRef(false);

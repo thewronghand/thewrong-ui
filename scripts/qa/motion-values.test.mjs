@@ -35,13 +35,13 @@ const glide = (list, picked) =>
     };
   }, picked);
 async function expectGlide(list, picked, expected) {
-  await expect.poll(async () => { const { at, real } = await glide(list, picked); return at.join() === real?.join(); }).toBe(true);
+  await expect.poll(async () => { const { at, real, isGliding } = await glide(list, picked); return isGliding && at.join() === real?.join(); }).toBe(true);
   expect(await glide(list, picked)).toMatchObject({ on: "1", isGliding: true, ...expected });
 }
 
 describe("고른 칸의 자리", () => {
   it("SegmentedControl과 Tabs는 고른 칸의 끝과 옮겨 간 방향을 적고, 크기만 바뀌면 방향을 두고 다시 잰다", async () => {
-    const page = await open();
+    const page = await open({ theme: "moving" });
     for (const [list, picked, right, left] of [
       [page.getByRole("radiogroup", { name: "주기" }), "input:checked", page.getByText("셋째"), page.getByText("둘째")],
       [page.getByRole("tablist"), "[aria-selected=true]", page.getByRole("tab", { name: "탭 c" }), page.getByRole("tab", { name: "탭 b" })],
@@ -122,7 +122,7 @@ describe("고른 칸의 자리", () => {
   });
 
   it("Select와 MultiSelect의 목록은 짚은 옵션을 적는다", async () => {
-    const page = await open();
+    const page = await open({ theme: "moving" });
     for (const name of ["과일", "검색", "여럿"]) {
       await page.getByRole("combobox", { name, exact: true }).click();
       const list = ui(page, "select-list");
@@ -135,6 +135,28 @@ describe("고른 칸의 자리", () => {
       await page.keyboard.press("Escape");
       await list.waitFor({ state: "detached" });
     }
+  });
+
+  it("--motion-track을 켜지 않은 테마에서는 재지 않고, 테마를 바꾸면 따라간다", async () => {
+    const page = await open();
+    const [tabs, segments, active] = [page.getByRole("tablist"), page.getByRole("radiogroup", { name: "주기" }), '[role="menuitem"][tabindex="0"]'];
+    // SegmentedControl은 테마와 상관없이 스스로 그리는 표시를 옮긴다.
+    await page.getByText("셋째").click();
+    const gap = () => segments.evaluate((element) => {
+      const [mark, cell] = ['[data-ui="segmented-control-indicator"]', "label:has(:checked)"].map((selector) => element.querySelector(selector).getBoundingClientRect());
+      return Math.max(Math.abs(mark.left - cell.left), Math.abs(mark.right - cell.right));
+    });
+    await expect.poll(gap).toBeLessThan(0.6);
+    expect(await variable(segments, "--glide-on")).toBe("");
+    await page.getByRole("tab", { name: "탭 c" }).click();
+    expect(await glide(tabs, "[aria-selected=true]")).toMatchObject({ at: ["", ""], on: "", isGliding: false });
+    await button(page, "메뉴").click();
+    await page.keyboard.press("ArrowDown");
+    await ui(page, "menu").locator(active).waitFor();
+    expect(await variable(ui(page, "menu"), "--glide-on")).toBe("");
+    await page.evaluate(() => { document.documentElement.dataset.theme = "moving"; });
+    await expectGlide(tabs, "[aria-selected=true]", { direction: "1" });
+    await expectGlide(ui(page, "menu"), active, { direction: "1" });
   });
 });
 

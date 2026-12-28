@@ -36,7 +36,8 @@ export const STYLES: ThemeInput["components"] = {
   "icon-button": FILLED,
   rating: { base: { "--color-warning": PRIMARY, "--color-border-default": tint(FG, 18) } },
   "segmented-control": { base: { borderColor: "transparent", backgroundColor: tint(FG, 7, SURFACE) } },
-  "segmented-control-indicator": { base: { backgroundColor: PRIMARY } },
+  // 표시는 컨트롤 전체를 덮고 고른 칸만 남겨 그린다(pick.ts). 단색으로 적으면 axe가 오려 낸 것을 모르고 나머지 칸의 글자까지 이 색 위에 있다고 잰다.
+  "segmented-control-indicator": { base: { background: `linear-gradient(${PRIMARY}, ${PRIMARY})` } },
   "segmented-control-option": { base: { ":checked": { color: "var(--color-fg-on-primary)" } } },
   // 끝을 모르는 막대의 빗금은 진한 글자색으로 그려진다. 몸통과 같은 색으로 바꿔 옅은 바탕 위의 분홍 빗금으로 만든다.
   "progress-bar": { base: { "--color-primary-fg": PRIMARY } },

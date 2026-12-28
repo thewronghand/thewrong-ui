@@ -73,6 +73,8 @@ import { TreeView } from "@thewrong/ui/tree-view";
 import { TypingDots } from "@thewrong/ui/typing-dots";
 import toast from "react-hot-toast";
 
+import { useStack } from "./use-stack";
+
 const noop = () => {};
 const Row = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
   <div className={`flex flex-wrap items-center gap-2 ${className}`}>{children}</div>
@@ -220,8 +222,9 @@ const MENU = [{ label: "Rename", icon: <Icon name="pencil" />, onSelect: noop },
 
 /** 컴포넌트를 조합한 카드와 메뉴를 높이가 제각각인 채로 쌓는다. */
 export function Wall() {
+  const stackRef = useStack();
   return (
-    <div className="wall">
+    <div ref={stackRef} className="wall">
       <Controls />
       <Pair>
         <Card padding="small"><SideNav aria-label="Operations" sections={NAV} value="order" /></Card>
