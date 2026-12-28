@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/button";
 import { Chip } from "@/components/chip";
 import { FileInput } from "@/components/file-input";
+import { IconButton } from "@/components/icon-button";
+import { Input } from "@/components/input";
 import { Progress } from "@/components/progress";
 import { SegmentedCodeInput } from "@/components/segmented-code-input";
 import { TimeInput } from "@/components/time-picker";
@@ -49,5 +51,17 @@ createRoot(document.getElementById("root")!).render(
     <Case name="chip" states={{ 평소: <Chip onSelectedChange={nothing}>평소</Chip>, 호버: <Chip onSelectedChange={nothing}>호버</Chip> }} />
     <Case name="toggle-button" states={{ 평소: <ToggleButton pressed>평소</ToggleButton>, 비활성: <ToggleButton pressed disabled>비활성</ToggleButton> }} />
     <Case name="button" states={{ 평소: <Button variant="secondary">평소</Button>, 비활성: <Button variant="secondary" disabled>비활성</Button> }} />
+    <Case name="danger" states={{ 버튼: <Button variant="danger">지우기</Button>, "아이콘 버튼": <IconButton variant="danger" appearance="filled" aria-label="지우기">×</IconButton> }} />
+    {(["big", "hero"] as const).map((variant) => (
+      <Case
+        key={variant}
+        name={`input-${variant}`}
+        states={{
+          평소: <Input variant={variant} aria-label="평소" defaultValue="값" />,
+          오류: <Input variant={variant} aria-label="오류" defaultValue="값" hasError />,
+          비활성: <Input variant={variant} aria-label="비활성" defaultValue="값" disabled />,
+        }}
+      />
+    ))}
   </div>,
 );

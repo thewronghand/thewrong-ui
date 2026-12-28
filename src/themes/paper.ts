@@ -56,7 +56,7 @@ const HIGHLIGHTED = fullSize([
 /**
  * 손으로 그은 테두리. 원래 테두리는 투명한 그림으로 가리고, 그 색을 물려받은 테두리를 결 모양으로 오려 덧그린다.
  * 색을 그림에 적지 않으므로 오류, 포커스, 비활성의 테두리색이 그대로 보인다. 고대비에서는 forced-colors.css가 그림을 빼 원래 테두리가 드러난다.
- * 안쪽을 자르는(`overflow: hidden`) 칸에서는 덧그린 선이 잘린다. 그런 칸에는 `frame`을 쓴다.
+ * 안쪽을 자르는(`overflow: hidden`) 칸에서는 덧그린 선이 잘리고, `<input>`은 의사 요소를 그리지 않는다. 그런 칸에는 `frame`을 쓴다.
  */
 const edge = (width: number, shape: "square" | "circle" = "square"): StyleRule => ({
   // 덧그린 선의 기준이 되게 한다. position과 translate는 앱이 클래스로 정하는 일이 많아 건드리지 않는다.
@@ -78,7 +78,7 @@ const lineAlong = (width: number, inset: string, shape: "square" | "circle" = "s
   maskSize: "100% 100%",
 });
 const onSide = (length: string, side?: "top" | "left"): string => (side === "top" ? `${length} 0 0` : side === "left" ? `0 0 0 ${length}` : length);
-/** 상태에 따라 색이 바뀌지 않는 칸의 손으로 그은 테두리. `side`를 적으면 그 변에만 그린다. */
+/** 색을 그림에 적은 손으로 그은 테두리. 상태에 따라 색이 바뀌면 상태마다 적는다. `side`를 적으면 그 변에만 그린다. */
 const frame = (color: Pair, width: number, side?: "top" | "left"): StyleRule => ({
   borderImage: both((mode) => `${svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180">${drawn(mode, `<path fill="none" stroke="${color[mode]}" stroke-width="${width}" d="M4 4H176V176H4z"/>`, mode ? "chalk" : "ink")}</svg>`)} 12 / ${onSide("12px", side)} / ${onSide("3.25px", side)} round`),
 });
@@ -98,6 +98,8 @@ const CHECKBOX = { base: { ...BOX, ...edge(1.8), ":checked": TICK, ":disabled": 
 
 /** 음각 도장. 가장자리 안쪽에 흰 선이 한 줄 돈다. */
 const sealEdge = (color: "primary" | "error") => `inset 0 0 0 2px var(--color-${color}), inset 0 0 0 3px color-mix(in srgb, var(--color-fg-on-${color}) 70%, transparent)`;
+/** 빨간 바탕 안쪽에 그리는 포커스 링. 오류 입력칸의 빨간 링을 그대로 쓰면 바탕에 묻힌다. */
+const FOCUS_ON_RED: StyleRule = { "--color-focus-danger": "var(--color-fg-on-error)" };
 /** 도장을 찍듯 눌린다. */
 const STAMPED: StyleRule = { scale: "0.96", translate: "0 1px" };
 
@@ -148,6 +150,15 @@ const FIELD_VARIANTS = {
     [`variant:${variant} invalid`, INVALID],
     // 라벨이 윗선에 끼는 칸은 컴포넌트가 직접 선을 그린다.
     [`variant:${variant} floating`, { borderColor: "transparent", ":focus-within": { borderColor: "transparent" } }],
+  ])),
+} satisfies ComponentStyles["input"];
+/** `box`가 아닌 Input은 이름표가 `<input>`에 붙어 선을 덧그릴 수 없다. 상태마다 색을 적은 테두리를 두른다. */
+const INPUT_VARIANTS = {
+  ...FIELD_VARIANTS,
+  ...Object.fromEntries((["big", "hero"] as const).flatMap((variant) => [
+    [`variant:${variant}`, { ...frame(RULE, 1.8), borderColor: RULE, ":focus-within": { ...frame(PEN, 1.8), borderColor: PEN } }],
+    [`variant:${variant} invalid`, { ...INVALID, ...frame(RED, 1.8), ":focus-within": { ...frame(RED, 1.8), borderColor: "var(--color-border-danger)" } }],
+    [`variant:${variant} disabled`, frame(FAINT_RULE, 1.8)],
   ])),
 } satisfies ComponentStyles["input"];
 const FIELD_LABEL = { base: { color: INK, fontWeight: "600" } };
@@ -245,10 +256,10 @@ export const paper = defineTheme({
       base: { ":active": STAMPED },
       "appearance:outlined": LINE,
       "variant:primary appearance:filled": { boxShadow: sealEdge("primary") },
-      "variant:danger appearance:filled": { boxShadow: sealEdge("error") },
+      "variant:danger appearance:filled": { boxShadow: sealEdge("error"), ...FOCUS_ON_RED },
       "variant:secondary appearance:filled": { borderWidth: "1.5px", borderStyle: "solid", borderColor: INK, ...edge(1.9), backgroundColor: SHEET, color: INK, ":hover": { backgroundColor: "var(--color-bg-subtle)" } },
     },
-    "icon-button": { base: { ":active": STAMPED }, "appearance:outlined": LINE, "shape:circle appearance:outlined": edge(1.6, "circle") },
+    "icon-button": { base: { ":active": STAMPED }, "variant:danger appearance:filled": FOCUS_ON_RED, "appearance:outlined": LINE, "shape:circle appearance:outlined": edge(1.6, "circle") },
     badge: {
       base: { rotate: "-2deg", fontWeight: "700", letterSpacing: "0.04em" },
       "variant:weak": { backgroundColor: "transparent", borderWidth: "1.5px", borderColor: "currentColor", ...edge(2) },
@@ -272,7 +283,7 @@ export const paper = defineTheme({
     // 동그라미는 옵션의 뒤에 있다. 비활성은 종이 색으로 덮어 흐리게 한다.
     "segmented-control-option": { base: { ":disabled": { backgroundColor: `color-mix(in srgb, var(--color-bg-surface) 55%, transparent)` } } },
 
-    input: FIELD_VARIANTS,
+    input: INPUT_VARIANTS,
     select: FIELD_VARIANTS,
     textarea: FIELDS,
     autocomplete: FIELDS,

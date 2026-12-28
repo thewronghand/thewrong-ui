@@ -68,6 +68,41 @@ it("모든 테마에서 오류, 끌어다 놓는 중, 호버, 읽기 전용, 모
   } finally { await page.close(); }
 }, 60000);
 
+// 계산한 값은 달라도 그림에 가리거나 바탕에 묻혀 화면은 그대로일 수 있다. 찍어서 견준다.
+it("paper에서 큰 입력칸의 테두리와 지우는 버튼의 포커스가 화면에 보인다", async () => {
+  const page = await fixture.browser.newPage({ viewport: { width: 1000, height: 2000 }, reducedMotion: "reduce" });
+  try {
+    await page.goto(`${fixture.base}tests/fixtures/theme-states.html`);
+    await page.waitForSelector("[data-ready]");
+    await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important }" });
+    await page.keyboard.press("Shift");
+    const same = [];
+    for (const mode of ["light", "dark"]) {
+      await page.evaluate((isDark) => { document.documentElement.dataset.theme = "paper"; document.documentElement.classList.toggle("dark", isDark); }, mode === "dark");
+      const at = (name, state) => page.locator(`[data-case="${name}"] [data-state="${state}"]`);
+      // 글자색도 상태를 따르므로 왼쪽 테두리만 찍는다.
+      const edge = async (name, state) => {
+        const box = await at(name, state).locator('[data-ui="input"]').boundingBox();
+        return page.screenshot({ clip: { x: box.x - 3, y: box.y + 8, width: 6, height: box.height - 16 } });
+      };
+      for (const name of ["input-big", "input-hero"]) {
+        const plain = await edge(name, "평소");
+        for (const state of ["오류", "비활성"]) if (plain.equals(await edge(name, state))) same.push(`${mode} ${name} ${state}`);
+        await at(name, "평소").locator("input").focus();
+        if (plain.equals(await edge(name, "평소"))) same.push(`${mode} ${name} 포커스`);
+      }
+      for (const state of ["버튼", "아이콘 버튼"]) {
+        const button = at("danger", state).getByRole("button");
+        await page.evaluate(() => document.activeElement?.blur());
+        const plain = await button.screenshot();
+        await button.focus();
+        if (plain.equals(await button.screenshot())) same.push(`${mode} ${state} 포커스`);
+      }
+    }
+    expect(same).toEqual([]);
+  } finally { await page.close(); }
+}, 60000);
+
 describe("컴포넌트 예제의 접근성", () => {
   it.concurrent.each(THEMES)("%s 테마에서 axe가 새로 찾는 문제가 없다", async (theme) => {
     const page = await openExamples();
