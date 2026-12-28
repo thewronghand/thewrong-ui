@@ -69,7 +69,7 @@ it("모든 테마에서 오류, 끌어다 놓는 중, 호버, 읽기 전용, 모
 }, 60000);
 
 // 계산한 값은 달라도 그림에 가리거나 바탕에 묻혀 화면은 그대로일 수 있다. 찍어서 견준다.
-it("paper에서 큰 입력칸의 테두리, 고른 동그란 체크 칸, 지우는 버튼의 포커스가 화면에 보인다", async () => {
+it("paper에서 큰 입력칸의 테두리, 고른 동그란 체크 칸, 지우는 버튼과 완전일치 토글의 포커스가 화면에 보인다", async () => {
   const page = await fixture.browser.newPage({ viewport: { width: 1000, height: 2000 }, reducedMotion: "reduce" });
   try {
     await page.goto(`${fixture.base}tests/fixtures/theme-states.html`);
@@ -100,6 +100,11 @@ it("paper에서 큰 입력칸의 테두리, 고른 동그란 체크 칸, 지우�
         await button.focus();
         if (plain.equals(await button.screenshot())) same.push(`${mode} ${state} 포커스`);
       }
+      // 아이콘에 그린 선은 테마의 mask에 잘려도 계산된 값은 그대로다.
+      const exactMatch = at("exact-match", "평소").locator("label");
+      const unfocused = await exactMatch.screenshot();
+      await exactMatch.locator("input").focus();
+      if (unfocused.equals(await exactMatch.screenshot())) same.push(`${mode} 완전일치 토글 포커스`);
     }
     expect(same).toEqual([]);
   } finally { await page.close(); }

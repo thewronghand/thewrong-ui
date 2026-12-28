@@ -12,6 +12,7 @@
 - 움직임을 줄인 기기에서 진행률을 모르는 `Progress`가 다 찬 막대와 똑같이 보이던 것을 고쳤다. `rpg` 테마와, 고대비 모드의 모든 테마에서 그랬다.
 - 비활성 `SegmentedCodeInput`의 칸이 평소와 똑같이 보이던 것을 고쳤다. 이름표 `segmented-code-input-cell`에 `disabled` 상태를 더했다.
 - `Kbd`의 글자가 칸의 위쪽으로 치우쳐 보이던 것을 고쳤다. 버튼 안에 넣는 `mini` 크기에서 두드러졌다. CSS `text-box`를 지원하지 않는 브라우저에서는 그대로 보인다.
+- `SearchBox`의 "완전일치" 토글이 아이콘을 바꾼 테마(`ink`, `carrot`, `terminal`, `rpg`)에서 키보드 포커스를 표시하지 않던 것을 고쳤다.
 - `Modal`, `Drawer`, `BottomSheet`, `AppShell`의 모바일 메뉴 안에서 연 `Menu`와 `ContextMenu`에서 ESC를 누르면 메뉴를 담은 창까지 닫히던 것을 고쳤다. 메뉴만 닫히고, 한 번 더 누르면 창이 닫힌다.
 
 ## 0.19.0

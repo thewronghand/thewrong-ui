@@ -273,7 +273,7 @@ export const paper = defineTheme({
     checkbox: { base: CHECKBOX.base, "variant:circle": { borderRadius: "50%", "::before": lineAlong(1.8, "-1.5px", "circle") } },
     "checkbox-group-box": { ...CHECKBOX, invalid: { borderColor: RED } },
     "table-checkbox": CHECKBOX,
-    radio: { base: { ...LINE, borderColor: "transparent", backgroundColor: "transparent", ":hover": { backgroundColor: "var(--color-bg-subtle)" }, ":checked": { borderColor: INK, backgroundColor: "transparent" }, ":disabled": { borderColor: "transparent" } } },
+    radio: { base: { ...LINE, borderColor: "transparent", backgroundColor: "transparent", ":hover": { backgroundColor: "var(--color-bg-subtle)" }, ":checked": { borderColor: INK }, ":disabled": { borderColor: "transparent" } } },
     "radio-indicator": { base: { ...edge(1.8, "circle"), width: "14px", borderWidth: "1.5px", borderColor: RED, backgroundColor: "transparent", ":checked": { borderColor: RED }, ":disabled": { borderColor: OFF } } },
     "radio-dot": { base: { width: "16px", height: "21px", background: both((mode) => `${FILLED_IN[mode]} center / 100% 100% no-repeat`), ":checked": { scale: "1" }, ":disabled": { opacity: "0.4" } } },
     switch: { base: { border: inkLine("1px solid"), ...LINE, borderRadius: "0", backgroundColor: SHEET, ":checked": { backgroundColor: SHEET }, ":disabled": { borderColor: OFF, "--color-border-default": "transparent" } } },

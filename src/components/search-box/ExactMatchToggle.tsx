@@ -30,14 +30,13 @@ export function ExactMatchToggle({ value, onChange, size }: Props) {
         onChange={(e) => onChange(e.target.checked)}
         className="peer sr-only"
       />
-      <Check
-        className={cn(
-          iconSize,
-          "stroke-3 transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-focus-primary peer-focus-visible:outline-offset-1",
-          value ? "text-primary-fg" : "text-icon-tertiary",
-        )}
-        aria-hidden="true"
-      />
+      {/* 테마가 바꾼 아이콘은 mask로 그려 밖의 선이 잘리므로, 포커스는 감싼 칸에 그린다. */}
+      <span className="inline-flex peer-focus-visible:outline-2 peer-focus-visible:outline-focus-primary peer-focus-visible:outline-offset-1">
+        <Check
+          className={cn(iconSize, "stroke-3 transition-colors", value ? "text-primary-fg" : "text-icon-tertiary")}
+          aria-hidden="true"
+        />
+      </span>
       <span
         className={cn(labelText, "font-medium transition-colors", value ? "text-primary-fg" : "text-fg-subtle")}
       >

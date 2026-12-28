@@ -8,6 +8,7 @@ import { FileInput } from "@/components/file-input";
 import { IconButton } from "@/components/icon-button";
 import { Input } from "@/components/input";
 import { Progress } from "@/components/progress";
+import { SearchBox } from "@/components/search-box";
 import { SegmentedCodeInput } from "@/components/segmented-code-input";
 import { TimeInput } from "@/components/time-picker";
 import { ToggleButton } from "@/components/toggle-button";
@@ -54,6 +55,7 @@ createRoot(document.getElementById("root")!).render(
     <Case name="button" states={{ 평소: <Button variant="secondary">평소</Button>, 비활성: <Button variant="secondary" disabled>비활성</Button> }} />
     <Case name="checkbox" states={{ 평소: <Checkbox.Circle aria-label="평소" checked={false} onCheckedChange={nothing} />, 고름: <Checkbox.Circle aria-label="고름" checked onCheckedChange={nothing} /> }} />
     <Case name="danger" states={{ 버튼: <Button variant="danger">지우기</Button>, "아이콘 버튼": <IconButton variant="danger" appearance="filled" aria-label="지우기">×</IconButton> }} />
+    <Case name="exact-match" states={{ 평소: <SearchBox fields={[]} values={{}} onSearch={nothing} exactMatch={{ value: false, onChange: nothing }} /> }} />
     {(["big", "hero"] as const).map((variant) => (
       <Case
         key={variant}
