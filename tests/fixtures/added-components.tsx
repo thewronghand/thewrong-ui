@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { AppShell } from "@/components/app-shell";
@@ -166,6 +166,8 @@ const CASES: Record<string, (log: Log) => ReactNode> = {
 function App() {
   const [entries, setEntries] = useState<string[]>([]);
   const name = new URLSearchParams(window.location.search).get("case") ?? "menu";
+  // 단축키처럼 effect에서 붙는 것까지 준비된 뒤를 알린다. 자식의 effect가 먼저 돈다.
+  useEffect(() => document.documentElement.setAttribute("data-ready", ""), []);
   return (
     <>
       {CASES[name]((entry) => setEntries((previous) => [...previous, entry]))}
