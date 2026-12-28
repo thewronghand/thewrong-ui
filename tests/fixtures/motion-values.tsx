@@ -38,6 +38,13 @@ const moving = defineTheme({
   },
 });
 
+/** 닫히는 움직임을 전환과 가상 요소로 넣고, 다시 흐르는 진행률에도 움직임을 건 테마. */
+const FADE = { base: { transition: "opacity 400ms linear" }, closing: { opacity: "0", "::after": { content: '""', ...LEAVE } } };
+const fading = defineTheme({
+  name: "fading",
+  components: { "select-panel": FADE, tooltip: FADE, progress: { "resumed:a": LEAVE } },
+});
+
 /** 소비자의 style이 남는지 본다. */
 const OWN = { "--own": "1", opacity: 0.99 } as CSSProperties;
 const FRUITS = ["사과", "바나나", "포도", "배", "감"].map((label, index) => ({ value: String(index), label }));
@@ -135,7 +142,7 @@ function Sheets() {
 }
 
 const style = document.createElement("style");
-style.textContent = buildThemeCss(moving).css;
+style.textContent = buildThemeCss(moving).css + buildThemeCss(fading).css;
 document.head.append(style);
 const theme = new URLSearchParams(location.search).get("theme");
 if (theme) document.documentElement.dataset.theme = theme;

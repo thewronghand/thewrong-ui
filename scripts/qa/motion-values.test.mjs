@@ -236,6 +236,13 @@ const closeAndRead = (page, act) =>
       on: panel.querySelector('[data-ui="select-list"]').style.getPropertyValue("--glide-on"),
     };
   }, act);
+/** blur는 타이머를 거쳐 닫혀 다음 화면에 아직 남을 수 있다. Escape는 바로 닫는다. */
+const closeTooltip = (page) =>
+  page.evaluate(async () => {
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await new Promise(requestAnimationFrame);
+    return document.querySelectorAll('[data-ui="tooltip"]').length;
+  });
 const PRESS_ESCAPE = `document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`;
 const pick = (name) => `[...document.querySelectorAll('[role="option"]')].find((node) => node.textContent === "${name}").click()`;
 const LEAVING = { isLeft: true, isSame: true, closing: true, inert: true, names: ["", null, "true"], active: 1, expanded: 0, on: "1" };
@@ -256,21 +263,33 @@ describe("닫히는 움직임", () => {
     expect(await closeAndRead(page, PRESS_ESCAPE)).toMatchObject({ isLeft: false });
     await button(page, "위 끝").hover();
     await ui(page, "tooltip").waitFor();
-    expect(await page.evaluate(async () => { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); await new Promise(requestAnimationFrame); return document.querySelectorAll('[data-ui="tooltip"]').length; })).toBe(0);
+    expect(await closeTooltip(page)).toBe(0);
   });
 
-  it("움직임 줄이기를 켜면 테마가 넣은 움직임이 있어도 바로 닫히고 표시도 바로 옮겨 간다", async () => {
-    const page = await open({ theme: "moving", reducedMotion: "reduce" });
-    await button(page, "위 끝").focus();
+  it.each(["moving", "fading"])("움직임 줄이기를 켜면 테마(%s)가 넣은 움직임이 있어도 바로 닫힌다", async (theme) => {
+    const page = await open({ theme, reducedMotion: "reduce" });
+    await button(page, "위 끝").hover();
     await ui(page, "tooltip").waitFor();
-    expect(await page.evaluate(async () => { document.activeElement.blur(); await new Promise(requestAnimationFrame); return document.querySelectorAll('[data-ui="tooltip"]').length; })).toBe(0);
+    expect(await closeTooltip(page)).toBe(0);
     for (const name of ["과일", "여럿"]) {
       await page.getByRole("combobox", { name, exact: true }).click();
       await ui(page, "select-panel").waitFor();
       expect(await closeAndRead(page, PRESS_ESCAPE), name).toMatchObject({ isLeft: false });
     }
+  });
+
+  it("움직임 줄이기를 켜면 고른 칸의 표시는 바로 옮겨 가고 다시 흐르는 진행률은 움직이지 않는다", async () => {
+    const page = await open({ theme: "moving", reducedMotion: "reduce" });
     await page.getByRole("tab", { name: "탭 c" }).click();
     expect(await ui(page, "tabs-list").evaluate((list) => getComputedStyle(list, "::after").left === list.style.getPropertyValue("--glide-start"))).toBe(true);
+    const animation = (theme) => ui(page, "progress").evaluate((bar, name) => {
+      document.documentElement.dataset.theme = name;
+      bar.dataset.resumed = "a";
+      return getComputedStyle(bar).animationName;
+    }, theme);
+    expect(await animation("fading")).toBe("none");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    expect(await animation("fading")).toBe("ui-fade-out");
   });
 
   it("닫히는 애니메이션이 있으면 닫기 직전의 모습으로 남고, 포커스와 값은 바로 바뀐다", async () => {
@@ -347,7 +366,7 @@ describe("닫히는 움직임", () => {
     await button(page, "위 끝").focus();
     await tooltip.waitFor();
     expect(await read()).toEqual(["위에 자리가 없다", false, expect.stringMatching(/./), "tooltip", 1]);
-    await page.evaluate(() => document.activeElement.blur());
+    await closeTooltip(page);
     expect(await read()).toEqual(["위에 자리가 없다", true, "", null, 0]);
     await tooltip.waitFor({ state: "detached" });
     // 내용이 비어서 닫힐 때도 빈 상자가 되지 않는다.
