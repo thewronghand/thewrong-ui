@@ -153,7 +153,7 @@
 
   :is([data-ui="checkbox"], [data-ui="checkbox-group-box"], [data-ui="table-checkbox"]) {
     /* 칸을 배경 그림으로 그리는 테마는 테두리가 없어 고르지 않은 칸이 사라진다. */
-    border: var(--border-width-button) solid ButtonText !important;
+    border: 2px solid ButtonText !important;
     background: Canvas !important;
     color: ButtonText !important;
     /* 테마가 칸의 선을 윤곽선으로 그리면 시스템 색의 테두리를 덮는다. */
@@ -196,7 +196,7 @@
     --slider-mark: GrayText !important;
   }
 
-  /* ── 오류. 시스템 색에는 오류의 색이 없어 테두리를 겹줄로 바꾼다. 포커스 윤곽선과 함께 보인다. ── */
+  /* ── 오류. 시스템 색에는 오류의 색이 없어 테두리를 겹줄로 바꾼다. 포커스 윤곽선과 함께 보인다. 비활성인 칸은 고칠 수 없으므로 비활성으로만 보인다. ── */
   :is(
     [data-ui="autocomplete"],
     [data-ui="tag-input"],
