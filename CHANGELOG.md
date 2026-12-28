@@ -5,8 +5,8 @@
 ### 새로 생긴 것
 
 - 완성된 테마 `paper`. 갱지에 인쇄한 시험지와 관공서 서식 모양이고, 다크는 칠판이다. 고른 칸은 색연필 동그라미와 형광펜, 스위치는 색연필로 칠한 동그라미, 토스트는 포스트잇으로 보인다. 손으로 그은 표시와 버튼, 입력칸, 메뉴, 대화상자의 테두리에는 색연필(다크는 분필)의 결이 있다. 글자와 아이콘은 잉크가 번진 것처럼 외곽선이 거칠다. 글꼴은 `@fontsource-variable/noto-serif-kr`와 `@fontsource/nanum-pen-script`를 설치하고 `@thewrong/ui/themes/paper-fonts.css`로 불러온다. 거친 본문 글꼴 Paper Myeongjo가 패키지에 들어가 내려받는 크기가 0.8MB에서 6.4MB로 커진다. 앱의 번들에는 `paper-fonts.css`를 불러올 때만 들어간다.
-- 차트 `BarChart`, `LineChart`, `PieChart`. `@thewrong/ui/chart`에서 가져온다. 짚거나 방향키로 옮기면 그 자리의 값을 보이고, 스크린리더에는 같은 값을 표로 읽어 준다. 외부 차트 라이브러리를 쓰지 않는다.
-- 차트 색 토큰 `--color-chart-1` ~ `--color-chart-6`. `defineTheme`이 강조색에서 만들고, `tokens`로 바꿀 수 있다. `--chart-line-width`와 `--chart-dot`은 선 굵기와 도트의 크기를 정한다.
+- 차트 `BarChart`, `LineChart`, `PieChart`. `@thewrong/ui/chart`에서 가져온다. 막대와 선은 짚거나 방향키로 옮기면 그 자리의 값을 보이고, 스크린리더에는 같은 값을 표로 읽어 준다. 원은 값과 비율을 옆의 목록에 늘 적는다. 외부 차트 라이브러리를 쓰지 않는다.
+- 차트 색 토큰 `--color-chart-1` ~ `--color-chart-6`. `accent`나 `neutral`을 정한 테마에서는 `defineTheme`이 강조색에 맞춰 만들고, `tokens`로 바꿀 수 있다. `--chart-line-width`와 `--chart-dot`은 선 굵기와 도트의 크기를 정한다.
 
 ### 고친 것
 
@@ -24,6 +24,8 @@
 ### 앱에서 바꿀 것
 
 - `Carousel`의 슬라이드를 담은 요소가 `data-ui="carousel"`의 바로 아래가 아니라 한 칸 안쪽에 있다. `> div`로 고르던 앱의 CSS만 `[data-ui="carousel"] [role="group"][tabindex="0"]`으로 고친다.
+- `npx @thewrong/ui theme`이나 `buildThemeCss`로 미리 만들어 둔 테마 CSS에는 차트 색이 없어 기본 색으로 보인다. 차트를 쓰면 다시 만든다.
+- 테마의 대비 검사가 차트 색도 본다. `tokens`로 바탕색만 바꾼 테마는 `buildThemeCss().problems`와 `npx @thewrong/ui theme`의 경고가 늘 수 있다. CSS는 그대로 만들어진다. `accent`를 적어 차트 색을 바탕에 맞추거나 `--color-chart-*`를 직접 적으면 사라진다.
 
 ## 0.19.0
 
