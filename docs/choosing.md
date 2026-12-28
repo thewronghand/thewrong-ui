@@ -79,6 +79,8 @@
 | 날짜를 직접 치기, 달력으로 고르기, 기간 | `DateInput`, `DatePicker`, `DateRangePicker` |
 | 월 하나, 월 기간, 시각 | `MonthPicker`, `MonthRangePicker`, `TimeInput` |
 | 숫자 하나를 크게 | `Stat` |
+| 항목끼리 크기 견주기, 시간에 따른 흐름 | `BarChart`, `LineChart` |
+| 전체에서 차지하는 몫 | `PieChart`, 7개 이상이거나 비슷한 값끼리 견주면 가로 `BarChart` |
 | 사람이나 조직, 접속 같은 상태 점 | `Avatar`, `StatusDot` |
 | 진행률을 알 때, 모를 때, 내용의 자리를 미리 보일 때 | `Progress`, `LoadingSpinner`, `Skeleton` |
 | 빈 폼을 그려 둔 채 값을 기다릴 때 | `LoadingOverlay`, 대화상자 본문이면 `loading` |

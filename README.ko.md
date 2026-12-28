@@ -82,7 +82,7 @@ npx @thewrong/ui theme --accent "#0f766e" --out theme.css
 - **오버레이**: Modal, Drawer, BottomSheet, Popover, Menu, CommandPalette, Toast, ConfirmDialog 등
 - **데이터**: Table, List, TreeView, SearchBox, Chat 등
 - **레이아웃과 내비게이션**: AppShell, Card, SplitPane, SideNav, Tabs, Stepper 등
-- **표시**: Badge, Progress, Skeleton, Timeline, CodeBlock, CodeDiff, Carousel 등
+- **표시**: Badge, Progress, Skeleton, Timeline, CodeBlock, CodeDiff, Carousel, 차트(막대·선·원) 등
 
 전부 [데모 사이트](https://thewronghand.github.io/thewrong-ui/)에서 볼 수 있고 코드를 복사할 수 있습니다.
 

@@ -82,6 +82,18 @@
   --p-color-green-label: #00c950;
   --p-color-rose-label: #ff2056;
 
+  /* 차트 시리즈 — 색각 이상에서도 이웃한 색이 구분되게 고른 벌(src/theme/chart-colors.ts). 첫 색은 보라 600과 400이다. */
+  --p-color-chart-orange-light: #e36a00;
+  --p-color-chart-orange-dark: #f37513;
+  --p-color-chart-teal-light: #009488;
+  --p-color-chart-teal-dark: #009b8f;
+  --p-color-chart-red-light: #c2272d;
+  --p-color-chart-red-dark: #e54c4a;
+  --p-color-chart-green-light: #3ca146;
+  --p-color-chart-green-dark: #75d87a;
+  --p-color-chart-pink-light: #a0005d;
+  --p-color-chart-pink-dark: #f462a4;
+
   /* white / black */
   --p-color-white: #ffffff;
   --p-color-black: #000000;

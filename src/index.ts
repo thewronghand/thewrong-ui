@@ -92,6 +92,7 @@ export * from "./components/carousel";
 export * from "./components/lightbox";
 export * from "./components/code-block";
 export * from "./components/code-diff";
+export * from "./components/chart";
 export * from "./components/chat";
 export * from "./components/icon";
 export * from "./components/split-pane";

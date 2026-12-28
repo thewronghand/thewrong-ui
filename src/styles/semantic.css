@@ -154,6 +154,19 @@
   --color-neutral-fg: var(--p-color-gray-600);
   --color-neutral-border: var(--p-color-gray-300);
 
+  /* ── 차트 ────────────────────────────────────────────────────────────────── */
+  /* 시리즈의 색. 번호가 이웃한 둘과, 첫 색과 나머지는 색각 이상에서도 구분된다. */
+  --color-chart-1: var(--p-color-violet-600);
+  --color-chart-2: var(--p-color-chart-orange-light);
+  --color-chart-3: var(--p-color-chart-teal-light);
+  --color-chart-4: var(--p-color-chart-red-light);
+  --color-chart-5: var(--p-color-chart-green-light);
+  --color-chart-6: var(--p-color-chart-pink-light);
+
+  --chart-line-width: 2px;
+  /* 선과 원을 찍을 도트 한 칸의 크기(px). 0이면 매끈하게 그린다. */
+  --chart-dot: 0px;
+
   /* ── 반경 (역할별) ──────────────────────────────────────────────────────── */
   /* 컴포넌트는 raw rounded-md/lg/xl 대신 아래 역할 유틸리티를 쓴다. */
 
@@ -596,6 +609,14 @@
   --color-neutral-subtle: var(--p-color-gray-700);
   --color-neutral-fg: var(--p-color-gray-300);
   --color-neutral-border: var(--p-color-gray-600);
+
+  /* 차트 */
+  --color-chart-1: var(--p-color-violet-400);
+  --color-chart-2: var(--p-color-chart-orange-dark);
+  --color-chart-3: var(--p-color-chart-teal-dark);
+  --color-chart-4: var(--p-color-chart-red-dark);
+  --color-chart-5: var(--p-color-chart-green-dark);
+  --color-chart-6: var(--p-color-chart-pink-dark);
 
   /* 툴팁 */
   --color-bg-tooltip: var(--p-color-gray-700);

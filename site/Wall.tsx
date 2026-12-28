@@ -11,6 +11,7 @@ import { ButtonGroup } from "@thewrong/ui/button-group";
 import { Card } from "@thewrong/ui/card";
 import { Carousel } from "@thewrong/ui/carousel";
 import { ChatComposer, ChatMessage, ChatMessageList } from "@thewrong/ui/chat";
+import { BarChart } from "@thewrong/ui/chart";
 import { Checkbox } from "@thewrong/ui/checkbox";
 import { CheckboxGroup } from "@thewrong/ui/checkbox-group";
 import { Chip } from "@thewrong/ui/chip";
@@ -248,6 +249,16 @@ export function Wall() {
         <Card padding="small"><Stat size="small" label="Visits" value="4,182" change="10%" trend="up" /></Card>
         <Card padding="small"><Stat size="small" label="Returns" value="12" change="3%" trend="down" /></Card>
       </Pair>
+      <Card title="Orders this week">
+        <BarChart
+          aria-label="Orders this week"
+          height={170}
+          isStacked
+          data={[{ day: "Mon", web: 42, store: 18 }, { day: "Tue", web: 58, store: 21 }, { day: "Wed", web: 51, store: 26 }, { day: "Thu", web: 74, store: 19 }, { day: "Fri", web: 96, store: 34 }]}
+          category="day"
+          series={[{ key: "web", label: "Web" }, { key: "store", label: "Store" }]}
+        />
+      </Card>
       <Card title="Delivery">
         <Timeline items={[
           { title: "Shipped", time: "Today, 9:20 AM", color: "primary", icon: <Icon name="truck" /> },

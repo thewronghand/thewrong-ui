@@ -93,6 +93,7 @@ import { Modal } from "@thewrong/ui/modal";
 
 ## 데이터
 
+- [Chart](docs/components/chart.md): 막대, 선, 원 차트. `@thewrong/ui/chart`
 - [Chat](docs/components/chat.md): 메시지 목록, 말풍선, 입력칸으로 이루어진 대화 화면. `@thewrong/ui/chat`
 - [List](docs/components/list.md): 같은 모양의 항목을 세로로 늘어놓기. `@thewrong/ui/list`
 - [SearchBox](docs/components/search-box.md): 필드 배열로 만드는 목록 검색 영역. `@thewrong/ui/search-box`

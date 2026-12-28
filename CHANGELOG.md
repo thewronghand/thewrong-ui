@@ -6,6 +6,9 @@
 
 - 완성된 테마 `paper`. 갱지에 인쇄한 시험지와 관공서 서식 모양이고, 다크는 칠판이다. 고른 칸은 색연필 동그라미와 형광펜, 스위치는 색연필로 칠한 동그라미, 토스트는 포스트잇으로 보인다. 손으로 그은 표시와 버튼, 입력칸, 메뉴, 대화상자의 테두리에는 색연필(다크는 분필)의 결이 있다. 글자와 아이콘은 잉크가 번진 것처럼 외곽선이 거칠다. 글꼴은 `@fontsource-variable/noto-serif-kr`와 `@fontsource/nanum-pen-script`를 설치하고 `@thewrong/ui/themes/paper-fonts.css`로 불러온다. 거친 본문 글꼴 Paper Myeongjo가 패키지에 들어가 내려받는 크기가 0.8MB에서 6.4MB로 커진다. 앱의 번들에는 `paper-fonts.css`를 불러올 때만 들어간다.
 
+- 차트 `BarChart`, `LineChart`, `PieChart`. `@thewrong/ui/chart`에서 가져온다. 짚거나 방향키로 옮기면 그 자리의 값을 보이고, 스크린리더에는 같은 값을 표로 읽어 준다. 외부 차트 라이브러리를 쓰지 않는다.
+- 차트 색 토큰 `--color-chart-1` ~ `--color-chart-6`. `defineTheme`이 강조색에서 만들고, `tokens`로 바꿀 수 있다. `--chart-line-width`와 `--chart-dot`은 선 굵기와 도트의 크기를 정한다.
+
 ### 고친 것
 
 - 고대비 모드에서 테마가 고른 메뉴와 목록, 달력의 날짜에 깐 배경 그림을 뺀다. `rpg`의 고른 목록 앞 ▶가 함께 사라지고 시스템의 강조색으로 보인다. 비활성 라디오와 스위치의 표시도 테마에 따라 흐려지지 않는다.

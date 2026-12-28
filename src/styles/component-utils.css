@@ -73,6 +73,13 @@
   --table-cell-font-weight: var(--font-weight-table-emphasis);
 }
 
+/* 원 차트가 돌며 차는 각도. 등록해야 사이 값으로 움직인다. */
+@property --chart-sweep {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 360deg;
+}
+
 /* 컴포넌트 기본값은 소비자의 유틸리티로 덮어쓸 수 있다. */
 @layer components {
 /* 불확정 진행률은 움직임 감소 설정에서 전체 트랙의 정적인 줄무늬로 표시한다. */
@@ -199,6 +206,15 @@
 .ui-range-slider[data-disabled] { cursor: not-allowed; }
 
 /*
+ * 막대, 조각, 범례처럼 계열의 색으로 채우는 면. 색은 컴포넌트가 --chart-series로 넘긴다. 인쇄에서도 지우지 않는다.
+ * 접근성 검사 도구는 clip-path를 몰라 도넛 가운데의 글자가 조각 위에 놓였다고 본다. 배경색이 아닌 그림으로 칠하면 재지 않는다.
+ */
+.ui-chart-mark {
+  background: linear-gradient(var(--chart-series) 0 0);
+  print-color-adjust: exact;
+}
+
+/*
  * 스크롤바. 모양은 semantic.css의 --scrollbar-* 토큰을 따른다. 색 토큰은 비어 있으면(initial) 여기 적은 색을 쓴다.
  * scrollbar-color가 auto가 아니면 Chrome과 Safari가 ::-webkit-scrollbar를 무시한다. 물려받는 속성이라 여기서 되돌린다.
  */
@@ -268,6 +284,10 @@
 /* 넘긴 방향(--motion-from)에서 살짝 밀려 들어온다. */
 .ui-motion-shift { animation: ui-shift-in calc(200ms * var(--motion-scale)) var(--ease-control); }
 
+/* 차트가 처음 나타날 때. 막대는 0에서 자라고 선은 왼쪽부터 그어지며 원은 12시부터 돌아 찬다. */
+.ui-motion-chart { animation: ui-chart-in calc(600ms * var(--motion-scale)) var(--ease-control); }
+.ui-motion-chart-sweep { mask-image: conic-gradient(#000 var(--chart-sweep), transparent 0); animation: ui-chart-sweep calc(700ms * var(--motion-scale)) var(--ease-control); }
+
 /* 토스트. 자리를 옮기는 바깥 상자의 시간은 react-hot-toast가 인라인으로 적으므로 !important로 덮는다. */
 .ui-toaster > div { transition-duration: calc(230ms * var(--motion-scale)) !important; }
 .ui-toast { animation: ui-toast-in calc(350ms * var(--motion-scale)) cubic-bezier(0.21, 1.02, 0.73, 1) forwards; }
@@ -295,6 +315,8 @@
 @keyframes ui-rise-out { to { opacity: 0; translate: 0 8px; scale: 0.9; } }
 @keyframes ui-reveal-in { from { opacity: 0; grid-template-rows: 0fr; } to { grid-template-rows: 1fr; } }
 @keyframes ui-reveal-out { from { grid-template-rows: 1fr; } to { opacity: 0; grid-template-rows: 0fr; } }
+@keyframes ui-chart-in { from { clip-path: inset(var(--chart-from)); } to { clip-path: inset(-24px); } }
+@keyframes ui-chart-sweep { from { --chart-sweep: 0deg; } }
 @keyframes ui-toast-in { from { transform: translate3d(0, -200%, 0) scale(0.6); opacity: 0.5; } to { transform: translate3d(0, 0, 0) scale(1); } }
 @keyframes ui-toast-out { from { transform: translate3d(0, 0, -1px) scale(1); } to { transform: translate3d(0, -150%, -1px) scale(0.6); opacity: 0; } }
 /* 아래에서 글자 세 줄만큼 올라온다. steps(3)과 함께 쓰면 한 줄씩 움직인다. */

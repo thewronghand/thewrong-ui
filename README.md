@@ -82,7 +82,7 @@ To change shapes, fonts, motion, icons or single components, use `defineTheme`. 
 - **Overlays**: Modal, Drawer, BottomSheet, Popover, Menu, CommandPalette, Toast, ConfirmDialog and more
 - **Data**: Table, List, TreeView, SearchBox, Chat and more
 - **Layout and navigation**: AppShell, Card, SplitPane, SideNav, Tabs, Stepper and more
-- **Display**: Badge, Progress, Skeleton, Timeline, CodeBlock, CodeDiff, Carousel and more
+- **Display**: Badge, Progress, Skeleton, Timeline, CodeBlock, CodeDiff, Carousel, charts (bar, line, pie) and more
 
 All of them are on the [demo site](https://thewronghand.github.io/thewrong-ui/) with code to copy.
 

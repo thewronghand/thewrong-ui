@@ -1,0 +1,56 @@
+import { useState } from "react";
+import { createRoot } from "react-dom/client";
+
+import { BarChart, LineChart, PieChart } from "@/components/chart";
+import { Modal } from "@/components/modal";
+import "@/styles/index.css";
+import { buildThemeCss } from "@/theme";
+import * as themes from "@/themes";
+
+const style = document.createElement("style");
+style.textContent = Object.values(themes).map((theme) => buildThemeCss(theme).css).join("\n");
+document.head.append(style);
+
+const DATA = [
+  { month: "1월", sales: 1240, cost: 890, profit: 350 },
+  { month: "2월", sales: 1380, cost: 940, profit: 440 },
+  { month: "3월", sales: 1120, cost: 1210, profit: -90 },
+  { month: "4월", sales: 1590, cost: null, profit: 510 },
+];
+const SERIES = [{ key: "sales", label: "매출" }, { key: "cost", label: "비용" }] as const;
+
+function Growing() {
+  const [count, setCount] = useState(0);
+  return (
+    <section aria-label="늦게 오는 값">
+      <button type="button" onClick={() => setCount(count === 0 ? 4 : 2)}>바꾸기</button>
+      <LineChart aria-label="늦은 값" data={DATA.slice(0, count)} category="month" series={SERIES} />
+    </section>
+  );
+}
+
+function InModal() {
+  const [open, setOpen] = useState(false);
+  return (
+    <section aria-label="대화상자">
+      <button type="button" onClick={() => setOpen(true)}>열기</button>
+      <Modal open={open} onOpenChange={setOpen} title="매출">
+        <LineChart aria-label="대화상자 안 매출" data={DATA} category="month" series={SERIES} />
+      </Modal>
+    </section>
+  );
+}
+
+createRoot(document.getElementById("root")!).render(
+  <main style={{ width: 480, padding: 40 }}>
+    <section aria-label="막대"><BarChart aria-label="월별 매출과 비용" data={DATA} category="month" series={SERIES} /></section>
+    <section aria-label="쌓은 막대"><BarChart aria-label="쌓은 매출과 비용" data={DATA} category="month" series={SERIES} isStacked hasValues /></section>
+    <section aria-label="음수"><BarChart aria-label="월별 이익" data={DATA} category="month" series={[{ key: "profit", label: "이익" }]} hasValues /></section>
+    <section aria-label="가로 막대"><BarChart aria-label="가로 이익" data={DATA} category="month" series={[{ key: "profit", label: "이익" }]} orientation="horizontal" hasValues /></section>
+    <section aria-label="좁은 막대" style={{ width: 150 }}><BarChart aria-label="좁은 매출" data={DATA} category="month" series={[{ key: "sales", label: "매출" }]} hasValues /></section>
+    <section aria-label="선"><LineChart aria-label="매출 흐름" data={DATA} category="month" series={SERIES} hasArea /></section>
+    <section aria-label="원"><PieChart aria-label="비중" data={[{ label: "검색", value: 3 }, { label: "직접", value: 1 }, { label: "없음", value: 0 }]} /></section>
+    <Growing />
+    <InModal />
+  </main>,
+);

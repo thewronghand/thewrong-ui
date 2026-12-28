@@ -187,7 +187,25 @@ const SLIDER: StyleRule = {
 const SLIDER_OFF: StyleRule = { "--slider-track-filled": "var(--color-bg-disabled)", "--slider-thumb-border": OFF, "--slider-thumb-background": OFF, "--slider-mark": OFF };
 
 /** 연필로 비스듬히 칠한 자리. */
-const hatch = (color: string) => `repeating-linear-gradient(-52deg, ${color} 0 1.5px, transparent 1.5px 4px)`;
+const hatch = (color: string, angle = -52, gap = 4) => `repeating-linear-gradient(${angle}deg, ${color} 0 1.5px, transparent 1.5px ${gap}px)`;
+
+/** 이어 붙여도 티가 나지 않는 결. 차트처럼 모양이 그때그때 다른 선과 면에 씌운다. */
+const GRAINED: StyleRule = {
+  maskImage: both((mode) => {
+    const [size, contrast, fill] = GRAIN[mode ? "chalk" : "pencil"];
+    return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><filter id="g" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${size}" numOctaves="2" seed="9" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ${contrast} 0 0 0 ${fill}"/></filter><rect width="240" height="240" filter="url(#g)"/></svg>`);
+  }),
+};
+const shaded = (...lines: string[]): StyleRule => ({ background: [...lines, "color-mix(in srgb, var(--chart-series) 22%, transparent)"].join(", ") });
+/** 계열마다 연필을 다른 방향으로 칠한다. */
+const CHART_FILL = {
+  base: { ...GRAINED, ...shaded(hatch("var(--chart-series)")) },
+  "color:2": shaded(hatch("var(--chart-series)", 38)),
+  "color:3": shaded(hatch("var(--chart-series)", 90)),
+  "color:4": shaded(hatch("var(--chart-series)", -52, 5), hatch("var(--chart-series)", 38, 5)),
+  "color:5": shaded(hatch("var(--chart-series)", 0)),
+  "color:6": shaded(hatch("var(--chart-series)", 90, 5), hatch("var(--chart-series)", 0, 5)),
+} satisfies ComponentStyles["chart-slice"];
 
 /**
  * 갱지에 인쇄한 시험지와 관공서 서식. 색연필 동그라미, 도장, 형광펜, 원고지 칸, 포스트잇으로 상태를 나타낸다.
@@ -246,6 +264,7 @@ export const paper = defineTheme({
     "--shadow-overlay-src": DROP,
     "--shadow-tooltip-src": DROP,
     "--scrollbar-radius": "0",
+    "--chart-line-width": "2.5px",
   },
   components: {
     heading: {
@@ -367,6 +386,11 @@ export const paper = defineTheme({
     "table-header-cell": { base: { color: INK, fontWeight: "700" } },
     progress: { base: { height: "12px", borderRadius: "0", border: inkLine("1px solid"), ...frame(INK, 1.4), backgroundColor: SHEET } },
     "progress-bar": { base: { borderRadius: "0", backgroundColor: "transparent", backgroundImage: hatch("var(--color-primary)") } },
+    "chart-lines": { base: GRAINED },
+    "chart-bar": { ...CHART_FILL, base: { ...CHART_FILL.base, borderRadius: "0", boxShadow: "inset 0 0 0 1.5px var(--chart-series)" } },
+    "chart-slice": CHART_FILL,
+    "chart-swatch": { ...CHART_FILL, base: { ...CHART_FILL.base, maskImage: "none", boxShadow: "inset 0 0 0 1px var(--chart-series)" }, "shape:line": { background: "var(--chart-series)" } },
+    "chart-tooltip": { base: SHEET_OF_PAPER },
     slider: { base: { ...SLIDER, ":disabled": SLIDER_OFF } as StyleRule },
     "range-slider": { base: SLIDER, disabled: SLIDER_OFF },
     skeleton: { base: { borderRadius: "0", backgroundColor: "transparent", backgroundImage: hatch("var(--color-border-subtle)") } },

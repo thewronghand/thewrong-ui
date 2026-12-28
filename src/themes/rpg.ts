@@ -261,6 +261,8 @@ export const rpg = defineTheme({
     "--scrollbar-radius": "0",
     "--scrollbar-thumb": LINE,
     "--scrollbar-track": dither("var(--color-border-subtle)"),
+    "--chart-dot": `${DOT}px`,
+    "--chart-line-width": `${DOT * 2}px`,
     "--motion-steps": "4",
     "--ease-spin": "steps(8)",
     "--ease-pulse": "steps(2)",
@@ -368,6 +370,11 @@ export const rpg = defineTheme({
     },
 
     progress: { base: { ...box(LINE), height: "16px", borderRadius: "0", backgroundColor: "var(--color-bg-page)" } },
+    // 막대는 블록처럼 쌓이고 선은 도트로 찍는다.
+    "chart-marks": { base: { animation: "ui-chart-in 300ms steps(6)" }, "type:pie": { animation: "ui-chart-sweep 400ms steps(8)" } },
+    "chart-bar": { base: { boxShadow: RAISED } },
+    "chart-point": SQUARE,
+    "chart-tooltip": { base: { ...box(LINE), animation: OPENING } },
     "progress-bar": { base: { borderRadius: "0", backgroundColor: "var(--color-success)", backgroundImage: GAUGE } },
     slider: { base: { ...SLIDER, ":disabled": SLIDER_OFF } },
     "range-slider": { base: SLIDER, disabled: SLIDER_OFF },
