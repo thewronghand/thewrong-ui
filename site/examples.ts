@@ -37,7 +37,7 @@ export const components = entries.filter(({ name }) => `../src/components/${name
 
 /** 전체 목록에 나오는 예제는 한꺼번에 쓰므로 한 묶음으로 받는다. */
 const loadComponent = async (name: string, id: string) =>
-  modules[`../src/components/${name}/examples/${id}.tsx`]?.() ?? (await import("./basics")).getExample(name, id)!;
+  modules[`../src/components/${name}/examples/${id}.tsx`]?.() ?? (await import("./basics")).getExample(name, id);
 
 export function readSource(source: string): Pick<Example, "title" | "note" | "code"> {
   const comment = source.match(/\/\*\*([\s\S]*?)\*\/\n(?=export default)/);

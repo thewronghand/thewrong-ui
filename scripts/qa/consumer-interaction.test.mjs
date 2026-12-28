@@ -135,7 +135,7 @@ describe("실제 컴포넌트 상태 전이", () => {
       const y = box.y + box.height / 2;
       const value = async () => Number(await slider.inputValue());
       const tooltip = () => page.evaluate(async () => {
-        // React는 pointermove 갱신을 다음 프레임으로 미룬다.
+        // React는 pointermove 갱신을 미룬다. 느린 기계에서는 두 프레임 안에도 끝나지 않으므로, 읽은 값은 expect.poll로 확인한다.
         await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
         const node = document.querySelector("[aria-hidden=true].z-floating");
         if (!node) return null;
@@ -172,7 +172,6 @@ describe("실제 컴포넌트 상태 전이", () => {
       try {
         for (const target of [-25, -3, -0.5, 0.5, 5]) {
           await page.mouse.move(at(target), y);
-          // 느린 화면에서는 두 프레임 안에 툴팁이 오지 않는다.
           const center = at(Math.abs(target) < 1 ? 0 : target);
           await expect.poll(async () => Math.abs((await tooltip())?.center - center)).toBeLessThan(1.5);
           const shown = await tooltip();
@@ -192,9 +191,9 @@ describe("실제 컴포넌트 상태 전이", () => {
           await page.mouse.down();
           await page.mouse.move(at(-5), box.y - 60, { steps: 4 });
           expect(await value()).toBe(-5);
-          expect((await tooltip()).text).toBe("-5 dB");
+          await expect.poll(async () => (await tooltip())?.text).toBe("-5 dB");
           await page.mouse.up();
-          expect(await tooltip()).toBeNull();
+          await expect.poll(tooltip).toBeNull();
         } finally { await page.close(); }
       }
     });
@@ -206,12 +205,12 @@ describe("실제 컴포넌트 상태 전이", () => {
         await page.mouse.down();
         await page.mouse.move(at(0), y, { steps: 4 });
         expect(await value()).toBe(-10);
-        expect((await tooltip()).text).toBe("-10 dB");
+        await expect.poll(async () => (await tooltip())?.text).toBe("-10 dB");
         await page.mouse.up();
         await page.keyboard.press("ArrowLeft");
-        expect((await tooltip()).text).toBe("-10.5 dB");
+        await expect.poll(async () => (await tooltip())?.text).toBe("-10.5 dB");
         await slider.press("l");
-        expect(await tooltip()).toBeNull();
+        await expect.poll(tooltip).toBeNull();
       } finally { await page.close(); }
     });
 
@@ -219,14 +218,14 @@ describe("실제 컴포넌트 상태 전이", () => {
       const { page, at, y, value, tooltip } = await openSlider("툴팁 없는 음량");
       try {
         await page.mouse.move(at(-5), y);
-        expect(await tooltip()).toBeNull();
+        await expect.poll(tooltip).toBeNull();
         await page.mouse.down();
         await page.mouse.move(at(-3), y, { steps: 3 });
         expect(await value()).toBe(-3);
-        expect(await tooltip()).toBeNull();
+        await expect.poll(tooltip).toBeNull();
         await page.mouse.up();
         await page.keyboard.press("ArrowRight");
-        expect(await tooltip()).toBeNull();
+        await expect.poll(tooltip).toBeNull();
       } finally { await page.close(); }
     });
 
@@ -235,19 +234,19 @@ describe("실제 컴포넌트 상태 전이", () => {
       try {
         await page.keyboard.press("Shift");
         await slider.focus();
-        expect((await tooltip()).text).toBe("-10 dB");
+        await expect.poll(async () => (await tooltip())?.text).toBe("-10 dB");
         await page.keyboard.press("ArrowRight");
-        expect((await tooltip()).text).toBe("-9.5 dB");
+        await expect.poll(async () => (await tooltip())?.text).toBe("-9.5 dB");
         await page.mouse.move(at(-20), y);
-        expect((await tooltip()).text).toBe("-20 dB");
+        await expect.poll(async () => (await tooltip())?.text).toBe("-20 dB");
         await page.mouse.move(at(-20), box.y - 60);
-        expect((await tooltip()).text).toBe("-9.5 dB");
+        await expect.poll(async () => (await tooltip())?.text).toBe("-9.5 dB");
         await page.keyboard.press("Escape");
-        expect(await tooltip()).toBeNull();
+        await expect.poll(tooltip).toBeNull();
         await page.keyboard.press("ArrowRight");
-        expect((await tooltip()).text).toBe("-9 dB");
+        await expect.poll(async () => (await tooltip())?.text).toBe("-9 dB");
         await page.getByRole("button", { name: "슬라이더 밖" }).focus();
-        expect(await tooltip()).toBeNull();
+        await expect.poll(tooltip).toBeNull();
       } finally { await page.close(); }
     });
 
@@ -264,28 +263,28 @@ describe("실제 컴포넌트 상태 전이", () => {
         // 브라우저가 :focus-visible을 켜는 경우를 본다. Firefox는 켜지 않는다.
         if (engine !== "firefox") expect(await slider.evaluate((node) => node.matches(":focus-visible"))).toBe(true);
         await page.mouse.move(at(-20), box.y - 60);
-        expect(await tooltip()).toBeNull();
+        await expect.poll(tooltip).toBeNull();
         await switchWindow();
-        expect(await tooltip()).toBeNull();
+        await expect.poll(tooltip).toBeNull();
         await page.mouse.move(at(-20), y);
         await page.mouse.down();
         await page.mouse.move(at(-15), box.y - 60, { steps: 4 });
         await page.keyboard.press("a");
         await page.mouse.up();
-        expect(await tooltip()).toBeNull();
+        await expect.poll(tooltip).toBeNull();
         await page.keyboard.press("ArrowRight");
-        expect((await tooltip()).text).toBe("-14.5 dB");
+        await expect.poll(async () => (await tooltip())?.text).toBe("-14.5 dB");
         await switchWindow();
-        expect((await tooltip()).text).toBe("-14.5 dB");
+        await expect.poll(async () => (await tooltip())?.text).toBe("-14.5 dB");
         await page.mouse.click(at(-20), y);
         await page.mouse.move(at(-20), box.y - 60);
-        expect(await tooltip()).toBeNull();
+        await expect.poll(tooltip).toBeNull();
         await page.keyboard.press("ArrowRight");
-        expect((await tooltip()).text).toBe("-19.5 dB");
+        await expect.poll(async () => (await tooltip())?.text).toBe("-19.5 dB");
         await page.keyboard.press("Escape");
         await page.mouse.move(at(-20), y);
         await page.mouse.move(at(-20), box.y - 60);
-        expect(await tooltip()).toBeNull();
+        await expect.poll(tooltip).toBeNull();
       } finally { await page.close(); }
     });
 
@@ -293,25 +292,25 @@ describe("실제 컴포넌트 상태 전이", () => {
       const { page, slider, at, y, box, tooltip } = await openSlider("스냅 음량");
       const passOver = async () => {
         await page.mouse.move(at(-20), y);
-        expect((await tooltip()).text).toBe("-20 dB");
+        await expect.poll(async () => (await tooltip())?.text).toBe("-20 dB");
         await page.mouse.move(at(-20), box.y - 60);
       };
       try {
         await slider.focus();
         await page.keyboard.press("ArrowRight");
-        expect((await tooltip()).text).toBe("-9.5 dB");
+        await expect.poll(async () => (await tooltip())?.text).toBe("-9.5 dB");
         await page.keyboard.press("Shift");
-        expect((await tooltip()).text).toBe("-9.5 dB");
+        await expect.poll(async () => (await tooltip())?.text).toBe("-9.5 dB");
         await page.keyboard.press("a");
-        expect(await tooltip()).toBeNull();
+        await expect.poll(tooltip).toBeNull();
         await passOver();
-        expect(await tooltip()).toBeNull();
+        await expect.poll(tooltip).toBeNull();
         await page.keyboard.press("ArrowRight");
-        expect((await tooltip()).text).toBe("-9 dB");
+        await expect.poll(async () => (await tooltip())?.text).toBe("-9 dB");
         await page.getByRole("button", { name: "슬라이더 밖" }).evaluate((node) => node.focus({ preventScroll: true }));
-        expect(await tooltip()).toBeNull();
+        await expect.poll(tooltip).toBeNull();
         await passOver();
-        expect(await tooltip()).toBeNull();
+        await expect.poll(tooltip).toBeNull();
       } finally { await page.close(); }
     });
 
@@ -319,14 +318,14 @@ describe("실제 컴포넌트 상태 전이", () => {
       const { page, at, y, box, tooltip } = await openSlider("스냅 음량");
       try {
         await page.mouse.move(at(-20), y);
-        expect(await tooltip()).not.toBeNull();
+        await expect.poll(tooltip).not.toBeNull();
         await page.mouse.move(at(-20), box.y - 60);
-        expect(await tooltip()).toBeNull();
+        await expect.poll(tooltip).toBeNull();
         for (const name of ["꺼진 음량", "꺼진 묶음 음량"]) {
           const off = await page.getByRole("slider", { name, exact: true }).boundingBox();
           await page.mouse.move(off.x + 100, off.y + off.height / 2);
           await page.mouse.down();
-          expect(await tooltip()).toBeNull();
+          await expect.poll(tooltip).toBeNull();
           await page.mouse.up();
         }
       } finally { await page.close(); }
@@ -337,8 +336,8 @@ describe("실제 컴포넌트 상태 전이", () => {
       try {
         for (const target of [-29, 2]) {
           await page.mouse.move(at(target, 24), y);
+          await expect.poll(async () => Math.abs((await tooltip())?.center - at(target, 24))).toBeLessThan(1.5);
           const shown = await tooltip();
-          expect(Math.abs(shown.center - at(target, 24))).toBeLessThan(1.5);
           await page.mouse.down();
           await page.mouse.up();
           expect(await value()).toBe(target);

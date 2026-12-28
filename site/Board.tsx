@@ -27,7 +27,7 @@ const SPLIT: Record<string, { id: string; title: string }[]> = {
 };
 const cells = components
   .flatMap(({ name, title }) =>
-    (SPLIT[name] ?? [{ id: "basic", title }]).map(({ id, title: label }) => ({ name, key: id === "basic" ? name : `${name}-${id}`, title: label, Example: getExample(name, id)! })),
+    (SPLIT[name] ?? [{ id: "basic", title }]).map(({ id, title: label }) => ({ name, key: id === "basic" ? name : `${name}-${id}`, title: label, Example: getExample(name, id) })),
   )
   .sort((a, b) => position(a.key) - position(b.key));
 
