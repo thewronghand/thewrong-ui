@@ -27,6 +27,12 @@ import { ToggleButton } from "@/components/toggle-button";
 import { TreeView } from "@/components/tree-view";
 import { TypingDots } from "@/components/typing-dots";
 import "@/styles/index.css";
+import { buildThemeCss } from "@/theme";
+import * as themes from "@/themes";
+
+const style = document.createElement("style");
+style.textContent = Object.values(themes).map((theme) => buildThemeCss(theme).css).join("\n");
+document.head.append(style);
 
 const nothing = () => {};
 const OPTIONS = [{ value: "a", label: "가" }];
