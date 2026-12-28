@@ -36,14 +36,9 @@ export interface PaginatedMiniTableProps<T> extends MiniTableProps<T> {
  * 통계/요약 카드용 — 페이지네이션 바만 깔끔히 보이도록 footer 옵션의 디폴트가 모두 false.
  * 필요 시 prop으로 켤 수 있음.
  */
-export const PaginatedMiniTable = forwardRef<
-  HTMLDivElement,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  PaginatedMiniTableProps<any>
->(
+export const PaginatedMiniTable = forwardRef<HTMLDivElement, PaginatedMiniTableProps<unknown>>(
   (
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    props: PaginatedMiniTableProps<any>,
+    props: PaginatedMiniTableProps<unknown>,
     ref: React.ForwardedRef<HTMLDivElement>,
   ) => {
     const {
