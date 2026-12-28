@@ -53,7 +53,6 @@ const STATUS: Record<string, Pair> = {
   "--color-info-subtle": ["#e6eaf7", "#2d3247"],
   "--color-info-fg": ["#4c5e9f", "#b1bdec"],
   "--color-error-subtle": ["#fae3e1", "#462a2a"],
-  "--color-error-muted": ["#f3d0ce", "#5d3535"],
   "--color-error-surface": ["#fae3e1", "#462a2a"],
   "--color-error-fg": ["#a92c2b", "#f3aca6"],
 };

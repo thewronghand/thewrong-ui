@@ -24,8 +24,8 @@ export const FIELD = `
 ${BOXES}:theme { --jelly-focus: 0; --jelly-glow: color-mix(in oklab, ${TINT} 48%, transparent); box-shadow: 0 0 0 calc(4px * var(--jelly-focus)) var(--jelly-glow); }
 ${BOXES}[data-invalid]:theme { --jelly-glow: ${tint(ERROR, 24)}; }
 ${BOXES}${FOCUSED}:theme { --jelly-focus: 1; }
-/* 숫자 칸 안의 입력은 바깥 상자가 테두리를 그린다. */
-[data-ui="number-input"]:theme [data-ui="input"] { box-shadow: none; }
+/* 숫자 칸 안의 입력은 바깥 상자가 테두리와 바탕을 그린다. */
+[data-ui="number-input"]:theme [data-ui="input"] { box-shadow: none; background: none; }
 /* 테두리에 걸친 이름표가 카드 밖에서 표면색 조각으로 보이지 않게, 상자 안쪽 절반만 칠한다. */
 [data-ui="search-box-field"]:theme > span, [data-ui="date-input-label"]:theme { background: linear-gradient(#0000 50%, ${SURFACE} 50%); }
 

@@ -8,6 +8,7 @@ import { DatePicker } from "@/components/date-picker";
 import { Input } from "@/components/input";
 import { List, ListItem } from "@/components/list";
 import { Menu } from "@/components/menu";
+import { NumberInput } from "@/components/number-input";
 import { Popover } from "@/components/popover";
 import { Radio } from "@/components/radio";
 import { RangeSlider } from "@/components/range-slider";
@@ -35,10 +36,12 @@ const nothing = () => {};
 const PAIR = [{ value: "a", label: "하나" }, { value: "b", label: "둘" }];
 const FRUITS = [{ value: "a", label: "사과", description: "아삭하다" }, { value: "b", label: "배", disabled: true }];
 
-/** 면이 바뀌면 호버와 누름의 색도 그에 맞춰 바뀌어야 하는 버튼들. */
-const PLAIN_BUTTONS = ([["primary", "transparent"], ["secondary", "outlined"], ["secondary", "transparent"]] as const).map(([variant, appearance]) => (
-  <Button key={variant + appearance} variant={variant} appearance={appearance}>{`${appearance} ${variant}`}</Button>
-));
+const APPEARANCES = ["filled", "outlined", "transparent"] as const;
+const VARIANTS = ["primary", "secondary", "tertiary", "danger"] as const;
+/** 버튼은 색이 다른 면에 놓여도 호버와 누름이 보여야 한다. */
+const BUTTONS = APPEARANCES.flatMap((appearance) => VARIANTS.map((variant) => (
+  <Button key={appearance + variant} size="small" variant={variant} appearance={appearance}>{`${appearance} ${variant}`}</Button>
+)));
 
 function Case({ name, children }: { name: string; children: ReactNode }) {
   return <div data-case={name} style={{ padding: 6, width: 220 }}>{children}</div>;
@@ -51,13 +54,15 @@ createRoot(document.getElementById("root")!).render(
     <Case name="범위"><RangeSlider value={[20, 60]} onValueChange={nothing} /></Case>
     <Case name="쪽 번호"><Pagination currentPage={1} totalPages={5} onPageChange={nothing} /></Case>
     <Case name="검색하는 선택칸"><Select aria-label="검색" searchable options={PAIR} value="a" onValueChange={nothing} /></Case>
-    {(["filled", "outlined", "transparent"] as const).flatMap((appearance) => (["primary", "secondary", "tertiary", "danger"] as const).map((variant) => (
+    {APPEARANCES.flatMap((appearance) => VARIANTS.map((variant) => (
       <Case key={appearance + variant} name={`${appearance} ${variant} 버튼`}><Button variant={variant} appearance={appearance}>저장</Button></Case>
     )))}
     <Case name="채운 카드"><Card variant="filled" title="가방" onClick={nothing} /></Case>
     <Case name="채운 카드 안의 줄"><Card variant="filled"><List><ListItem onClick={nothing}>줄</ListItem></List></Card></Case>
-    <Case name="채운 카드 안의 버튼"><Card variant="filled">{PLAIN_BUTTONS}</Card></Case>
+    <Case name="채운 카드 안의 버튼"><Card variant="filled">{BUTTONS}</Card></Case>
+    <Case name="고른 카드 안의 버튼"><Card isSelected>{BUTTONS}</Card></Case>
     <Case name="채운 카드 안의 입력칸"><Card variant="filled"><Input aria-label="비활성" disabled /></Card></Case>
+    <Case name="비활성 숫자칸"><NumberInput aria-label="수량" value={3} disabled /></Case>
     <Case name="고른 카드"><Card title="가방" onClick={nothing} isSelected /></Case>
     <Case name="고른 라디오"><Radio.Group><Radio.Item name="radio" value="a" checked onChange={nothing}>하나</Radio.Item></Radio.Group></Case>
     <Case name="칸 고름"><SegmentedControl aria-label="칸" options={PAIR} value="a" onValueChange={nothing} /></Case>
@@ -69,7 +74,7 @@ createRoot(document.getElementById("root")!).render(
       <Select aria-label="과일" options={FRUITS} value="" onValueChange={nothing} />
       <MultiSelect aria-label="여럿" showSelectAll options={FRUITS} value={[]} onValueChange={nothing} />
       <DatePicker value="2026-12-24" onValueChange={nothing}><Button>날짜</Button></DatePicker>
-      <Popover trigger={<Button>팝오버</Button>} content={<><List><ListItem onClick={nothing}>줄</ListItem></List>{PLAIN_BUTTONS}</>} />
+      <Popover trigger={<Button>팝오버</Button>} content={<><List><ListItem onClick={nothing}>줄</ListItem></List>{BUTTONS}</>} />
     </Case>
   </div>,
 );

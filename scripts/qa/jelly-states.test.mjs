@@ -10,7 +10,7 @@ beforeAll(async () => {
 afterAll(() => fixture?.close());
 
 async function withPage(mode, run, query = "") {
-  const page = await fixture.browser.newPage({ viewport: { width: 1200, height: 900 }, reducedMotion: "reduce" });
+  const page = await fixture.browser.newPage({ viewport: { width: 1200, height: 1500 }, reducedMotion: "reduce" });
   try {
     page.setDefaultTimeout(8000);
     await page.goto(`${fixture.base}tests/fixtures/jelly-states.html${query}`);
@@ -33,6 +33,9 @@ const contrast = (one, other) => { const [low, high] = [luminance(one), luminanc
 /** 두 사진에서 `isChanged(전, 후)`인 픽셀의 수. */
 const countChanged = (before, after, isChanged) => Array.from({ length: before.width * before.height }, (_, index) => index).filter((index) => isChanged(pixel(before, index), pixel(after, index))).length;
 const isSeen = (before, after) => Math.max(...before.map((value, channel) => Math.abs(value - after[channel]))) >= 5;
+
+const APPEARANCES = ["filled", "outlined", "transparent"];
+const VARIANTS = ["primary", "secondary", "tertiary", "danger"];
 
 /** 글자가 담긴 자리에서 바탕과 가장 뚜렷하게 갈리는 픽셀의 대비. */
 async function readContrast(page, text) {
@@ -57,7 +60,7 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
   }));
 
   it.each([
-    ...["filled", "outlined", "transparent"].flatMap((appearance) => ["primary", "secondary", "tertiary", "danger"].map((variant) => [`${appearance} ${variant} 버튼`, "button"])),
+    ...APPEARANCES.flatMap((appearance) => VARIANTS.map((variant) => [`${appearance} ${variant} 버튼`, "button"])),
     ["채운 카드 안의 줄", '[data-ui="list-item"]'], ["채운 카드", '[data-ui="card"]'], ["고른 카드", '[data-ui="card"]'],
   ])("%s: 움직임을 줄여도 가리킬 때와 누를 때 색이 달라진다", (name, target) => withPage(mode, async (page) => {
     const box = inCase(page, name, target);
@@ -68,15 +71,15 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
     const hovered = await shoot(page, box, 0);
     expect(countChanged(plain, hovered, isSeen), "호버").toBeGreaterThan(area / 2);
     await page.mouse.down();
-    if (name.includes("tertiary")) expect(await readContrast(page, box), "누른 글자").toBeGreaterThan(4.5);
+    if (name.includes("버튼")) expect(await readContrast(page, box), "누른 글자").toBeGreaterThan(4.5);
     if (name.includes("버튼")) expect(countChanged(hovered, await shoot(page, box, 0), isSeen), "누름").toBeGreaterThan(area / 2);
     await page.mouse.up();
   }));
 
-  it.each(["채운 카드", "팝오버"])("%s 안의 버튼은 가리킬 때보다 누를 때 바탕에서 더 멀어진다", (place) => withPage(mode, async (page) => {
+  it.each(["채운 카드", "고른 카드", "팝오버"])("%s 안의 버튼은 가리킬 때와 누를 때 바탕에서 차례로 멀어지고 글자가 읽힌다", (place) => withPage(mode, async (page) => {
     if (place === "팝오버") await page.getByRole("button", { name: "팝오버" }).click();
-    const box = place === "팝오버" ? page.locator('[data-ui="popover"]') : page.locator('[data-case="채운 카드 안의 버튼"]');
-    for (const name of ["transparent primary", "outlined secondary", "transparent secondary"]) {
+    const box = place === "팝오버" ? page.locator('[data-ui="popover"]') : page.locator(`[data-case="${place} 안의 버튼"]`);
+    for (const name of APPEARANCES.flatMap((appearance) => VARIANTS.map((variant) => `${appearance} ${variant}`))) {
       const button = box.getByRole("button", { name });
       const face = async () => { const shot = await shoot(page, button, 0); return pixel(shot, Math.floor(shot.height / 2) * shot.width + 6); };
       const far = (one, other) => Math.max(...one.map((value, channel) => Math.abs(value - other[channel])));
@@ -85,7 +88,11 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
       const hovered = await face();
       await page.mouse.down();
       const pressed = await face();
+      const readable = await readContrast(page, button);
       await page.mouse.up();
+      expect(readable, `${name} 글자`).toBeGreaterThan(4.5);
+      // 다크의 채운 분홍은 가리키면 밝아지고 누르면 어두워진다.
+      if (name === "filled primary") { expect(isSeen(hovered, plain) && isSeen(pressed, hovered) && isSeen(pressed, plain), name).toBe(true); continue; }
       expect(far(hovered, plain), `${name} 호버`).toBeGreaterThanOrEqual(5);
       expect(far(pressed, plain) - far(hovered, plain), `${name} 누름`).toBeGreaterThanOrEqual(5);
     }
@@ -97,6 +104,12 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
     expect(isSeen(pixel(shot, middle + 1), pixel(shot, middle + 14))).toBe(true);
   }));
 
+  it("비활성 숫자칸의 바탕은 한 겹이다", () => withPage(mode, async (page) => {
+    const [outer, inner] = await Promise.all(['[data-ui="number-input"]', '[data-ui="input"]'].map((target) => inCase(page, "비활성 숫자칸", target).evaluate((node) => getComputedStyle(node).backgroundColor)));
+    expect(outer).not.toBe("rgba(0, 0, 0, 0)");
+    expect(inner).toBe("rgba(0, 0, 0, 0)");
+  }));
+
   it.each([
     ["달력의 날짜", "날짜", '[data-ui="picker-day"]:not([data-selected], [data-outside])'],
     ["다음 달 단추", "날짜", '[data-ui="picker-navigation"] >> nth=1'],
@@ -106,7 +119,7 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
     await page.locator('[data-case="여는 것"]').locator(`button:text-is("${opener}"), [aria-label="${opener}"]`).first().click();
     const row = page.locator(target).first();
     await row.waitFor();
-    await page.mouse.move(1190, 890);
+    await page.mouse.move(1190, 1490);
     const before = await shoot(page, row, 0);
     await row.hover();
     expect(countChanged(before, await shoot(page, row, 0), isSeen)).toBeGreaterThan(before.width * before.height / 3);
