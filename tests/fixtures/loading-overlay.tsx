@@ -184,7 +184,8 @@ function FormAtEdge() {
   return (
     <div style={{ padding: 40, width: 400 }}>
       <LoadingOverlay loading data-testid="page">
-        <div data-testid="form">
+        {/* 칸을 글줄에 놓으면 글꼴에 따라 높이에 소수점이 생겨, 덮개의 끝이 픽셀 중간에 걸린다. */}
+        <div data-testid="form" style={{ display: "flex", flexDirection: "column" }}>
           <Checkbox.Line aria-label="동의" defaultChecked />
           <Input variant="big" aria-label="주소" />
           <Input variant="box" aria-label="이름" />

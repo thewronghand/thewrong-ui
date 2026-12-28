@@ -1,5 +1,6 @@
 import { afterAll, afterEach, beforeAll, expect, it } from "vitest";
 
+import { readPng } from "../looks/pixels.mjs";
 import { startFixtureBrowser } from "./fixture-browser.mjs";
 
 let fixture;
@@ -426,21 +427,21 @@ it.each(["default", "paper", "terminal", "rpg"])("덮은 내용이 덮개 밖으
   const page = await open({ deviceScaleFactor: 2, reducedMotion: "reduce" }, "?edge");
   await page.evaluate((name) => document.documentElement.setAttribute("data-theme", name), theme);
   await cover(page).waitFor();
-  const { x, y, width, height } = await cover(page).boundingBox();
-  const around = [
-    { x: x - 20, y: y - 20, width: width + 40, height: 20 },
-    { x: x - 20, y: y + height, width: width + 40, height: 20 },
-    { x: x - 20, y, width: 20, height },
-    { x: x + width, y, width: 20, height },
-  ];
-  const shoot = async () => {
-    const shots = [];
-    for (const clip of around) shots.push((await page.screenshot({ clip, animations: "disabled" })).toString("base64"));
-    return shots;
-  };
+  const box = await cover(page).boundingBox();
+  expect(Object.values(box).every(Number.isInteger), JSON.stringify(box)).toBe(true);
+  const clip = { x: box.x - 20, y: box.y - 20, width: box.width + 40, height: box.height + 40 };
+  const shoot = async () => readPng(await page.screenshot({ clip, animations: "disabled" }));
   const covered = await shoot();
   await page.getByTestId("form").evaluate((element) => { element.style.visibility = "hidden"; });
-  expect(await shoot()).toEqual(covered);
+  const empty = await shoot();
+  // 덮개의 왼쪽 위에서 잰 자리로 모은다.
+  const outside = [];
+  for (let i = 0; i < covered.data.length; i += 4) {
+    const [x, y] = [((i / 4) % covered.width) / 2 - 20, Math.floor(i / 4 / covered.width) / 2 - 20];
+    if (x >= 0 && x < box.width && y >= 0 && y < box.height) continue;
+    if ([0, 1, 2].some((channel) => covered.data[i + channel] !== empty.data[i + channel])) outside.push(`${x},${y}`);
+  }
+  expect(outside).toEqual([]);
   // 덮개를 넓히느라 감싼 스크롤 영역에 스크롤바가 생기면 안 된다.
   const grown = await page.getByTestId("page").evaluate((region) => {
     const size = () => [region.scrollWidth, region.scrollHeight];
