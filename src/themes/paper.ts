@@ -136,7 +136,7 @@ const STAPLE: StyleRule = {
 const LYING: Pair = ["0 1px 1px #26251f1a, 0 4px 8px -4px #26251f33", "0 1px 1px #0000004d, 0 4px 8px -4px #00000066"];
 /**
  * 로딩 덮개의 가장자리. 손으로 그은 선은 칸 밖으로 1px, 체크 표시는 위로 4px 나가므로 덮개를 그만큼 넓힌다.
- * 옆과 아래를 2px보다 넓히면 `elevated` 카드의 겹친 종이(4px부터)가 덮개에 잘려 끊긴다.
+ * 옆과 아래를 2px보다 넓히면 `elevated` 카드의 겹친 종이가 덮개에 잘려 끊긴다. 그래서 오른쪽으로 나간 체크 표시의 끝은 덮지 않는다.
  * 상자를 키우면 감싼 스크롤 영역에 스크롤바가 생기므로 그림자로 넓히고, 안쪽 그림자로 이음매를 흐린다.
  */
 const COVER_EDGE = both((mode) => `0 0 0 2px ${SHEET[mode]}, 0 -3px 0 2px ${SHEET[mode]}, inset 0 0 6px 2px ${SHEET[mode]}`);
