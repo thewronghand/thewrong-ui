@@ -19,11 +19,17 @@ function record() {
         if (!box) continue;
         const entry = { node: box, of: box.dataset.of, side: box.dataset.side };
         window.splashes.push(entry);
-        requestAnimationFrame(() => {
+        /** 떠 있는 패널은 방울이 그려진 뒤에도 자리를 고쳐 잡으므로 사라질 때까지 적는다. */
+        const follow = () => {
+          if (!box.isConnected) return;
           const { x, y, width, height } = box.getBoundingClientRect();
+          entry.rect = [x, y, width, height].map(Math.round);
+          requestAnimationFrame(follow);
+        };
+        requestAnimationFrame(() => {
+          follow();
           const root = document.documentElement;
           Object.assign(entry, {
-            rect: [x, y, width, height].map(Math.round),
             animations: box.getAnimations({ subtree: true }).length,
             isHidden: box.getAttribute("aria-hidden") === "true",
             pointer: getComputedStyle(box).pointerEvents,
@@ -57,7 +63,12 @@ const settled = (locator) =>
     const { x, y, width, height } = node.getBoundingClientRect();
     return [x, y, width, height].map(Math.round);
   });
-const expectNear = (actual, expected) => actual.forEach((value, index) => expect(Math.abs(value - expected[index]), `${actual} / ${expected}`).toBeLessThanOrEqual(1));
+/** 마지막 방울이 멈춘 패널과 같은 자리에 그려졌는지 본다. */
+async function expectOnPanel(page, panel) {
+  const expected = await settled(panel);
+  const { rect } = (await splashes(page)).at(-1);
+  rect.forEach((value, index) => expect(Math.abs(value - expected[index]), `${rect} / ${expected}`).toBeLessThanOrEqual(1));
+}
 
 const PANELS = [
   ["menu", (page) => button(page, "Menu").click()],
@@ -79,7 +90,7 @@ describe("자르는 패널 뒤의 방울", () => {
     expect(drawn.animations).toBeGreaterThan(0);
     const panel = page.locator(`[data-ui="${name}"]`);
     // 시트는 화면 아래로 이어진 만큼까지 패널이다.
-    expectNear(drawn.rect, await settled(panel));
+    await expectOnPanel(page, panel);
     await expect.poll(async () => (await splashes(page))[0].isGone).toBe(true);
     expect(await panel.isVisible()).toBe(true);
     expect(await splashes(page)).toHaveLength(1);
@@ -92,7 +103,7 @@ describe("자르는 패널 뒤의 방울", () => {
     await page.getByRole("menuitem", { name: "더" }).hover();
     const inner = await splash(page, 2);
     expect(inner.side).toBe("right");
-    expectNear(inner.rect, await settled(page.locator('[data-ui="menu"]').last()));
+    await expectOnPanel(page, page.locator('[data-ui="menu"]').last());
     await page.keyboard.press("Escape");
     await page.keyboard.press("Escape");
     await page.locator('[data-ui="menu"]').first().waitFor({ state: "detached" });
@@ -102,7 +113,7 @@ describe("자르는 패널 뒤의 방울", () => {
     await page.getByRole("dialog").getByRole("button", { name: "Modal" }).click();
     const modal = await splash(page, 4);
     expect(modal.of).toBe("modal");
-    expectNear(modal.rect, await settled(page.locator('[data-ui="modal"]')));
+    await expectOnPanel(page, page.locator('[data-ui="modal"]'));
   });
 
   it.each([["다른 테마", "theme=marked"], ["기본 모양", ""], ["앱이 0으로 끈 jelly", "theme=jelly&drops=0"]])("%s에서는 요소를 그리지 않는다", async (_, query) => {

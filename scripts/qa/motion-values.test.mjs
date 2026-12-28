@@ -181,7 +181,7 @@ describe("값", () => {
     expect(await variable(rating, "--rating-value")).toBe("2");
     expect(await rating.locator('[data-ui="rating-star"]').evaluateAll((stars) => stars.map((star) => star.style.getPropertyValue("--rating-index")))).toEqual(["0", "1", "2", "3", "4"]);
     await rating.locator("label").nth(3).hover();
-    expect(await variable(rating, "--rating-value")).toBe("4");
+    await expect.poll(() => variable(rating, "--rating-value")).toBe("4");
     await page.mouse.move(5, 995);
     await expect.poll(() => variable(rating, "--rating-value")).toBe("2");
     expect(await variable(ui(page, "rating").nth(1), "--rating-value")).toBe("4.3");

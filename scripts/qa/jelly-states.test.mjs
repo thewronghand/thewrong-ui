@@ -10,7 +10,7 @@ beforeAll(async () => {
 afterAll(() => fixture?.close());
 
 async function withPage(mode, run, query = "") {
-  const page = await fixture.browser.newPage({ viewport: { width: 1200, height: 2200 }, reducedMotion: "reduce" });
+  const page = await fixture.browser.newPage({ viewport: { width: 2000, height: 2700 }, reducedMotion: "reduce" });
   try {
     page.setDefaultTimeout(8000);
     await page.goto(`${fixture.base}tests/fixtures/jelly-states.html${query}`);
@@ -54,6 +54,9 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
     ["범위", "input", '[data-ui="range-slider"]'],
     ["쪽 번호", '[aria-current="page"]', '[aria-current="page"]'],
     ["검색하는 선택칸", "input", '[data-ui="select"]'],
+    ["보낸 말풍선", '[data-ui="list-item"] button', '[data-ui="list-item"]'],
+    ["보낸 말풍선", '[data-ui="accordion-trigger"]', '[data-ui="accordion-trigger"]'],
+    ["보낸 말풍선", '[data-variant="primary"][data-appearance="transparent"]', '[data-variant="primary"][data-appearance="transparent"]'],
   ])("%s: 키보드 포커스가 둘레와 3:1이 넘는 선으로 보인다", (name, target, frame) => withPage(mode, async (page) => {
     const box = inCase(page, name, frame);
     const before = await shoot(page, box);
@@ -107,9 +110,15 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
     expect(isSeen(pixel(shot, middle + 1), pixel(shot, middle + 14))).toBe(true);
   }));
 
-  it.each(["채운 카드", "고른 카드"])("%s 안에서도 테두리 없는 상자들이 카드와 구분된다", (place) => withPage(mode, async (page) => {
-    for (const [slot, x, state = ""] of [["chip", 6], ["chip", 6, "[data-selectable]"], ["badge", 4], ["alert", 4], ["code-block", 4], ["toggle-button", 6], ["select", 8], ["segmented-control", 3], ["slider", -12], ["progress", -8], ["level-meter", -1], ["skeleton", 8], ["stepper-marker", 4, '[data-status="pending"]']]) {
-      const box = inCase(page, `${place} 안의 상자`, `[data-ui="${slot}"]${state}`);
+  it.each([
+    ["채운 카드", "card"], // 같은 것끼리 겹치면 default에서도 같은 색이다.
+    ["고른 카드"],
+    ["중립 알림", "alert"],
+    ["오류 알림"],
+  ])("%s 안에서도 테두리 없는 상자들이 놓인 면과 구분된다", (place, same) => withPage(mode, async (page) => {
+    for (const [slot, x, state = ""] of [["card", 6, '[data-variant="filled"]'], ["button", 6], ["chip", 6], ["chip", 6, "[data-selectable]"], ["badge", 4], ["alert", 4], ["code-block", 4], ["toggle-button", 6], ["select", 8], ["segmented-control", 3], ["slider", -12], ["progress", -8], ["level-meter", -1], ["skeleton", 8], ["stepper-marker", 4, '[data-status="pending"]']]) {
+      if (slot === same) continue;
+      const box = inCase(page, `${place} 안의 상자`, `[data-boxes] [data-ui="${slot}"]${state}`);
       const shot = await shoot(page, box);
       const row = Math.floor(shot.height / 2) * shot.width;
       const inside = x > 0 ? 6 + x : shot.width - 7 + x;
@@ -118,7 +127,7 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
     }
   }));
 
-  it.each(["채운 카드", "고른 카드"])("%s 안에서도 구분선이 보인다", (place) => withPage(mode, async (page) => {
+  it.each(["채운 카드", "고른 카드", "중립 알림"])("%s 안에서도 구분선이 보인다", (place) => withPage(mode, async (page) => {
     const shot = await shoot(page, inCase(page, `${place} 안의 상자`, '[data-ui="divider"]'));
     const column = Array.from({ length: shot.height }, (_, y) => pixel(shot, y * shot.width + 40));
     expect(Math.max(...column.map((color) => contrast(color, column[0])))).toBeGreaterThan(1.15);
@@ -156,7 +165,7 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
       expect(countChanged(hovered, await shoot(page, target, 0), isSeen), `${name} 누름`).toBeGreaterThan(area / 2);
       expect(await readContrast(page, target), `${name} 누른 글`).toBeGreaterThan(4.5);
       await page.mouse.up();
-      await page.mouse.move(1190, 2190);
+      await page.mouse.move(1990, 2690);
     }
   }));
 
@@ -187,7 +196,7 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
     await page.locator('[data-case="여는 것"]').locator(`button:text-is("${opener}"), [aria-label="${opener}"]`).first().click();
     const row = page.locator(target).first();
     await row.waitFor();
-    await page.mouse.move(1190, 2190);
+    await page.mouse.move(1990, 2690);
     const before = await shoot(page, row, 0);
     await row.hover();
     expect(countChanged(before, await shoot(page, row, 0), isSeen)).toBeGreaterThan(before.width * before.height / 3);

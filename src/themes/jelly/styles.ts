@@ -1,6 +1,6 @@
 import type { StyleRule, ThemeInput } from "@/theme";
 
-import { GRAY, CHOSEN, ERROR, FG, LINE, PRIMARY, SURFACE, tint, type Pair } from "./colors";
+import { CHOSEN, ERROR, FG, GRAY, LINE, PRIMARY, SPEECH, SURFACE, tint, type Pair } from "./colors";
 import { REST } from "./drops";
 
 /**
@@ -23,7 +23,7 @@ const pressable = (color: string, [hover, active]: [number, number], base?: stri
   ":active": { backgroundColor: tint(color, active, base), ...(text && { color: text }) },
 });
 const STRONG = tint(FG, 84);
-const STRONG_ERROR = tint("var(--color-error-fg)", 75, FG);
+const STRONG_ERROR = tint("var(--color-error-fg)", 60, FG);
 const BUTTON = {
   "appearance:outlined": { fontWeight: "600", borderColor: tint(FG, 13) },
   "variant:primary appearance:outlined": { borderColor: tint(PRIMARY, 48), backgroundColor: tint(PRIMARY, 10, SURFACE), ...pressable(PRIMARY, [28, 42], SURFACE) },
@@ -44,10 +44,10 @@ const BUTTON = {
     ":active": { backgroundColor: [tint(PRIMARY, 54, SURFACE), tint(PRIMARY, 44, SURFACE)], color: ["var(--color-primary-fg)", FG] },
   },
   "variant:tertiary appearance:filled": { backgroundColor: GRAY, color: FG, ...pressable(FG, [6, 12], GRAY) },
-  "variant:danger appearance:filled": { backgroundColor: tint(ERROR, 14, SURFACE), color: "var(--color-error-fg)", ...pressable(ERROR, [22, 30], SURFACE, STRONG_ERROR) },
+  "variant:danger appearance:filled": { backgroundColor: tint(ERROR, 14, GRAY), color: STRONG_ERROR, ...pressable(ERROR, [21, 28], GRAY, STRONG_ERROR) },
 } as const;
 /** 읽는 것을 담는 면. 바탕이 짙어진 만큼 안의 회색과 선, 옅은 글도 더 짙게 한다. */
-const SOFT_FACE: Record<string, Pair> = { "--color-bg-faint": ["#f5f0f0", "#352e31"], "--color-bg-subtle": ["#ebe2e3", "#443b3e"], "--color-bg-muted": ["#e0d6d8", "#4f4549"], "--color-border-subtle": ["#ddd3d5", "#4b4246"], "--color-fg-subtle": [tint(FG, 70), tint(FG, 84)] };
+const SOFT_FACE: Record<string, Pair> = { "--color-bg-faint": ["#f5f0f0", "#3f373a"], "--color-bg-subtle": ["#ebe2e3", "#4d4448"], "--color-bg-muted": ["#e0d6d8", "#584d51"], "--color-border-subtle": ["#ddd3d5", "#564b4f"], "--color-fg-subtle": [tint(FG, 70), tint(FG, 84)] };
 /** 고른 항목. 옆에 붙는 옅은 글도 분홍 위에서 읽히게 진하게 한다. */
 const CHOSEN_FACE = { backgroundColor: CHOSEN, "--color-fg-muted": tint(FG, 84), "--color-fg-subtle": tint(FG, 84) };
 /** 안에 분홍 테두리가 번지는 입력칸. 누르는 것은 면이고 쓰는 곳은 흰 바닥이다. */
@@ -56,7 +56,7 @@ const field = (style: StyleRule = {}) => ({ base: style, disabled: { borderColor
 const STATUS_BOX = { base: { borderColor: "transparent", "--color-neutral-subtle": GRAY } };
 const CLOSE = { base: { borderRadius: "12px", padding: "6px", backgroundColor: tint(FG, 6) } };
 
-const PALE_BADGE: StyleRule = { backgroundColor: tint(FG, 15, SURFACE), color: FG };
+const PALE_BADGE: StyleRule = { backgroundColor: tint(FG, 8, GRAY), color: FG };
 
 export const STYLES: ThemeInput["components"] = {
   button: BUTTON,
@@ -88,8 +88,9 @@ export const STYLES: ThemeInput["components"] = {
   // 토스트의 색은 ActionToast와 함께 쓰므로 토스트에만 적는다.
   toast: {
     base: {
-      "--color-bg-toast": PRIMARY,
-      "--color-fg-toast": "var(--color-fg-on-primary)",
+      "--color-bg-toast": SPEECH.face,
+      "--color-fg-toast": SPEECH.text,
+      "--color-focus-primary": SPEECH.ring,
       "--color-fg-toast-muted": tint("var(--color-fg-toast)", 45),
       "--color-fg-toast-hover": "var(--color-fg-toast)",
       width: "fit-content",
@@ -99,8 +100,10 @@ export const STYLES: ThemeInput["components"] = {
       fontWeight: "600",
       boxShadow: "0 12px 28px -12px #3a162066",
     },
-    "type:error": { "--color-bg-toast": tint(ERROR, 56, "#fff"), "--color-fg-toast": "#3d0f12" },
+    "type:error": { "--color-bg-toast": SPEECH.error, "--color-fg-toast": SPEECH.errorText },
   },
+  // 방울은 토스트의 형제라 색을 따로 적는다.
+  splash: { "of:toast": { "--color-bg-toast": SPEECH.face }, "of:toast type:error": { "--color-bg-toast": SPEECH.error } },
   "toast-icon": { base: { color: "inherit" } },
   "toast-message": { base: { fontSize: "14px" } },
 
@@ -164,7 +167,7 @@ export const STYLES: ThemeInput["components"] = {
 
   accordion: { base: { borderTopColor: "transparent" } },
   "accordion-trigger": { base: { borderRadius: "14px" } },
-  "chat-bubble": { base: { borderRadius: "19px" }, "side:sent": { borderBottomRightRadius: "7px" }, "side:received": { borderBottomLeftRadius: "7px" }, plain: { borderRadius: "0" } },
+  "chat-bubble": { base: { borderRadius: "19px" }, "side:sent": { borderBottomRightRadius: "7px", backgroundColor: SPEECH.face, color: SPEECH.text, "--color-focus-primary": SPEECH.ring }, "side:received": { borderBottomLeftRadius: "7px" }, plain: { borderRadius: "0" } },
   "chat-typing": { base: { borderRadius: "19px" } },
   "chat-scroll-button": { base: { borderColor: "transparent", boxShadow: PANEL_SHADOW } },
   "lightbox-backdrop": { base: { backgroundColor: "#241c1f" } },
@@ -180,8 +183,8 @@ export const STYLES: ThemeInput["components"] = {
   spinner: { base: { color: LINE } },
   skeleton: { base: { borderRadius: "10px" } },
 
-  // 안에 단추나 칩을 담으므로 그것들의 회색을 한 단계 더 짙게 한다.
-  alert: { base: { borderColor: "transparent", "--color-neutral-subtle": ["#ebe4e4", "#3f373a"], "--color-bg-muted": ["#dad0d2", "#554a4e"] } },
+  // 안에 단추나 칩을 담으므로 그것들의 회색과 선을 한 단계 더 짙게 한다.
+  alert: { base: { borderColor: "transparent", "--color-neutral-subtle": ["#efe8e8", "#4a4145"], "--color-bg-muted": ["#dfd6d8", "#5f5458"], "--color-bg-disabled": ["#dfd6d8", "#5f5458"], "--color-border-subtle": ["#ddd3d5", "#64595d"] } },
   chip: STATUS_BOX,
   // 링을 버튼 안쪽에 그리므로 분홍 위의 글자색을 쓴다.
   "toggle-button": { pressed: { "--color-focus-primary": "var(--color-fg-on-primary)" } },
@@ -190,12 +193,12 @@ export const STYLES: ThemeInput["components"] = {
   "kbd-key": { base: { borderColor: "transparent", borderRadius: "7px", backgroundColor: tint(FG, 8, GRAY), color: tint(FG, 84) } },
   card: {
     "variant:filled": SOFT_FACE,
-    "variant:filled interactive": { ":hover": { backgroundColor: ["#eee7e8", "#40383b"] } },
+    "variant:filled interactive": { ":hover": { backgroundColor: ["#eee7e8", "#4a4145"] } },
     selected: { backgroundColor: tint(PRIMARY, 14, SURFACE), "--color-bg-subtle": ["#f4e9eb", "#4b3f43"], "--color-bg-muted": ["#ebdee0", "#564a4e"], "--color-border-subtle": ["#e8dadd", "#5c4f53"] },
     "selected interactive": { ":hover": { backgroundColor: [tint(PRIMARY, 26, SURFACE), tint(PRIMARY, 20, SURFACE)] } },
   },
   // 옅은 카드 안에서도 갈리게 카드보다 짙다.
-  "code-block": { base: { borderColor: "transparent", "--color-bg-faint": ["#e8e0e1", "#292325"], "--color-bg-subtle": ["#dcd1d4", "#3d3437"], "--color-border-subtle": tint(FG, 10), "--color-fg-subtle": tint(FG, 78) } },
+  "code-block": { base: { borderColor: "transparent", "--color-bg-faint": ["#e2d9db", "#292325"], "--color-bg-subtle": ["#d6cbce", "#3d3437"], "--color-border-subtle": tint(FG, 10), "--color-fg-subtle": tint(FG, 78) } },
   "table-header-cell": { base: { borderRightWidth: "0" } },
   "table-cell": { base: { borderRightWidth: "0" } },
 };

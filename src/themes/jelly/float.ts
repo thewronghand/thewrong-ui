@@ -1,5 +1,5 @@
 import { FG, tint } from "./colors";
-import { drops, TINT, type Drop } from "./drops";
+import { drops, type Drop } from "./drops";
 import { eased, FLY, GLIDE, SPRING, TIMES } from "./motion";
 
 /** 열리고 뜨는 것: Menu, Select 목록, Popover, Tooltip, 토스트, Modal, Drawer, BottomSheet. 여는 쪽에서 자라 나오거나 떨어지고 밀려 들어와 출렁인다. */
@@ -133,7 +133,7 @@ ${([["bottom", "var(--jelly-x) 0"], ["top", "var(--jelly-x) 100%"], ["right", "0
 [data-ui="tooltip"][data-closing]:theme { animation: jelly-tip-out 110ms ease-in forwards; }
 [data-ui="tooltip"]:is([data-side="top"], [data-side="bottom"]):theme::after {
   content: ""; position: absolute; left: calc(var(--jelly-x) - 9px); width: 18px; height: 14px; top: 100%; scale: 1 var(--jelly-away); opacity: clamp(0, var(--splash-drops), 1);
-  background: radial-gradient(circle at 11px 5px, ${TINT} 2.3px, #0000 2.8px), radial-gradient(circle at 7px 10px, ${TINT} 1.2px, #0000 1.7px);
+  background: radial-gradient(circle at 11px 5px, var(--color-bg-tooltip) 2.3px, #0000 2.8px), radial-gradient(circle at 7px 10px, var(--color-bg-tooltip) 1.2px, #0000 1.7px);
   animation: jelly-trail 420ms 90ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
 }
 [data-ui="tooltip"][data-side="bottom"]:theme::after { top: auto; bottom: 100%; }
@@ -174,7 +174,7 @@ ${CLOSES}:active:theme { scale: 1.12 0.8; transition: scale 80ms; }
 [data-ui="splash"][data-of="modal"]:theme::before { --jelly-delay: 195ms; }
 [data-ui="splash"]:is([data-of="drawer"], [data-of="bottom-sheet"]):theme::before { --jelly-delay: 230ms; }
 [data-ui="splash"][data-of="toast"]:theme::before { --jelly-delay: 150ms; }
-[data-ui="splash"][data-of="toast"][data-type="error"]:theme { --jelly-tint: color-mix(in oklab, var(--color-error) 56%, #fff); }
+[data-ui="splash"][data-of="toast"]:theme { --jelly-tint: var(--color-bg-toast); }
 ${([
   [`:is([data-of="menu"], [data-of="select-panel"], [data-of="popover"])`, corners(false)],
   [`:is([data-of="menu"], [data-of="select-panel"], [data-of="popover"])[data-side="top"]`, corners(true)],

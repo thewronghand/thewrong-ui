@@ -108,7 +108,7 @@ export const PICK = `
 ${ui("button", "icon-button")}[data-variant="tertiary"]:theme { --jelly-tint: color-mix(in oklab, var(--color-fg-default) 20%, var(--color-bg-surface)); }
 ${ui("button", "icon-button")}[data-variant="danger"]:theme { --jelly-tint: color-mix(in oklab, var(--color-error) 55%, var(--color-bg-surface)); }
 
-/* 분홍 면은 어두운 화면에서도 밝다. 바탕이 없는 버튼은 면의 글자색을 물려받는다. */
+/* 바탕이 없는 버튼의 회색과 붉은 글자는 분홍 위에서 흐리다. 면의 글자색을 물려받는다. */
 ${CLEAR_ON_PINK}:theme { color: inherit; }
 @media (hover: hover) { ${CLEAR_ON_PINK}:hover:theme { background: ${tint("currentcolor", 9)}; } }
 ${CLEAR_ON_PINK}:active:theme { background: ${tint("currentcolor", 17)}; }

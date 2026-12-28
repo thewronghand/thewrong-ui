@@ -1,7 +1,7 @@
 import { defineTheme } from "@/theme";
 
 import { CHOOSE, CHOOSE_MOTION } from "./choose";
-import { COLORS, type Pair } from "./colors";
+import { COLORS, SPEECH, type Pair } from "./colors";
 import { DRAG, DRAG_KEYFRAMES, DRAG_MOTION } from "./drag";
 import { FIELD, FIELD_KEYFRAMES, FIELD_MOTION } from "./field";
 import { FLOAT, FLOAT_KEYFRAMES, FLOAT_MOTION } from "./float";
@@ -13,7 +13,7 @@ import { STYLES } from "./styles";
 const PINK: Pair = ["#f3bcc6", "#e3a0ae"];
 /** 마우스를 올리면 한 단계, 누르면 두 단계 진해진다. 움직임을 줄인 화면에서는 이 색이 누른 것을 알리는 전부다. */
 const DEEPER: Record<"hover" | "active", Pair> = { hover: ["#eca4b2", "#eebac5"], active: ["#e491a2", "#cf8898"] };
-/** 분홍 위의 글자. 분홍이 두 모드 모두 밝아 하나로 쓴다. */
+/** 분홍 버튼 위의 글자. 분홍이 두 모드 모두 밝아 하나로 쓴다. */
 const INK = "#4b1c29";
 
 /** 우유 푸딩처럼 무광인 연분홍. 누르면 납작해졌다가 출렁이고 가장자리에서 방울이 튄다. 방울의 양은 `--splash-drops`로 정한다. */
@@ -37,8 +37,8 @@ export const jelly = defineTheme({
     ...COLORS,
     "--color-bg-overlay": ["#2a121a5c", "#0c0709a8"],
     "--color-bg-handle": "var(--color-primary)",
-    "--color-bg-tooltip": "var(--color-primary)",
-    "--color-fg-tooltip": "var(--color-fg-on-primary)",
+    "--color-bg-tooltip": SPEECH.face,
+    "--color-fg-tooltip": SPEECH.text,
     "--shadow-overlay-src": "0 24px 60px -20px #2a121a66",
     "--slider-track-height": "12px",
     "--slider-thumb-width": "24px",

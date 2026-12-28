@@ -11,9 +11,20 @@ export const ERROR = "var(--color-error)";
 export const CHOSEN: Pair = [tint(PRIMARY, 48), tint(PRIMARY, 30)];
 /**
  * 테두리 없이 회색 면만으로 보이는 상자의 바탕. 카드, 패널처럼 바탕이 다른 면은 `--color-bg-muted`를 저마다 다시 정해 상자가 갈리게 한다.
- * 투명에 섞지 않는다. 어두운 화면에서도 밝은 분홍 면(말풍선, 툴팁, 버튼) 위에 놓이면 밝은 글자가 묻힌다.
+ * 투명에 섞지 않는다. 어두운 화면에서도 밝은 분홍 버튼 위에 놓이면 밝은 글자가 묻힌다.
  */
 export const GRAY = "var(--color-bg-muted)";
+/**
+ * 글을 담는 젤리(보낸 말풍선, 툴팁, 토스트). 안에 무엇이든 놓일 수 있으므로, 어두운 화면에서는 버튼과 달리 화면의 밝은 글자가 그대로 읽히는 짙은 분홍을 쓴다.
+ * 밝은 화면에서는 분홍 링이 면에 묻혀 글자색으로 그린다.
+ */
+export const SPEECH: Record<"face" | "text" | "ring" | "error" | "errorText", Pair> = {
+  face: [PRIMARY, "#5c3440"],
+  text: ["var(--color-fg-on-primary)", FG],
+  ring: ["var(--color-fg-on-primary)", PRIMARY],
+  error: [tint(ERROR, 56, "#fff"), "#702f2c"],
+  errorText: ["#3d0f12", FG],
+};
 /** 바탕과 3:1을 넘는 분홍. 선이나 작은 점처럼 가는 것에 쓴다. */
 export const LINE = "var(--color-border-primary)";
 
