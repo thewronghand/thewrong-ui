@@ -184,9 +184,9 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
           step={step}
           disabled={disabled}
           readOnly={readOnly}
-          // 테두리는 바깥 상자가 그린다.
+          // 테두리는 바깥 상자가 그린다. 테두리색을 물려받아 선을 덧그리는 테마에서도 안쪽 선이 없도록 색까지 비운다.
           className="tabular-nums"
-          containerProps={{ className: "min-w-0 flex-1 [&>div]:border-0 [&>div]:bg-transparent [&>div]:px-1 [&_input]:text-center" }}
+          containerProps={{ className: "min-w-0 flex-1 [&>div]:border-0 [&>div]:border-transparent! [&>div]:bg-transparent [&>div]:px-1 [&_input]:text-center" }}
         />
         {renderButton(1)}
       </div>

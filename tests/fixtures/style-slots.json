@@ -372,6 +372,7 @@
   "segmented-code-input variant:line",
   "segmented-code-input-cell",
   "segmented-code-input-cell active",
+  "segmented-code-input-cell disabled",
   "segmented-code-input-cell invalid",
   "segmented-code-input-cell variant:box",
   "segmented-code-input-cell variant:line",

@@ -62,7 +62,11 @@ describe("빌드한 진입점", () => {
       const imports = [...readFileSync(join(dist, `themes/${file}.css`), "utf8").matchAll(/@import "([^"]+)"/g)].map(([, path]) => path);
       expect(imports.length, file).toBeGreaterThan(0);
       for (const path of imports) {
-        const family = readFileSync(require.resolve(path), "utf8").match(/font-family: '([^']+)'/)[1];
+        // 상대 경로는 우리가 함께 내는 글꼴이다. 글꼴 파일까지 빌드에 들어갔는지 본다.
+        const source = path.startsWith(".") ? join(dist, "themes", path) : require.resolve(path);
+        const css = readFileSync(source, "utf8");
+        for (const [, url] of css.matchAll(/url\(([^)]+)\)/g)) expect(existsSync(join(dirname(source), url)), url).toBe(true);
+        const family = css.match(/font-family: ['"]([^'"]+)['"]/)[1];
         expect(readFileSync(join(dist, `themes/${theme}.css`), "utf8"), path).toContain(`"${family}"`);
       }
     }

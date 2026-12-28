@@ -1,14 +1,14 @@
 import { createRequire } from "node:module";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { startFixtureBrowser } from "./fixture-browser.mjs";
+import { engine, startFixtureBrowser } from "./fixture-browser.mjs";
 
 const AXE = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 const DESKTOP = { width: 1000, height: 800 };
 const MOBILE = { width: 390, height: 800 };
 /** 페이지의 오늘. fixture의 기간 가운데에 두어, 언제 돌려도 기간 안의 오늘을 검사한다. */
 const TODAY = "2026-12-25T12:00:00";
-const THEMES = ["default", "quiet", "high-contrast", "carrot", "harbor", "ink", "terminal", "rpg"];
+const THEMES = ["default", "quiet", "high-contrast", "carrot", "harbor", "ink", "terminal", "rpg", "paper"];
 
 let fixture;
 beforeAll(async () => {
@@ -403,6 +403,34 @@ describe("모바일 시트", () => {
     ));
 });
 
+// WebKit에는 고대비 모드가 없다.
+describe.skipIf(engine === "webkit")("고대비 모드", () => {
+  it.each(["light", "dark"])("모든 테마에서 고른 날짜와 달이 강조색 위에 읽힌다 (%s)", (colorScheme) =>
+    onPage(async (page) => {
+      await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important }" });
+      const found = [];
+      for (const [name, cell] of [["하루", "picker-day"], ["월", "picker-month"]]) {
+        await open(page, name);
+        found.push(...await dialog(page).locator(`[data-ui="${cell}"][data-selected]`).evaluate((element, [themes, name]) => {
+          const probe = document.createElement("i");
+          probe.style.cssText = "forced-color-adjust: none; background: Highlight; color: HighlightText";
+          document.body.append(probe);
+          const expected = getComputedStyle(probe);
+          const surface = element.querySelector('[data-ui="picker-day-marker"]') ?? element;
+          const text = element.lastElementChild ?? element;
+          return themes.flatMap((theme) => {
+            document.documentElement.dataset.theme = theme;
+            const isRead = getComputedStyle(surface).backgroundColor === expected.backgroundColor && getComputedStyle(text).color === expected.color;
+            return isRead ? [] : [`${theme} ${name}`];
+          });
+        }, [THEMES, name]));
+        await page.keyboard.press("Escape");
+        await closed(page);
+      }
+      expect(found).toEqual([]);
+    }, { forcedColors: "active", colorScheme }));
+});
+
 describe("axe", () => {
   const check = async (page, name) => {
     const violations = await page.evaluate(async () => {
@@ -443,7 +471,10 @@ describe("axe", () => {
   it("모든 테마에서 기간 안의 오늘과 앞뒤 달의 날짜를 읽을 수 있다", () =>
     onPage(async (page) => {
       // rpg의 창은 그러데이션이라 axe가 재지 못한다. 바탕의 단색으로 잰다.
-      await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important } [data-ui="picker-panel"] { background-image: none !important }' });
+      // paper의 고른 날은 동그라미 그림 뒤로 형광펜이 글자의 반만 지난다. 글자 전체가 형광펜 위에 있는 것으로 잰다.
+      await page.addStyleTag({ content: `*, *::before, *::after { transition: none !important }
+        [data-ui="picker-panel"] { background-image: none !important }
+        [data-theme="paper"] [data-ui="picker-day-marker"][data-selected] { background: var(--color-bg-muted) !important }` });
       await page.addScriptTag({ path: AXE });
       await open(page, "달을 넘는 기간");
       const inRange = dialog(page).locator('[data-ui="picker-day"][data-between]');

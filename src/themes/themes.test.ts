@@ -46,18 +46,47 @@ describe("완성된 테마", () => {
     }
   });
 
+  it("paper는 물든 바탕에 놓인 글자와 오류의 포커스 링도 대비 기준을 지킨다", () => {
+    const { css } = buildThemeCss(themes.paper);
+    const read = (text: string) => Object.fromEntries([...text.matchAll(/(--color-[\w-]+): (#[0-9a-f]{6});/g)].reverse().map(([, name, value]) => [name, value!]));
+    const light = read(css.slice(0, css.indexOf(".dark")));
+    const highlights = [themes.paper.components!["list-item"]!.selected!.backgroundImage].flat().map((image) => decodeURIComponent(image as string).match(/fill=['"](#\w{6})/)![1]!);
+    for (const [mode, colors] of [light, { ...light, ...read(css.slice(css.indexOf(".dark"))) }].entries()) {
+      const rows = ["", "-selected", "-selected-hover", "-hover"].map((name) => colors[`--color-bg-table-row${name || "-odd"}`]!);
+      for (const status of ["error", "warning", "success", "info", "primary", "neutral"])
+        for (const background of [...rows, highlights[mode]!])
+          expect(contrast(colors[`--color-${status}-fg`]!, background), `${mode} ${status} ${background}`).toBeGreaterThanOrEqual(4.5);
+      // CodeDiff는 줄 바탕에 상태 색을 10%만 섞는다.
+      const tint = (color: string) => `#${[1, 3, 5].map((start) => {
+        const [over, under] = [color, colors["--color-bg-surface"]!].map((hex) => parseInt(hex.slice(start, start + 2), 16)) as [number, number];
+        return Math.round(over * 0.1 + under * 0.9).toString(16).padStart(2, "0");
+      }).join("")}`;
+      for (const status of ["error", "success"])
+        expect(contrast(colors[`--color-${status}-fg`]!, tint(colors[`--color-${status}`]!)), `${mode} ${status} 10%`).toBeGreaterThanOrEqual(4.5);
+      for (const [text, background] of [["fg-muted", "bg-muted"], ["fg-subtle", "bg-subtle"], ["fg-subtle", "button-secondary-hover"], ["primary-fg", "button-secondary-hover"]])
+        expect(contrast(colors[`--color-${text}`]!, colors[`--color-${background}`]!), `${mode} ${text} ${background}`).toBeGreaterThanOrEqual(4.5);
+      for (const surface of ["page", "surface"])
+        expect(contrast(colors["--color-focus-danger"]!, colors[`--color-bg-${surface}`]!), `${mode} ${surface}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it("paper는 앱이 칠해서 쓰는 star와 square를 뺀 모든 아이콘을 손으로 그은 그림으로 바꾼다", () => {
+    // 테마의 그림은 선만 남아, 이 둘까지 바꾸면 칠한 것과 빈 것이 똑같이 보인다.
+    expect(Object.keys(themes.paper.icons!).sort()).toEqual(ICONS.filter((name) => name !== "star" && name !== "square").sort());
+  });
+
   it("rpg는 글자 크기 토큰을 하나도 빠뜨리지 않고 도트가 어긋나지 않는 16px의 배수로 정한다", () => {
     const sizes = [...THEME_TOKENS].filter((name) => /^--text-(?!.*--line-height$)/.test(name)) as ThemeToken[];
     expect(sizes).toContain("--text-sm");
     for (const name of sizes) expect(["16px", "32px"], name).toContain(themes.rpg.tokens![name]);
   });
 
-  it("rpg가 그림으로 넣은 도트는 CSS 주소에 그대로 쓸 수 있다", () => {
-    const images = [...buildThemeCss(themes.rpg).css.matchAll(/url\("data:image\/svg\+xml,([^"]*)"\)/g)].map(([, image]) => image!);
+  it.each(["rpg", "paper"] as const)("%s가 그림으로 넣은 도형은 CSS 주소에 그대로 쓸 수 있다", (theme) => {
+    const images = [...buildThemeCss(themes[theme]).css.matchAll(/url\("data:image\/svg\+xml,([^"]*)"\)/g)].map(([, image]) => image!);
     expect(images.length).toBeGreaterThan(0);
     for (const image of new Set(images)) {
       expect(image).not.toMatch(/[#<>\n]/);
-      expect(decodeURIComponent(image)).toMatch(/^<svg [^<>]*>(<path [^<>]*>)+.*<\/svg>$/);
+      expect(decodeURIComponent(image)).toMatch(/^<svg [^<>]*>(<\/?\w+[^<>]*>)+<\/svg>$/);
     }
   });
 });

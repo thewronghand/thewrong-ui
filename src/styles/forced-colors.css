@@ -61,6 +61,10 @@
   /* ── 선 ── */
   /* 테마가 그림으로 그린 테두리는 색이 바뀌지 않아 바탕에 묻힌다. 그림을 빼면 시스템 색의 선이 드러난다. */
   [data-ui] { border-image-source: none !important; }
+  /* 바깥 상자가 테두리를 그리는 칸이다. 테마가 안쪽에 덧그린 선은 투명한 색이 시스템 색으로 바뀌어 드러난다. */
+  [data-ui="number-input"] [data-ui="input"]::before { content: none !important; }
+  /* 테마가 그림으로 칠한 바탕은 지워지지 않아 시스템 색의 글자를 가린다. */
+  :is([data-ui="menu-item"], [data-ui="list-item"], [data-ui="picker-month"], [data-ui="picker-day-marker"]) { background-image: none !important; }
   /* 테마가 화살표를 놓으려고 투명한 테두리로 비운 자리가 굵은 막대로 드러나지 않게 한다. */
   :is([data-ui="menu-item"], [data-ui="select-option"], [data-ui="suggestion-option"], [data-ui="command-palette-item"], [data-ui="side-nav-item"], [data-ui="tree-view-item"]) {
     border-color: Canvas !important;
@@ -126,7 +130,8 @@
   input:checked + [data-ui="switch"] { background: Highlight !important; box-shadow: inset 0 0 0 2px Highlight !important; }
   input:checked ~ [data-ui="switch-thumb"] { background: HighlightText !important; }
   input:disabled + [data-ui="switch"] { background: Canvas !important; box-shadow: inset 0 0 0 2px GrayText !important; }
-  input:disabled ~ [data-ui="switch-thumb"] { background: GrayText !important; }
+  /* GrayText가 이미 비활성의 색이다. 테마가 흐리게까지 하면 바탕에 묻힌다. */
+  input:disabled ~ [data-ui="switch-thumb"] { background: GrayText !important; opacity: 1 !important; }
 
   [data-ui="progress"] { background: Canvas !important; outline: 1px solid CanvasText !important; }
   [data-ui="progress-bar"] { background: Highlight !important; }
@@ -139,12 +144,14 @@
   input:checked + [data-ui="radio"] { border-color: Highlight !important; }
   input:checked + [data-ui="radio"] [data-ui="radio-indicator"] { border-color: Highlight !important; }
   input:disabled + [data-ui="radio"] [data-ui="radio-indicator"] { border-color: GrayText !important; }
-  input:disabled + [data-ui="radio"] [data-ui="radio-dot"] { background: GrayText !important; }
+  input:disabled + [data-ui="radio"] [data-ui="radio-dot"] { background: GrayText !important; opacity: 1 !important; }
 
   :is([data-ui="checkbox"], [data-ui="checkbox-group-box"], [data-ui="table-checkbox"]) {
     border-color: ButtonText !important;
     background: Canvas !important;
     color: ButtonText !important;
+    /* 테마가 칸의 선을 윤곽선으로 그리면 시스템 색의 테두리를 덮는다. */
+    outline: none !important;
   }
   input:is(:checked, :indeterminate) + :is([data-ui="checkbox"], [data-ui="checkbox-group-box"], [data-ui="table-checkbox"]) {
     border-color: Highlight !important;
@@ -254,7 +261,8 @@
 
     & > * { forced-color-adjust: auto !important; }
     &:not([data-selected]) { border-color: transparent !important; }
-    &[data-selected] { border-color: transparent transparent Highlight !important; }
+    /* 목록의 밑줄과 겹치므로 그보다 굵어야 고른 탭이 드러난다. */
+    &[data-selected] { border-color: transparent transparent Highlight !important; border-bottom-width: 2px !important; }
   }
 
   /* ── 바탕색만으로 경계를 나타내던 상자 ── */
@@ -318,6 +326,12 @@
   [data-ui="tabs-tab"]:disabled { border-color: transparent !important; }
   :is([data-ui="menu-item"], [data-ui="select-option"], [data-ui="suggestion-option"], [data-ui="command-palette-item"], [data-ui="side-nav-item"], [data-ui="tree-view-item"])[data-disabled]:not([data-active]) {
     border-color: Canvas !important;
+  }
+  /* 테마가 그림을 깔려고 지운 바탕을 되살린다. 숫자는 HighlightText라 바탕이 없으면 보이지 않는다. */
+  [data-ui="picker-day-marker"][data-selected] { background-color: Highlight !important; }
+  [data-ui="picker-month"][data-selected]:not([data-disabled]) {
+    background-color: Highlight !important;
+    color: HighlightText !important;
   }
   /* 고른 채 비활성인 항목은 채우지 않고 굵은 테두리로 남긴다. */
   :is([data-ui="toggle-button"][data-pressed], [data-ui="chip"][data-selected], [data-ui="pagination-button"][data-current]):disabled,

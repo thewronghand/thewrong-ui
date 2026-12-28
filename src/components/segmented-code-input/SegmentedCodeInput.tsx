@@ -148,7 +148,7 @@ export function SegmentedCodeInput({
             return (
               <span
                 key={index}
-                {...slot("segmented-code-input-cell", { variant, active: isActive, invalid: hasError })}
+                {...slot("segmented-code-input-cell", { variant, active: isActive, invalid: hasError, disabled })}
                 data-code-slot
                 data-active={isActive || undefined}
                 className={cn(
@@ -165,6 +165,7 @@ export function SegmentedCodeInput({
                         ? "border-primary-indicator"
                         : "border-primary-indicator ring-control ring-focus-primary ring-offset-2 ring-offset-bg-surface"
                       : "border-border-subtle",
+                  disabled && cn("border-border-subtle text-fg-disabled", variant === "box" && "bg-bg-disabled"),
                 )}
               >
                 {digit === undefined ? null : isMasked ? (
@@ -172,7 +173,7 @@ export function SegmentedCodeInput({
                     data-code-mask
                     className={cn(
                       "size-2.5 rounded-circle",
-                      hasError ? "bg-error" : "bg-fg-default",
+                      disabled ? "bg-fg-disabled" : hasError ? "bg-error" : "bg-fg-default",
                     )}
                   />
                 ) : (

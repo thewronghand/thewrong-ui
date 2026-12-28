@@ -1,0 +1,4 @@
+/* 본문은 외곽선이 거친 명조 Paper Myeongjo, 손으로 적은 글은 펜글씨. 드문 한글과 한자는 Noto Serif KR로 보인다. 필요한 패키지: @fontsource-variable/noto-serif-kr, @fontsource/nanum-pen-script */
+@import "./paper/index.css";
+@import "@fontsource-variable/noto-serif-kr/index.css";
+@import "@fontsource/nanum-pen-script/400.css";

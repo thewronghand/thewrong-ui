@@ -48,7 +48,7 @@ Import from per-component paths like `@thewrong/ui/button`. Importing from `@the
 
 ![The same release dashboard in six themes: default, carrot, harbor, ink, rpg and terminal](https://raw.githubusercontent.com/thewronghand/thewrong-ui/main/.github/themes.png)
 
-A theme changes more than colors. `terminal` puts buttons in brackets, draws icons in pixels and moves drawers in steps. `rpg` puts a ▶ next to the selected menu item.
+A theme changes more than colors. `terminal` puts buttons in brackets, draws icons in pixels and moves drawers in steps. `rpg` puts a ▶ next to the selected menu item. `paper` circles your choice in red pencil and turns into a chalkboard in the dark.
 
 Load a theme after `styles.css`, then name it on `<html>`. Every theme has a light and a dark version, and `class="dark"` picks the dark one.
 
@@ -57,12 +57,13 @@ import "@thewrong/ui/styles.css";
 import "@thewrong/ui/themes/terminal.css";
 ```
 
-`terminal` and `rpg` look best in their own fonts, which are separate installs:
+`terminal`, `rpg` and `paper` look best in their own fonts, which are separate installs:
 
 | Theme | Install | Import |
 |---|---|---|
 | `terminal` | `npm install @fontsource/d2coding` | `@thewrong/ui/themes/terminal-fonts.css` |
 | `rpg` | `npm install @kfonts/neodgm` | `@thewrong/ui/themes/rpg-fonts.css` |
+| `paper` | `npm install @fontsource-variable/noto-serif-kr @fontsource/nanum-pen-script` | `@thewrong/ui/themes/paper-fonts.css` |
 
 ### Make your own
 
@@ -123,4 +124,4 @@ The browser tests need Chromium: `npx playwright install chromium`. The rules fo
 
 ## License
 
-[MIT](https://github.com/thewronghand/thewrong-ui/blob/main/LICENSE)
+[MIT](https://github.com/thewronghand/thewrong-ui/blob/main/LICENSE). The Paper Myeongjo font that ships with the `paper` theme is under the [SIL Open Font License 1.1](https://github.com/thewronghand/thewrong-ui/blob/main/src/themes/fonts/paper/OFL.txt).

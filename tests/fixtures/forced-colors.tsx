@@ -10,6 +10,7 @@ import { DatePicker, MonthPicker } from "@/components/date-picker";
 import { Input } from "@/components/input";
 import { LocaleProvider, ko } from "@/components/locale-provider";
 import { NumberInput } from "@/components/number-input";
+import { Radio } from "@/components/radio";
 import { SegmentedControl } from "@/components/segmented-control";
 import { SegmentedCodeInput } from "@/components/segmented-code-input";
 import { MultiSelect, Select } from "@/components/select";
@@ -19,11 +20,19 @@ import { SpeedDial } from "@/components/speed-dial";
 import { SplitPane } from "@/components/split-pane";
 import { StatusDot } from "@/components/status-dot";
 import { ColumnPresetSelector } from "@/components/table/components/ColumnPresetSelector";
+import { Switch } from "@/components/switch";
+import { Tabs } from "@/components/tabs";
 import { Textarea } from "@/components/textarea";
 import { ToggleButton } from "@/components/toggle-button";
 import { TreeView } from "@/components/tree-view";
 import { TypingDots } from "@/components/typing-dots";
 import "@/styles/index.css";
+import { buildThemeCss } from "@/theme";
+import * as themes from "@/themes";
+
+const style = document.createElement("style");
+style.textContent = Object.values(themes).map((theme) => buildThemeCss(theme).css).join("\n");
+document.head.append(style);
 
 const nothing = () => {};
 const OPTIONS = [{ value: "a", label: "가" }];
@@ -53,6 +62,9 @@ createRoot(document.getElementById("root")!).render(
       <Case name="입력 옆"><input aria-label="앱 입력 둘" /><Button>저장</Button></Case>
       <Case name="숫자 라벨"><label><span>수량</span><NumberInput defaultValue={1} min={1} /></label></Case>
       <Case name="비활성 체크박스"><Checkbox.Line label="라벨" disabled /></Case>
+      <Case name="비활성 라디오"><Radio.Group aria-label="방법"><Radio.Item name="way" value="card" checked disabled onChange={nothing}>카드</Radio.Item></Radio.Group></Case>
+      <Case name="비활성 스위치"><Switch aria-label="알림" checked disabled onCheckedChange={nothing} /></Case>
+      <Case name="탭"><Tabs aria-label="알림 종류" items={[{ value: "all", label: "전체", content: "열두 개" }, { value: "mail", label: "메일", content: "세 개" }]} /></Case>
       <Case name="가린 번호"><SegmentedCodeInput aria-label="비밀번호" value="12" onValueChange={nothing} masked /></Case>
       <Case name="프리셋">
         <ColumnPresetSelector columns={[]} activePreset={2} columnOrder={[]} hiddenColumns={[]} columnWidths={{}} isDirty hasPreset={() => true}
