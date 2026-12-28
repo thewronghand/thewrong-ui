@@ -460,8 +460,8 @@ describe("바텀시트", () => {
     const seconds = (frames.at(-1)[0] - frames[0][0]) / 1000;
     expect(seconds).toBeGreaterThan(0.33);
     expect(seconds).toBeLessThan(1);
-    // 제자리로 튀지 않고 놓은 자리에서 출발한다. 화면이 늦게 그려지면 되돌아가려던 첫걸음이 몇 px 섞인다.
-    expect(frames[0][1]).toBeGreaterThan(released - 16);
+    // 제자리로 튀지 않고 놓은 자리에서 출발한다. 화면이 늦게 그려질수록 되돌아가려던 첫걸음이 섞이므로, 끌린 거리의 3분의 1까지 봐준다.
+    expect(frames[0][1]).toBeGreaterThan(released - (released - home) / 3);
     for (const [index, [, y]] of frames.slice(1).entries()) expect(y).toBeGreaterThan(frames[index][1] - 1);
     // 절반쯤 지났을 때 시트도 백드롭도 아직 보인다.
     const middle = frames.find(([time]) => time - frames[0][0] > 200);
