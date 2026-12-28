@@ -36,10 +36,15 @@
   .ui-scrollbar:focus-visible,
   [data-ui="code-block"] :focus-visible,
   [data-ui="code-diff"] :focus-visible,
-  [data-ui="carousel"] > :focus-visible,
   [data-ui="chat-message-list"] :focus-visible,
   li:focus-visible > [data-ui="tree-view-item"] {
     outline-offset: -3px !important;
+  }
+  /* 안쪽의 내용이 덮지 않게 위에 겹친 요소가 그리는 자리 */
+  :focus-visible:has(+ [data-carousel-focus]) { outline: none !important; }
+  [data-carousel-focus] {
+    border-color: Canvas !important;
+    outline-color: Highlight !important;
   }
   /* 고른 행의 테두리와 겹치지 않게 한 겹 더 들인다. */
   [data-ui="list-item"] :focus-visible { outline-offset: -5px !important; }
@@ -147,7 +152,8 @@
   input:disabled + [data-ui="radio"] [data-ui="radio-dot"] { background: GrayText !important; opacity: 1 !important; }
 
   :is([data-ui="checkbox"], [data-ui="checkbox-group-box"], [data-ui="table-checkbox"]) {
-    border-color: ButtonText !important;
+    /* 칸을 배경 그림으로 그리는 테마는 테두리가 없어 고르지 않은 칸이 사라진다. */
+    border: 2px solid ButtonText !important;
     background: Canvas !important;
     color: ButtonText !important;
     /* 테마가 칸의 선을 윤곽선으로 그리면 시스템 색의 테두리를 덮는다. */
@@ -189,6 +195,33 @@
     --slider-thumb-background: Canvas !important;
     --slider-mark: GrayText !important;
   }
+
+  /* ── 오류. 시스템 색에는 오류의 색이 없어 테두리를 겹줄로 바꾼다. 포커스 윤곽선과 함께 보인다. 비활성인 칸은 고칠 수 없으므로 비활성으로만 보인다. ── */
+  :is(
+    [data-ui="autocomplete"],
+    [data-ui="tag-input"],
+    [data-ui="number-input"],
+    [data-ui="input"]:not([data-floating], [data-ui="number-input"] *),
+    [data-ui="select"]:not([data-floating]),
+    [data-ui="textarea"],
+    [data-ui="date-input"],
+    [data-ui="segmented-code-input-cell"]
+  )[data-invalid]:not([data-disabled], [data-variant="line"]),
+  [data-ui="file-input"][data-invalid]:not([data-disabled]),
+  input:enabled:not(:checked, :indeterminate) + [data-ui="checkbox-group-box"][data-invalid],
+  [data-ui][data-floating][data-invalid]:not([data-disabled]) > fieldset {
+    border: 4px double !important;
+  }
+  [data-ui][data-variant="line"][data-invalid]:not([data-disabled]) { border-bottom: 4px double !important; }
+  /* 라벨이 윗선에 끼는 칸은 안쪽의 fieldset이 선을 그린다. 바깥 상자의 투명한 테두리가 드러나 라벨을 가로지르지 않게 한다. */
+  [data-ui][data-floating] { border-color: Canvas !important; }
+
+  /* ── 바탕색으로만 알리던 호버와 끌어다 놓는 중. 오류인 칸에서도 보이도록 오류보다 뒤에 둔다. ── */
+  @media (hover: hover) {
+    [data-ui="chip"][data-selectable]:not([data-selected], [data-disabled]):hover,
+    [data-ui="file-input"]:not([data-disabled]):hover { border-color: Highlight !important; }
+  }
+  [data-ui="file-input"][data-dragging]:not([data-disabled]) { border: 2px solid Highlight !important; }
 
   /* ── 고른 항목과 커서가 놓인 항목 ── */
   [data-ui="segmented-control-indicator"] { background: Highlight !important; }
@@ -324,6 +357,7 @@
     color: GrayText !important;
   }
   [data-ui="tabs-tab"]:disabled { border-color: transparent !important; }
+  [data-ui][data-floating][data-disabled] { border-color: Canvas !important; }
   :is([data-ui="menu-item"], [data-ui="select-option"], [data-ui="suggestion-option"], [data-ui="command-palette-item"], [data-ui="side-nav-item"], [data-ui="tree-view-item"])[data-disabled]:not([data-active]) {
     border-color: Canvas !important;
   }

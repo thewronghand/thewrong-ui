@@ -91,6 +91,12 @@ createRoot(document.getElementById("root")!).render(
         <Select variant="box" label="은행" labelMode="floating" options={OPTIONS} value="a" onValueChange={nothing} />
         <Select variant="box" label="지점" labelMode="floating" searchable options={OPTIONS} value="a" onValueChange={nothing} />
         <MultiSelect variant="box" label="과일" labelMode="floating" options={OPTIONS} value={["a"]} onValueChange={nothing} />
+        <Input variant="box" label="이름" labelMode="floating" defaultValue="값" />
+      </Case>
+      <Case name="비활성 띄운 라벨">
+        <Select variant="box" label="은행" labelMode="floating" options={OPTIONS} value="a" onValueChange={nothing} disabled />
+        <MultiSelect variant="box" label="과일" labelMode="floating" options={OPTIONS} value={["a"]} onValueChange={nothing} disabled />
+        <Input variant="box" label="이름" labelMode="floating" defaultValue="값" disabled />
       </Case>
       <Case name="그림자로만 떠 있던 판">
         <ChatMessageList isTyping>{null}</ChatMessageList>

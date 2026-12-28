@@ -177,37 +177,47 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
         }}
         className={cn("flex min-w-0 flex-col gap-3", className)}
       >
-        <div
-          ref={trackRef}
-          onScroll={handleScroll}
-          // 화살표 키로도 넘긴다. Safari는 넘치는 영역에 저절로 포커스를 주지 않는다.
-          // 안쪽 링은 슬라이드에 가려지므로 윤곽선으로 그린다.
-          tabIndex={0}
-          role="group"
-          aria-label={messages.slides}
-          aria-live={isPlaying ? "off" : "polite"}
-          className="scroll-body-chrome-hidden relative flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-primary"
-        >
-          {slides.map((slide, position) => {
-            const isVisible = position >= current && position < current + slides.length - lastIndex;
-            return (
-              <div
-                key={position}
-                {...slot("carousel-slide")}
-                role="group"
-                aria-roledescription={messages.slide}
-                aria-label={messages.slidePosition(position + 1, slides.length)}
-                aria-hidden={!isVisible || undefined}
-                // 화면 밖 슬라이드의 버튼으로 Tab이 가지 않게 한다.
-                ref={(node) => {
-                  if (node) node.inert = !isVisible;
-                }}
-                className={cn("min-w-0 shrink-0 grow-0 snap-start", SLIDE_CLASS[slidesPerView])}
-              >
-                {slide}
-              </div>
-            );
-          })}
+        <div className="relative min-w-0">
+          <div
+            ref={trackRef}
+            onScroll={handleScroll}
+            // 화살표 키로도 넘긴다. Safari는 넘치는 영역에 저절로 포커스를 주지 않는다.
+            tabIndex={0}
+            role="group"
+            aria-label={messages.slides}
+            aria-live={isPlaying ? "off" : "polite"}
+            className="peer scroll-body-chrome-hidden relative isolate flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain outline-none"
+          >
+            {slides.map((slide, position) => {
+              const isVisible = position >= current && position < current + slides.length - lastIndex;
+              return (
+                <div
+                  key={position}
+                  {...slot("carousel-slide")}
+                  role="group"
+                  aria-roledescription={messages.slide}
+                  aria-label={messages.slidePosition(position + 1, slides.length)}
+                  aria-hidden={!isVisible || undefined}
+                  // 화면 밖 슬라이드의 버튼으로 Tab이 가지 않게 한다.
+                  ref={(node) => {
+                    if (node) node.inert = !isVisible;
+                  }}
+                  className={cn("min-w-0 shrink-0 grow-0 snap-start", SLIDE_CLASS[slidesPerView])}
+                >
+                  {slide}
+                </div>
+              );
+            })}
+          </div>
+          {/*
+            슬라이드가 덮지 않도록 포커스 선을 위에 따로 그린다. 사진 위에서도 보이게 안쪽에 바탕색 선을 겹친다.
+            선의 절반은 바깥에 걸쳐 슬라이드의 테두리와 구분하고, 넘치는 것을 자르는 부모 안에서는 안쪽 절반이 남는다.
+          */}
+          <span
+            aria-hidden="true"
+            data-carousel-focus=""
+            className="pointer-events-none absolute inset-0 hidden border-4 border-bg-surface outline-4 -outline-offset-2 outline-focus-primary peer-focus-visible:block"
+          />
         </div>
         {lastIndex > 0 && (
           <div className="flex items-center justify-center gap-2">

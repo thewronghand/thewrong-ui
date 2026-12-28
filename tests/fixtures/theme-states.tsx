@@ -1,15 +1,22 @@
 import { createRoot } from "react-dom/client";
 import type { ReactNode } from "react";
 
+import { Autocomplete } from "@/components/autocomplete";
 import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
+import { CheckboxGroup } from "@/components/checkbox-group";
 import { Chip } from "@/components/chip";
+import { DateInput } from "@/components/date-input";
 import { FileInput } from "@/components/file-input";
 import { IconButton } from "@/components/icon-button";
 import { Input } from "@/components/input";
+import { NumberInput } from "@/components/number-input";
 import { Progress } from "@/components/progress";
 import { SearchBox } from "@/components/search-box";
 import { SegmentedCodeInput } from "@/components/segmented-code-input";
+import { MultiSelect, Select } from "@/components/select";
+import { TagInput } from "@/components/tag-input";
+import { Textarea } from "@/components/textarea";
 import { TimeInput } from "@/components/time-picker";
 import { ToggleButton } from "@/components/toggle-button";
 import { buildThemeCss } from "@/theme";
@@ -21,6 +28,26 @@ style.textContent = Object.values(themes).map((theme) => buildThemeCss(theme).cs
 document.head.append(style);
 
 const nothing = () => {};
+const OPTIONS = [{ value: "a", label: "가" }];
+
+/** `hasError`를 받는 컴포넌트. 오류만 다르게 두 번 그린다. */
+const FIELDS: Record<string, (props: { hasError: boolean; "aria-label": string }) => ReactNode> = {
+  "input-line": (props) => <Input {...props} variant="line" defaultValue="값" />,
+  "input-box": (props) => <Input {...props} variant="box" defaultValue="값" />,
+  "input-mini": (props) => <Input {...props} variant="box" size="mini" defaultValue="값" />,
+  "input-floating": (props) => <Input {...props} variant="box" label="이름" labelMode="floating" defaultValue="값" />,
+  "select-line": (props) => <Select {...props} variant="line" options={OPTIONS} value="a" onValueChange={nothing} />,
+  "select-box": (props) => <Select {...props} variant="box" options={OPTIONS} value="a" onValueChange={nothing} />,
+  "select-floating": (props) => <Select {...props} variant="box" label="은행" labelMode="floating" options={OPTIONS} value="a" onValueChange={nothing} />,
+  "multi-select": (props) => <MultiSelect {...props} variant="box" options={OPTIONS} value={["a"]} onValueChange={nothing} />,
+  textarea: (props) => <Textarea {...props} defaultValue="값" />,
+  "number-input": (props) => <NumberInput {...props} defaultValue={1} />,
+  "date-input": (props) => <DateInput {...props} value="2026-12-24" onValueChange={nothing} />,
+  autocomplete: (props) => <Autocomplete {...props} options={OPTIONS} value="가" onValueChange={nothing} />,
+  "tag-input": (props) => <TagInput {...props} value={["가"]} onValueChange={nothing} />,
+  "checkbox-group": (props) => <CheckboxGroup {...props} options={OPTIONS} value={[]} onValueChange={nothing} />,
+  "code-line": (props) => <SegmentedCodeInput {...props} value="123456" onValueChange={nothing} variant="line" />,
+};
 
 /** 상태만 다른 같은 컴포넌트. */
 function Case({ name, states }: { name: string; states: Record<string, ReactNode> }) {
@@ -33,7 +60,7 @@ function Case({ name, states }: { name: string; states: Record<string, ReactNode
 
 createRoot(document.getElementById("root")!).render(
   <div data-ready="">
-    <Case name="file-input" states={{ 평소: <FileInput />, 오류: <FileInput hasError />, 끌기: <FileInput />, 호버: <FileInput /> }} />
+    <Case name="file-input" states={{ 평소: <FileInput />, 오류: <FileInput hasError />, 끌기: <FileInput />, 호버: <FileInput />, "오류 끌기": <FileInput hasError />, "오류 호버": <FileInput hasError /> }} />
     <Case
       name="segmented-code-input-cell"
       states={{
@@ -66,6 +93,9 @@ createRoot(document.getElementById("root")!).render(
           비활성: <Input variant={variant} aria-label="비활성" defaultValue="값" disabled />,
         }}
       />
+    ))}
+    {Object.entries(FIELDS).map(([name, render]) => (
+      <Case key={name} name={name} states={{ 평소: render({ hasError: false, "aria-label": "값" }), 오류: render({ hasError: true, "aria-label": "값" }) }} />
     ))}
   </div>,
 );

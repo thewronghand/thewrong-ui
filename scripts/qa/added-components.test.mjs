@@ -352,7 +352,7 @@ describe("보기", () => {
       const carousel = page.getByRole("region", { name: "소식" });
       await carousel.getByRole("button", { name: "다음" }).click();
       await expectLog("슬라이드 1");
-      const track = carousel.locator("> div").first();
+      const track = carousel.locator('[role="group"][tabindex="0"]');
       await expect.poll(() => track.evaluate((node) => Math.round(node.scrollLeft / node.clientWidth))).toBe(1);
       expect(await carousel.getByRole("button", { name: "안쪽 2" }).count()).toBe(1);
       expect(await carousel.getByRole("button", { name: "안쪽 1" }).count()).toBe(0);
