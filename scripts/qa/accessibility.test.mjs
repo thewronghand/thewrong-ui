@@ -69,7 +69,7 @@ it("모든 테마에서 오류, 끌어다 놓는 중, 호버, 읽기 전용, 모
 }, 60000);
 
 // 계산한 값은 달라도 그림에 가리거나 바탕에 묻혀 화면은 그대로일 수 있다. 찍어서 견준다.
-it("paper에서 큰 입력칸의 테두리와 지우는 버튼의 포커스가 화면에 보인다", async () => {
+it("paper에서 큰 입력칸의 테두리, 고른 동그란 체크 칸, 지우는 버튼의 포커스가 화면에 보인다", async () => {
   const page = await fixture.browser.newPage({ viewport: { width: 1000, height: 2000 }, reducedMotion: "reduce" });
   try {
     await page.goto(`${fixture.base}tests/fixtures/theme-states.html`);
@@ -91,6 +91,8 @@ it("paper에서 큰 입력칸의 테두리와 지우는 버튼의 포커스가 �
         await at(name, "평소").locator("input").focus();
         if (plain.equals(await edge(name, "평소"))) same.push(`${mode} ${name} 포커스`);
       }
+      const [unchecked, checked] = await Promise.all(["평소", "고름"].map((state) => at("checkbox", state).locator('[data-ui="checkbox"]').screenshot()));
+      if (unchecked.equals(checked)) same.push(`${mode} 체크 칸 고름`);
       for (const state of ["버튼", "아이콘 버튼"]) {
         const button = at("danger", state).getByRole("button");
         await page.evaluate(() => document.activeElement?.blur());
@@ -314,22 +316,30 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
     } finally { await page.close(); }
   }, 60000);
 
-  // 덧그린 선은 칸 밖으로 조금 나간다. 칸이 안쪽을 자르거나, 테두리를 비운 칸에 선이 생기면 모양이 깨진다.
-  it("paper에서 덧그린 테두리는 잘리지 않고, 테두리가 없는 칸에는 생기지 않는다", async () => {
+  // 덧그린 선은 칸 밖으로 조금 나간다. 칸이 안쪽을 자르거나, 테두리를 비운 칸에 선이 생기거나, 둥근 칸에 네모난 선을 그리면 모양이 깨진다.
+  it("paper에서 덧그린 테두리는 잘리지 않고, 칸의 모양을 따르고, 테두리가 없는 칸에는 생기지 않는다", async () => {
     const page = await openExamples();
     try {
-      const { drawn, broken } = await page.evaluate(() => {
+      const { drawn, round, broken } = await page.evaluate(() => {
         document.documentElement.dataset.theme = "paper";
         const drawn = [...document.querySelectorAll("[data-ui]")].filter((node) => getComputedStyle(node, "::before").maskImage !== "none");
+        const isRound = (node) => {
+          const radius = getComputedStyle(node).borderTopLeftRadius;
+          return Number.parseFloat(radius) >= (radius.endsWith("%") ? 50 : node.offsetHeight / 2);
+        };
+        const round = drawn.filter(isRound);
         const broken = drawn.flatMap((node) => {
+          const isAngular = isRound(node) && decodeURIComponent(getComputedStyle(node, "::before").maskImage).includes("M0 0H100V100H0z");
           const { overflow, borderTopWidth, borderBottomWidth } = getComputedStyle(node);
           const isClipped = overflow !== "visible";
           const isStray = borderTopWidth === "0px" && borderBottomWidth === "0px" && !getComputedStyle(node, "::before").borderTopColor.endsWith(", 0)");
-          return isClipped || isStray ? [`${node.dataset.ui} ${isClipped ? "잘림" : "없던 선"}`] : [];
+          return isClipped || isStray || isAngular ? [`${node.dataset.ui} ${isClipped ? "잘림" : isStray ? "없던 선" : "둥근 칸에 네모난 선"}`] : [];
         });
-        return { drawn: [...new Set(drawn.map((node) => node.dataset.ui))], broken };
+        const names = (nodes) => [...new Set(nodes.map((node) => node.dataset.ui))];
+        return { drawn: names(drawn), round: names(round), broken };
       });
       expect(drawn).toEqual(expect.arrayContaining(["button", "input", "number-input", "select", "checkbox", "badge"]));
+      expect(round).toEqual(expect.arrayContaining(["checkbox", "radio-indicator"]));
       expect(broken).toEqual([]);
     } finally { await page.close(); }
   }, 60000);
