@@ -108,13 +108,24 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
   }));
 
   it.each(["채운 카드", "고른 카드"])("%s 안에서도 테두리 없는 상자들이 카드와 구분된다", (place) => withPage(mode, async (page) => {
-    for (const [slot, x] of [["chip", 6], ["toggle-button", 6], ["select", 8], ["segmented-control", 3], ["slider", -12], ["progress", -8], ["level-meter", -1], ["skeleton", 8]]) {
-      const box = inCase(page, `${place} 안의 상자`, `[data-ui="${slot}"]`);
+    for (const [slot, x, state = ""] of [["chip", 6], ["chip", 6, "[data-selectable]"], ["badge", 4], ["alert", 4], ["code-block", 4], ["toggle-button", 6], ["select", 8], ["segmented-control", 3], ["slider", -12], ["progress", -8], ["level-meter", -1], ["skeleton", 8]]) {
+      const box = inCase(page, `${place} 안의 상자`, `[data-ui="${slot}"]${state}`);
       const shot = await shoot(page, box);
       const row = Math.floor(shot.height / 2) * shot.width;
       const inside = x > 0 ? 6 + x : shot.width - 7 + x;
       const [face, card] = [pixel(shot, row + inside), pixel(shot, row + 1)];
-      expect(isSeen(face, card), `${slot} ${face} / ${card}`).toBe(true);
+      expect(isSeen(face, card), `${slot}${state} ${face} / ${card}`).toBe(true);
+    }
+  }));
+
+  it("세로 단계 표시의 선이 아직 가지 않은 단계의 동그라미에 비치지 않는다", () => withPage(mode, async (page) => {
+    for (const place of ["채운 카드", "고른 카드"]) {
+      const marker = page.locator(`[data-case="${place} 안의 상자"] [data-ui="stepper-marker"]`).nth(2);
+      const shot = await shoot(page, marker, 0);
+      const middle = Math.floor(shot.width / 2);
+      const [face, ...line] = [middle - 5, middle - 1, middle, middle + 1].map((x) => pixel(shot, 3 * shot.width + x));
+      for (const color of line) expect(color).toEqual(face);
+      expect(await readContrast(page, marker), "숫자").toBeGreaterThan(4.5);
     }
   }));
 

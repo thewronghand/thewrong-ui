@@ -1,9 +1,12 @@
 import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
+import { Alert } from "@/components/alert";
+import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { Chip } from "@/components/chip";
+import { CodeBlock } from "@/components/code-block";
 import { DatePicker } from "@/components/date-picker";
 import { Input } from "@/components/input";
 import { LevelMeter } from "@/components/level-meter";
@@ -19,6 +22,7 @@ import { MultiSelect, Select } from "@/components/select";
 import { Skeleton } from "@/components/skeleton";
 import { Slider } from "@/components/slider";
 import { Pagination } from "@/components/table";
+import { Stepper } from "@/components/stepper";
 import { Tabs } from "@/components/tabs";
 import { ToggleButton } from "@/components/toggle-button";
 import "@/styles/index.css";
@@ -45,7 +49,12 @@ const VARIANTS = ["primary", "secondary", "tertiary", "danger"] as const;
 /** 버튼은 색이 다른 면에 놓여도 호버와 누름이 보여야 한다. */
 const BOXES = (
   <div style={{ display: "grid", gap: 14, justifyItems: "start" }}>
+    <Chip>가방</Chip>
     <Chip onSelectedChange={nothing}>가방</Chip>
+    <Badge color="neutral" variant="weak">가방</Badge>
+    <Alert color="neutral" className="w-full">가방</Alert>
+    <CodeBlock className="w-full" code="npm install" />
+    <Stepper orientation="vertical" steps={["1", "2", "3"].map((id) => ({ id, label: "단계" }))} currentStep={0} />
     <ToggleButton>굵게</ToggleButton>
     <Select aria-label="상자" options={PAIR} value="a" onValueChange={nothing} />
     <SegmentedControl aria-label="상자" options={PAIR} value="a" onValueChange={nothing} />

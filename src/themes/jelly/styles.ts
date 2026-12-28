@@ -51,8 +51,8 @@ const SOFT_FACE: Record<string, Pair> = { "--color-bg-faint": SOFT, "--color-bg-
 const CHOSEN_FACE = { backgroundColor: CHOSEN, "--color-fg-muted": tint(FG, 84), "--color-fg-subtle": tint(FG, 84) };
 /** 안에 분홍 테두리가 번지는 입력칸. 누르는 것은 면이고 쓰는 곳은 흰 바닥이다. */
 const field = (style: StyleRule = {}) => ({ base: style, disabled: { borderColor: "transparent", backgroundColor: tint(FG, 5) } });
-/** 테두리 없이 상태 색의 옅은 면만 남긴다. */
-const BORDERLESS = { base: { borderColor: "transparent" } };
+/** 테두리 없이 상태 색의 옅은 면만 남긴다. 중립은 카드와 같은 회색이라 놓인 면에 섞는다. */
+const STATUS_BOX = { base: { borderColor: "transparent", "--color-neutral-subtle": tint(FG, 8) } };
 const CLOSE = { base: { borderRadius: "12px", padding: "6px", backgroundColor: tint(FG, 6) } };
 
 const PALE_BADGE: StyleRule = { backgroundColor: tint(FG, 15, SURFACE), color: FG };
@@ -61,7 +61,7 @@ export const STYLES: ThemeInput["components"] = {
   button: BUTTON,
   "icon-button": BUTTON,
   rating: { base: { "--color-warning": PRIMARY, "--color-border-default": tint(FG, 18) } },
-  "segmented-control": { base: { borderColor: "transparent", backgroundColor: tint(FG, 7) } },
+  "segmented-control": { base: { borderColor: "transparent", backgroundColor: tint(FG, 7), "--color-fg-muted": tint(FG, 78) } },
   // 표시는 컨트롤 전체를 덮고 고른 칸만 남겨 그린다(pick.ts). 단색으로 적으면 axe가 오려 낸 것을 모르고 나머지 칸의 글자까지 이 색 위에 있다고 잰다.
   "segmented-control-indicator": { base: { background: `linear-gradient(${PRIMARY}, ${PRIMARY})` } },
   "segmented-control-option": { base: { ":checked": { color: "var(--color-fg-on-primary)" } } },
@@ -148,7 +148,8 @@ export const STYLES: ThemeInput["components"] = {
   "stepper-marker": {
     "status:completed": { borderColor: "transparent", backgroundColor: tint(PRIMARY, 40, SURFACE), color: FG },
     "status:current": { borderColor: "transparent" },
-    "status:pending": { borderColor: "transparent", backgroundColor: tint(FG, 7) },
+    // 세로일 때 뒤로 지나는 선이 비치지 않게 불투명하게 둔다.
+    "status:pending": { borderColor: "transparent", backgroundColor: tint(FG, 11, SURFACE), color: tint(FG, 78) },
     "status:skipped": { borderColor: tint(FG, 55) },
     "status:skipped-pending": { borderColor: tint(FG, 55) },
   },
@@ -174,15 +175,15 @@ export const STYLES: ThemeInput["components"] = {
     disabled: { borderColor: tint(FG, 10), backgroundColor: tint(FG, 5) },
     dragging: { borderColor: LINE, backgroundColor: tint(PRIMARY, 34, SURFACE) },
   },
-  "file-input-item": { base: { borderColor: "transparent", borderRadius: "14px", backgroundColor: tint(FG, 5), "--color-bg-subtle": tint(FG, 10) } },
+  "file-input-item": { base: { borderColor: "transparent", borderRadius: "14px", backgroundColor: tint(FG, 5), "--color-bg-subtle": tint(FG, 10), "--color-fg-subtle": tint(FG, 78) } },
   spinner: { base: { color: LINE } },
   skeleton: { base: { borderRadius: "10px" } },
 
-  alert: BORDERLESS,
-  chip: BORDERLESS,
+  alert: STATUS_BOX,
+  chip: STATUS_BOX,
   // 링을 버튼 안쪽에 그리므로 분홍 위의 글자색을 쓴다.
   "toggle-button": { pressed: { "--color-focus-primary": "var(--color-fg-on-primary)" } },
-  badge: { "variant:weak": { borderColor: "transparent" }, "variant:fill color:neutral": PALE_BADGE, "variant:fill color:secondary": PALE_BADGE, "variant:fill color:error": { backgroundColor: tint(ERROR, 56, "#fff"), color: "#3d0f12" } },
+  badge: { "variant:weak": STATUS_BOX.base, "variant:fill color:neutral": PALE_BADGE, "variant:fill color:secondary": PALE_BADGE, "variant:fill color:error": { backgroundColor: tint(ERROR, 56, "#fff"), color: "#3d0f12" } },
   "timeline-marker": { icon: { borderColor: "transparent" } },
   "kbd-key": { base: { borderColor: "transparent", borderRadius: "7px", backgroundColor: tint(FG, 8) } },
   card: {
@@ -191,7 +192,8 @@ export const STYLES: ThemeInput["components"] = {
     selected: { backgroundColor: tint(PRIMARY, 14, SURFACE), "--color-bg-subtle": ["#f4e9eb", "#4b3f43"], "--color-bg-muted": ["#ebdee0", "#564a4e"] },
     "selected interactive": { ":hover": { backgroundColor: tint(PRIMARY, 26, SURFACE) } },
   },
-  "code-block": { base: { borderColor: "transparent", ...SOFT_FACE } },
+  // 옅은 카드 안에서도 갈리게 카드보다 한 단계 짙다. 복사 단추가 글자를 가려야 해서 불투명하다.
+  "code-block": { base: { borderColor: "transparent", "--color-bg-faint": ["#eee7e7", "#342d30"], "--color-bg-subtle": ["#e2d8da", "#463c40"] } },
   "table-header-cell": { base: { borderRightWidth: "0" } },
   "table-cell": { base: { borderRightWidth: "0" } },
 };
