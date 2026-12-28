@@ -4,6 +4,7 @@ import { Toaster } from "react-hot-toast";
 
 import { showActionToast } from "@/components/action-toast";
 import { Button } from "@/components/button";
+import { Card } from "@/components/card";
 import { Checkbox } from "@/components/checkbox";
 import { CommandPalette } from "@/components/command-palette";
 import { Input } from "@/components/input";
@@ -193,9 +194,20 @@ function FormAtEdge() {
   );
 }
 
+/** 그림자 대신 겹친 종이가 상자 밖에 그려지는 카드. */
+function StackedCard() {
+  const [loading, setLoading] = useState(false);
+  window.setLoading = (next) => setLoading(!!next);
+  return (
+    <div style={{ padding: 40, width: 400 }}>
+      <LoadingOverlay loading={loading} data-testid="page"><Card variant="elevated"><Input variant="box" aria-label="이름" /></Card></LoadingOverlay>
+    </div>
+  );
+}
+
 const style = document.createElement("style");
 style.textContent = buildThemeCss(terminal).css + buildThemeCss(rpg).css + buildThemeCss(paper).css;
 document.head.append(style);
-const SCREENS: Record<string, () => ReactNode> = { "?nested": NestedOverlays, "?panel": OverlayInPanel, "?palette": OverlayBehindDialog, "?behind": OverlayBehindDialog, "?edge": FormAtEdge };
+const SCREENS: Record<string, () => ReactNode> = { "?nested": NestedOverlays, "?panel": OverlayInPanel, "?palette": OverlayBehindDialog, "?behind": OverlayBehindDialog, "?edge": FormAtEdge, "?stacked": StackedCard };
 const Screen = SCREENS[location.search] ?? Page;
 createRoot(document.getElementById("root")!).render(<LocaleProvider messages={ko}><StrictMode><div data-ready=""><Screen /></div></StrictMode></LocaleProvider>);

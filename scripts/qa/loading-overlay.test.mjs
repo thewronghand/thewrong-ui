@@ -451,6 +451,29 @@ it.each(["default", "paper", "terminal", "rpg"])("덮은 내용이 덮개 밖으
   expect(grown).toEqual([0, 0]);
 });
 
+it.each(["light", "dark"])("paper의 덮개가 카드 뒤에 겹친 종이를 자르지 않는다 (%s)", async (mode) => {
+  const page = await open({ reducedMotion: "reduce" }, "?stacked");
+  await page.evaluate((isDark) => {
+    document.documentElement.setAttribute("data-theme", "paper");
+    document.documentElement.classList.toggle("dark", isDark);
+  }, mode === "dark");
+  const { x, y, width, height } = await page.getByTestId("page").boundingBox();
+  // 첫째 종이의 선은 3px 밖에서, 둘째 종이의 선은 7px 밖에서 시작한다.
+  const beside = [{ x: x + width + 3, y: y - 10, width: 15, height: height + 25 }, { x: x - 10, y: y + height + 3, width: width + 25, height: 15 }];
+  const shoot = async () => {
+    const shots = [];
+    for (const clip of beside) shots.push((await page.screenshot({ clip, animations: "disabled" })).toString("base64"));
+    return shots;
+  };
+  const plain = await shoot();
+  await page.locator('[data-ui="card"]').evaluate((card) => { card.style.boxShadow = "none"; });
+  expect(await shoot()).not.toEqual(plain);
+  await page.locator('[data-ui="card"]').evaluate((card) => { card.style.boxShadow = ""; });
+  await setLoading(page, true);
+  await cover(page).waitFor();
+  expect(await shoot()).toEqual(plain);
+});
+
 it("금방 끝나면 덮개를 그리지 않고, 한 번 그리면 바로 지우지 않는다", async () => {
   const page = await open();
   // 화면 안에서 재어 테스트와 브라우저 사이의 지연이 섞이지 않게 한다.

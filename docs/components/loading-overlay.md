@@ -24,6 +24,8 @@ import { LoadingOverlay } from "@thewrong/ui/loading-overlay";
 - 스피너와 문구는 높이 60px쯤을 차지한다. 입력 한 칸처럼 낮은 내용은 `message=""`로 문구를 빼거나 더 넓은 영역을 덮는다.
 - 덮개는 감싼 내용의 크기만큼만 덮는다. 카드나 패널에 담긴 폼은 폼이 아니라 여백이 있는 상자를 감싸야 여백까지 덮인다. `className="rounded-surface"`를 주면 덮개의 모서리가 상자와 맞는다.
 - 바깥 상자를 감쌀 수 없으면 `className="-m-3 p-3 rounded-surface"`처럼 여백만큼 덮개를 넓힌다.
+- 제목이 있는 `Card`는 카드 안에서 본문만 감싼다. 기다리는 동안에도 무엇을 불러오는지 읽힌다. 제목을 카드의 윗선에 끼우는 테마(`terminal`)에서는 카드째 감싸면 제목이 덮개 밖으로 반쯤 나온다.
+- 바로 옆의 요소와는 8px 이상 띄운다. 손으로 그은 선을 쓰는 테마(`paper`)는 덮개를 몇 px 넓게 그려 가까운 요소의 가장자리를 가린다.
 
 ## LoadingOverlay
 
@@ -44,7 +46,7 @@ import { LoadingOverlay } from "@thewrong/ui/loading-overlay";
 
 ```tsx
 <LoadingOverlay loading={query.isLoading} className="rounded-surface">
-  <ProfileForm value={query.data ?? EMPTY_PROFILE} />
+  <Card><ProfileForm value={query.data ?? EMPTY_PROFILE} /></Card>
 </LoadingOverlay>
 ```
 
