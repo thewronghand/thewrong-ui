@@ -1,5 +1,11 @@
 # 변경 기록
 
+## 다음 버전
+
+### 새로 생긴 것
+
+- 테마가 쓸 수 있는 값 둘. `Button`과 `IconButton`은 누른 자리를 `--press-x`와 `--press-y`로 적고, `ActionToast`는 닫히는 동안 `closing`이 붙는다. 누른 자리는 테마가 `--motion-track`을 켰을 때만 잰다.
+
 ## 0.20.0
 
 ### 새로 생긴 것

@@ -1,6 +1,7 @@
 import { Loader2 } from "@/components/_shared/icons";
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
+import { markPressPoint } from "@/components/_shared/press-point";
 import { slot } from "@/components/_shared/slot";
 import type { ButtonAppearance, ButtonSize } from "@/components/button";
 import {
@@ -71,6 +72,10 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
       type={type}
       aria-disabled={loading || props["aria-disabled"]}
       aria-busy={loading || undefined}
+      onPointerDown={(event) => {
+        markPressPoint(event);
+        props.onPointerDown?.(event);
+      }}
       onClick={(event) => {
         if (loading) {
           event.preventDefault();

@@ -39,6 +39,38 @@ async function expectGlide(list, picked, expected) {
   expect(await glide(list, picked)).toMatchObject({ on: "1", isGliding: true, ...expected });
 }
 
+describe("누른 자리", () => {
+  const press = async (page, target) => {
+    await target.scrollIntoViewIfNeeded();
+    const { x, y } = await target.boundingBox();
+    await page.mouse.move(x + 7, y + 9);
+    await page.mouse.down();
+    await page.mouse.up();
+    return Promise.all(["--press-x", "--press-y"].map(async (name) => Math.round(parseFloat(await variable(target, name)))));
+  };
+  const targets = (page) => [button(page, "누르기"), page.getByRole("link", { name: "링크 누르기" }), button(page, "아이콘 누르기")];
+
+  it("버튼과 링크 버튼, 아이콘 버튼은 누른 자리를 적는다", async () => {
+    const page = await open({ theme: "moving" });
+    for (const target of targets(page)) expect(await press(page, target)).toEqual([7, 9]);
+  });
+
+  it("쓰지 않는 테마에서는 적지 않는다", async () => {
+    const page = await open();
+    for (const target of targets(page)) expect(await press(page, target)).toEqual([NaN, NaN]);
+  });
+});
+
+it("액션 토스트와 백드롭은 닫히는 동안 closing이 붙는다", async () => {
+  const page = await open();
+  const marks = () => page.locator('[data-ui^="action-toast"][data-closing]').count();
+  await button(page, "묻기").click();
+  await ui(page, "action-toast").waitFor();
+  expect(await marks()).toBe(0);
+  await button(page, "취소").click();
+  await expect.poll(marks).toBe(2);
+});
+
 describe("고른 칸의 자리", () => {
   it("SegmentedControl과 Tabs는 고른 칸의 끝과 옮겨 간 방향을 적고, 크기만 바뀌면 방향을 두고 다시 잰다", async () => {
     const page = await open({ theme: "moving" });

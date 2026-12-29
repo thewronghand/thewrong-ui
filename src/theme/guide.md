@@ -191,7 +191,7 @@ defineTheme({
 
 컴포넌트가 지금 상태를 CSS 변수와 `data-*`로 적어 둔다. 테마는 `var()`로 읽거나 조건으로 고른다. 쓰지 않으면 아무것도 바뀌지 않는다.
 
-`--glide-*`와 `gliding`은 화면을 재야 알 수 있고 목록이 길면 무거워서, `tokens`에 `"--motion-track": "1"`을 적은 테마에서만 붙는다.
+`--glide-*`와 `gliding`, `--press-*`는 화면을 재야 알 수 있고 목록이 길면 무거워서, `tokens`에 `"--motion-track": "1"`을 적은 테마에서만 붙는다.
 
 | 이름표 | 값 | 뜻 |
 |---|---|---|
@@ -207,7 +207,9 @@ defineTheme({
 | `level-meter-segment` | `--segment-index` `tone` | 0부터 세는 순서, 켜지지 않아도 붙는 구간(`normal` `warning` `danger`) |
 | `rating` | `--rating-value` | 보이는 점수. 마우스로 가리킨 점수를 포함한다. `--level-value`처럼 물려주지 않는다 |
 | `rating-star` | `--rating-index` | 0부터 세는 순서. 색을 채운 부분은 `rating-star-fill`이다 |
+| `button` `icon-button` | `--press-x` `--press-y` | 포인터로 마지막에 누른 자리(px). 버튼의 왼쪽 위에서 잰다. 키보드로 누르면 바뀌지 않는다 |
 | `split-pane-handle` | `--split-pane-size` | 칸의 지금 크기(px) |
+| `action-toast` `action-toast-backdrop` | `closing` | 닫히는 동안 |
 | `menu` `select-panel` `popover` `tooltip` | `side` | 실제로 뜬 쪽(`top` `right` `bottom` `left`) |
 | | `closing` | 닫히는 동안. `popover`를 뺀 셋은 여기에 `animation`을 적으면 끝날 때까지 남고, 적지 않은 `select-panel`과 `tooltip`은 바로 사라진다 |
 | `select-panel` `popover` `tooltip` | `--opener-x` `--opener-y` | 패널 안에서 잰, 연 버튼의 가운데(px). `transform-origin`에 쓰면 버튼에서 자라난다 |

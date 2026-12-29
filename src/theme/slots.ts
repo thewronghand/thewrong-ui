@@ -46,8 +46,8 @@ export const SLOTS = {
   "accordion-trigger": { of: "accordion", states: ["expanded"] },
   "accordion-content": { of: "accordion" },
 
-  "action-toast": { of: "action-toast", values: { tone: ["warning", "info", "danger"] } },
-  "action-toast-backdrop": { of: "action-toast" },
+  "action-toast": { of: "action-toast", values: { tone: ["warning", "info", "danger"] }, states: ["closing"] },
+  "action-toast-backdrop": { of: "action-toast", states: ["closing"] },
   "action-toast-close": { of: "action-toast" },
 
   alert: { of: "alert", values: { color: ["neutral", "success", "warning", "error", "info"] }, open: "color" },

@@ -397,7 +397,7 @@ function ActionToastView({
       {backdrop &&
         createPortal(
           <ThemedPortalContent><motion.div
-            {...slot("action-toast-backdrop")}
+            {...slot("action-toast-backdrop", { closing: !toastInstance.visible })}
             initial={isStill ? false : { opacity: 0 }}
             animate={{ opacity: toastInstance.visible ? 1 : 0 }}
             transition={{ duration: seconds(0.18) }}
@@ -419,7 +419,7 @@ function ActionToastView({
       */}
       <motion.div
         ref={setSheet}
-        {...slot("action-toast", { tone })}
+        {...slot("action-toast", { tone, closing: !toastInstance.visible })}
         initial={isStill ? false : { opacity: 0, scale: 0.98 }}
         animate={
           toastInstance.visible
