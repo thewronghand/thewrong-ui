@@ -202,26 +202,25 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
       expect(name === "warm" ? red - blue : blue - red, "채움의 색").toBeGreaterThan(30);
     }
 
-    const button = inBubble("버튼", "button");
-    expect(await readContrast(page, button), "버튼").toBeGreaterThan(4.5);
-    await button.hover();
-    expect(await readContrast(page, button), "가리킨 버튼").toBeGreaterThan(4.5);
-    await page.mouse.down();
-    expect(await readContrast(page, button), "누른 버튼").toBeGreaterThan(4.5);
-    await page.mouse.up();
-    await page.mouse.move(1990, 2690);
-
+    // 마우스를 쓴 뒤에는 Firefox와 WebKit이 포커스 링을 그리지 않으므로 링부터 잰다.
     await page.keyboard.press("Shift");
-    await button.focus();
-    const resting = await shoot(page, button, 0);
-    await page.keyboard.down("Space");
-    expect(countChanged(resting, await shoot(page, button, 0), isSeen), "키보드로 누름").toBeGreaterThan(resting.width * resting.height / 2);
-    await page.keyboard.up("Space");
     for (const part of ["투명 버튼", "고른 줄"]) {
       const before = await shoot(page, inBubble(part));
       await inBubble(part, "button").focus();
       expect(countChanged(before, await shoot(page, inBubble(part)), (one, other) => contrast(one, other) > 3), `${part}의 포커스`).toBeGreaterThan(90);
     }
+
+    const button = inBubble("버튼", "button");
+    const resting = await shoot(page, button, 0);
+    expect(await readContrast(page, button), "버튼").toBeGreaterThan(4.5);
+    await button.hover();
+    expect(await readContrast(page, button), "가리킨 버튼").toBeGreaterThan(4.5);
+    await page.mouse.down();
+    expect(await readContrast(page, button), "누른 버튼").toBeGreaterThan(4.5);
+    // 키보드와 터치는 가리키지 않고 누르므로, 누른 색은 평소 색과도 달라야 한다.
+    expect(countChanged(resting, await shoot(page, button, 0), isSeen), "평소와 누름").toBeGreaterThan(resting.width * resting.height / 2);
+    await page.mouse.up();
+    await page.mouse.move(1990, 2690);
 
     await page.getByRole("button", { name: "알리기" }).click();
     expect(await readContrast(page, page.locator('[data-ui="toast"] [data-part="primary 링크"]')), "토스트").toBeGreaterThan(4.5);
