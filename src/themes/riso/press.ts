@@ -9,6 +9,7 @@ const LINED = `${BUTTON}[data-appearance="outlined"]`;
 const OFF = ':is(:disabled, [aria-disabled="true"], [data-pending])';
 const ON = ':not(:disabled, [aria-disabled="true"], [data-pending])';
 const SOFT = ':is([data-variant="secondary"], [data-variant="tertiary"])';
+const CLEAR = `${BUTTON}[data-appearance="transparent"][data-variant="tertiary"]${ON}`;
 const DANGER = '[data-variant="danger"]';
 export const CARD = `:is(${ui("card")}[data-interactive], ${ui("file-input")}:not([data-disabled]))`;
 const PRESSED = `:is(${FACED}${ON}, ${CARD})`;
@@ -61,6 +62,9 @@ ${CARD}:theme { --riso-most: 0.43; }
 ${FACED}:theme { --riso-most: 1; }
 ${ui("file-input")}:not([data-disabled], [data-invalid]):is(:hover, [data-dragging]):theme { border-color: var(--riso-over); }
 ${ui("file-input")}[data-dragging]:theme { --riso-near: 0.55; --riso-lens: 900px; }
+/* 옅은 면과 색이 같아 올린 것이 안 보이지 않게, 바탕에 파랑을 옅게 섞는다. */
+@media (hover: hover) { ${CLEAR}:hover:theme { background: color-mix(in srgb, var(--riso-blue) 14%, transparent); } }
+${CLEAR}:active:theme { background: color-mix(in srgb, var(--riso-blue) 24%, transparent); }
 /* 채우지 않은 아이콘 버튼은 그대로 두고, 채운 것은 버튼과 같은 색으로 한다. */
 ${ui("icon-button")}[data-appearance="filled"]${SOFT}:not(:disabled):theme { background: var(--riso-pale); color: var(--riso-text); }
 ${ui("icon-button")}[data-appearance="filled"]${SOFT}:not(:disabled):active:theme { background: color-mix(in srgb, var(--riso-pink) 30%, var(--riso-pale)); }
