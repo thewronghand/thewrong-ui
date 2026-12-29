@@ -26,13 +26,15 @@ import { ToggleButton } from "@/components/toggle-button";
 import { Tooltip } from "@/components/tooltip";
 import "@/styles/index.css";
 import { buildThemeCss, defineTheme, type ThemeInput } from "@/theme";
-import { jelly } from "@/themes";
+import { jelly, paper } from "@/themes";
 
 import { APPEARANCES, BARE, BOXES, BUTTONS, LARGE, MARKS, nothing, PAIR, part, SMALL, VARIANTS } from "./theme-parts";
 
 const root = document.documentElement;
-root.dataset.theme = "jelly";
-/** 앱이 젤리를 이어받아 색을 바꾼 테마. `?extend=<이름>`으로 연다. 이름은 젤리와 같게 두어 같은 자리에 붙인다. */
+/** 글을 담는 면은 종이 테마에서도 잰다. `?theme=paper`로 연다. */
+const base = new URLSearchParams(location.search).get("theme") === "paper" ? paper : jelly;
+root.dataset.theme = base.name;
+/** 앱이 테마를 이어받아 색을 바꾼 것. `?extend=<이름>`으로 연다. 이름은 원본과 같게 두어 같은 자리에 붙인다. */
 const EXTENDED: Record<string, Partial<ThemeInput>> = {
   light: { accent: "#8ecae6" },
   middle: { accent: "#0ea5e9" },
@@ -40,14 +42,16 @@ const EXTENDED: Record<string, Partial<ThemeInput>> = {
   deep: { accent: "#2563eb" },
   violet: { accent: "#7c3aed" },
   neutral: { neutral: "#7a8b99" },
-  both: { accent: "#8ecae6", neutral: "#7a8b99", tokens: { "--color-bg-tooltip": ["var(--color-primary)", "#23485a"] } },
+  both: { accent: "#8ecae6", neutral: "#7a8b99", tokens: { "--color-bg-tooltip": ["var(--jelly-speech, var(--color-primary))", "#23485a"] } },
   tooltip: { tokens: { "--color-bg-tooltip": "#1f2937", "--color-fg-tooltip": "#ffffff" } },
+  face: { accent: "#2563eb", tokens: { "--color-bg-tooltip": ["var(--color-primary)", "#23485a"] } },
+  text: { accent: "#2563eb", tokens: { "--color-fg-tooltip": "#ffffff" } },
 };
 const extended = EXTENDED[new URLSearchParams(location.search).get("extend") ?? ""];
 /** 테마의 CSS는 첫 화면보다 늦게 올 수 있다. `?late`로 열면 테스트가 넣을 때까지 없다. */
 const addTheme = () => {
   const style = document.createElement("style");
-  style.textContent = buildThemeCss(extended ? defineTheme({ name: "jelly", extends: jelly, ...extended }) : jelly).css;
+  style.textContent = buildThemeCss(extended ? defineTheme({ name: base.name, extends: base, ...extended }) : base).css;
   document.head.append(style);
 };
 if (location.search === "?late") Object.assign(window, { addTheme });
@@ -82,8 +86,8 @@ createRoot(document.getElementById("root")!).render(
     <Case name="칸 고름"><SegmentedControl aria-label="칸" options={PAIR} value="a" onValueChange={nothing} /></Case>
     <Case name="칸 고름 비활성"><SegmentedControl aria-label="비활성 칸" options={[{ ...PAIR[0]!, disabled: true }, PAIR[1]!]} value="a" onValueChange={nothing} /></Case>
     <Case name="탭"><Tabs defaultValue="b" items={PAIR.map((item) => ({ ...item, content: null }))} /></Case>
-    <Case name="분홍 버튼"><Button trailingIcon={SMALL} style={{ height: "auto" }}>저장</Button></Case>
-    <Case name="분홍 토글"><ToggleButton pressed style={{ height: "auto" }}>{SMALL}</ToggleButton></Case>
+    <Case name="분홍 버튼" width={320}><Button trailingIcon={SMALL} style={{ height: "auto" }}>저장</Button></Case>
+    <Case name="분홍 토글" width={320}><ToggleButton pressed style={{ height: "auto" }}>{SMALL}</ToggleButton></Case>
     <Case name="물음표"><InfoTooltip content={<>{SMALL}{BARE}{MARKS}</>} /></Case>
     <Case name="토스트"><Button onClick={() => toast.success(<>{SMALL}{BARE}{MARKS}</>, { duration: Infinity })}>알리기</Button></Case>
     <Case name="오류 토스트"><Button onClick={() => toast.error(<>{BARE}{MARKS}</>, { duration: Infinity })}>망치기</Button></Case>

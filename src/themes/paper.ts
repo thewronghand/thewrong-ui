@@ -17,9 +17,16 @@ const RED: Pair = ["#cf2e24", "#ff9d92"];
 const PEN: Pair = ["#23429b", "#f3dc7c"];
 /** 형광펜. 다크에서는 노란 분필을 뉘어 옅게 칠한다. */
 const MARKER: Pair = ["#ffe95c", "#5d6a3c"];
+/** 다크에서 노란 분필을 옅게 문지른 바탕. 빨강을 비롯한 상태 색 글자가 놓이므로 이보다 밝히면 대비가 모자란다. */
+const RUBBED = "#404b24";
 const OFF: Pair = ["#a8a496", "#6d8579"];
-/** 포스트잇은 두 모드 모두 노랗다. */
-const NOTE = { paper: "#ffec8a", ink: "#2b2a22", muted: "#6a6136" };
+/** 포스트잇. 안에 무엇이든 놓이므로, 다크에서는 분필로 적은 글이 읽히도록 노란 분필을 뉘어 칠한 자리로 둔다. */
+const NOTE: Record<"paper" | "ink" | "muted" | "edge", Pair> = {
+  paper: ["#ffec8a", RUBBED],
+  ink: ["#2b2a22", INK[1]],
+  muted: ["#6a6136", "#d0dbd1"],
+  edge: ["0 0 #0000", `inset 0 0 0 1px ${MARKER[1]}`],
+};
 
 const HAND = '"Nanum Pen Script", var(--font-body)';
 
@@ -50,7 +57,7 @@ const CIRCLED = fullSize(both((mode) => stretchedDrawn(mode, stroke(RED[mode], 2
  */
 const HIGHLIGHTED = fullSize([
   stretchedDrawn(0, `<path fill="${MARKER[0]}" d="M.8 13L99.4 7L99 60L99.6 91L.4 95L1 45z"/>`, "marker"),
-  svgUrl(`<svg xmlns="http://www.w3.org/2000/svg"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="#404b24" d="M.8 6L99.4 4L99 60L99.6 91L.4 93L1 45z"/></svg>${drawn(1, `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${stroke(PEN[1], 2.2, "M1 92C30 90 66 93 99 90")}</svg>`)}</svg>`),
+  svgUrl(`<svg xmlns="http://www.w3.org/2000/svg"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="${RUBBED}" d="M.8 6L99.4 4L99 60L99.6 91L.4 93L1 45z"/></svg>${drawn(1, `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${stroke(PEN[1], 2.2, "M1 92C30 90 66 93 99 90")}</svg>`)}</svg>`),
 ]);
 
 /**
@@ -141,6 +148,9 @@ const LYING: Pair = ["0 1px 1px #26251f1a, 0 4px 8px -4px #26251f33", "0 1px 1px
  */
 const COVER_EDGE = both((mode) => `0 0 0 2px ${SHEET[mode]}, 0 -3px 0 2px ${SHEET[mode]}, inset 0 0 6px 2px ${SHEET[mode]}`);
 const SHEET_OF_PAPER: StyleRule = { ...FRAME, boxShadow: DROP };
+
+/** 툴팁의 바탕 안쪽에 두른 빨간 줄. */
+const TAG_EDGE = both((mode) => `inset 0 0 0 2px var(--color-bg-tooltip), inset 0 0 0 3px ${RED[mode]}, 0 2px 6px #00000033`);
 
 /** 서식의 가는 칸. */
 const LINE = edge(1.7);
@@ -261,8 +271,8 @@ export const paper = defineTheme({
     "--color-fg-default": INK,
     "--color-fg-muted": ["#57544a", "#d0dbd1"],
     "--color-fg-subtle": ["#605d53", "#b3c4b8"],
-    "--color-bg-tooltip": ["#ffffff", "#f7f5ea"],
-    "--color-fg-tooltip": ["#26251f", "#26251f"],
+    "--color-bg-tooltip": ["#ffffff", "#14251e"],
+    "--color-fg-tooltip": INK,
     "--color-bg-toast": "#23392f",
     "--color-fg-toast": "#eef1e6",
     "--shadow-control-src": "0 0 #0000",
@@ -343,9 +353,9 @@ export const paper = defineTheme({
         "--color-fg-toast": NOTE.ink,
         "--color-fg-toast-muted": NOTE.muted,
         "--color-fg-toast-hover": NOTE.ink,
-        "--color-toast-tone-success": "#2c7a3f",
-        "--color-toast-tone-danger": "#b3261c",
-        "--color-toast-tone-info": "#1f6f93",
+        "--color-toast-tone-success": ["#2c7a3f", "#a5dc9a"],
+        "--color-toast-tone-danger": ["#b3261c", RED[1]],
+        "--color-toast-tone-info": ["#1f6f93", "#a4d4ee"],
         backgroundImage: "linear-gradient(#0000000f, transparent 14px)",
         width: "fit-content",
         minWidth: "min(240px, calc(100vw - 32px))",
@@ -353,12 +363,12 @@ export const paper = defineTheme({
         marginInline: "auto",
         paddingBlock: "18px",
         rotate: "-1.5deg",
-        boxShadow: "0 1px 1px #00000026, 2px 10px 14px -4px #0000004d",
+        boxShadow: both((mode) => `${NOTE.edge[mode]}, 0 1px 1px #00000026, 2px 10px 14px -4px #0000004d`),
       },
     },
     "toast-message": { base: { fontFamily: HAND, fontSize: "21px", lineHeight: "1.1" } },
-    tooltip: { base: { boxShadow: "inset 0 0 0 2px var(--color-bg-tooltip), inset 0 0 0 3px #cf2e24, 0 2px 6px #00000033", padding: "6px 10px" } },
-    "info-tooltip-content": { base: { boxShadow: "inset 0 0 0 2px var(--color-bg-tooltip), inset 0 0 0 3px #cf2e24, 0 2px 6px #00000033" } },
+    tooltip: { base: { boxShadow: TAG_EDGE, padding: "6px 10px" } },
+    "info-tooltip-content": { base: { boxShadow: TAG_EDGE } },
 
     modal: { base: { ...SHEET_OF_PAPER, "::before": STAPLE } },
     drawer: { base: { borderLeft: inkLine("1.5px solid"), ...frame(INK, 1.7, "left") } },
@@ -406,7 +416,7 @@ export const paper = defineTheme({
     // 네모로 겹치면 옆 칸이 글자와 테두리를 가린다. 겹친 만큼 띄워 나란히 놓는다.
     "avatar-group": { base: { gap: "12px" } },
     "chat-bubble": {
-      "side:sent": { backgroundColor: NOTE.paper, color: NOTE.ink, borderRadius: "0", boxShadow: "1px 4px 6px -2px #00000040" },
+      "side:sent": { backgroundColor: NOTE.paper, color: NOTE.ink, borderRadius: "0", boxShadow: both((mode) => `${NOTE.edge[mode]}, 1px 4px 6px -2px #00000040`) },
       "side:received": { backgroundColor: SHEET, border: inkLine("1px solid"), ...frame(INK, 1.4), borderRadius: "0" },
       plain: { border: "0", borderImage: "none", backgroundColor: "transparent" },
     },

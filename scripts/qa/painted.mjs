@@ -15,8 +15,8 @@ export const countChanged = (before, after, isChanged) => Array.from({ length: b
 export const isSeen = (before, after) => Math.max(...before.map((value, channel) => Math.abs(value - after[channel]))) >= 5;
 
 /** 글자와 바탕의 대비. 가장 넓은 색을 바탕으로, 그것과 가장 뚜렷하게 갈리는 색을 글자로 본다. 둥근 모서리 밖은 재지 않도록 가운데만 읽는다. */
-export async function readContrast(page, text) {
-  const shot = await shoot(page, text, 0);
+export const readContrast = async (page, text) => contrastIn(await shoot(page, text, 0));
+export function contrastIn(shot) {
   const isInside = (index) => { const [x, y] = [index % shot.width, Math.floor(index / shot.width)]; return Math.min(x, shot.width - 1 - x) >= shot.width * 0.1 && Math.min(y, shot.height - 1 - y) >= shot.height * 0.1; };
   const colors = Array.from({ length: shot.width * shot.height }, (_, index) => index).filter(isInside).map((index) => pixel(shot, index));
   const counts = Map.groupBy(colors, String);
