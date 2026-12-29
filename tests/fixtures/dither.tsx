@@ -34,9 +34,11 @@ import { Slider } from "@/components/slider";
 import { Skeleton } from "@/components/skeleton";
 import { SpeedDial } from "@/components/speed-dial";
 import { StatusText } from "@/components/status-text";
+import { SplitPane } from "@/components/split-pane";
 import { Switch } from "@/components/switch";
 import { Table } from "@/components/table";
 import { TagInput } from "@/components/tag-input";
+import { Textarea } from "@/components/textarea";
 import { ThemeScope } from "@/components/theme-scope";
 import { toast, ToastProvider } from "@/components/toast";
 import { ToggleButton } from "@/components/toggle-button";
@@ -226,6 +228,15 @@ function Page() {
   );
 }
 
+/** 그림자가 있는 작은 것과 여러 스크롤 영역. `?long=1`로 연다. */
+const Long = () => (
+  <div style={{ display: "grid", gap: 24, width: 600, padding: 24 }}>
+    <BarChart aria-label="판매" data={[{ month: "1월", count: 4 }, { month: "2월", count: 6 }]} category="month" series={[{ key: "count", label: "사진" }]} height={160} />
+    <div style={{ display: "flex", height: 200 }}><ChatMessageList>{Array.from({ length: 20 }, (_, index) => <ChatMessage key={index}>안녕</ChatMessage>)}</ChatMessageList></div>
+    <Textarea aria-label="소개" defaultValue={"줄\n".repeat(60)} />
+    <div style={{ height: 160 }}><SplitPane panel={<div style={{ height: 2000 }} />} defaultPanelSize={200}><div style={{ height: 2000 }} /></SplitPane></div>
+  </div>
+);
 /** 앱의 틀과 그 위에 뜨는 것. `?shell=1`로 연다. 메뉴 버튼은 좁은 화면에서만 있다. */
 const Shell = () => (
   <AppShell navigationLabel="메뉴" sidebar={<p>사진</p>}>
@@ -242,7 +253,7 @@ createRoot(document.getElementById("root")!).render(
   <div data-ready="" className="bg-bg-page text-fg-default" style={{ minHeight: "100vh" }}>
     {/* 폭이 정해진 툴팁에서도 늘어놓은 것이 모두 면 위에 놓이게 한다. */}
     {face !== undefined && <style>{'[data-ui*="tooltip"] { width: auto !important; max-width: none !important; }'}</style>}
-    {face ? <div data-face="" style={{ padding: 24, width: "fit-content" }}>{face()}</div> : params.has("shell") ? <Shell /> : <Page />}
+    {face ? <div data-face="" style={{ padding: 24, width: "fit-content" }}>{face()}</div> : params.has("shell") ? <Shell /> : params.has("long") ? <Long /> : <Page />}
     <ToastProvider />
   </div>,
 );

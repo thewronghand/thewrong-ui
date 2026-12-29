@@ -1,25 +1,28 @@
-import { alsoWatch, any, cells, SCOPE, TRAIL, ui, WATCH, WATCH_PAGE } from "./motion";
+import { alsoWatch, APP_TRAIL, cells, SCOPE, TRAIL, ui, WATCH, WATCH_PAGE, type Place } from "./motion";
 
 /**
  * 스크롤 막대. 멈춰 있으면 각진 막대(`--scrollbar-radius`)이고, 스크롤하면 지나온 쪽 끝이 성겨졌다가 슬라이더의 채움처럼 늦게 따라 찬다.
  *
- * 스크롤한 자리(`now`)와 그것을 늦게 따라오는 값(`late`)의 차이가 빠르기다. 전환은 물려받은 값이 바뀔 때만 걸리므로 자리는 부모가 재고 스크롤하는 요소가 물려받는다.
+ * 스크롤한 자리(`scrolled`)와 그것을 늦게 따라오는 값(`lagged`)의 차이가 빠르기다. 전환은 물려받은 값이 바뀔 때만 걸리므로 자리는 부모가 재고 스크롤하는 요소가 물려받는다.
  */
 
 /** 흩어지는 끝의 길이(칸). */
 const TAIL = 5;
-/** 네모로만 두는 것. 여는 움직임이 있는 창이 스스로 스크롤하는 것, 낮은 여러 줄 입력칸, 폭의 전환이 있는 `SplitPane`의 곁 칸이다. */
-const STILL = `:not([class*="ui-motion-"], ${any("picker-panel", "search-box-panel", "textarea", "split-pane-panel")})`;
-/** 한 부모 안에서 이름이 겹치면 브라우저가 둘 다 재지 않는다. 나란한 둘째부터와 다른 스크롤 영역 바로 안의 것은 이름을 내놓지 않는다. */
-const FIRST = `:not(.ui-scrollbar${STILL} ~ *, .ui-scrollbar > *)`;
+const BOXES = ".ui-scrollbar";
 /** 자리를 재는 부모와 스크롤하는 요소는 바로 안쪽 자식까지 프레임마다 다시 계산된다. 줄이 바로 들어 있는 긴 목록이 느려지지 않게, 자식이 많으면 네모로만 둔다. */
 const LIGHT = ":not(:has(> :nth-child(41)))";
-const BOX = `:theme:where(.ui-scrollbar${STILL}${FIRST}${LIGHT})`;
-const holder = (light = "") => `:theme:where(:not(html, html.ui-scrollbar > body, .ui-scrollbar)${light}:has(> .ui-scrollbar))`;
+const within = (selector: string) => `:theme:where(${selector})`;
+const boxes = (where = "*") => within(`${BOXES}:is(${where})${LIGHT}`);
+const BOX = boxes();
+const HOLDER = `:not(html, ${BOXES}):has(> ${BOXES})`;
+/** 폭의 전환이 있어 막대의 전환을 함께 적는다. */
+const PANE = ui("split-pane-panel");
 const NAVIGATION = ui("app-shell-navigation");
 /** 페이지 전체의 막대는 body에 적은 모양을 쓴다. */
-const PAGE = ":theme:where(html.ui-scrollbar)";
-const BODY = `:theme:where(html.ui-scrollbar > body${LIGHT})`;
+const PAGE = within(`html${BOXES}`);
+const BODY = within(`html${BOXES} > body${LIGHT}`);
+/** 부모가 잰 자리를 물려받아 따라간다. */
+const follow = (place: Place) => `${place === "page" ? "" : `scroll-timeline: --dither-${place}; `}--dither-${place}: inherit; --dither-scrolled: var(--dither-${place}); --dither-lagged: var(--dither-${place});`;
 
 const THUMB = "::-webkit-scrollbar-thumb";
 const RATE = "var(--dither-scrolled) - var(--dither-lagged)";
@@ -50,14 +53,19 @@ export const SCROLL_MOTION = `
   ${BODY}${THUMB} { background: var(--scrollbar-thumb, var(--color-icon-secondary)); }
   ${BODY}${THUMB}:horizontal { min-width: 24px; }
   @layer theme {
-    /* 스크롤하는 요소가 아닌 자식까지 물려받지 않게 끊는다. 부모에 \`:has()\`를 붙여 그 자식만 고르면, Chromium이 요소를 하나 넣을 때마다 화면 전체를 다시 계산한다. */
-    :theme { --dither-scrolled: initial; }
-    ${holder()} { ${SCOPE} }
-    ${holder(LIGHT)} { ${WATCH} }
+    /* 스크롤하는 요소가 아닌 자식과 안쪽의 다른 테마까지 물려받지 않게 끊는다. 부모에 \`:has()\`를 붙여 그 자식만 고르면, Chromium이 요소를 하나 넣을 때마다 화면 전체를 다시 계산한다. */
+    :theme, :theme > :where([data-theme]) { --dither-first: initial; --dither-next: initial; }
+    ${within(HOLDER)} { ${SCOPE} }
+    ${within(`${HOLDER}${LIGHT}`)} { ${WATCH} }
     ${PAGE} { ${WATCH_PAGE} }
-    ${BOX} { scroll-timeline: --dither-scroll; }
-    ${BOX}, ${BODY} { --dither-scrolled: inherit; --dither-lagged: var(--dither-scrolled); transition: ${TRAIL}; }
+    ${BOX} { ${follow("first")} }
+    ${boxes(`${BOXES} ~ *`)} { ${follow("next")} }
+    /* 이름이 남지 않은 자리(나란한 셋째부터, 다른 스크롤 영역 바로 안). 다른 막대까지 멈추지 않게 재지 않는다. */
+    ${boxes(`${BOXES} ~ ${BOXES} ~ *, ${BOXES} > *`)} { scroll-timeline: none; --dither-scrolled: 0; --dither-lagged: 0; }
+    ${BODY} { ${follow("page")} }
+    ${BOX}, ${BODY} { transition: ${APP_TRAIL}; }
   }
+  ${PANE}[class*="transition"]:theme { transition: width var(--duration-fast) var(--ease-control), height var(--duration-fast) var(--ease-control), ${TRAIL}; }
   ${NAVIGATION}:theme { ${alsoWatch("ui-slide-in calc(220ms * var(--motion-scale)) var(--ease-control)")} }
   ${NAVIGATION}[data-closing]:theme { ${alsoWatch("ui-slide-out calc(180ms * var(--motion-scale)) var(--ease-control) forwards")} }
   ${thumbs()} {

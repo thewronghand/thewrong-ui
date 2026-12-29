@@ -74,20 +74,47 @@ describe.skipIf(engine === "firefox")("디더링의 스크롤 막대", () => {
 
   it("줄이 바로 들어 있는 긴 목록에서는 줄마다 다시 계산하지 않게 흩지 않는다", () => withBox((page) => stays(page, "#box"), { rows: ROWS(120) }));
 
-  it("한 부모 안에 나란하거나 스크롤 영역 바로 안에 있는 둘째 막대가 첫째를 멈추지 않는다", () => withBox(async (page) => {
-    await addBoxes(page, "#holder", "next");
+  it("나란한 둘은 저마다 움직이고, 셋째와 스크롤 영역 바로 안의 것은 다른 것을 멈추지 않는다", () => withBox(async (page) => {
+    await addBoxes(page, "#holder", "next", "third");
     await addBoxes(page, "#box", "inner");
     await page.waitForTimeout(300);
-    await moves(page, "#box", ["#next", "#inner"]);
-    await stays(page, "#next");
+    await moves(page, "#box", ["#next", "#third", "#inner"]);
+    await moves(page, "#next", ["#box", "#third", "#inner"]);
+    await stays(page, "#third");
     await stays(page, "#inner");
   }));
 
-  it("`SplitPane`의 곁 칸이 앞에 있어도 가운데 칸의 막대는 움직인다", () => withBox(async (page) => {
-    await page.evaluate(() => document.querySelector("#box").insertAdjacentHTML("beforebegin", '<div data-ui="split-pane-panel" id="side" class="ui-scrollbar" style="height: 100px; overflow: auto"><div style="height: 2000px"></div></div>'));
+  it.each(["menu", "suggestion-panel", "picker-panel", "search-box-panel"])("스스로 스크롤하는 창인 %s도 같다", (name) => withBox(async (page) => {
+    await page.evaluate((ui) => { const box = document.querySelector("#box"); box.dataset.ui = ui; box.classList.add("ui-motion-pop"); }, name);
+    await page.waitForTimeout(900);
+    await moves(page);
+  }));
+
+  it("여러 줄 입력칸과 `SplitPane`의 두 칸도 같고, 곁 칸의 폭은 그대로 매끄럽게 바뀐다", () => withBox(async (page) => {
+    await moves(page, "textarea");
+    const panes = ["main", "panel"].map((name) => `[data-ui="split-pane-${name}"]`);
+    for (const [index, pane] of panes.entries()) await moves(page, pane, [panes[1 - index]]);
+    expect(await page.evaluate((pane) => getComputedStyle(document.querySelector(pane)).transitionProperty, panes[1])).toContain("width, height");
+  }, { query: "long=1" }));
+
+  it("페이지 전체의 막대를 켜도 body 바로 안의 상자는 제 스크롤만 따른다", () => withBox(async (page) => {
+    await page.evaluate(() => { document.documentElement.classList.add("ui-scrollbar"); document.body.style.minHeight = "4000px"; });
+    await addBoxes(page, "body", "direct");
     await page.waitForTimeout(300);
-    await moves(page, "#box", ["#side"]);
-    await stays(page, "#side");
+    await page.evaluate(() => window.scrollTo({ top: 1500, behavior: "instant" }));
+    await expect.poll(() => lag(page, "body"), { interval: 10 }).toBeGreaterThan(50);
+    expect(await lag(page, "#direct")).toBe(0);
+    await expect.poll(() => lag(page, "body")).toBe(0);
+    await moves(page, "#direct", ["body"]);
+  }));
+
+  it("스크롤한 자리가 안에 넣은 다른 테마로 물려지지 않는다", () => withBox(async (page) => {
+    await page.evaluate(() => document.querySelector("#box > div").insertAdjacentHTML("beforebegin", '<div data-theme="paper" id="other"><p>글</p></div>'));
+    await scroll(page);
+    await page.waitForTimeout(100);
+    const read = (name) => page.evaluate((id) => ["first", "next", "scrolled"].map((key) => getComputedStyle(document.querySelector(id)).getPropertyValue(`--dither-${key}`)), name);
+    expect(Number((await read("#box"))[0])).toBeGreaterThan(100);
+    expect(await read("#other")).toEqual(["0", "0", "0"]);
   }));
 
   it("바로 바깥이 스스로 움직이거나 형제가 많은 상자는 멈춰 있고, 그 바깥 막대를 멈추지 않는다", () => withBox(async (page) => {
