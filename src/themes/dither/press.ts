@@ -2,13 +2,9 @@ import { any, cells, FAR, image, NEAR, passing, SPECK, ui } from "./motion";
 
 /** 누르는 것, 도는 고리, 진행률. */
 
-/** 물결과 뭉치 그림의 크기(칸)와 장수. */
-const [WIDE, TALL] = [88, 36];
-const WAVE = 18;
-/** 짧은 버튼에 쓰는 물결의 한 변(칸)과, 짧다고 보는 버튼의 폭. */
-const NEARBY = 26;
-const SHORT = "128px";
-const BLOB = 9;
+/** 물결과 뭉치 그림의 폭, 높이(칸)와 장수. */
+const WAVE = [34, 28, 18] as const;
+const BLOB = [88, 36, 9] as const;
 /** 글자처럼 놓이는 링크 모양에는 면이 없다. */
 const BUTTON = `${any("button", "icon-button")}:not([data-appearance="link"]):theme`;
 const FILLED = `${any("button", "icon-button")}:is([data-variant="primary"], [data-variant="danger"])[data-appearance="filled"]:theme`;
@@ -19,19 +15,18 @@ const [ACCENTED, WARNED] = [kind("secondary", '[data-appearance="filled"]'), kin
 const INKED = `:is(${kind("secondary", OPEN)}, ${kind("tertiary", ':not([data-appearance="link"])')})`;
 
 /** 세로로 이은 장면에서 한 장을 고른 자리. 누른 자리를 모르면 가운데에 둔다. */
-const frame = (count: number, value: string, wide = WIDE, tall = TALL) =>
+const frame = ([wide, tall, count]: readonly [number, number, number], value: string) =>
   `calc(var(--dither-press-x, 50% + ${cells(wide / 2)}) - ${cells(wide / 2)}) calc(var(--dither-press-y, 50% + ${cells((count * tall) / 2)}) - ${cells(tall / 2)} - ${cells(tall)} * round(down, ${value} * ${count - 1}, 1))`;
-/** 비어 있는 장에서는 그림을 접는다. 높은 버튼에서 위아래 장이 비치지 않는다. 버튼의 폭(100%)에 따라 접기도 한다. */
-const sheet = (isShown: string, width = cells(WIDE)) => `calc(${width} * min(1, 9999 * ${isShown})) auto`;
-const fits = (room: string, wide: number) => `clamp(0px, (${room}) * 9999, ${cells(wide)})`;
+/** 비어 있는 장에서는 그림을 접는다. 높은 버튼에서 위아래 장이 비치지 않는다. */
+const sheet = ([wide]: readonly number[], isShown: string) => `calc(${cells(wide)} * round(up, ${isShown}, 1)) auto`;
 
 export const PRESS = `
 ${BUTTON} {
   --dither-lit: 0; --dither-grip: 0; --dither-ring: 1; --dither-rise: 80%;
   --dither-press-x: round(var(--press-x), ${cells(1)}); --dither-press-y: round(var(--press-y), ${cells(1)});
   image-rendering: pixelated; background-repeat: no-repeat; background-origin: border-box;
-  background-position: ${frame(WAVE, "var(--dither-ring)")}, ${frame(WAVE, "var(--dither-ring)", NEARBY, NEARBY)}, ${frame(BLOB, "var(--dither-grip)")}, 0 100%, 0 100%;
-  background-size: ${sheet("(1 - var(--dither-ring))", fits(`100% - ${SHORT}`, WIDE))}, ${sheet("(1 - var(--dither-ring))", fits(`${SHORT} - 100%`, NEARBY))}, ${sheet("var(--dither-grip)")}, 100% round(down, calc(var(--dither-lit) * var(--dither-rise)), ${cells(1)}), 100% calc(100% + ${cells(6)});
+  background-position: ${frame(WAVE, "var(--dither-ring)")}, ${frame(BLOB, "var(--dither-grip)")}, 0 100%, 0 100%;
+  background-size: ${sheet(WAVE, "(1 - var(--dither-ring))")}, ${sheet(BLOB, "var(--dither-grip)")}, 100% round(down, calc(var(--dither-lit) * var(--dither-rise)), ${cells(1)}), 100% calc(100% + ${cells(6)});
   transition: none;
 }
 ${BUTTON.replace(":theme", ":focus-visible:theme")} { --dither-press-x: initial; --dither-press-y: initial; }

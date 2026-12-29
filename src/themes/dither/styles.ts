@@ -11,12 +11,12 @@ const SQUARE = { base: { borderRadius: "0" } };
 const PANEL = { base: { borderRadius: "0", boxShadow: "0 12px 32px -12px #1a102b52" } };
 const SURFACE = "var(--color-bg-surface)";
 
-/** 놓으면 지나가는 물결(긴 버튼과 짧은 버튼)과 손끝에 모이는 칸이 얼룩 위에 놓인다. */
-const PRESS = ["wave", "wave-near", "blob"];
+/** 놓으면 퍼지는 물결과 손끝에 모이는 칸이 얼룩 위에 놓인다. */
+const PRESS = ["wave", "blob"];
 const PLAIN_FACE = { backgroundImage: pair(...PRESS, "hover") };
 const STAINED = { backgroundImage: pair(...PRESS, "lift", "rest") };
 /** 어두운 화면의 주 버튼은 면이 밝고 글자가 어두워, 뭉친 칸이 짙으면 글자가 묻힌다. */
-const BRIGHT = { backgroundImage: [STAINED.backgroundImage[0], pair("wave", "wave-near", "blob-soft", "lift", "rest")[1]] as [string, string] };
+const BRIGHT = { backgroundImage: [STAINED.backgroundImage[0], pair("wave", "blob-soft", "lift", "rest")[1]] as [string, string] };
 /** 기다리는 동안에는 컴포넌트가 색을 흐리게 하지만, 놓자마자 기다리기 시작해도 물결은 끝까지 지나가게 그림을 남긴다. */
 const button = <Waiting extends string>(waiting: Waiting) => {
   const face = <Selector extends string>(selector: Selector, rule: StyleRule) => ({ [selector]: rule, [`${selector} ${waiting}`]: { backgroundImage: rule.backgroundImage } }) as Record<Selector | `${Selector} ${Waiting}`, StyleRule>;

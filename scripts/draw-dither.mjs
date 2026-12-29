@@ -167,29 +167,22 @@ const graze = (color, strength) => still(GLOW.map((alpha) => color + Math.round(
 const PILL = [0.8, 0.45, 0.05, 0.2, 0.6, 1, 0.95, 0.65, 0.25, 0, 0.4, 0.75];
 const pill = scenes(6, 2, STILL + 1, black(...GLOW), (x, y, step) => glow(PILL[y * 6 + x], (step / STILL) * 1.1));
 
-const WAVE = { width: 88, height: 36, frames: 18 };
-const BLOB = 9;
-const far = (x, y) => Math.hypot(x + 0.5 - WAVE.width / 2, y + 0.5 - WAVE.height / 2);
-/** 놓은 자리에서 바깥으로 지나가는 물결. 멀어질수록 성겨진다. */
-const SPARKS = ["#00000000", "#b69ae2ff", "#f2ab8cff", "#d4658cff"];
-const wave = scenes(WAVE.width, WAVE.height, WAVE.frames, SPARKS, (x, y, frame) => {
-  if (frame === 0 || frame === WAVE.frames - 1) return 0;
-  const t = frame / (WAVE.frames - 1);
-  const place = (1 + 46 * (1 - (1 - t) ** 1.7) - far(x, y)) / (5 + 9 * t) + (edge(x, y) - 0.5) * 0.7;
+const FRAMES = 18;
+/** 버튼 위에 놓이는 그림의 한가운데에서 떨어진 거리(칸). 한가운데가 누른 자리다. */
+const far = (x, y, [width, height]) => Math.hypot(x + 0.5 - width / 2, y + 0.5 - height / 2);
+/** 놓은 자리에서 천천히 퍼지며 흩어지는 물결. 멀리 보내면 짧은 버튼에서는 두세 장 만에 빠져나가 번쩍이고 만다. */
+const WAVE = [34, 28];
+const wave = scenes(...WAVE, FRAMES, ["#00000000", "#b69ae2ff", "#f2ab8cff", "#d4658cff"], (x, y, frame) => {
+  if (frame === 0 || frame === FRAMES - 1) return 0;
+  const t = frame / (FRAMES - 1);
+  const place = (1.5 + 13 * (1 - (1 - t) ** 1.4) - far(x, y, WAVE)) / (4 + 5 * t) + (edge(x, y) - 0.5) * 0.7;
   if (place < 0 || place > 1 || second(x, y) > 1.15 * (1 - t) ** 0.8) return 0;
   return place < 0.42 ? 1 : place < 0.74 ? 2 : 3;
 });
-/** 짧은 버튼에서는 위의 물결이 두세 장 만에 빠져나가 번쩍이고 만다. 같은 시간 동안 버튼 안에서 천천히 퍼지며 흩어진다. */
-const NEARBY = 26;
-const waveNear = scenes(NEARBY, NEARBY, WAVE.frames, SPARKS, (x, y, frame) => {
-  if (frame === 0 || frame === WAVE.frames - 1) return 0;
-  const t = frame / (WAVE.frames - 1);
-  const place = (1.5 + 13 * (1 - (1 - t) ** 1.4) - Math.hypot(x + 0.5 - NEARBY / 2, y + 0.5 - NEARBY / 2)) / (4 + 5 * t) + (edge(x, y) - 0.5) * 0.7;
-  if (place < 0 || place > 1 || second(x, y) > 1.15 * (1 - t) ** 0.8) return 0;
-  return place < 0.42 ? 1 : place < 0.74 ? 2 : 3;
-});
+const BLOB = [88, 36];
+const STEPS = 9;
 /** 누르고 있는 동안 손끝에 모이는 칸. */
-const press = (color) => scenes(WAVE.width, WAVE.height, BLOB, ["#00000000", color], (x, y, frame) => Number(frame > 0 && edge(x, y) < 1.25 * (1 - far(x, y) / (3 + 17 * (frame / (BLOB - 1))))));
+const press = (color) => scenes(...BLOB, STEPS, ["#00000000", color], (x, y, frame) => Number(frame > 0 && edge(x, y) < 1.25 * (1 - far(x, y, BLOB) / (3 + 17 * (frame / (STEPS - 1))))));
 
 const RING = 36;
 /** 기울어져 도는 고리. 진하기 네 단계만 다른 마스크다. */
@@ -229,7 +222,7 @@ const EDGES = {
 };
 const SCENES = {
   still: still(black(...GLOW)), grazeLight: graze(LIGHT, 0.1), grazeDark: graze(DARK, 0.13), grazeDanger: graze("#d64533", 0.14),
-  pill, wave, waveNear, blob: press("#0a122047"), blobSoft: press("#0a12202e"), ringSmall: ring(9), ringMedium: ring(12), ringLarge: ring(26),
+  pill, wave, blob: press("#0a122047"), blobSoft: press("#0a12202e"), ringSmall: ring(9), ringMedium: ring(12), ringLarge: ring(26),
   dots: scenes(TILE, TILE, 1, ["#00000000", "#000000ff"], (x, y) => Number(tile(x, y) < 0.4)),
   speckLight: scenes(WIDE, TALL, 1, ["#00000000", `${DEEP}26`], (x, y) => Number(second(x, y) < 0.32)),
   speckDark: scenes(WIDE, TALL, 1, ["#00000000", "#efe9f733"], (x, y) => Number(second(x, y) < 0.32)),
