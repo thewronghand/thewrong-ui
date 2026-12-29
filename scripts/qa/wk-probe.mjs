@@ -1,38 +1,45 @@
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, readdirSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { startFixtureBrowser } from "./fixture-browser.mjs";
+import { PNG } from "pngjs";
 const fixture = await startFixtureBrowser();
 console.log("버전", fixture.browser.version());
-const open = async (css = "", query = "") => { const page = await fixture.browser.newPage({ viewport: { width: 1200, height: 1100 } }); await page.goto(`${fixture.base}tests/fixtures/dither.html?${query}`); await page.waitForSelector("[data-ready]"); if (css) await page.addStyleTag({ content: css }); await page.waitForTimeout(400); return page; };
-/** 장면마다 등록한 값과 도는 전환을 적는다. */
-const spy = (target, names) => target.evaluate((node, names) => {
-  window.log = [];
-  const begin = performance.now();
-  const tick = () => {
-    const style = getComputedStyle(node);
-    const running = node.getAnimations().filter((one) => names.includes(one.transitionProperty)).map((one) => `${one.transitionProperty.slice(9)}@${Math.round(one.currentTime)}`);
-    if (running.length) window.log.push(`${Math.round(performance.now() - begin)}[${names.map((name) => Number(style.getPropertyValue(name)).toFixed(2))}](${running})${[":active", ":hover", ":focus", ":focus-visible"].filter((one) => node.matches(one)).join("")}`);
-    requestAnimationFrame(tick);
-  };
-  tick();
-  new MutationObserver((all) => { for (const one of all) window.log.push(`바뀜 ${one.type} ${one.attributeName}`); }).observe(node, { attributes: true, childList: true });
-}, names);
-const report = async (page, name) => { console.log(`== ${name}\n${(await page.evaluate(() => window.log)).join(" ")}`); await page.close(); };
-const BUTTON = ["--dither-ring", "--dither-grip", "--dither-lit"];
-const press = async (page, target) => { await target.hover(); await page.waitForTimeout(400); await page.mouse.down(); await page.waitForTimeout(400); await page.mouse.up(); await page.waitForTimeout(700); };
+const size = { width: 1200, height: 1100 };
+const open = async (options = {}) => { const page = await fixture.browser.newPage({ viewport: size, ...options }); await page.goto(`${fixture.base}tests/fixtures/dither.html`); await page.waitForSelector("[data-ready]"); await page.waitForTimeout(400); return page; };
+const orange = ({ data, width }, box) => { let count = 0; for (let y = Math.round(box.y); y < box.y + box.height; y++) for (let x = Math.round(box.x); x < box.x + box.width; x++) { const at = (y * width + x) * 4; if (data[at] > 170 && data[at] - data[at + 2] > 60 && data[at + 1] > 80) count += 1; } return count; };
 const button = (page) => page.getByRole("button", { name: "저장하기", exact: true });
-const CASES = {
-  "그대로": "",
-  "색 전환 없이": '[data-ui="button"] { transition-property: --dither-lit, --dither-ring, --dither-grip !important }',
-  "그림 없이": '[data-ui="button"] { background: none !important }',
-  "자리와 크기 없이": '[data-ui="button"] { background-position: 0 0 !important; background-size: auto !important }',
-  "자리만 없이": '[data-ui="button"] { background-position: 0 0 !important }',
-  "크기만 없이": '[data-ui="button"] { background-size: auto !important }',
+const read = (page) => button(page).evaluate((node) => { const style = getComputedStyle(node); return `${Number(style.getPropertyValue("--dither-ring")).toFixed(2)}/${node.getAnimations().map((one) => `${one.transitionProperty?.slice(-4)}@${Math.round(one.currentTime)}`)}`; });
+const press = async (page) => { const target = button(page); await target.hover({ position: { x: 60, y: 20 } }); await page.waitForTimeout(300); await page.mouse.down(); await page.waitForTimeout(300); await page.mouse.up(); };
+// 사람이 보는 그대로: 사진을 찍지 않고 녹화한다.
+const MIDDLE = {
+  "녹화만": null,
+  "녹화, 값 읽기": (page) => button(page).evaluate((node) => { const tick = () => { getComputedStyle(node).getPropertyValue("--dither-ring"); requestAnimationFrame(tick); }; tick(); }),
+  "녹화, html 클래스 바꿈": (page) => page.evaluate(() => document.documentElement.classList.toggle("x")),
+  "녹화, 버튼 속성 바꿈": (page) => button(page).evaluate((node) => { node.dataset.x = "1"; }),
+  "녹화, 스타일 더함": (page) => page.addStyleTag({ content: ".zzz { color: red }" }),
+  "녹화, 입력칸 스타일": (page) => page.evaluate(() => { for (const one of document.querySelectorAll("input")) one.style.setProperty("caret-color", "transparent", "important"); }),
+  "녹화, 사진 한 장": (page) => page.screenshot({ caret: "initial" }),
 };
-for (const [name, css] of Object.entries(CASES)) { const page = await open(css); const target = button(page); await spy(target, BUTTON); await press(page, target); await report(page, name); }
-{ const page = await open(); const target = button(page); await spy(target, BUTTON); await target.evaluate((node) => { node.style.setProperty("--dither-ring", "0"); node.style.transition = "none"; node.getBoundingClientRect(); getComputedStyle(node).color; node.style.transition = ""; node.style.removeProperty("--dither-ring"); }); await page.waitForTimeout(700); await report(page, "스크립트로 시작"); }
-for (const [name, ui, names] of [["체크박스", "checkbox", ["--dither-lead", "--dither-fill"]], ["스위치", "switch", ["--dither-lead", "--dither-fill"]]]) {
-  const page = await open(); const face = page.getByRole("checkbox", { name, exact: true }).locator(`xpath=following-sibling::*[@data-ui="${ui}"]`);
-  await spy(face, names); await face.click({ force: true }); await page.waitForTimeout(900); await report(page, name);
+for (const [name, middle] of Object.entries(MIDDLE)) {
+  const dir = mkdtempSync(join(tmpdir(), "wk-"));
+  const context = await fixture.browser.newContext({ viewport: size, recordVideo: { dir, size } });
+  const page = await context.newPage(); await page.goto(`${fixture.base}tests/fixtures/dither.html`); await page.waitForSelector("[data-ready]"); await page.waitForTimeout(400);
+  const box = await button(page).boundingBox();
+  await press(page); await page.waitForTimeout(60);
+  const seen = [await read(page)];
+  if (middle) await middle(page);
+  seen.push(await read(page)); await page.waitForTimeout(80); seen.push(await read(page));
+  await page.waitForTimeout(700); const video = page.video(); await context.close(); const file = await video.path(); if (!existsSync(file)) { console.log(`== ${name} 값 ${seen.join(" ")} 녹화 없음`); continue; }
+  execFileSync("ffmpeg", ["-loglevel", "error", "-i", file, join(dir, "%04d.png")]);
+  const counts = readdirSync(dir).filter((one) => one.endsWith(".png")).sort().map((one) => orange(PNG.sync.read(readFileSync(join(dir, one))), box));
+  console.log(`== ${name} 값 ${seen.join(" ")} 장면마다 주황 ${counts.slice(-45)}`);
 }
-{ const page = await open(); const field = page.locator('[data-ui="input"]').first(); await spy(field, ["--dither-fill", "--dither-lead"]); await page.getByRole("textbox", { name: "이름" }).focus(); await page.waitForTimeout(900); await report(page, "입력칸"); }
-{ const page = await open(); const target = page.locator('[data-ui="progress"]').first(); await spy(target, ["--dither-lead", "--dither-fill"]); await target.evaluate((node) => node.style.setProperty("--progress-value", "0.9")); await page.waitForTimeout(1200); await report(page, "진행률"); }
+// 사진: 누를 때마다 한 장만
+for (const caret of ["hide", "initial"]) for (const wait of [0, 60, 150, 300]) {
+  const page = await open(); const box = await button(page).boundingBox(); await press(page); await page.waitForTimeout(wait);
+  const before = await read(page); const first = orange(PNG.sync.read(await page.screenshot({ caret })), box); const after = await read(page); const second = orange(PNG.sync.read(await page.screenshot({ caret })), box);
+  console.log(`사진 ${caret} ${wait}ms 앞 ${before} 뒤 ${after} 첫 장 ${first} 둘째 ${second}`); await page.close();
+}
 await fixture.close();
