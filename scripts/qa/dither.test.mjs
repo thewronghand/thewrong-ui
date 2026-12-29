@@ -164,7 +164,7 @@ describe("스크롤 막대", () => {
   /** 지나온 자리와 뒤따르는 값의 차이. 0이면 막대가 꽉 차 있다. */
   const lag = (page, selector) => page.evaluate((name) => {
     const style = getComputedStyle(document.querySelector(name));
-    return Math.abs(style.getPropertyValue("--dither-now") - style.getPropertyValue("--dither-late"));
+    return Math.abs(style.getPropertyValue("--dither-scrolled") - style.getPropertyValue("--dither-lagged"));
   }, selector);
   const addBox = (page, holder = "") => page.evaluate((style) => {
     document.querySelector("[data-ready]").insertAdjacentHTML("beforeend", `<div style="${style}"><div id="box" class="ui-scrollbar" style="height: 200px; width: 100px; overflow: auto"><div style="height: 2000px"></div></div></div>`);
@@ -258,6 +258,14 @@ async function withFace(face, mode, run, extend = "", more = {}) {
 }
 const FACES = ["페이지", "외곽선 카드", "띄운 카드", "채운 카드", "고른 카드", "정보 알림", "오류 알림", "보낸 말풍선", "받은 말풍선", "모달", "드로어", "시트", "팝오버", "툴팁", "물음표 도움말", "토스트", "액션 토스트"];
 const COLORED = ["페이지", "정보 알림", "보낸 말풍선", "툴팁", "토스트", "액션 토스트"];
+
+it("슬라이더는 값만큼 채워져 있다", () => withFace("페이지", "light", async (page, kit) => {
+  const middle = async (name) => {
+    const shot = await shoot(page, kit.getByRole("slider", { name, exact: true }), 0);
+    return pixel(shot, Math.floor(shot.height / 2) * shot.width + Math.floor(shot.width / 2));
+  };
+  expect(contrast(await middle("참"), await middle("빔"))).toBeGreaterThan(3);
+}));
 
 describe.each(["light", "dark"])("어느 면 위에서도 보인다 (%s)", (mode) => {
   it.each([...FACES.map((face) => [face, ""]), ...["teal", "sun"].flatMap((extend) => COLORED.map((face) => [face, extend]))])("%s에 놓은 글은 4.5:1, 상태를 나타내는 선과 면은 3:1이 넘는다 %s", (face, extend) => withFace(face, mode, async (page, kit) => {

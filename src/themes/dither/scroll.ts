@@ -1,13 +1,13 @@
 import { alsoWatch, any, cells, WATCH } from "./motion";
 
 /**
- * 스크롤 막대. 멈춰 있으면 각진 막대(`--scrollbar-radius`)이고, 스크롤하는 동안에만 지나온 쪽 끝이 칸으로 흩어졌다가 멈추면 다시 찬다.
+ * 스크롤 막대. 멈춰 있으면 각진 막대(`--scrollbar-radius`)이고, 스크롤하면 지나온 쪽 끝이 성겨졌다가 슬라이더의 채움처럼 늦게 따라 찬다.
  *
  * 스크롤한 자리(`now`)와 그것을 늦게 따라오는 값(`late`)의 차이가 빠르기다. 전환은 물려받은 값이 바뀔 때만 걸리므로 자리는 부모가 재고 스크롤하는 요소가 물려받는다.
  */
 
 /** 흩어지는 끝의 길이(칸). */
-const TAIL = 7;
+const TAIL = 5;
 /** 여는 움직임이나 전환이 있는 요소의 것을 덮지 않는다. 클래스로 건 것은 이름으로 거르고, 이 테마가 건 것은 `:where`로 순위를 낮춰 그쪽이 이기게 한다. */
 const BUSY = `:not([class*="ui-motion-"], [class*="anima"], [class*="transition"], ${any("picker-panel", "search-box-panel", "textarea")})`;
 /** 막대가 값을 물려받으면 스크롤하는 요소의 바로 안쪽 자식도 프레임마다 다시 계산된다. 줄이 바로 들어 있는 긴 목록이 느려지지 않게, 자식이 많으면 네모로만 둔다. */
@@ -19,18 +19,17 @@ const PAGE = "html.ui-scrollbar:theme";
 const BODY = `${PAGE} > body${LIGHT}`;
 
 const THUMB = "::-webkit-scrollbar-thumb";
-const RATE = "var(--dither-now) - var(--dither-late)";
-/** 흩어진 칸 수. 긴 목록에서는 차이가 작으므로 배로 늘 때마다 한 칸씩 늘린다. */
-const LOOSE = `round(down, clamp(0, log(max(1, 2 * (${RATE}), -2 * (${RATE})), 2), ${TAIL}), 1)`;
-/** 위로 스크롤하면 1. 지나온 쪽인 아래 끝이 흩어진다. */
-const UP = `clamp(0, (var(--dither-late) - var(--dither-now)) * 9999, 1)`;
-/** 0~1 사이에 불규칙하게 놓이는 칸마다의 값. 스크롤하거나 뒤따라 차는 동안 바뀐다. */
-const noise = (cell: number) => `mod(var(--dither-beat) * ${((cell * cell * 0.137 + cell * 0.618 + 0.37) % 1).toFixed(3)} + ${((cell * cell * 0.271 + cell * 0.381) % 1).toFixed(3)}, 1)`;
-/** 막대의 폭은 두 칸이다. 칸마다 비움, 옅게, 반투명, 채움 가운데 하나이고 바깥 줄일수록 성기다. */
-const TIPS = Array.from({ length: TAIL * 2 }, (_, cell) => {
+const RATE = "var(--dither-scrolled) - var(--dither-lagged)";
+/** 끝이 따라온 정도. 1이면 꽉 차 있다. 긴 목록에서는 차이가 작으므로 배로 줄 때마다 같은 만큼씩 찬다. */
+const FILL = `calc(1 - clamp(0, log(max(1, 2 * (${RATE}), -2 * (${RATE})), 2), 7) / 7)`;
+/** 위로 스크롤하면 1. 지나온 쪽인 아래 끝이 성겨진다. */
+const UP = "clamp(0, (var(--dither-lagged) - var(--dither-scrolled)) * 9999, 1)";
+/** 막대의 폭인 두 칸에 놓는 문턱값(위에서부터 두 칸씩). 칸마다 정해져 있어 깜빡이지 않고, 안쪽부터 옅게, 반투명, 채움으로 짙어지기만 한다. */
+const LIMITS = [0.55, 0.05, 0.2, 0.9, 0.75, 0.3, 0.1, 0.65, 0.5, 0];
+const TIPS = LIMITS.map((limit, cell) => {
   const row = Math.floor(cell / 2);
-  const strength = `clamp(0, round(${noise(cell)} * 0.9 + ${((row / (TAIL - 1)) * 0.85 - 0.35).toFixed(2)}, 0.33), 1)`;
-  return `linear-gradient(rgb(from var(--dither-bar) r g b / calc(alpha * ${strength})) 0 0) ${(cell % 2) * 100}% calc(100% * var(--dither-up) + ${cells(row)} * (1 - 2 * var(--dither-up))) / 50% calc(${cells(1)} * clamp(0, var(--dither-loose) - ${row}, 1)) no-repeat`;
+  const start = ((row / (TAIL - 1)) * 0.95 - limit * 0.55 - 0.15).toFixed(2);
+  return `linear-gradient(rgb(from var(--dither-bar) r g b / calc(alpha * clamp(0, round(var(--dither-fill-up) * 1.8 + ${start}, 0.33), 1))) 0 0) ${(cell % 2) * 100}% calc(100% * var(--dither-up) + ${cells(row)} * (1 - 2 * var(--dither-up))) / 50% calc(${cells(1)} * var(--dither-loose)) no-repeat`;
 });
 
 const thumbs = (state = "") => [BOX, BODY].map((box) => `${box}${THUMB}:vertical${state}`).join(", ");
@@ -45,11 +44,11 @@ export const SCROLL_MOTION = `
   ${HOLDER} { ${alsoWatch()} }
   ${PAGE} { animation: ${WATCH}; animation-timeline: scroll(root); }
   ${BOX} { scroll-timeline: --dither-scroll; }
-  ${BOX}, ${BODY} { --dither-now: inherit; --dither-late: var(--dither-now); transition: --dither-late 420ms cubic-bezier(0.2, 0.6, 0.3, 1); }
+  ${BOX}, ${BODY} { --dither-scrolled: inherit; --dither-lagged: var(--dither-scrolled); transition: --dither-lagged 520ms cubic-bezier(0.3, 0.3, 0.3, 1); }
   ${thumbs()} {
-    --dither-now: inherit; --dither-late: inherit; --dither-bar: var(--scrollbar-thumb, var(--color-icon-secondary));
-    --dither-loose: ${LOOSE}; --dither-up: ${UP}; --dither-beat: round(down, var(--dither-now) / 9 + var(--dither-late) / 13, 1); min-height: ${cells(10)};
-    background: ${TIPS.join(", ")}, linear-gradient(var(--dither-bar) 0 0) 0 calc(${cells(1)} * var(--dither-loose) * (1 - var(--dither-up))) / 100% calc(100% - ${cells(1)} * var(--dither-loose)) no-repeat;
+    --dither-scrolled: inherit; --dither-lagged: inherit; --dither-bar: var(--scrollbar-thumb, var(--color-icon-secondary));
+    --dither-fill-up: ${FILL}; --dither-up: ${UP}; --dither-loose: round(up, 1 - var(--dither-fill-up), 1); min-height: ${cells(12)};
+    background: ${TIPS.join(", ")}, linear-gradient(var(--dither-bar) 0 0) 0 calc(${cells(TAIL)} * var(--dither-loose) * (1 - var(--dither-up))) / 100% calc(100% - ${cells(TAIL)} * var(--dither-loose)) no-repeat;
   }
   ${thumbs(":hover")} { --dither-bar: var(--scrollbar-thumb-hover, var(--scrollbar-thumb, var(--color-fg-muted))); }
 }`;
