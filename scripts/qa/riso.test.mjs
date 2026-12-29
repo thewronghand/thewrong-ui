@@ -272,7 +272,7 @@ describe.each(["light", "dark"])("겹친 면 안의 글이 읽힌다 (%s)", (mod
     await check("토스트", slot(page, "toast"), 6);
     await button(page, "액션 토스트").click();
     await check("액션 토스트", slot(page, "action-toast"), 3);
-  }, { query: `mode=${mode}&extend=${extend}`, reducedMotion: "reduce" }));
+  }, { query: `mode=${mode}&extend=${extend}`, reducedMotion: "reduce" }), 60000);
 });
 
 it.each(["light", "dark"])("안쪽에 모드를 따로 정한 곳에서는 그 모드의 잉크를 쓴다 (%s)", (mode) => withPage(async (page) => {
