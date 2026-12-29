@@ -2,8 +2,8 @@ import { PNG } from "pngjs";
 import { describe, expect, it } from "vitest";
 
 import { engine } from "./browser.mjs";
-import { button, shootFace, slot, withPage } from "./dither-page.mjs";
-import { countChanged, focusByKeyboard, holdAnimation, isSeen, pixel, shootClip } from "./painted.mjs";
+import { button, slot, withPage } from "./dither-page.mjs";
+import { countChanged, focusByKeyboard, holdAnimation, isSeen, pixel, shootClip, shootFace } from "./painted.mjs";
 
 it.each(["light", "dark"])("안에 넣은 다른 테마에는 아무것도 새지 않는다 (%s)", (mode) => withPage(async (page) => {
   await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important }" });

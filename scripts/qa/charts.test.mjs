@@ -259,6 +259,10 @@ it.skipIf(engine === "webkit").each(["default", "terminal", "paper"])("고대비
 
 it("처음 나타날 때 막대는 자라고 원은 돌며 찬다. 움직임을 줄이면 바로 보인다", async () => {
   const halfway = (section) => section.locator("[data-ui=chart-marks]").evaluate((marks) => {
+    // 느린 기계에서는 보기 전에 끝나 있으므로 처음부터 다시 돌린다.
+    marks.style.animation = "none";
+    marks.getAnimations();
+    marks.style.animation = "";
     const [animation] = marks.getAnimations();
     if (!animation) return null;
     animation.pause();

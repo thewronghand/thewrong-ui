@@ -1,7 +1,6 @@
 import { afterAll, beforeAll } from "vitest";
 
 import { engine, startFixtureBrowser } from "./fixture-browser.mjs";
-import { shoot } from "./painted.mjs";
 
 let fixture;
 beforeAll(async () => {
@@ -22,9 +21,6 @@ export async function withPage(run, { query = "", ...options } = {}) {
 }
 export const button = (page, name) => page.getByRole("button", { name, exact: true });
 export const slot = (page, name) => page.locator(`[data-ui="${name}"]`);
-
-/** 요소가 놓인 자리를 둘레 없이 찍는다. */
-export const shootFace = (page, target) => shoot(page, target, 0);
 
 /** 여는 버튼을 눌러야 나오는 면. Firefox와 WebKit은 마우스를 쓴 뒤 포커스 링을 그리지 않으므로 키보드로 연다. */
 const OPENED = ["팝오버", "토스트", "액션 토스트"];

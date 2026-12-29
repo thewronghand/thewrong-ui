@@ -35,10 +35,15 @@ export async function focusByKeyboard(page, target) {
   if (!(await target.evaluate((node) => node.matches(":focus-visible")))) throw new Error("포커스 링이 켜지지 않음");
 }
 
-/** 링은 요소 바깥에 그려지므로 둘레까지 찍는다. */
+/** 요소가 놓인 자리를 둘레 없이, 다 그려진 뒤에 찍는다. */
+export async function shootFace(page, target) {
+  const { x, y, width, height } = await target.boundingBox();
+  return shootClip(page, { x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height) });
+}
+/** 움직임을 모두 끈 화면을 찍는다. 그려지기를 기다리지 않아 많이 찍을 때 빠르다. 링은 요소 바깥에 그려지므로 둘레까지 찍는다. */
 export async function shoot(page, target, margin = 6) {
   const { x, y, width, height } = await target.boundingBox();
-  return shootClip(page, { x: Math.round(x) - margin, y: Math.round(y) - margin, width: Math.round(width) + margin * 2, height: Math.round(height) + margin * 2 });
+  return PNG.sync.read(await page.screenshot({ clip: { x: Math.round(x) - margin, y: Math.round(y) - margin, width: Math.round(width) + margin * 2, height: Math.round(height) + margin * 2 } }));
 }
 export const pixel = ({ data }, index) => [...data.subarray(index * 4, index * 4 + 3)];
 export const luminance = (color) => color.map((value) => value / 255).map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)).reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
