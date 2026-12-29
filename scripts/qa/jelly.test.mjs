@@ -68,6 +68,11 @@ describe("눌리거나 나타나는 곳마다 방울이 튄다", () => {
     ["보낸 말풍선", 'li:last-child > div > [data-ui="chat-bubble"]', send("보내기")],
     ["받은 말풍선", 'li:last-child > div > [data-ui="chat-bubble"]', send("받기")],
     ["인포툴팁", '[data-ui="info-tooltip-content"]', (page) => page.locator('[data-ui="info-tooltip"]').hover()],
+    ["액션 토스트", '[data-ui="action-toast"]', send("묻기")],
+    ["월 범위에서 고른 달", '[data-ui="picker-month"][data-selected]', async (page) => {
+      await send("기간")(page);
+      await page.locator('[data-ui="picker-month"]').nth(5).click();
+    }],
   ];
   /** 그 요소의 가상 요소에 보이는 방울이 가장 많았을 때의 개수. 반지름이 0보다 큰 그림자를 센다. */
   const watch = (page, selector) => page.evaluate((target) => {
@@ -116,6 +121,25 @@ describe("눌리거나 나타나는 곳마다 방울이 튄다", () => {
       await act(page);
       await page.waitForTimeout(400);
       expect(await page.evaluate(() => window.most)).toBe(0);
+    } finally { await page.close(); }
+  });
+
+  it("채우지 않은 아이콘 버튼의 방울은 분홍이 아니라 호버와 같은 계열이다", async () => {
+    const page = await open();
+    try {
+      const chroma = (selector) => page.locator(selector).evaluate((node) => {
+        const probe = document.body.appendChild(document.createElement("i"));
+        probe.style.color = getComputedStyle(node, "::before").boxShadow.match(/^[a-z]+\([^)]*\)/)[0];
+        const context = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d");
+        context.fillStyle = "#fff";
+        context.fillRect(0, 0, 1, 1);
+        context.fillStyle = getComputedStyle(probe).color;
+        context.fillRect(0, 0, 1, 1);
+        const color = [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
+        return Math.max(...color) - Math.min(...color);
+      });
+      expect(await chroma('[data-edge="icon-button"] button')).toBeLessThan(12);
+      expect(await chroma('[data-edge="button"] button')).toBeGreaterThan(30);
     } finally { await page.close(); }
   });
 

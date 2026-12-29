@@ -74,8 +74,10 @@ ${TILES}:theme { transform: scale(1); transition: --jelly-pop 0s, transform ${SP
 ${TILES}:active:theme { transform: scale(1.06, 0.86); transition: transform ${PRESS}; }
 ${ui("side-nav-item", "tree-view-item")}:theme > svg:is([data-icon="chevron-right"], [data-icon="chevron-down"]) { transition: rotate ${SPRING}, transform ${SPRING}; }
 
-/* 달력에서 날짜를 고르면 그 칸의 모서리에서 조금 튄다. */
-[data-ui="picker-day-marker"]:theme::after { --jelly-tall: 36px; --jelly-b: calc(${eased("var(--jelly-pop)")}); z-index: -1; ${flecks(DAY_DROPS, { travel: "var(--jelly-b)", x: "50%" })} }
+/* 달력에서 날짜나 달을 고르면 그 칸의 모서리에서 조금 튄다. */
+[data-ui="picker-day-marker"]:theme { --jelly-tall: 36px; }
+[data-ui="picker-month"]:theme { --jelly-tall: 40px; --jelly-spread: 1.6; }
+${ui("picker-day-marker", "picker-month")}:theme::after { --jelly-b: calc(${eased("var(--jelly-pop)")}); z-index: -1; ${flecks(DAY_DROPS, { travel: "var(--jelly-b)", x: "50%" })} }
 /* 지금 점은 늘어나고 떠난 점은 줄어, 한 방울이 옮겨 가는 것처럼 보인다. */
 [data-ui="carousel-indicator"]:theme { position: relative; transition: width ${SPRING}, background-color 160ms; }
 /* 옮겨 간 단계와 지금이 된 점에서 조금 튄다. 되돌아갈 때도 튀도록 지나온 단계와 따로 센다. */

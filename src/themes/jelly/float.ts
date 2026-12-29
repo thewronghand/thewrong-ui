@@ -1,5 +1,5 @@
 import { FG, tint } from "./colors";
-import { drops, type Drop } from "./drops";
+import { drops, flecks, type Drop, type Fleck } from "./drops";
 import { eased, FLY, GLIDE, SPRING, TIMES } from "./motion";
 
 /** 열리고 뜨는 것: Menu, Select 목록, Popover, Tooltip, 토스트, Modal, Drawer, BottomSheet. 여는 쪽에서 자라 나오거나 떨어지고 밀려 들어와 출렁인다. */
@@ -9,6 +9,8 @@ const PANELS = `:is([data-ui="menu"], [data-ui="select-panel"], [data-ui="popove
 const ITEMS = `:is([data-ui="menu-item"], [data-ui="select-option"])`;
 const BESIDE = `:is([data-side="left"], [data-side="right"])`;
 const TOAST = `[data-ui="toast"]`;
+const ACTION = `[data-ui="action-toast"]`;
+const SHEETS = `:is(${TOAST}, ${ACTION})`;
 const CLOSES = `:is([data-ui="modal-close"], [data-ui="drawer-close"], [data-ui="bottom-sheet-close"])`;
 const LEAVE = "cubic-bezier(0.5, 0, 0.9, 0.5)";
 
@@ -35,6 +37,18 @@ const beside = (isUp: boolean): Drop[] => {
     [0.8, edge, 8, 34 * way, 4, true],
     [0.22, edge, -8, 32 * way, 3, true],
   ];
+};
+/** 묻는 토스트의 양 끝. 옆 가장자리의 가운데 가까이에서 잰다. */
+const SHEET_DROPS: Record<"left" | "right", Fleck[]> = {
+  left: [
+    [0, -6, -36, -16, 5.5],
+    [2, 6, -40, 6, 3.5, true],
+  ],
+  right: [
+    [0, -8, 32, -22, 4.5],
+    [0, 4, 42, 2, 3.5],
+    [-8, -10, 22, -32, 3.5, true],
+  ],
 };
 const LANDED: Drop[] = [
   [0.02, 0.98, -30, -14, 5.5],
@@ -139,10 +153,15 @@ ${([["bottom", "var(--jelly-x) 0"], ["top", "var(--jelly-x) 100%"], ["right", "0
 [data-ui="tooltip"][data-side="bottom"]:theme::after { top: auto; bottom: 100%; }
 
 /* 아래(좁은 화면에서는 위)에서 튀어 올라와 통통거리고, 쌓이면 먼저 있던 것이 밀려나며 출렁인다. */
-${TOAST}:theme { --jelly-below: 1; }
-@media (max-width: 639px) { ${TOAST}:theme { --jelly-below: -1; } }
+${SHEETS}:theme { --jelly-below: 1; }
+@media (max-width: 639px) { ${SHEETS}:theme { --jelly-below: -1; } }
 ${TOAST}.ui-toast:theme { animation: ${TIMES.toast}, ui-fade-in 80ms ease-out; }
 ${TOAST}.ui-toast[data-closing]:theme { animation: jelly-toast-out 220ms ${LEAVE} forwards; }
+/* 묻는 토스트는 넘친 것을 자르지 않아 양옆의 방울을 제가 그린다. */
+${ACTION}:theme { isolation: isolate; animation: ${TIMES.sheet}; }
+${ACTION}:theme::before, ${ACTION}:theme::after { z-index: -1; --jelly-pop: 0; --jelly-b: calc(${eased("var(--jelly-pop)")}); --jelly-tint: var(--color-bg-toast); animation: jelly-pop 760ms 150ms linear; }
+${ACTION}:theme::before { ${flecks(SHEET_DROPS.left, { travel: "var(--jelly-b)", x: "14px" })} }
+${ACTION}:theme::after { ${flecks(SHEET_DROPS.right, { travel: "var(--jelly-b)", x: "100% - 14px" })} }
 [data-ui="toast-icon"]:not([data-type="loading"]):theme { animation: ${TIMES.bubble} 160ms backwards; }
 /* react-hot-toast가 인라인으로 적은 시간을 바꾼다. */
 .ui-toaster:theme > div { transition-duration: ${SPRING.split(" ")[0]} !important; transition-timing-function: var(--jelly-spring) !important; }

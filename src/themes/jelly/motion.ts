@@ -92,7 +92,7 @@ function drift(name: string, frames: number, from: 1 | -1) {
 const DRIFTS = { w1: 28, w2: 37 };
 export const DRIFT = Object.entries(DRIFTS).map(([name, frames]) => `jelly-drift-${name} calc(${frames}s / 12) step-end infinite alternate`).join(", ");
 
-export const TIMES = { popY: "jelly-pop-y 620ms linear", popX: "jelly-pop-x 620ms linear", puff: "jelly-puff 620ms linear", row: "jelly-row 620ms linear", unfold: "jelly-unfold 620ms linear", bubble: "jelly-bubble 600ms linear", land: "jelly-land 950ms linear", slideX: "jelly-slide-x 1050ms linear", slideY: "jelly-slide-y 1050ms linear", toast: "jelly-toast 800ms linear" };
+export const TIMES = { popY: "jelly-pop-y 620ms linear", popX: "jelly-pop-x 620ms linear", puff: "jelly-puff 620ms linear", row: "jelly-row 620ms linear", unfold: "jelly-unfold 620ms linear", bubble: "jelly-bubble 600ms linear", land: "jelly-land 950ms linear", slideX: "jelly-slide-x 1050ms linear", slideY: "jelly-slide-y 1050ms linear", toast: "jelly-toast 800ms linear", sheet: "jelly-sheet 800ms linear" };
 
 export const KEYFRAMES = [
   keyframes("pop-y", 0.62, (time) => { const [cross, along] = popPose(time); return `scale: ${cross} ${along};`; }, "scale: 1;", 44),
@@ -122,6 +122,12 @@ export const KEYFRAMES = [
     const start = Math.exp(-time / 0.07);
     return `transform: translateY(calc(var(--jelly-below) * ${round(150 * swing, 1)}%)) scale(${round(1 - 0.45 * start + 0.3 * swing * (1 - start))}, ${round(1 - 0.4 * swing)});`;
   }, "transform: none;", 50),
+  // `transform`은 motion이 쓰는 자리라 `translate`와 `scale`로 움직인다. 폭이 넓어 옆으로는 조금만 늘어난다.
+  keyframes("sheet", 0.8, (time) => {
+    const swing = hop.settle(time);
+    const start = Math.exp(-time / 0.07);
+    return `translate: 0 calc(var(--jelly-below) * ${round(56 * swing, 1)}px); scale: ${round(1 - 0.12 * start + 0.06 * swing * (1 - start))} ${round(1 - 0.3 * swing)};`;
+  }, "translate: none; scale: 1;", 50),
   drift("w1", DRIFTS.w1, -1),
   drift("w2", DRIFTS.w2, 1),
   count("burst"),

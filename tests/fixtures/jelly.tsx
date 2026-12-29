@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
+import { showActionToast } from "@/components/action-toast";
 import { Button } from "@/components/button";
 import { Carousel } from "@/components/carousel";
 import { ChatMessage, ChatMessageList } from "@/components/chat";
@@ -11,6 +12,7 @@ import { DateInput } from "@/components/date-input";
 import { IconButton } from "@/components/icon-button";
 import { InfoTooltip } from "@/components/info-tooltip";
 import { Input } from "@/components/input";
+import { MonthRangePicker } from "@/components/month-range-picker";
 import { NumberInput } from "@/components/number-input";
 import { Radio } from "@/components/radio";
 import { SearchBox } from "@/components/search-box";
@@ -22,6 +24,7 @@ import { Switch } from "@/components/switch";
 import { Table } from "@/components/table";
 import { Tabs } from "@/components/tabs";
 import { Textarea } from "@/components/textarea";
+import { ToastProvider } from "@/components/toast";
 import { ToggleButton } from "@/components/toggle-button";
 import "@/styles/index.css";
 import { buildThemeCss } from "@/theme";
@@ -70,6 +73,8 @@ function App() {
       <Button onClick={() => setMessages([...messages, { id: Date.now(), side: "received" }])}>받기</Button>
       <Button onClick={() => setMessages(messages.slice(0, -1))}>되돌리기</Button>
       <Button onClick={() => setMessages([{ id: Date.now(), side: "received" }, ...messages])}>이전 대화</Button>
+      <Button onClick={() => showActionToast({ message: "나갈까요?", actions: [] })}>묻기</Button>
+      <MonthRangePicker onValueChange={() => {}}><Button>기간</Button></MonthRangePicker>
       <IconButton aria-label="올리는 중" loading>+</IconButton>
       <section className="flex w-96 flex-col gap-3" style={{ background: "var(--color-bg-surface)" }}>
         <Input aria-label="평소" defaultValue="값" />
@@ -90,4 +95,4 @@ function App() {
   );
 }
 
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(<ToastProvider><App /></ToastProvider>);
