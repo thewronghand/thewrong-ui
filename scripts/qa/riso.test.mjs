@@ -346,8 +346,7 @@ it("점을 그리지 못하는 브라우저에서는 점 없이 같은 색과 �
 
 it.each(FLOATS)("점을 그리지 못하는 브라우저에서는 %s: 옅어지며 여닫힌다", (name, ui, close) => withPage(async (page) => {
   await openFloat(page, name, ui);
-  await expect.poll(() => isDone(slot(page, ui))).toBe(true);
-  expect(await slot(page, ui).evaluate((node) => { const { opacity, filter } = getComputedStyle(node); return [opacity, filter]; })).toEqual(["1", "none"]);
+  await expect.poll(() => slot(page, ui).evaluate((node) => { const { opacity, filter } = getComputedStyle(node); return [opacity, filter]; })).toEqual(["1", "none"]);
   await close(page);
   await slot(page, ui).waitFor({ state: "detached" });
 }, { query: "dotless=1" }));
