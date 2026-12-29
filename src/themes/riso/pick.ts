@@ -57,7 +57,8 @@ ${PICKED}:theme::before { --riso-left: 1; transition: --riso-left ${t(380)} cubi
 ${PICKED}:theme { border-color: var(--riso-over); color: var(--riso-on-over); transition: color ${t(120)} ${t(180)}, border-color ${t(100)} ${t(260)}; }
 @media (hover: hover) { ${PICK}:not([data-selected], [data-pressed], [data-disabled], :disabled):hover:theme { border-color: var(--riso-blue); } }
 ${ui("chip")}:theme { border-radius: 0; }
-${ui("chip")}:not([data-selectable]):theme { border-color: transparent; background: var(--riso-pale); color: var(--riso-text); }
+/* 상태를 나타내는 칩은 저마다의 색이다. */
+${ui("chip")}[data-color="neutral"]:not([data-selectable]):theme { border-color: transparent; background: var(--riso-pale); color: var(--riso-text); }
 
 /* ── 별점 ── 파랑 윤곽 안을 분홍이 차례로 채운다. */
 ${ui("rating")}:theme { --riso-stars: var(--rating-value); transition: --riso-stars ${t(620)} linear; }
@@ -110,6 +111,7 @@ ${GLIDERS}:theme::after { ${OVER} left: var(--riso-from); width: calc(var(--riso
 ${ui("segmented-control")}:theme::before, ${ui("segmented-control")}:theme::after { inset-block: 4px; }
 ${ui("tabs-list")}:theme::before, ${ui("tabs-list")}:theme::after { bottom: -2px; height: 4px; }
 input:checked + ${ui("segmented-control-option")}:theme { color: var(--riso-on-over); transition: color ${t(160)} ${t(140)}; }
+${GLIDERS}:has(input:checked:disabled, [data-selected]:disabled):theme { ${GREY} }
 ${ui("tabs-tab")}[data-selected]:theme { border-color: transparent; color: var(--riso-text); font-weight: 700; }`;
 
 /** 별을 진하기로 칠하고 점 그림을 곱해 끊으므로 다른 아이콘을 써도 된다. */

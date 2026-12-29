@@ -51,9 +51,10 @@ ${HANDLE}:is(:hover, :focus-visible, [data-dragging]):theme::after { opacity: 1;
 ${ui("list-item")}:theme { --color-bg-subtle: color-mix(in srgb, var(--riso-pale) 45%, transparent); --color-primary-subtle: var(--riso-pale); }
 ${ui("list-item")}[data-selected]:theme { --color-primary-fg: var(--riso-text); }
 ${ui("select-option")}[data-selected]:theme { color: var(--riso-text); font-weight: 700; }
-${ui("table-header")}:theme { background: none; }
-${ui("table-header-cell")}:theme { border-bottom: 1.5px solid var(--riso-blue); background: none; color: var(--color-primary-fg); font-weight: 700; }
-${ui("table")}:theme { --color-bg-table-row-odd: transparent; --color-bg-table-row-even: transparent; --color-bg-table-row-plain: transparent; --color-bg-table-row-hover: color-mix(in srgb, var(--riso-pale) 60%, transparent); --color-bg-table-row-selected: var(--riso-pale); }
+/* 고정한 머리글과 열은 뒤의 줄을 가려야 하므로, 스크롤하는 칸의 바탕과 같은 색으로 채운다. */
+${any("table-header", "table-header-cell")}:theme { background: var(--color-bg-page); }
+${ui("table-header-cell")}:theme { border-bottom: 1.5px solid var(--riso-blue); color: var(--color-primary-fg); font-weight: 700; }
+${ui("table")}:theme { --color-bg-table-row-odd: var(--color-bg-page); --color-bg-table-row-even: var(--color-bg-page); --color-bg-table-row-plain: var(--color-bg-page); --color-bg-table-row-hover: color-mix(in srgb, var(--riso-pale) 60%, var(--color-bg-page)); --color-bg-table-row-selected: var(--riso-pale); }
 ${METER}:theme { border-radius: 0; background: var(--riso-line); opacity: 0.45; }
 ${METER}[data-lit]:theme { background: var(--riso-blue); opacity: 1; }
 ${METER}[data-lit][data-tone="warning"]:theme { background: var(--riso-over); }
@@ -69,5 +70,6 @@ ${ui("code-diff")}:theme { --color-success: var(--riso-blue); --color-error: var
 ${ui("search-box")}:theme button { border-radius: 0; }`;
 
 export const LIST_INK = `${NEARBY}:theme::after { ${NEAR_DOTS} }`;
-/** 커서를 따라다니지 않고 온 줄에 고르게 찍힌다. */
-export const LIST_STILL = `${NEARBY}:theme { --track-pointer: 0; --riso-lens: 9999px; }`;
+/** 커서를 따라다니지 않고 온 줄에 고르게 찍힌다. 가운데에도 같은 크기로 찍히므로, 글과 아이콘이 묻히지 않게 점을 더 작게 한다. */
+export const LIST_STILL = `${NEARBY}:theme { --track-pointer: 0; --riso-lens: 9999px; }
+@media (hover: hover) { ${ROWS}${ON}:hover:theme, ${BITS}${ON}${FREE}:hover:theme { --riso-near: 0.34; } }`;

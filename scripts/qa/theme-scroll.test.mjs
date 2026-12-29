@@ -91,6 +91,19 @@ describe.each(["dither", "riso"])("%s", (theme) => {
       await moves(page);
     }));
 
+    it.each([["모달", "modal"], ["드로어", "drawer"], ["시트", "bottom-sheet"], ["팝오버", "popover"]])("내용이 긴 %s의 막대도 같다", (name, ui) => withBox(async (page) => {
+      await page.getByRole("button", { name, exact: true }).click();
+      await page.waitForTimeout(1300);
+      const isFound = await page.evaluate((one) => {
+        const panel = document.querySelector(`[data-ui="${one}"]`);
+        const box = [panel, ...panel.querySelectorAll(".ui-scrollbar")].find((node) => node.matches(".ui-scrollbar") && node.scrollHeight > node.clientHeight + 900);
+        box?.setAttribute("data-long", "");
+        return Boolean(box);
+      }, ui);
+      expect(isFound, "넘치는 자리").toBe(true);
+      await moves(page, "[data-long]");
+    }, { query: "tall=1" }));
+
     it("여러 줄 입력칸과 `SplitPane`의 두 칸도 같고, 곁 칸의 폭은 그대로 매끄럽게 바뀐다", () => withBox(async (page) => {
       await moves(page, "textarea");
       const panes = ["main", "panel"].map((name) => `[data-ui="split-pane-${name}"]`);

@@ -10,6 +10,8 @@ const BLOOM = `:is(${POP}, ${COVERING})`;
 const CLOSING = ":is([data-closing], [inert])";
 /** 안의 내용. 스스로 움직이는 것은 그대로 둔다. */
 const INNER = ':not([class*="ui-motion-"], [class*="anima"])';
+/** 그 가운데 바로 안에 스크롤 영역이 있는 것. 막대의 자리도 함께 잰다. */
+const HOLDER = `${INNER}:not(.ui-scrollbar):has(> .ui-scrollbar)`;
 
 const SENT = `${ui("chat-bubble")}[data-side="sent"]`;
 const TIPS = any("tooltip", "info-tooltip-content");
@@ -25,7 +27,7 @@ const bands = (blue: number, pink: number, color = "over") => `box-shadow: ${ban
 const RESTING = bands(1.5, 1.5, "blue");
 const ROOMY = "--riso-room: calc(var(--riso-apart) + 8px);";
 /** 드리운 뒤의 그림자. 귀와 가운데의 크기는 그림에 맞춘다. */
-const cast = (name: string, corner: number) => `border-image: var(--riso-${name}-3) ${corner} / ${corner}px / 32px round;`;
+export const cast = (name: string, corner: number) => `border-image: var(--riso-${name}-3) ${corner} / ${corner}px / 32px round;`;
 
 export const FLOAT = `
 ${BLOOM}:theme { isolation: isolate; border: 1.5px solid transparent; outline: 1.5px solid var(--riso-blue); outline-offset: -1.5px; border-radius: 0; box-shadow: none; background: var(--color-bg-surface); --color-bg-subtle: color-mix(in srgb, var(--riso-pale) 60%, var(--color-bg-surface)); --color-primary-subtle: transparent; }
@@ -84,6 +86,8 @@ ${["shadow", "tag"].map((name) => `@keyframes riso-cast-${name} { 0% { border-im
 const leave = (time: number) => `max(0ms, calc(${time}ms * var(--riso-pace) - 32ms))`;
 const bloomIn = `riso-bloom ${t(340)} linear backwards`;
 const popIn = [bloomIn, `riso-cast-shadow ${t(220)} linear ${t(240)} backwards`];
+const innerIn = `riso-appear ${t(180)} ease-out ${t(200)} backwards`;
+const innerOut = `riso-gone ${t(90)} forwards`;
 const popOut = [`riso-fade ${t(230)} ease-in forwards`, `riso-uncast ${t(130)} linear forwards`];
 
 export const FLOAT_MOTION = `
@@ -95,13 +99,15 @@ ${COVERING}:theme { ${alsoWatch(bloomIn)} }
 ${POP}:theme { animation: ${popIn.join(", ")}; }
 /* 이 둘은 안쪽의 것이 스크롤한다. 나머지는 스스로 스크롤해 바깥에서 잰다. */
 ${any("select-panel", "popover")}:theme { ${alsoWatch(...popIn)} }
-${BLOOM}:theme > ${INNER} { animation: riso-appear ${t(180)} ease-out ${t(200)} backwards; }
+${BLOOM}:theme > ${INNER} { animation: ${innerIn}; }
+${BLOOM}:theme > ${HOLDER} { ${alsoWatch(innerIn)} }
 ${POP}${CLOSING}:theme { animation: ${popOut.join(", ")}; }
 ${ui("select-panel")}[data-closing]:theme { ${alsoWatch(...popOut)} }
 ${ui("modal")}${CLOSING}:theme { ${alsoWatch(`riso-fade ${leave(250)} ease-in forwards`)} }
 ${ui("command-palette")}${CLOSING}:theme { ${alsoWatch(`riso-fade ${t(230)} ease-in forwards`)} }
 ${ui("popover")}[data-closing]:theme { ${alsoWatch(`riso-fade ${leave(150)} ease-in forwards`, `riso-uncast ${leave(130)} linear forwards`)} }
-${BLOOM}${CLOSING}:theme > ${INNER} { animation: riso-gone ${t(90)} forwards; }
+${BLOOM}${CLOSING}:theme > ${INNER} { animation: ${innerOut}; }
+${BLOOM}${CLOSING}:theme > ${HOLDER} { ${alsoWatch(innerOut)} }
 
 ${FACES}:theme::before, ${FACES}:theme::after { animation: riso-meet ${t(480)} cubic-bezier(.2,1.25,.4,1) backwards; }
 ${ui("action-toast")}:theme { opacity: 1 !important; transform: none !important; }

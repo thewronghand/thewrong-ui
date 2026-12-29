@@ -16,6 +16,8 @@ ${FIELD}${LINE}:theme { border-width: 0 0 1.5px; }
 ${FIELD}[data-disabled]:theme { border-color: var(--color-border-subtle); }
 ${FIELD}:theme::after { content: ""; position: absolute; inset: -1.5px; z-index: 1; pointer-events: none; border: 2.5px solid var(--riso-over); clip-path: circle(0px at var(--press-x, 0px) var(--press-y, 50%)); transition: clip-path 0s ${t(200)}, opacity ${t(200)}; opacity: 0; }
 ${FIELD}${LINE}:theme::after { border-width: 0 0 3px; }
+/* 검색 칸의 떠 있는 이름표는 테두리 위에 놓인다. */
+${ui("search-box-field")}:theme > [aria-hidden] { z-index: 2; }
 ${ui("number-input")}:theme::after { inset: 0; }
 ${FIELD}${WRITING}:theme { border-color: var(--riso-blue); outline: none; }
 ${FIELD}${WRITING}:theme::after { opacity: 1; clip-path: circle(1200px at var(--press-x, 0px) var(--press-y, 50%)); transition: clip-path ${t(700)} cubic-bezier(.3,.1,.7,.8); }

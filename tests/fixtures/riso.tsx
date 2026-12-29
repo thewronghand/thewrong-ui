@@ -3,6 +3,7 @@ import { useId, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { showActionToast } from "@/components/action-toast";
+import { Badge } from "@/components/badge";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
@@ -21,17 +22,21 @@ import { NumberInput } from "@/components/number-input";
 import { Popover } from "@/components/popover";
 import { Radio } from "@/components/radio";
 import { Rating } from "@/components/rating";
+import { SearchBox } from "@/components/search-box";
 import { SegmentedControl } from "@/components/segmented-control";
 import { Select } from "@/components/select";
 import { Slider } from "@/components/slider";
 import { SpeedDial } from "@/components/speed-dial";
 import { SplitPane } from "@/components/split-pane";
+import { Stepper } from "@/components/stepper";
 import { Switch } from "@/components/switch";
+import { Table } from "@/components/table";
 import { Textarea } from "@/components/textarea";
 import { ThemeScope } from "@/components/theme-scope";
 import { toast, ToastProvider } from "@/components/toast";
 import { ToggleButton } from "@/components/toggle-button";
 import { Tooltip } from "@/components/tooltip";
+import { TypingDots } from "@/components/typing-dots";
 import "@/styles/index.css";
 import { buildThemeCss, defineTheme, type ThemeInput } from "@/theme";
 import { paper, riso } from "@/themes";
@@ -98,11 +103,48 @@ const Long = () => (
     <div style={{ height: 160 }}><SplitPane panel={<div style={{ height: 2000 }} />} defaultPanelSize={200}><div style={{ height: 2000 }} /></SplitPane></div>
   </div>
 );
-const body = <><p>본문</p><Button>안쪽</Button></>;
+
+const COLORS = ["neutral", "primary", "success", "warning", "error", "info"] as const;
+const LINES = Array.from({ length: 30 }, (_, id) => ({ id, ...Object.fromEntries(["a", "b", "c", "d"].map((key) => [key, `████ ${key}${id}`])) }));
+const Columns = () => <Table className="w-full min-w-0" data={LINES} getRowId={(row) => row.id} columns={["a", "b", "c", "d"].map((key) => ({ key, header: key, accessor: (row: Record<string, unknown>) => String(row[key]), width: 200, sticky: key === "a" }))} />;
+/** 갈래마다 다르게 보여야 하는 것과, 겹쳐 놓이는 것. `?parts=1`이면 이것만 그린다. */
+const Parts = () => (
+  <div style={{ display: "grid", gap: 20, padding: 24, justifyItems: "start" }}>
+    <div className="flex gap-2">{COLORS.map((color) => part(`칩 ${color}`, <Chip color={color}>가방</Chip>))}</div>
+    {(["fill", "weak"] as const).map((variant) => <div key={variant} className="flex gap-2">{COLORS.map((color) => part(`배지 ${variant} ${color}`, <Badge color={color} variant={variant}>가방</Badge>))}</div>)}
+    {(["filled", "outlined"] as const).map((appearance) => <div key={appearance} className="flex gap-2">{VARIANTS.map((variant) => part(`버튼 ${appearance} ${variant}`, <Button appearance={appearance} variant={variant}>가방</Button>))}</div>)}
+    <div className="flex gap-10">{(["outlined", "elevated", "filled"] as const).map((variant) => part(`카드 ${variant}`, <Card variant={variant} style={{ width: 160 }}>가방</Card>))}</div>
+    <div className="flex gap-10">
+      <Card data-part="누르는 카드" title="누르는 카드" headerAction={<button type="button">맨 버튼</button>} footer={<span>바닥글</span>} style={{ width: 420 }} onClick={nothing}>
+        <div style={{ display: "flex", gap: 12, position: "relative", zIndex: 1 }}>
+          <Button variant="tertiary" appearance="transparent">투명</Button><Button disabled>꺼짐</Button><Button appearance="link">링크</Button><Checkbox.Line aria-label="체크" /><Switch aria-label="스위치" /><Input aria-label="입력" className="w-20" />
+        </div>
+      </Card>
+      <Card data-part="링크 카드" title="링크 카드" href="#card" style={{ width: 200 }}>본문</Card>
+    </div>
+    <SearchBox fields={[{ key: "name", label: "이름", type: "text" }, { key: "kind", label: "종류", type: "select", options: PAIR }]} values={{}} onSearch={nothing} />
+    <div className="flex gap-10">
+      <Stepper orientation="vertical" currentStep={1} steps={[{ id: "1", label: "하나" }, { id: "2", label: "둘" }, { id: "3", label: "셋" }, { id: "4", label: "넷", skipped: true }]} />
+      <div className="grid gap-3" style={{ fontSize: 40 }}>
+        {part("종이의 점", <TypingDots label="쓰는 중" />)}
+        {part("칠한 면의 점", <span className="bg-primary text-fg-on-primary"><TypingDots label="쓰는 중" /></span>)}
+        <ChatMessage side="sent">{part("말풍선의 점", <TypingDots label="쓰는 중" />)}</ChatMessage>
+      </div>
+      <div className="grid gap-3">
+        <div data-part="켠 고르기"><SegmentedControl aria-label="켬" options={PAIR} value="a" onValueChange={nothing} /></div>
+        <div data-part="끈 고르기"><SegmentedControl aria-label="끔" disabled options={PAIR} value="a" onValueChange={nothing} /></div>
+        <fieldset data-part="묶어 끈 고르기" disabled><SegmentedControl aria-label="묶어 끔" options={PAIR} value="a" onValueChange={nothing} /></fieldset>
+      </div>
+      <Button onClick={() => showActionToast({ message: "새 버전이 있어요", backdrop: false, actions: [{ label: "새로 고치기", onClick: nothing }] })}>알림</Button>
+    </div>
+    <div data-part="표" style={{ width: 480, height: 260, display: "flex" }}><Columns /></div>
+  </div>
+);
+const body = <><p>본문</p><Button>안쪽</Button>{params.has("tall") && <div style={{ height: 3000 }} />}</>;
 createRoot(document.getElementById("root")!).render(
   <div data-ready="" className="bg-bg-page text-fg-default" style={{ minHeight: "100vh" }}>
     {params.has("long") && <Long />}
-    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: 20, padding: 24 }}>
+    {params.has("parts") ? <Parts /> : <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: 20, padding: 24 }}>
       <Button style={{ width: 320 }}>저장하기</Button>
       <Button variant="secondary">미루기</Button>
       <Card title="가방" style={{ width: 240 }} onClick={nothing}><Button>카드 안</Button></Card>
@@ -110,7 +152,7 @@ createRoot(document.getElementById("root")!).render(
       <Opener name="드로어">{(overlay) => <Drawer {...overlay} title="드로어" widthPx={300}>{body}</Drawer>}</Opener>
       <Opener name="시트">{(overlay) => <BottomSheet {...overlay} title="시트">{body}</BottomSheet>}</Opener>
       <Menu trigger={<Button>메뉴</Button>} items={ROWS} />
-      <Popover trigger={<Button>팝오버</Button>} content={body} />
+      <Popover trigger={<Button>팝오버</Button>} content={params.has("tall") ? <div className="ui-scrollbar" style={{ height: 200, overflow: "auto" }}>{body}</div> : body} />
       <Select aria-label="과일" options={PAIR} value="b" onValueChange={nothing} />
       <Button onClick={() => toast.success(<>{INSIDE}</>, { id: "toast", duration: Infinity })}>토스트</Button>
       <Button onClick={() => toast.dismiss("toast")}>토스트 닫기</Button>
@@ -131,7 +173,7 @@ createRoot(document.getElementById("root")!).render(
           {BUTTONS}<IconButton aria-label="하트"><Heart /></IconButton>{SMALL}{MARKS}{LARGE}<Picks /><Input aria-label="종이 이름" /><ChatMessage side="sent">안쪽</ChatMessage>
         </div>
       </ThemeScope>
-    </div>
+    </div>}
     <ToastProvider />
   </div>,
 );

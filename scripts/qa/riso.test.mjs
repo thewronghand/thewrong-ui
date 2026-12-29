@@ -142,6 +142,153 @@ describe("버튼", () => {
   }));
 });
 
+describe("누르는 카드", () => {
+  const PARTS = { query: "parts=1" };
+  const part = (page, name) => page.locator(`[data-part="${name}"]`);
+  const reach = (card) => card.evaluate((node) => Math.max(...["--riso-full", "--riso-dry"].map((name) => Number(getComputedStyle(node).getPropertyValue(name)))));
+  const hold = async (page, target, time) => { await target.hover(); await page.mouse.down(); await page.waitForTimeout(time); };
+
+  it("카드 안의 다른 것을 누르면 카드에는 번지지 않는다", () => withPage(async (page) => {
+    const card = part(page, "누르는 카드");
+    const inside = ["투명", "꺼짐", "링크", "맨 버튼"].map((name) => [name, card.getByText(name, { exact: true })]);
+    for (const [name, target] of [...inside, ["체크박스", slot(card, "checkbox")], ["스위치", slot(card, "switch")], ["입력", slot(card, "input")], ["바닥글", card.getByText("바닥글")]]) {
+      const { x, y, width, height } = await target.first().boundingBox();
+      await page.mouse.move(x + width / 2, y + height / 2);
+      await page.mouse.down();
+      await page.waitForTimeout(150);
+      expect(await reach(card), name).toBeLessThan(0.23);
+      await page.mouse.up();
+      await page.waitForTimeout(80);
+      expect(await reach(card), `${name}: 뗀 뒤`).toBeLessThan(0.23);
+    }
+  }, PARTS));
+  it.each(["누르는 카드", "링크 카드"].flatMap((name) => [undefined, "reduce"].map((reducedMotion) => [name, reducedMotion])))("%s: 누르고 있는 동안 번진 채로 있다가 떼면 빠진다 (움직임: %s)", (name, reducedMotion) => withPage(async (page) => {
+    const card = part(page, name);
+    await hold(page, card.locator('[data-ui="card-title"]'), 1500);
+    expect(await reach(card)).toBeGreaterThan(0.4);
+    await page.mouse.up();
+    await expect.poll(() => reach(card)).toBeLessThan(0.23);
+  }, { ...PARTS, reducedMotion }));
+  it("오른쪽 버튼으로 누르거나 손가락으로 스크롤하면 번지지 않는다", () => withPage(async (page) => {
+    const card = part(page, "링크 카드");
+    const title = card.locator('[data-ui="card-title"]');
+    await title.click({ button: "right" });
+    expect(await card.getAttribute("data-press")).toBeNull();
+    const fire = (type) => title.getByRole("link").evaluate((node, name) => node.dispatchEvent(new PointerEvent(name, { bubbles: true, isPrimary: true, button: 0, pointerType: "touch" })), type);
+    await fire("pointerdown");
+    expect(await card.getAttribute("data-press")).not.toBeNull();
+    await fire("pointercancel");
+    expect(await card.getAttribute("data-press")).toBeNull();
+  }, PARTS));
+});
+
+describe.each(["light", "dark"])("겹쳐 놓이는 것과 갈래 (%s)", (mode) => {
+  const PARTS = { query: `parts=1&mode=${mode}`, reducedMotion: "reduce" };
+  const part = (page, name) => page.locator(`[data-part="${name}"]`);
+  /** 가장 많이 칠해진 색. */
+  const face = (shot) => [...Map.groupBy(indexes(shot).map((index) => pixel(shot, index)), String).values()].sort((one, other) => other.length - one.length)[0][0];
+
+  it("표를 스크롤해도 고정한 머리글과 열에 뒤의 글이 비치지 않는다", () => withPage(async (page) => {
+    const table = part(page, "표");
+    const box = table.locator(".ui-scrollbar").first();
+    // 가장자리의 줄은 소수점 자리에 걸리므로 안쪽만 견준다.
+    const read = (cell) => shoot(page, cell, -2);
+    const head = table.getByRole("columnheader").first();
+    const before = await read(head);
+    // 머리글 밑으로 줄이, 고정한 열 밑으로 옆 칸이 지나가게 한다.
+    for (const [top, left] of [[33, 0], [47, 120], [58, 170]]) {
+      await box.evaluate((node, [y, x]) => { node.scrollTop = y; node.scrollLeft = x; }, [top, left]);
+      await page.waitForTimeout(100);
+      expect(countChanged(before, await read(head), isSeen), `머리글 ${top}, ${left}`).toBe(0);
+    }
+    await box.evaluate((node) => { node.scrollTop = 0; node.scrollLeft = 0; });
+    const fixed = table.getByRole("cell", { name: "a9" });
+    const row = await read(fixed);
+    await box.evaluate((node) => { node.scrollLeft = 170; });
+    await page.waitForTimeout(100);
+    expect(countChanged(row, await read(fixed), isSeen), "고정한 열").toBe(0);
+  }, PARTS));
+
+  it("검색 칸의 떠 있는 이름표를 테두리가 가로지르지 않는다", () => withPage(async (page) => {
+    for (const at of [0, 1]) {
+      const field = slot(page, "search-box-field").nth(at);
+      await field.click();
+      await page.waitForTimeout(400);
+      if (at === 1) {
+        await page.getByRole("option").first().click();
+        await field.click();
+      }
+      await page.waitForTimeout(400);
+      const label = field.locator("> [aria-hidden]");
+      // 이름표에서 글이 없는 왼쪽 끝을 위에서 아래로 훑는다. 테두리가 지나가면 다른 색이 나온다.
+      const shot = await shoot(page, label, 0);
+      const edge = Array.from({ length: shot.height - 2 }, (_, y) => pixel(shot, (y + 1) * shot.width + 2));
+      expect(edge.filter((color) => isSeen(color, edge[0])), `${at + 1}째 칸`).toEqual([]);
+    }
+  }, PARTS));
+
+  it("뒤가 어두워지지 않는 묻는 토스트의 닫는 단추에서 X가 보인다", () => withPage(async (page) => {
+    await button(page, "알림").click();
+    const icon = slot(page, "action-toast-close").locator("svg");
+    await icon.waitFor();
+    await page.waitForTimeout(400);
+    // 채운 동그라미의 가운데에 X의 두 선이 만난다.
+    const shot = await shoot(page, icon, 0);
+    const at = (x, y) => pixel(shot, Math.round(shot.height * y) * shot.width + Math.round(shot.width * x));
+    expect(contrast(at(0.5, 0.5), at(0.5, 0.2))).toBeGreaterThan(3);
+  }, PARTS));
+
+  it("세로 단계를 잇는 선이 번호를 가로지르지 않는다", () => withPage(async (page) => {
+    for (const marker of await slot(page, "stepper-marker").all()) {
+      const shot = await shoot(page, marker, 0);
+      // 번호의 위와 아래, 가운데 세로줄.
+      const column = [6, 7, 20, 21].map((y) => pixel(shot, y * shot.width + 14));
+      expect(column.filter((color) => isSeen(color, pixel(shot, 14 * shot.width + 5))), await marker.textContent()).toEqual([]);
+    }
+  }, PARTS));
+
+  it("입력 중인 점은 종이에서는 세 잉크이고, 색이 있는 면에서는 글자색이다", () => withPage(async (page) => {
+    const read = async (name) => {
+      await page.addStyleTag({ content: ".ui-typing-dot { animation: none !important; opacity: 1 !important; }" });
+      return Promise.all([0, 1, 2].map(async (at) => { const dot = part(page, name).locator(".ui-typing-dot").nth(at); const { x, y, width, height } = await dot.boundingBox(); return { x: x + width / 2, y: y + height / 2 }; })).then(async (spots) => {
+        const shot = PNG.sync.read(await page.screenshot());
+        return { dots: spots.map(({ x, y }) => pixel(shot, Math.round(y) * shot.width + Math.round(x))), under: pixel(shot, Math.round(spots[0].y) * shot.width + Math.round((spots[0].x + spots[1].x) / 2)) };
+      });
+    };
+    const paper = await read("종이의 점");
+    expect(new Set(paper.dots.map(String)).size).toBe(3);
+    for (const name of ["종이의 점", "칠한 면의 점", "말풍선의 점"]) {
+      const { dots, under } = await read(name);
+      for (const dot of dots) expect(contrast(dot, under), name).toBeGreaterThan(name === "종이의 점" ? 2 : 4);
+    }
+  }, PARTS));
+
+  it("색, 종류, 모양이 다른 것은 서로 다르게 보인다", () => withPage(async (page) => {
+    const looks = async (kind) => Promise.all((await page.locator(`[data-part^="${kind}"]`).all()).map(async (one) => ({ name: await one.getAttribute("data-part"), shot: await shoot(page, one, 8) })));
+    for (const [kind, count] of [["칩 ", 6], ["배지 fill", 6], ["배지 weak", 6], ["버튼 filled", 4], ["버튼 outlined", 4], ["카드 ", 3]]) {
+      const all = [];
+      // 자리마다 배경의 소수점 위치가 달라 사진을 그대로 견줄 수 없으므로, 많이 칠해진 색의 넓이로 견준다.
+      for (const { name, shot } of await looks(kind)) {
+        const counts = new Map();
+        for (const index of indexes(shot)) { const key = String(pixel(shot, index)); counts.set(key, (counts.get(key) ?? 0) + 1); }
+        all.push({ name, counts });
+      }
+      expect(all.length, kind).toBe(count);
+      const same = all.flatMap((one, at) => all.slice(at + 1).filter((other) => {
+        const apart = [...new Set([...one.counts.keys(), ...other.counts.keys()])].reduce((sum, key) => sum + Math.abs((one.counts.get(key) ?? 0) - (other.counts.get(key) ?? 0)), 0);
+        return apart < 250;
+      }).map((other) => `${one.name} = ${other.name}`));
+      expect(same).toEqual([]);
+    }
+  }, PARTS));
+
+  it("끈 하나 고르기에서는 고른 칸도 꺼져 보인다", () => withPage(async (page) => {
+    const picked = async (name) => face(await shoot(page, part(page, name).locator('[data-ui="segmented-control-option"]').first(), -4));
+    const on = await picked("켠 고르기");
+    for (const name of ["끈 고르기", "묶어 끈 고르기"]) expect(isNear(await picked(name), on), name).toBe(false);
+  }, PARTS));
+});
+
 it("고르면 두 잉크가 겹친 색이 된다", () => withPage(async (page) => {
   const outside = (name) => slot(page, name).first();
   const parts = [

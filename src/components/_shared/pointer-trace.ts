@@ -1,5 +1,6 @@
 /**
  * 커서와 누른 자리를 테마에 알린다. 테마가 `--motion-track`을 켜고 `--track-pointer: 1`로 고른 요소에만 적는다.
+ * 그 안에 따로 눌리는 것이 있으면 `--track-pointer: -1`을 적어, 그것을 눌렀을 때 바깥까지 반응하지 않게 한다.
  *
  * - `--pointer-x`, `--pointer-y`(px): 커서의 자리. 떠난 뒤에는 마지막 자리로 남는다.
  * - `--press-x`, `--press-y`(px): 마지막에 누른 자리. 키보드로 누르면 가운데다.
@@ -12,15 +13,21 @@ type Trace = "pointer" | "press";
 
 let isWatching = false;
 let hovered: HTMLElement | null = null;
+let pressed: HTMLElement | null = null;
 let lastPointerDown = -Infinity;
 
 const read = (element: Element, name: string) => getComputedStyle(element).getPropertyValue(name).trim();
 
+/** 이름표가 붙은 요소와, 이름표 없이 그 바로 안에서 칸을 나누는 요소. */
+const PARTS = "[data-ui], [data-ui] > *";
+
 /** 가장 가까운 고른 요소. 켜지 않은 테마에서는 값 하나만 읽고 끝난다. */
 function findTarget({ target }: Event): HTMLElement | null {
   if (!(target instanceof Element) || !(parseFloat(read(target, "--motion-track")) > 0)) return null;
-  for (let element = target.closest<HTMLElement>("[data-ui]"); element; element = element.parentElement?.closest<HTMLElement>("[data-ui]") ?? null) {
-    if (read(element, "--track-pointer") === "1") return element;
+  for (let element = target.closest<HTMLElement>(PARTS); element; element = element.parentElement?.closest<HTMLElement>(PARTS) ?? null) {
+    const choice = read(element, "--track-pointer");
+    if (choice === "1") return element;
+    if (choice === "-1") return null;
   }
   return null;
 }
@@ -50,8 +57,14 @@ const handleOver = (event: PointerEvent) => {
 
 const handleDown = (event: PointerEvent) => {
   lastPointerDown = event.timeStamp;
-  const element = findTarget(event);
-  if (element) press(element, event.clientX, event.clientY);
+  pressed = event.button === 0 && event.isPrimary ? findTarget(event) : null;
+  if (pressed) press(pressed, event.clientX, event.clientY);
+};
+
+/** 손가락으로 스크롤을 시작하면 브라우저가 누르기를 거둔다. */
+const handleCancel = () => {
+  delete pressed?.dataset.press;
+  pressed = null;
 };
 
 /** Enter와 Space로 누르면 `detail`이 0이다. 라벨이 대신 누른 클릭도 0이므로 방금 포인터로 누른 것은 뺀다. */
@@ -71,5 +84,6 @@ export function watchPointer() {
   const options = { capture: true, passive: true };
   document.addEventListener("pointerover", handleOver, options);
   document.addEventListener("pointerdown", handleDown, options);
+  document.addEventListener("pointercancel", handleCancel, options);
   document.addEventListener("click", handleClick, options);
 }

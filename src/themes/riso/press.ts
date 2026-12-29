@@ -1,3 +1,4 @@
+import { cast } from "./float";
 import { any, EMPTY, HOLD, OVER, PLATE, PRESS_DOTS, PRESS_PLAIN, t, ui } from "./ink";
 
 /** 누르면 그 자리에서 점이 번지는 것: 버튼, 누르는 카드, 파일 칸. */
@@ -11,10 +12,13 @@ const ON = ':not(:disabled, [aria-disabled="true"], [data-pending])';
 const SOFT = ':is([data-variant="secondary"], [data-variant="tertiary"])';
 const CLEAR = `${BUTTON}[data-appearance="transparent"][data-variant="tertiary"]${ON}`;
 const DANGER = '[data-variant="danger"]';
+const RAISED_CARD = `${ui("card")}[data-variant="elevated"]`;
 export const CARD = `:is(${ui("card")}[data-interactive], ${ui("file-input")}:not([data-disabled]))`;
 const PRESSED = `:is(${FACED}${ON}, ${CARD})`;
-/** 카드 안의 버튼을 누를 때 카드까지 번지지 않게 한다. */
-const HELD = ":active:not(:has(button:active))";
+/** 누르는 카드에서 실제로 눌리는 것은 카드를 덮은 제목의 링크나 버튼이다. 그 위에 올려 둔 버튼, 본문, 바닥글을 누를 때는 카드가 번지지 않는다. */
+const COVER = `${ui("card-title")} :is(a, button)`;
+const RAISED = `${ui("card")}[data-interactive] :is(${any("card-body", "card-footer")}, ${ui("card-header")} > :not(:has(${ui("card-title")})))`;
+const HELD = `:is(${ui("card")}:has(${COVER}:active), ${ui("file-input")}:active)`;
 const SHOWN = ":is(:hover, [data-press], [data-dragging])";
 
 /** 번진 정도(0~1). 절반을 넘을 즈음 글자색이 바뀐다. 천천히 섞으면 밝은 강조색에서 짙은 글자가 흰 글자로 갈 때 가운데의 회색이 묻힌다. */
@@ -29,7 +33,12 @@ ${FILLED}${DANGER}:theme { --riso-rest: var(--color-fg-on-error); --riso-wet: va
 ${FILLED}${DANGER}:theme::before { background: var(--color-error); }
 :is(${FILLED}${SOFT}, ${LINED}):theme { --riso-rest: var(--riso-text); --riso-wet: var(--riso-on-pink); }
 ${FILLED}${SOFT}:theme::before { background: var(--riso-pale); }
+${FILLED}[data-variant="tertiary"]:theme { --riso-rest: var(--color-fg-muted); }
+${FILLED}[data-variant="tertiary"]:theme::before { background: var(--color-bg-subtle); }
 ${LINED}:theme::before { background: none; border: 1.5px solid var(--riso-blue); }
+${LINED}[data-variant="primary"]:theme::before { border-width: 2.5px; }
+${LINED}[data-variant="tertiary"]:theme { --riso-rest: var(--color-fg-muted); }
+${LINED}[data-variant="tertiary"]:theme::before { border-color: var(--riso-line); }
 ${LINED}${DANGER}:theme { --riso-rest: var(--color-fg-danger); }
 ${LINED}${DANGER}:theme::before { border-color: var(--color-error); }
 ${FACED}${ON}:theme { color: color-mix(in srgb, var(--riso-wet) calc(${DYED}), var(--riso-rest)); }
@@ -39,6 +48,9 @@ ${LINED}${OFF}:theme::before { opacity: 0.4; }
 
 /* 누르는 카드는 커서를 따라 옅은 점이 돋는다. */
 ${ui("card")}:theme { isolation: isolate; border: 1.5px solid var(--riso-line); }
+/* 뜬 카드에는 떠 있는 창과 같은 망점 그림자가 진다. 그림자가 테두리를 대신하므로 선은 바깥 선으로 그린다. */
+${RAISED_CARD}:theme { ${cast("tag", 44)} outline: 1.5px solid var(--riso-line); outline-offset: -1.5px; }
+${RAISED_CARD}[data-selected]:theme { outline-color: var(--riso-over); }
 ${ui("card")}[data-selected]:theme { border-color: var(--riso-over); box-shadow: none; }
 ${ui("card")}[data-interactive]:not([data-variant="filled"]):theme, ${ui("file-input")}:theme { background: var(--color-bg-surface); }
 ${ui("file-input")}:theme { ${HOLD} border: 1.5px dashed var(--riso-blue); }
@@ -50,12 +62,14 @@ ${PRESSED}:theme { --track-pointer: 1; --riso-full: ${EMPTY}; transition: --riso
 ${PRESSED}:theme::after { ${PLATE} ${OVER} ${PRESS_PLAIN} visibility: hidden; transition: visibility 0s ${t(300)}; }
 ${FACED}${ON}:theme::after { inset: -1px; }
 ${FILLED}${SOFT}:theme::after { mix-blend-mode: normal; }
+${RAISED}:theme { --track-pointer: -1; }
 ${PRESSED}${SHOWN}:theme::after { visibility: visible; transition: none; }
 @media (hover: hover) {
   ${FACED}${ON}:hover:theme { --riso-near: 0.6; }
-  ${CARD}:hover:theme { --riso-near: 0.4; border-color: var(--riso-blue); --color-primary-fg: var(--riso-text); --color-fg-muted: var(--riso-text); }
+  ${ui("card")}:has(${COVER}:hover):theme, ${ui("file-input")}:hover:theme { --riso-near: 0.4; }
+  ${CARD}:hover:theme { border-color: var(--riso-blue); outline-color: var(--riso-blue); --color-primary-fg: var(--riso-text); --color-fg-muted: var(--riso-text); }
 }
-${ui("card")}[data-selected]:hover:theme { border-color: var(--riso-over); }
+${ui("card")}[data-selected]:hover:theme { border-color: var(--riso-over); outline-color: var(--riso-over); }
 /* 누르고 있는 동안에는 번진 채로 있다가, 떼면 빠진다. */
 ${FACED}${ON}:active:theme, ${CARD}${HELD}:theme { --riso-full: var(--riso-most, 1); transition: --riso-near ${t(260)} ease-out; }
 ${CARD}:theme { --riso-most: 0.43; }
@@ -67,6 +81,7 @@ ${ui("file-input")}[data-dragging]:theme { --riso-near: 0.55; --riso-lens: 900px
 ${CLEAR}:active:theme { background: var(--color-bg-muted); }
 /* 채우지 않은 아이콘 버튼은 그대로 두고, 채운 것은 버튼과 같은 색으로 한다. */
 ${ui("icon-button")}[data-appearance="filled"]${SOFT}:not(:disabled):theme { background: var(--riso-pale); color: var(--riso-text); }
+${ui("icon-button")}[data-appearance="filled"][data-variant="tertiary"]:not(:disabled):theme { background: var(--color-bg-subtle); color: var(--color-fg-muted); }
 ${ui("icon-button")}[data-appearance="filled"]${SOFT}:not(:disabled):active:theme { background: color-mix(in srgb, var(--riso-pink) 30%, var(--riso-pale)); }
 /* 컴포넌트가 그리는 포커스 고리는 판에 가리거나 넘친 것과 함께 잘리므로 바깥에 따로 그린다. */
 :is(${FACED}, ${any("toggle-button", "speed-dial-trigger")}, ${ui("chip")} > [aria-pressed]):focus-visible:theme { box-shadow: none; }

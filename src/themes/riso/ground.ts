@@ -24,7 +24,7 @@ const tokens: [value: string, ...names: string[]][] = [
   [mix("var(--riso-in-blue)", 85, TEXT), "primary-hover"],
   [mix("var(--riso-in-blue)", 70, TEXT), "primary-active"],
   ["var(--riso-in-on-blue)", "fg-on-primary"],
-  [FACE, "bg-tooltip"],
+  [FACE, "bg-tooltip", "bg-toast"],
   [TEXT, "primary-fg", "focus-primary", "focus-primary-soft", "focus-danger", "fg-default", "fg-accent", "fg-danger", "fg-danger-placeholder", "fg-muted", "fg-subtle", "neutral-fg", "icon-primary", "fg-toast", "fg-toast-hover"],
   [toward(76), "fg-toast-muted"],
   [toward(70), "fg-disabled", "icon-secondary"],
