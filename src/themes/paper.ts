@@ -44,6 +44,8 @@ const ON_NOTE = Object.fromEntries(
     "bg-muted": "#e2dece",
     "bg-table-header": "#ebe8dc",
     "bg-table-row-plain": SHEET[0],
+    "bg-table-row-even": SHEET[0],
+    "bg-table-row-odd": "#f4f2e8",
     "primary-subtle": "#e8ebf2",
     "neutral-subtle": "#f0ede2",
     "success-subtle": "#f2f7f3",

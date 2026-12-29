@@ -31,7 +31,7 @@ export const SPEECH: Record<"face" | "text" | "error" | "errorText", Pair> = {
 };
 /** 토큰을 선언하는 요소마다 정한다. 원래의 분홍과 그 글자색은 바뀌지 않는다. */
 export const SPEECH_COLORS = `:is(:root, [data-theme], .light, .dark):theme {
-  --jelly-speech: oklch(from var(--color-primary) max(l, 0.8) min(c, 0.1) h);
+  --jelly-speech: oklch(from var(--color-primary) max(l, 0.847) min(c, 0.1) h);
   --jelly-speech-text: oklch(from var(--color-fg-on-primary) min(l, 0.302) c h);
   --jelly-speech-line: oklch(from var(--color-border-primary) min(l, 0.66) c h);
 }`;
