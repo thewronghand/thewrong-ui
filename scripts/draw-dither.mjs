@@ -179,7 +179,7 @@ const wave = scenes(WAVE.width, WAVE.height, WAVE.frames, ["#00000000", "#b69ae2
   return place < 0.42 ? 1 : place < 0.74 ? 2 : 3;
 });
 /** 누르고 있는 동안 손끝에 모이는 칸. */
-const blob = scenes(WAVE.width, WAVE.height, BLOB, ["#00000000", "#0a122047"], (x, y, frame) => Number(frame > 0 && edge(x, y) < 1.25 * (1 - far(x, y) / (3 + 17 * (frame / (BLOB - 1))))));
+const press = (color) => scenes(WAVE.width, WAVE.height, BLOB, ["#00000000", color], (x, y, frame) => Number(frame > 0 && edge(x, y) < 1.25 * (1 - far(x, y) / (3 + 17 * (frame / (BLOB - 1))))));
 
 const RING = 36;
 /** 기울어져 도는 고리. 진하기 네 단계만 다른 마스크다. */
@@ -209,17 +209,17 @@ function ring(size) {
 const DEEP = "#24123f";
 const [LIGHT, DARK] = ["#5a4480", "#d6c6f2"];
 const EDGES = {
-  right: front("right", 10), down: front("down", 10), left: front("left", 10), up: front("up", 10), upTall: front("up", 14),
+  right: front("right", 10), down: front("down", 10), left: front("left", 10), up: front("up", 10),
   fillRight: front("right", 5), fillLeft: front("left", 5), fillUp: front("up", 5),
   driftLeft: drift("left", 56), driftUp: drift("up", 44),
   hoverLight: front("up", 6, { color: LIGHT, opacity: 0.15 }), hoverDark: front("up", 6, { color: DARK, opacity: 0.15 }), chart: front("up", 6, { color: DEEP, opacity: 0.13 }),
   restLight: front("up", 6, { color: DEEP, opacity: 0.13, keep: 3 }), restDark: front("up", 6, { color: DEEP, opacity: 0.07, keep: 3 }),
-  liftLight: front("up", 6, { color: DEEP, opacity: 0.34, keep: 5 }), liftDark: front("up", 6, { color: DEEP, opacity: 0.14, keep: 5 }),
+  liftLight: front("up", 6, { color: DEEP, opacity: 0.34, keep: 5 }), liftDark: front("up", 6, { color: DEEP, opacity: 0.12, keep: 5 }),
   sprayLight: spray("#5a4480"), sprayDark: spray("#b7a1de"), sprayError: spray("#c8432f"),
 };
 const SCENES = {
   still: still(black(...GLOW)), grazeLight: graze(LIGHT, 0.1), grazeDark: graze(DARK, 0.13), grazeDanger: graze("#d64533", 0.14),
-  pill, wave, blob, ringSmall: ring(9), ringMedium: ring(12), ringLarge: ring(26),
+  pill, wave, blob: press("#0a122047"), blobSoft: press("#0a12202e"), ringSmall: ring(9), ringMedium: ring(12), ringLarge: ring(26),
   dots: scenes(TILE, TILE, 1, ["#00000000", "#000000ff"], (x, y) => Number(tile(x, y) < 0.4)),
   speckLight: scenes(WIDE, TALL, 1, ["#00000000", `${DEEP}26`], (x, y) => Number(second(x, y) < 0.32)),
   speckDark: scenes(WIDE, TALL, 1, ["#00000000", "#efe9f733"], (x, y) => Number(second(x, y) < 0.32)),

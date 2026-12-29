@@ -12,7 +12,7 @@ import { buildThemeCss, buildVariantTypes, describeContrastProblem, createPalett
 
 ## 언제 어떻게 쓰나
 
-완성된 테마를 그대로 쓰려면 CSS만 불러온다. `carrot`, `harbor`, `ink`, `terminal`, `rpg`, `paper`, `jelly`가 있다.
+완성된 테마를 그대로 쓰려면 CSS만 불러온다. `carrot`, `harbor`, `ink`, `terminal`, `rpg`, `paper`, `jelly`, `dither`가 있다.
 
 ```ts
 import "@thewrong/ui/styles.css";
@@ -49,6 +49,13 @@ import "@thewrong/ui/themes/paper.css";
 ```ts
 import "@thewrong/ui/themes/jelly-fonts.css"; // npm i pretendard
 import "@thewrong/ui/themes/jelly.css";
+```
+
+`dither`는 가지색의 각진 모양이다. 채우는 것과 띄우는 것은 4px 칸이 하나씩 켜지며 나타나고, 버튼을 누르면 손끝에서 물결이 번진다. 글꼴은 `jelly`처럼 Pretendard다.
+
+```ts
+import "@thewrong/ui/themes/dither-fonts.css"; // npm i pretendard
+import "@thewrong/ui/themes/dither.css";
 ```
 
 `carrot`의 주황 위 흰 글자는 대비가 2.9:1로 WCAG AA 기준(4.5:1)보다 낮다. 기기에서 높은 대비를 고르면 5:1을 넘는 짙은 주황으로 바뀐다. 항상 기준을 지켜야 하면 `extends: carrot`으로 이어받아 `accent`를 `#c24100`으로 적는다.
@@ -254,6 +261,10 @@ defineTheme({
 ### `jelly`의 말풍선 색
 
 `jelly`의 보낸 말풍선과 토스트는 툴팁의 색을 함께 쓴다. `jelly`를 이어받아 `accent`를 바꾸면 밝은 화면에서는 따라 바뀌지만, 어두운 화면의 짙은 분홍은 고정값이다. 어두운 화면까지 바꾸려면 `"--color-bg-tooltip": ["var(--color-primary)", "#23485a"]`처럼 짝으로 적는다. `neutral`을 바꾸면 셋 다 새 회색 바탕에 흰 글자가 된다.
+
+### `dither`에 남는 색
+
+`dither`를 이어받아 `accent`를 바꾸면 채움, 고른 것, 도는 고리가 따라 바뀐다. 그림에 든 색은 가지색으로 남는다. 버튼의 얼룩과 누를 때의 물결, 입력칸의 밑줄이 그어질 때 지나가는 앞머리, 올렸을 때의 옅은 면이다.
 
 ### 튀는 방울
 

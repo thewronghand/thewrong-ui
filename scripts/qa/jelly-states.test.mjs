@@ -1,7 +1,7 @@
-import { PNG } from "pngjs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { startFixtureBrowser } from "./fixture-browser.mjs";
+import { contrast, countChanged, isSeen, pixel, readContrast, shoot } from "./painted.mjs";
 
 let fixture;
 beforeAll(async () => {
@@ -22,30 +22,9 @@ async function withPage(mode, run, query = "") {
 }
 
 const inCase = (page, name, selector) => page.locator(`[data-case="${name}"] ${selector}`).first();
-/** 링은 요소 바깥에 그려지므로 둘레까지 찍는다. */
-async function shoot(page, target, margin = 6) {
-  const { x, y, width, height } = await target.boundingBox();
-  return PNG.sync.read(await page.screenshot({ clip: { x: Math.round(x) - margin, y: Math.round(y) - margin, width: Math.round(width) + margin * 2, height: Math.round(height) + margin * 2 } }));
-}
-const pixel = ({ data }, index) => [...data.subarray(index * 4, index * 4 + 3)];
-const luminance = (color) => color.map((value) => value / 255).map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)).reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
-const contrast = (one, other) => { const [low, high] = [luminance(one), luminance(other)].sort((a, b) => a - b); return (high + 0.05) / (low + 0.05); };
-/** 두 사진에서 `isChanged(전, 후)`인 픽셀의 수. */
-const countChanged = (before, after, isChanged) => Array.from({ length: before.width * before.height }, (_, index) => index).filter((index) => isChanged(pixel(before, index), pixel(after, index))).length;
-const isSeen = (before, after) => Math.max(...before.map((value, channel) => Math.abs(value - after[channel]))) >= 5;
 
 const APPEARANCES = ["filled", "outlined", "transparent"];
 const VARIANTS = ["primary", "secondary", "tertiary", "danger"];
-
-/** 글자와 바탕의 대비. 가장 넓은 색을 바탕으로, 그것과 가장 뚜렷하게 갈리는 색을 글자로 본다. 둥근 모서리 밖은 재지 않도록 가운데만 읽는다. */
-async function readContrast(page, text) {
-  const shot = await shoot(page, text, 0);
-  const isInside = (index) => { const [x, y] = [index % shot.width, Math.floor(index / shot.width)]; return Math.min(x, shot.width - 1 - x) >= shot.width * 0.1 && Math.min(y, shot.height - 1 - y) >= shot.height * 0.1; };
-  const colors = Array.from({ length: shot.width * shot.height }, (_, index) => index).filter(isInside).map((index) => pixel(shot, index));
-  const counts = Map.groupBy(colors, String);
-  const [face] = [...counts.values()].sort((one, other) => other.length - one.length)[0];
-  return Math.max(...colors.map((color) => contrast(color, face)));
-}
 
 describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
   it.each([

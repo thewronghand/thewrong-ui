@@ -5,6 +5,7 @@
 ### 새로 생긴 것
 
 - 테마가 쓸 수 있는 값 둘. `Button`과 `IconButton`은 누른 자리를 `--press-x`와 `--press-y`로 적고, `ActionToast`는 닫히는 동안 `closing`이 붙는다. 누른 자리는 테마가 `--motion-track`을 켰을 때만 잰다.
+- 완성된 테마 `dither`. 가지색의 각진 모양이고, 채우는 것과 띄우는 것이 4px 칸으로 켜지고 꺼진다. 버튼을 누르면 손끝에 칸이 모였다가 물결로 번지고, 슬라이더와 진행률은 채움이 늦게 따라온다. 움직임 줄이기를 켜면 바로 바뀐다. 글꼴은 `pretendard`를 설치하고 `@thewrong/ui/themes/dither-fonts.css`로 불러온다.
 
 ## 0.20.0
 

@@ -1,0 +1,242 @@
+import { PNG } from "pngjs";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { startFixtureBrowser } from "./fixture-browser.mjs";
+import { contrast, countChanged, isSeen, pixel, readWorstContrast, shoot, shootWithoutText } from "./painted.mjs";
+
+let fixture;
+beforeAll(async () => {
+  fixture = await startFixtureBrowser();
+}, 60000);
+afterAll(() => fixture?.close());
+
+async function withPage(run, { query = "", ...options } = {}) {
+  const page = await fixture.browser.newPage({ viewport: { width: 1200, height: 1100 }, ...options });
+  try {
+    page.setDefaultTimeout(8000);
+    await page.goto(`${fixture.base}tests/fixtures/dither.html?${query}`);
+    await page.waitForSelector("[data-ready]");
+    await run(page);
+  } finally { await page.close(); }
+}
+const button = (page, name) => page.getByRole("button", { name, exact: true });
+const slot = (page, name) => page.locator(`[data-ui="${name}"]`);
+
+it.each(["light", "dark"])("안에 넣은 다른 테마에는 아무것도 새지 않는다 (%s)", (mode) => withPage(async (page) => {
+  await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important }" });
+  const read = () => page.locator('[data-part="다른 테마"]').evaluate((root) => [...root.querySelectorAll("*")].flatMap((node) => [undefined, "::before", "::after"].map((pseudo) => {
+    const style = getComputedStyle(node, pseudo);
+    return `${node.dataset.ui}${pseudo ?? ""} ${["content", "color", "backgroundColor", "backgroundImage", "backgroundSize", "maskImage", "borderColor", "borderRadius", "boxShadow", "outline", "width", "height", "fontWeight", "scale"].map((name) => style[name]).join(" | ")}`;
+  })));
+  const inside = await read();
+  expect(inside.length).toBeGreaterThan(300);
+  // 디더 없이 그 테마만 있는 화면과 똑같아야 한다. 글꼴은 물려받는 것이라 폭이 달라지지 않게 바깥과 같은 것을 준다.
+  const font = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
+  await page.evaluate((family) => { document.querySelector('style[data-of="dither"]').remove(); document.body.style.fontFamily = family; }, font);
+  expect(await read()).toEqual(inside);
+}, { query: `mode=${mode}` }));
+
+describe("버튼의 물결", () => {
+  /** 놓은 뒤 100ms의 장면에서 물결의 주황과 분홍이 모인 자리(버튼 안의 비율). */
+  async function findWave(page, target) {
+    await target.evaluate((node) => { for (const animation of node.getAnimations()) { animation.pause(); animation.currentTime = 100; } });
+    const shot = await shoot(page, target, 0);
+    const found = Array.from({ length: shot.width * shot.height }, (_, index) => index).filter((index) => { const [red, green, blue] = pixel(shot, index); return red > 190 && red - green > 50 && red - blue > 60; });
+    expect(found.length, "물결의 픽셀").toBeGreaterThan(60);
+    return found.reduce((sum, index) => sum + (index % shot.width), 0) / found.length / shot.width;
+  }
+  it.each([0.2, 0.8])("누른 자리에서 번진다: 왼쪽에서 %s", (at) => withPage(async (page) => {
+    const target = button(page, "저장하기");
+    const { width, height } = await target.boundingBox();
+    await target.hover({ position: { x: width * at, y: height / 2 } });
+    await page.mouse.down();
+    await page.waitForTimeout(300);
+    await page.mouse.up();
+    expect(Math.abs(await findWave(page, target) - at)).toBeLessThan(0.1);
+  }));
+  it("키보드로 누르면 마우스로 누른 적이 있어도 가운데에서 번진다", () => withPage(async (page) => {
+    const target = button(page, "저장하기");
+    await target.click({ position: { x: 30, y: 10 } });
+    await page.mouse.move(1190, 1090);
+    await page.keyboard.press("Shift");
+    await target.focus();
+    await page.waitForTimeout(700);
+    await page.keyboard.down("Space");
+    await page.waitForTimeout(300);
+    await page.keyboard.up("Space");
+    expect(Math.abs(await findWave(page, target) - 0.5)).toBeLessThan(0.1);
+  }));
+});
+
+/** 여는 버튼, 떠 있는 것의 이름표, 닫는 법. */
+const FLOATS = [
+  ["모달", "modal", (page) => page.keyboard.press("Escape")],
+  ["드로어", "drawer", (page) => page.keyboard.press("Escape")],
+  ["시트", "bottom-sheet", (page) => page.keyboard.press("Escape")],
+  ["메뉴", "menu", (page) => page.keyboard.press("Escape")],
+  ["토스트", "toast", (page) => button(page, "토스트 닫기").click()],
+  ["액션 토스트", "action-toast", (page) => page.keyboard.press("Escape")],
+  ["툴팁", "tooltip", (page) => page.mouse.move(1190, 1090)],
+];
+const openFloat = (page, name) => (name === "툴팁" ? button(page, name).hover() : button(page, name).click());
+
+describe("떠 있는 것", () => {
+  it.each(FLOATS)("%s: 여닫히는 동안에만 칸으로 오리고, 다 열리면 온전하다", (name, ui, close) => withPage(async (page) => {
+    await page.evaluate((selector) => {
+      window.masks = [];
+      const watch = () => { const node = document.querySelector(selector); if (node) window.masks.push(getComputedStyle(node).maskImage !== "none"); requestAnimationFrame(watch); };
+      watch();
+    }, `[data-ui="${ui}"]`);
+    const isStill = () => slot(page, ui).evaluate((node) => node.getAnimations().every((animation) => animation.playState === "finished"));
+    await openFloat(page, name);
+    await slot(page, ui).waitFor();
+    expect(await page.evaluate(() => window.masks.some(Boolean)), "열리는 동안").toBe(true);
+    await expect.poll(isStill).toBe(true);
+    expect(await slot(page, ui).evaluate((node) => { const style = getComputedStyle(node); return [style.maskImage, style.opacity]; })).toEqual(["none", "1"]);
+
+    await page.evaluate(() => { window.masks = []; });
+    await close(page);
+    await slot(page, ui).waitFor({ state: "detached" });
+    expect(await page.evaluate(() => window.masks.some(Boolean)), "닫히는 동안").toBe(true);
+  }));
+
+  it("메뉴와 선택칸에서 짚은 줄은 바로 칠하고, 떠난 줄에서만 흩어진다", () => withPage(async (page) => {
+    const read = (row) => row.evaluate((node) => [getComputedStyle(node).getPropertyValue("--dither-lit"), node.getAnimations().some((animation) => animation.transitionProperty === "--dither-lit")]);
+    await button(page, "메뉴").click();
+    for (const role of ["menuitem", "option"]) {
+      const [first, second] = [page.getByRole(role).nth(0), page.getByRole(role).nth(2)];
+      await expect.poll(() => first.evaluate((node) => node.parentElement.getAnimations({ subtree: true }).length)).toBe(0);
+      await first.hover();
+      expect(await read(first), `${role} 짚은 줄`).toEqual(["1", false]);
+      await second.hover();
+      expect(await read(second), `${role} 옮겨 간 줄`).toEqual(["1", false]);
+      expect((await read(first))[1], `${role} 떠난 줄`).toBe(true);
+      await page.keyboard.press("Escape");
+      if (role === "menuitem") await page.getByRole("combobox", { name: "과일" }).click();
+    }
+  }));
+});
+
+it("움직임을 줄이면 애니메이션과 전환이 돌지 않고 상태는 바로 바뀐다", () => withPage(async (page) => {
+  await page.evaluate(() => {
+    window.moving = new Set();
+    const watch = () => { for (const animation of document.getAnimations()) { const name = animation.animationName ?? animation.transitionProperty ?? ""; if (/^(--)?dither/.test(name)) window.moving.add(name); } requestAnimationFrame(watch); };
+    watch();
+  });
+  for (const [name, ui, close] of FLOATS) {
+    await openFloat(page, name);
+    await slot(page, ui).waitFor();
+    expect(await slot(page, ui).evaluate((node) => getComputedStyle(node).maskImage), name).toBe("none");
+    await close(page);
+    await slot(page, ui).waitFor({ state: "detached" });
+  }
+  const dyed = async (target) => { const shot = await shoot(page, target, 0); return countChanged(shot, shot, ([red, green, blue]) => blue - green > 40 && blue > red) / (shot.width * shot.height); };
+  for (const [name, ui] of [["체크박스", "checkbox"], ["스위치", "switch"]]) {
+    const target = page.getByRole("checkbox", { name, exact: true });
+    const face = target.locator(`xpath=following-sibling::*[@data-ui="${ui}"]`);
+    expect(await dyed(face), `끈 ${name}`).toBeLessThan(0.05);
+    await target.click({ force: true });
+    await page.mouse.move(1190, 1090);
+    expect(await dyed(face), `켠 ${name}`).toBeGreaterThan(0.4);
+  }
+  await page.getByRole("textbox", { name: "이름" }).focus();
+  expect(await page.evaluate(() => [...window.moving])).toEqual([]);
+}, { reducedMotion: "reduce" }));
+
+/** 여는 버튼을 눌러야 나오는 면. */
+const OPENED = { "팝오버": "click", "토스트": "click", "액션 토스트": "click", "툴팁": "hover" };
+async function withFace(face, mode, run, extend = "") {
+  await withPage(async (page) => {
+    await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important }" });
+    if (OPENED[face]) await button(page, "열기")[OPENED[face]]();
+    if (face === "물음표 도움말") await slot(page, "info-tooltip").hover();
+    await page.locator("[data-kit]").last().waitFor();
+    await run(page, page.locator("[data-kit]").last());
+  }, { query: new URLSearchParams({ face, mode, extend }), viewport: { width: 1000, height: 4600 }, reducedMotion: "reduce" });
+}
+const FACES = ["페이지", "외곽선 카드", "띄운 카드", "채운 카드", "고른 카드", "정보 알림", "오류 알림", "보낸 말풍선", "받은 말풍선", "모달", "드로어", "시트", "팝오버", "툴팁", "물음표 도움말", "토스트", "액션 토스트"];
+const COLORED = ["페이지", "정보 알림", "보낸 말풍선", "툴팁", "토스트", "액션 토스트"];
+
+describe.each(["light", "dark"])("어느 면 위에서도 보인다 (%s)", (mode) => {
+  it.each([...FACES.map((face) => [face, ""]), ...["teal", "sun"].flatMap((extend) => COLORED.map((face) => [face, extend]))])("%s에 놓은 글은 4.5:1, 상태를 나타내는 선과 면은 3:1이 넘는다 %s", (face, extend) => withFace(face, mode, async (page, kit) => {
+    const take = async () => PNG.sync.read(await page.screenshot());
+    const shot = await take();
+    const bare = await shootWithoutText(page, take);
+    const texts = await kit.evaluate((root) => {
+      const isOff = (node) => node.closest(':disabled, [data-disabled], [aria-disabled="true"], [data-pending]') || node.closest("label, div").querySelector(":scope > input:disabled");
+      return [...root.querySelectorAll("*")].flatMap((node) => {
+        const text = [...node.childNodes].find((child) => child.nodeType === Node.TEXT_NODE && child.textContent.trim());
+        if (!text || isOff(node)) return [];
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        const { x, y, width, height } = range.getBoundingClientRect();
+        let isOpaque = true;
+        for (let parent = node; parent; parent = parent.parentElement) isOpaque &&= getComputedStyle(parent).opacity === "1";
+        const ink = isOpaque && getComputedStyle(node).color.match(/^rgb\((\d+), (\d+), (\d+)\)$/)?.slice(1).map(Number);
+        return width < 2 ? [] : [{ name: `${node.closest("[data-ui]")?.dataset.ui} ${text.textContent}`, box: { x, y, width, height }, ink: ink || undefined }];
+      });
+    });
+    expect(texts.length).toBeGreaterThan(90);
+    expect(texts.map(({ name, box, ink }) => [name, readWorstContrast(shot, bare, box, ink)]).filter(([, value]) => value < 4.5)).toEqual([]);
+
+    const states = await kit.locator("[data-state]").evaluateAll((nodes) => nodes.map((node) => {
+      const part = node.querySelector('[data-ui="radio-indicator"], [data-ui="rating-star"]') ?? node.querySelector("[data-ui]");
+      const [frame, { x, y, width, height }] = [node, part].map((one) => one.getBoundingClientRect());
+      return { name: node.dataset.state, ground: [frame.x + 1, frame.y + 1], box: { x, y, width, height } };
+    }));
+    /** 비활성과 입력칸의 평소 테두리는 상태가 아니고, 끈 칩과 토글은 글자가 있다. */
+    const shown = states.filter(({ name }) => !/비활성|입력칸|끈 칩|끈 토글/.test(name));
+    expect(shown.length).toBe(14);
+    expect(shown.map(({ name, ground: [x, y], box }) => {
+      const face = pixel(bare, Math.round(y) * bare.width + Math.round(x));
+      const counts = new Map();
+      for (let row = Math.floor(box.y); row < box.y + box.height; row++) for (let column = Math.floor(box.x); column < box.x + box.width; column++) {
+        const color = pixel(bare, row * bare.width + column);
+        counts.set(String(color), { color, count: (counts.get(String(color))?.count ?? 0) + 1 });
+      }
+      return [name, Math.max(...[...counts.values()].filter(({ count }) => count >= 12).map(({ color }) => contrast(color, face)))];
+    }).filter(([, value]) => value < 3)).toEqual([]);
+
+    // 별은 채운 모양 자체가 다르다. 윤곽이 3:1이 넘는 것은 위에서 쟀다.
+    for (const [kind, least] of [["별점", 2], ["진행률", 3], ["슬라이더", 3], ["범위", 3]]) {
+      const [full, empty] = await Promise.all(["찬", "빈"].map((word) => shoot(page, kit.locator(`[data-mark="${word} ${kind}"]`), 0)));
+      expect(countChanged(full, empty, (one, other) => contrast(one, other) > least), `찬 ${kind}`).toBeGreaterThan(200);
+    }
+  }, extend));
+
+  it.each([["페이지", ""], ["고른 카드", ""], ["보낸 말풍선", ""], ["토스트", ""], ["액션 토스트", ""], ["페이지", "teal"], ["보낸 말풍선", "teal"], ["페이지", "sun"]])("%s에 놓은 버튼은 올릴 때와 누를 때 달라지고 글이 읽힌다 %s", (face, extend) => withFace(face, mode, async (page, kit) => {
+    for (const target of await kit.locator('[data-group="buttons"] [data-ui="button"]').all()) {
+      const name = await target.textContent();
+      const read = async () => { const shot = await shoot(page, target, 0); return readWorstContrast(shot, await shootWithoutText(page, () => shoot(page, target, 0))); };
+      const plain = await shoot(page, target, 0);
+      const least = plain.width * plain.height * 0.12;
+      await target.hover();
+      const hovered = await shoot(page, target, 0);
+      expect(countChanged(plain, hovered, isSeen), `${name} 호버`).toBeGreaterThan(least);
+      expect(await read(), `${name} 호버한 글`).toBeGreaterThan(4.5);
+      await page.mouse.down();
+      const pressed = await shoot(page, target, 0);
+      expect(countChanged(hovered, pressed, isSeen), `${name} 누름`).toBeGreaterThan(least);
+      expect(countChanged(plain, pressed, isSeen), `${name} 평소와 누름`).toBeGreaterThan(least);
+      expect(await read(), `${name} 누른 글`).toBeGreaterThan(4.5);
+      await page.mouse.move(995, 4595);
+      await page.mouse.up();
+    }
+  }, extend), 60000);
+
+  it.each(["페이지", "고른 카드", "보낸 말풍선", "토스트", "액션 토스트"])("%s에 놓은 것의 키보드 포커스가 3:1이 넘는 선으로 보인다", (face) => withFace(face, mode, async (page, kit) => {
+    await page.keyboard.press("Shift");
+    await page.evaluate(() => document.activeElement?.blur());
+    const parts = [
+      ...(await kit.locator('[data-group="buttons"] button').all()).map((node) => [node, node]),
+      ...["켠 선 체크박스", "끈 라디오", "켠 라디오", "켠 스위치", "켠 칩", "켠 토글", "끈 토글", "켠 별점", "슬라이더", "입력칸", "오류 입력칸"].map((name) => [kit.locator(`[data-state="${name}"]`), kit.locator(`[data-state="${name}"] :is(input:checked, button, input)`).first()]),
+      ...["고른 줄", "접는 줄"].map((name) => [kit.locator(`[data-part="${name}"]`), kit.locator(`[data-part="${name}"] button`).first()]),
+    ];
+    for (const [frame, target] of parts) {
+      const before = await shoot(page, frame);
+      await target.focus();
+      expect(countChanged(before, await shoot(page, frame), (one, other) => contrast(one, other) >= 3), await target.evaluate((node) => node.outerHTML.slice(0, 160))).toBeGreaterThan(60);
+      await target.evaluate((node) => node.blur());
+    }
+  }), 60000);
+});
