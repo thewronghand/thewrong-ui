@@ -57,7 +57,7 @@ jobs:
       fail-fast: false
       matrix:
         browser: [firefox, webkit]
-        part: [1/2, 2/2]
+        part: [1/3, 2/3, 3/3]
     env:
       QA_BROWSER: ${{ matrix.browser }}
     steps:

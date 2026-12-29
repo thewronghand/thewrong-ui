@@ -22,7 +22,6 @@ export const FIXTURE = "tests/fixtures/style-slots.json";
 const NO_SLOT = {
   "responsive-overlay/ResponsiveOverlay": "화면 폭에 따라 `Modal`, `Drawer`, `BottomSheet`의 이름표를 쓴다",
   "animated-height/AnimatedHeight": "높이만 움직이고 보이는 모양이 없다",
-  "collapsible/Collapsible": "높이만 움직이고 보이는 모양이 없다",
   "context-menu/ContextMenu": "감싼 내용은 소비자 것이고 열리는 메뉴는 menu 이름표를 쓴다",
   "locale-provider/LocaleProvider": "글만 정하고 요소를 그리지 않는다",
   "month-range-picker/MonthRangePicker": "`DatePicker`와 같은 화면을 쓰고 그 이름표가 붙는다",

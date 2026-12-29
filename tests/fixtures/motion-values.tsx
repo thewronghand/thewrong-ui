@@ -1,9 +1,11 @@
 import { useState, type CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
 
+import { showActionToast } from "@/components/action-toast";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { Button } from "@/components/button";
 import { ContextMenu } from "@/components/context-menu";
+import { IconButton } from "@/components/icon-button";
 import { LevelMeter } from "@/components/level-meter";
 import { LocaleProvider, ko } from "@/components/locale-provider";
 import { Menu } from "@/components/menu";
@@ -18,6 +20,7 @@ import { MultiSelect, Select } from "@/components/select";
 import { Slider } from "@/components/slider";
 import { SplitPane } from "@/components/split-pane";
 import { Tabs } from "@/components/tabs";
+import { ToastProvider } from "@/components/toast";
 import { Tooltip } from "@/components/tooltip";
 import "@/styles/index.css";
 import { buildThemeCss, defineTheme } from "@/theme";
@@ -81,6 +84,17 @@ function Lists() {
         <Select aria-label="검색" searchable options={FRUITS} value={searched} onValueChange={setSearched} />
         <MultiSelect aria-label="여럿" searchable options={FRUITS} value={many} onValueChange={setMany} />
       </form>
+    </section>
+  );
+}
+
+function Presses() {
+  return (
+    <section>
+      <Button>누르기</Button>
+      <Button as="a" href="#pressed">링크 누르기</Button>
+      <IconButton aria-label="아이콘 누르기">+</IconButton>
+      <Button onClick={() => showActionToast({ message: "지울까요?", actions: [{ label: "취소", onClick() {} }] })}>묻기</Button>
     </section>
   );
 }
@@ -153,8 +167,10 @@ createRoot(document.getElementById("root")!).render(
       <Picks />
       <Lists />
       <Values />
+      <Presses />
       <Edges />
       <Sheets />
     </div>
+    <ToastProvider />
   </LocaleProvider>,
 );

@@ -42,3 +42,10 @@ import { Collapsible } from "@thewrong/ui/collapsible";
 | `unmountWhenClosed` | `boolean` | `false` | 접힘 상태에서 콘텐츠를 DOM에서 제거할지 여부. 기본 false(렌더 유지 + height 0). true면 unmount하면서 모션은 사라진다(다음 펼침 때 처음부터). |
 | `fade` | `boolean` | `true` | 접힘 상태에서 opacity 0으로 만들지 여부. 기본 true. |
 | `className` | `string` | `""` | 추가 className(외부 wrapper에 적용). |
+
+## 테마로 바꿀 수 있는 자리
+
+| 이름 | 조건 |
+|---|---|
+| `collapsible` | `expanded` |
+| `collapsible-content` |  |
