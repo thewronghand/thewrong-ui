@@ -7,7 +7,7 @@ import { LIST, LIST_MOTION } from "./list";
 import { IMAGES, KEYFRAMES, PROPERTIES } from "./motion";
 import { PICK, PICK_MOTION } from "./pick";
 import { PRESS, PRESS_MOTION } from "./press";
-import { SCROLL, SCROLL_MOTION } from "./scroll";
+import { SCROLL_MOTION } from "./scroll";
 import { STYLES } from "./styles";
 
 /** 가지색의 각진 테마. 채워지는 면과 움직임을 제자리에서 켜지고 꺼지는 4px 칸으로 그린다. */
@@ -57,7 +57,6 @@ ${FLOAT}
 ${LIST}
 ${FIELD}
 ${GROUND}
-${SCROLL}
 @media (prefers-reduced-motion: no-preference) {
 ${PRESS_MOTION}
 ${PICK_MOTION}

@@ -24,6 +24,12 @@ export const pair = (...names: (Paired | (string & {}))[]): [string, string] => 
   return [list("light"), list("dark")];
 };
 
+/** 안쪽 `.ui-scrollbar`가 스크롤한 자리를 재는 애니메이션. 여는 움직임이 있는 창은 그 뒤에 이것을 잇는다(scroll.ts). */
+export const WATCH = "dither-now linear both";
+const WATCHED = "timeline-scope: --dither-scroll; animation-timeline:";
+/** `animation`의 목록 끝에 `WATCH`를 이어 붙인다. */
+export const alsoWatch = (...animations: string[]) => `animation: ${[...animations, WATCH].join(", ")}; ${WATCHED} ${animations.map(() => "auto, ").join("")}--dither-scroll;`;
+
 const kebab = (name: string) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 const png = (data: string) => `url("data:image/png;base64,${data}")`;
 /** 긴 그림은 테마를 켠 요소에 한 번만 적고 나머지는 `var()`로 읽는다. */
@@ -37,7 +43,7 @@ ${[
 }`;
 
 /** 전환과 애니메이션으로 움직이는 값. 등록해야 사이 값을 그린다. 이름은 앱 전체에서 하나라 `dither-`를 붙인다. */
-const OWN = { lit: 0, open: 1, set: 1, ring: 1, grip: 0, roll: 0 };
+const OWN = { lit: 0, open: 1, set: 1, ring: 1, grip: 0, now: 0, late: 0 };
 /** 가상 요소나 안쪽 요소가 읽는 값. lead가 앞서가고 fill이 뒤따른다. */
 const SHARED = { lead: 0, fill: 0, live: 0 };
 const EDGE_LENGTHS = ["lead-start", "lead-end", "fill-start", "fill-end"];
@@ -70,7 +76,7 @@ export const KEYFRAMES = [
   "@keyframes dither-run { from { --dither-lead: 0; --dither-fill: -0.45; } to { --dither-lead: 1.5; --dither-fill: 1.05; } }",
   "@keyframes dither-pass { from { --dither-lead: 0; --dither-fill: -0.4; } to { --dither-lead: 1.4; --dither-fill: 1; } }",
   "@keyframes dither-live { to { --dither-live: 1; } }",
-  "@keyframes dither-roll { to { --dither-roll: 60; } }",
+  "@keyframes dither-now { to { --dither-now: 1000; } }",
   "@keyframes dither-hold { from, to { visibility: visible; } }",
   "@keyframes dither-dim { from { opacity: 0; } }",
   "@keyframes dither-undim { to { opacity: 0; } }",

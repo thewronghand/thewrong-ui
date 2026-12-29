@@ -87,7 +87,7 @@ describe("떠 있는 것", () => {
       const watch = () => { const node = document.querySelector(selector); if (node) window.masks.push(getComputedStyle(node).maskImage !== "none"); requestAnimationFrame(watch); };
       watch();
     }, `[data-ui="${ui}"]`);
-    const isStill = () => slot(page, ui).evaluate((node) => node.getAnimations().every((animation) => animation.playState === "finished"));
+    const isStill = () => slot(page, ui).evaluate((node) => node.getAnimations().every(({ playState, timeline }) => playState === "finished" || timeline !== document.timeline));
     await openFloat(page, name);
     await slot(page, ui).waitFor();
     expect(await page.evaluate(() => window.masks.some(Boolean)), "열리는 동안").toBe(true);
@@ -160,18 +160,63 @@ it("달력을 열어 포커스가 옮겨 가도 날짜 칸의 밑줄이 남는�
   await expect.poll(line).toBe("0");
 }));
 
-it("스크롤 막대 끝의 칸은 스크롤한 거리만 따른다", () => withPage(async (page) => {
-  await page.evaluate(() => {
-    const box = Object.assign(document.createElement("div"), { className: "ui-scrollbar", id: "box", innerHTML: '<div style="height: 2000px"></div>' });
-    box.style.cssText = "height: 200px; width: 100px; overflow: auto";
-    document.querySelector("[data-ready]").append(box);
-  });
-  const tip = () => page.evaluate(() => getComputedStyle(document.querySelector("#box"), "::-webkit-scrollbar-thumb").getPropertyValue("--dither-roll"));
-  expect(await tip()).toBe("0");
-  await page.waitForTimeout(300);
-  expect(await tip(), "가만히 있을 때").toBe("0");
-  await page.evaluate(() => { document.querySelector("#box").scrollTop = 900; });
-  await expect.poll(tip).toBe("30");
+describe("스크롤 막대", () => {
+  /** 지나온 자리와 뒤따르는 값의 차이. 0이면 막대가 꽉 차 있다. */
+  const lag = (page, selector) => page.evaluate((name) => {
+    const style = getComputedStyle(document.querySelector(name));
+    return Math.abs(style.getPropertyValue("--dither-now") - style.getPropertyValue("--dither-late"));
+  }, selector);
+  const addBox = (page, holder = "") => page.evaluate((style) => {
+    document.querySelector("[data-ready]").insertAdjacentHTML("beforeend", `<div style="${style}"><div id="box" class="ui-scrollbar" style="height: 200px; width: 100px; overflow: auto"><div style="height: 2000px"></div></div></div>`);
+  }, holder);
+
+  it("스크롤하는 동안에만 끝이 흩어지고 멈추면 다시 찬다", () => withPage(async (page) => {
+    await addBox(page);
+    await page.waitForTimeout(500);
+    expect(await lag(page, "#box"), "가만히 있을 때").toBe(0);
+    await page.evaluate(() => { document.querySelector("#box").scrollTop = 900; });
+    await expect.poll(() => lag(page, "#box")).toBeGreaterThan(100);
+    await expect.poll(() => lag(page, "#box")).toBe(0);
+  }));
+
+  it("줄이 바로 들어 있는 긴 목록에서는 줄마다 다시 계산하지 않게 흩지 않는다", () => withPage(async (page) => {
+    await addBox(page);
+    await page.evaluate(() => { document.querySelector("#box").innerHTML = "<p>줄</p>".repeat(200); });
+    await page.waitForTimeout(500);
+    await page.evaluate(() => { document.querySelector("#box").scrollTop = 900; });
+    await page.waitForTimeout(100);
+    expect(await lag(page, "#box")).toBe(0);
+  }));
+
+  it("감싼 창이 여는 움직임을 덮지 않는다", () => withPage(async (page) => {
+    const names = await page.evaluate(() => ["modal", "drawer", "popover", "tooltip", "toast"].map((name) => {
+      const panel = Object.assign(document.createElement("div"), { innerHTML: '<div class="ui-scrollbar"></div>' });
+      panel.dataset.ui = name;
+      document.querySelector("[data-ready]").append(panel);
+      const withBox = getComputedStyle(panel).animationName;
+      panel.replaceChildren();
+      return [withBox, getComputedStyle(panel).animationName];
+    }));
+    for (const [withBox, own] of names) if (own !== "none") expect(withBox).toBe(own);
+    expect(names.some(([, own]) => own !== "none")).toBe(true);
+  }));
+
+  it("페이지 전체의 막대도 같다", () => withPage(async (page) => {
+    await page.evaluate(() => { document.documentElement.classList.add("ui-scrollbar"); document.body.style.minHeight = "4000px"; });
+    await page.waitForTimeout(500);
+    expect(await lag(page, "body")).toBe(0);
+    await page.evaluate(() => window.scrollTo({ top: 1500, behavior: "instant" }));
+    await expect.poll(() => lag(page, "body")).toBeGreaterThan(50);
+    await expect.poll(() => lag(page, "body")).toBe(0);
+  }));
+});
+
+it("짧은 버튼에서도 물결이 도중에 빠져나가지 않는다", () => withPage(async (page) => {
+  const short = page.locator('[data-ui="button"][data-variant="primary"]').first();
+  await short.evaluate((node) => { node.textContent = ""; node.style.cssText = "width: 44px; min-width: 0; padding: 0; transition: none"; });
+  const before = await shoot(page, short, 0);
+  await short.evaluate((node) => node.style.setProperty("--dither-ring", "0.6"));
+  expect(countChanged(before, await shoot(page, short, 0), isSeen)).toBeGreaterThan(300);
 }));
 
 it("움직임을 줄이면 애니메이션과 전환이 돌지 않고 상태는 바로 바뀐다", () => withPage(async (page) => {

@@ -171,10 +171,20 @@ const WAVE = { width: 88, height: 36, frames: 18 };
 const BLOB = 9;
 const far = (x, y) => Math.hypot(x + 0.5 - WAVE.width / 2, y + 0.5 - WAVE.height / 2);
 /** 놓은 자리에서 바깥으로 지나가는 물결. 멀어질수록 성겨진다. */
-const wave = scenes(WAVE.width, WAVE.height, WAVE.frames, ["#00000000", "#b69ae2ff", "#f2ab8cff", "#d4658cff"], (x, y, frame) => {
+const SPARKS = ["#00000000", "#b69ae2ff", "#f2ab8cff", "#d4658cff"];
+const wave = scenes(WAVE.width, WAVE.height, WAVE.frames, SPARKS, (x, y, frame) => {
   if (frame === 0 || frame === WAVE.frames - 1) return 0;
   const t = frame / (WAVE.frames - 1);
   const place = (1 + 46 * (1 - (1 - t) ** 1.7) - far(x, y)) / (5 + 9 * t) + (edge(x, y) - 0.5) * 0.7;
+  if (place < 0 || place > 1 || second(x, y) > 1.15 * (1 - t) ** 0.8) return 0;
+  return place < 0.42 ? 1 : place < 0.74 ? 2 : 3;
+});
+/** 짧은 버튼에서는 위의 물결이 두세 장 만에 빠져나가 번쩍이고 만다. 같은 시간 동안 버튼 안에서 천천히 퍼지며 흩어진다. */
+const NEARBY = 26;
+const waveNear = scenes(NEARBY, NEARBY, WAVE.frames, SPARKS, (x, y, frame) => {
+  if (frame === 0 || frame === WAVE.frames - 1) return 0;
+  const t = frame / (WAVE.frames - 1);
+  const place = (1.5 + 13 * (1 - (1 - t) ** 1.4) - Math.hypot(x + 0.5 - NEARBY / 2, y + 0.5 - NEARBY / 2)) / (4 + 5 * t) + (edge(x, y) - 0.5) * 0.7;
   if (place < 0 || place > 1 || second(x, y) > 1.15 * (1 - t) ** 0.8) return 0;
   return place < 0.42 ? 1 : place < 0.74 ? 2 : 3;
 });
@@ -219,7 +229,7 @@ const EDGES = {
 };
 const SCENES = {
   still: still(black(...GLOW)), grazeLight: graze(LIGHT, 0.1), grazeDark: graze(DARK, 0.13), grazeDanger: graze("#d64533", 0.14),
-  pill, wave, blob: press("#0a122047"), blobSoft: press("#0a12202e"), ringSmall: ring(9), ringMedium: ring(12), ringLarge: ring(26),
+  pill, wave, waveNear, blob: press("#0a122047"), blobSoft: press("#0a12202e"), ringSmall: ring(9), ringMedium: ring(12), ringLarge: ring(26),
   dots: scenes(TILE, TILE, 1, ["#00000000", "#000000ff"], (x, y) => Number(tile(x, y) < 0.4)),
   speckLight: scenes(WIDE, TALL, 1, ["#00000000", `${DEEP}26`], (x, y) => Number(second(x, y) < 0.32)),
   speckDark: scenes(WIDE, TALL, 1, ["#00000000", "#efe9f733"], (x, y) => Number(second(x, y) < 0.32)),

@@ -1,4 +1,4 @@
-import { any, cells, image, LAG, TILE, ui } from "./motion";
+import { alsoWatch, any, cells, image, LAG, TILE, ui } from "./motion";
 
 /** 띄우는 것과 드러나는 것. 움직임을 줄이면 모두 다 켜진 모습으로 바로 나타난다. */
 
@@ -50,13 +50,13 @@ export const FLOAT_MOTION = `
   mask-size: var(--dither-z3), var(--dither-z1), var(--dither-z1), var(--dither-z2), var(--dither-z2); mask-composite: add, intersect, add, intersect, add;
 }
 /* 붙어 있는 쪽에서부터 켜지며 펼쳐지고, 닫으면 같은 쪽으로 성겨진다. */
-${PANELS}:theme { opacity: 1 !important; scale: 1 !important; animation: dither-wipe 380ms linear backwards; }
+${PANELS}:theme { opacity: 1 !important; scale: 1 !important; ${alsoWatch("dither-wipe 380ms linear backwards")} }
 ${ui("popover")}:theme { transform: none !important; }
 ${sides("top", "menu", "select-panel", "popover")}, ${ui("bottom-sheet")}:theme { --dither-wipe: ${image("up")}; --dither-at: 0 100%; }
 ${sides("right", "menu", "popover")} { --dither-wipe: ${image("right")}; }
 ${sides("left", "menu", "popover")} { --dither-wipe: ${image("left")}; --dither-at: 100% 0; }
 :is(${sides("right", "menu", "popover")}, ${sides("left", "menu", "popover")}, ${ui("drawer")}:theme) { --dither-z1: var(--dither-s1) 100%; --dither-z2: var(--dither-s2) 100%; --dither-z3: var(--dither-s3) 100%; }
-${any("menu", "select-panel", "popover")}[data-closing]:theme { animation: dither-unwipe 200ms linear forwards; }
+${any("menu", "select-panel", "popover")}[data-closing]:theme { ${alsoWatch("dither-unwipe 200ms linear forwards")} }
 /* 드로어와 시트는 붙은 쪽이 먼저 차되, 줄 맞춰 흐르지 않게 넓은 띠에서 뭉텅이로 켜진다. */
 ${ui("drawer")}:theme { --dither-wipe: ${image("drift-left")}; --dither-at: 100% 0; --dither-reach: calc(100% + ${cells(56)}); opacity: 1 !important; transform: none !important; animation: dither-drift 640ms linear ${LAG} backwards; }
 ${ui("drawer")}[inert]:theme { animation: dither-unwipe 320ms linear forwards; }
