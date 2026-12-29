@@ -67,7 +67,9 @@ export const PROPERTIES = [
   ...Object.entries(OWN).map(([name, initial]) => [name, "number", false, initial] as const),
   ...Object.entries(SHARED).map(([name, initial]) => [name, "number", true, initial] as const),
   ...EDGE_LENGTHS.map((name) => [name, "length", true, "0px"] as const),
-].map(([name, syntax, inherits, initial]) => `@property --dither-${name} { syntax: "<${syntax}>"; inherits: ${inherits}; initial-value: ${initial}; }`).join("\n");
+].map(([name, syntax, inherits, initial]) => `@property --dither-${name} { syntax: "<${syntax}>"; inherits: ${inherits}; initial-value: ${initial}; }`)
+  // 켜지는 동안에만 빈 값이 있다. 값이 없으면 이것을 쓴 변수도 없는 것이 되어 대신 쓸 값으로 넘어간다.
+  .concat('@property --dither-busy { syntax: "*"; inherits: false; }').join("\n");
 
 /** 물려받는 속성이라 요소에 적으면 안쪽의 사진까지 거칠어진다. 켜지는 동안에만 건다. */
 const SHARP = "from { image-rendering: pixelated; }";
@@ -75,8 +77,8 @@ const EMPTY = "linear-gradient(#0000 0 0)";
 /** from~to% 동안 그림을 한 장씩 넘긴다. */
 const flip = (name: string, count: number, from: number, to: number, { isReversed = false, under = "" } = {}) =>
   Array.from({ length: count }, (_, index) => `${(from + ((to - from) * index) / count).toFixed(1)}% { mask-image: ${image(`${name}-${isReversed ? count - 1 - index : index}`)}${under}; }`).join(" ");
-const wipe = (name: string, curve: string, at: number) =>
-  `@keyframes dither-${name} { 0% { --dither-open: 0; --dither-set: 0; mask-image: var(--dither-sheet); animation-timing-function: ${curve}; } ${at}% { --dither-open: 1; } 99.9% { mask-image: var(--dither-sheet); } to { --dither-open: 1; --dither-set: 1; } }`;
+const wipe = (name: string, curve: string, at: number, mask = "mask-image: var(--dither-sheet)") =>
+  `@keyframes dither-${name} { 0% { --dither-open: 0; --dither-set: 0; ${mask}; animation-timing-function: ${curve}; } ${at}% { --dither-open: 1; } 99.9% { ${mask}; } to { --dither-open: 1; --dither-set: 1; } }`;
 
 export const KEYFRAMES = [
   `@keyframes dither-fade { ${SHARP} ${flip("fade", FADE.length, 0, 92)} 92%, to { mask-image: none; } }`,
@@ -85,7 +87,8 @@ export const KEYFRAMES = [
   `@keyframes dither-fade-out { ${SHARP} ${flip("fade", FADE.length, 0, 92, { isReversed: true })} 92%, to { mask-image: ${EMPTY}; } }`,
   `@keyframes dither-mist { ${SHARP} 0% { mask-image: ${EMPTY}; } ${flip("mist", MIST.length, 2, 100)} }`,
   `@keyframes dither-mist-out { ${SHARP} ${flip("mist", MIST.length, 0, 92, { isReversed: true })} 92%, to { mask-image: ${EMPTY}; } }`,
-  ...["wipe", "wipe-up", "wipe-left", "wipe-right"].map((name) => wipe(name, "cubic-bezier(0.2, 0.5, 0.4, 1)", 70)),
+  wipe("wipe", "cubic-bezier(0.2, 0.5, 0.4, 1)", 70),
+  wipe("attach", "cubic-bezier(0.2, 0.5, 0.4, 1)", 70, "--dither-busy: "),
   wipe("drift", "cubic-bezier(0.3, 0.35, 0.6, 1)", 80),
   "@keyframes dither-unwipe { from { --dither-open: 1; --dither-set: 1; mask-image: var(--dither-sheet); } 70% { --dither-set: 0; } to { --dither-open: 0; --dither-set: 0; mask-image: var(--dither-sheet); } }",
   "@keyframes dither-stay { from, to { transform: none; } }",

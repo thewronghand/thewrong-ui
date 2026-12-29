@@ -236,6 +236,7 @@ function Page() {
   );
 }
 
+const CITIES = Array.from({ length: 12 }, (_, index) => ({ value: String(index), label: `도시 ${index}` }));
 function Covered() {
   const [isLoading, setIsLoading] = useState(false);
   return <><Button onClick={() => setIsLoading(!isLoading)}>불러오기</Button><LoadingOverlay loading={isLoading} message="불러오는 중"><Card title="가방"><div className="h-20 bg-primary" /></Card></LoadingOverlay></>;
@@ -248,6 +249,7 @@ const Long = () => (
     <Textarea aria-label="소개" defaultValue={"줄\n".repeat(60)} />
     <div style={{ height: 160 }}><SplitPane panel={<div style={{ height: 2000 }} />} defaultPanelSize={200}><div style={{ height: 2000 }} /></SplitPane></div>
     <Covered />
+    <Select aria-label="도시" searchable options={CITIES} value="1" onValueChange={nothing} />
   </div>
 );
 /** 앱의 틀과 그 위에 뜨는 것. `?shell=1`로 연다. 메뉴 버튼은 좁은 화면에서만 있다. */

@@ -155,7 +155,7 @@ describe("떠 있는 것", () => {
     await popover.waitFor();
     const box = await popover.evaluate((node, side) => {
       node.dataset.side = side;
-      const wipe = node.getAnimations().find(({ animationName }) => animationName?.startsWith("dither-wipe"));
+      const wipe = node.getAnimations().find(({ animationName }) => animationName === "dither-attach");
       wipe.pause();
       wipe.currentTime = wipe.effect.getComputedTiming().duration * 0.99;
       const { x, y, width, height } = node.getBoundingClientRect();
@@ -165,18 +165,17 @@ describe("떠 있는 것", () => {
     const isCut = () => popover.evaluate((node) => getComputedStyle(node).maskImage !== "none");
     expect(await isCut()).toBe(true);
     const before = await shot();
-    await popover.evaluate((node) => { for (const animation of node.getAnimations()) if (animation.animationName?.startsWith("dither-wipe")) animation.finish(); });
+    await popover.evaluate((node) => { for (const animation of node.getAnimations()) if (animation.animationName === "dither-attach") animation.finish(); });
     expect(await isCut()).toBe(false);
     expect(countChanged(before, await shot(), isSeen)).toBe(0);
   }));
 
   it.each([["메뉴", "menu", (page) => button(page, "메뉴")], ["선택칸", "select-panel", (page) => page.getByRole("combobox", { name: "과일" })]])("자리가 없어 위로 뒤집혀 열려도 버튼 쪽부터 켜지고 남는 칸이 없다: %s", (name, ui, find) => withPage(async (page) => {
     const opener = find(page);
-    await opener.evaluate((node) => { Object.assign(node.style, { position: "fixed", bottom: "8px", left: "200px" }); });
+    await opener.evaluate((node) => { Object.assign(node.style, { position: "fixed", bottom: "8px", left: "200px", zIndex: 1 }); });
     await page.evaluate((selector) => {
-      // 뒤집히기 전에 시작한 것은 버려진다. 마지막에 시작한 것을 붙잡는다.
       addEventListener("animationstart", ({ target, animationName }) => {
-        if (!target.matches(selector) || !animationName.startsWith("dither-wipe")) return;
+        if (!target.matches(selector) || animationName !== "dither-attach") return;
         window.wipe = target.getAnimations().find((one) => one.animationName === animationName);
         window.wipe.pause();
       });
@@ -184,7 +183,7 @@ describe("떠 있는 것", () => {
     await opener.click();
     const panel = slot(page, ui);
     await expect.poll(() => panel.getAttribute("data-side")).toBe("top");
-    await page.waitForFunction(() => window.wipe?.effect.target.getAnimations().includes(window.wipe));
+    await page.waitForFunction(() => window.wipe);
     await page.waitForTimeout(100);
     const at = async (progress) => { await page.evaluate((progress) => { window.wipe.currentTime = window.wipe.effect.getComputedTiming().duration * progress; }, progress); return shootFace(page, panel); };
     const [part, before, after] = [await at(0.2), await at(0.99), await at(1)];
@@ -193,6 +192,36 @@ describe("떠 있는 것", () => {
     expect(countChanged(half(part, 0), half(after, 0), isSeen), "버튼에서 먼 쪽이 더 늦게 켜진다").toBeGreaterThan(countChanged(half(part, middle), half(after, middle), isSeen));
     expect(countChanged(before, after, isSeen), "다 켜지기 직전에 비어 있는 픽셀").toBe(0);
   }));
+
+  /** 다 열린 창의 쪽을 바꾸고, 그 뒤로 마스크가 걸린 장면이 있는지 본다. */
+  async function expectStaysWhole(page, ui, turn) {
+    const panel = slot(page, ui);
+    await expect.poll(() => panel.evaluate((node) => getComputedStyle(node).maskImage)).toBe("none");
+    const side = await panel.getAttribute("data-side");
+    await panel.evaluate((node) => {
+      window.cut = 0;
+      const watch = () => { if (getComputedStyle(node).maskImage !== "none") window.cut += 1; requestAnimationFrame(watch); };
+      watch();
+    });
+    await turn();
+    await expect.poll(() => panel.getAttribute("data-side")).not.toBe(side);
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => window.cut), "다시 켜지는 장면").toBe(0);
+  }
+  it.each([["메뉴", "menu", (page) => button(page, "메뉴")], ["선택칸", "select-panel", (page) => page.getByRole("combobox", { name: "과일" })], ["팝오버", "popover", (page) => button(page, "팝오버")]])("다 열린 뒤에 스크롤하다 뒤집혀도 다시 켜지지 않는다: %s", (name, ui, find) => withPage(async (page) => {
+    const opener = find(page);
+    await opener.evaluate((node) => { document.body.style.height = "4000px"; Object.assign(node.style, { position: "absolute", top: "2000px", left: "200px", zIndex: 1 }); scrollTo(0, 1500); });
+    await opener.click();
+    await slot(page, ui).waitFor();
+    await expectStaysWhole(page, ui, () => page.evaluate(() => scrollTo(0, 2060 - innerHeight)));
+  }));
+  it("글을 쳐 목록이 짧아지며 뒤집혀도 다시 켜지지 않는다", () => withPage(async (page) => {
+    const opener = page.getByRole("combobox", { name: "도시" });
+    await opener.evaluate((node) => { Object.assign(node.closest('[data-ui="select"]').style, { position: "fixed", bottom: "120px", left: "300px", width: "200px", zIndex: 1 }); });
+    await opener.click();
+    await slot(page, "select-panel").waitFor();
+    await expectStaysWhole(page, "select-panel", () => page.keyboard.insertText("도시 11"));
+  }, { query: "long=1" }));
 
   it("로딩 덮개가 켜지고 꺼지는 동안 덮인 면의 색이 깨지지 않는다", () => withPage(async (page) => {
     // 그래픽 가속이 없는 Chrome은 뒤를 흐리는 면에 마스크가 걸리면 하늘색으로 그린다.
