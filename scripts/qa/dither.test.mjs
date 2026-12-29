@@ -105,7 +105,7 @@ describe("떠 있는 것", () => {
     await button(page, "메뉴").click();
     for (const role of ["menuitem", "option"]) {
       const [first, second] = [page.getByRole(role).nth(0), page.getByRole(role).nth(2)];
-      await expect.poll(() => first.evaluate((node) => node.parentElement.getAnimations({ subtree: true }).length)).toBe(0);
+      await expect.poll(() => first.evaluate((node) => node.parentElement.getAnimations({ subtree: true }).filter(({ timeline }) => timeline === document.timeline).length)).toBe(0);
       await first.hover();
       expect(await read(first), `${role} 짚은 줄`).toEqual(["1", false]);
       await second.hover();
@@ -158,6 +158,20 @@ it("달력을 열어 포커스가 옮겨 가도 날짜 칸의 밑줄이 남는�
   await page.keyboard.press("Escape");
   await page.getByRole("textbox", { name: "이름" }).focus();
   await expect.poll(line).toBe("0");
+}));
+
+it("스크롤 막대 끝의 칸은 스크롤한 거리만 따른다", () => withPage(async (page) => {
+  await page.evaluate(() => {
+    const box = Object.assign(document.createElement("div"), { className: "ui-scrollbar", id: "box", innerHTML: '<div style="height: 2000px"></div>' });
+    box.style.cssText = "height: 200px; width: 100px; overflow: auto";
+    document.querySelector("[data-ready]").append(box);
+  });
+  const tip = () => page.evaluate(() => getComputedStyle(document.querySelector("#box"), "::-webkit-scrollbar-thumb").getPropertyValue("--dither-roll"));
+  expect(await tip()).toBe("0");
+  await page.waitForTimeout(300);
+  expect(await tip(), "가만히 있을 때").toBe("0");
+  await page.evaluate(() => { document.querySelector("#box").scrollTop = 900; });
+  await expect.poll(tip).toBe("30");
 }));
 
 it("움직임을 줄이면 애니메이션과 전환이 돌지 않고 상태는 바로 바뀐다", () => withPage(async (page) => {
