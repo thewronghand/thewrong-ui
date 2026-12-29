@@ -8,15 +8,15 @@ import { alsoWatch, any, cells, WATCH } from "./motion";
 
 /** 흩어지는 끝의 길이(칸). */
 const TAIL = 5;
-/** 여는 움직임이나 전환이 있는 요소의 것을 덮지 않는다. 클래스로 건 것은 이름으로 거르고, 이 테마가 건 것은 `:where`로 순위를 낮춰 그쪽이 이기게 한다. */
+/** 여는 움직임이나 전환이 있는 요소의 것을 덮지 않는다. 라이브러리의 클래스로 건 것은 이름으로 거르고, 나머지는 `:where`로 순위를 0으로 낮춰 테마나 앱이 적은 것이 이기게 한다. */
 const BUSY = `:not([class*="ui-motion-"], [class*="anima"], [class*="transition"], ${any("picker-panel", "search-box-panel", "textarea")})`;
 /** 막대가 값을 물려받으면 스크롤하는 요소의 바로 안쪽 자식도 프레임마다 다시 계산된다. 줄이 바로 들어 있는 긴 목록이 느려지지 않게, 자식이 많으면 네모로만 둔다. */
 const LIGHT = ":not(:has(> :nth-child(41)))";
 const BOX = `:theme:where(.ui-scrollbar${BUSY}${LIGHT})`;
 const HOLDER = `:theme:where(:not(html, body, .ui-scrollbar)${BUSY}:has(> .ui-scrollbar))`;
 /** 페이지 전체의 막대는 body에 적은 모양을 쓴다. */
-const PAGE = "html.ui-scrollbar:theme";
-const BODY = `${PAGE} > body${LIGHT}`;
+const PAGE = ":theme:where(html.ui-scrollbar)";
+const BODY = `:theme:where(html.ui-scrollbar > body${LIGHT})`;
 
 const THUMB = "::-webkit-scrollbar-thumb";
 const RATE = "var(--dither-scrolled) - var(--dither-lagged)";

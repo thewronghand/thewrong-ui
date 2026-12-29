@@ -201,6 +201,18 @@ describe("스크롤 막대", () => {
     expect(names.some(([, own]) => own !== "none")).toBe(true);
   }));
 
+  it("앱이 적은 전환과 애니메이션을 덮지 않는다", () => withPage(async (page) => {
+    await addBox(page);
+    const read = () => page.evaluate(() => {
+      const box = getComputedStyle(document.querySelector("#box"));
+      return [box.transitionProperty, getComputedStyle(document.querySelector("#box").parentElement).animationName, getComputedStyle(document.body).transitionProperty];
+    });
+    await page.evaluate(() => { document.documentElement.classList.add("ui-scrollbar"); document.querySelector("#box").classList.add("mine"); document.querySelector("#box").parentElement.classList.add("holder"); });
+    expect(await read()).toEqual(["--dither-lagged", "dither-scrolled", "--dither-lagged"]);
+    await page.evaluate(() => document.head.insertAdjacentHTML("afterbegin", "<style>@keyframes blink { to { opacity: 0; } } .mine { transition: opacity 1s; } .holder { animation: blink 1s; } body { transition: color 1s; }</style>"));
+    expect(await read()).toEqual(["opacity", "blink", "color"]);
+  }));
+
   it("페이지 전체의 막대도 같다", () => withPage(async (page) => {
     await page.evaluate(() => { document.documentElement.classList.add("ui-scrollbar"); document.body.style.minHeight = "4000px"; });
     await page.waitForTimeout(500);
