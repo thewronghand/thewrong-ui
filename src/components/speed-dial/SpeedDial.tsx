@@ -129,7 +129,7 @@ export const SpeedDial = forwardRef<HTMLDivElement, SpeedDialProps>(
                 style={{ "--motion-delay": `${index * 30}ms` } as CSSProperties}
                 className="ui-motion-rise group flex origin-right cursor-pointer items-center gap-3 whitespace-nowrap outline-none disabled:cursor-not-allowed"
               >
-                <span className="rounded-tooltip bg-bg-tooltip px-2 py-1 text-xs text-fg-tooltip shadow-tooltip">{action.label}</span>
+                <span {...slot("speed-dial-label")} className="rounded-tooltip bg-bg-tooltip px-2 py-1 text-xs text-fg-tooltip shadow-tooltip">{action.label}</span>
                 <span {...slot("speed-dial-action")} className="flex size-12 items-center justify-center rounded-circle border border-border-subtle bg-bg-surface text-fg-default shadow-overlay transition-[background-color,scale] group-hover:bg-bg-subtle group-active:scale-95 motion-reduce:transition-none group-focus-visible:ring-button group-focus-visible:ring-focus-primary group-disabled:text-fg-disabled [&_svg]:size-5">
                   {action.icon}
                 </span>

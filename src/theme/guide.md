@@ -215,6 +215,8 @@ defineTheme({
 | `rating` | `--rating-value` | 보이는 점수. 마우스로 가리킨 점수를 포함한다. `--level-value`처럼 물려주지 않는다 |
 | `rating-star` | `--rating-index` | 0부터 세는 순서. 색을 채운 부분은 `rating-star-fill`이다 |
 | `button` `icon-button` | `--press-x` `--press-y` | 포인터로 마지막에 누른 자리(px). 버튼의 왼쪽 위에서 잰다. 키보드로 누르면 바뀌지 않는다 |
+| 테마가 고른 요소 | `--pointer-x` `--pointer-y` | 커서의 자리(px). 떠난 뒤에는 마지막 자리로 남는다. 아래 "커서를 따르는 움직임"을 본다 |
+| | `press` | 누를 때마다 `a`와 `b`가 번갈아 붙는다. 둘에 이름만 다른 애니메이션을 걸면 짧게 눌러도 끝까지 다시 돈다. `--press-x`, `--press-y`도 함께 적고, 키보드로 누르면 가운데다 |
 | `split-pane-handle` | `--split-pane-size` | 칸의 지금 크기(px) |
 | `action-toast` `action-toast-backdrop` | `closing` | 닫히는 동안 |
 | `menu` `select-panel` `popover` `tooltip` | `side` | 실제로 뜬 쪽(`top` `right` `bottom` `left`) |
@@ -249,6 +251,27 @@ defineTheme({
   },
 });
 ```
+
+### 커서를 따르는 움직임
+
+커서 둘레에 무늬가 돋거나 누른 자리에서 번지는 움직임은 받을 요소를 테마가 고른다. `--motion-track`을 켜고, 이름표에 `--track-pointer: 1`을 적는다. 이름표가 겹쳐 있으면 가장 안쪽의 고른 요소 하나에만 적는다.
+
+```js
+defineTheme({
+  name: "acme",
+  tokens: { "--motion-track": "1" },
+  components: {
+    "menu-item": {
+      base: {
+        "--track-pointer": "1",
+        ":hover": { background: "radial-gradient(60px at var(--pointer-x) var(--pointer-y), var(--color-bg-muted), transparent)" },
+      },
+    },
+  },
+});
+```
+
+`--pointer-x`와 `--pointer-y`는 커서를 따라 계속 바뀌어 안쪽으로 물려주지 않는다. `::before`나 `::after`에서 읽으려면 그 안에 `--pointer-x: inherit; --pointer-y: inherit;`을 적는다.
 
 ### `jelly`의 말풍선 색
 

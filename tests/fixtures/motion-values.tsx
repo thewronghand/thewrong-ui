@@ -39,6 +39,7 @@ const moving = defineTheme({
     "select-list": glide("top"),
     "select-panel": { closing: LEAVE },
     tooltip: { closing: LEAVE },
+    "icon-button": { base: { "--track-pointer": "1" } },
   },
 });
 

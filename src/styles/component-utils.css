@@ -98,6 +98,20 @@
   inherits: false;
 }
 
+/* 커서를 따라 바뀌는 값과, 그 값을 받을 요소를 테마가 고르는 표시. 가상 요소에서는 `inherit`로 받는다. */
+@property --pointer-x {
+  syntax: "*";
+  inherits: false;
+}
+@property --pointer-y {
+  syntax: "*";
+  inherits: false;
+}
+@property --track-pointer {
+  syntax: "*";
+  inherits: false;
+}
+
 /* 원 차트가 돌며 차는 각도. 등록해야 사이 값으로 움직인다. */
 @property --chart-sweep {
   syntax: "<angle>";
