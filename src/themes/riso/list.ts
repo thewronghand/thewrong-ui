@@ -53,8 +53,9 @@ ${ui("list-item")}[data-selected]:theme { --color-primary-fg: var(--riso-text); 
 ${ui("select-option")}[data-selected]:theme { color: var(--riso-text); font-weight: 700; }
 /* 고정한 머리글과 열은 뒤의 줄을 가려야 하므로, 스크롤하는 칸의 바탕과 같은 색으로 채운다. */
 ${any("table-header", "table-header-cell")}:theme { background: var(--color-bg-page); }
-${ui("table-header-cell")}:theme { border-bottom: 1.5px solid var(--riso-blue); color: var(--color-primary-fg); font-weight: 700; }
-${ui("table")}:theme { --color-bg-table-row-odd: var(--color-bg-page); --color-bg-table-row-even: var(--color-bg-page); --color-bg-table-row-plain: var(--color-bg-page); --color-bg-table-row-hover: color-mix(in srgb, var(--riso-pale) 60%, var(--color-bg-page)); --color-bg-table-row-selected: var(--riso-pale); }
+/* 표의 테두리는 칸 사이에 하나로 합쳐져 고정한 칸을 따라오지 않으므로, 머리글 밑의 선은 칸 안에 그린다. */
+${ui("table-header-cell")}:theme { border-bottom: 0; box-shadow: inset 0 -1.5px var(--riso-blue); color: var(--color-primary-fg); font-weight: 700; }
+${ui("table")}:theme { --color-bg-table-row-odd: var(--color-bg-page); --color-bg-table-row-even: var(--color-bg-page); --color-bg-table-row-plain: var(--color-bg-page); --color-bg-table-row-hover: color-mix(in srgb, var(--riso-pale) 60%, var(--color-bg-page)); --color-bg-table-row-selected: var(--riso-pale); --color-bg-table-row-selected-hover: color-mix(in srgb, var(--riso-pink) 14%, var(--riso-pale)); }
 ${METER}:theme { border-radius: 0; background: var(--riso-line); opacity: 0.45; }
 ${METER}[data-lit]:theme { background: var(--riso-blue); opacity: 1; }
 ${METER}[data-lit][data-tone="warning"]:theme { background: var(--riso-over); }

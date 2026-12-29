@@ -1,5 +1,5 @@
 import { FACES } from "./float";
-import { TONES } from "./ink";
+import { TONES, ui } from "./ink";
 
 /**
  * 두 잉크가 겹친 면. 보낸 말풍선, 토스트, 툴팁은 면과 글자가 화면의 모드와 반대로 밝거나 어두워, 안에 놓은 것이 화면의 색을 쓰면 묻힌다.
@@ -48,4 +48,6 @@ ${[
   --color-error-surface: var(--color-error-subtle); --color-error-muted: ${mix("var(--color-error)", 40, beyond(28))};
   ${INKS.map((name) => `--riso-${name}: var(--riso-in-${name});`).join(" ")} --riso-line: ${toward(50)}; --riso-removed: ${TEXT}; --riso-on-error: var(--riso-in-on-blue);
 }
+/* 글이 모두 한 색이라, 이동 경로에 올린 것은 밑줄로 보인다. */
+@media (hover: hover) { ${FACES} ${ui("breadcrumbs-item")}:is(a, button):hover:theme { text-decoration: underline; text-underline-offset: 3px; } }
 ${FACES} ${FACES}:theme { --riso-face-blue: var(--riso-in-blue); --riso-face: var(--riso-in-over); --riso-ink: var(--riso-in-on-over); }`;

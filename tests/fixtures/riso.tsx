@@ -107,10 +107,16 @@ const Long = () => (
 const COLORS = ["neutral", "primary", "success", "warning", "error", "info"] as const;
 const LINES = Array.from({ length: 30 }, (_, id) => ({ id, ...Object.fromEntries(["a", "b", "c", "d"].map((key) => [key, `████ ${key}${id}`])) }));
 const Columns = () => <Table className="w-full min-w-0" data={LINES} getRowId={(row) => row.id} columns={["a", "b", "c", "d"].map((key) => ({ key, header: key, accessor: (row: Record<string, unknown>) => String(row[key]), width: 200, sticky: key === "a" }))} />;
+/** 상태의 색으로 칠한 면과 그 위의 글자색. */
+const FILLS = [
+  ["primary", "bg-primary text-fg-on-primary"], ["success", "bg-success text-fg-on-success"], ["warning", "bg-warning text-fg-on-warning"],
+  ["error", "bg-error text-fg-on-error"], ["info", "bg-info text-fg-on-info"],
+] as const;
 /** 갈래마다 다르게 보여야 하는 것과, 겹쳐 놓이는 것. `?parts=1`이면 이것만 그린다. */
 const Parts = () => (
   <div style={{ display: "grid", gap: 20, padding: 24, justifyItems: "start" }}>
     <div className="flex gap-2">{COLORS.map((color) => part(`칩 ${color}`, <Chip color={color}>가방</Chip>))}</div>
+    <div className="flex gap-2">{(["neutral", "success", "warning", "error"] as const).map((color) => part(`고른 칩 ${color}`, <Chip color={color} selected onSelectedChange={nothing}>가방</Chip>))}</div>
     {(["fill", "weak"] as const).map((variant) => <div key={variant} className="flex gap-2">{COLORS.map((color) => part(`배지 ${variant} ${color}`, <Badge color={color} variant={variant}>가방</Badge>))}</div>)}
     {(["filled", "outlined"] as const).map((appearance) => <div key={appearance} className="flex gap-2">{VARIANTS.map((variant) => part(`버튼 ${appearance} ${variant}`, <Button appearance={appearance} variant={variant}>가방</Button>))}</div>)}
     <div className="flex gap-10">{(["outlined", "elevated", "filled"] as const).map((variant) => part(`카드 ${variant}`, <Card variant={variant} style={{ width: 160 }}>가방</Card>))}</div>
@@ -127,8 +133,9 @@ const Parts = () => (
       <Stepper orientation="vertical" currentStep={1} steps={[{ id: "1", label: "하나" }, { id: "2", label: "둘" }, { id: "3", label: "셋" }, { id: "4", label: "넷", skipped: true }]} />
       <div className="grid gap-3" style={{ fontSize: 40 }}>
         {part("종이의 점", <TypingDots label="쓰는 중" />)}
-        {part("칠한 면의 점", <span className="bg-primary text-fg-on-primary"><TypingDots label="쓰는 중" /></span>)}
-        <ChatMessage side="sent">{part("말풍선의 점", <TypingDots label="쓰는 중" />)}</ChatMessage>
+        {FILLS.map(([name, className]) => part(`${name} 면의 점`, <span className={className}><TypingDots label="쓰는 중" /></span>))}
+        <ChatMessage side="sent">{part("보낸 말풍선의 점", <TypingDots label="쓰는 중" />)}</ChatMessage>
+        <ChatMessage side="received">{part("받은 말풍선의 점", <TypingDots label="쓰는 중" />)}</ChatMessage>
       </div>
       <div className="grid gap-3">
         <div data-part="켠 고르기"><SegmentedControl aria-label="켬" options={PAIR} value="a" onValueChange={nothing} /></div>

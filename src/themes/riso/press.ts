@@ -66,6 +66,8 @@ ${RAISED}:theme { --track-pointer: -1; }
 ${PRESSED}${SHOWN}:theme::after { visibility: visible; transition: none; }
 @media (hover: hover) {
   ${FACED}${ON}:hover:theme { --riso-near: 0.6; }
+  /* 옅은 바탕에서는 글이 분홍 점 위에 바로 놓인다. 점 위에서 읽히는 색으로 바꾼다. */
+  :is(${FILLED}${SOFT}, ${LINED})${ON}:hover:theme { --riso-rest: var(--riso-on-pink); }
   ${ui("card")}:has(${COVER}:hover):theme, ${ui("file-input")}:hover:theme { --riso-near: 0.4; }
   ${CARD}:hover:theme { border-color: var(--riso-blue); outline-color: var(--riso-blue); --color-primary-fg: var(--riso-text); --color-fg-muted: var(--riso-text); }
 }

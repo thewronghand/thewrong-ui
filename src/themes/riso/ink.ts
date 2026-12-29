@@ -84,8 +84,7 @@ const FACE_BLUE = { light: "oklch(from var(--color-primary) min(l, 0.56) c h)", 
 const INSIDE_BLUE = { light: "oklch(from var(--color-primary) 0.759 calc(c * 0.65) h)", dark: "oklch(from var(--color-primary) 0.547 calc(c * 1.5) h)" };
 
 function modeValues(mode: Mode): string {
-  const isLight = mode === "light";
-  const other = isLight ? "dark" : "light";
+  const other = mode === "light" ? "dark" : "light";
   const own = inks(mode, "var(--color-primary)", "var(--color-bg-surface)");
   const face = inks(mode, FACE_BLUE[mode], "var(--color-bg-surface)");
   return Object.entries({
@@ -96,9 +95,7 @@ function modeValues(mode: Mode): string {
     ...Object.fromEntries(Object.entries(inks(other, INSIDE_BLUE[mode], face.over)).map(([name, value]) => [`in-${name}`, value])),
     ...Object.fromEntries(Object.entries(TONES[mode]).map(([name, value]) => [`tone-${name}`, value])),
     line: "var(--color-border-subtle)",
-    removed: isLight ? "#a82f68" : "#f0a3c4",
-    // 종이에 쓰는 글자의 밝기면 투명하고, 색이 있는 면에 쓰는 더 밝거나 어두운 글자면 그 글자색이다. 놓인 자리의 글자색을 읽어야 하므로 등록하지 않는다.
-    plain: `oklch(from currentColor l c h / max((${isLight ? 0.3 : 0.6} - l) * 200, (l - ${isLight ? 0.7 : 0.965}) * 200))`,
+    removed: mode === "light" ? "#a82f68" : "#f0a3c4",
     shade: `var(--riso-shade-${mode})`,
     mist: `var(--riso-mist-${mode})`,
     paper: `var(--riso-paper-${mode})`,

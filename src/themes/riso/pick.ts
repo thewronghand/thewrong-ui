@@ -53,6 +53,8 @@ ${PICKED_RADIO} ${RADIO}:theme::before, ${PICKED_RADIO} ${RADIO}:theme::after { 
 /* ── 칩과 토글 버튼 ── 고르면 파랑과 분홍 판이 양옆에서 와서 겹친다. */
 ${PICK}:theme { ${HOLD} overflow: hidden; border: 1.5px solid var(--riso-line); background: none; color: var(--riso-text); transition: --riso-near ${t(240)} ease-out, color ${t(120)}, border-color ${t(160)}; }
 ${PICK}:theme::before { ${PLATE} inset: -1.5px; --riso-left: 0; ${MEETING} transition: --riso-left ${t(220)} ease-in; }
+/* 상태의 색이 있는 칩은 두 판이 모두 그 색이다. */
+${["success", "warning", "error"].map((color) => `${ui("chip")}[data-selectable][data-color="${color}"]:not([data-disabled]):theme { ${["blue", "pink", "over"].map((name) => `--riso-${name}: var(--color-${color});`).join(" ")} --riso-on-over: var(--color-fg-on-${color}); --riso-blend: normal; }`).join("\n")}
 ${PICKED}:theme::before { --riso-left: 1; transition: --riso-left ${t(380)} cubic-bezier(.2,.8,.3,1); }
 ${PICKED}:theme { border-color: var(--riso-over); color: var(--riso-on-over); transition: color ${t(120)} ${t(180)}, border-color ${t(100)} ${t(260)}; }
 @media (hover: hover) { ${PICK}:not([data-selected], [data-pressed], [data-disabled], :disabled):hover:theme { border-color: var(--riso-blue); } }
@@ -112,7 +114,8 @@ ${ui("segmented-control")}:theme::before, ${ui("segmented-control")}:theme::afte
 ${ui("tabs-list")}:theme::before, ${ui("tabs-list")}:theme::after { bottom: -2px; height: 4px; }
 input:checked + ${ui("segmented-control-option")}:theme { color: var(--riso-on-over); transition: color ${t(160)} ${t(140)}; }
 ${GLIDERS}:has(input:checked:disabled, [data-selected]:disabled):theme { ${GREY} }
-${ui("tabs-tab")}[data-selected]:theme { border-color: transparent; color: var(--riso-text); font-weight: 700; }`;
+${ui("tabs-tab")}[data-selected]:theme { border-color: transparent; font-weight: 700; }
+${ui("tabs-tab")}[data-selected]:enabled:theme { color: var(--riso-text); }`;
 
 /** 별을 진하기로 칠하고 점 그림을 곱해 끊으므로 다른 아이콘을 써도 된다. */
 export const PICK_INK = `

@@ -2,7 +2,7 @@ import { PNG } from "pngjs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { engine, startFixtureBrowser } from "./fixture-browser.mjs";
-import { contrast, countChanged, isSeen, pixel, readWorstContrast, shoot, shootWithoutText } from "./painted.mjs";
+import { contrast, countChanged, isSeen, pixel, readWorstContrast, shoot, shootWithoutText, toBytes } from "./painted.mjs";
 
 let fixture;
 beforeAll(async () => {
@@ -191,6 +191,7 @@ describe.each(["light", "dark"])("겹쳐 놓이는 것과 갈래 (%s)", (mode) =
   it("표를 스크롤해도 고정한 머리글과 열에 뒤의 글이 비치지 않는다", () => withPage(async (page) => {
     const table = part(page, "표");
     const box = table.locator(".ui-scrollbar").first();
+    await table.scrollIntoViewIfNeeded();
     // 가장자리의 줄은 소수점 자리에 걸리므로 안쪽만 견준다.
     const read = (cell) => shoot(page, cell, -2);
     const head = table.getByRole("columnheader").first();
@@ -202,6 +203,14 @@ describe.each(["light", "dark"])("겹쳐 놓이는 것과 갈래 (%s)", (mode) =
       expect(countChanged(before, await read(head), isSeen), `머리글 ${top}, ${left}`).toBe(0);
     }
     await box.evaluate((node) => { node.scrollTop = 0; node.scrollLeft = 0; });
+    // 머리글 밑의 파란 선은 스크롤해도 끊기지 않고 붙어 있다. 열을 나누는 선이 지나는 자리만 뺀다.
+    for (const top of [0, 7, 33, 52]) {
+      await box.evaluate((node, y) => { node.scrollTop = y; }, top);
+      await page.waitForTimeout(100);
+      const shot = await shoot(page, head, 0);
+      const line = (y) => Array.from({ length: shot.width - 8 }, (_, x) => pixel(shot, y * shot.width + x + 4)).filter((color) => isSeen(color, pixel(shot, 5 * shot.width + 5))).length;
+      expect(Math.max(...[1, 2, 3].map((up) => line(shot.height - up))), `머리글 밑의 선 ${top}`).toBe(shot.width - 8);
+    }
     const fixed = table.getByRole("cell", { name: "a9" });
     const row = await read(fixed);
     await box.evaluate((node) => { node.scrollLeft = 170; });
@@ -247,7 +256,7 @@ describe.each(["light", "dark"])("겹쳐 놓이는 것과 갈래 (%s)", (mode) =
     }
   }, PARTS));
 
-  it("입력 중인 점은 종이에서는 세 잉크이고, 색이 있는 면에서는 글자색이다", () => withPage(async (page) => {
+  it("입력 중인 점은 놓인 자리의 글자색이고, 받은 말풍선에서는 세 잉크이다", () => withPage(async (page) => {
     const read = async (name) => {
       await page.addStyleTag({ content: ".ui-typing-dot { animation: none !important; opacity: 1 !important; }" });
       return Promise.all([0, 1, 2].map(async (at) => { const dot = part(page, name).locator(".ui-typing-dot").nth(at); const { x, y, width, height } = await dot.boundingBox(); return { x: x + width / 2, y: y + height / 2 }; })).then(async (spots) => {
@@ -255,17 +264,17 @@ describe.each(["light", "dark"])("겹쳐 놓이는 것과 갈래 (%s)", (mode) =
         return { dots: spots.map(({ x, y }) => pixel(shot, Math.round(y) * shot.width + Math.round(x))), under: pixel(shot, Math.round(spots[0].y) * shot.width + Math.round((spots[0].x + spots[1].x) / 2)) };
       });
     };
-    const paper = await read("종이의 점");
-    expect(new Set(paper.dots.map(String)).size).toBe(3);
-    for (const name of ["종이의 점", "칠한 면의 점", "말풍선의 점"]) {
-      const { dots, under } = await read(name);
-      for (const dot of dots) expect(contrast(dot, under), name).toBeGreaterThan(name === "종이의 점" ? 2 : 4);
+    for (const name of ["종이", "primary 면", "success 면", "warning 면", "error 면", "info 면", "보낸 말풍선", "받은 말풍선"]) {
+      const { dots, under } = await read(`${name}의 점`);
+      const isInked = name === "받은 말풍선";
+      expect(new Set(dots.map(String)).size, name).toBe(isInked ? 3 : 1);
+      for (const dot of dots) expect(contrast(dot, under), name).toBeGreaterThan(isInked ? 2 : 4);
     }
   }, PARTS));
 
   it("색, 종류, 모양이 다른 것은 서로 다르게 보인다", () => withPage(async (page) => {
     const looks = async (kind) => Promise.all((await page.locator(`[data-part^="${kind}"]`).all()).map(async (one) => ({ name: await one.getAttribute("data-part"), shot: await shoot(page, one, 8) })));
-    for (const [kind, count] of [["칩 ", 6], ["배지 fill", 6], ["배지 weak", 6], ["버튼 filled", 4], ["버튼 outlined", 4], ["카드 ", 3]]) {
+    for (const [kind, count] of [["칩 ", 6], ["고른 칩 ", 4], ["배지 fill", 6], ["배지 weak", 6], ["버튼 filled", 4], ["버튼 outlined", 4], ["카드 ", 3]]) {
       const all = [];
       // 자리마다 배경의 소수점 위치가 달라 사진을 그대로 견줄 수 없으므로, 많이 칠해진 색의 넓이로 견준다.
       for (const { name, shot } of await looks(kind)) {
@@ -281,6 +290,18 @@ describe.each(["light", "dark"])("겹쳐 놓이는 것과 갈래 (%s)", (mode) =
       expect(same).toEqual([]);
     }
   }, PARTS));
+
+  it.each(["reduce", "no-preference"])("커서를 올린 버튼의 글이 점에 묻히지 않는다 (움직임: %s)", (reducedMotion) => withPage(async (page) => {
+    for (const name of ["filled", "outlined"].flatMap((appearance) => ["primary", "secondary", "tertiary", "danger"].map((variant) => `버튼 ${appearance} ${variant}`))) {
+      const target = part(page, name).getByRole("button");
+      await target.hover();
+      await page.waitForTimeout(450);
+      const take = () => shoot(page, target, 0);
+      const shot = await take();
+      const ink = (await toBytes(page, [await target.evaluate((node) => getComputedStyle(node).color)]))[0];
+      expect(readWorstContrast(shot, await shootWithoutText(page, take), undefined, ink), name).toBeGreaterThan(3.6);
+    }
+  }, { ...PARTS, reducedMotion }));
 
   it("끈 하나 고르기에서는 고른 칸도 꺼져 보인다", () => withPage(async (page) => {
     const picked = async (name) => face(await shoot(page, part(page, name).locator('[data-ui="segmented-control-option"]').first(), -4));

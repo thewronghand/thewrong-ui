@@ -9,11 +9,12 @@ const MARKER = ui("stepper-marker");
 /** 가로 단계를 잇는 선에는 이름표가 없다. */
 const rail = (state = "") => `${ui("stepper-step")}[data-orientation="horizontal"]${state}:theme > span:last-child`;
 const SKELETON = ui("skeleton");
+const TYPING = `:is(${ui("chat-typing")}, ${ui("chat-bubble")}:not([data-side="sent"])) ${ui("typing-dots")}`;
 const OVERLAY = ui("loading-overlay");
 const EMPTY_ICON = ui("empty-state-icon");
 const PHOTO = `${ui("lightbox")}:theme img`;
 
-/** 옅은 점 사이로 조금 굵은 점이 지나간다. 많이 기울이면 키가 큰 곳에서 되풀이되는 무늬의 이음매가 드러난다. */
+/** 옅은 점 사이로 조금 굵은 점이 지나간다. 많이 기울이면 키가 큰 곳에서 되풀이되는 무늬의 이음매가 드러난다. 덮개는 96도라 높이 1,700px까지 매끄럽다. */
 const wave = (low: number, high: number, width: number, angle = 100) => `linear-gradient(${angle}deg, ${gray(String(low))}, ${gray(String(low))} 30%, ${gray(String(high))} 50%, ${gray(String(low))} 70%, ${gray(String(low))}) calc(var(--riso-drift) * 300% - 100%) 0 / ${width}px 100%`;
 const GRAIN = "mask: radial-gradient(circle, #000 0.35px, #0000 1.05px) 0 0 / 5px 5px, radial-gradient(circle, #000 0.35px, #0000 1.05px) 2.5px 2.5px / 5px 5px;";
 const swing = (name: string, at: string) => `radial-gradient(circle closest-side, var(--riso-${name}) 94%, #0000) ${at} 50% / var(--riso-disc) var(--riso-disc) no-repeat`;
@@ -35,7 +36,7 @@ ${SPINNER}[data-size="large"]:theme { --riso-disc: 32px; }
 ${SPINNER}:theme > * { display: none; }
 
 /* ── 단계 ── 지금 단계의 동그라미가 양쪽에서 와서 겹치고, 지난 자리는 분홍이 앞서고 파랑이 덮는다. */
-${MARKER}:theme { ${HOLD} border: 1.5px solid var(--riso-line); border-radius: 99px; background: var(--color-bg-surface); }
+${MARKER}:theme { ${HOLD} border-width: 1.5px; border-color: var(--riso-line); border-radius: 99px; background: var(--color-bg-surface); }
 ${MARKER}:theme::before, ${MARKER}:theme::after { ${PLATE} inset: -1.5px -22px; ${disc("blue", "-", 14)} --riso-shift: 14px; opacity: 0; transition: --riso-shift ${t(240)} ease-in, opacity ${t(200)}; }
 ${MARKER}:theme::after { ${OVER} ${disc("pink", "+", 14)} }
 ${MARKER}[data-status="current"]:theme { border-color: transparent; color: var(--riso-on-over); }
@@ -51,8 +52,8 @@ ${ui("chart-bar")}:theme { border-radius: 0; }
 ${SKELETON}:theme { border-radius: 0; opacity: 1; background: color-mix(in srgb, var(--riso-line) 45%, transparent); }
 ${OVERLAY}:theme { ${HOLD} background: color-mix(in srgb, var(--color-bg-surface) 91%, transparent); backdrop-filter: none; }
 ${ui("loading-overlay-indicator")}:theme { padding: 8px 14px; background: var(--color-bg-surface); box-shadow: 0 0 10px 6px var(--color-bg-surface); }
-/* 색이 있는 면에 놓이면 글자색을 따른다. */
-${["blue", "over", "pink"].map((name, at) => `${ui("typing-dots")}:theme > :nth-child(${at + 1}) { background: linear-gradient(var(--riso-plain) 0 0) var(--riso-${name}); }`).join("\n")}
+/* 점은 놓인 자리의 글자색을 따르고, 종이인 줄 아는 대화 안에서만 세 잉크로 찍힌다. */
+${["blue", "over", "pink"].map((name, at) => `${TYPING}:theme > :nth-child(${at + 1}) { background: var(--riso-${name}); }`).join("\n")}
 
 /* 크게 보는 그림은 어느 모드에서나 짙은 종이 위에 있다. */
 ${ui("lightbox")}:theme { --color-bg-toast: #1c1b30; --color-fg-toast: #e6eef8; }
