@@ -1,11 +1,42 @@
 import { PNG } from "pngjs";
 
+import { engine } from "./browser.mjs";
+
 /** 화면에 칠해진 색으로 재는 도구. 그림과 반투명이 겹친 자리는 계산된 스타일로 알 수 없다. */
+
+/** 자리(clip)를 찍는다. Firefox와 WebKit의 사진에는 방금 바꾼 상태나 처음 쓰는 그림이 아직 없을 때가 있어 두 장면을 넘긴 뒤에 찍는다. */
+export async function shootClip(page, clip) {
+  if (engine !== "chromium") await page.evaluate(() => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 50))); }));
+  return PNG.sync.read(await page.screenshot({ clip }));
+}
+/**
+ * `selector`에서 `names`의 CSS 애니메이션이 시작하는 순간 `at`(0~1)에 세우고 `window.held`에 담는다. `speed`를 주면 세우지 않고 그 빠르기로 흐르게 한다.
+ * 여는 동작보다 먼저 부른다. 시작한 뒤에 세우거나 장면마다 지켜보면 느린 기계에서는 이미 끝나 있다.
+ */
+export const holdAnimation = (page, selector, names, { at = 0, speed = 0 } = {}) => page.evaluate(([selector, names, at, speed]) => {
+  window.held = undefined;
+  addEventListener("animationstart", ({ target, animationName }) => {
+    if (window.held || !names.includes(animationName) || !target.matches(selector)) return;
+    const animation = target.getAnimations().find((one) => one.animationName === animationName);
+    const { delay, duration } = animation.effect.getComputedTiming();
+    if (speed > 0) animation.playbackRate = speed;
+    else animation.pause();
+    animation.currentTime = delay + duration * at;
+    window.held = animation;
+  });
+}, [selector, names, at, speed]);
+/** 포커스 링을 켠다. Firefox와 WebKit은 마우스를 쓴 뒤의 `focus()`를 키보드로 고른 것으로 보지 않아 링을 그리지 않으므로, 탭으로 나갔다 들어온다. */
+export async function focusByKeyboard(page, target) {
+  await target.focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  if (!(await target.evaluate((node) => node.matches(":focus-visible")))) throw new Error("포커스 링이 켜지지 않음");
+}
 
 /** 링은 요소 바깥에 그려지므로 둘레까지 찍는다. */
 export async function shoot(page, target, margin = 6) {
   const { x, y, width, height } = await target.boundingBox();
-  return PNG.sync.read(await page.screenshot({ clip: { x: Math.round(x) - margin, y: Math.round(y) - margin, width: Math.round(width) + margin * 2, height: Math.round(height) + margin * 2 } }));
+  return shootClip(page, { x: Math.round(x) - margin, y: Math.round(y) - margin, width: Math.round(width) + margin * 2, height: Math.round(height) + margin * 2 });
 }
 export const pixel = ({ data }, index) => [...data.subarray(index * 4, index * 4 + 3)];
 export const luminance = (color) => color.map((value) => value / 255).map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)).reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
