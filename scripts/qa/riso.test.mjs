@@ -71,7 +71,8 @@ describe("버튼", () => {
     await press(page, target, at);
     await page.mouse.up();
     expect(await freeze(target, 120)).toBe(2);
-    expect(Math.abs(middle(await shoot(page, target, 0), OVER) - at)).toBeLessThan(0.12);
+    // 버튼 끝에서 잘린 만큼 가운데로 치우친다. 브라우저마다 점의 가장자리도 조금 다르다.
+    expect(Math.abs(middle(await shoot(page, target, 0), OVER) - at)).toBeLessThan(0.15);
   }));
   it("키보드로 누르면 마우스로 누른 적이 있어도 가운데에서 번진다", () => withPage(async (page) => {
     const target = button(page, "저장하기");
