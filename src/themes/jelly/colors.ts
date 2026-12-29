@@ -20,14 +20,21 @@ export const CHOSEN: Pair = [tint(PRIMARY, 48), tint(PRIMARY, 30)];
 export const GRAY = "var(--color-bg-muted)";
 /**
  * 글을 담는 젤리(보낸 말풍선, 툴팁, 토스트). 안에 무엇이든 놓일 수 있으므로, 어두운 화면에서는 버튼과 달리 화면의 밝은 글자가 그대로 읽히는 짙은 분홍을 쓴다.
+ * 밝은 화면의 면은 강조색인데, 짙은 강조색으로 이어받으면 화면의 어두운 글자가 묻히므로 `SPEECH_COLORS`가 분홍만큼 밝힌다.
  * 셋 다 툴팁의 바탕색과 글자색을 따른다. 안에서 쓰는 색은 다른 토큰에서 만들어, 이 테마를 이어받아 강조색을 바꾸면 함께 바뀐다. 어두운 화면의 면은 고정값이라 `--color-bg-tooltip`으로 바꾼다.
  */
 export const SPEECH: Record<"face" | "text" | "error" | "errorText", Pair> = {
-  face: [PRIMARY, "#5c3440"],
-  text: ["var(--color-fg-on-primary)", FG],
+  face: ["var(--jelly-speech, var(--color-primary))", "#5c3440"],
+  text: ["var(--jelly-speech-text, var(--color-fg-on-primary))", FG],
   error: [tint(ERROR, 56, "#fff"), "#5a2321"],
   errorText: ["#3d0f12", FG],
 };
+/** 토큰을 선언하는 요소마다 정한다. 원래의 분홍과 그 글자색은 바뀌지 않는다. */
+export const SPEECH_COLORS = `:is(:root, [data-theme], .light, .dark):theme {
+  --jelly-speech: oklch(from var(--color-primary) max(l, 0.8) min(c, 0.1) h);
+  --jelly-speech-text: oklch(from var(--color-fg-on-primary) min(l, 0.302) c h);
+  --jelly-speech-line: oklch(from var(--color-border-primary) min(l, 0.66) c h);
+}`;
 export const FACE = "var(--color-bg-tooltip)";
 export const ON_FACE_TEXT = "var(--color-fg-tooltip)";
 /** 짙어진 면 위의 옅은 글. */
@@ -41,6 +48,7 @@ export const ON_FACE: Record<`--color-${string}`, string | Pair> = {
   "--color-primary": [FILL_ON_FACE, "inherit"],
   "--color-primary-indicator": [FILL_ON_FACE, "inherit"],
   "--color-primary-fg": ["var(--color-fg-accent)", "inherit"],
+  "--color-border-primary": ["var(--jelly-speech-line, var(--color-primary-active))", "inherit"],
   "--color-focus-primary": [ON_FACE_TEXT, "inherit"],
   ...SOFT_TEXT,
 };

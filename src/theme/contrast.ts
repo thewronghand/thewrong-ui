@@ -104,8 +104,9 @@ export function findContrastProblems(mode: ThemeMode, declared: ReadonlyMap<stri
   const base: Record<string, string> = BASE_COLORS[mode];
   const valueOf = (name: string): string => {
     const own = declared.get(name);
-    const reference = own?.match(/^var\((--[\w-]+)\)$/)?.[1];
-    if (reference) return valueOf(reference);
+    const [, reference, fallback] = own?.match(/^var\((--[\w-]+)(?:, var\((--[\w-]+)\))?\)$/) ?? [];
+    // 테마의 CSS가 정하는 변수는 여기서 알 수 없어 대신 쓰이는 색으로 잰다.
+    if (reference) return valueOf(fallback !== undefined && !declared.has(reference) && base[reference] === undefined ? fallback : reference);
     return own ?? base[name]!;
   };
   return CONTRAST_PAIRS.flatMap(([foreground, background, minimum]) => {

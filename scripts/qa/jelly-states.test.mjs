@@ -164,6 +164,22 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
     for (const part of parts) expect(await readContrast(page, part), await part.getAttribute("data-part")).toBeGreaterThan(4.5);
   }));
 
+  it.each([
+    ...["light", "middle", "warm", "deep", "violet"].map((name) => ["강조색을 바꿔 이어받은 젤리", `?extend=${name}`]),
+    ["종이", "?theme=paper"],
+  ])("%s의 글을 담는 면에서도 제 바탕이 없는 글과 배지, 단축키가 읽힌다: %s", (_, query) => withPage(mode, async (page) => {
+    // 종이의 토스트는 좁아, 그냥 두면 견줄 것이 토스트 밖으로 넘친다.
+    await page.addStyleTag({ content: '[data-ui="toast"] { max-width: none !important; min-width: 900px !important }' });
+    for (const [name, target, open] of FACES) {
+      await open?.(page);
+      const face = page.locator(target);
+      await face.waitFor();
+      const parts = await face.locator("[data-part]").all();
+      expect(parts.length).toBeGreaterThanOrEqual(13);
+      for (const part of parts) expect(await readContrast(page, part), `${name}: ${await part.getAttribute("data-part")}`).toBeGreaterThan(4);
+    }
+  }, query));
+
   it.each(FACES)("분홍 면에 놓은 목록과 트리의 고른 줄이 고르지 않은 줄과 구분된다: %s", (_, target, open) => withPage(mode, async (page) => {
     await open?.(page);
     const face = page.locator(target);

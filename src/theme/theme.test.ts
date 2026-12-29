@@ -251,6 +251,12 @@ describe("이어받기", () => {
 describe("직접 쓰는 CSS", () => {
   const own = (text: string, name?: string) => css({ name, accent: "#2563eb", css: text });
 
+  it("테마의 CSS가 정하는 변수를 쓴 토큰은 대신 쓰이는 색으로 대비를 잰다", () => {
+    const check = (fallback: string) => buildThemeCss(defineTheme({ tokens: { "--color-bg-tooltip": `var(--acme-face, var(${fallback}))`, "--color-fg-tooltip": "#111827" } })).problems;
+    expect(check("--color-bg-surface").filter(({ mode }) => mode === "light")).toEqual([]);
+    expect(check("--color-fg-default").filter(({ mode }) => mode === "light").map(({ foreground, ratio }) => [foreground, ratio! < 1.5])).toEqual([["--color-fg-tooltip", true]]);
+  });
+
   it(":theme을 테마의 범위로 바꾸고, 다른 규칙과 같은 범위를 쓴다", () => {
     const output = buildThemeCss(
       defineTheme({ name: "acme", components: { stack: { base: { gap: "1px" } } }, css: '[data-ui="slider"]:theme::-moz-range-track, :theme > svg { color: red; }' }),
