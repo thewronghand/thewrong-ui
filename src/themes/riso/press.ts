@@ -64,7 +64,7 @@ ${ui("file-input")}:not([data-disabled], [data-invalid]):is(:hover, [data-draggi
 ${ui("file-input")}[data-dragging]:theme { --riso-near: 0.55; --riso-lens: 900px; }
 /* 옅은 면과 색이 같아 올린 것이 안 보이지 않게, 바탕에 파랑을 옅게 섞는다. */
 @media (hover: hover) { ${CLEAR}:hover:theme { background: color-mix(in srgb, var(--riso-blue) 14%, transparent); } }
-${CLEAR}:active:theme { background: color-mix(in srgb, var(--riso-blue) 24%, transparent); }
+${CLEAR}:active:theme { background: var(--color-bg-muted); }
 /* 채우지 않은 아이콘 버튼은 그대로 두고, 채운 것은 버튼과 같은 색으로 한다. */
 ${ui("icon-button")}[data-appearance="filled"]${SOFT}:not(:disabled):theme { background: var(--riso-pale); color: var(--riso-text); }
 ${ui("icon-button")}[data-appearance="filled"]${SOFT}:not(:disabled):active:theme { background: color-mix(in srgb, var(--riso-pink) 30%, var(--riso-pale)); }
