@@ -4,7 +4,6 @@ import { engine } from "./browser.mjs";
 
 /** 화면에 칠해진 색으로 재는 도구. 그림과 반투명이 겹친 자리는 계산된 스타일로 알 수 없다. */
 
-/** 링은 요소 바깥에 그려지므로 둘레까지 찍는다. */
 /** Firefox와 WebKit의 사진에는 방금 바꾼 상태나 처음 쓰는 그림이 아직 없을 때가 있다. 찍기 전에 두 장면을 넘긴다. */
 export const settle = (page) => (engine === "chromium" ? undefined : page.evaluate(() => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 50))); })));
 /** 자리(clip)를 찍는다. */
@@ -12,6 +11,7 @@ export async function shootClip(page, clip) {
   await settle(page);
   return PNG.sync.read(await page.screenshot({ clip }));
 }
+/** 링은 요소 바깥에 그려지므로 둘레까지 찍는다. */
 export async function shoot(page, target, margin = 6) {
   const { x, y, width, height } = await target.boundingBox();
   return shootClip(page, { x: Math.round(x) - margin, y: Math.round(y) - margin, width: Math.round(width) + margin * 2, height: Math.round(height) + margin * 2 });
