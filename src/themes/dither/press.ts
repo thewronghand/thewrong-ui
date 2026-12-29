@@ -58,9 +58,9 @@ ${any("button", "icon-button")}[data-variant="danger"][data-appearance="filled"]
 ${any("button", "icon-button")}:theme [data-icon="loader"] { width: 18px; height: 18px; margin: -1px; }
 /* 기다리는 버튼의 흐린 글자색으로는 고리가 묻힌다. */
 ${ui("button")}[data-pending]:theme [data-icon="loader"] { color: var(--color-primary-indicator); }
-${ui("spinner")}:theme { flex: none; width: 24px; height: 24px; mask-image: ${image("ring-medium")}; }
-${ui("spinner")}[data-size="small"]:theme { width: 18px; height: 18px; mask-image: ${image("ring-small")}; }
-${ui("spinner")}[data-size="large"]:theme { width: 78px; height: 78px; mask-image: ${image("ring-large")}; }
+${ui("spinner")}:theme { flex: none; width: 24px; max-width: 24px; height: 24px; mask-image: ${image("ring-medium")}; }
+${ui("spinner")}[data-size="small"]:theme { width: 18px; max-width: 18px; height: 18px; mask-image: ${image("ring-small")}; }
+${ui("spinner")}[data-size="large"]:theme { width: 78px; max-width: 78px; height: 78px; mask-image: ${image("ring-large")}; }
 
 /* ── 진행률: 앞선 색(lead)이 먼저 가고 채움(fill)이 뒤따른다. ── */
 ${ui("progress")}:theme { --dither-lead: var(--progress-value); --dither-fill: var(--progress-value); height: ${cells(4)}; transition: none; }

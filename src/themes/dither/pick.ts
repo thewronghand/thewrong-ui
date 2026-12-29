@@ -100,9 +100,9 @@ ${ui("segmented-control")}:theme::after { top: 4px; bottom: 4px; background: var
 /* ── 별점 ── */
 ${ui("rating")}:theme { --dither-fill: var(--rating-value); transition: none; }
 ${ui("rating")}:theme label { scale: 1; }
-/* 빈 별과 채운 별 모두 밝은 면에서도 윤곽이 남는다. */
+/* 빈 별은 어느 면에서도, 채운 별은 밝은 면에서도 윤곽이 남는다. */
 ${ui("rating-star")}:theme > :first-child { color: var(--color-icon-secondary); }
-${ui("rating-star-fill")}:theme svg { stroke: color-mix(in oklab, currentColor 80%, #000); }
+${ui("rating-star-fill")}:theme svg { stroke: light-dark(color-mix(in oklab, currentColor 80%, #000), currentColor); }
 ${ui("rating-star-fill")}:theme { width: 100% !important; mask: ${fillRight("clamp(0, var(--dither-fill) - var(--rating-index), 1)")}; }
 
 /* ── 슬라이더: 끄는 동안 손잡이와 채움 사이에 색이 남고, 멈추면 채워진다. ── */

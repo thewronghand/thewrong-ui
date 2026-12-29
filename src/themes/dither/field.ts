@@ -33,6 +33,9 @@ ${ui("file-input")}[data-dragging]:theme { --dither-lit: 1.1; background-color: 
 ${ui("card")}[data-interactive]:theme { --dither-lit: 0; background-repeat: no-repeat; background-position: 0 100%; background-size: 100% round(down, calc(var(--dither-lit) * 40%), ${cells(1)}); transition: none; }
 @media (hover: hover) { ${ui("card")}[data-interactive]:hover:theme { --dither-lit: 1; } }
 
+/* 고른 카드의 테두리와 링은 같은 색이라, 링을 한 겹 띄워 긋는다. */
+${ui("card")}[data-selected]:has(${ui("card-title")} :focus-visible):theme { outline: 2px solid var(--color-focus-primary); outline-offset: 4px; }
+
 /* ── 단계 ── */
 ${MARKER}:theme { --dither-lead: 0; --dither-fill: 0; --dither-tone: var(--color-primary); position: relative; isolation: isolate; background-color: var(--color-bg-surface); background-size: 0 0; transition: none; }
 ${MARKER}:theme::before, ${MARKER}:theme::after { content: ""; position: absolute; inset: -1px; z-index: -1; ${SPECK} background-image: inherit; background-color: ${NEAR}; mask: ${fillUp("var(--dither-lead)")}; }

@@ -44,7 +44,8 @@ const PLAIN_FIELD = { base: FIELD.base };
 export const STYLES: ThemeInput["components"] = {
   button: button("pending"),
   "icon-button": button("loading"),
-  spinner: { base: { color: ["oklch(from var(--color-primary-indicator) calc(l * 0.85) calc(c * 1.25) h)", "oklch(from var(--color-primary-indicator) calc(l * 1.15) calc(c * 0.9) h)"] } },
+// 고리는 이 색의 진하기 넷으로 그린다. 옅은 칸이 회색으로 바래지 않게 채도를 올린다.
+  spinner: { base: { color: ["oklch(from var(--color-primary-indicator) l calc(c * 1.5) calc(h - 6))", "oklch(from var(--color-primary-indicator) calc(l * 1.15) calc(c * 1.3) calc(h - 10))"] } },
   progress: { base: { borderRadius: "0", backgroundColor: "var(--color-bg-muted)" } },
   "progress-bar": { base: { borderRadius: "0", backgroundColor: "var(--color-primary-indicator)", backgroundImage: pair("speck") } },
 
@@ -116,4 +117,5 @@ export const STYLES: ThemeInput["components"] = {
   "stepper-marker": { base: { backgroundImage: pair("speck") } },
   "chat-bubble": { base: { borderRadius: "0" }, "side:sent": { backgroundImage: pair("rest") } },
   "chat-typing": SQUARE,
+  skeleton: SQUARE,
 };

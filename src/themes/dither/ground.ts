@@ -8,6 +8,9 @@ import { any, ui } from "./motion";
 const SENT = `${ui("chat-bubble")}[data-side="sent"]`;
 const FACES = `:is(${SENT}, ${any("tooltip", "info-tooltip-content", "toast")})`;
 
+/** 고른 줄과 아바타의 옅은 강조색이 면의 색과 거의 같은 곳. */
+const PALE_FACES = `:is(${ui("chat-bubble")}[data-side="received"], ${ui("alert")}[data-color="neutral"])`;
+
 const BUTTONS = any("button", "icon-button");
 const SOFT = '[data-variant="secondary"][data-appearance="filled"]';
 const SOLID = ':is([data-variant="primary"], [data-variant="danger"])[data-appearance="filled"]';
@@ -22,7 +25,7 @@ const beyond = (share: number) => mix(AWAY, share, FACE);
 const STATUSES = ["success", "warning", "error", "info"];
 
 const tokens: [value: string, ...names: string[]][] = [
-  [INK, "primary", "primary-fg", "primary-indicator", "focus-primary", "focus-primary-soft", "focus-danger", "fg-default", "fg-accent", "fg-danger", "fg-muted", "fg-subtle", "neutral-fg", "icon-primary", ...STATUSES.map((status) => `${status}-fg`)],
+  [INK, "primary", "primary-fg", "primary-indicator", "focus-primary", "focus-primary-soft", "focus-danger", "fg-default", "fg-accent", "fg-danger", "fg-danger-placeholder", "fg-muted", "fg-subtle", "neutral-fg", "icon-primary", "chart-1"],
   [FACE, "fg-on-primary"],
   [toward(90), "primary-hover"],
   [toward(82), "primary-active"],
@@ -42,10 +45,16 @@ ${FACES}:theme { --dither-away: oklch(from ${INK} round(1 - l, 1) 0 0); }
 ${FACES}:theme > * {
 ${[
   ...tokens.flatMap(([value, ...names]) => names.map((name) => [name, value])),
-  ...["success-subtle", "warning-subtle", "error-subtle", "info-subtle"].map((name) => [name, mix(`var(--color-${name.split("-")[0]})`, 24, beyond(28))]),
+  // 글자색에 종류의 색을 조금만 섞어, 읽히면서 오름과 내림이 갈린다.
+  ...STATUSES.flatMap((status) => [[`${status}-subtle`, mix(`var(--color-${status})`, 24, beyond(28))], [`${status}-fg`, mix(`var(--color-${status})`, 10, INK)]]),
 ].map(([name, value]) => `  --color-${name}: ${value};`).join("\n")}
   --color-error-surface: var(--color-error-subtle); --color-error-muted: var(--color-error-subtle);
   --slider-track-filled: ${INK}; --slider-track-rest: var(--color-bg-muted); --slider-thumb-background: ${INK}; --slider-thumb-border: ${INK};
+}
+${PALE_FACES}:theme { --dither-tint: var(--color-primary-subtle); --dither-warning: var(--color-warning-fg); }
+${PALE_FACES}:theme > * {
+  --color-primary-subtle: light-dark(color-mix(in oklab, var(--color-primary) 14%, #fff), var(--dither-tint));
+  --color-warning-fg: light-dark(var(--dither-warning), color-mix(in oklab, var(--dither-warning) 80%, #fff));
 }
 ${ui("action-toast")}:theme > * { --color-fg-danger: color-mix(in oklab, var(--color-error) 45%, #fff); --color-error-fg: var(--color-fg-danger); }
 /* 옅은 무늬는 화면의 모드에 맞춘 색이라 이 면에서는 보이지 않는다. 올리고 누르는 것을 면의 색으로도 구분한다. */
@@ -58,5 +67,5 @@ ${FACES} ${BUTTONS}[data-variant="primary"][data-appearance="filled"]:enabled:ho
 ${FACES} ${BUTTONS}[data-variant="primary"][data-appearance="filled"]:enabled:active:theme { background-color: var(--color-primary-hover); color: ${AWAY}; }
 ${FACES} :enabled:not(:checked) ~ ${ui("switch")}:theme { background-color: ${toward(40)}; }
 ${FACES} :enabled:not(:checked) ~ ${ui("switch-thumb")}:theme { background-color: ${INK}; }
-@media (hover: hover) { ${FACES} :is(${any("accordion-trigger", "side-nav-item", "pagination-button")}, ${any("list-item", "card")}[data-interactive]):hover:theme { background-color: var(--color-bg-subtle); } }
+@media (hover: hover) { ${FACES} :is(${any("accordion-trigger", "side-nav-item", "pagination-button", "breadcrumbs-item")}, ${any("list-item", "card")}[data-interactive]):hover:theme { background-color: var(--color-bg-subtle); } }
 ${FACES} ${ui("rating-star-fill")}:theme { color: ${INK}; }`;
