@@ -1,4 +1,4 @@
-import { tint, type Pair } from "./colors";
+import { INK, tint, type Pair } from "./colors";
 import { amount } from "./drops";
 import { alsoWatch, TRAIL, WATCH } from "./motion";
 
@@ -8,9 +8,9 @@ import { alsoWatch, TRAIL, WATCH } from "./motion";
  * 스크롤한 자리(`scroll`)와 그것을 용수철로 늦게 따라오는 값(`trail`)의 차이만큼 늘어난다. 전환은 물려받은 값이 바뀔 때만 걸리므로 자리는 부모가 재고 스크롤하는 요소가 물려받는다.
  */
 
-/** 막대의 색. 테마의 `--scrollbar-thumb`과 `--scrollbar-thumb-hover`에 적는다. */
-export const THUMB_COLOR: Pair = [tint("var(--color-primary)", 30, "var(--color-primary-active)"), "var(--color-primary-active)"];
-export const THUMB_HOVER: Pair = ["var(--color-primary-active)", "var(--color-primary)"];
+/** 막대의 색. 버튼의 분홍은 흰 바탕에서 1.6:1이라 가는 막대로는 잘 안 보여, 한 단계 진한 분홍을 쓴다(3.2:1). */
+export const THUMB_COLOR = "var(--color-primary-active)";
+export const THUMB_HOVER: Pair = [tint(THUMB_COLOR, 85, INK), "var(--color-primary)"];
 
 const THUMB = "::-webkit-scrollbar-thumb";
 const AXES = { y: "vertical", x: "horizontal" } as const;
