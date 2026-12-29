@@ -39,28 +39,6 @@ async function expectGlide(list, picked, expected) {
   expect(await glide(list, picked)).toMatchObject({ on: "1", isGliding: true, ...expected });
 }
 
-describe("누른 자리", () => {
-  const press = async (page, target) => {
-    await target.scrollIntoViewIfNeeded();
-    const { x, y } = await target.boundingBox();
-    await page.mouse.move(x + 7, y + 9);
-    await page.mouse.down();
-    await page.mouse.up();
-    return Promise.all(["--press-x", "--press-y"].map(async (name) => Math.round(parseFloat(await variable(target, name)))));
-  };
-  const targets = (page) => [button(page, "누르기"), page.getByRole("link", { name: "링크 누르기" }), button(page, "아이콘 누르기")];
-
-  it("버튼과 링크 버튼, 아이콘 버튼은 누른 자리를 적는다", async () => {
-    const page = await open({ theme: "moving" });
-    for (const target of targets(page)) expect(await press(page, target)).toEqual([7, 9]);
-  });
-
-  it("쓰지 않는 테마에서는 적지 않는다", async () => {
-    const page = await open();
-    for (const target of targets(page)) expect(await press(page, target)).toEqual([NaN, NaN]);
-  });
-});
-
 describe("테마가 고른 요소의 커서", () => {
   const values = (target) => Promise.all(["--pointer-x", "--pointer-y", "--press-x", "--press-y"].map(async (name) => Math.round(parseFloat(await variable(target, name)))));
 
@@ -94,7 +72,7 @@ describe("테마가 고른 요소의 커서", () => {
       const page = await open({ theme });
       const target = button(page, name);
       await target.click();
-      expect((await values(target)).slice(0, 2)).toEqual([NaN, NaN]);
+      expect(await values(target)).toEqual([NaN, NaN, NaN, NaN]);
       expect(await target.getAttribute("data-press")).toBeNull();
     }
   });

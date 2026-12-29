@@ -244,9 +244,9 @@ defineTheme({
 | `level-meter-segment` | `--segment-index` `tone` | 0부터 세는 순서, 켜지지 않아도 붙는 구간(`normal` `warning` `danger`) |
 | `rating` | `--rating-value` | 보이는 점수. 마우스로 가리킨 점수를 포함한다. `--level-value`처럼 물려주지 않는다 |
 | `rating-star` | `--rating-index` | 0부터 세는 순서. 색을 채운 부분은 `rating-star-fill`이다 |
-| `button` `icon-button` | `--press-x` `--press-y` | 포인터로 마지막에 누른 자리(px). 버튼의 왼쪽 위에서 잰다. 키보드로 누르면 바뀌지 않는다 |
 | 테마가 고른 요소 | `--pointer-x` `--pointer-y` | 커서의 자리(px). 떠난 뒤에는 마지막 자리로 남는다. 아래 "커서를 따르는 움직임"을 본다 |
-| | `press` | 누를 때마다 `a`와 `b`가 번갈아 붙는다. 둘에 이름만 다른 애니메이션을 걸면 짧게 눌러도 끝까지 다시 돈다. `--press-x`, `--press-y`도 함께 적고, 키보드로 누르면 가운데다 |
+| | `--press-x` `--press-y` | 마지막에 누른 자리(px). 키보드로 누르면 가운데다 |
+| | `press` | 누를 때마다 `a`와 `b`가 번갈아 붙는다. 둘에 이름만 다른 애니메이션을 걸면 짧게 눌러도 끝까지 다시 돈다 |
 | `split-pane-handle` | `--split-pane-size` | 칸의 지금 크기(px) |
 | `action-toast` `action-toast-backdrop` | `closing` | 닫히는 동안 |
 | `menu` `select-panel` `popover` `tooltip` | `side` | 실제로 뜬 쪽(`top` `right` `bottom` `left`) |
