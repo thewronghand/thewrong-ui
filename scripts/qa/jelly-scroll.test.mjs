@@ -293,6 +293,27 @@ describe.skipIf(engine !== "chromium")("칠해진 막대", () => {
     expect(bottom[0] - top[0]).toBeGreaterThan(2);
   }));
 
+  it.each([[2, false], [3, true], [4, true], [12, true]])("%s줄 입력칸의 막대도 자리가 있으면 늘어나며 방울이 떨어지고, 멈추면 끊기지 않는다", (count, isMoving) => withBox(async (page) => {
+    await page.evaluate((lines) => {
+      document.querySelector("#holder").insertAdjacentHTML("beforebegin", `<div data-ui="textarea" style="width: 200px"><textarea id="field" class="ui-scrollbar" rows="${lines}" style="display: block; width: 200px; line-height: 24px; resize: none">${"글\n".repeat(60)}</textarea></div>`);
+    }, count);
+    await page.waitForTimeout(300);
+    const { x, y } = await page.locator("#field").boundingBox();
+    /** 막대가 몇 조각으로 보이는지 센다. */
+    const pieces = async () => {
+      const { data, width, height } = PNG.sync.read(await page.screenshot({ clip: { x: x + 186, y, width: 14, height: count * 24 } }));
+      const pink = Array.from({ length: height }, (_, row) => (row * width + 7) * 4).map((index) => data[index] - data[index + 1] > 40);
+      return pink.filter((isPink, row) => isPink && !pink[row - 1]).length;
+    };
+    expect(await pieces()).toBe(1);
+    // 뒤따르는 값을 거의 멈춰 두고 늘어난 채로 찍는다.
+    await page.addStyleTag({ content: "html #field { transition: --jelly-trail-y 60s linear; }" });
+    await page.evaluate(() => { document.querySelector("#field").scrollTop = 700; });
+    await page.waitForTimeout(100);
+    expect(await lag(page, "y", "#field")).toBeGreaterThan(0.1);
+    expect(await pieces()).toBe(isMoving ? 3 : 1);
+  }));
+
   it("이어 그린 자리에 실금이 없다", () => withBox(async (page) => {
     for (const pulled of [0.23, 0.5, 0.77]) {
       await freeze(page, pulled, 0);

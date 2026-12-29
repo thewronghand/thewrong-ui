@@ -22,9 +22,10 @@ const LIGHT = ":where(:not(:has(> :nth-child(101))))";
 const PANE = '[data-ui="split-pane-panel"]';
 const NAVIGATION = '[data-ui="app-shell-navigation"]';
 const within = (selector: string) => `:theme:where(${selector})`;
-/** 여러 줄 입력칸은 낮아서 늘어날 자리가 없다. */
-const boxes = (where = "*") => within(`${BOXES}:not(textarea):is(${where})${LIGHT}`);
+const boxes = (where = "*") => within(`${BOXES}:is(${where})${LIGHT}`);
 const BOX = boxes();
+/** 여러 줄 입력칸은 서너 줄 높이라 막대도 짧다. */
+const FIELD = boxes("textarea");
 const HOLDER = within(`:not(html, ${BOXES}):has(> ${BOXES})`);
 const OUTER = within(`${BOXES}:has(> ${BOXES})`);
 /** 페이지 전체의 막대는 body에 적은 모양을 쓴다. */
@@ -49,9 +50,13 @@ export const SCROLL = `
 
 /** 막대의 양 끝에 비워 두는 길이(px). 방울이 떨어질 자리다. */
 const ROOM = 17;
+/** 비워 두는 길이와 방울, 늘어나는 길이의 배율. 여러 줄 입력칸에서만 작게 줄인다. */
+const SCALE = "var(--jelly-scale)";
+const FIELD_SCALE = 0.7;
 /** 늘어나는 모양을 그릴 수 있는 막대의 길이(px). 낮은 상자의 막대는 이보다 짧아, 양 끝을 비우지 않은 멈춘 모양으로 그린다. */
 const LONG = 60;
-const IS_LONG = `(100% - ${LONG - 0.5}px) * 9999`;
+const FIELD_LONG = 46;
+const IS_LONG = "(100% - var(--jelly-long) + 0.5px) * 9999";
 const longOnly = (length: string) => `clamp(0px, ${IS_LONG}, ${length})`;
 const shortOnly = (length: string) => `clamp(0px, -1 * ${IS_LONG}, ${length})`;
 const BAR = "var(--jelly-bar)";
@@ -70,8 +75,8 @@ function paint(axis: Axis) {
   const at = (along: string, aside = "50%") => (isDown ? `${aside} ${along}` : `${along} ${aside}`);
   const drops = (["start", "end"] as const).flatMap((side) => FALLEN.map(([far, late, radius, aside, isMany]) => {
     const pulled = `var(--jelly-${side})`;
-    const along = `${ROOM + 5}px - ${ROOM + 5 - far}px * clamp(0, (${pulled} - ${late}) / ${1 - late}, 1)`;
-    return `radial-gradient(circle calc(${radius}px * clamp(0, (${pulled} - ${late}) * 8, 1) * ${amount(isMany)}) at ${at(`calc(${side === "start" ? "" : "100% - "}(${along}))`, `calc(50% + ${aside}px)`)}, ${BAR} 88%, #0000) 0 0 / ${isDown ? `100% ${longOnly("100%")}` : `${longOnly("100%")} 100%`} no-repeat`;
+    const along = `(${ROOM + 5}px - ${ROOM + 5 - far}px * clamp(0, (${pulled} - ${late}) / ${1 - late}, 1)) * ${SCALE}`;
+    return `radial-gradient(circle calc(${radius}px * ${SCALE} * clamp(0, (${pulled} - ${late}) * 8, 1) * ${amount(isMany)}) at ${at(`calc(${side === "start" ? "" : "100% - "}(${along}))`, `calc(50% + ${aside}px)`)}, ${BAR} 88%, #0000) 0 0 / ${isDown ? `100% ${longOnly("100%")}` : `${longOnly("100%")} 100%`} no-repeat`;
   }));
   /** 양 끝의 타원과 그 사이의 면. 비워 두는 길이, 끝의 길이, 굵기의 절반을 받는다. */
   const body = (fit: typeof longOnly, half: string, [before, head]: [string, string], [after, foot]: [string, string]) => {
@@ -137,10 +142,12 @@ export const SCROLL_MOTION = `
   ${NAVIGATION}[data-closing]:theme { ${alsoWatch("ui-slide-out calc(180ms * var(--motion-scale)) var(--ease-control) forwards")} }
   ${thumbs(MOVING)} {
     --jelly-bar: var(--scrollbar-thumb); --jelly-half: calc(var(--scrollbar-size) / 2 - 2.2px * max(var(--jelly-start), var(--jelly-end)));
-    --jelly-before: calc(${ROOM}px - 4px * var(--jelly-start) + 4px * var(--jelly-end)); --jelly-after: calc(${ROOM}px - 4px * var(--jelly-end) + 4px * var(--jelly-start));
-    --jelly-head: calc(var(--jelly-half) + 16px * var(--jelly-start)); --jelly-foot: calc(var(--jelly-half) + 16px * var(--jelly-end));
+    --jelly-scale: 1; --jelly-long: ${LONG}px;
+    --jelly-before: calc((${ROOM}px - 4px * var(--jelly-start) + 4px * var(--jelly-end)) * ${SCALE}); --jelly-after: calc((${ROOM}px - 4px * var(--jelly-end) + 4px * var(--jelly-start)) * ${SCALE});
+    --jelly-head: calc(var(--jelly-half) + 16px * ${SCALE} * var(--jelly-start)); --jelly-foot: calc(var(--jelly-half) + 16px * ${SCALE} * var(--jelly-end));
     border: 0; border-radius: 0;
   }
+  ${FIELD}${THUMB} { --jelly-scale: ${FIELD_SCALE}; --jelly-long: ${FIELD_LONG}px; }
   ${thumbs(MOVING, ":hover")} { --jelly-bar: var(--scrollbar-thumb-hover); }
 ${axes((axis) => `  ${thumbs(MOVING, `:${AXES[axis]}`)} {
     --jelly-scroll-${axis}: inherit; --jelly-trail-${axis}: inherit; ${pull(axis)}
@@ -149,6 +156,7 @@ ${axes((axis) => `  ${thumbs(MOVING, `:${AXES[axis]}`)} {
   /* 긴 목록에서도 늘어나게 막대를 조금 길게 둔다. WebKit은 여기에 %나 식을 적으면 최소 길이를 0으로 보므로 Chromium에서만 쓴다(\`app-region\`은 Chromium에만 있다). */
   @supports (app-region: drag) {
 ${axes((axis) => `    ${thumbs(MOVING, `:${AXES[axis]}`)} { min-${axis === "y" ? "height" : "width"}: clamp(24px, 60%, ${LONG}px); }`).join("\n")}
+    ${FIELD}${THUMB}:vertical { min-height: clamp(24px, 100% - 26px, ${FIELD_LONG}px); }
   }
   ${thumbs(MOVING.map((box) => `${box}:dir(rtl)`), ":horizontal")} { ${pull("x", true)} }
 }`;
