@@ -20,13 +20,19 @@ it.each(["light", "dark"])("안에 넣은 다른 테마에는 아무것도 새�
 }, { query: `mode=${mode}` }));
 
 describe("버튼의 물결", () => {
-  /** 물결이 시작하는 순간 100ms의 장면에 멈춰 둔다. 놓은 뒤에 멈추면 느린 기계에서는 이미 끝나 있다. */
+  /**
+   * 물결이 시작하는 순간, 전환이 100ms에서 내는 값을 버튼에 적어 그 장면에 세워 둔다. 놓은 뒤에 세우면 느린 기계에서는 이미 끝나 있다.
+   * 전환을 멈추기만 하면 안 된다. WebKit 27은 사진을 찍는 순간 도는 전환의 값을 끝 값으로 바꾼다. 화면에는 정상으로 그려진다.
+   */
   const holdWave = (target) => target.evaluate((node) => {
     window.held = "";
     addEventListener("transitionrun", ({ target: from, propertyName }) => {
       if (from !== node || propertyName !== "--dither-ring") return;
       for (const animation of node.getAnimations()) { animation.pause(); animation.currentTime = 100; }
-      window.held = "멈춤";
+      const values = ["--dither-ring", "--dither-grip", "--dither-lit"].map((name) => [name, getComputedStyle(node).getPropertyValue(name)]);
+      node.style.transition = "none";
+      for (const [name, value] of values) node.style.setProperty(name, value);
+      window.held = values.join(" ");
     });
   });
   /** 물결의 주황과 분홍이 모인 자리(버튼 안의 비율). */
@@ -34,7 +40,7 @@ describe("버튼의 물결", () => {
     await page.waitForFunction(() => window.held, undefined, { timeout: 2000 }).catch(() => undefined);
     const shot = await shootFace(page, target);
     const found = Array.from({ length: shot.width * shot.height }, (_, index) => index).filter((index) => { const [red, green, blue] = pixel(shot, index); return red > 190 && red - green > 50 && red - blue > 60; });
-    const state = await target.evaluate((node) => { const style = getComputedStyle(node); return JSON.stringify([window.held, style.getPropertyValue("--dither-ring"), style.backgroundPosition, style.backgroundSize, node.getAnimations().map((animation) => [animation.transitionProperty, animation.playState, animation.currentTime])]); });
+    const state = await target.evaluate((node) => { const style = getComputedStyle(node); return JSON.stringify([window.held, style.getPropertyValue("--dither-ring"), style.backgroundPosition, style.backgroundSize]); });
     expect(found.length, `물결의 픽셀 ${state}`).toBeGreaterThan(60);
     return found.reduce((sum, index) => sum + (index % shot.width), 0) / found.length / shot.width;
   }
