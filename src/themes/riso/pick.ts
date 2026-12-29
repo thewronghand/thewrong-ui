@@ -44,6 +44,7 @@ ${ui("checkbox-group-box")}[data-invalid]:theme::before { border-color: var(--co
 ${ui("radio")}:theme { border: 0; padding-inline: 0; background: none; min-height: 0; padding-block: 4px; }
 ${PICKED_RADIO}:theme { background: none; }
 ${RADIO}:theme { ${HOLD} overflow: hidden; border: 1.5px solid var(--riso-blue); background: none; }
+@media (hover: hover) { :where(:enabled:not(:checked):hover) + ${ui("radio")} ${RADIO}:theme { background: var(--riso-pale); } }
 ${ui("radio-dot")}:theme { display: none; }
 ${RADIO}:theme::before, ${RADIO}:theme::after { ${PLATE} inset: 3px; border-radius: 99px; background: var(--riso-blue); translate: -18px 0; transition: translate ${t(200)} ease-in; }
 ${RADIO}:theme::after { ${OVER} background: var(--riso-pink); translate: 18px 0; }
