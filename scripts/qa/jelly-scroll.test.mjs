@@ -93,11 +93,74 @@ describe.skipIf(engine === "firefox")("젤리의 스크롤 막대", () => {
     await scroll(page, { top: 900 });
     await page.waitForTimeout(60);
     expect(await lag(page)).toBe(0);
-  }, { rows: ROWS(60) }));
+  }, { rows: ROWS(120) }));
+
+  /** 하나씩 굴려 저마다 늘어나고, 굴리지 않은 것은 그대로인지 본다. */
+  async function eachMoves(page, selectors) {
+    for (const own of selectors) {
+      await page.evaluate((name) => document.querySelector(name).scrollTo({ top: 900 }), own);
+      await expect.poll(() => lag(page, "y", own), { interval: 10, message: `${own}: 굴릴 때` }).toBeGreaterThan(0.1);
+      for (const other of selectors) if (other !== own) expect(await lag(page, "y", other), `${own}을 굴릴 때 ${other}`).toBe(0);
+      await expect.poll(() => lag(page, "y", own), { message: `${own}: 멈춘 뒤` }).toBe(0);
+    }
+  }
+  const addTall = (page, where, ...ids) => page.evaluate(([place, names]) => {
+    for (const id of names) document.querySelector(place).insertAdjacentHTML("beforeend", `<div id="${id}" class="ui-scrollbar" style="height: 100px; overflow: auto"><div style="height: 2000px"></div></div>`);
+  }, [where, ids]);
+
+  it("나란한 둘과 스크롤 영역 바로 안의 것이 저마다 움직이고, 셋째는 다른 것을 멈추지 않는다", () => withBox(async (page) => {
+    await addTall(page, "#holder", "next", "third");
+    await addTall(page, "#box", "inner");
+    await page.waitForTimeout(300);
+    await eachMoves(page, ["#box", "#next", "#inner"]);
+    await page.evaluate(() => document.querySelector("#third").scrollTo({ top: 900 }));
+    await page.waitForTimeout(60);
+    expect(await lag(page, "y", "#third")).toBe(0);
+  }));
+
+  it("SplitPane의 두 칸이 저마다 움직이고, 손잡이를 끌 때는 막대가 늘어나지 않는다", () => withBox(async (page) => {
+    const panes = ["main", "panel"].map((name) => `[data-ui="split-pane-${name}"]`);
+    await eachMoves(page, panes);
+    const handle = page.locator('[data-ui="split-pane-handle"]');
+    await handle.scrollIntoViewIfNeeded();
+    const { x, y, width, height } = await handle.boundingBox();
+    await page.mouse.move(x + width / 2, y + height / 2);
+    await page.mouse.down();
+    for (let step = 1; step <= 5; step += 1) {
+      await page.mouse.move(x + width / 2 + step * 8, y + height / 2);
+      for (const pane of panes) expect(await lag(page, "y", pane), pane).toBe(0);
+    }
+    await page.mouse.up();
+    await page.waitForTimeout(40);
+    for (const pane of panes) expect(await lag(page, "y", pane), `놓은 뒤 ${pane}`).toBe(0);
+    expect(await page.evaluate((pane) => getComputedStyle(document.querySelector(pane)).transitionProperty, panes[1])).toContain("width, height");
+  }));
+
+  it("페이지 막대는 앱이 클래스로 적은 body의 전환과 html의 애니메이션을 덮지 않는다", () => withBox(async (page) => {
+    const read = () => page.evaluate(() => [getComputedStyle(document.body).transitionProperty, getComputedStyle(document.documentElement).animationName]);
+    await page.evaluate(() => {
+      document.head.insertAdjacentHTML("beforeend", "<style>@layer utilities { @keyframes blink { to { opacity: 0.9; } } .transition-colors { transition: color 1s; } .animate-blink { animation: blink 1s; } }</style>");
+      document.body.className = "transition-colors";
+      document.documentElement.classList.add("animate-blink");
+    });
+    const own = await read();
+    expect(own).toEqual(["color", "blink"]);
+    await page.evaluate(() => document.documentElement.classList.add("ui-scrollbar"));
+    expect(await read()).toEqual(own);
+  }));
+
+  it("바닥에 닿아도 애니메이션이 끝났다고 알리지 않는다", () => withBox(async (page) => {
+    await page.evaluate(() => { window.ended = []; document.querySelector("#holder").addEventListener("animationend", (event) => window.ended.push(event.animationName)); });
+    await scroll(page, { top: 99999 });
+    await page.waitForTimeout(200);
+    await scroll(page, { top: 0 });
+    await page.waitForTimeout(200);
+    expect(await page.evaluate(() => window.ended)).toEqual([]);
+  }));
 
   it("앱이 적은 전환과 애니메이션을 덮지 않는다", () => withBox(async (page) => {
     const read = () => page.evaluate(() => [getComputedStyle(document.querySelector("#box")).transitionProperty, getComputedStyle(document.querySelector("#holder")).animationName]);
-    expect(await read()).toEqual(["--jelly-trail-y, --jelly-trail-x", "jelly-scroll-y, jelly-scroll-x"]);
+    expect(await read()).toEqual(["--jelly-trail-y, --jelly-trail-x", "jelly-first-y, jelly-first-x, jelly-next-y, jelly-next-x"]);
     await page.evaluate(() => {
       document.head.insertAdjacentHTML("afterbegin", "<style>@keyframes blink { to { opacity: 0; } } .mine { transition: opacity 1s; } .holder { animation: blink 1s; }</style>");
       document.querySelector("#box").classList.add("mine");
@@ -144,4 +207,40 @@ describe.skipIf(engine !== "chromium")("칠해진 막대", () => {
     await freeze(page, 1, 0);
     expect((await rows(page)).length).toBeLessThan(pulled.length - 4);
   }));
+
+  const shot = async (page, clip) => { const { data, width } = PNG.sync.read(await page.screenshot({ clip })); return (x, y) => [...data.subarray((y * width + x) * 4, (y * width + x) * 4 + 3)]; };
+  it("오른쪽에서 왼쪽으로 쓰는 화면의 가로 막대도 지나온 쪽이 늘어난다", () => withBox(async (page) => {
+    await page.evaluate(() => { document.querySelector("#box").dir = "rtl"; });
+    await page.addStyleTag({ content: "#box { --splash-drops: 0; }" });
+    const { x, y } = await page.locator("#box").boundingBox();
+    // 왼쪽으로 굴리는 도중의 값으로 붙잡는다. 진행은 오른쪽 끝에서부터 센다.
+    await page.addStyleTag({ content: "#box::-webkit-scrollbar-thumb:horizontal { --jelly-scroll-x: 0.6 !important; --jelly-trail-x: 0.4 !important; }" });
+    await page.locator("#box").evaluate((node) => { node.style.overflow = "hidden"; node.getBoundingClientRect(); node.style.overflow = "auto"; });
+    const { data, width, height } = PNG.sync.read(await page.screenshot({ clip: { x, y: y + 186, width: 200, height: 14 } }));
+    const thickness = Array.from({ length: width }, (_, column) => Array.from({ length: height }, (_, row) => (row * width + column) * 4).filter((at) => data[at] - data[at + 1] > 40).length).filter(Boolean);
+    // 뾰족한 끝은 다섯 칸 안쪽에서도 가늘다.
+    expect(thickness.at(-6)).toBeLessThan(thickness[5]);
+  }));
+
+  it.each(["light", "dark"])("%s에서 페이지의 두 막대가 만나는 모서리는 페이지 바탕과 같다", (mode) => withBox(async (page) => {
+    await page.evaluate((isDark) => {
+      document.documentElement.classList.toggle("dark", isDark);
+      document.documentElement.classList.add("ui-scrollbar");
+      document.documentElement.style.background = isDark ? "#181516" : "#faf7f6";
+      document.body.style.cssText = "width: 3000px; height: 3000px";
+    }, mode === "dark");
+    const at = await shot(page, { x: 1186, y: 1086, width: 14, height: 14 });
+    expect(at(7, 7)).toEqual(mode === "dark" ? [24, 21, 22] : [250, 247, 246]);
+  }));
+
+  it.each([["jelly", "light"], ["jelly", "dark"], [undefined, "light"], [undefined, "dark"]])("고대비 모드에서 페이지 막대가 보인다 (%s, %s)", (theme, mode) => withBox(async (page) => {
+    await page.evaluate(([name, isDark]) => {
+      if (!name) delete document.documentElement.dataset.theme;
+      document.documentElement.classList.toggle("dark", isDark);
+      document.documentElement.classList.add("ui-scrollbar");
+      document.body.style.height = "3000px";
+    }, [theme, mode === "dark"]);
+    const at = await shot(page, { x: 1184, y: 0, width: 16, height: 1100 });
+    expect(at(11, 100)).not.toEqual(at(11, 1090));
+  }, { forcedColors: "active", colorScheme: mode }));
 });

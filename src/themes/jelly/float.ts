@@ -134,11 +134,11 @@ ${ITEMS}:not([data-disabled]):active:theme { scale: 1.02 0.88; transition: scale
 [data-ui="select-option"][data-selected]:theme::after { animation: ${TIMES.bubble} 120ms backwards; }
 
 ${HOLDERS}:theme { ${alsoWatch(TIMES.popY, "ui-fade-in 90ms ease-out")} }
-${HOLDERS}${BESIDE}:theme { animation-name: jelly-pop-x, ui-fade-in, jelly-scroll-y, jelly-scroll-x; }
+${HOLDERS}${BESIDE}:theme { ${alsoWatch(TIMES.popX, "ui-fade-in 90ms ease-out")} }
 /* 메뉴는 여는 버튼의 모서리에서 비스듬히 자라므로 어느 쪽에 떠도 옆으로 늘어난다. */
 [data-ui="menu"]:theme { animation: ${TIMES.popX}, ui-fade-in 90ms ease-out; }
 ${HOLDERS}[data-closing]:theme { ${alsoWatch(`jelly-shrink 130ms ${LEAVE} forwards`)} }
-${HOLDERS}${BESIDE}[data-closing]:theme { animation-name: jelly-shrink-x, jelly-scroll-y, jelly-scroll-x; }
+${HOLDERS}${BESIDE}[data-closing]:theme { ${alsoWatch(`jelly-shrink-x 130ms ${LEAVE} forwards`)} }
 [data-ui="menu"][data-closing]:theme { animation: jelly-shrink-x 130ms ${LEAVE} forwards; }
 ${([["bottom", "var(--jelly-x) 0"], ["top", "var(--jelly-x) 100%"], ["right", "0 var(--jelly-y)"], ["left", "100% var(--jelly-y)"]] as const)
   .map(([side, origin]) => `:is([data-ui="select-panel"], [data-ui="popover"], [data-ui="tooltip"])[data-side="${side}"]:theme { transform-origin: ${origin}; }`).join("\n")}

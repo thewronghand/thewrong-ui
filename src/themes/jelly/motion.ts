@@ -49,19 +49,35 @@ const NUMBERS = {
   focus: 0, live: 0, show: 0,
 };
 const LENGTHS = ["la", "lb", "ra", "rb", "late"];
-/** 스크롤한 자리는 프레임마다 바뀐다. 안쪽 전체로 물려주면 모두 다시 계산되므로 읽는 곳에서만 `inherit`로 받는다. */
-const OWN = ["scroll-y", "scroll-x", "trail-y", "trail-x"];
+/**
+ * 스크롤한 자리를 재는 이름. 한 부모 안에서 이름이 겹치면 브라우저가 둘 다 재지 않으므로, 나란한 둘째(`next`), 스크롤 영역 바로 안의 것(`inner`), 페이지 전체(`page`)를 따로 둔다.
+ */
+export const PLACES = ["first", "next", "inner", "page"] as const;
+export type Place = (typeof PLACES)[number];
+const watches = (place: Place) => [`jelly-${place}-y`, `jelly-${place}-x`];
+/** 자리는 프레임마다 바뀐다. 안쪽 전체로 물려주면 모두 다시 계산되므로 읽는 곳에서만 `inherit`로 받는다. */
+const OWN = ["scroll-y", "scroll-x", "trail-y", "trail-x", ...PLACES.flatMap(watches).map((name) => name.replace("jelly-", ""))];
 export const PROPERTIES = [
   ...Object.entries(NUMBERS).map(([name, initial]) => [name, "number", initial] as const),
   ...LENGTHS.map((name) => [name, "length", "0px"] as const),
   ...OWN.map((name) => [name, "number", 0, false] as const),
 ].map(([name, syntax, initial, inherits = true]) => `@property --jelly-${name} { syntax: "<${syntax}>"; inherits: ${inherits}; initial-value: ${initial}; }`).join("\n");
 
-/** 안쪽 `.ui-scrollbar`가 스크롤한 자리를 재는 애니메이션. 여는 움직임이 있는 창은 그 뒤에 이것을 잇는다(scroll.ts). */
-export const WATCH = "jelly-scroll-y linear both, jelly-scroll-x linear both";
-/** `animation`의 목록 끝에 `WATCH`를 이어 붙인다. */
-export const alsoWatch = (...animations: string[]) =>
-  `animation: ${[...animations, WATCH].join(", ")}; timeline-scope: --jelly-scroll-y, --jelly-scroll-x; animation-timeline: ${"auto, ".repeat(animations.length)}--jelly-scroll-y, --jelly-scroll-x;`;
+/**
+ * 스크롤한 자리를 재는 애니메이션. `animations`가 있으면 그 뒤에 잇는다.
+ * 끝을 1px 넘겨 두어, 바닥에 닿을 때마다 애니메이션이 끝났다는 이벤트가 앱으로 올라가지 않게 한다.
+ */
+function watch(places: readonly Place[], animations: readonly string[] = []) {
+  const names = places.flatMap(watches);
+  const timelines = places.includes("page") ? ["scroll(root)", "scroll(root x)"] : names.map((name) => `--${name}`);
+  return `animation: ${[...animations, ...names.map((name) => `${name} linear both`)].join(", ")}; animation-timeline: ${[...animations.map(() => "auto"), ...timelines].join(", ")}; animation-range: 0% calc(100% + 1px);${
+    places.includes("page") ? "" : ` timeline-scope: ${timelines.join(", ")};`
+  }`;
+}
+/** 안쪽 `.ui-scrollbar`가 스크롤한 자리를 잰다. 여는 움직임이 있는 창은 그 움직임을 넘겨 함께 적는다(scroll.ts). */
+export const alsoWatch = (...animations: string[]) => watch(["first", "next"], animations);
+export const WATCH_INNER = watch(["inner"]);
+export const WATCH_PAGE = watch(["page"]);
 
 /** 스크롤하는 요소가 그 자리를 늦게 따라가는 전환. 다른 전환이 있는 목록은 그 뒤에 이것을 잇는다. */
 export const TRAIL = `--jelly-trail-y ${SWAY}, --jelly-trail-x ${SWAY}`;
@@ -143,8 +159,7 @@ export const KEYFRAMES = [
   }, "translate: none; scale: 1;", 50),
   drift("w1", DRIFTS.w1, -1),
   drift("w2", DRIFTS.w2, 1),
-  "@keyframes jelly-scroll-y { to { --jelly-scroll-y: 1; } }",
-  "@keyframes jelly-scroll-x { to { --jelly-scroll-x: 1; } }",
+  ...PLACES.flatMap(watches).map((name) => `@keyframes ${name} { to { --${name}: 1; } }`),
   count("burst"),
   count("pop"),
   // 이름이 달라야 값이 다시 바뀔 때 처음부터 돈다.
