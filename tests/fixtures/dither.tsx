@@ -122,14 +122,21 @@ const TINTED = (
     <Skeleton className="size-10 rounded-full" />
   </div>
 );
+/** 늘어놓는 묶음. `?only=buttons states`처럼 고르면 그것만 놓아 화면이 짧아진다. */
+const only = params.get("only")?.split(" ");
+const GROUPS: [name: string, content: ReactNode][] = [
+  ["buttons", <>{BUTTONS}{LINKS}{ICONS}</>],
+  ["resting", RESTING],
+  ["states", STATES],
+  ["fields", FIELDS],
+  ["small", <>{SMALL}{BARE}{MARKS}</>],
+  ["large", LARGE],
+  ["boxes", BOXES],
+];
 /** 면마다 똑같이 늘어놓는 것. */
 const KIT = params.has("scoped") ? SCOPED : params.has("tinted") ? TINTED : (
   <div data-kit="" style={{ display: "grid", gap: 12, width: 660 }}>
-    <div data-group="buttons">{BUTTONS}{LINKS}{ICONS}</div>
-    <div data-group="resting">{RESTING}</div>
-    <div data-group="states">{STATES}</div>
-    <div data-group="fields">{FIELDS}</div>
-    {SMALL}{BARE}{MARKS}{LARGE}{BOXES}
+    {GROUPS.map(([name, content]) => (!only || only.includes(name)) && <div key={name} data-group={name} style={{ display: /small|large|boxes/.test(name) ? "contents" : "block" }}>{content}</div>)}
   </div>
 );
 

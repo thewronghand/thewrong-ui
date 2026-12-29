@@ -43,7 +43,7 @@ ${INKED}:is(:hover, :active):theme { color: var(--color-fg-default); }
 ${ACCENTED}:hover:theme { color: color-mix(in oklab, var(--color-primary-fg) 60%, var(--color-fg-default)); }
 ${ACCENTED}:active:theme { color: var(--color-fg-default); }
 ${WARNED}:hover:theme { color: color-mix(in oklab, var(--color-fg-danger) 70%, var(--color-fg-default)); }
-${WARNED}:active:theme { color: color-mix(in oklab, var(--color-fg-danger) 25%, var(--color-fg-default)); }
+${WARNED}:active:theme { color: color-mix(in oklab, var(--color-fg-danger) 15%, var(--color-fg-default)); }
 ${kind("primary", '[data-appearance="filled"]')}:active:theme { color: oklch(from var(--color-fg-on-primary) round(l, 1) 0 0); }
 /* 이어받아 강조색을 밝게 바꾸면 밝은 화면의 짙은 얼룩이 어두운 글자를 묻으므로, 얼룩 위에 흰 막을 깐다. 글자가 밝은 색이면 막은 투명하다. */
 ${kind("primary", '[data-appearance="filled"]')}:is(:hover, :active):theme { --tw-inset-shadow: inset 0 0 0 99px light-dark(oklch(from var(--color-fg-on-primary) 1 0 0 / calc((1 - round(l, 1)) * 0.45)), #0000); }
