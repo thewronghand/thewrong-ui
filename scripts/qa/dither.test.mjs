@@ -152,13 +152,19 @@ describe("떠 있는 것", () => {
   }, { query: `extend=${extend}${/명령|메뉴/.test(name) ? "&shell=1" : ""}`, viewport: { width: 700, height: 900 } }));
 
   it.each(["bottom", "top", "left", "right"])("다 켜지기 직전에 그림자까지 모두 켜져 있다: %s", (side) => withPage(async (page) => {
+    // 바쁜 기계에서는 찾는 사이에 다 켜지므로 시작할 때 세운다.
+    await page.evaluate(() => {
+      addEventListener("animationstart", ({ target, animationName }) => {
+        if (target.matches('[data-ui="popover"]') && animationName === "dither-attach") target.getAnimations().find((one) => one.animationName === animationName).pause();
+      });
+    });
     await openFloat(page, "팝오버");
     const popover = slot(page, "popover");
     await popover.waitFor();
+    await expect.poll(() => popover.evaluate((node) => node.getAnimations().some((one) => one.animationName === "dither-attach" && one.playState === "paused"))).toBe(true);
     const box = await popover.evaluate((node, side) => {
       node.dataset.side = side;
       const wipe = node.getAnimations().find(({ animationName }) => animationName === "dither-attach");
-      wipe.pause();
       wipe.currentTime = wipe.effect.getComputedTiming().duration * 0.99;
       const { x, y, width, height } = node.getBoundingClientRect();
       return { x, y, width, height };
