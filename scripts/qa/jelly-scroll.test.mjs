@@ -99,6 +99,17 @@ describe.skipIf(engine === "firefox")("젤리의 스크롤 막대", () => {
     expect(await lag(page)).toBe(0);
   }, { rows: ROWS(120) }));
 
+  it("나란한 형제가 많은 상자는 형제마다 다시 계산하지 않게 멈춰 있고, 그 바깥 막대를 멈추지 않는다", () => withBox(async (page) => {
+    await page.evaluate((rows) => document.querySelector("#box").insertAdjacentHTML("afterbegin", `<div id="crowd">${rows}</div>`), ROWS(120));
+    await addTall(page, "#crowd", "crowded");
+    await page.waitForTimeout(300);
+    await page.evaluate(() => document.querySelector("#crowded").scrollTo({ top: 900 }));
+    await page.waitForTimeout(60);
+    expect(await lag(page, "y", "#crowded")).toBe(0);
+    expect(await page.evaluate(() => document.querySelector("#crowd").getAnimations().length)).toBe(0);
+    await eachMoves(page, ["#box"]);
+  }));
+
   /** 하나씩 굴려 저마다 늘어나고, 굴리지 않은 것은 그대로인지 본다. */
   async function eachMoves(page, selectors) {
     for (const own of selectors) {
@@ -155,11 +166,12 @@ describe.skipIf(engine === "firefox")("젤리의 스크롤 막대", () => {
     "base 레이어의 태그에": "@layer base { body, section { transition: outline-color 200ms; } html, article { opacity: 0; animation: app-in 200ms forwards; } }",
     "utilities 레이어에": "@layer utilities { .app-box { transition: outline-color 200ms; } .app-holder { opacity: 0; animation: app-in 200ms forwards; } }",
     "낱개 속성으로": ".app-box { transition-property: outline-color; transition-duration: 200ms; } .app-holder { opacity: 0; animation-name: app-in; animation-duration: 200ms; animation-fill-mode: forwards; }",
+    "낱개 속성으로 둘씩": ".app-box { transition-property: color, outline-color; transition-duration: 200ms; } .app-holder { opacity: 0; animation-name: app-other, app-in; animation-duration: 200ms; animation-fill-mode: forwards; }",
     "전환의 시간만": ".app-box { transition-duration: 200ms; } .app-holder { opacity: 0; animation: app-in 200ms forwards; }",
   };
   it.each(Object.entries(APP))("앱이 %s 적은 전환과 애니메이션을 덮지 않는다", (_, css) => withBox(async (page) => {
     const [own, withScroll] = await page.evaluate(async (style) => {
-      document.head.insertAdjacentHTML("beforeend", `<style>@keyframes app-in { to { opacity: 0.5; } } ${style}</style>`);
+      document.head.insertAdjacentHTML("beforeend", `<style>@keyframes app-other { to { scale: 1; } } @keyframes app-in { to { opacity: 0.5; } } ${style}</style>`);
       const { body, documentElement: root } = document;
       const look = async (name) => {
         body.insertAdjacentHTML("beforeend", `<article class="app-holder"><section class="app-box ${name}"></section></article>`);
@@ -169,7 +181,7 @@ describe.skipIf(engine === "firefox")("젤리의 스크롤 막대", () => {
         await new Promise((done) => setTimeout(done, 100));
         const boxes = [body, holder.firstElementChild];
         for (const box of boxes) box.style.outlineColor = "rgb(1, 2, 3)";
-        const moving = boxes.map((box) => box.getAnimations().filter((one) => one.transitionProperty === "outline-color").map((one) => one.effect.getTiming().duration).join());
+        const moving = boxes.map((box) => box.getAnimations().filter((one) => one.transitionProperty === "outline-color").map((one) => `${one.effect.getTiming().duration} ${one.effect.getTiming().easing}`).join());
         await new Promise((done) => setTimeout(done, 400));
         const seen = [moving, [root, holder].map((node) => getComputedStyle(node).opacity)];
         for (const box of boxes) box.style.outlineColor = "";
@@ -181,7 +193,7 @@ describe.skipIf(engine === "firefox")("젤리의 스크롤 막대", () => {
       };
       return [await look(""), await look("ui-scrollbar")];
     }, css);
-    expect(own).toEqual([["200", "200"], ["0.5", "0.5"]]);
+    expect(own).toEqual([["200 ease", "200 ease"], ["0.5", "0.5"]]);
     expect(withScroll).toEqual(own);
   }));
 

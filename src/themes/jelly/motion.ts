@@ -74,18 +74,23 @@ function watch(places: readonly Place[], animations: readonly string[] = []) {
   const names = places.flatMap(watches);
   const timelines = places.includes("page") ? ["scroll(root)", "scroll(root x)"] : names.map((name) => `--${name}`);
   return `animation: ${[...animations, ...names.map((name) => `${name} 1s linear both`)].join(", ")}; animation-timeline: ${[...animations.map(() => "auto"), ...timelines].join(", ")}; animation-range: 0% calc(100% + 1px);${
-    places.includes("page") ? "" : ` timeline-scope: ${timelines.join(", ")};`
+    places.includes("page") ? "" : ` ${scope(places)}`
   }`;
 }
+/** 안쪽 상자가 내놓은 이름을 이 요소에 가둔다. 재지 않는 부모에도 적어야 이름이 바깥으로 올라가 바깥 막대를 멈추지 않는다. */
+export const scope = (places: readonly Place[]) => `timeline-scope: ${places.flatMap(watches).map((name) => `--${name}`).join(", ")};`;
 /** 안쪽 `.ui-scrollbar`가 스크롤한 자리를 잰다. 여는 움직임이 있는 창은 그 움직임을 넘겨 함께 적는다(scroll.ts). */
 export const alsoWatch = (...animations: string[]) => watch(["first", "next"], animations);
-/** 앱의 요소에 거는 것은 첫 칸을 비운다. 앱이 `animation-name`처럼 낱개로 적으면 첫 칸이 바뀌므로, 재는 이름이 앱의 애니메이션에 붙지 않는다. */
-export const WATCH = watch(["first", "next"], ["none"]);
-export const WATCH_INNER = watch(["inner"], ["none"]);
-export const WATCH_PAGE = watch(["page"], ["none"]);
+/** 앱의 요소에 거는 것은 앞의 여덟 칸을 비운다. 앱이 `animation-name`이나 `transition-property`처럼 낱개로 적으면 앞 칸부터 바뀌므로, 막대의 타임라인과 용수철이 앱의 것에 붙지 않는다. */
+const spare = (empty: string) => Array.from({ length: 8 }, () => empty);
+export const WATCH = watch(["first", "next"], spare("none"));
+export const WATCH_INNER = watch(["inner"], spare("none"));
+export const WATCH_PAGE = watch(["page"], spare("none"));
 
 /** 스크롤하는 요소가 그 자리를 늦게 따라가는 전환. 다른 전환이 있는 목록은 그 뒤에 이것을 잇는다. */
 export const TRAIL = `--jelly-trail-y ${SWAY}, --jelly-trail-x ${SWAY}`;
+/** 앱의 요소에 거는 전환. `all`은 `transition-duration`만 적은 앱의 것이 그대로 돌게 한다. */
+export const APP_TRAIL = [...spare("all 0s"), TRAIL].join(", ");
 
 function keyframes(name: string, seconds: number, pose: (time: number) => string, rest: string, count: number) {
   const steps = Array.from({ length: count }, (_, index) => `${round((index / count) * 100, 1)}% { ${pose((index / count) * seconds)} }`);

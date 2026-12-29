@@ -1,6 +1,6 @@
 import { INK, tint, type Pair } from "./colors";
 import { amount } from "./drops";
-import { alsoWatch, TRAIL, WATCH, WATCH_INNER, WATCH_PAGE, type Place } from "./motion";
+import { alsoWatch, APP_TRAIL, scope, TRAIL, WATCH, WATCH_INNER, WATCH_PAGE, type Place } from "./motion";
 
 /**
  * 스크롤 막대. 스크롤하면 지나온 쪽으로 늘어나며 방울 둘이 떨어지고, 멈추면 다시 붙으며 출렁인다.
@@ -16,8 +16,8 @@ const THUMB = "::-webkit-scrollbar-thumb";
 const AXES = { y: "vertical", x: "horizontal" } as const;
 type Axis = keyof typeof AXES;
 const BOXES = ".ui-scrollbar";
-/** 막대가 값을 물려받으면 스크롤하는 요소의 바로 안쪽 자식도 프레임마다 다시 계산된다. 줄이 바로 들어 있는 긴 목록이 느려지지 않게, 자식이 많으면 움직이지 않는다. */
-const LIGHT = ":not(:has(> :nth-child(101)))";
+/** 자리를 재는 부모와 스크롤하는 요소는 바로 안쪽 자식까지 프레임마다 다시 계산된다. 줄이 바로 들어 있는 긴 목록이 느려지지 않게, 자식이 많으면 움직이지 않는다. */
+const LIGHT = ":where(:not(:has(> :nth-child(101))))";
 /** 나뉜 화면의 패널은 폭의 전환이 있어, 막대의 전환을 함께 적는다. */
 const PANE = '[data-ui="split-pane-panel"]';
 const NAVIGATION = '[data-ui="app-shell-navigation"]';
@@ -118,8 +118,10 @@ const pull = (axis: Axis, isReversed = false) => {
 export const SCROLL_MOTION = `
 @supports (animation-timeline: scroll()) and (timeline-scope: --jelly) {
   @layer theme {
-    ${HOLDER} { ${WATCH} }
-    ${OUTER} { ${WATCH_INNER} }
+    ${HOLDER} { ${scope(["first", "next"])} }
+    ${OUTER} { ${scope(["inner"])} }
+    ${HOLDER}${LIGHT} { ${WATCH} }
+    ${OUTER}${LIGHT} { ${WATCH_INNER} }
     ${PAGE} { ${WATCH_PAGE} }
     ${within(`:has(> ${BOXES}) > *`)}, ${within(`${BOXES} > *`)} { ${(["first", "next", "inner"] as const).flatMap((place) => axes((axis) => `--jelly-${place}-${axis}: initial;`)).join(" ")} }
     ${BOX} { ${follow("first")} }
@@ -127,7 +129,7 @@ export const SCROLL_MOTION = `
     ${boxes(`${BOXES} > *`)} { ${follow("inner")} }
     ${boxes(`${BOXES} ~ ${BOXES} ~ *, ${BOXES} > ${BOXES} ~ *, ${BOXES} > ${BOXES} > *`)} { ${STOP} }
     ${MOVING_BODY} { ${follow("page")} }
-    ${MOVING.join(", ")} { transition: all 0s, ${TRAIL}; }
+    ${MOVING.join(", ")} { transition: ${APP_TRAIL}; }
   }
   ${PANE}[class*="transition"]:theme { transition: width var(--duration-fast) var(--ease-control), height var(--duration-fast) var(--ease-control), ${TRAIL}; }
   ${NAVIGATION}:theme { ${alsoWatch("ui-slide-in calc(220ms * var(--motion-scale)) var(--ease-control)")} }
