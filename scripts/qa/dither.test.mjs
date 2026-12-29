@@ -436,7 +436,7 @@ async function withFace(face, mode, run, extend = "", more = {}) {
     if (face === "물음표 도움말") await slot(page, "info-tooltip").hover();
     await page.locator("[data-kit]").last().waitFor();
     await run(page, page.locator("[data-kit]").last());
-  }, { query: new URLSearchParams({ face, mode, extend, ...more }), viewport: { width: 1000, height: 4600 }, reducedMotion: "reduce" });
+  }, { query: new URLSearchParams({ face, mode, extend, ...more }), viewport: { width: 1000, height: 5200 }, reducedMotion: "reduce" });
 }
 const FACES = ["페이지", "외곽선 카드", "띄운 카드", "채운 카드", "고른 카드", "정보 알림", "오류 알림", "보낸 말풍선", "받은 말풍선", "모달", "드로어", "시트", "팝오버", "툴팁", "물음표 도움말", "토스트", "액션 토스트"];
 const COLORED = ["페이지", "정보 알림", "보낸 말풍선", "툴팁", "토스트", "액션 토스트"];
