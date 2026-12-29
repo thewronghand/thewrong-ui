@@ -276,8 +276,9 @@ function inherit({ extends: base, ...own }: ThemeInput): Omit<ThemeInput, "exten
   // 원본이 직접 적은 토큰이라도, 이 테마가 다시 정한 기준 색에서 나오는 것은 새 값을 따른다.
   const { tokens: _tokens, ...seeds } = own;
   const regenerated = generatedTokens(seeds, "light");
-  // 툴팁과 토스트의 글자색은 바탕과 짝이라, 바탕만 새로 만들어지면 함께 버린다.
-  const tokens = Object.fromEntries(Object.entries(rest.tokens ?? {}).filter(([name]) => !regenerated.has(name.replace(/fg-(tooltip|toast)$/, "bg-$1"))));
+  const isDropped = (name: string) => regenerated.has(name) && own.tokens?.[name as ThemeToken] === undefined;
+  // 툴팁의 글자색은 바탕과 짝이라, 원본의 바탕을 버리고 새로 만들면 함께 버린다. 바탕을 직접 적었으면 원본의 글자색을 남긴다.
+  const tokens = Object.fromEntries(Object.entries(rest.tokens ?? {}).filter(([name]) => !isDropped(name === "--color-fg-tooltip" ? "--color-bg-tooltip" : name)));
   const font = (value: ThemeInput["font"]) => (typeof value === "string" ? { body: value, display: value, control: value } : value);
   const merged = {
     ...rest,

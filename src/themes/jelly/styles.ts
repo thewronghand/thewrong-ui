@@ -38,10 +38,11 @@ const BUTTON = {
   "appearance:filled": { fontWeight: "600", ":disabled": { backgroundColor: tint(FG, 4) } },
   "variant:secondary appearance:filled": {
     backgroundColor: tint(PRIMARY, 26, SURFACE),
-    color: ["var(--color-primary-fg)", tint("var(--color-primary-fg)", 65, FG)],
+    // 바탕이 진해지는 만큼 글자도 진해져야, 이어받은 테마의 짙은 강조색에서도 읽힌다.
+    color: ["var(--color-fg-accent)", tint("var(--color-primary-fg)", 65, FG)],
     // 어두운 화면에서는 분홍이 밝아 많이 섞으면 밝은 글자가 묻힌다.
-    ":hover": { backgroundColor: [tint(PRIMARY, 40, SURFACE), tint(PRIMARY, 35, SURFACE)], color: ["var(--color-primary-fg)", FG] },
-    ":active": { backgroundColor: [tint(PRIMARY, 54, SURFACE), tint(PRIMARY, 44, SURFACE)], color: ["var(--color-primary-fg)", FG] },
+    ":hover": { backgroundColor: [tint(PRIMARY, 40, SURFACE), tint(PRIMARY, 35, SURFACE)], color: [tint("var(--color-fg-accent)", 70, FG), FG] },
+    ":active": { backgroundColor: [tint(PRIMARY, 54, SURFACE), tint(PRIMARY, 44, SURFACE)], color: [tint("var(--color-fg-accent)", 40, FG), FG] },
   },
   "variant:tertiary appearance:filled": { backgroundColor: GRAY, color: FG, ...pressable(FG, [6, 12], GRAY) },
   // 어두운 화면에서는 붉은색을 조금 섞으면 secondary와 색이 같아진다.

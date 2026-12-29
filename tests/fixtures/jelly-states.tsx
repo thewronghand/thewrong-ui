@@ -52,7 +52,9 @@ const EXTENDED: Record<string, Partial<ThemeInput>> = {
   middle: { accent: "#0ea5e9" },
   warm: { accent: "#f97316" },
   deep: { accent: "#2563eb" },
+  violet: { accent: "#7c3aed" },
   neutral: { neutral: "#7a8b99" },
+  both: { accent: "#8ecae6", neutral: "#7a8b99", tokens: { "--color-bg-tooltip": ["var(--color-primary)", "#23485a"] } },
   tooltip: { tokens: { "--color-bg-tooltip": "#1f2937", "--color-fg-tooltip": "#ffffff" } },
 };
 const extended = EXTENDED[new URLSearchParams(location.search).get("extend") ?? ""];

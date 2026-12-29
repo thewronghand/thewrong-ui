@@ -4,7 +4,7 @@ export type Pair = [light: string, dark: string];
 
 export const tint = (color: string, amount: number, base = "transparent") => `color-mix(in oklab, ${color} ${amount}%, ${base})`;
 /** 마우스를 올리면 한 단계, 누르면 두 단계 진해진다. 움직임을 줄인 화면에서는 이 색이 누른 것을 알리는 전부다. */
-export const PINK: Record<"base" | "hover" | "active", Pair> = { base: ["#f3bcc6", "#e3a0ae"], hover: ["#eca4b2", "#eebac5"], active: ["#d98095", "#cf8898"] };
+export const PINK: Record<"base" | "hover" | "active", Pair> = { base: ["#f3bcc6", "#e3a0ae"], hover: ["#eca4b2", "#eebac5"], active: ["#d4768c", "#cf8898"] };
 /** 분홍 버튼 위의 글자. 분홍이 두 모드 모두 밝아 하나로 쓴다. */
 export const INK = "#4b1c29";
 export const FG = "var(--color-fg-default)";
@@ -32,13 +32,14 @@ export const FACE = "var(--color-bg-tooltip)";
 export const ON_FACE_TEXT = "var(--color-fg-tooltip)";
 /** 짙어진 면 위의 옅은 글. */
 export const SOFT_TEXT = { "--color-fg-muted": tint(FG, 84), "--color-fg-subtle": tint(FG, 84) };
+const FILL_ON_FACE = tint("var(--color-primary-active)", 62, "var(--color-primary-hover)");
 /**
- * 글을 담는 면 안의 색. 밝은 화면에서는 면이 강조색과 같은 분홍이라, 안에 놓인 것은 누른 버튼의 진한 분홍으로 칠해야 고른 것과 채운 것이 보인다. 링도 글자색으로 그린다.
- * 색을 섞어 만들지 않는다. 이어받은 테마가 강조색을 바꾸면 섞은 색 위의 글자가 읽힌다는 보장이 없다. 어두운 화면은 면이 따로라 바깥의 색이 그대로 보인다.
+ * 글을 담는 면 안의 색. 밝은 화면에서는 면이 강조색과 같은 분홍이라, 안에 놓인 것은 누른 버튼의 진한 분홍에 가깝게 칠해야 고른 것과 채운 것이 보인다. 링도 글자색으로 그린다.
+ * 가리킨 색과 누른 색 사이에서만 고른다. 둘 다 버튼의 글자가 읽히도록 정해지므로, 이어받은 테마가 강조색을 바꿔도 읽힌다. 어두운 화면은 면이 따로라 바깥의 색이 그대로 보인다.
  */
 export const ON_FACE: Record<`--color-${string}`, string | Pair> = {
-  "--color-primary": ["var(--color-primary-active)", "inherit"],
-  "--color-primary-indicator": ["var(--color-primary-active)", "inherit"],
+  "--color-primary": [FILL_ON_FACE, "inherit"],
+  "--color-primary-indicator": [FILL_ON_FACE, "inherit"],
   "--color-primary-fg": ["var(--color-fg-accent)", "inherit"],
   "--color-focus-primary": [ON_FACE_TEXT, "inherit"],
   ...SOFT_TEXT,
