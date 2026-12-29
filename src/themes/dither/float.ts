@@ -3,7 +3,8 @@ import { alsoWatch, any, cells, image, LAG, TILE, ui } from "./motion";
 /** 띄우는 것과 드러나는 것. 움직임을 줄이면 모두 다 켜진 모습으로 바로 나타난다. */
 
 const PANELS = any("menu", "select-panel", "suggestion-panel", "picker-panel", "search-box-panel", "popover");
-const OPENING = "dither-wipe 380ms linear backwards";
+/** 자리가 없으면 연 뒤에 반대쪽으로 뒤집힌다. 도는 애니메이션은 처음의 그림을 계속 쓰므로, 쪽마다 이름을 달리해 처음부터 다시 돌게 한다. */
+const OPENING = "var(--dither-turn) 380ms linear backwards";
 const SHEETS = any("drawer", "bottom-sheet");
 /** 접힌 채 안에 든 아코디언은 고르지 않게 제 항목의 내용까지만 내려간다. */
 const OPENED = `:is(${ui("accordion-item")}[data-expanded] > * > * > ${ui("accordion-content")}, ${ui("collapsible")}[data-expanded] > ${ui("collapsible-content")})`;
@@ -19,6 +20,8 @@ export const FLOAT = `
 ${ui("modal")}:theme { top: round(down, 50%, 1px); left: round(down, 50%, 1px); transform: translate(round(-50%, 1px), round(-50%, 1px)) !important; }
 /* 버튼 옆의 짙은 이름은 툴팁처럼 그림자를 두지 않는다. */
 ${ui("speed-dial")}:theme { --shadow-tooltip-src: 0 0 #0000; }
+/* 뒤를 흐리는 면에 마스크를 걸면, 그래픽 가속이 꺼진 Chrome이 켜지는 동안 덮인 면을 하늘색으로 그린다. */
+${ui("loading-overlay")}:theme { backdrop-filter: none; }
 `;
 
 /** 작은 것은 온 면에서 칸이 켜진다. */
@@ -55,7 +58,7 @@ export const FLOAT_MOTION = `
  * 다 켜진 곳 + (켜지기 시작한 곳 ∩ (40% + (가운데 ∩ 50%)))의 순서로 겹친다. 단색 층도 크기를 맞춰야 켜지기 전에 면이 비치지 않는다.
  */
 :where(${PANELS}, ${SHEETS}, ${OPENED}, ${REVEAL}):theme {
-  --dither-full: 100%; --dither-reach: calc(var(--dither-full) + ${cells(10)}); --dither-wipe: ${image("down")}; --dither-at: 0 0;
+  --dither-full: 100%; --dither-reach: calc(var(--dither-full) + ${cells(10)}); --dither-wipe: ${image("down")}; --dither-turn: dither-wipe; --dither-at: 0 0;
   --dither-s1: round(up, calc(var(--dither-open) * var(--dither-reach)), ${cells(1)}); --dither-s2: round(up, calc((var(--dither-open) + var(--dither-set)) / 2 * var(--dither-reach)), ${cells(1)}); --dither-s3: round(up, calc(var(--dither-set) * var(--dither-reach)), ${cells(1)});
   --dither-z1: var(--dither-full) var(--dither-s1); --dither-z2: var(--dither-full) var(--dither-s2); --dither-z3: var(--dither-full) var(--dither-s3);
   --dither-sheet: var(--dither-wipe), var(--dither-wipe), linear-gradient(#0006 0 0), var(--dither-wipe), linear-gradient(#00000080 0 0);
@@ -68,8 +71,9 @@ ${PANELS}:theme { --dither-full: calc(100% + ${cells(2)}); mask-clip: no-clip; o
 ${any("select-panel", "popover")}:theme { ${alsoWatch(OPENING)} }
 ${ui("popover")}:theme { transform: none !important; }
 ${sides("top", "menu", "select-panel", "popover")}, ${ui("bottom-sheet")}:theme { --dither-wipe: ${image("up")}; --dither-at: 0 var(--dither-full); }
-${sides("right", "menu", "popover")} { --dither-wipe: ${image("right")}; }
-${sides("left", "menu", "popover")} { --dither-wipe: ${image("left")}; --dither-at: var(--dither-full) 0; }
+${sides("top", "menu", "select-panel", "popover")} { --dither-turn: dither-wipe-up; }
+${sides("right", "menu", "popover")} { --dither-wipe: ${image("right")}; --dither-turn: dither-wipe-right; }
+${sides("left", "menu", "popover")} { --dither-wipe: ${image("left")}; --dither-turn: dither-wipe-left; --dither-at: var(--dither-full) 0; }
 :is(${sides("right", "menu", "popover")}, ${sides("left", "menu", "popover")}, ${ui("drawer")}:theme) { --dither-z1: var(--dither-s1) var(--dither-full); --dither-z2: var(--dither-s2) var(--dither-full); --dither-z3: var(--dither-s3) var(--dither-full); }
 ${ui("menu")}[data-closing]:theme { animation: dither-unwipe 200ms linear forwards; }
 ${ui("select-panel")}[data-closing]:theme { ${alsoWatch("dither-unwipe 200ms linear forwards")} }

@@ -155,11 +155,7 @@ describe("떠 있는 것", () => {
     await popover.waitFor();
     const box = await popover.evaluate((node, side) => {
       node.dataset.side = side;
-      // 켜지는 도중에 쪽을 바꾸면 처음 그림이 남으므로 다시 시작한다.
-      node.style.animation = "none";
-      node.getBoundingClientRect();
-      node.style.animation = "";
-      const wipe = node.getAnimations().find(({ animationName }) => animationName === "dither-wipe");
+      const wipe = node.getAnimations().find(({ animationName }) => animationName?.startsWith("dither-wipe"));
       wipe.pause();
       wipe.currentTime = wipe.effect.getComputedTiming().duration * 0.99;
       const { x, y, width, height } = node.getBoundingClientRect();
@@ -169,10 +165,52 @@ describe("떠 있는 것", () => {
     const isCut = () => popover.evaluate((node) => getComputedStyle(node).maskImage !== "none");
     expect(await isCut()).toBe(true);
     const before = await shot();
-    await popover.evaluate((node) => { for (const animation of node.getAnimations()) if (animation.animationName === "dither-wipe") animation.finish(); });
+    await popover.evaluate((node) => { for (const animation of node.getAnimations()) if (animation.animationName?.startsWith("dither-wipe")) animation.finish(); });
     expect(await isCut()).toBe(false);
     expect(countChanged(before, await shot(), isSeen)).toBe(0);
   }));
+
+  it.each([["메뉴", "menu", (page) => button(page, "메뉴")], ["선택칸", "select-panel", (page) => page.getByRole("combobox", { name: "과일" })]])("자리가 없어 위로 뒤집혀 열려도 버튼 쪽부터 켜지고 남는 칸이 없다: %s", (name, ui, find) => withPage(async (page) => {
+    const opener = find(page);
+    await opener.evaluate((node) => { Object.assign(node.style, { position: "fixed", bottom: "8px", left: "200px" }); });
+    await page.evaluate((selector) => {
+      // 뒤집히기 전에 시작한 것은 버려진다. 마지막에 시작한 것을 붙잡는다.
+      addEventListener("animationstart", ({ target, animationName }) => {
+        if (!target.matches(selector) || !animationName.startsWith("dither-wipe")) return;
+        window.wipe = target.getAnimations().find((one) => one.animationName === animationName);
+        window.wipe.pause();
+      });
+    }, `[data-ui="${ui}"]`);
+    await opener.click();
+    const panel = slot(page, ui);
+    await expect.poll(() => panel.getAttribute("data-side")).toBe("top");
+    await page.waitForFunction(() => window.wipe?.effect.target.getAnimations().includes(window.wipe));
+    await page.waitForTimeout(100);
+    const at = async (progress) => { await page.evaluate((progress) => { window.wipe.currentTime = window.wipe.effect.getComputedTiming().duration * progress; }, progress); return shootFace(page, panel); };
+    const [part, before, after] = [await at(0.2), await at(0.99), await at(1)];
+    const half = (image, from) => { const strip = new PNG({ width: image.width, height: Math.floor(image.height / 2) }); PNG.bitblt(image, strip, 0, from, strip.width, strip.height, 0, 0); return strip; };
+    const middle = Math.floor(after.height / 2);
+    expect(countChanged(half(part, 0), half(after, 0), isSeen), "버튼에서 먼 쪽이 더 늦게 켜진다").toBeGreaterThan(countChanged(half(part, middle), half(after, middle), isSeen));
+    expect(countChanged(before, after, isSeen), "다 켜지기 직전에 비어 있는 픽셀").toBe(0);
+  }));
+
+  it("로딩 덮개가 켜지고 꺼지는 동안 덮인 면의 색이 깨지지 않는다", () => withPage(async (page) => {
+    // 그래픽 가속이 없는 Chrome은 뒤를 흐리는 면에 마스크가 걸리면 하늘색으로 그린다.
+    const broken = async () => { const shot = await shootFace(page, slot(page, "loading-overlay")); return Array.from({ length: shot.width * shot.height }, (_, index) => pixel(shot, index)).filter(([red, green, blue]) => red < 20 && green > 235 && blue > 235).length; };
+    await page.evaluate(() => addEventListener("animationstart", ({ target, animationName }) => {
+      if (target.dataset?.ui !== "loading-overlay") return;
+      const animation = target.getAnimations().find((one) => one.animationName === animationName);
+      animation.pause();
+      animation.currentTime = animation.effect.getComputedTiming().duration * (animationName === "dither-fade" ? 0.5 : 0.25);
+      window.held = animation;
+    }));
+    for (const name of ["dither-fade", "dither-fade-out"]) {
+      await button(page, "불러오기").click();
+      await page.waitForFunction((name) => window.held?.animationName === name, name);
+      expect(await broken(), name).toBe(0);
+      await page.evaluate(() => window.held.finish());
+    }
+  }, { query: "long=1" }));
 
   /** 여는 법과, 온 면에서 켜지는 것. 뒤의 셋은 떠 있지 않지만 같은 움직임을 쓴다. */
   const FADING = {
@@ -182,6 +220,7 @@ describe("떠 있는 것", () => {
     "물음표 도움말": [(page) => slot(page, "info-tooltip").hover(), '[data-ui="info-tooltip-content"]'],
     "명령 팔레트": [(page) => button(page, "명령").click(), '[data-ui="command-palette"]'],
     "스피드 다이얼": [(page) => button(page, "더하기").click(), '[data-ui="speed-dial"] .ui-motion-rise'],
+    "로딩 덮개": [(page) => button(page, "불러오기").click(), '[data-ui="loading-overlay"]'],
     "차트 도움말": [(page) => slot(page, "chart-marks").hover(), '[data-ui="chart-tooltip"]'],
     "맨 아래로": [(page) => slot(page, "chat-message-list").locator(".ui-scrollbar").evaluate((node) => { node.scrollTop = 0; }), '[data-ui="chat-scroll-button"]'],
     "새 메시지": [(page) => button(page, "받기").click(), '[data-ui="chat-message"]:nth-child(2)'],
@@ -191,7 +230,7 @@ describe("떠 있는 것", () => {
       for (const day of ["14", "18"]) await slot(page, "picker-day").getByText(day, { exact: true }).first().click();
     }, '[data-ui="picker-day"]:not(:has([data-selected])) > span[aria-hidden]:not([data-ui])'],
   };
-  const fadingQuery = (name) => (/물음표|명령|스피드/.test(name) ? "shell=1" : /차트|맨 아래/.test(name) ? "long=1" : "");
+  const fadingQuery = (name) => (/물음표|명령|스피드/.test(name) ? "shell=1" : /차트|맨 아래|로딩/.test(name) ? "long=1" : "");
   it.each(["스피드 다이얼", "차트 도움말", "맨 아래로"])("%s: 다 켜지기 직전에 그림자까지 모두 켜져 있다", (name) => withPage(async (page) => {
     const [show, selector] = FADING[name];
     await page.waitForTimeout(900);

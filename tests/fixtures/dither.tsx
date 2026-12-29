@@ -22,6 +22,7 @@ import { Drawer } from "@/components/drawer";
 import { IconButton } from "@/components/icon-button";
 import { InfoTooltip } from "@/components/info-tooltip";
 import { Input } from "@/components/input";
+import { LoadingOverlay } from "@/components/loading-overlay";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { Menu } from "@/components/menu";
 import { Modal } from "@/components/modal";
@@ -235,6 +236,10 @@ function Page() {
   );
 }
 
+function Covered() {
+  const [isLoading, setIsLoading] = useState(false);
+  return <><Button onClick={() => setIsLoading(!isLoading)}>불러오기</Button><LoadingOverlay loading={isLoading} message="불러오는 중"><Card title="가방"><div className="h-20 bg-primary" /></Card></LoadingOverlay></>;
+}
 /** 그림자가 있는 작은 것과 여러 스크롤 영역. `?long=1`로 연다. */
 const Long = () => (
   <div style={{ display: "grid", gap: 24, width: 600, padding: 24 }}>
@@ -242,6 +247,7 @@ const Long = () => (
     <div style={{ display: "flex", height: 200 }}><ChatMessageList>{Array.from({ length: 20 }, (_, index) => <ChatMessage key={index}>안녕</ChatMessage>)}</ChatMessageList></div>
     <Textarea aria-label="소개" defaultValue={"줄\n".repeat(60)} />
     <div style={{ height: 160 }}><SplitPane panel={<div style={{ height: 2000 }} />} defaultPanelSize={200}><div style={{ height: 2000 }} /></SplitPane></div>
+    <Covered />
   </div>
 );
 /** 앱의 틀과 그 위에 뜨는 것. `?shell=1`로 연다. 메뉴 버튼은 좁은 화면에서만 있다. */

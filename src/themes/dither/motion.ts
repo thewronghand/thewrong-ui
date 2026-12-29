@@ -85,7 +85,7 @@ export const KEYFRAMES = [
   `@keyframes dither-fade-out { ${SHARP} ${flip("fade", FADE.length, 0, 92, { isReversed: true })} 92%, to { mask-image: ${EMPTY}; } }`,
   `@keyframes dither-mist { ${SHARP} 0% { mask-image: ${EMPTY}; } ${flip("mist", MIST.length, 2, 100)} }`,
   `@keyframes dither-mist-out { ${SHARP} ${flip("mist", MIST.length, 0, 92, { isReversed: true })} 92%, to { mask-image: ${EMPTY}; } }`,
-  wipe("wipe", "cubic-bezier(0.2, 0.5, 0.4, 1)", 70),
+  ...["wipe", "wipe-up", "wipe-left", "wipe-right"].map((name) => wipe(name, "cubic-bezier(0.2, 0.5, 0.4, 1)", 70)),
   wipe("drift", "cubic-bezier(0.3, 0.35, 0.6, 1)", 80),
   "@keyframes dither-unwipe { from { --dither-open: 1; --dither-set: 1; mask-image: var(--dither-sheet); } 70% { --dither-set: 0; } to { --dither-open: 0; --dither-set: 0; mask-image: var(--dither-sheet); } }",
   "@keyframes dither-stay { from, to { transform: none; } }",

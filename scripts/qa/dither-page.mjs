@@ -5,7 +5,8 @@ import { engine, startFixtureBrowser } from "./fixture-browser.mjs";
 
 let fixture;
 beforeAll(async () => {
-  fixture = await startFixtureBrowser();
+  // 마스크가 걸린 동안과 걷힌 뒤의 글자를 다르게 그리는 기계가 있어, 전후를 견줄 때 글자가 바뀐 것으로 잡힌다.
+  fixture = await startFixtureBrowser(engine === "chromium" ? { args: ["--disable-lcd-text"] } : undefined);
 }, 60000);
 afterAll(() => fixture?.close());
 
