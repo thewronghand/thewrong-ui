@@ -280,6 +280,16 @@ function withoutPaired(written: readonly string[], left: ThemeValue): ThemeValue
   return typeof left === "string" && light === dark ? light! : [light!, dark!];
 }
 
+/** 테마의 CSS가 짝으로 맞춘 바탕과 글자색(`var(--변수, 대신 쓸 색)`)은 하나만 다시 적으면 어긋난다. 남은 하나를 대신 쓸 색으로 되돌린 것을 돌려준다. */
+function unpaired(written: ThemeInput["tokens"] = {}, tokens: ThemeInput["tokens"] = {}): ThemeInput["tokens"] {
+  return Object.fromEntries(([["--color-bg-tooltip", "--color-fg-tooltip"], ["--color-fg-tooltip", "--color-bg-tooltip"]] as const).flatMap(([one, other]) => {
+    const [value, left] = [written[one], tokens[other]];
+    if (value === undefined || left === undefined || written[other] !== undefined) return [];
+    const restored = withoutPaired([value].flat(), left);
+    return String(restored) === String(left) ? [] : [[other, restored]];
+  }));
+}
+
 function inherit({ extends: base, ...own }: ThemeInput): Omit<ThemeInput, "extends"> {
   if (base === undefined) return own;
   const { name: _name, ...rest } = base;
@@ -289,25 +299,20 @@ function inherit({ extends: base, ...own }: ThemeInput): Omit<ThemeInput, "exten
   const isDropped = (name: string) => regenerated.has(name) && own.tokens?.[name as ThemeToken] === undefined;
   // 툴팁의 글자색은 바탕과 짝이라, 원본의 바탕을 버리고 새로 만들면 함께 버린다. 바탕을 직접 적었으면 원본의 글자색을 남긴다.
   const tokens = Object.fromEntries(Object.entries(rest.tokens ?? {}).filter(([name]) => !isDropped(name === "--color-fg-tooltip" ? "--color-bg-tooltip" : name)));
-  // 테마의 CSS가 짝으로 맞춘 바탕과 글자색(`var(--변수, 대신 쓸 색)`)은 하나만 다시 적으면 어긋난다. 남은 하나는 대신 쓸 색으로 되돌린다.
-  for (const [written, other] of [["--color-bg-tooltip", "--color-fg-tooltip"], ["--color-fg-tooltip", "--color-bg-tooltip"]] as const) {
-    const [value, left] = [own.tokens?.[written], tokens[other]];
-    if (value !== undefined && left !== undefined && own.tokens?.[other] === undefined)
-      tokens[other] = withoutPaired([value].flat(), left);
-  }
   const font = (value: ThemeInput["font"]) => (typeof value === "string" ? { body: value, display: value, control: value } : value);
+  const allTokens = { ...tokens, ...unpaired(own.tokens, tokens), ...own.tokens };
   const merged = {
     ...rest,
     ...own,
     font: mergeDeep(font(rest.font), font(own.font)),
     text: mergeDeep(rest.text, own.text),
-    tokens: mergeDeep(tokens, own.tokens),
+    tokens: allTokens,
     components: mergeDeep(rest.components, own.components),
     variants: mergeDeep(rest.variants, own.variants),
     icons: mergeDeep(rest.icons, own.icons),
     appIcons: mergeDeep(rest.appIcons, own.appIcons),
     css: [rest.css, own.css].filter((css) => css !== undefined).join("\n") || undefined,
-    conditions: [...(rest.conditions ?? []), ...(own.conditions ?? [])],
+    conditions: [...(rest.conditions ?? []), ...(own.conditions ?? []).map((condition) => (condition.tokens ? { ...condition, tokens: { ...unpaired(condition.tokens, allTokens), ...condition.tokens } } : condition))],
   } as Omit<ThemeInput, "extends">;
   return Object.fromEntries(Object.entries(merged).filter(([, value]) => value !== undefined));
 }

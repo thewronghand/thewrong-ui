@@ -22,10 +22,12 @@ const RUBBED = "#404b24";
 const OFF: Pair = ["#a8a496", "#6d8579"];
 /** 포스트잇은 두 모드 모두 노랗다. */
 const NOTE = { paper: "#ffec8a", ink: "#2b2a22", muted: "#6a6136" };
+/** 빈칸에 적은 글. 다크의 밝은 쪽지에서는 노란 분필이 묻히므로 쪽지가 정한 `--paper-pen`을 쓴다. */
+const WRITTEN: Pair = [PEN[0], `var(--paper-pen, ${PEN[1]})`];
 const blend = (color: string, amount: number, base: string) => `color-mix(in oklab, ${color} ${amount}%, ${base})`;
 /**
  * 다크에서도 바탕이 밝은 쪽지(툴팁, 토스트) 안의 색. 분필 색은 묻히므로 쪽지의 글자색을 섞어 짙게 하고, 제 바탕을 가진 것은 쪽지의 바탕에서 만든다.
- * 이어받은 테마가 쪽지의 색을 바꾸면 함께 바뀐다. 누를 수 있는 것은 넣지 않는 자리라 글과 표시에 쓰는 색만 둔다.
+ * 이어받은 테마가 쪽지의 색을 바꾸면 함께 바뀐다. 글자색만 바꾸면 제 바탕을 가진 것의 글이 묻히므로, 컴포넌트가 글을 놓는 바탕을 모두 함께 적는다.
  */
 const onNote = (note: "tooltip" | "toast"): StyleRule => {
   const [ink, sheet] = [`var(--color-fg-${note})`, `var(--color-bg-${note})`];
@@ -34,18 +36,36 @@ const onNote = (note: "tooltip" | "toast"): StyleRule => {
     "fg-muted": blend(ink, 80, sheet),
     "fg-subtle": blend(ink, 80, sheet),
     "neutral-fg": blend(ink, 80, sheet),
+    "fg-disabled": blend(ink, 60, sheet),
     "fg-accent": blend("var(--color-primary)", 35, ink),
     "primary-fg": blend("var(--color-primary)", 35, ink),
     "fg-danger": blend("var(--color-error)", 40, ink),
+    "focus-primary": blend("var(--color-primary)", 35, ink),
+    "focus-danger": blend("var(--color-error)", 40, ink),
+    "primary-indicator": blend("var(--color-primary)", 35, ink),
+    "icon-primary": blend(ink, 90, sheet),
+    "icon-secondary": blend(ink, 70, sheet),
+    "icon-tertiary": blend(ink, 70, sheet),
+    "border-default": blend(ink, 40, sheet),
+    "border-subtle": blend(ink, 25, sheet),
+    "bg-page": blend(ink, 10, sheet),
     "bg-surface": sheet,
     "bg-subtle": blend(ink, 6, sheet),
     "bg-muted": blend(ink, 10, sheet),
+    "bg-faint": blend(ink, 3, sheet),
+    "bg-disabled": blend(ink, 10, sheet),
     "bg-table-header": blend(ink, 6, sheet),
     "bg-table-row-plain": sheet,
     "bg-table-row-even": sheet,
     "bg-table-row-odd": blend(ink, 3, sheet),
+    "bg-table-row-hover": blend(ink, 10, sheet),
+    "bg-table-row-selected": blend("var(--color-primary)", 25, sheet),
+    "bg-table-row-selected-hover": blend("var(--color-primary)", 35, sheet),
     "neutral-subtle": blend(ink, 6, sheet),
     "primary-subtle": blend("var(--color-primary)", 12, sheet),
+    "button-secondary-hover": blend(ink, 6, sheet),
+    "button-secondary-active": blend(ink, 10, sheet),
+    "error-muted": blend("var(--color-error)", 20, sheet),
     "error-surface": blend("var(--color-error)", 12, sheet),
     ...Object.fromEntries((["success", "warning", "error", "info"] as const).flatMap((status) => [
       [`${status}-fg`, blend(`var(--color-${status})`, 40, ink)],
@@ -179,12 +199,12 @@ const SHEET_OF_PAPER: StyleRule = { ...FRAME, boxShadow: DROP };
 /** 서식의 가는 칸. */
 const LINE = edge(1.7);
 /** 서식의 빈칸. 적은 글은 볼펜 색이다. */
-const FIELD: StyleRule = { ...LINE, borderColor: RULE, "--color-fg-default": PEN, ":focus-within": { borderColor: PEN } };
+const FIELD: StyleRule = { ...LINE, borderColor: "var(--color-border-default)", "--color-fg-default": WRITTEN, ":focus-within": { borderColor: WRITTEN } };
 const INVALID: StyleRule = { borderColor: "var(--color-border-danger)", ":focus-within": { borderColor: "var(--color-border-danger)" } };
 const FIELDS = { base: FIELD, invalid: INVALID };
 /** 밑줄만 있는 `line`에는 상자를 두르지 않는다. */
 const FIELD_VARIANTS = {
-  base: { "--color-fg-default": PEN },
+  base: { "--color-fg-default": WRITTEN },
   ...Object.fromEntries((["box", "big", "hero"] as const).flatMap((variant) => [
     [`variant:${variant}`, FIELD],
     [`variant:${variant} invalid`, INVALID],
@@ -201,7 +221,7 @@ const INPUT_VARIANTS = {
     [`variant:${variant} disabled`, frame(FAINT_RULE, 1.8)],
   ])),
 } satisfies ComponentStyles["input"];
-const FIELD_LABEL = { base: { color: INK, fontWeight: "600" } };
+const FIELD_LABEL = { base: { color: "var(--color-fg-default)", fontWeight: "600" } };
 /** 도움말 앞에 붙는 당구장 표시. */
 const REMARK = { base: { "::before": { content: '"※ "' } } };
 /** 왼쪽에서 오른쪽으로 한 번 긋는다. */
@@ -254,6 +274,7 @@ const CHART_FILL = {
 export const paper = defineTheme({
   name: "paper",
   accent: PEN,
+  css: `:is([data-ui="tooltip"], [data-ui="info-tooltip-content"], [data-ui="toast"]):theme { --paper-pen: var(--color-primary-fg); }`,
   neutral: ["#7d796b", "#7f9a8b"],
   success: ["#2c7a3f", "#a5dc9a"],
   warning: ["#b26a00", "#f5b963"],
@@ -316,7 +337,7 @@ export const paper = defineTheme({
       "appearance:outlined": LINE,
       "variant:primary appearance:filled": { boxShadow: sealEdge("primary") },
       "variant:danger appearance:filled": { boxShadow: sealEdge("error"), ...FOCUS_ON_RED },
-      "variant:secondary appearance:filled": { borderWidth: "1.5px", borderStyle: "solid", borderColor: INK, ...edge(1.9), backgroundColor: SHEET, color: INK, ":hover": { backgroundColor: "var(--color-bg-subtle)" } },
+      "variant:secondary appearance:filled": { borderWidth: "1.5px", borderStyle: "solid", borderColor: INK, ...edge(1.9), backgroundColor: "var(--color-bg-surface)", color: "var(--color-fg-default)", ":hover": { backgroundColor: "var(--color-bg-subtle)" } },
     },
     "icon-button": { base: { ":active": STAMPED }, "variant:danger appearance:filled": FOCUS_ON_RED, "appearance:outlined": LINE, "shape:circle appearance:outlined": edge(1.6, "circle") },
     badge: {
@@ -416,7 +437,7 @@ export const paper = defineTheme({
     "picker-day": { base: { "--color-bg-muted": MARKER }, selected: { "--color-fg-on-primary": INK } },
     "picker-day-marker": { selected: { ...CIRCLED, animation: "ui-pencil 200ms ease-out" } },
     "picker-month": { between: { backgroundColor: MARKER, color: INK }, selected: { ...CIRCLED, color: INK } },
-    "pagination-button": { current: { ...CIRCLED, borderColor: "transparent", color: INK } },
+    "pagination-button": { current: { ...CIRCLED, borderColor: "transparent", color: "var(--color-fg-default)" } },
     "tabs-list": { base: { borderColor: INK } },
     "tabs-tab": {
       base: { border: "1px solid transparent", borderRadius: "4px 4px 0 0", paddingInline: "14px" },

@@ -262,6 +262,16 @@ describe("짝으로 맞춘 툴팁 색", () => {
     expect(defineTheme({ extends: paired, tokens: { "--color-bg-tooltip": "#111111", "--color-fg-tooltip": "#ffffff" } }).tokens).toMatchObject({ "--color-fg-tooltip": "#ffffff" });
     expect(defineTheme({ extends: paired, accent: "#2563eb" }).tokens).toEqual(paired.tokens);
   });
+
+  it("조건에 하나만 적으면 그 조건에서만 남은 하나를 대신 쓸 색으로 되돌린다", () => {
+    const when = { width: { below: 600 } };
+    const conditions = (tokens: ThemeInput["tokens"], base = paired) => defineTheme({ extends: base, conditions: [{ when, tokens }] });
+    const narrow = conditions({ "--color-bg-tooltip": "#1e3a8a" });
+    expect(narrow.conditions![0]!.tokens).toEqual({ "--color-bg-tooltip": "#1e3a8a", "--color-fg-tooltip": ["var(--color-fg-on-primary)", "#eeeeee"] });
+    expect(narrow.tokens).toEqual(paired.tokens);
+    const plain = defineTheme({ name: "plain", tokens: { "--color-bg-tooltip": "#111111", "--color-fg-tooltip": "#ffffff" } });
+    expect(conditions({ "--color-bg-tooltip": "#222222" }, plain).conditions![0]!.tokens).toEqual({ "--color-bg-tooltip": "#222222" });
+  });
 });
 
 describe("직접 쓰는 CSS", () => {

@@ -117,7 +117,7 @@ const SMALL = <span style={{ display: "grid", gridTemplateColumns: "repeat(3, au
   ]),
 ]}</span>;
 /** 제 바탕이 없는 글. 글을 담는 면(말풍선, 툴팁, 토스트)에 놓는다. */
-const BARE = <span style={{ display: "grid", gridTemplateColumns: "repeat(2, auto)", gap: 4, zoom: 1.6 }}>{[
+const BARE = <><span style={{ display: "grid", gridTemplateColumns: "repeat(2, auto)", gap: 4, zoom: 1.6 }}>{[
   part("글", <Text>가방</Text>),
   part("옅은 글", <Text color="muted">가방</Text>),
   ...VARIANTS.map((variant) => part(`${variant} 링크`, <Button appearance="link" variant={variant}>가방</Button>)),
@@ -128,7 +128,10 @@ const BARE = <span style={{ display: "grid", gridTemplateColumns: "repeat(2, aut
   part("고르지 않은 줄", <List><ListItem onClick={nothing}>가방</ListItem></List>),
   part("고른 가지", <TreeView aria-label="고름" value="a" items={[{ value: "a", label: "가방" }]} />),
   part("고르지 않은 가지", <TreeView aria-label="고르지 않음" items={[{ value: "a", label: "가방" }]} />),
-]}</span>;
+]}</span><span style={{ display: "grid", gap: 4, zoom: 1.6 }}>{[
+  part("명령", <CodeBlock title="가방" code="npm" hasCopyButton={false} />),
+  part("채운 카드", <Card variant="filled">가방</Card>),
+]}</span></>;
 /** 채우거나 그은 표시. 테스트는 `data-mark`마다 채운 것과 빈 것을 견준다. */
 const mark = (name: string, content: ReactNode) => <span key={name} data-mark={name} style={{ display: "block", padding: 4, width: 130 }}>{content}</span>;
 const MARKS = <span style={{ display: "grid", gridTemplateColumns: "repeat(2, 130px)", gap: 4 }}>{[
@@ -184,8 +187,8 @@ createRoot(document.getElementById("root")!).render(
     <Case name="칸 고름"><SegmentedControl aria-label="칸" options={PAIR} value="a" onValueChange={nothing} /></Case>
     <Case name="칸 고름 비활성"><SegmentedControl aria-label="비활성 칸" options={[{ ...PAIR[0]!, disabled: true }, PAIR[1]!]} value="a" onValueChange={nothing} /></Case>
     <Case name="탭"><Tabs defaultValue="b" items={PAIR.map((item) => ({ ...item, content: null }))} /></Case>
-    <Case name="분홍 버튼"><Button trailingIcon={SMALL} style={{ height: "auto" }}>저장</Button></Case>
-    <Case name="분홍 토글"><ToggleButton pressed style={{ height: "auto" }}>{SMALL}</ToggleButton></Case>
+    <Case name="분홍 버튼" width={320}><Button trailingIcon={SMALL} style={{ height: "auto" }}>저장</Button></Case>
+    <Case name="분홍 토글" width={320}><ToggleButton pressed style={{ height: "auto" }}>{SMALL}</ToggleButton></Case>
     <Case name="물음표"><InfoTooltip content={<>{SMALL}{BARE}{MARKS}</>} /></Case>
     <Case name="토스트"><Button onClick={() => toast.success(<>{SMALL}{BARE}{MARKS}</>, { duration: Infinity })}>알리기</Button></Case>
     <Case name="오류 토스트"><Button onClick={() => toast.error(<>{BARE}{MARKS}</>, { duration: Infinity })}>망치기</Button></Case>
