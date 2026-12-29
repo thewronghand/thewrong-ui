@@ -1,6 +1,6 @@
 import type { StyleRule, ThemeInput } from "@/theme";
 
-import { CHOSEN, ERROR, FACE, FG, GRAY, LINE, ON_ERROR_FACE, ON_FACE, PRIMARY, SPEECH, SURFACE, tint, type Pair } from "./colors";
+import { CHOSEN, ERROR, FACE, FG, GRAY, LINE, ON_ERROR_FACE, ON_FACE, ON_FACE_TEXT, PRIMARY, SOFT_TEXT, SPEECH, SURFACE, tint, type Pair } from "./colors";
 import { REST } from "./drops";
 
 /**
@@ -55,7 +55,7 @@ const BUTTON = {
 /** 읽는 것을 담는 면. 바탕이 짙어진 만큼 안의 회색과 선, 옅은 글도 더 짙게 한다. */
 const SOFT_FACE: Record<string, Pair> = { "--color-bg-faint": ["#f5f0f0", "#3f373a"], "--color-bg-subtle": ["#ebe2e3", "#4d4448"], "--color-bg-muted": ["#e0d6d8", "#584d51"], "--color-border-subtle": ["#ddd3d5", "#564b4f"], "--color-fg-subtle": [tint(FG, 70), tint(FG, 84)] };
 /** 고른 항목. 옆에 붙는 옅은 글도 분홍 위에서 읽히게 진하게 한다. */
-const CHOSEN_FACE = { backgroundColor: CHOSEN, "--color-fg-muted": tint(FG, 84), "--color-fg-subtle": tint(FG, 84) };
+const CHOSEN_FACE = { backgroundColor: CHOSEN, ...SOFT_TEXT };
 /** 안에 분홍 테두리가 번지는 입력칸. 누르는 것은 면이고 쓰는 곳은 흰 바닥이다. */
 const field = (style: StyleRule = {}) => ({ base: style, disabled: { borderColor: "transparent", backgroundColor: tint(FG, 5) } });
 /** 테두리 없이 상태 색의 옅은 면만 남긴다. */
@@ -97,8 +97,7 @@ export const STYLES: ThemeInput["components"] = {
     base: {
       ...ON_FACE,
       "--color-bg-toast": FACE,
-      "--color-fg-toast": SPEECH.text,
-      "--color-focus-primary": SPEECH.ring,
+      "--color-fg-toast": ON_FACE_TEXT,
       "--color-fg-toast-muted": tint("var(--color-fg-toast)", 45),
       "--color-fg-toast-hover": "var(--color-fg-toast)",
       width: "fit-content",
@@ -175,7 +174,7 @@ export const STYLES: ThemeInput["components"] = {
 
   accordion: { base: { borderTopColor: "transparent" } },
   "accordion-trigger": { base: { borderRadius: "14px" } },
-  "chat-bubble": { base: { borderRadius: "19px" }, "side:sent": { ...ON_FACE, borderBottomRightRadius: "7px", backgroundColor: FACE, color: SPEECH.text, "--color-focus-primary": SPEECH.ring }, "side:received": { borderBottomLeftRadius: "7px" }, plain: { borderRadius: "0" } },
+  "chat-bubble": { base: { borderRadius: "19px" }, "side:sent": { ...ON_FACE, borderBottomRightRadius: "7px", backgroundColor: FACE, color: ON_FACE_TEXT }, "side:received": { borderBottomLeftRadius: "7px" }, plain: { borderRadius: "0" } },
   "chat-typing": { base: { borderRadius: "19px" } },
   "chat-scroll-button": { base: { borderColor: "transparent", boxShadow: PANEL_SHADOW } },
   "lightbox-backdrop": { base: { backgroundColor: "#241c1f" } },

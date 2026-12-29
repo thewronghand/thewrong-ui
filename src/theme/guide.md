@@ -203,9 +203,9 @@ defineTheme({
 | `range-slider` | `--range-start` `--range-end` | 0~1 |
 | | `dragging` | 포인터로 손잡이를 잡은 동안 |
 | `progress` | `--progress-value` | 0~1. 진행률을 모르면 없다 |
-| `level-meter` | `--level-value` `--segment-count` | 0~1, 칸의 개수 |
+| `level-meter` | `--level-value` `--segment-count` | 0~1, 칸의 개수. `--level-value`는 자주 바뀌어 안쪽 요소에 물려주지 않는다. 칸에서 쓰려면 `level-meter`에서 테마의 변수에 옮겨 적는다 |
 | `level-meter-segment` | `--segment-index` `tone` | 0부터 세는 순서, 켜지지 않아도 붙는 구간(`normal` `warning` `danger`) |
-| `rating` | `--rating-value` | 보이는 점수. 마우스로 가리킨 점수를 포함한다 |
+| `rating` | `--rating-value` | 보이는 점수. 마우스로 가리킨 점수를 포함한다. `--level-value`처럼 물려주지 않는다 |
 | `rating-star` | `--rating-index` | 0부터 세는 순서. 색을 채운 부분은 `rating-star-fill`이다 |
 | `split-pane-handle` | `--split-pane-size` | 칸의 지금 크기(px) |
 | `menu` `select-panel` `popover` `tooltip` | `side` | 실제로 뜬 쪽(`top` `right` `bottom` `left`) |
@@ -244,6 +244,8 @@ defineTheme({
 ### 튀는 방울
 
 `jelly`에서 튀는 방울의 양은 `--splash-drops`로 바꾼다. 0이면 튀지 않고, 1이면 조금, 2면 많이 튄다. 다른 테마의 기본값은 0이다.
+
+`jelly`의 보낸 말풍선과 토스트는 툴팁의 색(`--color-bg-tooltip`, `--color-fg-tooltip`)을 함께 쓴다. `jelly`를 이어받아 `accent`를 바꾸면 밝은 화면에서는 따라 바뀌지만, 어두운 화면의 짙은 분홍은 고정값이라 `--color-bg-tooltip`도 적는다.
 
 ```css
 :root { --splash-drops: 0; }

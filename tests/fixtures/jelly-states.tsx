@@ -41,15 +41,22 @@ import { ToggleButton } from "@/components/toggle-button";
 import { TreeView } from "@/components/tree-view";
 import { Tooltip } from "@/components/tooltip";
 import "@/styles/index.css";
-import { buildThemeCss } from "@/theme";
+import { buildThemeCss, defineTheme, type ThemeInput } from "@/theme";
 import { jelly } from "@/themes";
 
 const root = document.documentElement;
 root.dataset.theme = "jelly";
+/** 앱이 젤리를 이어받아 색을 바꾼 테마. `?extend=<이름>`으로 연다. 이름은 젤리와 같게 두어 같은 자리에 붙인다. */
+const EXTENDED: Record<string, Partial<ThemeInput>> = {
+  light: { accent: "#8ecae6" },
+  deep: { accent: "#2563eb" },
+  tooltip: { tokens: { "--color-bg-tooltip": "#1f2937", "--color-fg-tooltip": "#ffffff" } },
+};
+const extended = EXTENDED[new URLSearchParams(location.search).get("extend") ?? ""];
 /** 테마의 CSS는 첫 화면보다 늦게 올 수 있다. `?late`로 열면 테스트가 넣을 때까지 없다. */
 const addTheme = () => {
   const style = document.createElement("style");
-  style.textContent = buildThemeCss(jelly).css;
+  style.textContent = buildThemeCss(extended ? defineTheme({ name: "jelly", extends: jelly, ...extended }) : jelly).css;
   document.head.append(style);
 };
 if (location.search === "?late") Object.assign(window, { addTheme });
@@ -103,6 +110,7 @@ const SMALL = <span style={{ display: "grid", gridTemplateColumns: "repeat(3, au
 const BARE = <span style={{ display: "grid", gridTemplateColumns: "repeat(2, auto)", gap: 4, zoom: 1.6 }}>{[
   part("글", <Text>가방</Text>),
   part("옅은 글", <Text color="muted">가방</Text>),
+  ...VARIANTS.map((variant) => part(`${variant} 링크`, <Button appearance="link" variant={variant}>가방</Button>)),
   part("상태 점", <StatusDot color="success">가방</StatusDot>),
   part("체크 상자", <CheckboxGroup label="가방" options={PAIR} />),
   part("수치", <Stat label="가방" value="3" />),
@@ -129,6 +137,7 @@ const MARKS = <span style={{ display: "grid", gridTemplateColumns: "repeat(2, 13
   mark("끈 회색 Line", <Checkbox.Line aria-label="회색" baseColor="neutral" />),
 ]}</span>;
 const LARGE = [
+  part("쪽 번호", <Pagination currentPage={1} totalPages={2} onPageChange={nothing} />),
   part("줄", <List><ListItem onClick={nothing} description="아삭하다">가방</ListItem></List>),
   part("접는 줄", <Accordion items={[{ value: "a", title: "가방", content: "아삭하다" }]} defaultValue={["a"]} />),
   ...(["neutral", "success", "warning", "error", "info"] as const).map((color) => part(`${color} 알림`, <Alert color={color}>가방을 챙기세요</Alert>)),
@@ -169,7 +178,8 @@ createRoot(document.getElementById("root")!).render(
     <Case name="분홍 토글"><ToggleButton pressed style={{ height: "auto" }}>{SMALL}</ToggleButton></Case>
     <Case name="물음표"><InfoTooltip content={<>{SMALL}{BARE}{MARKS}</>} /></Case>
     <Case name="토스트"><Button onClick={() => toast.success(<>{SMALL}{BARE}{MARKS}</>, { duration: Infinity })}>알리기</Button></Case>
-    <Case name="오류 토스트"><Button onClick={() => toast.error(MARKS, { duration: Infinity })}>망치기</Button></Case>
+    <Case name="오류 토스트"><Button onClick={() => toast.error(<>{BARE}{MARKS}</>, { duration: Infinity })}>망치기</Button></Case>
+    <Case name="말풍선 버튼"><ChatMessage side="sent">{part("글", "가방")}{part("버튼", <Button>가방</Button>)}{part("줄", <Progress aria-label="참" value={100} style={{ width: 120 }} />)}</ChatMessage></Case>
     <Case name="빈 선택칸"><Select aria-label="빈 선택칸" options={PAIR} value="" onValueChange={nothing} /></Case>
     <Case name="비활성 선택칸"><Select aria-label="비활성 선택칸" options={PAIR} value="" disabled onValueChange={nothing} /></Case>
     <Case name="카드 안의 보낸 말풍선"><Card><ChatMessage side="sent"><span style={{ zoom: 1.6 }}>{part("별", <Rating aria-label="별" value={5} readOnly />)}{part("버튼", <Button variant="danger" appearance="transparent">가방</Button>)}</span></ChatMessage></Card></Case>

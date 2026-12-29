@@ -20,34 +20,45 @@ export const CHOSEN: Pair = [tint(PRIMARY, 48), tint(PRIMARY, 30)];
 export const GRAY = "var(--color-bg-muted)";
 /**
  * 글을 담는 젤리(보낸 말풍선, 툴팁, 토스트). 안에 무엇이든 놓일 수 있으므로, 어두운 화면에서는 버튼과 달리 화면의 밝은 글자가 그대로 읽히는 짙은 분홍을 쓴다.
- * 밝은 화면에서는 분홍 링이 면에 묻혀 글자색으로 그린다.
+ * 셋 다 툴팁의 바탕색과 글자색을 따른다. 안에서 쓰는 색은 다른 토큰에서 만들어, 이 테마를 이어받아 강조색을 바꾸면 함께 바뀐다. 어두운 화면의 면은 고정값이라 `--color-bg-tooltip`으로 바꾼다.
  */
-export const SPEECH: Record<"face" | "text" | "ring" | "error" | "errorText", Pair> = {
+export const SPEECH: Record<"face" | "text" | "error" | "errorText", Pair> = {
   face: [PRIMARY, "#5c3440"],
   text: ["var(--color-fg-on-primary)", FG],
-  ring: ["var(--color-fg-on-primary)", PRIMARY],
   error: [tint(ERROR, 56, "#fff"), "#5a2321"],
   errorText: ["#3d0f12", FG],
 };
-/** 글을 담는 젤리에 거는 값. 밝은 화면에서는 면이 강조색과 같은 분홍이라, 안에 놓인 것의 분홍을 한 단계 진하게 해야 고른 것과 채운 것이 보인다. 면의 색은 이 값에 휩쓸리지 않게 바깥에서 정해진 툴팁의 바탕색으로 칠한다. 더 진하게 하면 그 위의 글자가 흐려져, 가리키고 누를 때는 옅어진다. */
 export const FACE = "var(--color-bg-tooltip)";
-export const ON_FACE: Record<`--color-${string}`, Pair> = {
-  "--color-primary": ["#d67a90", PINK.base[1]],
-  "--color-primary-fg": ["#7d2f45", "#f3b9c5"],
-  "--color-primary-indicator": ["#d67a90", PINK.base[1]],
-  "--color-primary-hover": ["#de8a9d", PINK.hover[1]],
-  "--color-primary-active": ["#e69aab", PINK.active[1]],
+export const ON_FACE_TEXT = "var(--color-fg-tooltip)";
+/** 짙어진 면 위의 옅은 글. */
+export const SOFT_TEXT = { "--color-fg-muted": tint(FG, 84), "--color-fg-subtle": tint(FG, 84) };
+/** 안쪽에서 강조색을 다시 정해도 그대로인 바깥의 강조색과, 그것을 글자로 쓸 때의 짙은 색. */
+const OUTER_PRIMARY = "var(--color-bg-handle)";
+const OUTER_DEEP = "var(--color-fg-accent)";
+/**
+ * 글을 담는 면 안의 색. 밝은 화면에서는 면이 강조색과 같은 분홍이라, 안에 놓인 것의 분홍을 한 단계 진하게 해야 고른 것과 채운 것이 보인다.
+ * 더 진하게 하면 그 위의 글자가 흐려져, 가리키고 누를 때는 옅어진다. 링도 면에 묻히므로 글자색으로 그린다.
+ */
+export const ON_FACE: Record<`--color-${string}`, string | Pair> = {
+  "--color-primary": [tint(OUTER_PRIMARY, 62, OUTER_DEEP), OUTER_PRIMARY],
+  "--color-primary-indicator": [tint(OUTER_PRIMARY, 62, OUTER_DEEP), OUTER_PRIMARY],
+  "--color-primary-hover": [tint(OUTER_PRIMARY, 73, OUTER_DEEP), tint(OUTER_PRIMARY, 72, "#fff")],
+  "--color-primary-active": [tint(OUTER_PRIMARY, 84, OUTER_DEEP), tint(OUTER_PRIMARY, 88, "#000")],
+  "--color-primary-fg": [tint(OUTER_DEEP, 86, FG), tint(OUTER_PRIMARY, 72, "#fff")],
+  "--color-focus-primary": [ON_FACE_TEXT, OUTER_PRIMARY],
+  ...SOFT_TEXT,
 };
-/** 다홍 면인 오류 토스트. 분홍은 어느 단계든 다홍과 밝기가 비슷해, 밝은 화면에서는 짙은 붉은색에 흰 글자를 쓴다. */
-export const ON_ERROR_FACE: Record<`--color-${string}`, Pair> = {
-  "--color-primary": ["#a63c4a", PINK.base[1]],
-  "--color-primary-fg": [SPEECH.errorText[0], "#f3b9c5"],
-  "--color-primary-indicator": ["#a63c4a", PINK.base[1]],
-  "--color-primary-hover": ["#983342", PINK.hover[1]],
-  "--color-primary-active": ["#8a2b3a", PINK.active[1]],
-  "--color-fg-on-primary": ["#fff", INK],
-  "--color-focus-primary": [SPEECH.errorText[0], PRIMARY],
+/** 다홍 면인 오류 토스트. 분홍은 어느 단계든 다홍과 밝기가 비슷해 오류의 글자색을 쓴다. */
+export const ON_ERROR_FACE: Record<`--color-${string}`, string | Pair> = {
+  "--color-primary": "var(--color-error-fg)",
+  "--color-primary-indicator": "var(--color-error-fg)",
+  "--color-primary-hover": tint("var(--color-error-fg)", 88, FG),
+  "--color-primary-active": tint("var(--color-error-fg)", 76, FG),
+  "--color-primary-fg": SPEECH.errorText,
+  "--color-fg-on-primary": ["#fff", SPEECH.error[1]],
+  "--color-focus-primary": SPEECH.errorText,
 };
+
 /** 바탕과 3:1을 넘는 분홍. 선이나 작은 점처럼 가는 것에 쓴다. */
 export const LINE = "var(--color-border-primary)";
 

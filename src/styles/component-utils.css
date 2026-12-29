@@ -88,6 +88,16 @@
   --opener-y: inherit;
 }
 
+/* 소리나 포인터를 따라 1초에 여러 번 바뀌는 값. 같은 까닭으로 물려주지 않는다. */
+@property --level-value {
+  syntax: "*";
+  inherits: false;
+}
+@property --rating-value {
+  syntax: "*";
+  inherits: false;
+}
+
 /* 원 차트가 돌며 차는 각도. 등록해야 사이 값으로 움직인다. */
 @property --chart-sweep {
   syntax: "<angle>";

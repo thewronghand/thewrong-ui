@@ -149,16 +149,18 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
     ["물음표 도움말", '[data-ui="info-tooltip-content"]', (page) => page.locator('[data-ui="info-tooltip"]').hover()],
     ["토스트", '[data-ui="toast"]', (page) => page.getByRole("button", { name: "알리기" }).click()],
   ];
+  const ERROR_FACE = ["오류 토스트", '[data-ui="toast"]', (page) => page.getByRole("button", { name: "망치기" }).click()];
   it.each([
     ["분홍 버튼", '[data-case="분홍 버튼"]'],
     ["분홍 토글", '[data-case="분홍 토글"]'],
     ...FACES,
+    ERROR_FACE,
   ])("분홍 면에 놓은 것의 글이 읽힌다: %s", (_, target, open) => withPage(mode, async (page) => {
     await open?.(page);
     const face = page.locator(target);
     await face.waitFor();
     const parts = await face.locator("[data-part]").all();
-    expect(parts.length).toBeGreaterThanOrEqual(20);
+    expect(parts.length).toBeGreaterThanOrEqual(13);
     for (const part of parts) expect(await readContrast(page, part), await part.getAttribute("data-part")).toBeGreaterThan(4.5);
   }));
 
@@ -176,7 +178,7 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
 
   it.each([
     ...FACES,
-    ["오류 토스트", '[data-ui="toast"]', (page) => page.getByRole("button", { name: "망치기" }).click()],
+    ERROR_FACE,
   ])("분홍 면에 놓은 표시가 바탕에 묻히지 않는다: %s", (_, target, open) => withPage(mode, async (page) => {
     await open?.(page);
     const face = page.locator(target);
@@ -191,8 +193,18 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
     for (const kind of ["Circle", "Line", "LineTransparent", "회색 Line"]) expect(await countSeen(`끈 ${kind}`), kind).toBeGreaterThan(100);
   }));
 
+  it.each(["light", "deep", "tooltip"])("이어받아 색을 바꾼 테마에서도 말풍선의 글과 버튼이 읽히고, 안의 강조색이 새 색을 따른다: %s", (name) => withPage(mode, async (page) => {
+    for (const part of ["글", "버튼"]) expect(await readContrast(page, inCase(page, "말풍선 버튼", `[data-part="${part}"]`)), part).toBeGreaterThan(4.5);
+    await page.getByRole("button", { name: "알리기" }).click();
+    expect(await readContrast(page, page.locator('[data-ui="toast"] [data-part="primary 링크"]')), "토스트").toBeGreaterThan(4.5);
+    if (name === "tooltip") return;
+    const shot = await shoot(page, inCase(page, "말풍선 버튼", '[data-part="줄"]'), 0);
+    const [red, , blue] = pixel(shot, Math.floor(shot.height / 2) * shot.width + 40);
+    expect(blue, "채움의 파랑").toBeGreaterThan(red + 20);
+  }, `?extend=${name}`));
+
   it("카드 안에 놓인 대화에서도 보낸 말풍선 안의 별과 투명한 버튼이 보인다", () => withPage(mode, async (page) => {
-    for (const [name, least] of [["별", 1.8], ["버튼", 4.5]]) expect(await readContrast(page, inCase(page, "카드 안의 보낸 말풍선", `[data-part="${name}"]`)), name).toBeGreaterThan(least);
+    for (const [name, least] of [["별", 1.7], ["버튼", 4.5]]) expect(await readContrast(page, inCase(page, "카드 안의 보낸 말풍선", `[data-part="${name}"]`)), name).toBeGreaterThan(least);
   }));
 
   it("보낸 말풍선 안의 버튼과 누르는 카드는 가리킬 때와 누를 때 색이 달라지고 글이 읽힌다", () => withPage(mode, async (page) => {

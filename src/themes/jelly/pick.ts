@@ -108,6 +108,8 @@ const NOT_ON_CARD = `:not(${SPEECHES} ${ui("card", "alert")} *)`;
 /** 분홍 면에 바로 놓인 투명한 버튼. */
 const CLEAR_ON_PINK = `${SPEECHES} ${ui("button", "icon-button")}[data-appearance="transparent"]:not(:disabled, [aria-disabled="true"], [data-pending])${NOT_ON_CARD}`;
 
+const LINK_ON_PINK = CLEAR_ON_PINK.replace("transparent", "link");
+
 /** 움직이지 않아도 보이는 모양. */
 export const PICK = `
 ${ui("button", "icon-button")}[data-variant="tertiary"]:theme { --jelly-tint: color-mix(in oklab, var(--color-fg-default) 20%, var(--color-bg-surface)); }
@@ -117,17 +119,19 @@ ${ui("button", "icon-button")}[data-variant="danger"]:theme { --jelly-tint: colo
 [data-ui="icon-button"][data-variant="danger"]:not([data-appearance="filled"]):theme { --jelly-tint: ${tint(ERROR, 34)}; }
 
 /* 바탕이 없는 버튼의 회색과 붉은 글자는 분홍 위에서 흐리다. 면의 글자색을 물려받는다. */
-${CLEAR_ON_PINK}:theme { color: inherit; }
+:is(${CLEAR_ON_PINK}, ${LINK_ON_PINK}):theme { color: inherit; }
 @media (hover: hover) { ${CLEAR_ON_PINK}:hover:theme { background: ${tint("currentcolor", 9)}; } }
 ${CLEAR_ON_PINK}:active:theme { background: ${tint("currentcolor", 17)}; }
 
+/* 쪽 번호는 못 고르는 것과 같은 회색이라 분홍 위에서 더 흐리다. */
+${SPEECHES} [data-ui="pagination-button"]:not([data-current], :disabled)${NOT_ON_CARD}:theme { color: ${tint(FG, 84)}; }
 /* 고른 줄은 옅은 분홍 대신 글자색을 섞는다. 분홍을 섞으면 어두운 화면에서 포커스 링과 밝기가 가까워진다. */
 ${SPEECHES} :is([data-ui="side-nav-item"][data-current], ${ui("list-item", "tree-view-item")}[data-selected])${NOT_ON_CARD}:theme { background-color: ${tint("currentcolor", 14)}; }
 /* 끈 체크 표시의 옅은 회색은 분홍과 밝기가 같다. */
 ${SPEECHES} [data-ui="checkbox"]${NOT_ON_CARD}:theme { --color-border-default: ${tint("var(--color-fg-tooltip)", 45)}; --color-border-subtle: ${tint("var(--color-fg-tooltip)", 45)}; }
 
 /* 회색 버튼의 링은 옅은 선의 색이라 회색 면 위에서 보이지 않는다. */
-${ui("button", "icon-button")}[data-variant="tertiary"]:focus-visible:theme { --tw-ring-color: var(--color-focus-primary); }
+:is(${ui("button", "icon-button")}[data-variant="tertiary"], ${SPEECHES} [data-ui="pagination-button"]):focus-visible:theme { --tw-ring-color: var(--color-focus-primary); }
 
 /* 방울이 태어나는 위아래 끝은 높이를 알아야 정해진다. */
 ${ui("button", "icon-button", "toggle-button")}:theme { --jelly-tall: var(--spacing-control-medium); }
@@ -204,7 +208,7 @@ ${CHIP}[data-selected][data-color="${color}"]:theme { border-color: var(--color-
  * 별점: 누른 별은 손을 떼는 즉시 뛰고, 새로 찬 나머지 별은 누른 별에서 가까운 것부터 뒤따른다. 이미 차 있던 별을 눌러도 뛰도록 tap으로 따로 센다.
  * 별을 채우는 분홍은 줄 전체를 흐르는 물 하나라, 가리킨 곳까지 왼쪽부터 차오르고 떠나면 오른쪽부터 빠진다.
  */
-[data-ui="rating"]:theme { --jelly-level: var(--rating-value); }
+[data-ui="rating"]:theme { --jelly-level: var(--rating-value); --jelly-score: var(--rating-value); }
 [data-ui="rating"]:theme > label { scale: none; transition: none; }
 [data-ui="rating-star-fill"]:theme { width: 100% !important; clip-path: inset(0 calc(100% - 100% * clamp(0, var(--jelly-level) - var(--rating-index), 1)) 0 0); }
 [data-ui="rating-star-fill"]:dir(rtl):theme { clip-path: inset(0 0 0 calc(100% - 100% * clamp(0, var(--jelly-level) - var(--rating-index), 1))); }
@@ -311,7 +315,7 @@ ${ui("checkbox", "checkbox-group-box")}:theme::after { z-index: -2; ${flecks(BOX
 
 [data-ui="rating"]:theme { transition: --jelly-level 200ms cubic-bezier(0.25, 0.8, 0.4, 1); }
 ${STAR}:theme { transition: --jelly-pop 0s, --jelly-tap 0s, ${UNPRESS}; }
-label:is(:has(:checked), :has(~ label :checked)) > ${STAR}:theme { transition: --jelly-pop 750ms calc(28ms * max(0, var(--rating-value) - 1 - var(--rating-index))) linear, --jelly-tap 0s, ${UNPRESS}; }
+label:is(:has(:checked), :has(~ label :checked)) > ${STAR}:theme { transition: --jelly-pop 750ms calc(28ms * max(0, var(--jelly-score) - 1 - var(--rating-index))) linear, --jelly-tap 0s, ${UNPRESS}; }
 label:has(:checked):has(:checked) > ${STAR}:theme { transition: --jelly-tap 750ms linear, --jelly-press 120ms ease-out; }
 label:active:has(:enabled) > ${STAR}:theme { --jelly-press: 1; transition: --jelly-pop 0s, --jelly-tap 0s, --jelly-press 70ms ease-out; }
 label:has(:checked) > ${STAR}:theme::after { z-index: -1; ${flecks(STAR_DROPS, { travel: "var(--jelly-b)", x: "50%" })} }
