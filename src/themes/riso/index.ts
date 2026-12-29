@@ -16,8 +16,8 @@ const FLAT = "0 0 #0000";
 const tone = (name: keyof (typeof TONES)["light"]): [string, string] => [TONES.light[name], TONES.dark[name]];
 const paper = (step: 0 | 1 | 2): [string, string] => [PAPER.light[step], PAPER.dark[step]];
 
-/** 점은 `data:` 주소의 필터로 그린다. Safari는 27.3부터 되고, 같은 버전에 `corner-shape`가 들어왔다. `-apple-system-body`는 Safari만 안다. */
-const CAN_DOT = "(corner-shape: round) or (not (font: -apple-system-body))";
+/** 점은 `data:` 주소의 필터로 그린다. WebKit은 Safari 27.3부터 되고, 같은 버전에 `corner-shape`가 들어왔다. 뒤의 둘은 저마다 Chromium과 Firefox만 안다. 필터를 모르는 WebKit에서 점을 그리면 판이 까맣게 남는다. */
+const CAN_DOT = "(corner-shape: round) or (app-region: drag) or (-moz-orient: inline)";
 
 /** 리소그래프 인쇄 테마. 파랑과 분홍 잉크가 따로 움직이다가 겹치면 보라가 되고, 짙고 옅음은 망점의 크기로 나타난다. */
 export const riso = defineTheme({

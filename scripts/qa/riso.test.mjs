@@ -342,18 +342,18 @@ it("점을 그리지 못하는 브라우저에서는 점 없이 같은 색과 �
   await page.mouse.move(1090, 1290);
   await expect.poll(async () => share(await shoot(page, later, 0), PALE_PINK)).toBeGreaterThan(0.7);
   expect(share(await shoot(page, slot(page, "rating-star").nth(1), 0), PINK)).toBeGreaterThan(0.15);
-  // 창은 옅어지며 여닫힌다.
-  for (const [name, ui, close] of FLOATS) {
-    await openFloat(page, name, ui);
-    await expect.poll(() => isDone(slot(page, ui))).toBe(true);
-    expect(await slot(page, ui).evaluate((node) => { const { opacity, filter } = getComputedStyle(node); return [opacity, filter]; }), name).toEqual(["1", "none"]);
-    await close(page);
-    await slot(page, ui).waitFor({ state: "detached" });
-  }
+}, { query: "dotless=1" }));
+
+it.each(FLOATS)("점을 그리지 못하는 브라우저에서는 %s: 옅어지며 여닫힌다", (name, ui, close) => withPage(async (page) => {
+  await openFloat(page, name, ui);
+  await expect.poll(() => isDone(slot(page, ui))).toBe(true);
+  expect(await slot(page, ui).evaluate((node) => { const { opacity, filter } = getComputedStyle(node); return [opacity, filter]; })).toEqual(["1", "none"]);
+  await close(page);
+  await slot(page, ui).waitFor({ state: "detached" });
 }, { query: "dotless=1" }));
 
 it("점을 그릴 수 있는 브라우저에서는 점의 필터가 걸린다", () => withPage(async (page) => {
-  const canDot = await page.evaluate(() => CSS.supports("(corner-shape: round) or (not (font: -apple-system-body))"));
+  const canDot = await page.evaluate(() => CSS.supports("(corner-shape: round) or (app-region: drag) or (-moz-orient: inline)"));
   if (engine !== "webkit") expect(canDot).toBe(true);
   expect(await countDots(page) > 0).toBe(canDot);
 }));

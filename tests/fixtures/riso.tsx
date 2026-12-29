@@ -52,7 +52,7 @@ for (const theme of [extended ? defineTheme({ name: "riso", extends: riso, ...ex
   style.dataset.of = theme.name;
   const { css } = buildThemeCss(theme);
   // 점을 그리지 못하는 브라우저에서의 모양. 조건을 늘 거짓인 것으로 바꾼다.
-  style.textContent = params.has("dotless") ? css.split("(corner-shape: round) or (not (font: -apple-system-body))").join("(no-such-thing: 1)") : css;
+  style.textContent = params.has("dotless") ? css.split("(corner-shape: round) or (app-region: drag) or (-moz-orient: inline)").join("(no-such-thing: 1)") : css;
   document.head.append(style);
 }
 document.documentElement.dataset.theme = "riso";
