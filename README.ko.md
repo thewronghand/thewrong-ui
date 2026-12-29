@@ -126,7 +126,9 @@ GitHub에서도 읽을 수 있습니다: [이름 규칙](https://github.com/thew
 
 ```bash
 npm install
-npm run check      # 타입, 린트, 토큰, 문서, 테스트. 끝내기 전에 통과시킨다
+npm run check:static # 타입, 린트, 토큰, 문서
+npm run test:changed # 바뀐 파일에 걸린 테스트만
+npm run check      # 위 검사와 테스트 전체. PR에 올리면 GitHub도 나눠 돌린다
 npm run dev        # Storybook (:6006) — 상태와 테마 확인
 npm run dev:site   # 소개 사이트 (:5180) — 전체 목록, 예제와 코드, 스타일 편집기
 npm run build      # 라이브러리 빌드 (dist/)

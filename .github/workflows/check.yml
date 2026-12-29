@@ -69,7 +69,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run test:browser:shared -- --shard=${{ matrix.part }}
-      - if: ${{ matrix.part == '1/2' }}
+      - if: ${{ startsWith(matrix.part, '1/') }}
         run: npm run test:browser:overlays
 
   # main의 보호 규칙이 아래 세 이름(check, browsers (firefox), browsers (webkit))의 통과를 요구한다.
