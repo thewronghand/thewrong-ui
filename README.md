@@ -48,7 +48,7 @@ Import from per-component paths like `@thewrong/ui/button`. Importing from `@the
 
 ![The same release dashboard in six themes: default, carrot, harbor, ink, rpg and terminal](https://raw.githubusercontent.com/thewronghand/thewrong-ui/main/.github/themes.png)
 
-A theme changes more than colors. `terminal` puts buttons in brackets, draws icons in pixels and moves drawers in steps. `rpg` puts a ▶ next to the selected menu item. `paper` circles your choice in red pencil and turns into a chalkboard in the dark. `jelly` wobbles when you press it and splashes a few drops. `dither` lights every fill and panel in 4px cells, and pressing a button sends a wave out from your pointer.
+A theme changes more than colors. `terminal` puts buttons in brackets, draws icons in pixels and moves drawers in steps. `rpg` puts a ▶ next to the selected menu item. `paper` circles your choice in red pencil and turns into a chalkboard in the dark. `jelly` wobbles when you press it and splashes a few drops. `dither` lights every fill and panel in 4px cells, and pressing a button sends a wave out from your pointer. `riso` prints in blue and pink ink: halftone dots follow your pointer, and wherever the two inks overlap they turn purple.
 
 Load a theme after `styles.css`, then name it on `<html>`. Every theme has a light and a dark version, and `class="dark"` picks the dark one.
 
@@ -57,7 +57,7 @@ import "@thewrong/ui/styles.css";
 import "@thewrong/ui/themes/terminal.css";
 ```
 
-`terminal`, `rpg`, `paper`, `jelly` and `dither` look best in their own fonts, which are separate installs:
+`terminal`, `rpg`, `paper`, `jelly`, `dither` and `riso` look best in their own fonts, which are separate installs:
 
 | Theme | Install | Import |
 |---|---|---|
@@ -66,6 +66,7 @@ import "@thewrong/ui/themes/terminal.css";
 | `paper` | `npm install @fontsource-variable/noto-serif-kr @fontsource/nanum-pen-script` | `@thewrong/ui/themes/paper-fonts.css` |
 | `jelly` | `npm install pretendard` | `@thewrong/ui/themes/jelly-fonts.css` |
 | `dither` | `npm install pretendard` | `@thewrong/ui/themes/dither-fonts.css` |
+| `riso` | `npm install pretendard` | `@thewrong/ui/themes/riso-fonts.css` |
 
 If the drops in `jelly` are too much, set `--splash-drops: 0` on `:root`. `1` is the default and `2` makes a mess.
 

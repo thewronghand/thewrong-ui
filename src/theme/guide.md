@@ -4,7 +4,7 @@ category: 유틸
 summary: 기준 색 몇 개로 테마 CSS를 만들고 컴포넌트 모양, variant, 아이콘까지 바꾸기
 ---
 
-완성된 테마를 그대로 쓰려면 CSS만 불러온다. `carrot`, `harbor`, `ink`, `terminal`, `rpg`, `paper`, `jelly`, `dither`가 있다.
+완성된 테마를 그대로 쓰려면 CSS만 불러온다. `carrot`, `harbor`, `ink`, `terminal`, `rpg`, `paper`, `jelly`, `dither`, `riso`가 있다.
 
 ```ts
 import "@thewrong/ui/styles.css";
@@ -48,6 +48,13 @@ import "@thewrong/ui/themes/jelly.css";
 ```ts
 import "@thewrong/ui/themes/dither-fonts.css"; // npm i pretendard
 import "@thewrong/ui/themes/dither.css";
+```
+
+`riso`는 파랑과 분홍 잉크로 찍은 리소그래프 인쇄물 모양이다. 두 잉크가 따로 움직이다가 겹치면 보라가 되고, 짙고 옅음은 망점의 크기로 나타난다. 커서 둘레에 점이 돋고, 버튼을 누르면 그 자리에서 번진다. 글꼴은 `jelly`처럼 Pretendard다. 망점은 Safari에서 27.3부터 보인다. 그보다 낮으면 점 없이 같은 색과 모양이다.
+
+```ts
+import "@thewrong/ui/themes/riso-fonts.css"; // npm i pretendard
+import "@thewrong/ui/themes/riso.css";
 ```
 
 `carrot`의 주황 위 흰 글자는 대비가 2.9:1로 WCAG AA 기준(4.5:1)보다 낮다. 기기에서 높은 대비를 고르면 5:1을 넘는 짙은 주황으로 바뀐다. 항상 기준을 지켜야 하면 `extends: carrot`으로 이어받아 `accent`를 `#c24100`으로 적는다.
@@ -288,6 +295,14 @@ defineTheme({
 ### `dither`에 남는 색
 
 `dither`를 이어받아 `accent`를 바꾸면 채움, 고른 것, 도는 고리가 따라 바뀐다. 그림에 든 색은 가지색으로 남는다. 버튼의 얼룩과 누를 때의 물결, 입력칸의 밑줄이 그어질 때 지나가는 앞머리, 올렸을 때의 옅은 면이다.
+
+### `riso`의 스크롤 막대
+
+`.ui-scrollbar`를 붙인 곳은 스크롤하면 세로 막대의 가는 쪽 끝에 분홍이, 지나온 쪽 끝에 파랑이 드러났다가 다시 겹친다. 막대가 그대로 있는 곳과 앱의 CSS가 이기는 조건은 위의 `dither`와 같다.
+
+### `riso`에 남는 색
+
+`riso`를 이어받아 `accent`를 바꾸면 파랑 판과, 그 위에 분홍이 겹친 색이 함께 바뀐다. 분홍 판은 그대로다. 그림에 든 색도 그대로 남는다. 분홍 망점, 떠 있는 창 밑의 파란 망점 그림자, 창이 열릴 때의 종이색 점, 불러오는 동안 덮는 점이다. 강조색이 어중간하게 밝으면 토스트, 툴팁, 보낸 말풍선에서는 글이 읽히도록 강조색을 라이트에서 어둡게, 다크에서 밝게 고쳐 쓴다.
 
 ### 튀는 방울
 

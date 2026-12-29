@@ -2,6 +2,7 @@ import "./style.css";
 import "@/themes/fonts/dither.css";
 import "@/themes/fonts/jelly.css";
 import "@/themes/fonts/paper.css";
+import "@/themes/fonts/riso.css";
 import "@/themes/fonts/rpg.css";
 import "@/themes/fonts/terminal.css";
 import "@fontsource/caprasimo/latin-400.css";
