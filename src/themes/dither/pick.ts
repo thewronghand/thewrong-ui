@@ -63,14 +63,14 @@ ${ui("radio-dot")}:theme {
   mask: ${DOT("var(--dither-one)", "0 100%", "100% 0")}, ${DOT("var(--dither-two)", "0 0", "100% 100%")};
 }
 
-/* ── 스위치: 손잡이는 앞이 먼저 가고 뒤가 따라붙는다. 지나간 자리에 색이 남았다가 채워진다. ── */
+/* ── 스위치: 손잡이는 앞이 먼저 가고 뒤가 따라붙는다. 지나간 자리에 색이 남았다가 채워진다. 라이트의 꺼진 트랙은 짙은 회색이라 앞선 칸을 그보다 밝게 한다. ── */
 ${TRACKS}:theme { --dither-lead: 0; --dither-fill: 0; --dither-knob: 16px; --dither-go: 20px; transition: none; }
 :checked ~ ${TRACKS}:theme { --dither-lead: 1; --dither-fill: 1; }
 ${ui("switch")}:theme { background-size: 0 0; }
 ${ui("switch-thumb")}[data-size="small"]:theme { --dither-knob: 12px; --dither-go: 16px; }
 :enabled ~ ${ui("switch")}:theme { overflow: clip; background-color: light-dark(color-mix(in oklab, var(--color-icon-secondary) 84%, var(--color-bg-surface)), color-mix(in oklab, var(--color-icon-secondary) 66%, var(--color-bg-surface))); }
-${both(`:enabled ~ ${ui("switch")}:theme`)} { content: ""; position: absolute; inset: 0; ${SPECK} background-image: inherit; background-color: ${NEAR}; mask: ${fillRight("var(--dither-lead)")}; }
-:enabled ~ ${ui("switch")}:theme::after { background: var(--color-primary); mask: ${fillRight("var(--dither-fill)")}; }
+${both(`:enabled ~ ${ui("switch")}:theme`)} { content: ""; position: absolute; inset: 0; ${SPECK} background-image: inherit; background-color: light-dark(color-mix(in oklab, var(--color-primary) 38%, #fff), ${NEAR}); mask: ${fillRight("var(--dither-lead)", "right", 10)}; }
+:enabled ~ ${ui("switch")}:theme::after { background: var(--color-primary); mask: ${fillRight("var(--dither-fill)", "right", 10)}; }
 ${ui("switch-thumb")}:theme {
   top: 4px; left: calc(4px + round(min(var(--dither-lead), var(--dither-fill)) * var(--dither-go), ${cells(1)})); translate: none; box-shadow: none;
   width: calc(var(--dither-knob) + round(${gap("var(--dither-lead)", "var(--dither-fill)")} * var(--dither-go), ${cells(1)})); height: var(--dither-knob);
@@ -132,6 +132,8 @@ ${RANGE}:theme::after {
 }`;
 
 const SLOW_FILL = "cubic-bezier(0.3, 0.2, 0.3, 1)";
+/** 앞선 칸이 다 켜질 무렵에 채워지기 시작해, 짧은 동안에도 흩어진 칸이 보인다. */
+const SWITCH_FILL = "cubic-bezier(0.5, 0.1, 0.6, 1)";
 const GLIDE = ["cubic-bezier(0.3, 0, 0.3, 1)", "cubic-bezier(0.4, 0, 0.2, 1)"];
 const moves = (lead: string, fill: string, ...rest: string[]) => `transition: ${[`--dither-lead ${lead}`, `--dither-fill ${fill}`, ...rest].join(", ")};`;
 const COLORS = ["border-color 160ms", "color 160ms"];
@@ -141,8 +143,8 @@ ${FILLS}:theme { ${moves("440ms linear", "200ms linear", ...COLORS)} }
 ${ON}:theme { ${moves("200ms linear", "460ms linear", ...COLORS)} }
 /* 넓은 칸은 색이 크게 번쩍이지 않게 색 띠를 좁힌다. */
 :checked ~ ${ui("radio")}:theme { ${moves("230ms linear", "330ms linear", ...COLORS)} }
-${TRACKS}:theme { ${moves(`320ms ${SLOW_FILL}`, "150ms linear", "background-color 160ms")} }
-:checked ~ ${TRACKS}:theme { ${moves("150ms linear", `360ms ${SLOW_FILL}`, "background-color 160ms")} }
+${TRACKS}:theme { ${moves(`230ms ${SWITCH_FILL}`, "120ms linear", "background-color 120ms")} }
+:checked ~ ${TRACKS}:theme { ${moves("120ms linear", `250ms ${SWITCH_FILL}`, "background-color 120ms")} }
 ${GLIDERS}[data-gliding]:theme { transition: --dither-lead-start 190ms ${GLIDE[0]}, --dither-lead-end 190ms ${GLIDE[0]}, --dither-fill-start 440ms ${GLIDE[1]}, --dither-fill-end 440ms ${GLIDE[1]}; }
 ${ui("rating")}:theme { transition: --dither-fill 380ms linear; }
 ${ui("slider")}:theme { transition: --dither-fill 520ms ${SLOW_FILL}; }

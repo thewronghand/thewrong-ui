@@ -3,7 +3,9 @@ import { any, cells, FAR, fillLayers, fillUp, HOLD, image, LAST_STEP, NEAR, pass
 /** 쓰는 칸과 그 밖에 채워지는 것. */
 
 const FIELDS = any("input", "textarea", "select", "autocomplete", "number-input", "tag-input", "date-input", "time-input", "search-box-field", "chat-composer", "segmented-code-input-cell");
-const WRITING = `:is(${any("input", "textarea", "select", "autocomplete", "number-input", "tag-input", "date-input", "time-input", "search-box-field", "chat-composer")}:is(:focus, :focus-within, [aria-expanded="true"], [data-invalid]), ${ui("segmented-code-input-cell")}:is([data-active], [data-invalid]))`;
+/** 창을 열면 포커스가 창으로 옮겨 가지만, 고르는 동안에는 쓰는 중으로 둔다. */
+const PICKING = `${any("date-input", "time-input")}:has([aria-expanded="true"])`;
+const WRITING = `:is(${any("input", "textarea", "select", "autocomplete", "number-input", "tag-input", "date-input", "time-input", "search-box-field", "chat-composer")}:is(:focus, :focus-within, [aria-expanded="true"], [data-invalid]), ${PICKING}, ${ui("segmented-code-input-cell")}:is([data-active], [data-invalid]))`;
 const LINE = fillLayers("var(--dither-w)", "var(--dither-tone)", 1, "100%");
 const HEAD_ROWS = 3;
 
@@ -16,6 +18,7 @@ const DOT = ui("carousel-indicator");
 const full = (fill: string) => `round(up, calc(${fill} * (100% + ${cells(5)})), ${cells(1)})`;
 
 export const FIELD = `
+${PICKING}:not([data-invalid]):theme { border-color: var(--color-primary-indicator); }
 /* 초점이 오면 아래 줄이 왼쪽에서부터 칸으로 그어진다. 앞머리의 칸이 줄 위로 흩어졌다가 단색 줄만 남는다. */
 ${FIELDS}:theme {
   --dither-lead: 0; --dither-fill: 0; --dither-tone: var(--color-primary-indicator); --dither-w: ${full("var(--dither-fill)")}; --dither-line: ${LINE.image};

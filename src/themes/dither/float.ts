@@ -24,6 +24,14 @@ const POPS = any("tooltip", "info-tooltip-content", "chart-tooltip", "command-pa
 /** 복사한 뒤의 체크와 크게 보는 그림에는 이름표가 없다. */
 const ICONS = `:is(${ui("lightbox")} img, ${ui("icon-button")} > svg.ui-motion-pop)`;
 
+/** 쓰는 동안 새로 들어오는 것. 그것을 담는 상자와 짝으로 적는다. 파일 목록의 상자에는 이름표가 없다. */
+const ARRIVING = [
+  [ui("tag-input"), `${ui("tag-input")} > ${ui("chip")}`],
+  [`div:has(> ${ui("file-input")})`, ui("file-input-item")],
+  [ui("chat-message-list"), ui("chat-message")],
+];
+const NEWCOMER = `:is(${ARRIVING.map(([, item]) => item).join(", ")}):theme`;
+
 const SCRIMS = any("modal-backdrop", "drawer-backdrop", "bottom-sheet-backdrop", "command-palette-backdrop", "app-shell-backdrop", "action-toast-backdrop");
 const CLOSING_SCRIMS = `:is(${any("command-palette-backdrop", "app-shell-backdrop", "action-toast-backdrop")}[data-closing], ${any("modal-backdrop", "drawer-backdrop", "bottom-sheet-backdrop")}:has(+ [inert]))`;
 const SUB_VIEW = ui("modal-sub-view-backdrop");
@@ -67,6 +75,14 @@ ${POPS}:theme, ${ICONS}:theme { ${fade("300ms")} }
 ${POPS}[data-closing]:theme { ${out("160ms")} }
 ${ui("chat-typing")}:theme, ${ui("speed-dial")}:theme .ui-motion-rise { ${fade("360ms")} animation-delay: var(--motion-delay, 0ms); animation-fill-mode: backwards; }
 ${ui("speed-dial")}:theme [data-closing] > .ui-motion-rise { ${out("160ms")} }
+
+/* 처음부터 있던 것은 다 켜진 채로 두고, 상자가 그려지고 0.7초가 지난 뒤에 들어온 것만 제자리에서 켠다. 컴포넌트의 커지거나 떠오르는 움직임은 쓰지 않는다. */
+:is(${ARRIVING.map(([box]) => box).join(", ")}):theme { animation: dither-live 1ms 700ms both; }
+${NEWCOMER} { opacity: 1 !important; scale: 1 !important; ${fade("420ms")} animation-delay: -700ms; }
+${ui("chat-message")}:theme { translate: none !important; }
+@container style(--dither-live: 1) { ${NEWCOMER} { animation-delay: 0s; } }
+/* 위에 불러온 이전 대화는 켜진 채로 둔다. */
+${ui("chat-message")}:not(:last-child):theme { animation-delay: -700ms !important; }
 
 /* ── 백드롭: 막은 부드럽게 어두워지고, 그 위로 조금 더 짙은 칸이 옅게 스친다. 투명도만 바뀌어 다시 그리지 않는다. ── */
 ${SCRIMS}:theme { --dither-scrim: var(--color-bg-overlay); opacity: 1 !important; background: none; animation: dither-hold 380ms; }

@@ -4,12 +4,15 @@ import { createRoot } from "react-dom/client";
 
 import { showActionToast } from "@/components/action-toast";
 import { Alert } from "@/components/alert";
+import { Avatar } from "@/components/avatar";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
-import { ChatMessage } from "@/components/chat";
+import { BarChart } from "@/components/chart";
+import { ChatMessage, ChatMessageList } from "@/components/chat";
 import { Checkbox } from "@/components/checkbox";
 import { Chip } from "@/components/chip";
+import { DateInput } from "@/components/date-input";
 import { DatePicker } from "@/components/date-picker";
 import { Drawer } from "@/components/drawer";
 import { IconButton } from "@/components/icon-button";
@@ -23,16 +26,20 @@ import { Radio } from "@/components/radio";
 import { Rating } from "@/components/rating";
 import { Select } from "@/components/select";
 import { Slider } from "@/components/slider";
+import { Skeleton } from "@/components/skeleton";
+import { StatusText } from "@/components/status-text";
 import { Switch } from "@/components/switch";
+import { TagInput } from "@/components/tag-input";
 import { ThemeScope } from "@/components/theme-scope";
 import { toast, ToastProvider } from "@/components/toast";
 import { ToggleButton } from "@/components/toggle-button";
 import { Tooltip } from "@/components/tooltip";
+import { TreeView } from "@/components/tree-view";
 import "@/styles/index.css";
 import { buildThemeCss, defineTheme, type ThemeInput } from "@/theme";
 import { dither, paper } from "@/themes";
 
-import { APPEARANCES, BARE, BOXES, BUTTONS, LARGE, MARKS, nothing, SMALL, VARIANTS } from "./theme-parts";
+import { APPEARANCES, BARE, BOXES, BUTTONS, LARGE, MARKS, nothing, part, SMALL, VARIANTS } from "./theme-parts";
 
 /** 앱이 이어받아 색을 바꾼 테마. `?extend=<이름>`으로 연다. 이름은 그대로 두어 같은 자리에 붙인다. */
 const EXTENDED: Record<string, Partial<ThemeInput>> = {
@@ -86,8 +93,22 @@ const ICONS = APPEARANCES.flatMap((appearance) => VARIANTS.map((variant) => (
   <IconButton key={appearance + variant} aria-label={`${appearance} ${variant} 아이콘`} appearance={appearance} variant={variant}><Heart /></IconButton>
 )));
 
+/** 면의 색이나 강조색과 겹치면 사라지는 것. `?tinted=1`이면 아래의 묶음 대신 놓는다. */
+const TINTED = (
+  <div data-kit="" style={{ display: "grid", gap: 12, width: 660 }}>
+    {part("아바타", <Avatar name="가방" />)}
+    {part("고른 가지", <TreeView aria-label="고름" value="a" items={[{ value: "a", label: "가방" }]} />)}
+    {part("주의 글", <StatusText color="warning">가방</StatusText>)}
+    {part("오류 칸의 안내 글", <Input aria-label="오류" hasError placeholder="가방" />)}
+    {part("막대", <div style={{ width: 300 }}><BarChart aria-label="막대" data={[{ month: "1월", count: 4 }]} category="month" series={[{ key: "count", label: "사진" }]} height={160} /></div>)}
+    {part("고른 카드", <Card isSelected title="가방" onClick={nothing} />)}
+    {/* 앱이 폭을 늘려도 고리는 찌그러지지 않고, 둥글게 준 자리 표시도 각지다. */}
+    <LoadingSpinner message="" />
+    <Skeleton className="size-10 rounded-full" />
+  </div>
+);
 /** 면마다 똑같이 늘어놓는 것. */
-const KIT = (
+const KIT = params.has("tinted") ? TINTED : (
   <div data-kit="" style={{ display: "grid", gap: 12, width: 660 }}>
     <div data-group="buttons">{BUTTONS}{ICONS}</div>
     <div data-group="resting">{RESTING}</div>
@@ -105,6 +126,7 @@ const FACES: Record<string, () => ReactNode> = {
   "채운 카드": () => <Card variant="filled">{KIT}</Card>,
   "고른 카드": () => <Card isSelected>{KIT}</Card>,
   "정보 알림": () => <Alert color="info">{KIT}</Alert>,
+  "중립 알림": () => <Alert color="neutral">{KIT}</Alert>,
   "오류 알림": () => <Alert color="error">{KIT}</Alert>,
   "보낸 말풍선": () => <ChatMessage side="sent">{KIT}</ChatMessage>,
   "받은 말풍선": () => <ChatMessage side="received">{KIT}</ChatMessage>,
@@ -124,6 +146,17 @@ const ROWS = ["복사", "붙이기", "지우기"].map((label) => ({ label }));
 function Opener({ name, children }: { name: string; children: (overlay: { open: boolean; onOpenChange: (open: boolean) => void }) => ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   return <><Button onClick={() => setIsOpen(true)}>{name}</Button>{children({ open: isOpen, onOpenChange: setIsOpen })}</>;
+}
+
+function Chat() {
+  const [lines, setLines] = useState(["처음"]);
+  return (
+    <div style={{ width: 200 }}>
+      <Button onClick={() => setLines([...lines, "새로 온 것"])}>받기</Button>
+      <Button onClick={() => setLines(["예전 것", ...lines])}>이전 대화</Button>
+      <ChatMessageList>{lines.map((line) => <ChatMessage key={line}>{line}</ChatMessage>)}</ChatMessageList>
+    </div>
+  );
 }
 
 /** 움직이는 것과 다른 테마 안에 놓은 것. */
@@ -146,6 +179,9 @@ function Page() {
       <Radio.Group><Radio.Item name="when" value="a" defaultChecked>바로</Radio.Item><Radio.Item name="when" value="b">나중에</Radio.Item></Radio.Group>
       <Switch aria-label="스위치" />
       <Input aria-label="이름" />
+      <DateInput aria-label="찍은 날" value="2026-12-24" onValueChange={nothing} />
+      <TagInput aria-label="태그" className="w-60" defaultValue={["바다"]} />
+      <Chat />
       <ThemeScope theme="paper">
         <div data-part="다른 테마" className="bg-bg-surface" style={{ padding: 16 }}>
           {BUTTONS}{ICONS}{STATES}{FIELDS}{MARKS}{LARGE}

@@ -117,6 +117,49 @@ describe("떠 있는 것", () => {
   }));
 });
 
+it("쓰는 동안 새로 들어온 태그와 메시지만 제자리에서 칸으로 켜진다", () => withPage(async (page) => {
+  // 그리기 직전마다 오려진 것의 이름과, 컴포넌트가 키우거나 옮긴 흔적을 적는다.
+  await page.evaluate(() => {
+    window.cut = new Set();
+    window.bent = new Set();
+    const watch = () => {
+      for (const node of document.querySelectorAll('[data-ui="tag-input"] > [data-ui="chip"], [data-ui="chat-message"]')) {
+        const { maskImage, scale, opacity, translate } = getComputedStyle(node);
+        if (maskImage !== "none") window.cut.add(node.textContent);
+        if (node.matches(":last-of-type") && (!["none", "1"].includes(scale) || opacity !== "1" || (node.matches("li") && translate !== "none"))) window.bent.add(`${node.textContent} ${scale} ${opacity} ${translate}`);
+      }
+      requestAnimationFrame(watch);
+    };
+    watch();
+  });
+  const cut = () => page.evaluate(() => [...window.cut].sort());
+  await page.waitForTimeout(900);
+  expect(await cut(), "처음부터 있던 것").toEqual([]);
+  await page.getByRole("textbox", { name: "태그" }).fill("협재");
+  await page.keyboard.press("Enter");
+  await expect.poll(cut).toEqual(["협재"]);
+  await button(page, "받기").click();
+  await expect.poll(cut).toEqual(["새로 온 것", "협재"]);
+  await button(page, "이전 대화").click();
+  await page.getByText("예전 것").waitFor();
+  await page.waitForTimeout(600);
+  expect(await cut(), "불러온 이전 대화").toEqual(["새로 온 것", "협재"]);
+  expect(await page.evaluate(() => [...window.bent])).toEqual([]);
+  expect(await page.locator('[data-ui="tag-input"] > [data-ui="chip"]').last().evaluate((node) => getComputedStyle(node).maskImage)).toBe("none");
+}));
+
+it("달력을 열어 포커스가 옮겨 가도 날짜 칸의 밑줄이 남는다", () => withPage(async (page) => {
+  const field = slot(page, "date-input");
+  const line = () => field.evaluate((node) => getComputedStyle(node).getPropertyValue("--dither-fill"));
+  await field.getByRole("button").click();
+  await page.getByRole("dialog").waitFor();
+  expect(await field.evaluate((node) => node.contains(document.activeElement))).toBe(false);
+  await expect.poll(line).toBe("1");
+  await page.keyboard.press("Escape");
+  await page.getByRole("textbox", { name: "이름" }).focus();
+  await expect.poll(line).toBe("0");
+}));
+
 it("움직임을 줄이면 애니메이션과 전환이 돌지 않고 상태는 바로 바뀐다", () => withPage(async (page) => {
   await page.evaluate(() => {
     window.moving = new Set();
@@ -145,14 +188,14 @@ it("움직임을 줄이면 애니메이션과 전환이 돌지 않고 상태는 
 
 /** 여는 버튼을 눌러야 나오는 면. */
 const OPENED = { "팝오버": "click", "토스트": "click", "액션 토스트": "click", "툴팁": "hover" };
-async function withFace(face, mode, run, extend = "") {
+async function withFace(face, mode, run, extend = "", more = {}) {
   await withPage(async (page) => {
     await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important }" });
     if (OPENED[face]) await button(page, "열기")[OPENED[face]]();
     if (face === "물음표 도움말") await slot(page, "info-tooltip").hover();
     await page.locator("[data-kit]").last().waitFor();
     await run(page, page.locator("[data-kit]").last());
-  }, { query: new URLSearchParams({ face, mode, extend }), viewport: { width: 1000, height: 4600 }, reducedMotion: "reduce" });
+  }, { query: new URLSearchParams({ face, mode, extend, ...more }), viewport: { width: 1000, height: 4600 }, reducedMotion: "reduce" });
 }
 const FACES = ["페이지", "외곽선 카드", "띄운 카드", "채운 카드", "고른 카드", "정보 알림", "오류 알림", "보낸 말풍선", "받은 말풍선", "모달", "드로어", "시트", "팝오버", "툴팁", "물음표 도움말", "토스트", "액션 토스트"];
 const COLORED = ["페이지", "정보 알림", "보낸 말풍선", "툴팁", "토스트", "액션 토스트"];
@@ -239,4 +282,36 @@ describe.each(["light", "dark"])("어느 면 위에서도 보인다 (%s)", (mode
       await target.evaluate((node) => node.blur());
     }
   }), 60000);
+
+  it.each(["페이지", "중립 알림", "받은 말풍선", "보낸 말풍선"])("%s의 색이나 강조색과 겹치는 것도 묻히지 않는다", (face) => withFace(face, mode, async (page, kit) => {
+    const part = (name) => kit.locator(`[data-part="${name}"]`);
+    const ground = (shot) => pixel(shot, 0);
+    /** 면과 갈리는 픽셀의 비율. 둘레 6px은 면이다. */
+    const share = async (target, isApart) => {
+      const shot = await shoot(page, target);
+      const flat = { ...shot, data: Buffer.concat(Array.from({ length: shot.width * shot.height }, () => Buffer.from([...ground(shot), 255]))) };
+      return countChanged(flat, shot, isApart) / ((shot.width - 12) * (shot.height - 12));
+    };
+    for (const name of ["아바타", "고른 가지"]) expect(await share(part(name).locator("[data-ui]").first(), isSeen), name).toBeGreaterThan(0.6);
+    expect(await share(part("막대").locator('[data-ui="chart-bar"]').first(), (one, other) => contrast(one, other) >= 3), "막대").toBeGreaterThan(0.9);
+    for (const name of ["주의 글", "오류 칸의 안내 글"]) {
+      const take = () => shoot(page, part(name), 0);
+      await page.addStyleTag({ content: "[data-bare] ::placeholder { color: transparent !important }" });
+      const shot = await take();
+      const ink = await part(name).evaluate((node) => { const field = node.querySelector("input"); return (field ? getComputedStyle(field, "::placeholder") : getComputedStyle(node.querySelector("[data-ui]"))).color; });
+      const rgb = ink.match(/^rgb\((\d+), (\d+), (\d+)\)$/)?.slice(1).map(Number);
+      expect(readWorstContrast(shot, await shootWithoutText(page, take), undefined, rgb), `${name} ${ink}`).toBeGreaterThan(4.5);
+    }
+    const card = part("고른 카드");
+    const before = await shoot(page, card, 8);
+    await page.keyboard.press("Shift");
+    await card.getByRole("button").focus();
+    expect(countChanged(before, await shoot(page, card, 8), (one, other) => contrast(one, other) >= 3), "고른 카드의 포커스").toBeGreaterThan(200);
+    const [ring, block] = await kit.evaluate((root) => {
+      const spinner = root.querySelector('[data-ui="spinner"]');
+      spinner.style.width = "100%";
+      return [spinner.getBoundingClientRect().width / spinner.getBoundingClientRect().height, getComputedStyle(root.querySelector('[data-ui="skeleton"]')).borderRadius];
+    });
+    expect([ring, block]).toEqual([1, "0px"]);
+  }, "", { tinted: "1" }));
 });

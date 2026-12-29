@@ -37,9 +37,9 @@ ${[
 }`;
 
 /** 전환과 애니메이션으로 움직이는 값. 등록해야 사이 값을 그린다. 이름은 앱 전체에서 하나라 `dither-`를 붙인다. */
-const OWN = { lit: 0, open: 1, set: 1, ring: 1, grip: 0 };
+const OWN = { lit: 0, open: 1, set: 1, ring: 1, grip: 0, roll: 0 };
 /** 가상 요소나 안쪽 요소가 읽는 값. lead가 앞서가고 fill이 뒤따른다. */
-const SHARED = { lead: 0, fill: 0 };
+const SHARED = { lead: 0, fill: 0, live: 0 };
 const EDGE_LENGTHS = ["lead-start", "lead-end", "fill-start", "fill-end"];
 export const PROPERTIES = [
   ...Object.entries(OWN).map(([name, initial]) => [name, "number", false, initial] as const),
@@ -69,6 +69,8 @@ export const KEYFRAMES = [
   `@keyframes dither-simmer { ${[[0, 0], [17, 5], [33, 11], [50, 2], [67, 8], [83, 14]].map(([at, row]) => `${at}% { mask-position: 0 ${cells(-row!)}; }`).join(" ")} }`,
   "@keyframes dither-run { from { --dither-lead: 0; --dither-fill: -0.45; } to { --dither-lead: 1.5; --dither-fill: 1.05; } }",
   "@keyframes dither-pass { from { --dither-lead: 0; --dither-fill: -0.4; } to { --dither-lead: 1.4; --dither-fill: 1; } }",
+  "@keyframes dither-live { to { --dither-live: 1; } }",
+  "@keyframes dither-roll { to { --dither-roll: 60; } }",
   "@keyframes dither-hold { from, to { visibility: visible; } }",
   "@keyframes dither-dim { from { opacity: 0; } }",
   "@keyframes dither-undim { to { opacity: 0; } }",
