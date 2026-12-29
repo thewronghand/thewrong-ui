@@ -10,6 +10,7 @@ import { Card } from "@/components/card";
 import { ChatMessage } from "@/components/chat";
 import { Checkbox } from "@/components/checkbox";
 import { Chip } from "@/components/chip";
+import { DatePickerBody } from "@/components/date-picker";
 import { Drawer } from "@/components/drawer";
 import { IconButton } from "@/components/icon-button";
 import { InfoTooltip } from "@/components/info-tooltip";
@@ -18,6 +19,7 @@ import { List, ListItem } from "@/components/list";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { Menu } from "@/components/menu";
 import { Modal } from "@/components/modal";
+import { MonthRangePicker } from "@/components/month-range-picker";
 import { NumberInput } from "@/components/number-input";
 import { Popover } from "@/components/popover";
 import { Radio } from "@/components/radio";
@@ -25,12 +27,13 @@ import { Rating } from "@/components/rating";
 import { SearchBox } from "@/components/search-box";
 import { SegmentedControl } from "@/components/segmented-control";
 import { Select } from "@/components/select";
+import { SideNav } from "@/components/side-nav";
 import { Slider } from "@/components/slider";
 import { SpeedDial } from "@/components/speed-dial";
 import { SplitPane } from "@/components/split-pane";
 import { Stepper } from "@/components/stepper";
 import { Switch } from "@/components/switch";
-import { Table } from "@/components/table";
+import { Pagination, Table } from "@/components/table";
 import { Textarea } from "@/components/textarea";
 import { ThemeScope } from "@/components/theme-scope";
 import { toast, ToastProvider } from "@/components/toast";
@@ -147,11 +150,28 @@ const Parts = () => (
     <div data-part="표" style={{ width: 480, height: 260, display: "flex" }}><Columns /></div>
   </div>
 );
+/** 커서를 올리면 글이 점 위에 놓이는 것. `?hover=1`이면 이것만 그린다. 읽을 글이 있는 요소에 `data-hover`를 붙인다. */
+const Hovered = () => (
+  <div style={{ display: "grid", gap: 20, padding: 24, justifyItems: "start" }}>
+    <ChatMessage side="sent"><span className="flex flex-wrap gap-2">{(["filled", "outlined"] as const).map((appearance) => VARIANTS.map((variant) => <Button key={appearance + variant} data-hover={`말풍선 ${appearance} ${variant}`} appearance={appearance} variant={variant}>가방</Button>))}</span></ChatMessage>
+    <div className="flex gap-10">
+      <div data-part="달력" style={{ width: 300 }}><DatePickerBody initialValue="2026-10-15" onApply={nothing} onClose={nothing} /></div>
+      <div className="grid content-start gap-5">
+        <MonthRangePicker value={{ from: { year: 2026, month: 2 }, to: { year: 2026, month: 5 } }} onValueChange={nothing}><Button>기간</Button></MonthRangePicker>
+        <SideNav aria-label="메뉴" value="a" sections={[{ items: [{ value: "a", label: "지금 자리" }, { value: "b", label: "다른 자리" }] }]} />
+        <Pagination currentPage={1} totalPages={3} onPageChange={nothing} />
+        <div className="flex gap-2">{(["filled", "outlined", "transparent"] as const).map((appearance) => VARIANTS.map((variant) => <IconButton key={appearance + variant} aria-label={`${appearance} ${variant}`} data-hover={`아이콘 ${appearance} ${variant}`} appearance={appearance} variant={variant}><Heart /></IconButton>))}</div>
+      </div>
+    </div>
+    <SegmentedControl aria-label="크기" options={PAIR} value="a" onValueChange={nothing} />
+    <List><ListItem onClick={nothing}>줄</ListItem><ListItem isSelected onClick={nothing}>고른 줄</ListItem></List>
+  </div>
+);
 const body = <><p>본문</p><Button>안쪽</Button>{params.has("tall") && <div style={{ height: 3000 }} />}</>;
 createRoot(document.getElementById("root")!).render(
   <div data-ready="" className="bg-bg-page text-fg-default" style={{ minHeight: "100vh" }}>
     {params.has("long") && <Long />}
-    {params.has("parts") ? <Parts /> : <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: 20, padding: 24 }}>
+    {params.has("parts") ? <Parts /> : params.has("hover") ? <Hovered /> : <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: 20, padding: 24 }}>
       <Button style={{ width: 320 }}>저장하기</Button>
       <Button variant="secondary">미루기</Button>
       <Card title="가방" style={{ width: 240 }} onClick={nothing}><Button>카드 안</Button></Card>

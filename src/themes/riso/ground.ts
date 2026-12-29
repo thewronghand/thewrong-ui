@@ -46,7 +46,7 @@ ${[
   ...Object.keys(TONES.light).map((tone) => [`toast-tone-${tone}`, `var(--riso-tone-${tone})`]),
 ].map(([name, value]) => `  --color-${name}: ${value};`).join("\n")}
   --color-error-surface: var(--color-error-subtle); --color-error-muted: ${mix("var(--color-error)", 40, beyond(28))};
-  ${INKS.map((name) => `--riso-${name}: var(--riso-in-${name});`).join(" ")} --riso-line: ${toward(50)}; --riso-removed: ${TEXT}; --riso-on-error: var(--riso-in-on-blue);
+  ${INKS.map((name) => `--riso-${name}: var(--riso-in-${name});`).join(" ")} --riso-line: ${toward(50)}; --riso-removed: ${TEXT};
 }
 /* 글이 모두 한 색이라, 이동 경로에 올린 것은 밑줄로 보인다. */
 @media (hover: hover) { ${FACES} ${ui("breadcrumbs-item")}:is(a, button):hover:theme { text-decoration: underline; text-underline-offset: 3px; } }

@@ -94,6 +94,8 @@ function modeValues(mode: Mode): string {
     ink: face["on-over"],
     ...Object.fromEntries(Object.entries(inks(other, INSIDE_BLUE[mode], face.over)).map(([name, value]) => [`in-${name}`, value])),
     ...Object.fromEntries(Object.entries(TONES[mode]).map(([name, value]) => [`tone-${name}`, value])),
+    // 위험한 버튼의 빨강은 겹친 면 안에서도 화면의 모드를 따르므로, 점도 화면의 모드로 겹친다.
+    "blend-outside": own.blend,
     line: "var(--color-border-subtle)",
     removed: mode === "light" ? "#a82f68" : "#f0a3c4",
     shade: `var(--riso-shade-${mode})`,

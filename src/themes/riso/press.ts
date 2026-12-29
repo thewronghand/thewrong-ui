@@ -29,7 +29,7 @@ export const PRESS = `
 /* 평소에는 파랑뿐이다. 커서 둘레에 분홍 점이 돋고, 누르면 그 자리에서 번져 두 잉크가 겹친다. */
 ${FACED}:theme { ${HOLD} background: none; border-color: transparent; --riso-lens: 46px; --riso-rest: var(--color-fg-on-primary); --riso-wet: var(--riso-on-over); }
 ${FACED}:theme::before { ${PLATE} inset: -1px; background: var(--riso-blue); }
-${FILLED}${DANGER}:theme { --riso-rest: var(--color-fg-on-error); --riso-wet: var(--riso-on-error, var(--color-fg-on-error)); }
+${FILLED}${DANGER}:theme { --riso-blend: var(--riso-blend-outside); --riso-rest: var(--color-fg-on-error); --riso-wet: var(--color-fg-on-error); }
 ${FILLED}${DANGER}:theme::before { background: var(--color-error); }
 :is(${FILLED}${SOFT}, ${LINED}):theme { --riso-rest: var(--riso-text); --riso-wet: var(--riso-on-pink); }
 ${FILLED}${SOFT}:theme::before { background: var(--riso-pale); }
@@ -98,5 +98,6 @@ export const PRESS_KEYFRAMES = ["a", "b"].map((name) => `
 @keyframes riso-dry-${name} { from, 35.4% { --riso-dry: var(--riso-most, 1); animation-timing-function: cubic-bezier(.4,0,.6,1); } to { --riso-dry: ${EMPTY}; } }`).join("");
 export const PRESS_MOTION = ["a", "b"].map((name) => `
 ${PRESSED}[data-press="${name}"]:theme { animation: riso-spread-${name} ${t(340)} cubic-bezier(.3,.3,.4,1) forwards, riso-dry-${name} ${t(960)} linear; }`).join("");
-/** 커서를 따라다니지 않고, 올리면 온 면에 옅은 점이 고르게 있고 누르는 동안에만 겹친다. */
-export const PRESS_STILL = `${PRESSED}:theme { --track-pointer: 0; --riso-lens: 9999px; --riso-reach: calc(100% + 34px); --riso-grown: 1; }`;
+/** 커서를 따라다니지 않고, 올리면 온 면에 작은 점이 고르게 있고 누르는 동안에만 겹친다. */
+export const PRESS_STILL = `${PRESSED}:theme { --track-pointer: 0; --riso-lens: 9999px; --riso-reach: calc(100% + 34px); --riso-grown: 1; }
+@media (hover: hover) { ${FACED}${ON}:hover:theme { --riso-near: 0.4; } }`;

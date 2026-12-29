@@ -78,7 +78,9 @@ describe("버튼", () => {
     const target = button(page, "저장하기");
     await target.click({ position: { x: 30, y: 10 } });
     await page.mouse.move(1090, 1290);
-    await expect.poll(async () => share(await shoot(page, target, 0), BLUE)).toBeGreaterThan(0.85);
+    // 앞의 누름이 다 빠지고, 포인터로 누른 직후의 클릭을 라벨의 것으로 보는 시간도 지난 뒤에 누른다.
+    await page.waitForTimeout(1500);
+    expect(share(await shoot(page, target, 0), BLUE)).toBeGreaterThan(0.85);
     await target.focus();
     await page.keyboard.press("Space");
     expect(await freeze(target, 120)).toBe(2);
@@ -302,6 +304,43 @@ describe.each(["light", "dark"])("겹쳐 놓이는 것과 갈래 (%s)", (mode) =
       expect(readWorstContrast(shot, await shootWithoutText(page, take), undefined, ink), name).toBeGreaterThan(3.6);
     }
   }, { ...PARTS, reducedMotion }));
+
+  it.each(["reduce", "no-preference"])("커서를 올린 날짜, 달, 쪽 번호, 줄, 말풍선 안의 버튼도 글이 묻히지 않는다 (움직임: %s)", (reducedMotion) => withPage(async (page) => {
+    await page.getByRole("button", { name: "기간" }).click();
+    await slot(page, "picker-panel").waitFor();
+    await page.waitForTimeout(600);
+    const targets = [
+      ["사이 달", slot(page, "picker-panel").locator('[data-ui="picker-month"][data-between]').first()],
+      ["고르지 않은 달", slot(page, "picker-panel").locator('[data-ui="picker-month"]:not([data-between], [data-selected], [data-current])').first()],
+    ];
+    const check = async (name, target) => {
+      await target.hover();
+      await page.waitForTimeout(450);
+      const take = () => shoot(page, target, 0);
+      const shot = await take();
+      const color = await target.evaluate((node) => {
+        const texts = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+        return getComputedStyle(texts.nextNode()?.parentElement ?? node).color;
+      });
+      return [name, readWorstContrast(shot, await shootWithoutText(page, take), undefined, (await toBytes(page, [color]))[0])];
+    };
+    const found = [];
+    for (const [name, target] of targets) found.push(await check(name, target));
+    await page.keyboard.press("Escape");
+    await slot(page, "picker-panel").waitFor({ state: "detached" });
+    const calendar = part(page, "달력");
+    for (const [name, target] of [
+      ["앞뒤 달 날짜", calendar.locator('[data-ui="picker-day"][data-outside]').first()],
+      ["이번 달 날짜", calendar.locator('[data-ui="picker-day"]:not([data-outside], [data-selected], [data-current])').nth(8)],
+      ["지금 자리", page.getByText("지금 자리")], ["다른 자리", page.getByText("다른 자리")],
+      ["쪽 번호", slot(page, "pagination-button").filter({ hasText: "2" })],
+      ["고르지 않은 칸", slot(page, "segmented-control-option").nth(1)], ["고른 칸", slot(page, "segmented-control-option").first()],
+      ["줄", page.getByText("줄", { exact: true })], ["고른 줄", page.getByText("고른 줄")],
+      ...(await page.locator('[data-hover^="말풍선"]').all()).map((target, at) => [`말풍선 안의 버튼 ${at + 1}`, target]),
+    ]) found.push(await check(name, target));
+    expect(found.length).toBe(19);
+    expect(found.filter(([, value]) => value < 3.6)).toEqual([]);
+  }, { query: `hover=1&mode=${mode}`, reducedMotion }), 40000);
 
   it("끈 하나 고르기에서는 고른 칸도 꺼져 보인다", () => withPage(async (page) => {
     const picked = async (name) => face(await shoot(page, part(page, name).locator('[data-ui="segmented-control-option"]').first(), -4));

@@ -110,8 +110,10 @@ describe("떠 있는 것", () => {
     const isStill = () => slot(page, ui).evaluate((node) => node.getAnimations().every(({ playState, timeline }) => playState === "finished" || timeline !== document.timeline));
     await openFloat(page, name);
     await slot(page, ui).waitFor();
-    expect(await page.evaluate(() => window.masks.some(Boolean)), "열리는 동안").toBe(true);
+    // 나타난 것을 알아챈 때에는 아직 첫 장면을 적지 않았을 수 있다. 다 열린 뒤에 그동안 적힌 것을 읽는다.
+    await expect.poll(() => page.evaluate(() => window.masks.length)).toBeGreaterThan(0);
     await expect.poll(isStill).toBe(true);
+    expect(await page.evaluate(() => window.masks), "열리는 동안").toContain(true);
     await expect.poll(() => slot(page, ui).evaluate((node) => { const style = getComputedStyle(node); return [style.maskImage, style.opacity]; })).toEqual(["none", "1"]);
 
     await page.evaluate(() => { window.masks = []; });
