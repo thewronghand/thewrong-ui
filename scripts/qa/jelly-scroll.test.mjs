@@ -21,7 +21,7 @@ async function withBox(run, { rows, ...options } = {}) {
     await page.evaluate((inside) => {
       document.querySelector("[data-ready]").insertAdjacentHTML("afterbegin", `<div id="holder"><div id="box" class="ui-scrollbar" style="height: 200px; width: 200px; overflow: auto">${inside}</div></div>`);
     }, rows ?? `<div style="width: 1000px">${ROWS(50)}</div>`);
-    await page.waitForTimeout(200);
+    await settle(page);
     await run(page);
   } finally { await page.close(); }
 }
@@ -30,6 +30,14 @@ const lag = (page, axis = "y", selector = "#box") => page.evaluate(([name, along
   const style = getComputedStyle(document.querySelector(name));
   return Math.abs(style.getPropertyValue(`--jelly-scroll-${along}`) - style.getPropertyValue(`--jelly-trail-${along}`));
 }, [selector, axis]);
+/** 막대가 모두 멈출 때까지 기다린다. WebKit은 스크롤 영역이 처음 나타날 때 한 번 출렁인다. */
+async function settle(page) {
+  await page.waitForTimeout(200);
+  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll("body, .ui-scrollbar")].every((node) => {
+    const style = getComputedStyle(node);
+    return ["y", "x"].every((axis) => style.getPropertyValue(`--jelly-scroll-${axis}`) === style.getPropertyValue(`--jelly-trail-${axis}`));
+  })), { timeout: 4000 }).toBe(true);
+}
 const scroll = (page, to) => page.evaluate((place) => document.querySelector("#box").scrollTo(place), to);
 
 /** Firefox는 스크롤 타임라인을 아직 켜지 않아 막대가 움직이지 않는다. */
@@ -59,7 +67,8 @@ describe.skipIf(engine === "firefox")("젤리의 스크롤 막대", () => {
       for (const name of holders) add(name, name, name === "select-panel" && "select-list");
       for (const name of scrollers) add(name, undefined, name);
     }, [holders, scrollers]);
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(1000);
+    await settle(page);
     for (const name of [...holders, ...scrollers]) {
       expect(await lag(page, "y", `#${name}`), `${name}: 가만히 있을 때`).toBe(0);
       await page.evaluate((id) => document.getElementById(id).scrollTo({ top: 900 }), name);
@@ -82,7 +91,7 @@ describe.skipIf(engine === "firefox")("젤리의 스크롤 막대", () => {
 
   it("페이지 전체의 막대도 같다", () => withBox(async (page) => {
     await page.evaluate(() => { document.documentElement.classList.add("ui-scrollbar"); document.body.style.minHeight = "4000px"; });
-    await page.waitForTimeout(300);
+    await settle(page);
     expect(await lag(page, "y", "body")).toBe(0);
     await page.evaluate(() => window.scrollTo({ top: 1500, behavior: "instant" }));
     await expect.poll(() => lag(page, "y", "body"), { interval: 10 }).toBeGreaterThan(0.1);
@@ -111,7 +120,7 @@ describe.skipIf(engine === "firefox")("젤리의 스크롤 막대", () => {
   it("나란한 둘과 스크롤 영역 바로 안의 것이 저마다 움직이고, 셋째는 다른 것을 멈추지 않는다", () => withBox(async (page) => {
     await addTall(page, "#holder", "next", "third");
     await addTall(page, "#box", "inner");
-    await page.waitForTimeout(300);
+    await settle(page);
     await eachMoves(page, ["#box", "#next", "#inner"]);
     await page.evaluate(() => document.querySelector("#third").scrollTo({ top: 900 }));
     await page.waitForTimeout(60);
@@ -206,6 +215,17 @@ describe.skipIf(engine !== "chromium")("칠해진 막대", () => {
     await page.evaluate(() => document.documentElement.style.setProperty("--splash-drops", "0"));
     await freeze(page, 1, 0);
     expect((await rows(page)).length).toBeLessThan(pulled.length - 4);
+  }));
+
+  it("이어 그린 자리에 실금이 없다", () => withBox(async (page) => {
+    for (const pulled of [0.23, 0.5, 0.77]) {
+      await freeze(page, pulled, 0);
+      const { x, y } = await page.locator("#box").boundingBox();
+      const { data, width, height } = PNG.sync.read(await page.screenshot({ clip: { x: x + 186, y, width: 14, height: 186 } }));
+      const middle = Array.from({ length: height }, (_, row) => (row * width + 7) * 4).map((index) => `${data[index]},${data[index + 1]},${data[index + 2]}`);
+      const solid = middle.map((color, row) => (color === middle[40] ? row : -1)).filter((row) => row >= 17);
+      expect(solid.at(-1) - solid[0], `${pulled}`).toBe(solid.length - 1);
+    }
   }));
 
   const shot = async (page, clip) => { const { data, width } = PNG.sync.read(await page.screenshot({ clip })); return (x, y) => [...data.subarray((y * width + x) * 4, (y * width + x) * 4 + 3)]; };

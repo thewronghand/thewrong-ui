@@ -74,7 +74,9 @@ function paint(axis: Axis) {
   const cap = (side: "start" | "end", room: string, long: string) => {
     const [away, place] = side === "start" ? ["100%", "0"] : ["0%", "100%"];
     const length = `calc(${room} + ${long})`;
-    return `radial-gradient(${isDown ? `var(--jelly-half) ${long}` : `${long} var(--jelly-half)`} at ${at(away)}, ${BAR} 92%, #0000) ${isDown ? `0 ${place} / 100% ${length}` : `${place} 0 / ${length} 100%`} no-repeat`;
+    // 가장자리가 92%부터 옅어지므로, 가장 넓은 곳이 가운데 면과 같은 폭이 되도록 그만큼 넓힌다.
+    const wide = "calc(var(--jelly-half) * 1.04)";
+    return `radial-gradient(${isDown ? `${wide} ${long}` : `${long} ${wide}`} at ${at(away)}, ${BAR} 92%, #0000) ${isDown ? `0 ${place} / 100% ${length}` : `${place} 0 / ${length} 100%`} no-repeat`;
   };
   const edge = (side: "-" | "+", nudge: number) => `calc(50% ${side} var(--jelly-half) + ${nudge}px)`;
   const [from, long] = ["var(--jelly-before) + var(--jelly-head)", "100% - var(--jelly-before) - var(--jelly-head) - var(--jelly-after) - var(--jelly-foot)"];
@@ -83,7 +85,8 @@ function paint(axis: Axis) {
     ...drops,
     cap("start", "var(--jelly-before)", "var(--jelly-head)"),
     cap("end", "var(--jelly-after)", "var(--jelly-foot)"),
-    `${middle} ${isDown ? `0 calc(${from}) / 100% calc(${long})` : `calc(${from}) 0 / calc(${long}) 100%`} no-repeat`,
+    // 1px씩 겹쳐야 이은 자리에 실금이 생기지 않는다.
+    `${middle} ${isDown ? `0 calc(${from} - 1px) / 100% calc(${long} + 2px)` : `calc(${from} - 1px) 0 / calc(${long} + 2px) 100%`} no-repeat`,
   ].join(", ");
 }
 
