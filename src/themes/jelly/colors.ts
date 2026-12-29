@@ -4,7 +4,7 @@ export type Pair = [light: string, dark: string];
 
 export const tint = (color: string, amount: number, base = "transparent") => `color-mix(in oklab, ${color} ${amount}%, ${base})`;
 /** 마우스를 올리면 한 단계, 누르면 두 단계 진해진다. 움직임을 줄인 화면에서는 이 색이 누른 것을 알리는 전부다. */
-export const PINK: Record<"base" | "hover" | "active", Pair> = { base: ["#f3bcc6", "#e3a0ae"], hover: ["#eca4b2", "#eebac5"], active: ["#e491a2", "#cf8898"] };
+export const PINK: Record<"base" | "hover" | "active", Pair> = { base: ["#f3bcc6", "#e3a0ae"], hover: ["#eca4b2", "#eebac5"], active: ["#d98095", "#cf8898"] };
 /** 분홍 버튼 위의 글자. 분홍이 두 모드 모두 밝아 하나로 쓴다. */
 export const INK = "#4b1c29";
 export const FG = "var(--color-fg-default)";
@@ -32,20 +32,15 @@ export const FACE = "var(--color-bg-tooltip)";
 export const ON_FACE_TEXT = "var(--color-fg-tooltip)";
 /** 짙어진 면 위의 옅은 글. */
 export const SOFT_TEXT = { "--color-fg-muted": tint(FG, 84), "--color-fg-subtle": tint(FG, 84) };
-/** 안쪽에서 강조색을 다시 정해도 그대로인 바깥의 강조색과, 그것을 글자로 쓸 때의 짙은 색. */
-const OUTER_PRIMARY = "var(--color-bg-handle)";
-const OUTER_DEEP = "var(--color-fg-accent)";
 /**
- * 글을 담는 면 안의 색. 밝은 화면에서는 면이 강조색과 같은 분홍이라, 안에 놓인 것의 분홍을 한 단계 진하게 해야 고른 것과 채운 것이 보인다.
- * 더 진하게 하면 그 위의 글자가 흐려져, 가리키고 누를 때는 옅어진다. 링도 면에 묻히므로 글자색으로 그린다.
+ * 글을 담는 면 안의 색. 밝은 화면에서는 면이 강조색과 같은 분홍이라, 안에 놓인 것은 누른 버튼의 진한 분홍으로 칠해야 고른 것과 채운 것이 보인다. 링도 글자색으로 그린다.
+ * 색을 섞어 만들지 않는다. 이어받은 테마가 강조색을 바꾸면 섞은 색 위의 글자가 읽힌다는 보장이 없다. 어두운 화면은 면이 따로라 바깥의 색이 그대로 보인다.
  */
 export const ON_FACE: Record<`--color-${string}`, string | Pair> = {
-  "--color-primary": [tint(OUTER_PRIMARY, 62, OUTER_DEEP), OUTER_PRIMARY],
-  "--color-primary-indicator": [tint(OUTER_PRIMARY, 62, OUTER_DEEP), OUTER_PRIMARY],
-  "--color-primary-hover": [tint(OUTER_PRIMARY, 73, OUTER_DEEP), tint(OUTER_PRIMARY, 72, "#fff")],
-  "--color-primary-active": [tint(OUTER_PRIMARY, 84, OUTER_DEEP), tint(OUTER_PRIMARY, 88, "#000")],
-  "--color-primary-fg": [tint(OUTER_DEEP, 86, FG), tint(OUTER_PRIMARY, 72, "#fff")],
-  "--color-focus-primary": [ON_FACE_TEXT, OUTER_PRIMARY],
+  "--color-primary": ["var(--color-primary-active)", "inherit"],
+  "--color-primary-indicator": ["var(--color-primary-active)", "inherit"],
+  "--color-primary-fg": ["var(--color-fg-accent)", "inherit"],
+  "--color-focus-primary": [ON_FACE_TEXT, "inherit"],
   ...SOFT_TEXT,
 };
 /** 다홍 면인 오류 토스트. 분홍은 어느 단계든 다홍과 밝기가 비슷해 오류의 글자색을 쓴다. */
@@ -55,6 +50,7 @@ export const ON_ERROR_FACE: Record<`--color-${string}`, string | Pair> = {
   "--color-primary-hover": tint("var(--color-error-fg)", 88, FG),
   "--color-primary-active": tint("var(--color-error-fg)", 76, FG),
   "--color-primary-fg": SPEECH.errorText,
+  "--color-fg-accent": SPEECH.errorText,
   "--color-fg-on-primary": ["#fff", SPEECH.error[1]],
   "--color-focus-primary": SPEECH.errorText,
 };

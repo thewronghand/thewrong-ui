@@ -49,7 +49,10 @@ root.dataset.theme = "jelly";
 /** 앱이 젤리를 이어받아 색을 바꾼 테마. `?extend=<이름>`으로 연다. 이름은 젤리와 같게 두어 같은 자리에 붙인다. */
 const EXTENDED: Record<string, Partial<ThemeInput>> = {
   light: { accent: "#8ecae6" },
+  middle: { accent: "#0ea5e9" },
+  warm: { accent: "#f97316" },
   deep: { accent: "#2563eb" },
+  neutral: { neutral: "#7a8b99" },
   tooltip: { tokens: { "--color-bg-tooltip": "#1f2937", "--color-fg-tooltip": "#ffffff" } },
 };
 const extended = EXTENDED[new URLSearchParams(location.search).get("extend") ?? ""];
@@ -179,7 +182,7 @@ createRoot(document.getElementById("root")!).render(
     <Case name="물음표"><InfoTooltip content={<>{SMALL}{BARE}{MARKS}</>} /></Case>
     <Case name="토스트"><Button onClick={() => toast.success(<>{SMALL}{BARE}{MARKS}</>, { duration: Infinity })}>알리기</Button></Case>
     <Case name="오류 토스트"><Button onClick={() => toast.error(<>{BARE}{MARKS}</>, { duration: Infinity })}>망치기</Button></Case>
-    <Case name="말풍선 버튼"><ChatMessage side="sent">{part("글", "가방")}{part("버튼", <Button>가방</Button>)}{part("줄", <Progress aria-label="참" value={100} style={{ width: 120 }} />)}</ChatMessage></Case>
+    <Case name="말풍선 버튼"><ChatMessage side="sent">{part("글", "가방")}{part("버튼", <Button>가방</Button>)}{part("줄", <Progress aria-label="참" value={100} style={{ width: 120 }} />)}{part("투명 버튼", <Button appearance="transparent">가방</Button>)}{part("고른 줄", <List><ListItem isSelected onClick={nothing}>가방</ListItem></List>)}</ChatMessage></Case>
     <Case name="빈 선택칸"><Select aria-label="빈 선택칸" options={PAIR} value="" onValueChange={nothing} /></Case>
     <Case name="비활성 선택칸"><Select aria-label="비활성 선택칸" options={PAIR} value="" disabled onValueChange={nothing} /></Case>
     <Case name="카드 안의 보낸 말풍선"><Card><ChatMessage side="sent"><span style={{ zoom: 1.6 }}>{part("별", <Rating aria-label="별" value={5} readOnly />)}{part("버튼", <Button variant="danger" appearance="transparent">가방</Button>)}</span></ChatMessage></Card></Case>

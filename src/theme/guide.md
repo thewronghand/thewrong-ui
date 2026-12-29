@@ -241,11 +241,13 @@ defineTheme({
 });
 ```
 
+### `jelly`의 말풍선 색
+
+`jelly`의 보낸 말풍선과 토스트는 툴팁의 색을 함께 쓴다. `jelly`를 이어받아 `accent`를 바꾸면 밝은 화면에서는 따라 바뀌지만, 어두운 화면의 짙은 분홍은 고정값이다. 어두운 화면까지 바꾸려면 `"--color-bg-tooltip": ["var(--color-primary)", "#23485a"]`처럼 짝으로 적는다. `neutral`을 바꾸면 셋 다 새 회색 바탕에 흰 글자가 된다.
+
 ### 튀는 방울
 
 `jelly`에서 튀는 방울의 양은 `--splash-drops`로 바꾼다. 0이면 튀지 않고, 1이면 조금, 2면 많이 튄다. 다른 테마의 기본값은 0이다.
-
-`jelly`의 보낸 말풍선과 토스트는 툴팁의 색(`--color-bg-tooltip`, `--color-fg-tooltip`)을 함께 쓴다. `jelly`를 이어받아 `accent`를 바꾸면 밝은 화면에서는 따라 바뀌지만, 어두운 화면의 짙은 분홍은 고정값이라 `--color-bg-tooltip`도 적는다.
 
 ```css
 :root { --splash-drops: 0; }

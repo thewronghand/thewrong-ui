@@ -124,7 +124,7 @@ ${ui("button", "icon-button")}[data-variant="danger"]:theme { --jelly-tint: colo
 ${CLEAR_ON_PINK}:active:theme { background: ${tint("currentcolor", 17)}; }
 
 /* 쪽 번호는 못 고르는 것과 같은 회색이라 분홍 위에서 더 흐리다. */
-${SPEECHES} [data-ui="pagination-button"]:not([data-current], :disabled)${NOT_ON_CARD}:theme { color: ${tint(FG, 84)}; }
+${SPEECHES} [data-ui="pagination-button"]:not([data-current], :disabled)${NOT_ON_CARD}:theme { color: ${tint("currentcolor", 84)}; }
 /* 고른 줄은 옅은 분홍 대신 글자색을 섞는다. 분홍을 섞으면 어두운 화면에서 포커스 링과 밝기가 가까워진다. */
 ${SPEECHES} :is([data-ui="side-nav-item"][data-current], ${ui("list-item", "tree-view-item")}[data-selected])${NOT_ON_CARD}:theme { background-color: ${tint("currentcolor", 14)}; }
 /* 끈 체크 표시의 옅은 회색은 분홍과 밝기가 같다. */

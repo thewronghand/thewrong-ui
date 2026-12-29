@@ -239,6 +239,12 @@ describe("이어받기", () => {
     expect(theme.tokens).toEqual({ "--color-border-default": "#777777" });
     expect(tokenBlocks(css({ extends: base, accent: "#16a34a" }))[0]).toContain("--color-primary: #16a34a;");
   });
+
+  it("중립색을 다시 정해 툴팁의 바탕이 새로 만들어지면 원본의 글자색도 버린다", () => {
+    const light = tokenBlocks(css({ extends: defineTheme({ name: "pale", tokens: { "--color-bg-tooltip": "#fde2e8", "--color-fg-tooltip": "#4b1c29" } }), neutral: "#7a8b99" }))[0];
+    expect(light).toContain("--color-bg-tooltip:");
+    expect(light).not.toContain("--color-fg-tooltip: #4b1c29");
+  });
 });
 
 describe("직접 쓰는 CSS", () => {

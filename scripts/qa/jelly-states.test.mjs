@@ -193,14 +193,35 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
     for (const kind of ["Circle", "Line", "LineTransparent", "회색 Line"]) expect(await countSeen(`끈 ${kind}`), kind).toBeGreaterThan(100);
   }));
 
-  it.each(["light", "deep", "tooltip"])("이어받아 색을 바꾼 테마에서도 말풍선의 글과 버튼이 읽히고, 안의 강조색이 새 색을 따른다: %s", (name) => withPage(mode, async (page) => {
-    for (const part of ["글", "버튼"]) expect(await readContrast(page, inCase(page, "말풍선 버튼", `[data-part="${part}"]`)), part).toBeGreaterThan(4.5);
+  it.each(["light", "middle", "warm", "deep", "neutral", "tooltip"])("이어받아 색을 바꾼 테마에서도 말풍선, 토스트, 툴팁의 글과 안의 버튼, 포커스가 보인다: %s", (name) => withPage(mode, async (page) => {
+    const inBubble = (part, target = "") => inCase(page, "말풍선 버튼", `[data-part="${part}"] ${target}`);
+    for (const part of ["글", "투명 버튼"]) expect(await readContrast(page, inBubble(part)), part).toBeGreaterThan(4.5);
+    if (["light", "middle", "warm", "deep"].includes(name)) {
+      const shot = await shoot(page, inBubble("줄"), 0);
+      const [red, , blue] = pixel(shot, Math.floor(shot.height / 2) * shot.width + 40);
+      expect(name === "warm" ? red - blue : blue - red, "채움의 색").toBeGreaterThan(40);
+    }
+
+    const button = inBubble("버튼", "button");
+    expect(await readContrast(page, button), "버튼").toBeGreaterThan(4.5);
+    await button.hover();
+    expect(await readContrast(page, button), "가리킨 버튼").toBeGreaterThan(4.5);
+    await page.mouse.down();
+    expect(await readContrast(page, button), "누른 버튼").toBeGreaterThan(4.5);
+    await page.mouse.up();
+    await page.mouse.move(1990, 2690);
+
+    await page.keyboard.press("Shift");
+    for (const part of ["투명 버튼", "고른 줄"]) {
+      const before = await shoot(page, inBubble(part));
+      await inBubble(part, "button").focus();
+      expect(countChanged(before, await shoot(page, inBubble(part)), (one, other) => contrast(one, other) > 3), `${part}의 포커스`).toBeGreaterThan(90);
+    }
+
     await page.getByRole("button", { name: "알리기" }).click();
     expect(await readContrast(page, page.locator('[data-ui="toast"] [data-part="primary 링크"]')), "토스트").toBeGreaterThan(4.5);
-    if (name === "tooltip") return;
-    const shot = await shoot(page, inCase(page, "말풍선 버튼", '[data-part="줄"]'), 0);
-    const [red, , blue] = pixel(shot, Math.floor(shot.height / 2) * shot.width + 40);
-    expect(blue, "채움의 파랑").toBeGreaterThan(red + 20);
+    await page.getByRole("button", { name: "도움말" }).hover();
+    expect(await readContrast(page, page.locator('[data-ui="tooltip"] [data-part="primary 링크"]')), "툴팁").toBeGreaterThan(4.5);
   }, `?extend=${name}`));
 
   it("카드 안에 놓인 대화에서도 보낸 말풍선 안의 별과 투명한 버튼이 보인다", () => withPage(mode, async (page) => {
