@@ -19,6 +19,7 @@ import { SearchBox } from "@/components/search-box";
 import { Rating } from "@/components/rating";
 import { SegmentedControl } from "@/components/segmented-control";
 import { Slider } from "@/components/slider";
+import { SplitPane } from "@/components/split-pane";
 import { Stepper } from "@/components/stepper";
 import { Switch } from "@/components/switch";
 import { Table } from "@/components/table";
@@ -90,6 +91,9 @@ function App() {
         <DateInput aria-label="날짜" value="2026-12-24" onValueChange={() => {}} />
         <SearchBox fields={[{ key: "kind", label: "종류", type: "select", options: PAIR }]} values={{ kind: "a" }} onSearch={() => {}} />
         <InfoTooltip content="따로 저장하지 않아요" aria-label="도움말" />
+      </section>
+      <section style={{ width: 600, height: 200 }}>
+        <SplitPane panel={<div style={{ height: 2000 }} />} defaultPanelSize={200}><div style={{ height: 2000 }} /></SplitPane>
       </section>
     </main>
   );

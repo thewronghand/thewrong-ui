@@ -151,6 +151,21 @@ defineTheme({
 
 앱이 만든 스크롤 영역에는 `className="ui-scrollbar"`를 붙인다. 페이지 전체는 `<html class="ui-scrollbar">`로 적고, 스크롤바가 생기고 사라질 때 폭이 흔들리지 않게 `html { scrollbar-gutter: stable; }`을 함께 둔다. Firefox에서는 막대의 색만 따르고, 굵기는 브라우저의 얇은 스크롤바를 쓴다.
 
+`jelly`의 막대는 스크롤하면 늘어나며 방울이 떨어지고, 멈추면 출렁인다. 막대가 늘어날 자리로 스크롤바의 폭을 `--scrollbar-size`보다 4px 넓게 잡는다. 다음에서는 모양만 같고 움직이지 않는다.
+
+- 움직임을 줄인 화면.
+- 막대가 60px보다 짧을 때. 늘어날 자리가 없는 낮은 상자(높이 100px 아래)가 그렇다. `Textarea`는 방울을 작게 그려 글 쓰는 자리의 높이 72px(기본 크기로 네 줄)부터 움직이고, `resize`를 켜면 손잡이가 막대의 자리를 차지해 86px부터 움직인다. Safari에서는 막대의 최소 길이를 상자에 맞춰 정할 수 없어, 내용이 상자보다 많이 긴 경우에도 멈춰 있다.
+- 바로 안쪽 자식이 100개를 넘는 상자와, 그런 부모 바로 안에 있는 상자. 스크롤할 때마다 자식의 스타일이 다시 계산되기 때문이다. 줄을 요소 하나로 감싸 넣으면 움직인다.
+- 한 부모 안에 나란한 스크롤 영역의 셋째부터, 스크롤 영역 바로 안에 넣은 것 가운데 둘째부터. 부모가 자리를 재는데 이름이 둘뿐이기 때문이다. 하나씩 요소로 감싸면 움직인다.
+- 스크롤 영역에 앱이 적은 `transition`이, 바로 바깥 요소에 앱이 적은 `animation`이 있을 때. 앱의 것이 이긴다. 그것을 다른 요소로 옮기면 움직인다.
+
+막대는 스크롤 영역(`ui-scrollbar`)에 전환을, 바로 바깥 요소에 끝나지 않는 애니메이션을 건다. 그 요소에서 앱이 다음을 쓰면 확인한다.
+
+- `getAnimations()`의 `finished`를 모두 기다리면 끝나지 않는다. `animation.timeline === document.timeline && Number.isFinite(animation.effect?.getComputedTiming().endTime)`으로 끝나는 것만 거른다. `Popover`, `Select`처럼 라이브러리가 닫는 창은 바꿀 것이 없다.
+- 스크롤 영역이 생기고 스크롤하고 사라질 때 `--jelly-*`의 `transition*` 이벤트와 `jelly-*`의 `animationstart`, `animationcancel`이 난다. `propertyName`과 `animationName`을 보고 앱의 것만 다룬다.
+- `transition-property`나 `animation-name`을 낱개 속성으로 여덟 개 넘게 적으면 아홉째부터 막대의 곡선과 타임라인이 붙는다. `transition`과 `animation`으로 적는다.
+- `@thewrong/ui/styles.css`는 앱의 `@layer`보다 먼저 불러온다. 막대의 규칙은 가장 낮은 `theme` 레이어에 있어, 앱의 레이어가 먼저 선언되면 앱의 것을 이긴다.
+
 ### 차트
 
 `accent`나 `neutral`을 정하면 차트 색 6개도 함께 만든다. 첫 색은 강조색이고, 나머지는 색각 이상에서도 이웃한 색과 구분되고 바탕과 3:1을 넘는 것으로 고른다. 직접 정하려면 토큰에 적는다.
