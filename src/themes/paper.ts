@@ -22,39 +22,38 @@ const RUBBED = "#404b24";
 const OFF: Pair = ["#a8a496", "#6d8579"];
 /** 포스트잇은 두 모드 모두 노랗다. */
 const NOTE = { paper: "#ffec8a", ink: "#2b2a22", muted: "#6a6136" };
+const blend = (color: string, amount: number, base: string) => `color-mix(in oklab, ${color} ${amount}%, ${base})`;
 /**
- * 다크에서도 바탕이 밝은 쪽지(툴팁, 토스트) 안의 색. 분필 색은 묻히므로 라이트의 잉크로 적고, 제 바탕을 가진 것은 그 바탕도 라이트의 종이로 되돌린다.
- * 누를 수 있는 것은 넣지 않는 자리라 글과 표시에 쓰는 색만 둔다. 상태 색은 `defineTheme`이 라이트에서 만드는 값이다.
+ * 다크에서도 바탕이 밝은 쪽지(툴팁, 토스트) 안의 색. 분필 색은 묻히므로 쪽지의 글자색을 섞어 짙게 하고, 제 바탕을 가진 것은 쪽지의 바탕에서 만든다.
+ * 이어받은 테마가 쪽지의 색을 바꾸면 함께 바뀐다. 누를 수 있는 것은 넣지 않는 자리라 글과 표시에 쓰는 색만 둔다.
  */
-const ON_NOTE = Object.fromEntries(
-  Object.entries({
-    "fg-default": INK[0],
-    "fg-muted": "#57544a",
-    "fg-subtle": "#605d53",
-    "fg-accent": PEN[0],
-    "fg-danger": "#ba1712",
-    "primary-fg": PEN[0],
-    "neutral-fg": "#57544a",
-    "success-fg": "#236533",
-    "warning-fg": "#854e00",
-    "error-fg": "#ba1712",
-    "info-fg": "#185c7b",
-    "bg-surface": SHEET[0],
-    "bg-subtle": "#f0ede2",
-    "bg-muted": "#e2dece",
-    "bg-table-header": "#ebe8dc",
-    "bg-table-row-plain": SHEET[0],
-    "bg-table-row-even": SHEET[0],
-    "bg-table-row-odd": "#f4f2e8",
-    "primary-subtle": "#e8ebf2",
-    "neutral-subtle": "#f0ede2",
-    "success-subtle": "#f2f7f3",
-    "warning-subtle": "#faf4ef",
-    "error-subtle": "#fdf3f1",
-    "error-surface": "#fdf3f1",
-    "info-subtle": "#f2f6f9",
-  }).map(([name, light]) => [`--color-${name}`, ["inherit", light]]),
-) as StyleRule;
+const onNote = (note: "tooltip" | "toast"): StyleRule => {
+  const [ink, sheet] = [`var(--color-fg-${note})`, `var(--color-bg-${note})`];
+  const inDark: Record<string, string> = {
+    "fg-default": ink,
+    "fg-muted": blend(ink, 80, sheet),
+    "fg-subtle": blend(ink, 80, sheet),
+    "neutral-fg": blend(ink, 80, sheet),
+    "fg-accent": blend("var(--color-primary)", 35, ink),
+    "primary-fg": blend("var(--color-primary)", 35, ink),
+    "fg-danger": blend("var(--color-error)", 40, ink),
+    "bg-surface": sheet,
+    "bg-subtle": blend(ink, 6, sheet),
+    "bg-muted": blend(ink, 10, sheet),
+    "bg-table-header": blend(ink, 6, sheet),
+    "bg-table-row-plain": sheet,
+    "bg-table-row-even": sheet,
+    "bg-table-row-odd": blend(ink, 3, sheet),
+    "neutral-subtle": blend(ink, 6, sheet),
+    "primary-subtle": blend("var(--color-primary)", 12, sheet),
+    "error-surface": blend("var(--color-error)", 12, sheet),
+    ...Object.fromEntries((["success", "warning", "error", "info"] as const).flatMap((status) => [
+      [`${status}-fg`, blend(`var(--color-${status})`, 40, ink)],
+      [`${status}-subtle`, blend(`var(--color-${status})`, 12, sheet)],
+    ])),
+  };
+  return Object.fromEntries(Object.entries(inDark).map(([name, color]) => [`--color-${name}`, ["inherit", color]])) as StyleRule;
+};
 
 const HAND = '"Nanum Pen Script", var(--font-body)';
 
@@ -374,7 +373,7 @@ export const paper = defineTheme({
     alert: { base: { borderWidth: "3px", borderStyle: "double", borderColor: "currentColor", backgroundColor: "var(--color-bg-surface)", ...edge(1.5), "::before": lineAlong(1.5, "-3.5px"), "::after": lineAlong(1.4, "0px") } },
     toast: {
       base: {
-        ...ON_NOTE,
+        ...onNote("toast"),
         "--color-bg-toast": NOTE.paper,
         "--color-fg-toast": NOTE.ink,
         "--color-fg-toast-muted": NOTE.muted,
@@ -393,8 +392,8 @@ export const paper = defineTheme({
       },
     },
     "toast-message": { base: { fontFamily: HAND, fontSize: "21px", lineHeight: "1.1" } },
-    tooltip: { base: { ...ON_NOTE, boxShadow: "inset 0 0 0 2px var(--color-bg-tooltip), inset 0 0 0 3px #cf2e24, 0 2px 6px #00000033", padding: "6px 10px" } },
-    "info-tooltip-content": { base: { ...ON_NOTE, boxShadow: "inset 0 0 0 2px var(--color-bg-tooltip), inset 0 0 0 3px #cf2e24, 0 2px 6px #00000033" } },
+    tooltip: { base: { ...onNote("tooltip"), boxShadow: "inset 0 0 0 2px var(--color-bg-tooltip), inset 0 0 0 3px #cf2e24, 0 2px 6px #00000033", padding: "6px 10px" } },
+    "info-tooltip-content": { base: { ...onNote("tooltip"), boxShadow: "inset 0 0 0 2px var(--color-bg-tooltip), inset 0 0 0 3px #cf2e24, 0 2px 6px #00000033" } },
 
     modal: { base: { ...SHEET_OF_PAPER, "::before": STAPLE } },
     drawer: { base: { borderLeft: inkLine("1.5px solid"), ...frame(INK, 1.7, "left") } },

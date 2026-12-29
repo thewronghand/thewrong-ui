@@ -248,6 +248,22 @@ describe("이어받기", () => {
   });
 });
 
+describe("짝으로 맞춘 툴팁 색", () => {
+  const paired = defineTheme({ name: "paired", tokens: { "--color-bg-tooltip": ["var(--own-face, var(--color-primary))", "#222222"], "--color-fg-tooltip": ["var(--own-text, var(--color-fg-on-primary))", "#eeeeee"] } });
+
+  it("이어받아 하나만 다시 적으면 남은 하나는 대신 쓸 색으로 돌아간다", () => {
+    expect(defineTheme({ extends: paired, tokens: { "--color-bg-tooltip": "#1e3a8a" } }).tokens!["--color-fg-tooltip"]).toEqual(["var(--color-fg-on-primary)", "#eeeeee"]);
+    expect(defineTheme({ extends: paired, tokens: { "--color-fg-tooltip": ["#ffffff", "#ffffff"] } }).tokens!["--color-bg-tooltip"]).toEqual(["var(--color-primary)", "#222222"]);
+  });
+
+  it("다크의 색만 바꾸거나 둘 다 적으면 그대로 둔다", () => {
+    const face = "var(--own-face, var(--color-primary))";
+    expect(defineTheme({ extends: paired, tokens: { "--color-bg-tooltip": [face, "#23485a"] } }).tokens!["--color-fg-tooltip"]).toEqual(paired.tokens!["--color-fg-tooltip"]);
+    expect(defineTheme({ extends: paired, tokens: { "--color-bg-tooltip": "#111111", "--color-fg-tooltip": "#ffffff" } }).tokens).toMatchObject({ "--color-fg-tooltip": "#ffffff" });
+    expect(defineTheme({ extends: paired, accent: "#2563eb" }).tokens).toEqual(paired.tokens);
+  });
+});
+
 describe("직접 쓰는 CSS", () => {
   const own = (text: string, name?: string) => css({ name, accent: "#2563eb", css: text });
 

@@ -46,9 +46,9 @@ import { jelly, paper } from "@/themes";
 
 const root = document.documentElement;
 /** 글을 담는 면은 종이 테마에서도 잰다. `?theme=paper`로 연다. */
-const isPaper = new URLSearchParams(location.search).get("theme") === "paper";
-root.dataset.theme = isPaper ? "paper" : "jelly";
-/** 앱이 젤리를 이어받아 색을 바꾼 테마. `?extend=<이름>`으로 연다. 이름은 젤리와 같게 두어 같은 자리에 붙인다. */
+const base = new URLSearchParams(location.search).get("theme") === "paper" ? paper : jelly;
+root.dataset.theme = base.name;
+/** 앱이 테마를 이어받아 색을 바꾼 것. `?extend=<이름>`으로 연다. 이름은 원본과 같게 두어 같은 자리에 붙인다. */
 const EXTENDED: Record<string, Partial<ThemeInput>> = {
   light: { accent: "#8ecae6" },
   middle: { accent: "#0ea5e9" },
@@ -58,12 +58,15 @@ const EXTENDED: Record<string, Partial<ThemeInput>> = {
   neutral: { neutral: "#7a8b99" },
   both: { accent: "#8ecae6", neutral: "#7a8b99", tokens: { "--color-bg-tooltip": ["var(--jelly-speech, var(--color-primary))", "#23485a"] } },
   tooltip: { tokens: { "--color-bg-tooltip": "#1f2937", "--color-fg-tooltip": "#ffffff" } },
+  face: { accent: "#2563eb", tokens: { "--color-bg-tooltip": ["var(--color-primary)", "#23485a"] } },
+  text: { accent: "#2563eb", tokens: { "--color-fg-tooltip": "#ffffff" } },
+  board: { tokens: { "--color-bg-tooltip": ["#ffffff", "#1d332a"], "--color-fg-tooltip": ["#26251f", "#eef1e6"] } },
 };
 const extended = EXTENDED[new URLSearchParams(location.search).get("extend") ?? ""];
 /** 테마의 CSS는 첫 화면보다 늦게 올 수 있다. `?late`로 열면 테스트가 넣을 때까지 없다. */
 const addTheme = () => {
   const style = document.createElement("style");
-  style.textContent = buildThemeCss(isPaper ? paper : extended ? defineTheme({ name: "jelly", extends: jelly, ...extended }) : jelly).css;
+  style.textContent = buildThemeCss(extended ? defineTheme({ name: base.name, extends: base, ...extended }) : base).css;
   document.head.append(style);
 };
 if (location.search === "?late") Object.assign(window, { addTheme });

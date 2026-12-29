@@ -27,6 +27,20 @@ async function shoot(page, target, margin = 6) {
   const { x, y, width, height } = await target.boundingBox();
   return PNG.sync.read(await page.screenshot({ clip: { x: Math.round(x) - margin, y: Math.round(y) - margin, width: Math.round(width) + margin * 2, height: Math.round(height) + margin * 2 } }));
 }
+/** 면을 한 번만 찍고 안의 요소마다 자리를 오린다. 하나씩 찍으면 WebKit에서 오래 걸린다. */
+async function shootParts(page, face) {
+  const photo = await shoot(page, face, 0);
+  const { left, top, parts } = await face.evaluate((node) => {
+    const { left, top } = node.getBoundingClientRect();
+    return { left, top, parts: [...node.querySelectorAll("[data-part]")].map((part) => { const { x, y, width, height } = part.getBoundingClientRect(); return { name: part.dataset.part, box: [x, y, width, height] }; }) };
+  });
+  return parts.map(({ name, box }) => {
+    const [x, y, width, height] = [box[0] - Math.round(left), box[1] - Math.round(top), box[2], box[3]].map(Math.round);
+    const shot = new PNG({ width, height });
+    PNG.bitblt(photo, shot, x, y, width, height, 0, 0);
+    return { name, shot };
+  });
+}
 const pixel = ({ data }, index) => [...data.subarray(index * 4, index * 4 + 3)];
 const luminance = (color) => color.map((value) => value / 255).map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)).reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
 const contrast = (one, other) => { const [low, high] = [luminance(one), luminance(other)].sort((a, b) => a - b); return (high + 0.05) / (low + 0.05); };
@@ -38,8 +52,8 @@ const APPEARANCES = ["filled", "outlined", "transparent"];
 const VARIANTS = ["primary", "secondary", "tertiary", "danger"];
 
 /** 글자와 바탕의 대비. 가장 넓은 색을 바탕으로, 그것과 가장 뚜렷하게 갈리는 색을 글자로 본다. 둥근 모서리 밖은 재지 않도록 가운데만 읽는다. */
-async function readContrast(page, text) {
-  const shot = await shoot(page, text, 0);
+const readContrast = async (page, text) => contrastIn(await shoot(page, text, 0));
+function contrastIn(shot) {
   const isInside = (index) => { const [x, y] = [index % shot.width, Math.floor(index / shot.width)]; return Math.min(x, shot.width - 1 - x) >= shot.width * 0.1 && Math.min(y, shot.height - 1 - y) >= shot.height * 0.1; };
   const colors = Array.from({ length: shot.width * shot.height }, (_, index) => index).filter(isInside).map((index) => pixel(shot, index));
   const counts = Map.groupBy(colors, String);
@@ -166,7 +180,8 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
 
   it.each([
     ...["light", "middle", "warm", "deep", "violet"].map((name) => ["강조색을 바꿔 이어받은 젤리", `?extend=${name}`]),
-    ["종이", "?theme=paper"],
+    // 쪽지의 색에 맞춰 안의 색을 새로 만드는 것은 다크뿐이다.
+    ...["", ...(mode === "dark" ? ["&extend=deep", "&extend=neutral", "&extend=board"] : [])].map((query) => ["종이", `?theme=paper${query}`]),
   ])("%s의 글을 담는 면에서도 제 바탕이 없는 글과 배지, 단축키가 읽힌다: %s", (_, query) => withPage(mode, async (page) => {
     // 종이의 토스트는 좁아, 그냥 두면 견줄 것이 토스트 밖으로 넘친다.
     await page.addStyleTag({ content: '[data-ui="toast"] { max-width: none !important; min-width: 900px !important }' });
@@ -174,9 +189,9 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
       await open?.(page);
       const face = page.locator(target);
       await face.waitFor();
-      const parts = await face.locator("[data-part]").all();
+      const parts = await shootParts(page, face);
       expect(parts.length).toBeGreaterThanOrEqual(13);
-      for (const part of parts) expect(await readContrast(page, part), `${name}: ${await part.getAttribute("data-part")}`).toBeGreaterThan(4);
+      for (const part of parts) expect(contrastIn(part.shot), `${name}: ${part.name}`).toBeGreaterThan(4);
     }
   }, query));
 
@@ -209,7 +224,7 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
     for (const kind of ["Circle", "Line", "LineTransparent", "회색 Line"]) expect(await countSeen(`끈 ${kind}`), kind).toBeGreaterThan(100);
   }));
 
-  it.each(["light", "middle", "warm", "deep", "violet", "neutral", "both", "tooltip"])("이어받아 색을 바꾼 테마에서도 말풍선, 토스트, 툴팁의 글과 안의 버튼, 포커스가 보인다: %s", (name) => withPage(mode, async (page) => {
+  it.each(["light", "middle", "warm", "deep", "violet", "neutral", "both", "tooltip", "face", "text"])("이어받아 색을 바꾼 테마에서도 말풍선, 토스트, 툴팁의 글과 안의 버튼, 포커스가 보인다: %s", (name) => withPage(mode, async (page) => {
     const inBubble = (part, target = "") => inCase(page, "말풍선 버튼", `[data-part="${part}"] ${target}`);
     for (const part of ["글", "투명 버튼"]) expect(await readContrast(page, inBubble(part)), part).toBeGreaterThan(4.5);
     if (["light", "middle", "warm", "deep", "violet"].includes(name)) {
