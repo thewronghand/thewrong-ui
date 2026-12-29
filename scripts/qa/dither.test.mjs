@@ -257,6 +257,35 @@ it("도착하는 움직임이 끝난 메시지는 숨겼다 다시 보여도 켜
   expect(await slot(page, "chat-message").last().evaluate((node) => { node.style.opacity = "0.5"; return getComputedStyle(node).opacity; })).toBe("0.5");
 }));
 
+it("새 메시지에 앱이 건 끝나지 않는 움직임은 기다리지 않는다", () => withPage(async (page) => {
+  await page.addStyleTag({ content: '@keyframes app-pulse { 50% { opacity: 0.5; } } [data-ui="chat-message"] { animation: app-pulse 2s infinite !important; }' });
+  await button(page, "받기").click();
+  await slot(page, "chat-message-list").getByText("새로 온 것").waitFor();
+  await expect.poll(() => slot(page, "chat-message-list").locator("[data-new]").count()).toBe(0);
+}));
+
+it("표의 필터 행은 칸으로 켜지며 펼쳐지고, 닫으면 접힌 뒤에 지워진다", () => withPage(async (page) => {
+  const row = page.locator("[data-header-filter-row]");
+  const box = row.locator(".ui-motion-reveal");
+  const mask = () => box.evaluate((node) => getComputedStyle(node).maskImage);
+  await button(page, "필터 행").click();
+  await expect.poll(mask).not.toBe("none");
+  await expect.poll(mask).toBe("none");
+  const [names, heights] = await page.evaluate(async () => {
+    const node = document.querySelector("[data-header-filter-row] .ui-motion-reveal");
+    const [names, heights] = [new Set(), []];
+    [...document.querySelectorAll("button")].find((one) => one.textContent === "필터 행").click();
+    while (node.isConnected) {
+      for (const { animationName } of node.getAnimations()) names.add(animationName);
+      heights.push(node.getBoundingClientRect().height);
+      await new Promise(requestAnimationFrame);
+    }
+    return [[...names], heights];
+  });
+  expect(names).toContain("ui-reveal-out");
+  expect(heights.some((height) => height > 1 && height < heights[0] - 1), heights.join(" ")).toBe(true);
+}));
+
 it("펼친 아코디언 안에 겹친 아코디언도 펼칠 때 칸으로 켜진다", () => withPage(async (page) => {
   await page.waitForTimeout(700);
   const inner = page.locator('[data-ui="accordion-content"] [data-ui="accordion-content"]');

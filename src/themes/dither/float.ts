@@ -6,8 +6,8 @@ const PANELS = any("menu", "select-panel", "suggestion-panel", "picker-panel", "
 const SHEETS = any("drawer", "bottom-sheet");
 /** 접힌 채 안에 든 아코디언은 고르지 않게 제 항목의 내용까지만 내려간다. */
 const OPENED = `:is(${ui("accordion-item")}[data-expanded] > * > * > ${ui("accordion-content")}, ${ui("collapsible")}[data-expanded] > ${ui("collapsible-content")})`;
-/** 펼치는 상자에는 이름표가 없다. */
-const REVEAL = ".ui-motion-reveal";
+/** 펼치는 상자에는 이름표가 없다. 접히는 동안은 뺀다. 표의 필터 행은 상자가 아니라 행에 닫힘이 적힌다. */
+const REVEAL = ".ui-motion-reveal:not([data-closing], [data-closing] > td > *)";
 const CHART = `${ui("chart-marks")}:not([data-type="pie"])`;
 const PIE = `${ui("chart-marks")}[data-type="pie"]`;
 const sides = (side: string, ...names: string[]) => `[data-side="${side}"]:is(${names.map(ui).join(", ")}):theme`;
@@ -47,7 +47,7 @@ export const FLOAT_MOTION = `
  * 넓은 면은 색을 따로 얹지 않고 면 자신을 마스크로 켠다. 앞선 칸은 40%, 그다음은 70%, 마지막에 제 색이 된다.
  * 다 켜진 곳 + (켜지기 시작한 곳 ∩ (40% + (가운데 ∩ 50%)))의 순서로 겹친다. 단색 층도 크기를 맞춰야 켜지기 전에 면이 비치지 않는다.
  */
-:where(${PANELS}, ${SHEETS}, ${OPENED}, ${REVEAL}:not([data-closing])):theme {
+:where(${PANELS}, ${SHEETS}, ${OPENED}, ${REVEAL}):theme {
   --dither-reach: calc(100% + ${cells(10)}); --dither-wipe: ${image("down")}; --dither-at: 0 0;
   --dither-s1: round(up, calc(var(--dither-open) * var(--dither-reach)), ${cells(1)}); --dither-s2: round(up, calc((var(--dither-open) + var(--dither-set)) / 2 * var(--dither-reach)), ${cells(1)}); --dither-s3: round(up, calc(var(--dither-set) * var(--dither-reach)), ${cells(1)});
   --dither-z1: 100% var(--dither-s1); --dither-z2: 100% var(--dither-s2); --dither-z3: 100% var(--dither-s3);
@@ -104,7 +104,7 @@ ${CLOSING_SCRIMS}:theme::after { display: none; }
 
 /* ── 펼치기: 높이가 열리는 동안 위에서부터 칸이 켜진다. ── */
 ${OPENED}:theme { ${alsoWatch("dither-wipe 480ms linear")} }
-${REVEAL}:not([data-closing]):theme { ${alsoWatch("ui-reveal-in 200ms var(--ease-control)", "dither-wipe 480ms linear")} }
+${REVEAL}:theme { ${alsoWatch("ui-reveal-in 200ms var(--ease-control)", "dither-wipe 480ms linear")} }
 
 /* ── 차트: 막대는 아래에서, 선은 왼쪽에서 흩어진 경계가 지나가며 드러난다. ── */
 :is(${CHART}, ${PIE}):theme { --dither-sheet: ${image("up")}; --dither-s1: round(up, calc(var(--dither-open) * (100% + ${cells(10)})), ${cells(1)}); mask-repeat: no-repeat; mask-position: 0 100%; mask-size: 100% var(--dither-s1); animation: dither-wipe 900ms linear; }

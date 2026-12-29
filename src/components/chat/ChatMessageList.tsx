@@ -102,9 +102,10 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
         message.setAttribute("data-new", "");
         if (!isStill) message.animate?.([{ opacity: 0, translate: "0 12px" }, { opacity: 1, translate: "0 0" }], { duration, easing: "ease-out" });
       }
-      // 떼지 않으면 숨겼다 다시 보일 때 테마의 움직임이 또 돈다.
+      // 떼지 않으면 숨겼다 다시 보일 때 테마의 움직임이 또 돈다. 앱이 건 끝나지 않는 움직임은 기다리지 않는다.
       for (const message of arrived) {
-        void Promise.allSettled((message.getAnimations?.() ?? []).map((animation) => animation.finished)).then(() => message.removeAttribute("data-new"));
+        const running = (message.getAnimations?.() ?? []).filter((animation) => Number.isFinite(animation.effect?.getComputedTiming().endTime));
+        void Promise.allSettled(running.map((animation) => animation.finished)).then(() => message.removeAttribute("data-new"));
       }
     });
 
