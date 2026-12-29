@@ -46,8 +46,8 @@ export const SLOTS = {
   "accordion-trigger": { of: "accordion", states: ["expanded"] },
   "accordion-content": { of: "accordion" },
 
-  "action-toast": { of: "action-toast", values: { tone: ["warning", "info", "danger"] } },
-  "action-toast-backdrop": { of: "action-toast" },
+  "action-toast": { of: "action-toast", values: { tone: ["warning", "info", "danger"] }, states: ["closing"] },
+  "action-toast-backdrop": { of: "action-toast", states: ["closing"] },
   "action-toast-close": { of: "action-toast" },
 
   alert: { of: "alert", values: { color: ["neutral", "success", "warning", "error", "info"] }, open: "color" },
@@ -133,7 +133,7 @@ export const SLOTS = {
   "chart-center": { of: "chart" },
 
   "chat-composer": { of: "chat", states: ["disabled"] },
-  "chat-message": { of: "chat", values: { side: ["sent", "received", "system"] } },
+  "chat-message": { of: "chat", values: { side: ["sent", "received", "system"] }, states: ["new"] },
   "chat-bubble": { of: "chat", values: { side: ["sent", "received"] }, states: ["plain"] },
   "chat-message-list": { of: "chat" },
   "chat-typing": { of: "chat" },
@@ -151,6 +151,9 @@ export const SLOTS = {
     states: ["selectable", "selected", "disabled"],
   },
   "chip-remove": { of: "chip" },
+
+  collapsible: { of: "collapsible", states: ["expanded"] },
+  "collapsible-content": { of: "collapsible" },
 
   "code-block": { of: "code-block" },
   "code-block-title": { of: "code-block" },

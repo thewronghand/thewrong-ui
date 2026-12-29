@@ -48,7 +48,7 @@ npx @thewrong/ui doctor
 
 ![같은 배포 화면을 여섯 테마로 그린 모습: default, carrot, harbor, ink, rpg, terminal](https://raw.githubusercontent.com/thewronghand/thewrong-ui/main/.github/themes.png)
 
-테마는 색만 바꾸지 않습니다. `terminal`은 버튼을 대괄호로 감싸고, 아이콘을 도트로 그리고, 드로어를 뚝뚝 끊어 움직입니다. `rpg`는 고른 메뉴 앞에 ▶를 붙입니다. `paper`는 고른 칸에 색연필로 동그라미를 치고, 다크에서는 칠판이 됩니다. `jelly`는 누르면 출렁이고 방울이 조금 튑니다.
+테마는 색만 바꾸지 않습니다. `terminal`은 버튼을 대괄호로 감싸고, 아이콘을 도트로 그리고, 드로어를 뚝뚝 끊어 움직입니다. `rpg`는 고른 메뉴 앞에 ▶를 붙입니다. `paper`는 고른 칸에 색연필로 동그라미를 치고, 다크에서는 칠판이 됩니다. `jelly`는 누르면 출렁이고 방울이 조금 튑니다. `dither`는 채우는 것과 띄우는 것을 모두 4px 칸으로 켜고, 버튼을 누르면 손끝에서 물결이 번집니다.
 
 `styles.css` 다음에 테마를 불러오고 `<html>`에 이름을 적습니다. 테마마다 라이트와 다크가 있고, `class="dark"`를 붙이면 다크가 됩니다.
 
@@ -57,7 +57,7 @@ import "@thewrong/ui/styles.css";
 import "@thewrong/ui/themes/terminal.css";
 ```
 
-`terminal`, `rpg`, `paper`, `jelly`는 전용 글꼴로 볼 때 가장 좋습니다. 글꼴은 따로 설치합니다.
+`terminal`, `rpg`, `paper`, `jelly`, `dither`는 전용 글꼴로 볼 때 가장 좋습니다. 글꼴은 따로 설치합니다.
 
 | 테마 | 설치 | 불러오기 |
 |---|---|---|
@@ -65,6 +65,7 @@ import "@thewrong/ui/themes/terminal.css";
 | `rpg` | `npm install @kfonts/neodgm` | `@thewrong/ui/themes/rpg-fonts.css` |
 | `paper` | `npm install @fontsource-variable/noto-serif-kr @fontsource/nanum-pen-script` | `@thewrong/ui/themes/paper-fonts.css` |
 | `jelly` | `npm install pretendard` | `@thewrong/ui/themes/jelly-fonts.css` |
+| `dither` | `npm install pretendard` | `@thewrong/ui/themes/dither-fonts.css` |
 
 `jelly`의 방울이 거슬리면 `:root`에 `--splash-drops: 0`을 적습니다. 기본은 `1`이고, `2`면 많이 튑니다.
 

@@ -30,9 +30,10 @@ export const ChatMessage = forwardRef<HTMLLIElement, ChatMessageProps>(
     { children, side = "received", author, avatar, time, status, actions, isContinued = false, isPlain = false, className, ...props },
     ref,
   ) => {
+    // 새로 도착했는지는 목록이 안다. 그려진 뒤에 `ChatMessageList`가 `data-new`를 붙인다.
     if (side === "system") {
       return (
-        <li {...slot("chat-message", { side })} {...props} ref={ref} className={cn("mt-4 self-center px-4 text-center text-xs text-fg-subtle first:mt-0", className)}>
+        <li {...slot("chat-message", { side, new: false })} {...props} ref={ref} className={cn("mt-4 self-center px-4 text-center text-xs text-fg-subtle first:mt-0", className)}>
           {children}
         </li>
       );
@@ -40,7 +41,7 @@ export const ChatMessage = forwardRef<HTMLLIElement, ChatMessageProps>(
     const isSent = side === "sent";
     return (
       <li
-        {...slot("chat-message", { side })}
+        {...slot("chat-message", { side, new: false })}
         {...props}
         ref={ref}
         className={cn("flex min-w-0 gap-2.5 first:mt-0", isContinued ? "mt-1" : "mt-4", isSent && "flex-row-reverse", className)}
