@@ -28,7 +28,7 @@ const luminance = (color) => color.map((value) => value / 255).map((value) => (v
 const contrast = (one, other) => { const [low, high] = [luminance(one), luminance(other)].sort((a, b) => a - b); return (high + 0.05) / (low + 0.05); };
 
 describe("튀는 방울은 끝에 붙은 자리에서도 스크롤을 만들지 않는다", () => {
-  const EDGES = [["button", "button"], ["chip", "button"], ["toggle", "button"], ["tabs", '[role="tab"] >> nth=1'], ["segmented", "label >> nth=1"], ["checkbox", '[data-ui="checkbox"]'], ["checkbox-group", "label"], ["radio", "label >> nth=1"], ["switch", "label"], ["rating", "label >> nth=4"], ["slider", "input"], ["number-input", "button >> nth=1"]];
+  const EDGES = [["button", "button"], ["chip", "button"], ["toggle", "button"], ["tabs", '[role="tab"] >> nth=1'], ["segmented", "label >> nth=1"], ["checkbox", '[data-ui="checkbox"]'], ["checkbox-group", "label"], ["radio", "label >> nth=1"], ["switch", "label"], ["rating", "label >> nth=4"], ["slider", "input"], ["number-input", "button >> nth=1"], ["icon-button", "button"], ["stepper", "button >> nth=0"]];
   it.each(EDGES)("%s", async (name, selector) => {
     const page = await open();
     try {
@@ -54,6 +54,70 @@ describe("튀는 방울은 끝에 붙은 자리에서도 스크롤을 만들지 
       const { grown, moving } = await page.evaluate(() => window.seen);
       expect(moving).toBeGreaterThan(0);
       expect(grown).toEqual([0, 0]);
+    } finally { await page.close(); }
+  });
+});
+
+describe("눌리거나 나타나는 곳마다 방울이 튄다", () => {
+  const click = (selector) => (page) => page.locator(selector).click();
+  const send = (name) => (page) => page.getByRole("button", { name, exact: true }).click();
+  const CASES = [
+    ["아이콘 버튼", '[data-edge="icon-button"] button', click('[data-edge="icon-button"] button')],
+    ["되돌아간 단계", '[data-edge="stepper"] li:nth-child(1) [data-ui="stepper-marker"]', click('[data-edge="stepper"] li:nth-child(1) button')],
+    ["캐러셀의 지금 점", 'button:nth-child(2) > [data-ui="carousel-indicator"]', click('button:nth-child(2):has(> [data-ui="carousel-indicator"])')],
+    ["보낸 말풍선", 'li:last-child > div > [data-ui="chat-bubble"]', send("보내기")],
+    ["받은 말풍선", 'li:last-child > div > [data-ui="chat-bubble"]', send("받기")],
+    ["인포툴팁", '[data-ui="info-tooltip-content"]', (page) => page.locator('[data-ui="info-tooltip"]').hover()],
+  ];
+  /** 그 요소의 가상 요소에 보이는 방울이 가장 많았을 때의 개수. 반지름이 0보다 큰 그림자를 센다. */
+  const watch = (page, selector) => page.evaluate((target) => {
+    window.most = 0;
+    (function look() {
+      const node = document.querySelector(target);
+      const shadows = node ? ["::before", "::after"].flatMap((pseudo) => getComputedStyle(node, pseudo).boxShadow.match(/-?[\d.]+px(?=,| ?$)/g) ?? []) : [];
+      window.most = Math.max(window.most, shadows.filter((spread) => parseFloat(spread) > -4.5).length);
+      requestAnimationFrame(look);
+    })();
+  }, selector);
+
+  it.each(CASES)("%s", async (_, selector, act) => {
+    const page = await open();
+    try {
+      await page.waitForTimeout(900);
+      await watch(page, selector);
+      await page.waitForTimeout(100);
+      expect(await page.evaluate(() => window.most)).toBe(0);
+      await act(page);
+      await expect.poll(() => page.evaluate(() => window.most)).toBeGreaterThanOrEqual(2);
+      expect(await page.evaluate(() => window.most)).toBeLessThanOrEqual(4);
+    } finally { await page.close(); }
+  });
+
+  it.each(CASES)("움직임 줄이기에서는 튀지 않는다: %s", async (_, selector, act) => {
+    const page = await open({ reducedMotion: "reduce" });
+    try {
+      await watch(page, selector);
+      await act(page);
+      await page.waitForTimeout(400);
+      expect(await page.evaluate(() => window.most)).toBe(0);
+    } finally { await page.close(); }
+  });
+
+  it("처음부터 있던 말풍선과 단계에서는 튀지 않는다", async () => {
+    const page = await fixture.browser.newPage();
+    try {
+      await page.addInitScript(() => {
+        window.burst = [];
+        addEventListener("animationstart", (event) => window.burst.push(event.animationName), true);
+        addEventListener("transitionrun", (event) => window.burst.push(event.propertyName), true);
+      });
+      await page.goto(`${fixture.base}tests/fixtures/jelly.html`);
+      await page.waitForSelector("[data-ready]");
+      await page.waitForTimeout(900);
+      const seen = await page.evaluate(() => window.burst);
+      expect(seen).toContain("jelly-live");
+      expect(seen.filter((name) => /tap|burst/.test(name))).toEqual([]);
+      expect(await page.locator('li:last-child [data-ui="chat-bubble"]').evaluate((node) => node.getAnimations({ subtree: true }).length)).toBe(0);
     } finally { await page.close(); }
   });
 });

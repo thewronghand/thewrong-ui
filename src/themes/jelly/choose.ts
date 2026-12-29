@@ -1,4 +1,4 @@
-import { PRIMARY, SURFACE, tint } from "./colors";
+import { LINE, PRIMARY, SURFACE, tint } from "./colors";
 import { edge, flecks, ui, type Fleck } from "./drops";
 import { eased, PRESS, SPRING, TIMES } from "./motion";
 
@@ -15,12 +15,27 @@ const DAY = `[data-ui="picker-day"]`;
 const MONTH_CELL = `[role="gridcell"][aria-selected="true"]:has(> [data-ui="picker-month"]:theme)`;
 const BAND = tint(PRIMARY, 34, SURFACE);
 
+const LANDINGS = ui("stepper-marker", "carousel-indicator");
 const DAY_DROPS: Fleck[] = [
   [6, edge(-1, 4), 8, -13, 2.8],
   [12, edge(-1, 10), 14, -4, 1.8],
   [-8, edge(-1, 4), -9, -11, 2.2],
   [-10, edge(1, -4), -9, 9, 2, true],
   [8, edge(1, -4), 7, 12, 2.4, true],
+];
+/** 가운데에서 잰다. */
+const STEP_DROPS: Fleck[] = [
+  [8, -9, 9, -13, 2.9],
+  [12, -2, 14, -4, 1.9],
+  [-9, -8, -10, -11, 2.3],
+  [-9, 9, -9, 10, 2, true],
+  [9, 9, 8, 12, 2.4, true],
+];
+const DOT_DROPS: Fleck[] = [
+  [4, -2, 7, -9, 2.6],
+  [-5, -2, -7, -8, 1.9],
+  [6, 2, 9, 6, 1.7, true],
+  [-4, 2, -6, 8, 1.9, true],
 ];
 
 export const CHOOSE = `
@@ -62,7 +77,12 @@ ${ui("side-nav-item", "tree-view-item")}:theme > svg:is([data-icon="chevron-righ
 /* 달력에서 날짜를 고르면 그 칸의 모서리에서 조금 튄다. */
 [data-ui="picker-day-marker"]:theme::after { --jelly-tall: 36px; --jelly-b: calc(${eased("var(--jelly-pop)")}); z-index: -1; ${flecks(DAY_DROPS, { travel: "var(--jelly-b)", x: "50%" })} }
 /* 지금 점은 늘어나고 떠난 점은 줄어, 한 방울이 옮겨 가는 것처럼 보인다. */
-[data-ui="carousel-indicator"]:theme { transition: width ${SPRING}, background-color 160ms; }
+[data-ui="carousel-indicator"]:theme { position: relative; transition: width ${SPRING}, background-color 160ms; }
+/* 옮겨 간 단계와 지금이 된 점에서 조금 튄다. 되돌아갈 때도 튀도록 지나온 단계와 따로 센다. */
+${LANDINGS}:theme::after { --jelly-tap: 0; --jelly-b: calc(${eased("var(--jelly-tap)")}); }
+${LANDINGS}:is([data-status="current"], [data-current]):theme::after { --jelly-tap: 1; transition: --jelly-tap 700ms 60ms linear; }
+[data-ui="stepper-marker"]:theme::after { z-index: -1; ${flecks(STEP_DROPS, { travel: "var(--jelly-b)", x: "50%" })} }
+[data-ui="carousel-indicator"]:theme::after { --jelly-tint: ${LINE}; ${flecks(DOT_DROPS, { travel: "var(--jelly-b)", x: "50%" })} }
 
 /* 찾아서 여는 목록도 메뉴처럼 자라 나온다. */
 ${ui("suggestion-panel", "command-palette")}:theme { transform-origin: 50% 0; animation: ${TIMES.popY}, ui-fade-in 90ms ease-out; }

@@ -7,7 +7,8 @@ import { eased, FLY, GLIDE, PRESS, SPRING } from "./motion";
 const ON = ":not(:disabled, [aria-disabled='true'], [data-pending], [data-loading])";
 
 const BUTTON = `${ui("button", "icon-button")}:not([data-appearance="link"])`;
-const FILLED = `${ui("button", "icon-button")}[data-appearance="filled"]`;
+/** 놓을 때 방울이 튀는 버튼. 아이콘 버튼은 작아서 테두리만 있거나 투명해도 튄다. */
+const BURSTING = `:is([data-ui="button"][data-appearance="filled"], [data-ui="icon-button"]:not([data-appearance="link"]))`;
 /** 왼쪽에서 13%, 오른쪽에서 15%인 점에서 잰다. */
 const BUTTON_DROPS: Record<"left" | "right", Fleck[]> = {
   left: [
@@ -280,10 +281,10 @@ export const PICK_MOTION = `
 ${BUTTON}:theme { scale: 1; transition: scale ${SPRING}, background-color 160ms ease-out, border-color 160ms, color 160ms; }
 ${BUTTON}${ON}:active:theme { scale: 1.045 0.88; transition: scale ${PRESS}, background-color 90ms; }
 /* 누르는 동안 0으로 되돌렸다가, 놓을 때 1까지 가는 전환이 한 번 재생된다. */
-${FILLED}:theme::before, ${FILLED}:theme::after { z-index: -1; transition: --jelly-burst 620ms ${FLY}; --jelly-burst: 1; }
-${FILLED}:theme::before { ${flecks(BUTTON_DROPS.left, { travel: "var(--jelly-burst)", x: "13%" })} }
-${FILLED}:theme::after { ${flecks(BUTTON_DROPS.right, { travel: "var(--jelly-burst)", x: "85%" })} }
-${FILLED}:active:theme::before, ${FILLED}:active:theme::after { --jelly-burst: 0; transition: none; }
+${BURSTING}:theme::before, ${BURSTING}:theme::after { z-index: -1; transition: --jelly-burst 620ms ${FLY}; --jelly-burst: 1; }
+${BURSTING}:theme::before { ${flecks(BUTTON_DROPS.left, { travel: "var(--jelly-burst)", x: "13%" })} }
+${BURSTING}:theme::after { ${flecks(BUTTON_DROPS.right, { travel: "var(--jelly-burst)", x: "85%" })} }
+${BURSTING}:active:theme::before, ${BURSTING}:active:theme::after { --jelly-burst: 0; transition: none; }
 
 ${PICKS}:theme { transition: --jelly-pop 0s, --jelly-fill 160ms ease-out, ${UNPRESS}, ${PICK_COLORS}; }
 ${PICKED}:theme { transition: --jelly-pop 800ms linear, ${FILL}, ${UNPRESS}, ${PICK_COLORS}; }

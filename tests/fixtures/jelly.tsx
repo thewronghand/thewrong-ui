@@ -2,10 +2,13 @@ import { useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { Button } from "@/components/button";
+import { Carousel } from "@/components/carousel";
+import { ChatMessage, ChatMessageList } from "@/components/chat";
 import { Checkbox } from "@/components/checkbox";
 import { CheckboxGroup } from "@/components/checkbox-group";
 import { Chip } from "@/components/chip";
 import { DateInput } from "@/components/date-input";
+import { IconButton } from "@/components/icon-button";
 import { InfoTooltip } from "@/components/info-tooltip";
 import { Input } from "@/components/input";
 import { NumberInput } from "@/components/number-input";
@@ -14,6 +17,7 @@ import { SearchBox } from "@/components/search-box";
 import { Rating } from "@/components/rating";
 import { SegmentedControl } from "@/components/segmented-control";
 import { Slider } from "@/components/slider";
+import { Stepper } from "@/components/stepper";
 import { Switch } from "@/components/switch";
 import { Table } from "@/components/table";
 import { Tabs } from "@/components/tabs";
@@ -36,7 +40,11 @@ function Edge({ name, children }: { name: string; children: ReactNode }) {
   return <div data-edge={name} style={{ overflow: "auto", width: 260, height: 90, padding: 4, display: "flex", justifyContent: "flex-end", alignItems: "flex-end" }}>{children}</div>;
 }
 
+const PAIR_STEPS = PAIR.map(({ value, label }) => ({ id: value, label }));
+
 function App() {
+  const [step, setStep] = useState(1);
+  const [messages, setMessages] = useState(["sent", "received"] as const as readonly ("sent" | "received")[]);
   const [choice, setChoice] = useState("a");
   const [option, setOption] = useState("a");
   const [amount, setAmount] = useState<number | null>(2);
@@ -54,6 +62,12 @@ function App() {
       <Edge name="switch"><Switch aria-label="켜기" /></Edge>
       <Edge name="slider"><div style={{ width: 240 }}><Slider aria-label="크기" defaultValue={5} max={10} /></div></Edge>
       <Edge name="number-input"><NumberInput aria-label="수량" value={amount} onValueChange={setAmount} /></Edge>
+      <Edge name="icon-button"><IconButton aria-label="고치기">+</IconButton></Edge>
+      <Edge name="stepper"><Stepper className="w-60" steps={PAIR_STEPS} currentStep={step} allowNonLinear onStepChange={setStep} /></Edge>
+      <Carousel className="w-60" aria-label="사진">{[1, 2, 3].map((page) => <div key={page}>{page}</div>)}</Carousel>
+      <div style={{ width: 260, height: 260 }}><ChatMessageList>{messages.map((side, index) => <ChatMessage key={index} side={side}>안녕하세요</ChatMessage>)}</ChatMessageList></div>
+      <Button onClick={() => setMessages([...messages, "sent"])}>보내기</Button>
+      <Button onClick={() => setMessages([...messages, "received"])}>받기</Button>
       <section className="flex w-96 flex-col gap-3" style={{ background: "var(--color-bg-surface)" }}>
         <Input aria-label="평소" defaultValue="값" />
         <Input aria-label="오류" defaultValue="값" hasError />

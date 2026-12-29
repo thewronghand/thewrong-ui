@@ -1,4 +1,4 @@
-import { LINE } from "./colors";
+import { GRAY, LINE, tint } from "./colors";
 import { arriving, LIVE } from "./field";
 import { edge, flecks, ui, type Fleck } from "./drops";
 import { eased, FLY, PRESS, SPRING, TIMES } from "./motion";
@@ -26,6 +26,22 @@ const COPY_DROPS: Fleck[] = [
   [-4, -4, -7, -8, 1.6],
   [4, 3, 10, 5, 1.6, true],
 ];
+
+/** 말한 쪽의 반대편 위 모서리에서 튄다. */
+const BUBBLE_DROPS: Fleck[] = [
+  [0, -4, 10, -11, 3.2],
+  [6, 4, 15, -3, 2.1],
+  [-12, -7, 3, -14, 2.3],
+  [-24, -7, -4, -11, 1.8, true],
+  [7, 12, 13, 6, 2.2, true],
+];
+const TIP_DROPS: Fleck[] = [
+  [4, -4, 11, -12, 3],
+  [8, 6, 15, -1, 2],
+  [-14, -9, 3, -13, 2.2, true],
+];
+/** 새로 도착한 말풍선. */
+const ARRIVED = `[data-ui="chat-message"]:theme:last-child [data-ui="chat-bubble"]:not([data-plain])`;
 
 /** 버튼 안의 것은 이름이 따로 없어 아이콘 이름으로 찾는다. */
 const SPINNER = `:is([data-ui="spinner"]:theme, [data-ui="button"]:theme svg[data-icon="loader"])`;
@@ -72,13 +88,20 @@ export const REVEAL_MOTION = `
 [data-ui="chat-message-list"]:theme { ${LIVE} }
 [data-ui="chat-bubble"]:theme { transform-origin: 0 100%; }
 [data-ui="chat-bubble"][data-side="sent"]:theme { transform-origin: 100% 100%; }
-${arriving([[`[data-ui="chat-message"]:theme:last-child [data-ui="chat-bubble"]:not([data-plain])`, TIMES.puff]])}
+/* 방울은 글자 뒤로 지나간다. 보낸 말풍선의 색은 툴팁과 같다. */
+[data-ui="chat-bubble"]:theme { position: relative; isolation: isolate; }
+${ARRIVED}::after { z-index: -1; --jelly-pop: 0; --jelly-b: calc(${eased("var(--jelly-pop)")}); --jelly-tint: ${tint(LINE, 34, GRAY)}; ${flecks(BUBBLE_DROPS, { travel: "var(--jelly-b)", x: "100% - 12px", y: "10px" })} }
+${ARRIVED}[data-side="sent"]::after { --jelly-tint: var(--color-bg-tooltip); ${flecks(BUBBLE_DROPS, { travel: "var(--jelly-b)", x: "12px", y: "10px", direction: "-1" })} }
+${arriving([[ARRIVED, TIMES.puff], [`${ARRIVED}::after`, "jelly-pop 680ms linear"]])}
 [data-ui="chat-typing"]:theme { transform-origin: 0 100%; animation: ${TIMES.bubble}; }
 
 /* 사진은 가로세로 비율이 바뀌면 일그러져 보여, 통째로 커지며 지나친다. */
 ${LIGHTBOX}.ui-motion-pop { animation: ui-rise-in ${SPRING}; }
 ${LIGHTBOX}.ui-motion-shift { animation: ui-shift-in ${SPRING}; }
 [data-ui="info-tooltip-content"]:theme { animation: ${TIMES.puff}, ui-fade-in 70ms ease-out; animation-composition: add, replace; }
+[data-ui="info-tooltip-content"]:theme::before, [data-ui="info-tooltip-content"]:theme::after { z-index: -1; --jelly-pop: 0; --jelly-b: calc(${eased("var(--jelly-pop)")}); --jelly-tint: var(--color-bg-tooltip); animation: jelly-pop 680ms 60ms linear; }
+[data-ui="info-tooltip-content"]:theme::before { ${flecks(TIP_DROPS.slice(0, 1), { travel: "var(--jelly-b)", x: "12px", y: "12px", direction: "-1" })} }
+[data-ui="info-tooltip-content"]:theme::after { ${flecks(TIP_DROPS, { travel: "var(--jelly-b)", x: "100% - 12px", y: "12px" })} }
 [data-ui="info-tooltip-content"][data-closing]:theme { animation: jelly-tuck 110ms ease-in forwards, ui-fade-out 110ms ease-in forwards; }
 ${TIPS}:theme { transition: transform ${SPRING}, background-color 160ms, color 160ms; }
 ${TIPS}:active:theme { transform: scale(1.12, 0.8); transition: transform ${PRESS}; }
