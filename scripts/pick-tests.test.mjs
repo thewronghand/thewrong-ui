@@ -16,7 +16,7 @@ const FILES = {
   "tests/fixtures/jelly.tsx": 'import { jelly } from "@/themes";',
   "tests/fixtures/states.tsx": 'import { FACES } from "./parts";',
   "tests/fixtures/parts.tsx": 'export const FACES = ["paper"];',
-  "tests/fixtures/dates.tsx": 'import * as themes from "@/themes";',
+  "tests/fixtures/dates.tsx": 'import * as builtIn from "@/themes";',
   "tests/fixtures/overlays.tsx": "",
 };
 const ALWAYS = ["scripts/qa/package-entries.test.mjs", "src/theme/theme.test.ts"];

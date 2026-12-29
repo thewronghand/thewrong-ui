@@ -41,7 +41,7 @@ function followFiles(test, files) {
 function isAbout(test, theme, files) {
   const paths = followFiles(test, files);
   if (!paths.some((path) => path.startsWith("tests/fixtures/"))) return true;
-  return paths.some((path) => hasWord(path, theme) || hasWord(files[path], theme) || files[path].includes("* as themes"));
+  return paths.some((path) => hasWord(path, theme) || hasWord(files[path], theme) || /\* as \w+ from "@\/themes"/.test(files[path]));
 }
 
 /**
