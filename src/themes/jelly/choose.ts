@@ -1,6 +1,6 @@
 import { LINE, PRIMARY, SURFACE, tint } from "./colors";
 import { edge, flecks, ui, type Fleck } from "./drops";
-import { eased, PRESS, SPRING, TIMES } from "./motion";
+import { alsoWatch, eased, PRESS, SPRING, TIMES } from "./motion";
 
 /** 골라 옮겨 가는 것: 내비게이션, 트리, 목록, 단계, 쪽 번호, 달력. 고르는 순간 짧게 눌렸다가 퍼진다. */
 
@@ -62,6 +62,7 @@ ${MONTH_CELL}:has(+ [aria-selected="true"]):dir(rtl) { box-shadow: -8px 0 ${BAND
 [aria-selected="true"] + ${MONTH_CELL} { border-start-start-radius: 0; border-end-start-radius: 0; }
 [data-ui="picker-month"][data-between]:theme { background: none; }`;
 
+const LEAVING = "jelly-shrink 130ms cubic-bezier(0.5, 0, 0.9, 0.5) forwards";
 export const CHOOSE_MOTION = `
 ${CHOICES}:theme { transition: --jelly-pop 0s, background-color 160ms, color 160ms; }
 ${CHOSEN_ONE}:theme { transition: --jelly-pop 760ms linear, background-color 160ms, color 160ms; }
@@ -87,6 +88,8 @@ ${LANDINGS}:is([data-status="current"], [data-current]):theme::after { --jelly-t
 [data-ui="carousel-indicator"]:theme::after { --jelly-tint: ${LINE}; ${flecks(DOT_DROPS, { travel: "var(--jelly-b)", x: "50%" })} }
 
 /* 찾아서 여는 목록도 메뉴처럼 자라 나온다. */
-${ui("suggestion-panel", "command-palette")}:theme { transform-origin: 50% 0; animation: ${TIMES.popY}, ui-fade-in 90ms ease-out; }
+${ui("suggestion-panel")}:theme { transform-origin: 50% 0; animation: ${TIMES.popY}, ui-fade-in 90ms ease-out; }
 ${ui("search-box-panel", "picker-panel")}:theme { transform-origin: 50% 0; animation: ${TIMES.unfold}, ui-fade-in 90ms ease-out; animation-composition: add, replace; }
-${ui("suggestion-panel", "command-palette")}[data-closing]:theme { animation: jelly-shrink 130ms cubic-bezier(0.5, 0, 0.9, 0.5) forwards; }`;
+${ui("suggestion-panel")}[data-closing]:theme { animation: ${LEAVING}; }
+${ui("command-palette")}:theme { transform-origin: 50% 0; ${alsoWatch(TIMES.popY, "ui-fade-in 90ms ease-out")} }
+${ui("command-palette")}[data-closing]:theme { ${alsoWatch(LEAVING)} }`;

@@ -39,7 +39,8 @@ export function arriving(items: readonly [selector: string, animation: string][]
 ${items.map(([selector]) => `${selector} { animation-delay: 0s; }`).join("\n")}
 }`;
 }
-export const LIVE = "animation: jelly-live 1ms 700ms both;";
+export const LIVE_ANIMATION = "jelly-live 1ms 700ms both";
+export const LIVE = `animation: ${LIVE_ANIMATION};`;
 
 export const FIELD_KEYFRAMES = "@keyframes jelly-live { from { --jelly-live: 0; } to { --jelly-live: 1; } }";
 
