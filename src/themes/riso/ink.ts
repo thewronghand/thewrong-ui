@@ -121,13 +121,13 @@ const register = (syntax: string, inherits: boolean, initial: string, names: rea
   names.map((name) => `@property --riso-${name} { syntax: "<${syntax}>"; inherits: ${inherits}; initial-value: ${initial}; }`);
 export const PROPERTIES = [
   // 자주 바뀌므로 안쪽으로 물려주지 않는다. 가상 요소는 `take`로 받는다.
-  ...register("number", false, "0", ["near", "full", "dry", "grown", "left", "right", "level", "sheet", "drift", "lagged", "down"]),
+  ...register("number", false, "0", ["near", "full", "dry", "grown", "left", "right", "level", "sheet", "drift", "scrolled", "lagged", "page", "down"]),
   ...register("length", false, "0px", ["lens", "from", "to", "from-late", "to-late", "gap"]),
   ...register("percentage", false, "0%", ["swing"]),
   ...register("length-percentage", false, "0px", ["reach"]),
   // 안쪽 요소나 브라우저가 그리는 슬라이더의 부품이 읽는다.
   // scrolled는 WebKit이 물려주지 않는 변수의 애니메이션을 자식에 알리지 않아 여기에 둔다(scroll.ts).
-  ...register("number", true, "0", ["stars", "lag", "lag-end", "scrolled"]),
+  ...register("number", true, "0", ["stars", "lag", "lag-end", "first", "next"]),
   ...register("length", true, "0px", ["shift"]),
   ...register("color", true, "#0000", ["face-blue", "face", "ink", ...COLORS.flatMap((name) => [name, `in-${name}`])]),
 ].join("\n");

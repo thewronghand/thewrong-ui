@@ -3,6 +3,7 @@ import { alsoWatch, any, cells, image, LAG, TILE, ui } from "./motion";
 /** 띄우는 것과 드러나는 것. 움직임을 줄이면 모두 다 켜진 모습으로 바로 나타난다. */
 
 const PANELS = any("menu", "select-panel", "suggestion-panel", "picker-panel", "search-box-panel", "popover");
+const OPENING = "dither-wipe 380ms linear backwards";
 const SHEETS = any("drawer", "bottom-sheet");
 /** 접힌 채 안에 든 아코디언은 고르지 않게 제 항목의 내용까지만 내려간다. */
 const OPENED = `:is(${ui("accordion-item")}[data-expanded] > * > * > ${ui("accordion-content")}, ${ui("collapsible")}[data-expanded] > ${ui("collapsible-content")})`;
@@ -29,7 +30,10 @@ const out = (time: string) => `animation: dither-fade-out ${time} step-end forwa
  * 앱 셸과 명령 팔레트의 백드롭은 옆의 패널이 끝나면 함께 지워지므로 그 패널보다 일찍 끝낸다.
  */
 const leave = (time: number) => `calc(${time}ms * var(--motion-scale) - 32ms)`;
-const POPS = any("tooltip", "info-tooltip-content", "chart-tooltip", "command-palette", "lightbox", "loading-overlay", "chat-scroll-button");
+const POPS = any("tooltip", "info-tooltip-content", "command-palette", "lightbox", "loading-overlay");
+/** 온 면에서 켜지는 것 가운데 그림자가 있는 것. 되풀이하는 마스크는 상자 밖에 그려지지 않아, 그림을 가로세로 석 장씩 이어 그림자까지 덮는다(도움말의 폭은 256px까지다). */
+const SHADED = any("chart-tooltip", "chat-scroll-button");
+const NINE = [0, 1, 2].flatMap((row) => [0, 1, 2].map((column) => `${cells(32 * column)} ${cells(32 * row)}`));
 /** 복사한 뒤의 체크와 크게 보는 그림에는 이름표가 없다. */
 const ICONS = `:is(${ui("lightbox")} img, ${ui("icon-button")} > svg.ui-motion-pop)`;
 
@@ -59,13 +63,16 @@ export const FLOAT_MOTION = `
   mask-size: var(--dither-z3), var(--dither-z1), var(--dither-z1), var(--dither-z2), var(--dither-z2); mask-composite: add, intersect, add, intersect, add;
 }
 /* 붙어 있는 쪽에서부터 켜지며 펼쳐지고, 닫으면 같은 쪽으로 성겨진다. 면 밖으로 두 칸 나간 그림자도 함께 켜진다. */
-${PANELS}:theme { --dither-full: calc(100% + ${cells(2)}); mask-clip: no-clip; opacity: 1 !important; scale: 1 !important; ${alsoWatch("dither-wipe 380ms linear backwards")} }
+${PANELS}:theme { --dither-full: calc(100% + ${cells(2)}); mask-clip: no-clip; opacity: 1 !important; scale: 1 !important; animation: ${OPENING}; }
+/* 이 둘은 안쪽의 것이 스크롤한다. 나머지는 스스로 스크롤해 바깥에서 잰다. */
+${any("select-panel", "popover")}:theme { ${alsoWatch(OPENING)} }
 ${ui("popover")}:theme { transform: none !important; }
 ${sides("top", "menu", "select-panel", "popover")}, ${ui("bottom-sheet")}:theme { --dither-wipe: ${image("up")}; --dither-at: 0 var(--dither-full); }
 ${sides("right", "menu", "popover")} { --dither-wipe: ${image("right")}; }
 ${sides("left", "menu", "popover")} { --dither-wipe: ${image("left")}; --dither-at: var(--dither-full) 0; }
 :is(${sides("right", "menu", "popover")}, ${sides("left", "menu", "popover")}, ${ui("drawer")}:theme) { --dither-z1: var(--dither-s1) var(--dither-full); --dither-z2: var(--dither-s2) var(--dither-full); --dither-z3: var(--dither-s3) var(--dither-full); }
-${any("menu", "select-panel")}[data-closing]:theme { ${alsoWatch("dither-unwipe 200ms linear forwards")} }
+${ui("menu")}[data-closing]:theme { animation: dither-unwipe 200ms linear forwards; }
+${ui("select-panel")}[data-closing]:theme { ${alsoWatch("dither-unwipe 200ms linear forwards")} }
 ${ui("popover")}[data-closing]:theme { ${alsoWatch(`dither-unwipe ${leave(150)} linear forwards`)} }
 /* 드로어와 시트는 붙은 쪽이 먼저 차되, 줄 맞춰 흐르지 않게 넓은 띠에서 뭉텅이로 켜진다. */
 ${ui("drawer")}:theme { --dither-wipe: ${image("drift-left")}; --dither-at: 100% 0; --dither-reach: calc(100% + ${cells(56)}); opacity: 1 !important; transform: none !important; animation: dither-drift 640ms linear ${LAG} backwards; }
@@ -82,6 +89,7 @@ ${ui("toast")}[data-closing]:theme { ${out("380ms")} }
 ${ui("action-toast")}:theme { opacity: 1 !important; transform: none !important; ${fade("620ms")} }
 ${ui("action-toast")}[data-closing]:theme { ${out("380ms")} }
 ${POPS}:theme, ${ICONS}:theme { ${fade("300ms")} }
+${SHADED}:theme { --dither-frame: none; mask: ${NINE.map((at) => `var(--dither-frame) ${at} / ${TILE} ${TILE} no-repeat no-clip`).join(", ")}; animation: dither-spread 300ms step-end; }
 ${ui("command-palette")}:theme { ${alsoWatch("dither-fade 300ms step-end")} }
 ${POPS}[data-closing]:theme { ${out("160ms")} }
 ${ui("chat-typing")}:theme, ${ui("speed-dial")}:theme .ui-motion-rise { ${fade("360ms")} animation-delay: var(--motion-delay, 0ms); animation-fill-mode: backwards; }

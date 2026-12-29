@@ -25,7 +25,9 @@ import { SegmentedControl } from "@/components/segmented-control";
 import { Select } from "@/components/select";
 import { Slider } from "@/components/slider";
 import { SpeedDial } from "@/components/speed-dial";
+import { SplitPane } from "@/components/split-pane";
 import { Switch } from "@/components/switch";
+import { Textarea } from "@/components/textarea";
 import { ThemeScope } from "@/components/theme-scope";
 import { toast, ToastProvider } from "@/components/toast";
 import { ToggleButton } from "@/components/toggle-button";
@@ -89,9 +91,17 @@ function Picks() {
   );
 }
 
+/** 여러 스크롤 영역. `?long=1`로 더한다. */
+const Long = () => (
+  <div style={{ width: 600 }}>
+    <Textarea aria-label="소개" defaultValue={"줄\n".repeat(60)} />
+    <div style={{ height: 160 }}><SplitPane panel={<div style={{ height: 2000 }} />} defaultPanelSize={200}><div style={{ height: 2000 }} /></SplitPane></div>
+  </div>
+);
 const body = <><p>본문</p><Button>안쪽</Button></>;
 createRoot(document.getElementById("root")!).render(
   <div data-ready="" className="bg-bg-page text-fg-default" style={{ minHeight: "100vh" }}>
+    {params.has("long") && <Long />}
     <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: 20, padding: 24 }}>
       <Button style={{ width: 320 }}>저장하기</Button>
       <Button variant="secondary">미루기</Button>

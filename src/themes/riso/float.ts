@@ -83,6 +83,8 @@ ${["shadow", "tag"].map((name) => `@keyframes riso-cast-${name} { 0% { border-im
  */
 const leave = (time: number) => `max(0ms, calc(${time}ms * var(--riso-pace) - 32ms))`;
 const bloomIn = `riso-bloom ${t(340)} linear backwards`;
+const popIn = [bloomIn, `riso-cast-shadow ${t(220)} linear ${t(240)} backwards`];
+const popOut = [`riso-fade ${t(230)} ease-in forwards`, `riso-uncast ${t(130)} linear forwards`];
 
 export const FLOAT_MOTION = `
 /* 컴포넌트의 커지거나 흐려지는 움직임은 쓰지 않는다. */
@@ -90,9 +92,12 @@ ${BLOOM}:theme { opacity: 1 !important; scale: 1 !important; }
 ${any("modal", "popover")}:theme { transform: none !important; }
 ${ui("modal")}:theme { inset: 0; margin: auto; height: fit-content; }
 ${COVERING}:theme { ${alsoWatch(bloomIn)} }
-${POP}:theme { ${alsoWatch(bloomIn, `riso-cast-shadow ${t(220)} linear ${t(240)} backwards`)} }
+${POP}:theme { animation: ${popIn.join(", ")}; }
+/* 이 둘은 안쪽의 것이 스크롤한다. 나머지는 스스로 스크롤해 바깥에서 잰다. */
+${any("select-panel", "popover")}:theme { ${alsoWatch(...popIn)} }
 ${BLOOM}:theme > ${INNER} { animation: riso-appear ${t(180)} ease-out ${t(200)} backwards; }
-${POP}${CLOSING}:theme { ${alsoWatch(`riso-fade ${t(230)} ease-in forwards`, `riso-uncast ${t(130)} linear forwards`)} }
+${POP}${CLOSING}:theme { animation: ${popOut.join(", ")}; }
+${ui("select-panel")}[data-closing]:theme { ${alsoWatch(...popOut)} }
 ${ui("modal")}${CLOSING}:theme { ${alsoWatch(`riso-fade ${leave(250)} ease-in forwards`)} }
 ${ui("command-palette")}${CLOSING}:theme { ${alsoWatch(`riso-fade ${t(230)} ease-in forwards`)} }
 ${ui("popover")}[data-closing]:theme { ${alsoWatch(`riso-fade ${leave(150)} ease-in forwards`, `riso-uncast ${leave(130)} linear forwards`)} }

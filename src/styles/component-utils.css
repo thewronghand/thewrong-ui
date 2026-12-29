@@ -287,6 +287,9 @@
     --scrollbar-thumb: ButtonText;
     --scrollbar-thumb-hover: Highlight;
   }
+  /* 페이지 전체의 막대는 <html>에 적은 테마의 토큰이 이겨 위의 색이 닿지 않는다. */
+  .ui-scrollbar::-webkit-scrollbar-thumb { background: ButtonText; }
+  .ui-scrollbar::-webkit-scrollbar-thumb:hover { background: Highlight; }
 }
 
 /* Firefox는 색과 얇기만 바꿀 수 있다. */
