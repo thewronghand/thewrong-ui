@@ -305,42 +305,72 @@ describe.each(["light", "dark"])("겹쳐 놓이는 것과 갈래 (%s)", (mode) =
     }
   }, { ...PARTS, reducedMotion }));
 
-  it.each(["reduce", "no-preference"])("커서를 올린 날짜, 달, 쪽 번호, 줄, 말풍선 안의 버튼도 글이 묻히지 않는다 (움직임: %s)", (reducedMotion) => withPage(async (page) => {
-    await page.getByRole("button", { name: "기간" }).click();
-    await slot(page, "picker-panel").waitFor();
-    await page.waitForTimeout(600);
-    const targets = [
-      ["사이 달", slot(page, "picker-panel").locator('[data-ui="picker-month"][data-between]').first()],
-      ["고르지 않은 달", slot(page, "picker-panel").locator('[data-ui="picker-month"]:not([data-between], [data-selected], [data-current])').first()],
-    ];
-    const check = async (name, target) => {
-      await target.hover();
-      await page.waitForTimeout(450);
-      const take = () => shoot(page, target, 0);
-      const shot = await take();
-      const color = await target.evaluate((node) => {
-        const texts = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
-        return getComputedStyle(texts.nextNode()?.parentElement ?? node).color;
-      });
-      return [name, readWorstContrast(shot, await shootWithoutText(page, take), undefined, (await toBytes(page, [color]))[0])];
+  /** 커서에 반응하는 것을 빠짐없이 찾아, 그 안의 글과 아이콘마다 커서를 올려 잰다. 자리를 손으로 고르면 고르지 않은 데서 묻힌다. */
+  it.each(["reduce", "no-preference"])("커서를 올린 글과 아이콘이 점에 묻히지 않는다 (움직임: %s)", async (reducedMotion) => {
+    const [low, seen] = [[], new Set()];
+    let reacting;
+    const check = async (page, where) => {
+      const spots = await page.evaluate((where) => {
+        const isReacting = (node) => { const { content, filter } = getComputedStyle(node, "::after"); return content !== "none" && filter.includes("feColorMatrix") && getComputedStyle(node).getPropertyValue("--riso-lens") !== "0px"; };
+        const found = new Map();
+        for (const node of document.querySelector(where).querySelectorAll("[data-ui]")) {
+          if (!isReacting(node) || node.matches(":disabled")) continue;
+          const kind = [...node.attributes].filter(({ name }) => /^data-(?!value|press$)|^aria-(selected|expanded|checked|pressed)$/.test(name)).map(({ name, value }) => `${name.replace("data-", "")}=${value}`).join(" ");
+          for (const leaf of [node, ...node.querySelectorAll("*")]) {
+            const text = [...leaf.childNodes].find((child) => child.nodeType === Node.TEXT_NODE && child.textContent.trim());
+            if (!text && leaf.localName !== "svg") continue;
+            const range = document.createRange();
+            range.selectNodeContents(text ?? leaf);
+            const { x, y, width, height } = (text ? range : leaf).getBoundingClientRect();
+            const top = document.elementFromPoint(x + width / 2, y + height / 2);
+            if (width < 4 || !leaf.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || !top || !node.contains(top)) continue;
+            const { color, fontSize } = getComputedStyle(leaf);
+            // 같은 갈래는 한 번만 잰다.
+            const key = [kind, leaf.closest("[data-ui]").dataset.ui, text ? "글" : "아이콘", color, fontSize].join(" | ");
+            if (found.has(key)) continue;
+            leaf.dataset.leaf = String(found.size);
+            found.set(key, { ui: node.dataset.ui, name: `${where} ${kind} ${text ? text.textContent.trim() : "아이콘"}`, isIcon: !text, x, y, width, height });
+          }
+        }
+        return [...found.values()];
+      }, where);
+      for (const [at, { ui, name, isIcon, x, y, width, height }] of spots.entries()) {
+        await page.mouse.move(x + width / 2, y + height / 2);
+        await page.evaluate(() => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); }));
+        const clip = { x: Math.floor(x), y: Math.floor(y), width: Math.ceil(width) + 1, height: Math.ceil(height) + 1 };
+        const take = async () => PNG.sync.read(await page.screenshot({ clip }));
+        const shot = await take();
+        const color = await page.evaluate((at) => { document.documentElement.setAttribute("data-bare", ""); return getComputedStyle(document.querySelector(`[data-leaf="${at}"]`)).color; }, at);
+        const bare = await take();
+        await page.evaluate(() => document.documentElement.removeAttribute("data-bare"));
+        const value = readWorstContrast(shot, bare, undefined, (await toBytes(page, [color]))[0]);
+        seen.add(ui);
+        if (value < (isIcon ? 3 : 3.6)) low.push([name, Number(value.toFixed(2))]);
+      }
+      await page.evaluate(() => { for (const node of document.querySelectorAll("[data-leaf]")) delete node.dataset.leaf; });
     };
-    const found = [];
-    for (const [name, target] of targets) found.push(await check(name, target));
-    await page.keyboard.press("Escape");
-    await slot(page, "picker-panel").waitFor({ state: "detached" });
-    const calendar = part(page, "달력");
-    for (const [name, target] of [
-      ["앞뒤 달 날짜", calendar.locator('[data-ui="picker-day"][data-outside]').first()],
-      ["이번 달 날짜", calendar.locator('[data-ui="picker-day"]:not([data-outside], [data-selected], [data-current])').nth(8)],
-      ["지금 자리", page.getByText("지금 자리")], ["다른 자리", page.getByText("다른 자리")],
-      ["쪽 번호", slot(page, "pagination-button").filter({ hasText: "2" })],
-      ["고르지 않은 칸", slot(page, "segmented-control-option").nth(1)], ["고른 칸", slot(page, "segmented-control-option").first()],
-      ["줄", page.getByText("줄", { exact: true })], ["고른 줄", page.getByText("고른 줄")],
-      ...(await page.locator('[data-hover^="말풍선"]').all()).map((target, at) => [`말풍선 안의 버튼 ${at + 1}`, target]),
-    ]) found.push(await check(name, target));
-    expect(found.length).toBe(19);
-    expect(found.filter(([, value]) => value < 3.6)).toEqual([]);
-  }, { query: `hover=1&mode=${mode}`, reducedMotion }), 40000);
+    const checkPanels = async (page) => {
+      await check(page, '[data-hovered="달력"]');
+      for (const [name, panel] of [["기간", '[data-ui="picker-panel"]'], ["차림", '[data-ui="menu"]'], ["과일", '[role="listbox"]'], ["도시", '[role="listbox"]'], ["종류", '[role="listbox"]'], ["명령", '[data-ui="command-palette"]'], ["더하기", '[data-ui="speed-dial"]']]) {
+        await (["과일", "도시", "종류"].includes(name) ? page.getByRole("combobox", { name }) : button(page, name)).click();
+        if (name === "도시") await page.keyboard.press("ArrowDown");
+        await page.locator(panel).first().waitFor();
+        await expect.poll(() => isDone(page.locator(panel).first())).toBe(true);
+        await check(page, panel);
+        await page.keyboard.press("Escape");
+        await page.mouse.move(1090, 1690);
+        if (name !== "더하기") await page.locator(panel).first().waitFor({ state: "detached" });
+      }
+      reacting = await page.evaluate(() => [...document.querySelector('style[data-of="riso"]').textContent.matchAll(/([^{}]*)\{[^{}]*circle at var\(--pointer-x[^{}]*--riso-dye/g)].flatMap(([, selector]) => [...selector.matchAll(/data-ui="([^"]+)"/g)].map(([, name]) => name)));
+    };
+    await Promise.all([(page) => check(page, '[data-hovered="화면"]'), (page) => check(page, '[data-hovered="말풍선"]'), checkPanels].map((run) => withPage(async (page) => {
+      await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; caret-color: transparent !important } [data-bare] * { -webkit-text-fill-color: transparent !important } [data-bare] svg { visibility: hidden !important }" });
+      await run(page);
+    }, { query: `hover=1&mode=${mode}`, reducedMotion, viewport: { width: 1100, height: 1700 } })));
+    expect(reacting.length).toBeGreaterThan(20);
+    expect(reacting.filter((name) => !seen.has(name)), "재지 못한 것").toEqual([]);
+    expect(low).toEqual([]);
+  }, 60000);
 
   it("끈 하나 고르기에서는 고른 칸도 꺼져 보인다", () => withPage(async (page) => {
     const picked = async (name) => face(await shoot(page, part(page, name).locator('[data-ui="segmented-control-option"]').first(), -4));

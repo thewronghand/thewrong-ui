@@ -1,4 +1,4 @@
-import { any, HOLD, ink, MEETING, NEAR_DOTS, NEAR_PLAIN, OVER, PLATE, t, ui } from "./ink";
+import { any, HOLD, ink, MEETING, NEAR_DOTS, NEAR_PLAIN, ON_DOTS, OVER, PLATE, t, ui } from "./ink";
 
 /** 커서 둘레에 점이 돋는 줄과 작은 것, 오가는 것, 줄과 표. 누를 때 번지지는 않는다. */
 
@@ -6,8 +6,10 @@ const ROWS = `:is(${any("menu-item", "select-option", "accordion-trigger", "side
 const BITS = `:is(${ui("chip")}[data-selectable], ${any("toggle-button", "tabs-tab", "segmented-control-option", "icon-button", "picker-day", "picker-month", "picker-navigation", "editable-text", "copyable-text", "pagination-button", "speed-dial-trigger", "speed-dial-action")})`;
 const NEARBY = `:is(${ROWS}, ${BITS})`;
 const ON = ':not(:disabled, [data-disabled], [aria-disabled="true"], [data-loading])';
-/** 고른 것은 이미 두 잉크가 겹쳐 있고, 강조색이나 위험색으로 채운 것은 면의 색이 짙다. 글이 점 위에 바로 놓이지 않으므로 따로 둔다. */
-const FREE = `:not([data-selected], [data-pressed], [data-current], input:checked + *, [data-appearance="filled"]:is([data-variant="primary"], [data-variant="danger"]), ${ui("speed-dial-trigger")})`;
+/** 강조색이나 위험색으로 채운 작은 것. 점이 면의 색과 겹쳐 짙어지므로 글자색을 그대로 둔다. */
+const DEEP = `:is(${ui("icon-button")}[data-appearance="filled"]:is([data-variant="primary"], [data-variant="danger"]), ${ui("speed-dial-trigger")})`;
+/** 점 위에 글이 바로 놓이지 않는 것. 고른 것은 이미 두 잉크가 겹쳐 있다. */
+const FREE = `:not([data-selected], [data-pressed], [data-current], input:checked + *, ${DEEP})`;
 
 const LIT = `:is(${ROWS}${ON}, ${BITS}${ON}${FREE}):hover:theme`;
 
@@ -26,12 +28,12 @@ ${ROWS}:theme { --riso-lens: 84px; }
 ${NEARBY}:theme::after { ${PLATE} ${NEAR_PLAIN} visibility: hidden; transition: visibility 0s ${t(240)}; }
 @media (hover: hover) {
   ${NEARBY}${ON}:hover:theme::after { visibility: visible; transition: none; }
-  /* 글이 점 위에 놓이므로, 점의 색 위에서 읽히는 색으로 바꾼다. 점은 종이와 섞지 않아야 그 색 그대로다. */
-  ${LIT} { --riso-near: 0.43; ${["subtle", "muted", "default"].map((name) => `--color-fg-${name}: var(--riso-on-pink);`).join(" ")} color: var(--riso-on-pink); }
-  ${ui("icon-button")}[data-appearance="filled"]:is([data-variant="primary"], [data-variant="danger"])${ON}:hover:theme, ${ui("speed-dial-trigger")}:hover:theme { --riso-near: 0.45; }
+  ${LIT} { --riso-near: 0.43; ${ON_DOTS} }
+  ${DEEP}${ON}:hover:theme { --riso-near: 0.45; }
 }
-/* 짙은 면에서는 점이 면의 색과 겹친다. */
-${ui("icon-button")}[data-appearance="filled"]:theme::after, ${ui("speed-dial-trigger")}:theme::after { ${OVER} }
+${DEEP}:theme::after { ${OVER} }
+/* 위험한 버튼의 빨강은 겹친 면 안에서도 화면의 모드를 따른다. */
+${ui("icon-button")}[data-variant="danger"]:theme { --riso-blend: var(--riso-blend-outside); }
 
 /* 지금 자리에는 위아래에서 온 분홍과 파랑이 겹친 줄이 선다. */
 ${NAV}:theme { border-radius: 0; }
@@ -77,4 +79,4 @@ ${ui("search-box")}:theme button { border-radius: 0; }`;
 export const LIST_INK = `${NEARBY}:theme::after { ${NEAR_DOTS} }`;
 /** 커서를 따라다니지 않고 온 줄에 고르게 찍힌다. 가운데에도 같은 크기로 찍히므로, 글과 아이콘이 묻히지 않게 점을 더 작게 한다. */
 export const LIST_STILL = `${NEARBY}:theme { --track-pointer: 0; --riso-lens: 9999px; }
-@media (hover: hover) { ${LIT} { --riso-near: 0.34; } }`;
+@media (hover: hover) { ${LIT} { --riso-near: 0.34; } ${DEEP}${ON}:hover:theme { --riso-near: 0.36; } }`;

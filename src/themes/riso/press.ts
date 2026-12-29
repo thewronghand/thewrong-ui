@@ -1,5 +1,5 @@
 import { cast } from "./float";
-import { any, EMPTY, HOLD, OVER, PLATE, PRESS_DOTS, PRESS_PLAIN, t, ui } from "./ink";
+import { any, EMPTY, HOLD, ON_DOTS, OVER, PLATE, PRESS_DOTS, PRESS_PLAIN, t, ui } from "./ink";
 
 /** 누르면 그 자리에서 점이 번지는 것: 버튼, 누르는 카드, 파일 칸. */
 
@@ -61,7 +61,7 @@ ${CARD}:theme { --riso-lens: 120px; transition: border-color ${t(200)}; }
 ${PRESSED}:theme { --track-pointer: 1; --riso-full: ${EMPTY}; transition: --riso-near ${t(260)} ease-out, --riso-full ${t(620)} cubic-bezier(.4,0,.6,1), border-color ${t(200)}; }
 ${PRESSED}:theme::after { ${PLATE} ${OVER} ${PRESS_PLAIN} visibility: hidden; transition: visibility 0s ${t(300)}; }
 ${FACED}${ON}:theme::after { inset: -1px; }
-${FILLED}${SOFT}:theme::after { mix-blend-mode: normal; }
+:is(${FILLED}${SOFT}, ${CARD}):theme::after { mix-blend-mode: normal; }
 ${RAISED}:theme { --track-pointer: -1; }
 ${PRESSED}${SHOWN}:theme::after { visibility: visible; transition: none; }
 @media (hover: hover) {
@@ -69,7 +69,7 @@ ${PRESSED}${SHOWN}:theme::after { visibility: visible; transition: none; }
   /* 옅은 바탕에서는 글이 분홍 점 위에 바로 놓인다. 점 위에서 읽히는 색으로 바꾼다. */
   :is(${FILLED}${SOFT}, ${LINED})${ON}:hover:theme { --riso-rest: var(--riso-on-pink); }
   ${ui("card")}:has(${COVER}:hover):theme, ${ui("file-input")}:hover:theme { --riso-near: 0.4; }
-  ${CARD}:hover:theme { border-color: var(--riso-blue); outline-color: var(--riso-blue); --color-primary-fg: var(--riso-text); --color-fg-muted: var(--riso-text); }
+  ${CARD}:hover:theme { border-color: var(--riso-blue); outline-color: var(--riso-blue); ${ON_DOTS} }
 }
 ${ui("card")}[data-selected]:hover:theme { border-color: var(--riso-over); outline-color: var(--riso-over); }
 /* 누르고 있는 동안에는 번진 채로 있다가, 떼면 빠진다. */
@@ -77,7 +77,7 @@ ${FACED}${ON}:active:theme, ${CARD}${HELD}:theme { --riso-full: var(--riso-most,
 ${CARD}:theme { --riso-most: 0.43; }
 ${FACED}:theme { --riso-most: 1; }
 ${ui("file-input")}:not([data-disabled], [data-invalid]):is(:hover, [data-dragging]):theme { border-color: var(--riso-over); }
-${ui("file-input")}[data-dragging]:theme { --riso-near: 0.55; --riso-lens: 900px; }
+${ui("file-input")}[data-dragging]:theme { --riso-near: 0.55; --riso-lens: 900px; ${ON_DOTS} }
 /* 옅은 면과 색이 같아 올린 것이 안 보이지 않게, 바탕에 파랑을 옅게 섞는다. */
 @media (hover: hover) { ${CLEAR}:hover:theme { background: color-mix(in srgb, var(--riso-blue) 14%, transparent); } }
 ${CLEAR}:active:theme { background: var(--color-bg-muted); }

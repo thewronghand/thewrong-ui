@@ -2,7 +2,9 @@ import { Heart } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
+import { Accordion } from "@/components/accordion";
 import { showActionToast } from "@/components/action-toast";
+import { Autocomplete } from "@/components/autocomplete";
 import { Badge } from "@/components/badge";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { Button } from "@/components/button";
@@ -10,8 +12,12 @@ import { Card } from "@/components/card";
 import { ChatMessage } from "@/components/chat";
 import { Checkbox } from "@/components/checkbox";
 import { Chip } from "@/components/chip";
+import { CommandPalette } from "@/components/command-palette";
+import { CopyableText } from "@/components/copyable-text";
 import { DatePickerBody } from "@/components/date-picker";
 import { Drawer } from "@/components/drawer";
+import { EditableText } from "@/components/editable-text";
+import { FileInput } from "@/components/file-input";
 import { IconButton } from "@/components/icon-button";
 import { InfoTooltip } from "@/components/info-tooltip";
 import { Input } from "@/components/input";
@@ -34,11 +40,13 @@ import { SplitPane } from "@/components/split-pane";
 import { Stepper } from "@/components/stepper";
 import { Switch } from "@/components/switch";
 import { Pagination, Table } from "@/components/table";
+import { Tabs } from "@/components/tabs";
 import { Textarea } from "@/components/textarea";
 import { ThemeScope } from "@/components/theme-scope";
 import { toast, ToastProvider } from "@/components/toast";
 import { ToggleButton } from "@/components/toggle-button";
 import { Tooltip } from "@/components/tooltip";
+import { TreeView } from "@/components/tree-view";
 import { TypingDots } from "@/components/typing-dots";
 import "@/styles/index.css";
 import { buildThemeCss, defineTheme, type ThemeInput } from "@/theme";
@@ -150,21 +158,34 @@ const Parts = () => (
     <div data-part="표" style={{ width: 480, height: 260, display: "flex" }}><Columns /></div>
   </div>
 );
-/** 커서를 올리면 글이 점 위에 놓이는 것. `?hover=1`이면 이것만 그린다. 읽을 글이 있는 요소에 `data-hover`를 붙인다. */
+/** 커서를 올리면 점이 돋는 것 전부와, 그 안의 글과 아이콘. 화면과 보낸 말풍선 안에 같은 것을 놓는다. `?hover=1`이면 이것만 그린다. */
+const HOVERED = (
+  <div style={{ display: "grid", gap: 10, width: 800, justifyItems: "start" }}>
+    {(["filled", "outlined", "transparent"] as const).map((appearance) => <div key={appearance} className="flex gap-2">{VARIANTS.map((variant) => <Button key={variant} appearance={appearance} variant={variant}>가방</Button>)}{VARIANTS.map((variant) => <IconButton key={variant} aria-label={variant} appearance={appearance} variant={variant}><Heart /></IconButton>)}</div>)}
+    <div className="flex gap-2">{(["neutral", "success", "warning", "error"] as const).map((color) => <Chip key={color} color={color} selected={false} onSelectedChange={nothing}>가방</Chip>)}<ToggleButton>굵게</ToggleButton><EditableText aria-label="제목" value="제목" onCommit={nothing} /><CopyableText value="A-1222" /><Pagination currentPage={1} totalPages={3} onPageChange={nothing} /></div>
+    <div className="flex gap-4">{(["outlined", "elevated", "filled"] as const).map((variant) => <Card key={variant} variant={variant} title="제목" description="설명" headerAction={<span>옆글</span>} footer={<span>바닥글</span>} style={{ width: 170 }} onClick={nothing}>본문</Card>)}<div style={{ width: 220 }}><FileInput label="파일" description="5MB까지" /></div></div>
+    <div className="flex gap-4">
+      <div style={{ width: 180 }}><Tabs aria-label="탭" items={PAIR.map((item) => ({ ...item, content: "" }))} /><SegmentedControl aria-label="크기" options={PAIR} value="a" onValueChange={nothing} /></div>
+      <div style={{ width: 180 }}><Accordion items={[{ value: "a", title: "언제 와요", content: "이틀" }]} /><List><ListItem description="설명" onClick={nothing}>줄</ListItem><ListItem isSelected onClick={nothing}>고른 줄</ListItem></List></div>
+      <div style={{ width: 180 }}><TreeView aria-label="폴더" defaultValue="c" defaultExpanded={["p"]} items={[{ value: "p", label: "사진", icon: <Heart />, children: [{ value: "c", label: "표지", icon: <Heart /> }] }]} /></div>
+      <div style={{ width: 180 }}><SideNav aria-label="메뉴" value="a" sections={[{ items: [{ value: "a", label: "지금 자리", icon: <Heart /> }, { value: "b", label: "다른 자리", icon: <Heart /> }] }]} /></div>
+    </div>
+  </div>
+);
 const Hovered = () => (
   <div style={{ display: "grid", gap: 20, padding: 24, justifyItems: "start" }}>
-    <ChatMessage side="sent"><span className="flex flex-wrap gap-2">{(["filled", "outlined"] as const).map((appearance) => VARIANTS.map((variant) => <Button key={appearance + variant} data-hover={`말풍선 ${appearance} ${variant}`} appearance={appearance} variant={variant}>가방</Button>))}</span></ChatMessage>
-    <div className="flex gap-10">
-      <div data-part="달력" style={{ width: 300 }}><DatePickerBody initialValue="2026-10-15" onApply={nothing} onClose={nothing} /></div>
-      <div className="grid content-start gap-5">
-        <MonthRangePicker value={{ from: { year: 2026, month: 2 }, to: { year: 2026, month: 5 } }} onValueChange={nothing}><Button>기간</Button></MonthRangePicker>
-        <SideNav aria-label="메뉴" value="a" sections={[{ items: [{ value: "a", label: "지금 자리" }, { value: "b", label: "다른 자리" }] }]} />
-        <Pagination currentPage={1} totalPages={3} onPageChange={nothing} />
-        <div className="flex gap-2">{(["filled", "outlined", "transparent"] as const).map((appearance) => VARIANTS.map((variant) => <IconButton key={appearance + variant} aria-label={`${appearance} ${variant}`} data-hover={`아이콘 ${appearance} ${variant}`} appearance={appearance} variant={variant}><Heart /></IconButton>))}</div>
-      </div>
+    <div data-hovered="화면">{HOVERED}</div>
+    <ChatMessage side="sent"><div data-hovered="말풍선">{HOVERED}</div></ChatMessage>
+    <div data-hovered="달력" style={{ width: 300 }}><DatePickerBody initialValue="2026-10-15" onApply={nothing} onClose={nothing} /></div>
+    <div className="flex gap-4">
+      <MonthRangePicker value={{ from: { year: 2026, month: 2 }, to: { year: 2026, month: 5 } }} onValueChange={nothing}><Button>기간</Button></MonthRangePicker>
+      <Menu trigger={<Button>차림</Button>} items={[{ label: "복사", icon: <Heart />, onSelect: nothing }, { label: "보내기", children: [{ label: "메일", onSelect: nothing }] }, { label: "지우기", icon: <Heart />, isDanger: true, onSelect: nothing }]} />
+      <Select aria-label="과일" options={PAIR} value="b" onValueChange={nothing} />
+      <SpeedDial isFixed={false} aria-label="더하기" icon={<Heart />} actions={[{ label: "사진", icon: <Heart />, onSelect: nothing }]} />
+      <Autocomplete aria-label="도시" options={PAIR} value="" onValueChange={nothing} />
+      <SearchBox fields={[{ key: "kind", label: "종류", type: "multiSelect", options: PAIR }]} values={{}} onSearch={nothing} />
+      <Opener name="명령">{(overlay) => <CommandPalette {...overlay} groups={[{ label: "갈 곳", items: [{ value: "a", label: "처음", description: "설명", icon: <Heart />, onSelect: nothing }, { value: "b", label: "둘째", description: "설명", icon: <Heart />, onSelect: nothing }] }]} />}</Opener>
     </div>
-    <SegmentedControl aria-label="크기" options={PAIR} value="a" onValueChange={nothing} />
-    <List><ListItem onClick={nothing}>줄</ListItem><ListItem isSelected onClick={nothing}>고른 줄</ListItem></List>
   </div>
 );
 const body = <><p>본문</p><Button>안쪽</Button>{params.has("tall") && <div style={{ height: 3000 }} />}</>;
