@@ -75,7 +75,8 @@ export function MonthGrid({ yearCount = 1, from, to = null, min, max, onSelect, 
             canPrev={!min || firstYear > min.year}
             canNext={!max || firstYear + yearCount - 1 < max.year}
           />
-          <div role="grid" aria-label={messages.yearTitle(year)} className={cn("grid gap-2", onReturn && "min-h-[268px] content-around")} onKeyDown={handleKeyDown}>
+          {/* 해가 바뀌면 새 칸이다. 같은 칸을 돌려쓰면 다른 해의 달로 넘어갈 때 고른 표시가 새로 고른 것처럼 움직인다. */}
+          <div key={year} role="grid" aria-label={messages.yearTitle(year)} className={cn("grid gap-2", onReturn && "min-h-[268px] content-around")} onKeyDown={handleKeyDown}>
             {ROWS.map((months) => (
               <div key={months[0]} role="row" className="grid grid-cols-4 gap-2">
                 {months.map((month) => {

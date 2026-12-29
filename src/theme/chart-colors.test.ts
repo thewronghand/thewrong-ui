@@ -4,7 +4,7 @@ import * as themes from "@/themes";
 
 import { CHART_COLORS, chartColors, colorDistance } from "./chart-colors";
 import { contrast } from "./color";
-import { generatedTokens } from "./declared-tokens";
+import { declaredTokens } from "./declared-tokens";
 import { BASE_COLORS, type ThemeToken } from "./tokens";
 
 const MODES = ["light", "dark"] as const;
@@ -26,7 +26,7 @@ describe("차트 색", () => {
 
   const palettes = MODES.flatMap((mode) => [
     [`default ${mode}`, paletteOf((name) => BASE_COLORS[mode][name as keyof typeof BASE_COLORS.light])] as const,
-    ...Object.entries(themes).map(([name, theme]) => [`${name} ${mode}`, paletteOf((token) => generatedTokens(theme, mode).get(token))] as const),
+    ...Object.entries(themes).map(([name, theme]) => [`${name} ${mode}`, paletteOf((token) => declaredTokens(theme, mode).get(token))] as const),
   ]);
   it.each(palettes)("%s: 이웃한 색이 색각 이상에서도 구분된다", (_, palette) => {
     const { normal, blind } = closest(palette);

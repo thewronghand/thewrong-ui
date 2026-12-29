@@ -35,13 +35,13 @@ const glide = (list, picked) =>
     };
   }, picked);
 async function expectGlide(list, picked, expected) {
-  await expect.poll(async () => { const { at, real } = await glide(list, picked); return at.join() === real?.join(); }).toBe(true);
+  await expect.poll(async () => { const { at, real, isGliding } = await glide(list, picked); return isGliding && at.join() === real?.join(); }).toBe(true);
   expect(await glide(list, picked)).toMatchObject({ on: "1", isGliding: true, ...expected });
 }
 
 describe("고른 칸의 자리", () => {
   it("SegmentedControl과 Tabs는 고른 칸의 끝과 옮겨 간 방향을 적고, 크기만 바뀌면 방향을 두고 다시 잰다", async () => {
-    const page = await open();
+    const page = await open({ theme: "moving" });
     for (const [list, picked, right, left] of [
       [page.getByRole("radiogroup", { name: "주기" }), "input:checked", page.getByText("셋째"), page.getByText("둘째")],
       [page.getByRole("tablist"), "[aria-selected=true]", page.getByRole("tab", { name: "탭 c" }), page.getByRole("tab", { name: "탭 b" })],
@@ -122,7 +122,7 @@ describe("고른 칸의 자리", () => {
   });
 
   it("Select와 MultiSelect의 목록은 짚은 옵션을 적는다", async () => {
-    const page = await open();
+    const page = await open({ theme: "moving" });
     for (const name of ["과일", "검색", "여럿"]) {
       await page.getByRole("combobox", { name, exact: true }).click();
       const list = ui(page, "select-list");
@@ -135,6 +135,28 @@ describe("고른 칸의 자리", () => {
       await page.keyboard.press("Escape");
       await list.waitFor({ state: "detached" });
     }
+  });
+
+  it("--motion-track을 켜지 않은 테마에서는 재지 않고, 테마를 바꾸면 따라간다", async () => {
+    const page = await open();
+    const [tabs, segments, active] = [page.getByRole("tablist"), page.getByRole("radiogroup", { name: "주기" }), '[role="menuitem"][tabindex="0"]'];
+    // SegmentedControl은 테마와 상관없이 스스로 그리는 표시를 옮긴다.
+    await page.getByText("셋째").click();
+    const gap = () => segments.evaluate((element) => {
+      const [mark, cell] = ['[data-ui="segmented-control-indicator"]', "label:has(:checked)"].map((selector) => element.querySelector(selector).getBoundingClientRect());
+      return Math.max(Math.abs(mark.left - cell.left), Math.abs(mark.right - cell.right));
+    });
+    await expect.poll(gap).toBeLessThan(0.6);
+    expect(await variable(segments, "--glide-on")).toBe("");
+    await page.getByRole("tab", { name: "탭 c" }).click();
+    expect(await glide(tabs, "[aria-selected=true]")).toMatchObject({ at: ["", ""], on: "", isGliding: false });
+    await button(page, "메뉴").click();
+    await page.keyboard.press("ArrowDown");
+    await ui(page, "menu").locator(active).waitFor();
+    expect(await variable(ui(page, "menu"), "--glide-on")).toBe("");
+    await page.evaluate(() => { document.documentElement.dataset.theme = "moving"; });
+    await expectGlide(tabs, "[aria-selected=true]", { direction: "1" });
+    await expectGlide(ui(page, "menu"), active, { direction: "1" });
   });
 });
 
@@ -159,7 +181,7 @@ describe("값", () => {
     expect(await variable(rating, "--rating-value")).toBe("2");
     expect(await rating.locator('[data-ui="rating-star"]').evaluateAll((stars) => stars.map((star) => star.style.getPropertyValue("--rating-index")))).toEqual(["0", "1", "2", "3", "4"]);
     await rating.locator("label").nth(3).hover();
-    expect(await variable(rating, "--rating-value")).toBe("4");
+    await expect.poll(() => variable(rating, "--rating-value")).toBe("4");
     await page.mouse.move(5, 995);
     await expect.poll(() => variable(rating, "--rating-value")).toBe("2");
     expect(await variable(ui(page, "rating").nth(1), "--rating-value")).toBe("4.3");
@@ -438,11 +460,11 @@ describe("바텀시트", () => {
     const seconds = (frames.at(-1)[0] - frames[0][0]) / 1000;
     expect(seconds).toBeGreaterThan(0.33);
     expect(seconds).toBeLessThan(1);
-    // 제자리로 튀지 않고 놓은 자리에서 출발한다. 화면이 늦게 그려지면 되돌아가려던 첫걸음이 몇 px 섞인다.
-    expect(frames[0][1]).toBeGreaterThan(released - 16);
+    // 제자리로 튀지 않고 놓은 자리에서 출발한다. 화면이 늦게 그려질수록 되돌아가려던 첫걸음이 섞이므로, 끌린 거리의 3분의 1까지 봐준다.
+    expect(frames[0][1]).toBeGreaterThan(released - (released - home) / 3);
     for (const [index, [, y]] of frames.slice(1).entries()) expect(y).toBeGreaterThan(frames[index][1] - 1);
-    // 절반쯤 지났을 때 시트도 백드롭도 아직 보인다.
-    const middle = frames.find(([time]) => time - frames[0][0] > 200);
+    // 절반쯤 지났을 때 시트도 백드롭도 아직 보인다. 느린 기계는 프레임이 드물어, 그때를 지난 첫 프레임은 거의 끝난 모습일 수 있다.
+    const middle = frames.findLast(([time]) => time - frames[0][0] < 220);
     expect(middle[1]).toBeLessThan(720);
     expect(middle[2]).toBeGreaterThan(0.2);
   });

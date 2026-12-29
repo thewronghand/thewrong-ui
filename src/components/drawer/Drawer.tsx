@@ -18,6 +18,7 @@ const DRAWER_FORM: OverlayForm = {
     body: slot("drawer-body"),
     footer: slot("drawer-footer"),
   },
+  splash: { of: "drawer", className: "top-0 right-0" },
   className: "inset-y-0 right-0",
   headerClassName: "border-b border-border-subtle",
   bodyClassName: "ui-scrollbar overflow-x-auto",

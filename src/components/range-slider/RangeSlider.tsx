@@ -1,7 +1,8 @@
-import { forwardRef, useRef, useState, type ComponentPropsWithoutRef, type CSSProperties, type PointerEvent } from "react";
+import { forwardRef, useImperativeHandle, useRef, useState, type ComponentPropsWithoutRef, type CSSProperties, type PointerEvent } from "react";
 
 import { slot } from "@/components/_shared/slot";
 import { useControllable } from "@/components/_shared/use-controllable";
+import { useOffscreen } from "@/components/_shared/use-offscreen";
 import { sliderPercent, sliderThumbWidth, sliderValueAt } from "@/components/slider/utils";
 import { cn } from "@/lib/utils";
 import { useMessages } from "@/locale/context";
@@ -71,6 +72,9 @@ export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
     ref,
   ) => {
     const messages = useMessages();
+    const rootRef = useRef<HTMLDivElement>(null);
+    useImperativeHandle(ref, () => rootRef.current!, []);
+    useOffscreen(rootRef);
     const [rawValue, setValue] = useControllable<RangeValue>(value, defaultValue ?? [min, max], onValueChange);
     const current = normalizeRange(rawValue, { min, max, step });
     const latestRef = useRef(current);
@@ -124,7 +128,7 @@ export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
         {...slot("range-slider", { disabled, dragging: isDragging })}
         role="group"
         {...props}
-        ref={ref}
+        ref={rootRef}
         onPointerDown={handlePointerDown}
         data-disabled={disabled || undefined}
         data-by-pointer={isByPointer || undefined}

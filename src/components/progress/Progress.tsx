@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 
 import { slot } from "@/components/_shared/slot";
+import { useOffscreen } from "@/components/_shared/use-offscreen";
 import { cn } from "@/lib/utils";
 import type { ProgressProps, ProgressSize } from "./types";
 
@@ -17,6 +18,7 @@ const PAUSE_MS = 600;
 
 /**
  * 멈춰 있던 값이 다시 늘면 출발한 자리와 `data-resumed`를 적는다. 테마가 다시 흐르기 시작하는 움직임을 여기에 건다.
+ * `jelly`만 쓰는 연출이라 공개 이름으로 적어 두지 않았다.
  * a와 b를 번갈아 붙여야 두 번째부터도 애니메이션이 처음부터 돈다.
  */
 function useResumed(value: number | undefined) {
@@ -59,6 +61,7 @@ export function Progress({
   const clamped =
     value === undefined ? undefined : Math.min(100, Math.max(0, value));
   const ref = useResumed(clamped);
+  useOffscreen(ref);
 
   return (
     <div

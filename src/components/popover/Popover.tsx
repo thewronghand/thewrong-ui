@@ -25,8 +25,9 @@ import { motion, AnimatePresence, useIsPresent } from "motion/react";
 
 import { FloatingPortal } from "@/components/_shared/floating-portal";
 import { useThemedMotion } from "@/components/_shared/themed-motion";
-import { sideOf } from "@/components/_shared/side";
+import { openerPosition, sideOf } from "@/components/_shared/side";
 import { slot } from "@/components/_shared/slot";
+import { Splash } from "@/components/_shared/splash";
 import { Button } from "@/components/button";
 import { UnstyledButton } from "@/components/unstyled-button";
 import { cn } from "@/lib/utils";
@@ -158,6 +159,7 @@ export function Popover({
       offset(8),
       flip({ fallbackAxisSideDirection: "start" }),
       shift({ padding: 8 }),
+      openerPosition,
     ],
   });
 
@@ -218,6 +220,7 @@ export function Popover({
               {...getFloatingProps()}
               className="z-floating"
             >
+              <Splash of="popover" side={sideOf(context.placement)} panel={refs.floating} isShown={isOpen} className="absolute -z-10" />
               <PopoverCard side={sideOf(context.placement)} className={className}>
                 {typeof content === "function" ? content(close) : content}
               </PopoverCard>

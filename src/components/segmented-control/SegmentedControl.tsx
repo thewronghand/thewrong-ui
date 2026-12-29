@@ -1,11 +1,4 @@
-import {
-  useCallback,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-} from "react";
+import { useId, useRef, type KeyboardEvent } from "react";
 
 import { slot } from "@/components/_shared/slot";
 import { useGlide } from "@/components/_shared/use-glide";
@@ -51,63 +44,12 @@ export function SegmentedControl<V extends string>({
   const groupName = name ?? generatedName;
 
   const labelRefs = useRef(new Map<V, HTMLLabelElement>());
-  const glideRef = useGlide("x", () => labelRefs.current.get(value));
-  const observerRef = useRef<ResizeObserver | null>(null);
-  const [indicator, setIndicator] = useState<{
-    left: number;
-    width: number;
-    // 첫 측정(마운트 직후 커밋)에는 transition을 꺼서 인디케이터가 width
-    // 0에서 날아오는 모습이 보이지 않게 한다. state에 담아야 그 첫 커밋의
-    // 렌더 결과물(className)에 실제로 반영된다 — ref는 리렌더를 트리거하지
-    // 않으므로 첫 setIndicator가 유발하는 바로 그 리렌더 시점에는 이미 값이
-    // 갱신돼 있어 무의미하다.
-    animate: boolean;
-  } | null>(null);
-
-  const measure = useCallback(() => {
-    const selectedLabel = labelRefs.current.get(value);
-    if (!selectedLabel) {
-      setIndicator(null);
-      return;
-    }
-    setIndicator((previous) => ({
-      left: selectedLabel.offsetLeft,
-      width: selectedLabel.offsetWidth,
-      animate: previous !== null,
-    }));
-  }, [value]);
-
-  useLayoutEffect(() => {
-    measure();
-  }, [measure]);
-
-  useLayoutEffect(() => {
-    if (typeof ResizeObserver === "undefined") return;
-
-    const observer = new ResizeObserver(measure);
-    observerRef.current = observer;
-    labelRefs.current.forEach((label) => observer.observe(label));
-
-    return () => {
-      observer.disconnect();
-      observerRef.current = null;
-    };
-  }, [measure]);
-
-  const setLabelRef = useCallback(
-    (optionValue: V) => (label: HTMLLabelElement | null) => {
-      const previous = labelRefs.current.get(optionValue);
-      if (previous) observerRef.current?.unobserve(previous);
-
-      if (label) {
-        labelRefs.current.set(optionValue, label);
-        observerRef.current?.observe(label);
-      } else {
-        labelRefs.current.delete(optionValue);
-      }
-    },
-    [],
-  );
+  const indicatorRef = useRef<HTMLSpanElement>(null);
+  const glideRef = useGlide("x", () => labelRefs.current.get(value), { mark: indicatorRef });
+  const setLabelRef = (optionValue: V) => (label: HTMLLabelElement | null) => {
+    if (label) labelRefs.current.set(optionValue, label);
+    else labelRefs.current.delete(optionValue);
+  };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     const offset =
@@ -152,17 +94,12 @@ export function SegmentedControl<V extends string>({
     >
       <span
         {...slot("segmented-control-indicator")}
+        ref={indicatorRef}
         aria-hidden="true"
         data-segmented-control-indicator
-        className={cn(
-          "pointer-events-none absolute top-1 bottom-1 left-0 rounded-control-small bg-bg-subtle transition-[transform,width] duration-control ease-out motion-reduce:transition-none",
-          !indicator?.animate && "transition-none",
-          !indicator && "hidden",
-        )}
-        style={{
-          transform: `translateX(${indicator?.left ?? 0}px)`,
-          width: `${indicator?.width ?? 0}px`,
-        }}
+        className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-control-small bg-bg-subtle transition-[transform,width] duration-control ease-out motion-reduce:transition-none"
+        // 자리와 폭은 useGlide가 적는다.
+        style={{ display: "none" }}
       />
       {options.map((option) => {
         const checked = option.value === value;

@@ -29,6 +29,7 @@ const glide = (start: string) => ({ base: { "::after": mark(start) }, gliding: {
 /** 고른 칸을 따라다니는 표시와 닫히는 애니메이션이 있는 테마. 기본 테마에는 둘 다 없다. */
 const moving = defineTheme({
   name: "moving",
+  tokens: { "--motion-track": "1" },
   components: {
     "tabs-list": glide("left"),
     menu: glide("top"),
@@ -42,7 +43,7 @@ const moving = defineTheme({
 const FADE = { base: { transition: "opacity 400ms linear" }, closing: { opacity: "0", "::after": { content: '""', ...LEAVE } } };
 const fading = defineTheme({
   name: "fading",
-  components: { "select-panel": FADE, tooltip: FADE, progress: { "resumed:a": LEAVE } },
+  components: { "select-panel": FADE, tooltip: FADE, progress: { base: LEAVE } },
 });
 
 /** 소비자의 style이 남는지 본다. */

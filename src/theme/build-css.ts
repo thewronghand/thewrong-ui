@@ -1,5 +1,6 @@
 import { findContrastProblems, type ContrastProblem } from "./contrast";
 import { contrast, normalizeHex } from "./color";
+import { scopeCss } from "./custom-css";
 import { declaredTokens, valueFor } from "./declared-tokens";
 import {
   parseSelector,
@@ -192,6 +193,18 @@ export interface ThemeCss {
 const toBlock = (selector: string, declared: ReadonlyMap<string, string>) =>
   `${selector} {\n${[...declared].map(([name, value]) => `  ${name}: ${value};`).join("\n")}\n}`;
 
+/** 앱이 `:root`에서 조절하는 토큰. 테마가 불러온 순서와 상관없이 지도록 특이도 없이 선언한다. */
+const APP_TOKENS = ["--splash-drops"];
+
+/** 테마의 토큰 선언. 앱이 조절하는 토큰은 따로 떼어 낸다. */
+function tokenBlocks(selector: string, declared: ReadonlyMap<string, string>): string[] {
+  const own = new Map([...declared].filter(([name]) => !APP_TOKENS.includes(name)));
+  const adjustable = new Map([...declared].filter(([name]) => APP_TOKENS.includes(name)));
+  // 모드만 바꾼 안쪽에서 다시 선언하면 `ThemeScope`에 적은 값이 거기서 풀린다.
+  const outer = selector.split(",\n").filter((part) => !part.startsWith(".light")).join(", ");
+  return [...(own.size > 0 ? [toBlock(selector, own)] : []), ...(adjustable.size > 0 ? [toBlock(`:where(${outer})`, adjustable)] : [])];
+}
+
 function radiusRules(radius: ThemeInput["radius"], scopes: ThemeScopes["rules"]): string[] {
   return [
     ...(radius !== undefined ? componentRules(FIXED_RADIUS_SLOTS, scopes) : []),
@@ -207,7 +220,7 @@ export function buildThemeCss(theme: Theme): ThemeCss {
   for (const mode of MODES) {
     const declared = declaredTokens(theme, mode);
     problems.push(...findContrastProblems(mode, declared));
-    if (declared.size > 0) parts.push(toBlock(scopes.tokens[mode], declared));
+    parts.push(...tokenBlocks(scopes.tokens[mode], declared));
   }
   const added = variantComponents(theme.variants ?? {});
   problems.push(...findRuleProblems(added), ...findRuleProblems(theme.components ?? {}));
@@ -221,13 +234,14 @@ export function buildThemeCss(theme: Theme): ThemeCss {
     ...iconRules({ ...theme.icons, ...theme.appIcons }, scopes),
   ];
   if (rules.length > 0) parts.push(rules.join("\n"));
+  if (theme.css !== undefined) parts.push(scopeCss(theme.css, scopes.rules.light));
 
   for (const { when, radius, text, tokens, components = {} } of theme.conditions ?? []) {
     const inner: string[] = [];
     for (const mode of MODES) {
       const own = declaredTokens({ radius, text, tokens }, mode);
       if (own.size === 0) continue;
-      inner.push(toBlock(scopes.tokens[mode], own));
+      inner.push(...tokenBlocks(scopes.tokens[mode], own));
       const known = new Set(findContrastProblems(mode, declaredTokens(theme, mode)).map(describeContrastProblem));
       problems.push(
         ...findContrastProblems(mode, new Map([...declaredTokens(theme, mode), ...own])).filter((problem) => !known.has(describeContrastProblem(problem))),

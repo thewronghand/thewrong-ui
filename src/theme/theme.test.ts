@@ -239,6 +239,55 @@ describe("이어받기", () => {
     expect(theme.tokens).toEqual({ "--color-border-default": "#777777" });
     expect(tokenBlocks(css({ extends: base, accent: "#16a34a" }))[0]).toContain("--color-primary: #16a34a;");
   });
+
+  it("중립색을 다시 정해 툴팁의 바탕이 새로 만들어지면 원본의 글자색도 버리고, 바탕을 직접 적으면 남긴다", () => {
+    const pale = defineTheme({ name: "pale", tokens: { "--color-bg-tooltip": "#fde2e8", "--color-fg-tooltip": "#4b1c29" } });
+    expect(defineTheme({ extends: pale, neutral: "#7a8b99" }).tokens).toEqual({});
+    expect(defineTheme({ extends: pale, neutral: "#7a8b99", tokens: { "--color-bg-tooltip": "#fff8e0" } }).tokens)
+      .toEqual({ "--color-bg-tooltip": "#fff8e0", "--color-fg-tooltip": "#4b1c29" });
+  });
+});
+
+describe("직접 쓰는 CSS", () => {
+  const own = (text: string, name?: string) => css({ name, accent: "#2563eb", css: text });
+
+  it(":theme을 테마의 범위로 바꾸고, 다른 규칙과 같은 범위를 쓴다", () => {
+    const output = buildThemeCss(
+      defineTheme({ name: "acme", components: { stack: { base: { gap: "1px" } } }, css: '[data-ui="slider"]:theme::-moz-range-track, :theme > svg { color: red; }' }),
+    ).css;
+    const scope = output.match(/\[data-ui="stack"\](:where\(.+\)) \{/)![1];
+    expect(output).toContain(`[data-ui="slider"]${scope}::-moz-range-track, ${scope} > svg { color: red; }`);
+    expect(own("a:theme:hover { color: red; }")).toContain("a:where(*):hover { color: red; }");
+  });
+
+  it("이름만 등록하는 규칙과 조건은 그대로 두고, 문자열과 주석 안의 괄호에 속지 않는다", () => {
+    const text = `
+      /* } { */
+      @property --acme-a { syntax: "<number>"; inherits: true; initial-value: 0; }
+      @media (min-width: 1px) { @supports (scale: 1) { @keyframes acme-b { 50% { scale: 2; } } a:is(b, [title="{,}"]):theme { content: "}"; } } }`;
+    expect(own(text, "acme")).toContain('a:is(b, [title="{,}"]):where(');
+    expect(own(text, "acme")).not.toContain("} {");
+  });
+
+  it.each([
+    ["a { color: red; }", '"a"'],
+    ["a:theme, b { color: red; }", '"b"'],
+    ["@media print { a:theme { color: red; } :root { color: red; } }", '":root"'],
+    ["a:themed { color: red; }", '"a:themed"'],
+    ["@font-face { font-family: x; }", "@font-face"],
+    ["@import 'x.css';", "@import"],
+    ["a:theme { color: red;", "닫는 }"],
+  ])("테마 밖으로 새거나 읽을 수 없는 규칙은 오류다: %s", (text, message) => {
+    expect(() => defineTheme({ name: "acme", css: text })).toThrow(message);
+  });
+
+  it("이어받으면 받은 CSS 뒤에 붙고, 범위는 새 테마의 것이다", () => {
+    const base = defineTheme({ name: "base", css: "a:theme { color: red; }" });
+    const output = css({ name: "acme", extends: base, css: "a:theme { color: blue; }" });
+    expect(output.indexOf("color: red")).toBeGreaterThan(-1);
+    expect(output.indexOf("color: blue")).toBeGreaterThan(output.indexOf("color: red"));
+    expect(output).not.toContain('data-theme="base"');
+  });
 });
 
 describe("글자, 움직임, 조건", () => {

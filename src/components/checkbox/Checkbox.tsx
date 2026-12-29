@@ -49,7 +49,7 @@ const CheckboxInternal = forwardRef<
           {...restProps}
         />
         <span
-          {...slot("checkbox", { variant })}
+          {...slot("checkbox", { variant, color: baseColor })}
           className={cn(
             variantClasses,
             "peer-checked:[&_svg]:scale-100 peer-disabled:cursor-not-allowed peer-disabled:opacity-40 peer-focus-visible:ring-2 peer-focus-visible:ring-focus-primary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-bg-surface",

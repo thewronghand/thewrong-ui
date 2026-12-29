@@ -17,6 +17,7 @@ export const BOTTOM_SHEET_FORM: OverlayForm = {
     footer: slot("bottom-sheet-footer"),
   },
   handle: slot("bottom-sheet-handle"),
+  splash: { of: "bottom-sheet", className: "-bottom-8 inset-x-0 mx-auto" },
   // 화면 바닥보다 32px 아래까지 이어 둔다. 스프링이나 드래그로 살짝 들려도 바닥에 백드롭이 비치지 않는다.
   className:
     "-bottom-8 left-0 right-0 mx-auto max-h-[88vh] w-full max-w-[640px] rounded-t-sheet pb-[calc(2rem+env(safe-area-inset-bottom))] shadow-overlay",

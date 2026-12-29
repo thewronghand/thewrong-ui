@@ -9,6 +9,13 @@ export const hasStatus = (option: SelectOption): boolean =>
   option.status != null && option.status !== false;
 
 /**
+ * 짚었을 때 짚은 것으로 보일 옵션. 비활성 옵션은 보이지 않지만, 액션이 있으면 키보드로 도달하므로 보여야 한다.
+ * 액션을 실행한 뒤 status로 바뀐 옵션도(권장 흐름) 짚여 있는 동안 표시를 유지한다.
+ */
+export const showsActive = (option: SelectOption): boolean =>
+  !option.disabled || hasRunnableAction(option) || hasStatus(option);
+
+/**
  * 키보드 탐색에서 건너뛸 인덱스 — 비활성이면서 실행 가능한 액션도 없는 옵션.
  * useListNavigation에 배열로 넘긴다(함수형 disabledIndices는 @floating-ui/react 0.27.9+ 전용).
  */

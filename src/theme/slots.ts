@@ -139,7 +139,7 @@ export const SLOTS = {
   "chat-typing": { of: "chat" },
   "chat-scroll-button": { of: "chat" },
 
-  checkbox: { of: "checkbox", values: { variant: ["circle", "line", "lineTransparent"] }, control: "sibling" },
+  checkbox: { of: "checkbox", values: { variant: ["circle", "line", "lineTransparent"], color: ["primary", "secondary", "neutral"] }, control: "sibling" },
   "checkbox-label": { of: "checkbox" },
   "checkbox-group": { of: "checkbox-group", values: { orientation: ORIENTATIONS } },
   "checkbox-group-label": { of: "checkbox-group" },
@@ -266,7 +266,7 @@ export const SLOTS = {
 
   popover: { of: "popover", values: { side: SIDES }, states: ["closing"] },
 
-  progress: { of: "progress", values: { size: ["small", "medium"], resumed: ["a", "b"] }, states: ["indeterminate"], direct: ["resumed"] },
+  progress: { of: "progress", values: { size: ["small", "medium"] }, states: ["indeterminate"] },
   "progress-bar": { of: "progress" },
 
   "radio-group": { of: "radio" },
@@ -319,6 +319,12 @@ export const SLOTS = {
   "speed-dial": { of: "speed-dial" },
   "speed-dial-trigger": { of: "speed-dial", states: ["open"] },
   "speed-dial-action": { of: "speed-dial" },
+
+  splash: {
+    of: "theme-scope",
+    values: { of: ["menu", "select-panel", "popover", "modal", "drawer", "bottom-sheet", "toast"], side: SIDES, type: TOAST_TYPES },
+    direct: ["side", "type"],
+  },
 
   "split-pane": { of: "split-pane", values: { orientation: ORIENTATIONS } },
   "split-pane-panel": { of: "split-pane" },

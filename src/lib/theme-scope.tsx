@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode, type RefObject } from "react";
+import { createContext, useContext, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 
 export interface ThemeScopeValue {
   theme?: string;
@@ -15,9 +15,17 @@ export const ThemeScopeContext = createContext<ThemeScopeValue | null>(null);
  */
 export function ThemedPortalContent({ children }: { children: ReactNode }) {
   const scope = useContext(ThemeScopeContext);
+  const ref = useRef<HTMLDivElement>(null);
+  // 앱이 `ThemeScope`에 직접 적은 방울의 양은 테마가 모르므로 옮겨 적는다.
+  useLayoutEffect(() => {
+    const outer = scope?.element.current;
+    if (!outer || !ref.current) return;
+    const drops = getComputedStyle(outer).getPropertyValue("--splash-drops");
+    if (getComputedStyle(ref.current).getPropertyValue("--splash-drops") !== drops) ref.current.style.setProperty("--splash-drops", drops);
+  });
   if (!scope) return children;
   return (
-    <div data-theme={scope.theme} className={[scope.mode, "text-fg-default font-body-default"].filter(Boolean).join(" ")} style={{ display: "contents" }}>
+    <div ref={ref} data-theme={scope.theme} className={[scope.mode, "text-fg-default font-body-default"].filter(Boolean).join(" ")} style={{ display: "contents" }}>
       {children}
     </div>
   );

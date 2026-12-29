@@ -1,0 +1,92 @@
+import { LINE, PRIMARY, SURFACE, tint } from "./colors";
+import { edge, flecks, ui, type Fleck } from "./drops";
+import { eased, PRESS, SPRING, TIMES } from "./motion";
+
+/** 골라 옮겨 가는 것: 내비게이션, 트리, 목록, 단계, 쪽 번호, 달력. 고르는 순간 짧게 눌렸다가 퍼진다. */
+
+const ROWS = ui("side-nav-item", "tree-view-item", "list-item");
+/** 고르면 `--jelly-pop`이 0에서 1로 흐르는 것과, 고른 상태. */
+const CHOICES = `:where(${ROWS}, ${ui("stepper-marker", "pagination-button", "picker-day-marker", "picker-month")})`;
+const CHOSEN_ONE = `:where([data-ui="side-nav-item"][data-current], ${ui("tree-view-item", "list-item", "picker-day-marker", "picker-month")}[data-selected], [data-ui="stepper-marker"]:is([data-status="current"], [data-status="completed"]), [data-ui="pagination-button"][data-current])`;
+const PRESSABLE = `:is([data-ui="side-nav-item"], [data-ui="tree-view-item"], [data-ui="list-item"][data-interactive]):not([data-disabled])`;
+const PRESSED = `:is(${ui("side-nav-item", "tree-view-item")}:not([data-disabled]):active, [data-ui="list-item"]:has(> :is(a, button):active))`;
+const TILES = `:is(${ui("pagination-button", "picker-navigation")}:enabled, ${ui("picker-day", "picker-month")}:not([data-disabled]))`;
+const DAY = `[data-ui="picker-day"]`;
+const MONTH_CELL = `[role="gridcell"][aria-selected="true"]:has(> [data-ui="picker-month"]:theme)`;
+const BAND = tint(PRIMARY, 34, SURFACE);
+
+const LANDINGS = ui("stepper-marker", "carousel-indicator");
+const DAY_DROPS: Fleck[] = [
+  [6, edge(-1, 4), 8, -13, 2.8],
+  [12, edge(-1, 10), 14, -4, 1.8],
+  [-8, edge(-1, 4), -9, -11, 2.2],
+  [-10, edge(1, -4), -9, 9, 2, true],
+  [8, edge(1, -4), 7, 12, 2.4, true],
+];
+/** 가운데에서 잰다. */
+const STEP_DROPS: Fleck[] = [
+  [8, -9, 9, -13, 2.9],
+  [12, -2, 14, -4, 1.9],
+  [-9, -8, -10, -11, 2.3],
+  [-9, 9, -9, 10, 2, true],
+  [9, 9, 8, 12, 2.4, true],
+];
+const DOT_DROPS: Fleck[] = [
+  [4, -2, 7, -9, 2.6],
+  [-5, -2, -7, -8, 1.9],
+  [6, 2, 9, 6, 1.7, true],
+  [-4, 2, -6, 8, 1.9, true],
+];
+
+export const CHOOSE = `
+${CHOICES}:theme { --jelly-pop: 0; --jelly-soft: 0.13; --jelly-wobble: calc(sin(var(--jelly-pop) * 17) * pow(1 - var(--jelly-pop), 2)); scale: calc(1 + 0.4 * var(--jelly-soft) * var(--jelly-wobble)) calc(1 - var(--jelly-soft) * var(--jelly-wobble)); }
+${CHOSEN_ONE}:theme { --jelly-pop: 1; }
+/* 폭이 넓은 줄은 같은 비율로 늘리면 카드를 넘는다. */
+${ROWS}:theme { scale: calc(1 + 0.008 * var(--jelly-wobble)) calc(1 - 0.12 * var(--jelly-wobble)); }
+[data-ui="list"][data-divided]:theme > [data-ui="list-item"] { scale: 1; }
+:is([data-ui="stepper-marker"], [data-ui="picker-day-marker"]):theme { --jelly-soft: 0.24; }
+
+/* 지나온 길은 분홍으로 잇는다. */
+[data-ui="stepper-step"][data-status="completed"]:theme > span[aria-hidden]:last-child { background: ${PRIMARY}; }
+
+/* 기간은 띠와 양 끝이 한 덩어리가 되게 같은 높이로 잇고, 줄이 바뀌는 자리에서 둥글린다. */
+${DAY}:theme > span[aria-hidden]:not([data-ui]) { background: ${BAND}; }
+[role="gridcell"]:first-child > ${DAY}:theme > span[aria-hidden]:not([data-ui]) { border-start-start-radius: 12px; border-end-start-radius: 12px; }
+[role="gridcell"]:last-child > ${DAY}:theme > span[aria-hidden]:not([data-ui]) { border-start-end-radius: 12px; border-end-end-radius: 12px; }
+${DAY}[data-outside]:theme > span[aria-hidden]:not([data-ui]) { background: ${tint(PRIMARY, 16, SURFACE)}; }
+@media (hover: hover) { ${DAY}[data-between]:not([data-disabled]):hover:theme > [data-ui="picker-day-marker"] { background: ${tint(PRIMARY, 60, SURFACE)}; } }
+/* 달은 칸 사이가 떨어져 있어, 칸이 사이를 메우고 이어지지 않는 쪽만 둥글린다. */
+${MONTH_CELL} { background: ${BAND}; border-radius: 13px; }
+${MONTH_CELL}:has(+ [aria-selected="true"]) { border-start-end-radius: 0; border-end-end-radius: 0; box-shadow: 8px 0 ${BAND}; }
+${MONTH_CELL}:has(+ [aria-selected="true"]):dir(rtl) { box-shadow: -8px 0 ${BAND}; }
+[aria-selected="true"] + ${MONTH_CELL} { border-start-start-radius: 0; border-end-start-radius: 0; }
+[data-ui="picker-month"][data-between]:theme { background: none; }`;
+
+export const CHOOSE_MOTION = `
+${CHOICES}:theme { transition: --jelly-pop 0s, background-color 160ms, color 160ms; }
+${CHOSEN_ONE}:theme { transition: --jelly-pop 760ms linear, background-color 160ms, color 160ms; }
+${PRESSABLE}:theme { transform: scale(1); transition: --jelly-pop 0s, transform ${SPRING}, background-color 160ms, color 160ms; }
+:is([data-ui="side-nav-item"][data-current], ${PRESSABLE}[data-selected]):theme { transition: --jelly-pop 760ms linear, transform ${SPRING}, background-color 160ms, color 160ms; }
+/* 목록의 줄은 안쪽 버튼이 눌릴 때만 눌린다. 줄 끝에 둔 메뉴를 누를 때는 가만히 있는다. */
+${PRESSED}:theme { transform: scale(0.99, 0.93); transition: --jelly-pop 0s, transform ${PRESS}; }
+${TILES}:theme { transform: scale(1); transition: --jelly-pop 0s, transform ${SPRING}, background-color 160ms, color 160ms; }
+[data-ui="pagination-button"][data-current]:theme, [data-ui="picker-month"][data-selected]:theme { transition: --jelly-pop 760ms linear, transform ${SPRING}, background-color 160ms, color 160ms; }
+${TILES}:active:theme { transform: scale(1.06, 0.86); transition: transform ${PRESS}; }
+${ui("side-nav-item", "tree-view-item")}:theme > svg:is([data-icon="chevron-right"], [data-icon="chevron-down"]) { transition: rotate ${SPRING}, transform ${SPRING}; }
+
+/* 달력에서 날짜나 달을 고르면 그 칸의 모서리에서 조금 튄다. */
+[data-ui="picker-day-marker"]:theme { --jelly-tall: 36px; }
+[data-ui="picker-month"]:theme { --jelly-tall: 40px; --jelly-spread: 1.6; }
+${ui("picker-day-marker", "picker-month")}:theme::after { --jelly-b: calc(${eased("var(--jelly-pop)")}); z-index: -1; ${flecks(DAY_DROPS, { travel: "var(--jelly-b)", x: "50%" })} }
+/* 지금 점은 늘어나고 떠난 점은 줄어, 한 방울이 옮겨 가는 것처럼 보인다. */
+[data-ui="carousel-indicator"]:theme { position: relative; transition: width ${SPRING}, background-color 160ms; }
+/* 옮겨 간 단계와 지금이 된 점에서 조금 튄다. 되돌아갈 때도 튀도록 지나온 단계와 따로 센다. */
+${LANDINGS}:theme::after { --jelly-tap: 0; --jelly-b: calc(${eased("var(--jelly-tap)")}); }
+${LANDINGS}:is([data-status="current"], [data-current]):theme::after { --jelly-tap: 1; transition: --jelly-tap 700ms 60ms linear; }
+[data-ui="stepper-marker"]:theme::after { z-index: -1; ${flecks(STEP_DROPS, { travel: "var(--jelly-b)", x: "50%" })} }
+[data-ui="carousel-indicator"]:theme::after { --jelly-tint: ${LINE}; ${flecks(DOT_DROPS, { travel: "var(--jelly-b)", x: "50%" })} }
+
+/* 찾아서 여는 목록도 메뉴처럼 자라 나온다. */
+${ui("suggestion-panel", "command-palette")}:theme { transform-origin: 50% 0; animation: ${TIMES.popY}, ui-fade-in 90ms ease-out; }
+${ui("search-box-panel", "picker-panel")}:theme { transform-origin: 50% 0; animation: ${TIMES.unfold}, ui-fade-in 90ms ease-out; animation-composition: add, replace; }
+${ui("suggestion-panel", "command-palette")}[data-closing]:theme { animation: jelly-shrink 130ms cubic-bezier(0.5, 0, 0.9, 0.5) forwards; }`;
