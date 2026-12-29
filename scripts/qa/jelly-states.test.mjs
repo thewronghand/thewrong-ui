@@ -10,7 +10,7 @@ beforeAll(async () => {
 afterAll(() => fixture?.close());
 
 async function withPage(mode, run, query = "") {
-  const page = await fixture.browser.newPage({ viewport: { width: 2000, height: 2700 }, reducedMotion: "reduce" });
+  const page = await fixture.browser.newPage({ viewport: { width: 2000, height: 3400 }, reducedMotion: "reduce" });
   try {
     page.setDefaultTimeout(8000);
     await page.goto(`${fixture.base}tests/fixtures/jelly-states.html${query}`);
@@ -174,8 +174,25 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
     for (const kind of ["줄", "가지"]) expect(isSeen(await paint(`고른 ${kind}`), await paint(`고르지 않은 ${kind}`)), kind).toBe(true);
   }));
 
+  it.each([
+    ...FACES,
+    ["오류 토스트", '[data-ui="toast"]', (page) => page.getByRole("button", { name: "망치기" }).click()],
+  ])("분홍 면에 놓은 표시가 바탕에 묻히지 않는다: %s", (_, target, open) => withPage(mode, async (page) => {
+    await open?.(page);
+    const face = page.locator(target);
+    await face.waitFor();
+    /** 첫 픽셀은 면의 색이다. 그 색과 뚜렷이 갈리는 픽셀을 센다. */
+    const countSeen = async (name) => {
+      const shot = await shoot(page, face.locator(`[data-mark="${name}"]`), 0);
+      return countChanged(shot, shot, (color) => contrast(color, pixel(shot, 0)) > 1.6);
+    };
+    for (const kind of ["별점", "레벨", "진행률", "슬라이더", "범위"]) expect(await countSeen(`찬 ${kind}`) - await countSeen(`빈 ${kind}`), kind).toBeGreaterThan(300);
+    expect(await countSeen("탭"), "탭").toBeGreaterThan(200);
+    for (const kind of ["Circle", "Line", "LineTransparent", "회색 Line"]) expect(await countSeen(`끈 ${kind}`), kind).toBeGreaterThan(100);
+  }));
+
   it("카드 안에 놓인 대화에서도 보낸 말풍선 안의 별과 투명한 버튼이 보인다", () => withPage(mode, async (page) => {
-    for (const name of ["별", "버튼"]) expect(await readContrast(page, inCase(page, "카드 안의 보낸 말풍선", `[data-part="${name}"]`)), name).toBeGreaterThan(4.5);
+    for (const [name, least] of [["별", 1.8], ["버튼", 4.5]]) expect(await readContrast(page, inCase(page, "카드 안의 보낸 말풍선", `[data-part="${name}"]`)), name).toBeGreaterThan(least);
   }));
 
   it("보낸 말풍선 안의 버튼과 누르는 카드는 가리킬 때와 누를 때 색이 달라지고 글이 읽힌다", () => withPage(mode, async (page) => {

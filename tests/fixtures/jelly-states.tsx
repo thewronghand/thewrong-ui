@@ -8,6 +8,7 @@ import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { ChatMessage } from "@/components/chat";
+import { Checkbox } from "@/components/checkbox";
 import { CheckboxGroup } from "@/components/checkbox-group";
 import { Chip } from "@/components/chip";
 import { CodeBlock } from "@/components/code-block";
@@ -105,11 +106,27 @@ const BARE = <span style={{ display: "grid", gridTemplateColumns: "repeat(2, aut
   part("상태 점", <StatusDot color="success">가방</StatusDot>),
   part("체크 상자", <CheckboxGroup label="가방" options={PAIR} />),
   part("수치", <Stat label="가방" value="3" />),
-  part("별", <Rating aria-label="별" value={5} readOnly />),
   part("고른 줄", <List><ListItem isSelected onClick={nothing}>가방</ListItem></List>),
   part("고르지 않은 줄", <List><ListItem onClick={nothing}>가방</ListItem></List>),
   part("고른 가지", <TreeView aria-label="고름" value="a" items={[{ value: "a", label: "가방" }]} />),
   part("고르지 않은 가지", <TreeView aria-label="고르지 않음" items={[{ value: "a", label: "가방" }]} />),
+]}</span>;
+/** 채우거나 그은 표시. 테스트는 `data-mark`마다 채운 것과 빈 것을 견준다. */
+const mark = (name: string, content: ReactNode) => <span key={name} data-mark={name} style={{ display: "block", padding: 4, width: 130 }}>{content}</span>;
+const MARKS = <span style={{ display: "grid", gridTemplateColumns: "repeat(2, 130px)", gap: 4 }}>{[
+  mark("찬 별점", <Rating aria-label="참" value={5} readOnly />),
+  mark("빈 별점", <Rating aria-label="빔" value={0} readOnly />),
+  mark("찬 레벨", <LevelMeter aria-label="참" value={60} />),
+  mark("빈 레벨", <LevelMeter aria-label="빔" value={0} />),
+  mark("찬 진행률", <Progress aria-label="참" value={100} />),
+  mark("빈 진행률", <Progress aria-label="빔" value={0} />),
+  mark("찬 슬라이더", <Slider aria-label="참" value={90} onValueChange={nothing} />),
+  mark("빈 슬라이더", <Slider aria-label="빔" value={0} onValueChange={nothing} />),
+  mark("찬 범위", <RangeSlider value={[5, 95]} onValueChange={nothing} />),
+  mark("빈 범위", <RangeSlider value={[50, 50]} onValueChange={nothing} />),
+  mark("탭", <Tabs defaultValue="a" items={PAIR.map((item) => ({ ...item, content: null }))} />),
+  ...(["Circle", "Line", "LineTransparent"] as const).map((shape) => { const Box = Checkbox[shape]; return mark(`끈 ${shape}`, <Box aria-label={shape} />); }),
+  mark("끈 회색 Line", <Checkbox.Line aria-label="회색" baseColor="neutral" />),
 ]}</span>;
 const LARGE = [
   part("줄", <List><ListItem onClick={nothing} description="아삭하다">가방</ListItem></List>),
@@ -150,15 +167,16 @@ createRoot(document.getElementById("root")!).render(
     <Case name="탭"><Tabs defaultValue="b" items={PAIR.map((item) => ({ ...item, content: null }))} /></Case>
     <Case name="분홍 버튼"><Button trailingIcon={SMALL} style={{ height: "auto" }}>저장</Button></Case>
     <Case name="분홍 토글"><ToggleButton pressed style={{ height: "auto" }}>{SMALL}</ToggleButton></Case>
-    <Case name="물음표"><InfoTooltip content={<>{SMALL}{BARE}</>} /></Case>
-    <Case name="토스트"><Button onClick={() => toast.success(<>{SMALL}{BARE}</>, { duration: Infinity })}>알리기</Button></Case>
+    <Case name="물음표"><InfoTooltip content={<>{SMALL}{BARE}{MARKS}</>} /></Case>
+    <Case name="토스트"><Button onClick={() => toast.success(<>{SMALL}{BARE}{MARKS}</>, { duration: Infinity })}>알리기</Button></Case>
+    <Case name="오류 토스트"><Button onClick={() => toast.error(MARKS, { duration: Infinity })}>망치기</Button></Case>
     <Case name="빈 선택칸"><Select aria-label="빈 선택칸" options={PAIR} value="" onValueChange={nothing} /></Case>
     <Case name="비활성 선택칸"><Select aria-label="비활성 선택칸" options={PAIR} value="" disabled onValueChange={nothing} /></Case>
     <Case name="카드 안의 보낸 말풍선"><Card><ChatMessage side="sent"><span style={{ zoom: 1.6 }}>{part("별", <Rating aria-label="별" value={5} readOnly />)}{part("버튼", <Button variant="danger" appearance="transparent">가방</Button>)}</span></ChatMessage></Card></Case>
-    <Case name="보낸 말풍선" width={640}><ChatMessage side="sent">{SMALL}{BARE}{LARGE}{BUTTONS}</ChatMessage></Case>
+    <Case name="보낸 말풍선" width={640}><ChatMessage side="sent">{SMALL}{BARE}{MARKS}{LARGE}{BUTTONS}</ChatMessage></Case>
     <Case name="중립 알림 안의 상자"><Alert color="neutral">{BOXES}</Alert></Case>
     <Case name="오류 알림 안의 상자"><Alert color="error">{BOXES}</Alert></Case>
-    <Case name="툴팁"><Tooltip content={<>{SMALL}{BARE}</>}><Button variant="tertiary">도움말</Button></Tooltip></Case>
+    <Case name="툴팁"><Tooltip content={<>{SMALL}{BARE}{MARKS}</>}><Button variant="tertiary">도움말</Button></Tooltip></Case>
     <Case name="여는 것">
       <Menu trigger={<Button>메뉴</Button>} items={[{ label: "복사" }, { label: "못 고름", disabled: true }, { label: "더", children: [{ label: "안쪽" }] }]} />
       <Menu trigger={<Button>링크</Button>} items={[{ label: "열기", description: "새 창", href: "#open" }, { label: "지우기", description: "되돌릴 수 없음", href: "#remove", isDanger: true }]} />

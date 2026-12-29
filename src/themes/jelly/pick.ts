@@ -121,12 +121,10 @@ ${CLEAR_ON_PINK}:theme { color: inherit; }
 @media (hover: hover) { ${CLEAR_ON_PINK}:hover:theme { background: ${tint("currentcolor", 9)}; } }
 ${CLEAR_ON_PINK}:active:theme { background: ${tint("currentcolor", 17)}; }
 
-/* 채운 별은 면과 같은 분홍이라 글자색으로 바꾼다. */
-${SPEECHES} [data-ui="rating"]${NOT_ON_CARD}:theme { --color-warning: currentcolor; --jelly-tint: currentcolor; }
-/* 고른 줄의 옅은 분홍도 면과 섞이면 사라진다. */
+/* 고른 줄은 옅은 분홍 대신 글자색을 섞는다. 분홍을 섞으면 어두운 화면에서 포커스 링과 밝기가 가까워진다. */
 ${SPEECHES} :is([data-ui="side-nav-item"][data-current], ${ui("list-item", "tree-view-item")}[data-selected])${NOT_ON_CARD}:theme { background-color: ${tint("currentcolor", 14)}; }
 /* 끈 체크 표시의 옅은 회색은 분홍과 밝기가 같다. */
-${SPEECHES} [data-ui="checkbox"]${NOT_ON_CARD}:theme { --color-border-default: ${tint("currentcolor", 45)}; }
+${SPEECHES} [data-ui="checkbox"]${NOT_ON_CARD}:theme { --color-border-default: ${tint("var(--color-fg-tooltip)", 45)}; --color-border-subtle: ${tint("var(--color-fg-tooltip)", 45)}; }
 
 /* 회색 버튼의 링은 옅은 선의 색이라 회색 면 위에서 보이지 않는다. */
 ${ui("button", "icon-button")}[data-variant="tertiary"]:focus-visible:theme { --tw-ring-color: var(--color-focus-primary); }

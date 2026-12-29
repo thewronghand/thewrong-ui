@@ -3,6 +3,10 @@
 export type Pair = [light: string, dark: string];
 
 export const tint = (color: string, amount: number, base = "transparent") => `color-mix(in oklab, ${color} ${amount}%, ${base})`;
+/** 마우스를 올리면 한 단계, 누르면 두 단계 진해진다. 움직임을 줄인 화면에서는 이 색이 누른 것을 알리는 전부다. */
+export const PINK: Record<"base" | "hover" | "active", Pair> = { base: ["#f3bcc6", "#e3a0ae"], hover: ["#eca4b2", "#eebac5"], active: ["#e491a2", "#cf8898"] };
+/** 분홍 버튼 위의 글자. 분홍이 두 모드 모두 밝아 하나로 쓴다. */
+export const INK = "#4b1c29";
 export const FG = "var(--color-fg-default)";
 export const SURFACE = "var(--color-bg-surface)";
 export const PRIMARY = "var(--color-primary)";
@@ -24,6 +28,25 @@ export const SPEECH: Record<"face" | "text" | "ring" | "error" | "errorText", Pa
   ring: ["var(--color-fg-on-primary)", PRIMARY],
   error: [tint(ERROR, 56, "#fff"), "#5a2321"],
   errorText: ["#3d0f12", FG],
+};
+/** 글을 담는 젤리에 거는 값. 밝은 화면에서는 면이 강조색과 같은 분홍이라, 안에 놓인 것의 분홍을 한 단계 진하게 해야 고른 것과 채운 것이 보인다. 면의 색은 이 값에 휩쓸리지 않게 바깥에서 정해진 툴팁의 바탕색으로 칠한다. 더 진하게 하면 그 위의 글자가 흐려져, 가리키고 누를 때는 옅어진다. */
+export const FACE = "var(--color-bg-tooltip)";
+export const ON_FACE: Record<`--color-${string}`, Pair> = {
+  "--color-primary": ["#d67a90", PINK.base[1]],
+  "--color-primary-fg": ["#7d2f45", "#f3b9c5"],
+  "--color-primary-indicator": ["#d67a90", PINK.base[1]],
+  "--color-primary-hover": ["#de8a9d", PINK.hover[1]],
+  "--color-primary-active": ["#e69aab", PINK.active[1]],
+};
+/** 다홍 면인 오류 토스트. 분홍은 어느 단계든 다홍과 밝기가 비슷해, 밝은 화면에서는 짙은 붉은색에 흰 글자를 쓴다. */
+export const ON_ERROR_FACE: Record<`--color-${string}`, Pair> = {
+  "--color-primary": ["#a63c4a", PINK.base[1]],
+  "--color-primary-fg": [SPEECH.errorText[0], "#f3b9c5"],
+  "--color-primary-indicator": ["#a63c4a", PINK.base[1]],
+  "--color-primary-hover": ["#983342", PINK.hover[1]],
+  "--color-primary-active": ["#8a2b3a", PINK.active[1]],
+  "--color-fg-on-primary": ["#fff", INK],
+  "--color-focus-primary": [SPEECH.errorText[0], PRIMARY],
 };
 /** 바탕과 3:1을 넘는 분홍. 선이나 작은 점처럼 가는 것에 쓴다. */
 export const LINE = "var(--color-border-primary)";

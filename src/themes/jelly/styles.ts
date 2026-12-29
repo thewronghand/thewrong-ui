@@ -1,6 +1,6 @@
 import type { StyleRule, ThemeInput } from "@/theme";
 
-import { CHOSEN, ERROR, FG, GRAY, LINE, PRIMARY, SPEECH, SURFACE, tint, type Pair } from "./colors";
+import { CHOSEN, ERROR, FACE, FG, GRAY, LINE, ON_ERROR_FACE, ON_FACE, PRIMARY, SPEECH, SURFACE, tint, type Pair } from "./colors";
 import { REST } from "./drops";
 
 /**
@@ -90,12 +90,13 @@ export const STYLES: ThemeInput["components"] = {
   "select-list": { base: { padding: "6px", "--color-primary-subtle": CHOSEN } },
   "select-option": item,
   popover: panel(),
-  tooltip: { base: { borderRadius: "13px", padding: "7px 12px", fontSize: "13px", fontWeight: "600" } },
+  tooltip: { base: { ...ON_FACE, borderRadius: "13px", padding: "7px 12px", fontSize: "13px", fontWeight: "600" } },
 
   // 토스트의 색은 ActionToast와 함께 쓰므로 토스트에만 적는다.
   toast: {
     base: {
-      "--color-bg-toast": SPEECH.face,
+      ...ON_FACE,
+      "--color-bg-toast": FACE,
       "--color-fg-toast": SPEECH.text,
       "--color-focus-primary": SPEECH.ring,
       "--color-fg-toast-muted": tint("var(--color-fg-toast)", 45),
@@ -107,10 +108,10 @@ export const STYLES: ThemeInput["components"] = {
       fontWeight: "600",
       boxShadow: "0 12px 28px -12px #3a162066",
     },
-    "type:error": { "--color-bg-toast": SPEECH.error, "--color-fg-toast": SPEECH.errorText },
+    "type:error": { ...ON_ERROR_FACE, "--color-bg-toast": SPEECH.error, "--color-fg-toast": SPEECH.errorText },
   },
   // 방울은 토스트의 형제라 색을 따로 적는다.
-  splash: { "of:toast": { "--color-bg-toast": SPEECH.face }, "of:toast type:error": { "--color-bg-toast": SPEECH.error } },
+  splash: { "of:toast": { "--color-bg-toast": FACE }, "of:toast type:error": { "--color-bg-toast": SPEECH.error } },
   "toast-icon": { base: { color: "inherit" } },
   "toast-message": { base: { fontSize: "14px" } },
 
@@ -174,11 +175,11 @@ export const STYLES: ThemeInput["components"] = {
 
   accordion: { base: { borderTopColor: "transparent" } },
   "accordion-trigger": { base: { borderRadius: "14px" } },
-  "chat-bubble": { base: { borderRadius: "19px" }, "side:sent": { borderBottomRightRadius: "7px", backgroundColor: SPEECH.face, color: SPEECH.text, "--color-focus-primary": SPEECH.ring }, "side:received": { borderBottomLeftRadius: "7px" }, plain: { borderRadius: "0" } },
+  "chat-bubble": { base: { borderRadius: "19px" }, "side:sent": { ...ON_FACE, borderBottomRightRadius: "7px", backgroundColor: FACE, color: SPEECH.text, "--color-focus-primary": SPEECH.ring }, "side:received": { borderBottomLeftRadius: "7px" }, plain: { borderRadius: "0" } },
   "chat-typing": { base: { borderRadius: "19px" } },
   "chat-scroll-button": { base: { borderColor: "transparent", boxShadow: PANEL_SHADOW } },
   "lightbox-backdrop": { base: { backgroundColor: "#241c1f" } },
-  "info-tooltip-content": { base: { borderRadius: "14px", padding: "9px 13px", fontWeight: "500" } },
+  "info-tooltip-content": { base: { ...ON_FACE, borderRadius: "14px", padding: "9px 13px", fontWeight: "500" } },
   "empty-state-icon": { base: { borderRadius: "36%", backgroundColor: tint(PRIMARY, 34), color: "var(--color-primary-fg)" } },
   "file-input": {
     base: { borderColor: tint(FG, 20), borderRadius: "22px" },
