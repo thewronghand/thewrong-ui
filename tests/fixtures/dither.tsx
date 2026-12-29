@@ -12,6 +12,7 @@ import { BarChart } from "@/components/chart";
 import { ChatMessage, ChatMessageList } from "@/components/chat";
 import { Checkbox } from "@/components/checkbox";
 import { Chip } from "@/components/chip";
+import { Collapsible } from "@/components/collapsible";
 import { DateInput } from "@/components/date-input";
 import { DatePicker } from "@/components/date-picker";
 import { Drawer } from "@/components/drawer";
@@ -22,6 +23,7 @@ import { LoadingSpinner } from "@/components/loading-spinner";
 import { Menu } from "@/components/menu";
 import { Modal } from "@/components/modal";
 import { Popover } from "@/components/popover";
+import { Progress } from "@/components/progress";
 import { Radio } from "@/components/radio";
 import { Rating } from "@/components/rating";
 import { Select } from "@/components/select";
@@ -41,10 +43,11 @@ import { dither, paper } from "@/themes";
 
 import { APPEARANCES, BARE, BOXES, BUTTONS, LARGE, MARKS, nothing, part, SMALL, VARIANTS } from "./theme-parts";
 
-/** 앱이 이어받아 색을 바꾼 테마. `?extend=<이름>`으로 연다. 이름은 그대로 두어 같은 자리에 붙인다. */
+/** 앱이 이어받아 색이나 빠르기를 바꾼 테마. `?extend=<이름>`으로 연다. 이름은 그대로 두어 같은 자리에 붙인다. */
 const EXTENDED: Record<string, Partial<ThemeInput>> = {
   teal: { accent: "#0f766e", neutral: "#64748b" },
   sun: { accent: "#f59e0b" },
+  slow: { motion: 1.5 },
 };
 const params = new URLSearchParams(location.search);
 const extended = EXTENDED[params.get("extend") ?? ""];
@@ -55,7 +58,7 @@ for (const theme of themes) {
   style.textContent = buildThemeCss(theme).css;
   document.head.append(style);
 }
-document.documentElement.dataset.theme = "dither";
+document.documentElement.dataset.theme = params.get("root") ?? "dither";
 document.documentElement.classList.toggle("dark", params.get("mode") === "dark");
 
 /** 켠 것과 끈 것. 테스트는 `data-state`마다 상태를 나타내는 선과 면을 잰다. */
@@ -93,6 +96,11 @@ const ICONS = APPEARANCES.flatMap((appearance) => VARIANTS.map((variant) => (
   <IconButton key={appearance + variant} aria-label={`${appearance} ${variant} 아이콘`} appearance={appearance} variant={variant}><Heart /></IconButton>
 )));
 
+/** 링크로 그린 버튼. */
+const LINKS = VARIANTS.map((variant) => <Button key={variant} as="a" href="#" size="small" variant={variant}>{`링크 ${variant}`}</Button>);
+/** 면의 바로 안쪽에 놓는 다른 테마와 모드. `?scoped=1`이면 아래의 묶음 대신 놓는다. */
+const SCOPES = [{ theme: "default" }, { theme: "quiet" }, { theme: "high-contrast" }, { theme: "paper" }, { theme: "dither" }, { mode: "light" }, { mode: "dark" }] as const;
+const SCOPED = SCOPES.map((scope) => <ThemeScope key={Object.values(scope)[0]} {...scope} data-kit={Object.values(scope)[0]} style={{ width: 660 }}>{BUTTONS}{STATES}{FIELDS}</ThemeScope>);
 /** 면의 색이나 강조색과 겹치면 사라지는 것. `?tinted=1`이면 아래의 묶음 대신 놓는다. */
 const TINTED = (
   <div data-kit="" style={{ display: "grid", gap: 12, width: 660 }}>
@@ -108,9 +116,9 @@ const TINTED = (
   </div>
 );
 /** 면마다 똑같이 늘어놓는 것. */
-const KIT = params.has("tinted") ? TINTED : (
+const KIT = params.has("scoped") ? SCOPED : params.has("tinted") ? TINTED : (
   <div data-kit="" style={{ display: "grid", gap: 12, width: 660 }}>
-    <div data-group="buttons">{BUTTONS}{ICONS}</div>
+    <div data-group="buttons">{BUTTONS}{LINKS}{ICONS}</div>
     <div data-group="resting">{RESTING}</div>
     <div data-group="states">{STATES}</div>
     <div data-group="fields">{FIELDS}</div>
@@ -148,6 +156,11 @@ function Opener({ name, children }: { name: string; children: (overlay: { open: 
   return <><Button onClick={() => setIsOpen(true)}>{name}</Button>{children({ open: isOpen, onOpenChange: setIsOpen })}</>;
 }
 
+function Folded() {
+  const [isOpen, setIsOpen] = useState(false);
+  return <div style={{ width: 200 }}><Button onClick={() => setIsOpen(!isOpen)}>접는 영역</Button><Collapsible open={isOpen}><p>가방</p></Collapsible></div>;
+}
+
 function Chat() {
   const [lines, setLines] = useState(["처음"]);
   return (
@@ -182,6 +195,8 @@ function Page() {
       <DateInput aria-label="찍은 날" value="2026-12-24" onValueChange={nothing} />
       <TagInput aria-label="태그" className="w-60" defaultValue={["바다"]} />
       <Chat />
+      <Folded />
+      <Progress className="w-40" value={40} />
       <ThemeScope theme="paper">
         <div data-part="다른 테마" className="bg-bg-surface" style={{ padding: 16 }}>
           {BUTTONS}{ICONS}{STATES}{FIELDS}{MARKS}{LARGE}

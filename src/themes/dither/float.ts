@@ -4,7 +4,7 @@ import { alsoWatch, any, cells, image, LAG, TILE, ui } from "./motion";
 
 const PANELS = any("menu", "select-panel", "suggestion-panel", "picker-panel", "search-box-panel", "popover");
 const SHEETS = any("drawer", "bottom-sheet");
-const OPENED = `${ui("accordion-item")}[data-expanded] ${ui("accordion-content")}`;
+const OPENED = `:is(${ui("accordion-item")}[data-expanded] ${ui("accordion-content")}, ${ui("collapsible")}[data-expanded] > ${ui("collapsible-content")})`;
 /** 펼치는 상자에는 이름표가 없다. */
 const REVEAL = ".ui-motion-reveal";
 const CHART = `${ui("chart-marks")}:not([data-type="pie"])`;
@@ -17,9 +17,11 @@ export const FLOAT = `
 ${ui("modal")}:theme { top: round(down, 50%, 1px); left: round(down, 50%, 1px); transform: translate(round(-50%, 1px), round(-50%, 1px)) !important; }
 `;
 
-/** 작은 것은 온 면에서 칸이 켜진다. */
-const fade = (time: string) => `mask-size: ${TILE}; animation: dither-fade ${time} step-end;`;
+/** 작은 것은 온 면에서 칸이 켜진다. 둘째 겹은 켜지 않을 것을 통째로 덮어 두는 데만 쓴다. */
+const fade = (time: string, cover = "0 0") => `mask-size: ${TILE}, ${cover}; animation: dither-fade ${time} step-end;`;
 const out = (time: string) => `animation: dither-fade-out ${time} step-end forwards;`;
+/** 모달, 드로어, 시트와 그 백드롭은 컴포넌트가 정한 시간이 지나면 지워진다. CSS 애니메이션은 그보다 두 프레임쯤 늦게 시작하므로 그만큼 일찍 끝낸다. */
+const leave = (time: number) => `calc(${time}ms * var(--motion-scale) - 32ms)`;
 const POPS = any("tooltip", "info-tooltip-content", "chart-tooltip", "command-palette", "lightbox", "loading-overlay", "chat-scroll-button");
 /** 복사한 뒤의 체크와 크게 보는 그림에는 이름표가 없다. */
 const ICONS = `:is(${ui("lightbox")} img, ${ui("icon-button")} > svg.ui-motion-pop)`;
@@ -33,7 +35,8 @@ const ARRIVING = [
 const NEWCOMER = `:is(${ARRIVING.map(([, item]) => item).join(", ")}):theme`;
 
 const SCRIMS = any("modal-backdrop", "drawer-backdrop", "bottom-sheet-backdrop", "command-palette-backdrop", "app-shell-backdrop", "action-toast-backdrop");
-const CLOSING_SCRIMS = `:is(${any("command-palette-backdrop", "app-shell-backdrop", "action-toast-backdrop")}[data-closing], ${any("modal-backdrop", "drawer-backdrop", "bottom-sheet-backdrop")}:has(+ [inert]))`;
+const TIMED_SCRIMS = `${any("modal-backdrop", "drawer-backdrop", "bottom-sheet-backdrop")}:has(+ [inert])`;
+const CLOSING_SCRIMS = `:is(${any("command-palette-backdrop", "app-shell-backdrop", "action-toast-backdrop")}[data-closing], ${TIMED_SCRIMS})`;
 const SUB_VIEW = ui("modal-sub-view-backdrop");
 
 export const FLOAT_MOTION = `
@@ -59,13 +62,13 @@ ${sides("left", "menu", "popover")} { --dither-wipe: ${image("left")}; --dither-
 ${any("menu", "select-panel", "popover")}[data-closing]:theme { ${alsoWatch("dither-unwipe 200ms linear forwards")} }
 /* 드로어와 시트는 붙은 쪽이 먼저 차되, 줄 맞춰 흐르지 않게 넓은 띠에서 뭉텅이로 켜진다. */
 ${ui("drawer")}:theme { --dither-wipe: ${image("drift-left")}; --dither-at: 100% 0; --dither-reach: calc(100% + ${cells(56)}); opacity: 1 !important; transform: none !important; animation: dither-drift 640ms linear ${LAG} backwards; }
-${ui("drawer")}[inert]:theme { animation: dither-unwipe 320ms linear forwards; }
+${ui("drawer")}[inert]:theme { animation: dither-unwipe ${leave(380)} linear forwards; }
 /* 시트는 열릴 때만 자리를 고정한다. 끄는 동안과 끌어내려 닫을 때는 컴포넌트가 옮긴다. */
 ${ui("bottom-sheet")}:theme { --dither-wipe: ${image("drift-up")}; --dither-reach: calc(100% + ${cells(44)}); opacity: 1 !important; animation: dither-drift 620ms linear ${LAG} backwards, dither-stay 620ms linear ${LAG} backwards; }
-${ui("bottom-sheet")}[inert]:theme { animation: dither-unwipe 400ms linear forwards; }
+${ui("bottom-sheet")}[inert]:theme { animation: dither-unwipe ${leave(400)} linear forwards; }
 /* 모달은 붙어 있는 가장자리가 없어 방향 없이 켠다. */
 ${ui("modal")}:theme { opacity: 1 !important; mask-size: ${TILE}; animation: dither-mist 420ms step-end ${LAG} backwards; }
-${ui("modal")}[inert]:theme { animation: dither-mist-out 220ms step-end forwards; }
+${ui("modal")}[inert]:theme { animation: dither-mist-out ${leave(250)} step-end forwards; }
 /* 토스트와 툴팁 */
 ${ui("toast")}:theme { ${fade("620ms")} }
 ${ui("toast")}[data-closing]:theme { ${out("380ms")} }
@@ -76,11 +79,14 @@ ${POPS}[data-closing]:theme { ${out("160ms")} }
 ${ui("chat-typing")}:theme, ${ui("speed-dial")}:theme .ui-motion-rise { ${fade("360ms")} animation-delay: var(--motion-delay, 0ms); animation-fill-mode: backwards; }
 ${ui("speed-dial")}:theme [data-closing] > .ui-motion-rise { ${out("160ms")} }
 
-/* 처음부터 있던 것은 다 켜진 채로 두고, 상자가 그려지고 0.7초가 지난 뒤에 들어온 것만 제자리에서 켠다. 컴포넌트의 커지거나 떠오르는 움직임은 쓰지 않는다. */
+/*
+ * 처음부터 있던 것은 다 켜진 채로 두고, 상자가 그려지고 0.7초가 지난 뒤에 들어온 것만 제자리에서 켠다. 컴포넌트의 커지거나 떠오르는 움직임은 쓰지 않는다.
+ * --dither-new는 들어온 순간에 정해진다. 먼저 와 있던 것은 전환이 1초 미뤄, 0.7초에 지연이 0으로 바뀌며 애니메이션이 되살아나도 덮인 채로 지나간다.
+ */
 :is(${ARRIVING.map(([box]) => box).join(", ")}):theme { animation: dither-live 1ms 700ms both; }
-${NEWCOMER} { opacity: 1 !important; scale: 1 !important; ${fade("420ms")} animation-delay: -700ms; }
+${NEWCOMER} { opacity: 1 !important; scale: 1 !important; --dither-new: 0; transition: --dither-new 0s 1s; ${fade("420ms", "calc((1 - var(--dither-new)) * 100%) 100%")} animation-delay: -700ms; }
 ${ui("chat-message")}:theme { translate: none !important; }
-@container style(--dither-live: 1) { ${NEWCOMER} { animation-delay: 0s; } }
+@container style(--dither-live: 1) { ${NEWCOMER} { --dither-new: 1; animation-delay: 0s; } }
 /* 위에 불러온 이전 대화는 켜진 채로 둔다. */
 ${ui("chat-message")}:not(:last-child):theme { animation-delay: -700ms !important; }
 
@@ -90,6 +96,7 @@ ${ui("action-toast-backdrop")}:theme { --dither-scrim: var(--color-bg-toast-back
 ${SCRIMS}:theme::before { content: ""; position: absolute; inset: 0; background: var(--dither-scrim); animation: dither-dim 380ms cubic-bezier(0.3, 0.2, 0.4, 1); }
 ${SCRIMS}:theme::after, ${SUB_VIEW}:theme::after { content: ""; position: absolute; inset: 0; opacity: 0; background: ${image("dots")} 0 0 / ${TILE}; image-rendering: pixelated; animation: dither-graze 440ms linear; }
 ${CLOSING_SCRIMS}:theme::before { animation: dither-undim 200ms linear forwards; }
+${TIMED_SCRIMS}:theme::before { animation-duration: ${leave(200)}; }
 ${CLOSING_SCRIMS}:theme::after { display: none; }
 
 /* ── 펼치기: 높이가 열리는 동안 위에서부터 칸이 켜진다. ── */

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { inertProps } from "@/components/_shared/inert";
+import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
 export interface CollapsibleProps {
@@ -56,6 +57,7 @@ export function Collapsible({
   const duration = `calc(${durationMs}ms * var(--motion-scale, 1))`;
   return (
     <div
+      {...slot("collapsible", { expanded: open })}
       className={cn("grid", className)}
       style={{
         gridTemplateRows: open ? "1fr" : "0fr",
@@ -70,7 +72,7 @@ export function Collapsible({
       aria-hidden={!open}
       {...inertProps(!open)}
     >
-      <div className="overflow-hidden">{children}</div>
+      <div {...slot("collapsible-content")} className="overflow-hidden">{children}</div>
     </div>
   );
 }

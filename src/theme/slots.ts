@@ -152,6 +152,9 @@ export const SLOTS = {
   },
   "chip-remove": { of: "chip" },
 
+  collapsible: { of: "collapsible", states: ["expanded"] },
+  "collapsible-content": { of: "collapsible" },
+
   "code-block": { of: "code-block" },
   "code-block-title": { of: "code-block" },
   "code-block-line": { of: "code-block", states: ["highlighted"] },

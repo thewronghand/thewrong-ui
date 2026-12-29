@@ -1,7 +1,7 @@
 import { PNG } from "pngjs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { startFixtureBrowser } from "./fixture-browser.mjs";
+import { engine, startFixtureBrowser } from "./fixture-browser.mjs";
 import { contrast, countChanged, isSeen, pixel, readWorstContrast, shoot, shootWithoutText } from "./painted.mjs";
 
 let fixture;
@@ -54,6 +54,17 @@ describe("버튼의 물결", () => {
     await page.mouse.up();
     expect(Math.abs(await findWave(page, target) - at)).toBeLessThan(0.1);
   }));
+  it("키보드로 고른 버튼도 마우스로 누르면 누른 자리에서 번진다", () => withPage(async (page) => {
+    const target = button(page, "저장하기");
+    await page.keyboard.press("Tab");
+    expect(await target.evaluate((node) => node.matches(":focus-visible"))).toBe(true);
+    const { width, height } = await target.boundingBox();
+    await target.hover({ position: { x: width * 0.2, y: height / 2 } });
+    await page.mouse.down();
+    await page.waitForTimeout(300);
+    await page.mouse.up();
+    expect(Math.abs(await findWave(page, target) - 0.2)).toBeLessThan(0.1);
+  }));
   it("키보드로 누르면 마우스로 누른 적이 있어도 가운데에서 번진다", () => withPage(async (page) => {
     const target = button(page, "저장하기");
     await target.click({ position: { x: 30, y: 10 } });
@@ -99,6 +110,29 @@ describe("떠 있는 것", () => {
     await slot(page, ui).waitFor({ state: "detached" });
     expect(await page.evaluate(() => window.masks.some(Boolean)), "닫히는 동안").toBe(true);
   }));
+
+  it.each(["모달", "드로어", "시트"].flatMap((name) => ["", "slow"].map((extend) => [name, extend])))("%s: 닫는 움직임이 다 끝난 뒤에 지워진다 %s", { retry: 2 }, (name, extend) => withPage(async (page) => {
+    const [, ui, close] = FLOATS.find(([one]) => one === name);
+    await openFloat(page, name);
+    await slot(page, ui).waitFor();
+    await page.waitForTimeout(900);
+    // 지워지기 전 마지막 장면에서 닫는 움직임이 얼마나 나아갔는지 잰다. 화면을 CPU로 그려 장면이 드물어서 마지막 한두 장은 놓칠 수 있다.
+    await page.evaluate((names) => {
+      window.last = {};
+      const watch = () => {
+        for (const name of names) for (const { effect, animationName } of document.querySelector(`[data-ui="${name}"]`)?.getAnimations({ subtree: true }) ?? []) {
+          if (/^dither-(unwipe|mist-out|undim)$/.test(animationName)) window.last[name] = effect.getComputedTiming().progress;
+        }
+        requestAnimationFrame(watch);
+      };
+      watch();
+    }, [ui, `${ui}-backdrop`]);
+    await close(page);
+    for (const one of [ui, `${ui}-backdrop`]) await slot(page, one).waitFor({ state: "detached" });
+    const last = await page.evaluate(() => window.last);
+    expect(last[ui], "면").toBeGreaterThan(0.8);
+    expect(last[`${ui}-backdrop`], "백드롭").toBeGreaterThan(0.8);
+  }, { query: `extend=${extend}` }));
 
   it("메뉴와 선택칸에서 짚은 줄은 바로 칠하고, 떠난 줄에서만 흩어진다", () => withPage(async (page) => {
     const read = (row) => row.evaluate((node) => [getComputedStyle(node).getPropertyValue("--dither-lit"), node.getAnimations().some((animation) => animation.transitionProperty === "--dither-lit")]);
@@ -148,6 +182,44 @@ it("쓰는 동안 새로 들어온 태그와 메시지만 제자리에서 칸으
   expect(await page.locator('[data-ui="tag-input"] > [data-ui="chip"]').last().evaluate((node) => getComputedStyle(node).maskImage)).toBe("none");
 }));
 
+it("상자가 그려진 뒤 언제 들어와도 한 번 다 보인 것은 다시 잘리지 않는다", () => withPage(async (page) => {
+  const seen = await page.evaluate(async () => {
+    const box = document.createElement("div");
+    box.dataset.ui = "tag-input";
+    const add = (name) => { const chip = document.createElement("span"); chip.dataset.ui = "chip"; chip.textContent = name; box.append(chip); };
+    document.querySelector("[data-ready]").append(box);
+    const start = performance.now();
+    const waiting = [0, 350, 450, 550, 650, 900];
+    const frames = Object.fromEntries(waiting.map((at) => [at, []]));
+    while (performance.now() - start < 1600) {
+      while (performance.now() - start >= waiting[0]) add(waiting.shift());
+      await new Promise(requestAnimationFrame);
+      for (const chip of box.children) {
+        const { maskImage, maskSize } = getComputedStyle(chip);
+        frames[chip.textContent].push(maskImage !== "none" && !maskSize.endsWith("100% 100%") && !maskSize.endsWith("calc(100%) 100%"));
+      }
+    }
+    return Object.entries(frames).map(([at, cuts]) => [Number(at), cuts.some(Boolean), cuts.some((isCut, index) => isCut && cuts[index - 1] === false)]);
+  });
+  expect(seen).toEqual([0, 350, 450, 550, 650, 900].map((at) => [at, at > 700, false]));
+}));
+
+it("접는 영역을 펼치면 칸으로 켜지고, 다 열리면 온전하다", () => withPage(async (page) => {
+  const content = slot(page, "collapsible-content");
+  const mask = () => content.evaluate((node) => getComputedStyle(node).maskImage);
+  expect(await mask()).toBe("none");
+  await button(page, "접는 영역").click();
+  await expect.poll(mask).not.toBe("none");
+  await expect.poll(mask).toBe("none");
+}));
+
+it("화면 밖의 진행률은 안쪽까지 모두 멈춘다", () => withPage(async (page) => {
+  const states = () => slot(page, "progress").first().evaluate((node) => [...new Set(node.getAnimations({ subtree: true }).filter(({ animationName }) => animationName).map(({ playState }) => playState))]);
+  await expect.poll(states).toEqual(["running"]);
+  await slot(page, "progress").first().evaluate((node) => { node.style.cssText = "position: absolute; top: 5000px"; });
+  await expect.poll(states).toEqual(["paused"]);
+}));
+
 it("달력을 열어 포커스가 옮겨 가도 날짜 칸의 밑줄이 남는다", () => withPage(async (page) => {
   const field = slot(page, "date-input");
   const line = () => field.evaluate((node) => getComputedStyle(node).getPropertyValue("--dither-fill"));
@@ -160,7 +232,12 @@ it("달력을 열어 포커스가 옮겨 가도 날짜 칸의 밑줄이 남는�
   await expect.poll(line).toBe("0");
 }));
 
-describe("스크롤 막대", () => {
+it("스크롤한 자리를 잴 수 없는 브라우저에서도 스크롤 막대는 각지다", () => withPage(async (page) => {
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--scrollbar-radius"))).toBe("0");
+}));
+
+/** Firefox는 스크롤 타임라인을 아직 켜지 않아 막대가 네모로만 있다. */
+describe.skipIf(engine === "firefox")("스크롤 막대", () => {
   /** 지나온 자리와 뒤따르는 값의 차이. 0이면 막대가 꽉 차 있다. */
   const lag = (page, selector) => page.evaluate((name) => {
     const style = getComputedStyle(document.querySelector(name));
@@ -253,6 +330,7 @@ it("움직임을 줄이면 애니메이션과 전환이 돌지 않고 상태는 
     await page.mouse.move(1190, 1090);
     expect(await dyed(face), `켠 ${name}`).toBeGreaterThan(0.4);
   }
+  await button(page, "접는 영역").click();
   await page.getByRole("textbox", { name: "이름" }).focus();
   expect(await page.evaluate(() => [...window.moving])).toEqual([]);
 }, { reducedMotion: "reduce" }));
@@ -270,6 +348,36 @@ async function withFace(face, mode, run, extend = "", more = {}) {
 }
 const FACES = ["페이지", "외곽선 카드", "띄운 카드", "채운 카드", "고른 카드", "정보 알림", "오류 알림", "보낸 말풍선", "받은 말풍선", "모달", "드로어", "시트", "팝오버", "툴팁", "물음표 도움말", "토스트", "액션 토스트"];
 const COLORED = ["페이지", "정보 알림", "보낸 말풍선", "툴팁", "토스트", "액션 토스트"];
+
+/** 면의 바로 안쪽에 놓은 다른 테마와 모드에서 읽은 색. 툴팁과 액션 토스트의 안쪽에는 포인터가 닿지 않으므로 나머지에서만 올리고 누른 색을 읽는다. */
+const readScopes = async (page, canHover) => {
+  const scopes = page.locator("[data-kit]");
+  // 스크린리더에 읽어 줄 사본을 따로 두는 것은 화면에 보이는 뒤쪽만 읽는다.
+  const colors = await scopes.evaluateAll((roots) => roots.slice(-7).map((root) => [root.dataset.kit, [...root.querySelectorAll("*")].flatMap((node) => [undefined, "::before", "::after"].map((pseudo) => {
+    const style = getComputedStyle(node, pseudo);
+    return `${node.dataset.ui}${pseudo ?? ""} ${["color", "backgroundColor", "backgroundImage", "borderColor", "boxShadow", "outlineColor"].map((name) => style[name]).join(" | ")}`;
+  }))]));
+  if (canHover) for (const scope of await scopes.all()) for (const name of ["filled secondary", "filled primary", "outlined tertiary"]) {
+    const target = button(scope, name);
+    const read = () => target.evaluate((node) => { const { color, backgroundColor } = getComputedStyle(node); return `${color} ${backgroundColor}`; });
+    await target.hover();
+    const hovered = await read();
+    await page.mouse.down();
+    colors.push([await scope.getAttribute("data-kit"), name, hovered, await read()]);
+    await page.mouse.up();
+  }
+  return colors;
+};
+describe.each(["light", "dark"])("면의 바로 안쪽에 놓은 다른 테마와 모드에는 면의 색이 새지 않는다 (%s)", (mode) => {
+  it.each([["보낸 말풍선", "dither"], ["받은 말풍선", "dither"], ["툴팁", "dither"], ["물음표 도움말", "dither"], ["액션 토스트", "dither"], ["중립 알림", "dither"], ["보낸 말풍선", "paper"]])("%s (바깥 테마 %s)", async (face, root) => {
+    const canHover = /말풍선|알림/.test(face);
+    let outside;
+    // 액션 토스트는 늘 다크라 안쪽도 다크를 물려받는다.
+    await withFace("페이지", face === "액션 토스트" ? "dark" : mode, async (page) => { outside = await readScopes(page, canHover); }, "", { scoped: "1", root });
+    expect(outside.length).toBe(canHover ? 28 : 7);
+    await withFace(face, mode, async (page) => { expect(await readScopes(page, canHover)).toEqual(outside); }, "", { scoped: "1", root });
+  }, 60000);
+});
 
 it("슬라이더는 값만큼 채워져 있다", () => withFace("페이지", "light", async (page, kit) => {
   const middle = async (name) => {

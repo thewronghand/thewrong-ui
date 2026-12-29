@@ -8,7 +8,7 @@ const BLOB = [88, 36, 9] as const;
 /** 글자처럼 놓이는 링크 모양에는 면이 없다. */
 const BUTTON = `${any("button", "icon-button")}:not([data-appearance="link"]):theme`;
 const FILLED = `${any("button", "icon-button")}:is([data-variant="primary"], [data-variant="danger"])[data-appearance="filled"]:theme`;
-const OFF = ":not(:disabled, [data-pending], [data-loading])";
+const OFF = ':not(:disabled, [aria-disabled="true"], [data-pending], [data-loading])';
 const kind = (variant: string, appearance: string) => `${any("button", "icon-button")}[data-variant="${variant}"]${appearance}${OFF}`;
 const OPEN = ':is([data-appearance="outlined"], [data-appearance="transparent"])';
 const [ACCENTED, WARNED] = [kind("secondary", '[data-appearance="filled"]'), kind("danger", OPEN)];
@@ -29,7 +29,8 @@ ${BUTTON} {
   background-size: ${sheet(WAVE, "(1 - var(--dither-ring))")}, ${sheet(BLOB, "var(--dither-grip)")}, 100% round(down, calc(var(--dither-lit) * var(--dither-rise)), ${cells(1)}), 100% calc(100% + ${cells(6)});
   transition: none;
 }
-${BUTTON.replace(":theme", ":focus-visible:theme")} { --dither-press-x: initial; --dither-press-y: initial; }
+/* 키보드로 고른 버튼도 마우스로 누르면 :focus-visible이 남는다. 포인터가 위에 있으면 누른 자리를 쓴다. */
+${BUTTON.replace(":theme", ":focus-visible:not(:hover):theme")} { --dither-press-x: initial; --dither-press-y: initial; }
 ${BUTTON} > * { image-rendering: auto; }
 /* 얼룩은 흩어지는 경계만큼 크게 그려 위쪽 끝까지 고르다. 올리면 색은 그대로 두고 얼룩만 진해진다. */
 ${FILLED} { --dither-rise: calc(100% + ${cells(6)}); }
@@ -93,4 +94,5 @@ ${ENDLESS} { transition: none; animation: dither-run 1.9s linear infinite; }
 ${ENDLESS} > ${ui("progress-bar")} { ${passing} position: relative; width: 100% !important; background-color: ${FAR}; ${SPECK} transform: none; animation: none; }
 ${ENDLESS} > ${ui("progress-bar")}::before { ${trail(0.05)} content: ""; position: absolute; inset: 0; background: inherit; background-color: ${NEAR}; }
 ${ENDLESS} > ${ui("progress-bar")}::after { ${trail(0.1)} content: ""; position: absolute; inset: 0; background: var(--color-primary-indicator); }
-${any("progress", "skeleton")}[data-offscreen]:theme, [data-icon="loader"][data-offscreen]:theme { animation-play-state: paused; }`;
+${any("progress", "skeleton")}[data-offscreen]:theme, [data-icon="loader"][data-offscreen]:theme { animation-play-state: paused; }
+${ui("progress")}[data-offscreen]:theme > ${ui("progress-bar")}, ${ui("progress")}[data-offscreen]:theme > ${ui("progress-bar")}::before, ${ui("progress")}[data-offscreen]:theme > ${ui("progress-bar")}::after { animation-play-state: paused; }`;
