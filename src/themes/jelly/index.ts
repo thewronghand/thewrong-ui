@@ -8,6 +8,7 @@ import { FLOAT, FLOAT_KEYFRAMES, FLOAT_MOTION } from "./float";
 import { CURVES, KEYFRAMES, PROPERTIES } from "./motion";
 import { PICK, PICK_MOTION } from "./pick";
 import { REVEAL, REVEAL_KEYFRAMES, REVEAL_MOTION } from "./reveal";
+import { SCROLL, SCROLL_MOTION, THUMB_COLOR, THUMB_HOVER } from "./scroll";
 import { STYLES } from "./styles";
 
 /** 우유 푸딩처럼 무광인 연분홍. 누르면 납작해졌다가 출렁이고 가장자리에서 방울이 튄다. 방울의 양은 `--splash-drops`로 정한다. */
@@ -38,6 +39,9 @@ export const jelly = defineTheme({
     "--slider-thumb-width": "24px",
     "--slider-thumb-height": "24px",
     "--radius-level-meter": "6px",
+    "--scrollbar-size": "10px",
+    "--scrollbar-thumb": THUMB_COLOR,
+    "--scrollbar-thumb-hover": THUMB_HOVER,
   },
   components: STYLES,
   // 하나라도 모르는 브라우저와 고대비에는 위의 모양만 쓴다. 상태를 그리는 식이 반만 읽히면 켠 것이 꺼져 보인다.
@@ -58,6 +62,7 @@ ${FLOAT}
 ${FIELD}
 ${CHOOSE}
 ${REVEAL}
+${SCROLL}
 @media (prefers-reduced-motion: no-preference) {
 ${CURVES}
 ${PICK_MOTION}
@@ -66,6 +71,7 @@ ${FLOAT_MOTION}
 ${FIELD_MOTION}
 ${CHOOSE_MOTION}
 ${REVEAL_MOTION}
+${SCROLL_MOTION}
 }
 }
 }`,

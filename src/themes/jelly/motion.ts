@@ -21,13 +21,14 @@ function spring(damping: number, hertz: number, count: number) {
   return { ms: `${Math.round(seconds * 1000)}ms`, curve: `linear(${[...steps, 1].join(", ")})` };
 }
 
-/** 놓으면 한두 번 출렁이다 멈춘다. glide는 조금 덜, jiggle은 훨씬 오래 흔들린다. */
-const SPRINGS = { spring: spring(0.42, 3.4, 40), glide: spring(0.52, 3, 40), jiggle: spring(0.17, 2.3, 90) };
+/** 놓으면 한두 번 출렁이다 멈춘다. glide는 조금 덜, sway는 조금 더, jiggle은 훨씬 오래 흔들린다. */
+const SPRINGS = { spring: spring(0.42, 3.4, 40), glide: spring(0.52, 3, 40), jiggle: spring(0.17, 2.3, 90), sway: spring(0.26, 2.9, 60) };
 
 /** `transition`에 쓰는 시간과 곡선. 곡선은 길어서 테마를 켠 요소에 변수로 한 번만 적는다. */
 export const SPRING = `${SPRINGS.spring.ms} var(--jelly-spring)`;
 export const GLIDE = `${SPRINGS.glide.ms} var(--jelly-glide)`;
 export const JIGGLE = `${SPRINGS.jiggle.ms} var(--jelly-jiggle)`;
+export const SWAY = `${SPRINGS.sway.ms} var(--jelly-sway)`;
 /** 누르는 순간. 놓으면 용수철로 돌아온다. */
 export const PRESS = "90ms cubic-bezier(0.3, 0, 0.3, 1)";
 /** 놓은 방울이 날아가는 곡선. */
@@ -48,10 +49,22 @@ const NUMBERS = {
   focus: 0, live: 0, show: 0,
 };
 const LENGTHS = ["la", "lb", "ra", "rb", "late"];
+/** 스크롤한 자리는 프레임마다 바뀐다. 안쪽 전체로 물려주면 모두 다시 계산되므로 읽는 곳에서만 `inherit`로 받는다. */
+const OWN = ["scroll-y", "scroll-x", "trail-y", "trail-x"];
 export const PROPERTIES = [
   ...Object.entries(NUMBERS).map(([name, initial]) => [name, "number", initial] as const),
   ...LENGTHS.map((name) => [name, "length", "0px"] as const),
-].map(([name, syntax, initial]) => `@property --jelly-${name} { syntax: "<${syntax}>"; inherits: true; initial-value: ${initial}; }`).join("\n");
+  ...OWN.map((name) => [name, "number", 0, false] as const),
+].map(([name, syntax, initial, inherits = true]) => `@property --jelly-${name} { syntax: "<${syntax}>"; inherits: ${inherits}; initial-value: ${initial}; }`).join("\n");
+
+/** 안쪽 `.ui-scrollbar`가 스크롤한 자리를 재는 애니메이션. 여는 움직임이 있는 창은 그 뒤에 이것을 잇는다(scroll.ts). */
+export const WATCH = "jelly-scroll-y linear both, jelly-scroll-x linear both";
+/** `animation`의 목록 끝에 `WATCH`를 이어 붙인다. */
+export const alsoWatch = (...animations: string[]) =>
+  `animation: ${[...animations, WATCH].join(", ")}; timeline-scope: --jelly-scroll-y, --jelly-scroll-x; animation-timeline: ${"auto, ".repeat(animations.length)}--jelly-scroll-y, --jelly-scroll-x;`;
+
+/** 스크롤하는 요소가 그 자리를 늦게 따라가는 전환. 다른 전환이 있는 목록은 그 뒤에 이것을 잇는다. */
+export const TRAIL = `--jelly-trail-y ${SWAY}, --jelly-trail-x ${SWAY}`;
 
 function keyframes(name: string, seconds: number, pose: (time: number) => string, rest: string, count: number) {
   const steps = Array.from({ length: count }, (_, index) => `${round((index / count) * 100, 1)}% { ${pose((index / count) * seconds)} }`);
@@ -130,6 +143,8 @@ export const KEYFRAMES = [
   }, "translate: none; scale: 1;", 50),
   drift("w1", DRIFTS.w1, -1),
   drift("w2", DRIFTS.w2, 1),
+  "@keyframes jelly-scroll-y { to { --jelly-scroll-y: 1; } }",
+  "@keyframes jelly-scroll-x { to { --jelly-scroll-x: 1; } }",
   count("burst"),
   count("pop"),
   // 이름이 달라야 값이 다시 바뀔 때 처음부터 돈다.

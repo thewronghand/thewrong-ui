@@ -1,11 +1,12 @@
 import { FG, tint } from "./colors";
 import { drops, flecks, type Drop, type Fleck } from "./drops";
-import { eased, FLY, GLIDE, SPRING, TIMES } from "./motion";
+import { alsoWatch, eased, FLY, GLIDE, SPRING, TIMES, TRAIL } from "./motion";
 
 /** 열리고 뜨는 것: Menu, Select 목록, Popover, Tooltip, 토스트, Modal, Drawer, BottomSheet. 여는 쪽에서 자라 나오거나 떨어지고 밀려 들어와 출렁인다. */
 
 const LISTS = `:is([data-ui="menu"], [data-ui="select-list"])`;
-const PANELS = `:is([data-ui="menu"], [data-ui="select-panel"], [data-ui="popover"])`;
+/** 안쪽에서 스크롤하는 창. 메뉴는 스스로 스크롤하므로 자리를 재지 않는다. */
+const HOLDERS = `:is([data-ui="select-panel"], [data-ui="popover"])`;
 const ITEMS = `:is([data-ui="menu-item"], [data-ui="select-option"])`;
 const BESIDE = `:is([data-side="left"], [data-side="right"])`;
 const TOAST = `[data-ui="toast"]`;
@@ -125,18 +126,20 @@ ${ITEMS}:theme { background: none; }
 [data-ui="tooltip"]${BESIDE}:theme { --jelly-away: 0; }`;
 
 export const FLOAT_MOTION = `
-${LISTS}:theme { transition: --jelly-on 140ms ease-out; }
-${LISTS}[data-gliding]:theme { transition: --jelly-on 140ms ease-out, ${["la", "ra"].map((edge) => `--jelly-${edge} 130ms cubic-bezier(0.3, 0, 0.2, 1)`).join(", ")}, ${["lb", "rb"].map((edge) => `--jelly-${edge} ${GLIDE} 25ms`).join(", ")}; }
+${LISTS}:theme { transition: --jelly-on 140ms ease-out, ${TRAIL}; }
+${LISTS}[data-gliding]:theme { transition: --jelly-on 140ms ease-out, ${["la", "ra"].map((edge) => `--jelly-${edge} 130ms cubic-bezier(0.3, 0, 0.2, 1)`).join(", ")}, ${["lb", "rb"].map((edge) => `--jelly-${edge} ${GLIDE} 25ms`).join(", ")}, ${TRAIL}; }
 ${ITEMS}:theme { transition: scale ${SPRING}, color 120ms; }
 ${ITEMS}:not([data-disabled]):active:theme { scale: 1.02 0.88; transition: scale 80ms; }
 [data-ui="menu-item"]:theme [data-icon="check"] { transition: scale ${SPRING}, opacity 120ms; }
 [data-ui="select-option"][data-selected]:theme::after { animation: ${TIMES.bubble} 120ms backwards; }
 
-${PANELS}:theme { animation: ${TIMES.popY}, ui-fade-in 90ms ease-out; }
+${HOLDERS}:theme { ${alsoWatch(TIMES.popY, "ui-fade-in 90ms ease-out")} }
+${HOLDERS}${BESIDE}:theme { animation-name: jelly-pop-x, ui-fade-in, jelly-scroll-y, jelly-scroll-x; }
 /* 메뉴는 여는 버튼의 모서리에서 비스듬히 자라므로 어느 쪽에 떠도 옆으로 늘어난다. */
-:is([data-ui="menu"], ${PANELS}${BESIDE}):theme { animation-name: jelly-pop-x, ui-fade-in; }
-${PANELS}[data-closing]:theme { animation: jelly-shrink 130ms ${LEAVE} forwards; }
-:is([data-ui="menu"], ${PANELS}${BESIDE})[data-closing]:theme { animation-name: jelly-shrink-x; }
+[data-ui="menu"]:theme { animation: ${TIMES.popX}, ui-fade-in 90ms ease-out; }
+${HOLDERS}[data-closing]:theme { ${alsoWatch(`jelly-shrink 130ms ${LEAVE} forwards`)} }
+${HOLDERS}${BESIDE}[data-closing]:theme { animation-name: jelly-shrink-x, jelly-scroll-y, jelly-scroll-x; }
+[data-ui="menu"][data-closing]:theme { animation: jelly-shrink-x 130ms ${LEAVE} forwards; }
 ${([["bottom", "var(--jelly-x) 0"], ["top", "var(--jelly-x) 100%"], ["right", "0 var(--jelly-y)"], ["left", "100% var(--jelly-y)"]] as const)
   .map(([side, origin]) => `:is([data-ui="select-panel"], [data-ui="popover"], [data-ui="tooltip"])[data-side="${side}"]:theme { transform-origin: ${origin}; }`).join("\n")}
 :is([data-ui="select-panel"], [data-ui="popover"], [data-ui="tooltip"]):theme { --jelly-x: clamp(18px, var(--opener-x, 50%), 100% - 18px); --jelly-y: clamp(18px, var(--opener-y, 50%), 100% - 18px); }
