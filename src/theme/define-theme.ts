@@ -270,23 +270,25 @@ function mergeDeep(base: object | undefined, own: object | undefined): object | 
   return merged;
 }
 
-const PAIRED = /^var\(--[\w-]+, (var\(--[\w-]+\))\)$/;
-/** 새로 적은 색(`written`)도 짝으로 맞춘 변수를 쓰는 모드에서는 그대로 둔다. */
-function withoutPaired(written: readonly string[], left: ThemeValue): ThemeValue {
-  const [light, dark] = [0, 1].map((mode) => {
-    const color = typeof left === "string" ? left : left[mode]!;
-    return PAIRED.test(written[mode] ?? written[0]!) ? color : color.replace(PAIRED, "$1");
-  });
-  return typeof left === "string" && light === dark ? light! : [light!, dark!];
+/** 테마의 CSS(`css`)가 정하는 변수를 쓴 색이면(`var(--변수, 대신 쓸 색)`) 대신 쓸 색을 돌려준다. 앱이 제 CSS에서 정하는 변수는 건드리지 않는다. */
+function fallbackOf(color: string, css: string): string | undefined {
+  const [, name, fallback] = /^var\((--[\w-]+), (var\(--[\w-]+\))\)$/.exec(color) ?? [];
+  return name !== undefined && new RegExp(`${name}\\s*:`).test(css) ? fallback : undefined;
 }
 
-/** 테마의 CSS가 짝으로 맞춘 바탕과 글자색(`var(--변수, 대신 쓸 색)`)은 하나만 다시 적으면 어긋난다. 남은 하나를 대신 쓸 색으로 되돌린 것을 돌려준다. */
-function unpaired(written: ThemeInput["tokens"] = {}, tokens: ThemeInput["tokens"] = {}): ThemeInput["tokens"] {
+/**
+ * 테마의 CSS가 짝으로 맞춘 툴팁의 바탕과 글자색은 하나만 다시 적으면 어긋난다. 남은 하나를 대신 쓸 색으로 되돌린 것을 돌려준다.
+ * 다시 적은 색(`written`)도 테마의 CSS가 정하는 변수를 쓰는 모드에서는 그대로 둔다.
+ */
+function unpaired(written: ThemeInput["tokens"] = {}, tokens: ThemeInput["tokens"] = {}, css = ""): ThemeInput["tokens"] {
+  const inModes = (value: ThemeValue) => (typeof value === "string" ? [value, value] : [...value]);
   return Object.fromEntries(([["--color-bg-tooltip", "--color-fg-tooltip"], ["--color-fg-tooltip", "--color-bg-tooltip"]] as const).flatMap(([one, other]) => {
     const [value, left] = [written[one], tokens[other]];
     if (value === undefined || left === undefined || written[other] !== undefined) return [];
-    const restored = withoutPaired([value].flat(), left);
-    return String(restored) === String(left) ? [] : [[other, restored]];
+    const colors = inModes(value);
+    const before = inModes(left);
+    const [light, dark] = before.map((color, mode) => (fallbackOf(colors[mode]!, css) === undefined ? fallbackOf(color, css) : undefined) ?? color);
+    return light === before[0] && dark === before[1] ? [] : [[other, [light!, dark!] as const]];
   }));
 }
 
@@ -300,7 +302,7 @@ function inherit({ extends: base, ...own }: ThemeInput): Omit<ThemeInput, "exten
   // 툴팁의 글자색은 바탕과 짝이라, 원본의 바탕을 버리고 새로 만들면 함께 버린다. 바탕을 직접 적었으면 원본의 글자색을 남긴다.
   const tokens = Object.fromEntries(Object.entries(rest.tokens ?? {}).filter(([name]) => !isDropped(name === "--color-fg-tooltip" ? "--color-bg-tooltip" : name)));
   const font = (value: ThemeInput["font"]) => (typeof value === "string" ? { body: value, display: value, control: value } : value);
-  const allTokens = { ...tokens, ...unpaired(own.tokens, tokens), ...own.tokens };
+  const allTokens = { ...tokens, ...unpaired(own.tokens, tokens, rest.css), ...own.tokens };
   const merged = {
     ...rest,
     ...own,
@@ -312,7 +314,7 @@ function inherit({ extends: base, ...own }: ThemeInput): Omit<ThemeInput, "exten
     icons: mergeDeep(rest.icons, own.icons),
     appIcons: mergeDeep(rest.appIcons, own.appIcons),
     css: [rest.css, own.css].filter((css) => css !== undefined).join("\n") || undefined,
-    conditions: [...(rest.conditions ?? []), ...(own.conditions ?? []).map((condition) => (condition.tokens ? { ...condition, tokens: { ...unpaired(condition.tokens, allTokens), ...condition.tokens } } : condition))],
+    conditions: [...(rest.conditions ?? []), ...(own.conditions ?? []).map((condition) => (condition.tokens ? { ...condition, tokens: { ...unpaired(condition.tokens, allTokens, rest.css), ...condition.tokens } } : condition))],
   } as Omit<ThemeInput, "extends">;
   return Object.fromEntries(Object.entries(merged).filter(([, value]) => value !== undefined));
 }
