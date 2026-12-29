@@ -25,10 +25,10 @@ describe.each(["dither", "riso"])("%s", (theme) => {
       await run(page);
     } finally { await page.close(); }
   }
-  /** 지나온 자리와 뒤따르는 값의 차이. 0이면 막대가 멈춘 모양이다. */
+  /** 스크롤한 자리와 뒤따르는 값의 차이(천분율). 0이면 막대가 멈춘 모양이다. */
   const lag = (page, selector = "#box") => page.evaluate(([name, of]) => {
     const style = getComputedStyle(document.querySelector(name));
-    return Math.abs(style.getPropertyValue(`--${of}-scrolled`) - style.getPropertyValue(`--${of}-lagged`));
+    return 1000 * Math.abs(style.getPropertyValue(`--${of}-scroll-y`) - style.getPropertyValue(`--${of}-trail-y`));
   }, [selector, theme]);
   const scroll = (page, selector = "#box", top = 900) => page.evaluate(([name, to]) => { document.querySelector(name).scrollTop = to; }, [selector, top]);
   /** 굴리면 흩어졌다가 멈추면 찬다. `others`는 그동안 그대로다. */
@@ -76,14 +76,13 @@ describe.each(["dither", "riso"])("%s", (theme) => {
 
     it("줄이 바로 들어 있는 긴 목록에서는 줄마다 다시 계산하지 않게 흩지 않는다", () => withBox((page) => stays(page, "#box"), { rows: ROWS(120) }));
 
-    it("나란한 둘은 저마다 움직이고, 셋째와 스크롤 영역 바로 안의 것은 다른 것을 멈추지 않는다", () => withBox(async (page) => {
+    it("나란한 둘과 스크롤 영역 바로 안의 하나는 저마다 움직이고, 그 밖의 것은 다른 것을 멈추지 않는다", () => withBox(async (page) => {
       await addBoxes(page, "#holder", "next", "third");
-      await addBoxes(page, "#box", "inner");
+      await addBoxes(page, "#box", "inner", "beside");
       await page.waitForTimeout(300);
-      await moves(page, "#box", ["#next", "#third", "#inner"]);
-      await moves(page, "#next", ["#box", "#third", "#inner"]);
-      await stays(page, "#third");
-      await stays(page, "#inner");
+      const all = ["#box", "#next", "#inner", "#third", "#beside"];
+      for (const one of all.slice(0, 3)) await moves(page, one, all.filter((other) => other !== one));
+      for (const one of all.slice(3)) await stays(page, one);
     }));
 
     it.each(["menu", "suggestion-panel", "picker-panel", "search-box-panel"])("스스로 스크롤하는 창인 %s도 같다", (name) => withBox(async (page) => {
@@ -114,8 +113,8 @@ describe.each(["dither", "riso"])("%s", (theme) => {
       await page.evaluate(() => document.querySelector("#box > div").insertAdjacentHTML("beforebegin", '<div data-theme="paper" id="other"><p>글</p></div>'));
       await scroll(page);
       await page.waitForTimeout(100);
-      const read = (name) => page.evaluate(([id, of]) => ["first", "next", "scrolled"].map((key) => getComputedStyle(document.querySelector(id)).getPropertyValue(`--${of}-${key}`)), [name, theme]);
-      expect(Number((await read("#box"))[0])).toBeGreaterThan(100);
+      const read = (name) => page.evaluate(([id, of]) => ["first-y", "next-y", "scroll-y"].map((key) => getComputedStyle(document.querySelector(id)).getPropertyValue(`--${of}-${key}`)), [name, theme]);
+      expect(Number((await read("#box"))[0])).toBeGreaterThan(0.1);
       expect(await read("#other")).toEqual(["0", "0", "0"]);
     }));
 

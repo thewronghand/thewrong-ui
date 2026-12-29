@@ -7,7 +7,7 @@ import { BLUE, INK, over, PAPER, PINK, PROPERTIES, TONES } from "./ink";
 import { LIST, LIST_INK, LIST_STILL } from "./list";
 import { PICK_INK, PICK_RULES } from "./pick";
 import { PRESS, PRESS_INK, PRESS_KEYFRAMES, PRESS_MOTION, PRESS_STILL } from "./press";
-import { SCROLL_KEYFRAMES, SCROLL_MOTION } from "./scroll";
+import { SCROLL_KEYFRAMES, SCROLL_MOTION, SCROLL_PROPERTIES } from "./scroll";
 import { WAIT, WAIT_INK, WAIT_KEYFRAMES, WAIT_MOTION } from "./wait";
 
 const PURPLE: [string, string] = [over("light"), over("dark")];
@@ -90,6 +90,7 @@ export const riso = defineTheme({
   },
   // 색을 섞지 못하는 브라우저와 고대비에는 위의 색과 각진 모양만 쓴다.
   css: `${PROPERTIES}
+${SCROLL_PROPERTIES}
 @supports (color: color(from red srgb r g b)) and (color: color-mix(in srgb, red, red)) {
 @media (forced-colors: none) {
 ${INK}
