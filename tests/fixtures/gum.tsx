@@ -1,0 +1,97 @@
+import { useState, type ReactNode } from "react";
+import { createRoot } from "react-dom/client";
+
+import { Alert } from "@/components/alert";
+import { Button } from "@/components/button";
+import { ChatMessage, ChatMessageList } from "@/components/chat";
+import { Checkbox } from "@/components/checkbox";
+import { Chip } from "@/components/chip";
+import { DateInput } from "@/components/date-input";
+import { IconButton } from "@/components/icon-button";
+import { Input } from "@/components/input";
+import { List, ListItem } from "@/components/list";
+import { LoadingSpinner } from "@/components/loading-spinner";
+import { Modal } from "@/components/modal";
+import { Popover } from "@/components/popover";
+import { RangeSlider } from "@/components/range-slider";
+import { Select } from "@/components/select";
+import { SideNav } from "@/components/side-nav";
+import { Slider } from "@/components/slider";
+import { SpeedDial } from "@/components/speed-dial";
+import { Switch } from "@/components/switch";
+import { TableCheckbox } from "@/components/table-checkbox";
+import { Tabs } from "@/components/tabs";
+import { ToggleButton } from "@/components/toggle-button";
+import "@/styles/index.css";
+import { buildThemeCss, defineTheme } from "@/theme";
+import { gum } from "@/themes";
+
+const query = new URLSearchParams(location.search);
+const accent = query.get("accent");
+const theme = accent ? defineTheme({ name: "gum-accent", extends: gum, accent }) : gum;
+const style = document.createElement("style");
+style.textContent = buildThemeCss(theme).css;
+document.head.append(style);
+document.documentElement.dataset.theme = theme.name;
+document.documentElement.dir = query.get("dir") ?? "ltr";
+document.documentElement.classList.toggle("dark", query.has("dark"));
+
+const PAIR = [{ value: "a", label: "하나" }, { value: "b", label: "둘" }];
+const nothing = () => {};
+
+/** 누른 횟수를 적어 두어, 떠 있는 버튼의 끝을 눌러도 클릭이 되는지 본다. */
+const count = (name: string) => () => {
+  document.documentElement.dataset[name] = String(Number(document.documentElement.dataset[name] ?? 0) + 1);
+};
+function Case({ name, children }: { name: string; children: ReactNode }) {
+  return <div data-case={name} className="p-5">{children}</div>;
+}
+
+function App() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [range, setRange] = useState<[number, number]>([20, 70]);
+  return (
+    <main data-ready="" className="flex flex-wrap items-start gap-4 p-6">
+      <Case name="filled"><Button onClick={count("filled")}>저장</Button></Case>
+      <Case name="outlined"><Button appearance="outlined" onClick={count("outlined")}>취소</Button></Case>
+      <Case name="big"><Button size="large" onClick={count("big")}>내놓기 시작</Button></Case>
+      <Case name="icon"><IconButton aria-label="고치기" appearance="outlined" onClick={count("icon")}>+</IconButton></Case>
+      <Case name="chip"><Chip onSelectedChange={count("chip")}>가방</Chip></Case>
+      <Case name="toggle"><ToggleButton onPressedChange={count("toggle")}>굵게</ToggleButton></Case>
+      <Case name="chat">
+        <div style={{ width: 260, height: 200, display: "flex" }}>
+          <ChatMessageList>{Array.from({ length: 12 }, (_, id) => <ChatMessage key={id} side={id % 2 ? "sent" : "received"}>안녕하세요</ChatMessage>)}</ChatMessageList>
+        </div>
+      </Case>
+      <Case name="dial"><div style={{ height: 180, display: "flex", alignItems: "flex-end" }}><SpeedDial aria-label="새로 만들기" isFixed={false} actions={[{ label: "글", icon: "글", onSelect: nothing }]} /></div></Case>
+      <Case name="slider"><div style={{ width: 240 }}><Slider aria-label="크기" defaultValue={5} max={10} /></div></Case>
+      <Case name="range"><div style={{ width: 240 }}><RangeSlider aria-label="값" value={range} onValueChange={setRange} /></div></Case>
+      <Case name="spinner"><LoadingSpinner /></Case>
+      <Case name="modal"><Button onClick={() => setIsOpen(true)}>열기</Button></Case>
+      <Modal open={isOpen} onClose={() => setIsOpen(false)} title="마른 붓">내용</Modal>
+      <Case name="popover"><Popover trigger={<Button>받을 돈</Button>} content="내용" /></Case>
+      <Case name="input"><Input aria-label="이름" defaultValue="가방" /></Case>
+      <Case name="line"><Input aria-label="밑줄" variant="line" defaultValue="가방" /></Case>
+      <Case name="alert"><Alert title="알림"><DateInput aria-label="날" value="2026-12-29" onValueChange={nothing} /></Alert></Case>
+      <Case name="select"><Select aria-label="종류" options={PAIR} value="a" onValueChange={nothing} /></Case>
+      <section data-chosen="" className="flex w-80 flex-col gap-3">
+        <Checkbox.Line checked onCheckedChange={nothing} aria-label="체크" />
+        <Switch defaultChecked aria-label="켜기" />
+        <Tabs defaultValue="a" items={PAIR.map((item) => ({ ...item, content: null }))} />
+        <SideNav aria-label="메뉴" value="a" sections={[{ items: PAIR.map((item) => ({ ...item, href: "#" })) }]} />
+        <List><ListItem isSelected onClick={nothing}>고른 줄</ListItem><ListItem>다른 줄</ListItem></List>
+        <Chip selected onSelectedChange={nothing}>고른 칩</Chip>
+        <ToggleButton defaultPressed>눌린 것</ToggleButton>
+        <Button variant="tertiary">바로 사기</Button>
+        <ul><ChatMessage side="sent">보낸 말</ChatMessage></ul>
+      </section>
+      <section data-off="">
+        <List><ListItem disabled onClick={nothing}>끈 줄</ListItem></List>
+        <SideNav aria-label="끈 메뉴" sections={[{ items: [{ value: "a", label: "하나", disabled: true }] }]} />
+        <Button appearance="transparent" loading>지우는 중</Button>
+        <TableCheckbox checked={false} indeterminate disabled ariaLabel="일부만 고른 것" />
+      </section>
+    </main>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);

@@ -1,0 +1,205 @@
+import { PNG } from "pngjs";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { engine } from "./browser.mjs";
+import { startFixtureBrowser } from "./fixture-browser.mjs";
+
+let fixture;
+beforeAll(async () => {
+  fixture = await startFixtureBrowser();
+}, 60000);
+afterAll(() => fixture?.close());
+
+async function withPage(run, options, query = "") {
+  const page = await fixture.browser.newPage({ viewport: { width: 1200, height: 1000 }, ...options });
+  try {
+    page.setDefaultTimeout(8000);
+    await page.goto(`${fixture.base}tests/fixtures/gum.html${query}`);
+    await page.waitForSelector("[data-ready]");
+    await run(page);
+  } finally { await page.close(); }
+}
+/** 떠오르는 0.15초가 끝날 때까지. */
+const settle = (page) => page.waitForTimeout(210);
+/** 뜬 만큼. 뜨지 않았으면 0이다. */
+const lifted = (target) => target.evaluate((node) => -new DOMMatrix(getComputedStyle(node).transform).m41 || 0);
+const inCase = (page, name, selector) => page.locator(`[data-case="${name}"] ${selector}`).first();
+
+/** 그 자리에 칠해지는 색을 sRGB로 읽는다. 계산된 값은 `oklch()`로도 나온다. */
+function readPaint(node, property) {
+  const context = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+  context.fillStyle = getComputedStyle(node)[property];
+  context.fillRect(0, 0, 1, 1);
+  return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
+}
+const luminance = (color) => color.map((value) => value / 255).map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)).reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
+const contrast = (one, other) => { const [low, high] = [luminance(one), luminance(other)].sort((a, b) => a - b); return (high + 0.05) / (low + 0.05); };
+
+describe("원래 자리의 끝에서도 떠 있고, 눌러도 클릭된다", () => {
+  const CASES = [
+    ["filled", "button", 4], ["outlined", "button", 4], ["big", "button", 8], ["icon", "button", 4],
+    ["chip", '[data-ui="chip"]', 4], ["toggle", "button", 4], ["chat", '[data-ui="chat-scroll-button"]', 4], ["dial", '[data-ui="speed-dial-trigger"]', 4],
+  ];
+  it.each(CASES)("%s", (name, selector, height) => withPage(async (page) => {
+    const target = inCase(page, name, selector);
+    if (name === "chat") await inCase(page, "chat", '[role="log"], [data-ui="chat-message-list"] > div').evaluate((node) => { node.scrollTop = 0; });
+    await target.waitFor();
+    // 아래로 버튼은 나타나며 움직인다.
+    await settle(page);
+    const { x, y, width, height: tall } = await target.boundingBox();
+    // 둥근 것은 모서리가 비어 있어 가로 끝과 세로 끝의 가운데를 본다.
+    for (const at of [[x + width - 1, y + tall / 2], [x + width / 2, y + tall - 1]]) {
+      // 떠오른 뒤 같은 자리에서 다시 움직여야 커서 밑에 무엇이 있는지 새로 잰다.
+      for (let turn = 0; turn < 2; turn += 1) {
+        await page.mouse.move(...at);
+        await settle(page);
+        expect(await lifted(target)).toBe(height);
+      }
+      await page.mouse.down();
+      await settle(page);
+      expect(await lifted(target)).toBeCloseTo(0);
+      if (name === "chat" || name === "dial") { await page.mouse.move(2, 2); await page.mouse.up(); await settle(page); continue; }
+      const before = await page.evaluate((key) => Number(document.documentElement.dataset[key] ?? 0), name);
+      await page.mouse.up();
+      expect(await page.evaluate((key) => Number(document.documentElement.dataset[key] ?? 0), name)).toBe(before + 1);
+      await page.mouse.move(2, 2);
+      await settle(page);
+    }
+  }));
+});
+
+describe("손잡이는 커서가 닿은 것만 뜬다", () => {
+  /** 손잡이의 계산된 모양은 읽을 수 없어 사진으로 본다. `at`은 손잡이의 가운데다. */
+  async function openThumbs(page, name, selector, values) {
+    const track = inCase(page, name, selector);
+    const { x, y, width, height } = await track.boundingBox();
+    const size = await inCase(page, name, "input").evaluate((node) => parseFloat(getComputedStyle(node).getPropertyValue("--slider-thumb-width")));
+    const isRtl = await page.evaluate(() => document.documentElement.dir === "rtl");
+    const at = (value) => [x + (width - size) * (isRtl ? 1 - value : value) + size / 2, y + height / 2];
+    const shoot = () => Promise.all(values.map(async (value) => { const [left, top] = at(value); return PNG.sync.read(await page.screenshot({ clip: { x: Math.round(left - size), y: Math.round(top - size), width: size * 2, height: size * 2 } })); }));
+    const still = await shoot();
+    return { at, size, readLifted: async () => { await settle(page); return (await shoot()).map(({ data }, index) => data.filter((value, byte) => Math.abs(value - still[index].data[byte]) > 60).length > 60); } };
+  }
+  it.each(["ltr", "rtl"])("범위 슬라이더 %s", (dir) => withPage(async (page) => {
+    const { at, readLifted } = await openThumbs(page, "range", '[data-ui="range-slider"]', [0.2, 0.7]);
+    for (const [value, expected] of [[0.2, [true, false]], [0.7, [false, true]], [0.45, [false, false]]]) {
+      await page.mouse.move(...at(value));
+      expect(await readLifted(), String(value)).toEqual(expected);
+    }
+    // RangeSlider의 끌기는 아직 rtl을 모른다.
+    if (dir === "rtl") return;
+    await page.mouse.move(...at(0.2));
+    await page.mouse.down();
+    await page.mouse.move(...at(0.4), { steps: 4 });
+    await page.mouse.up();
+    expect(Number(await inCase(page, "range", "input").inputValue())).toBeCloseTo(40, -1);
+  }, {}, `?dir=${dir}`));
+  it("슬라이더는 원래 자리의 아래 끝에서도 떠 있다", () => withPage(async (page) => {
+    const { at, size, readLifted } = await openThumbs(page, "slider", "input", [0.5]);
+    const [x, y] = at(0.5);
+    await page.mouse.move(x, y + size / 2 - 1);
+    expect(await readLifted()).toEqual([true]);
+    expect(await readLifted()).toEqual([true]);
+  }));
+});
+
+describe("움직임을 줄인 화면", () => {
+  it("뜨지 않고 색으로 알리며, 스피너는 펼친 채 멈춘다", () => withPage(async (page) => {
+    for (const name of ["filled", "outlined", "chip", "toggle", "icon"]) {
+      const target = inCase(page, name, name === "chip" ? '[data-ui="chip"]' : "button");
+      const resting = await target.evaluate(readPaint, "backgroundColor");
+      await target.hover();
+      await settle(page);
+      expect(await lifted(target), name).toBe(0);
+      expect(await target.evaluate(readPaint, "backgroundColor"), name).not.toEqual(resting);
+    }
+    const spinner = await page.locator('[data-case="spinner"] [data-ui="spinner"]').evaluate((node) => ({ running: node.getAnimations().length, shift: parseFloat(getComputedStyle(node).translate), sheets: getComputedStyle(node).boxShadow.match(/rgb/g).length }));
+    expect(spinner.running).toBe(0);
+    expect(spinner.shift).toBeLessThan(0);
+    expect(spinner.sheets).toBe(4);
+  }, { reducedMotion: "reduce" }));
+});
+
+it("모달은 크기를 바꾸지 않고 떠오르며 열렸다 붙으며 닫히고, 아무것도 남기지 않는다", () => withPage(async (page) => {
+  const countParts = () => page.evaluate(() => [document.querySelectorAll('[data-ui^="modal"]').length, document.querySelectorAll("[inert]").length, document.body.children.length, document.body.style.overflow]);
+  const before = await countParts();
+  expect(await page.locator('[data-case="spinner"] [data-ui="spinner"]').evaluate((node) => node.getAnimations().length)).toBe(1);
+  await page.evaluate(() => {
+    window.frames = [];
+    (function watch() {
+      const modal = document.querySelector('[data-ui="modal"]');
+      if (modal) { const { opacity, translate } = getComputedStyle(modal); if (Number(opacity) > 0.05) window.frames.push([modal.getBoundingClientRect().width, parseFloat(translate) || 0]); }
+      requestAnimationFrame(watch);
+    })();
+  });
+  const takeFrames = () => page.evaluate(() => window.frames.splice(0));
+  await inCase(page, "modal", "button").click();
+  const modal = page.locator('[data-ui="modal"]');
+  await modal.waitFor();
+  await page.waitForTimeout(500);
+  const opening = await takeFrames();
+  const box = await modal.boundingBox();
+  expect(box.x + box.width / 2).toBeCloseTo(600, 0);
+  expect(await modal.evaluate((node) => getComputedStyle(node).borderRadius)).toBe("24px 24px 24px 4px");
+  await page.keyboard.press("Escape");
+  await modal.waitFor({ state: "detached" });
+  const closing = await takeFrames();
+  for (const frames of [opening, closing]) for (const [width] of frames) expect(width).toBeCloseTo(box.width, 0);
+  expect(Math.max(...opening.map(([, shift]) => shift))).toBeGreaterThan(4);
+  expect(opening.at(-1)[1]).toBe(0);
+  expect(closing.at(-1)[1]).toBe(8);
+  await settle(page);
+  expect(await countParts()).toEqual(before);
+  const opener = inCase(page, "modal", "button");
+  await opener.hover();
+  await settle(page);
+  expect(await lifted(opener)).toBe(4);
+}));
+
+describe("강조색만 바꿔 이어받아도 고른 것의 글이 읽힌다", () => {
+  const CHOSEN = ['[data-ui="chip"]', '[data-ui="toggle-button"]', '[data-ui="button"]', '[data-ui="side-nav-item"][data-current]', '[data-ui="list-item"][data-selected]', '[data-ui="chat-bubble"]'];
+  it.each(["2563eb", "1a1a1a"])("#%s", (accent) => withPage(async (page) => {
+    for (const isDark of [false, true]) {
+      await page.evaluate((on) => document.documentElement.classList.toggle("dark", on), isDark);
+      await settle(page);
+      const pink = await inCase(page, "input", "input").evaluate(() => { const probe = document.body.appendChild(document.createElement("i")); probe.style.color = "#ff90e8"; const color = getComputedStyle(probe).color; probe.remove(); return color; });
+      for (const selector of CHOSEN) {
+        const target = page.locator(`[data-chosen] ${selector}`).first();
+        const [face, text] = [await target.evaluate(readPaint, "backgroundColor"), await target.evaluate(readPaint, "color")];
+        expect(`rgb(${face.join(", ")})`, selector).not.toBe(pink);
+        expect(contrast(face, text), `${selector} ${isDark ? "다크" : "라이트"} ${face} ${text}`).toBeGreaterThan(4.4);
+      }
+    }
+  }, { reducedMotion: "reduce" }, `?accent=%23${accent}`));
+});
+
+it("끈 줄에는 선이 없고, 끈 채 일부만 고른 것은 분홍이 아니다", () => withPage(async (page) => {
+  for (const selector of ['[data-ui="list-item"]', '[data-ui="side-nav-item"]', '[data-ui="button"]'])
+    expect(await page.locator(`[data-off] ${selector}`).evaluate((node) => getComputedStyle(node).borderTopColor), selector).toBe("rgba(0, 0, 0, 0)");
+  const [box, picked] = [page.locator('[data-off] [data-ui="table-checkbox"]'), page.locator('[data-chosen] [data-ui="checkbox"]')];
+  expect(await box.evaluate(readPaint, "backgroundColor")).not.toEqual(await picked.evaluate(readPaint, "backgroundColor"));
+}, { reducedMotion: "reduce" }));
+
+it("키보드로 온 버튼에 2px 테두리가 둘린다", () => withPage(async (page) => {
+  const button = inCase(page, "outlined", "button");
+  await inCase(page, "filled", "button").focus();
+  await page.keyboard.press("Tab");
+  expect(await button.evaluate((node) => { const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(node); return [outlineStyle, outlineWidth, outlineColor]; })).toEqual(["solid", "2px", "rgb(0, 0, 0)"]);
+}, { reducedMotion: "reduce" }));
+
+// Playwright의 WebKit은 forced-colors를 흉내 내지 못한다.
+it.skipIf(engine === "webkit")("고대비 화면에서 고른 것과 포커스는 시스템 색이다", () => withPage(async (page) => {
+  const system = await page.evaluate(() => Object.fromEntries(["Highlight", "HighlightText", "ButtonText", "CanvasText", "Canvas"].map((name) => { const probe = document.body.appendChild(document.createElement("i")); probe.style.color = name; const { color } = getComputedStyle(probe); probe.remove(); return [name, color]; })));
+  const paint = (target, property) => target.evaluate((node, name) => getComputedStyle(node)[name], property);
+  for (const selector of ['[data-ui="chip"]', '[data-ui="toggle-button"]', '[data-ui="list-item"][data-selected]', '[data-ui="checkbox"]']) {
+    const target = page.locator(`[data-chosen] ${selector}`).first();
+    const marks = [await paint(target, "backgroundColor"), await paint(target, "outlineColor"), await paint(target, "borderTopColor")];
+    expect(marks, selector).toContain(system.Highlight);
+  }
+  const button = inCase(page, "outlined", "button");
+  await inCase(page, "filled", "button").focus();
+  await page.keyboard.press("Tab");
+  expect([system.Highlight, system.ButtonText, system.CanvasText]).toContain(await paint(button, "outlineColor"));
+  expect(parseFloat(await paint(button, "outlineWidth"))).toBeGreaterThanOrEqual(2);
+  expect(await paint(button, "outlineStyle")).toBe("solid");
+}, { forcedColors: "active", reducedMotion: "reduce" }));

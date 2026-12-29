@@ -1,0 +1,54 @@
+import { EDGE, INK, mix, ON_PRIMARY, PRIMARY, SURFACE } from "./colors";
+import { SPREAD_DECK, time, transition, ui } from "./motion";
+
+/** `components`가 고를 수 없는 부품: 스크롤바, 부모나 형제의 상태를 따르는 것, 이름표 없는 안쪽 요소. */
+
+const LINE = `1px solid ${INK}`;
+/** 링 대신 두르는 테두리. 그림자가 바뀌며 떠도 그대로 남는다. */
+const OUTLINE = "--tw-ring-shadow: 0 0 #0000; --tw-ring-offset-shadow: 0 0 #0000; outline: 2px solid var(--color-focus-primary); outline-offset: 2px;";
+
+export const PARTS = `
+${ui("button", "icon-button", "toggle-button", "tabs-tab", "accordion-trigger", "pagination-button", "speed-dial-trigger", "chat-scroll-button")}:focus-visible:theme, [data-ui="chip"]:has(> button[aria-pressed]:focus-visible):theme, :focus-visible > [data-ui="speed-dial-action"]:theme { ${OUTLINE} }
+[data-ui="chip"]:theme > button[aria-pressed]:focus-visible { box-shadow: none; }
+[data-ui="accordion-trigger"]:focus-visible:theme { outline-offset: -3px; }
+
+[data-ui="alert"]:theme, [data-ui="card"]:is([data-variant="filled"], [data-selected]):theme { --gum-ring: ${INK}; }
+
+[data-ui="number-input"] [data-ui="input"]:theme { border-width: 0; background: none; outline: none; }
+/* 링크인 메뉴 항목은 바깥 요소가 포커스를 받는다. */
+[role="menuitem"]:focus-visible > [data-ui="menu-item"]:theme { border-color: ${EDGE}; background: ${PRIMARY}; color: ${ON_PRIMARY}; }
+[role="menuitem"]:focus-visible > [data-ui="menu-item"]:theme * { color: inherit; }
+[data-ui="code-block-line"][data-highlighted]:theme * { color: inherit; }
+/* 통째로 끈 것까지 분홍이면 켜 있는 것과 같아 보인다. */
+[data-ui="segmented-control"]:has(input:checked:disabled) > [data-ui="segmented-control-indicator"]:theme { border-color: var(--color-fg-disabled); background: var(--color-bg-disabled); }
+
+[data-ui="list"][data-divided] > [data-ui="list-item"]:theme { border-width: 0 0 1px; border-color: ${INK}; border-radius: 0; }
+[data-ui="list"][data-divided] > [data-ui="list-item"]:last-child:theme { border-bottom-width: 0; }
+[data-ui="accordion-item"]:last-child:theme { border-bottom-width: 0; }
+
+@media (hover: hover) { [data-ui="picker-day"]:not([data-disabled]):hover:theme > [data-ui="picker-day-marker"]:not([data-selected]) { border-color: ${INK}; background: ${SURFACE}; } }
+[data-ui="picker-day"][data-current]:not([data-selected]):theme > [data-ui="picker-day-marker"] { border: 1px dashed ${INK}; }
+/* 기간의 띠 */
+[data-ui="picker-day"]:theme > span:first-child:not([data-ui]) { background: ${mix(PRIMARY, 32, SURFACE)}; }
+
+/* 고대비에서는 바탕과 그림자가 지워져 아무것도 남지 않으므로 기본 그림을 쓴다. */
+@media (forced-colors: none) {
+[data-ui="spinner"]:theme { --gum-fan: 5px; width: 20px; height: 20px; margin: 6px; border: 1px solid ${EDGE}; border-radius: 4px; ${SPREAD_DECK} animation: none; }
+[data-ui="spinner"][data-size="large"]:theme { --gum-fan: 8px; width: 34px; height: 34px; margin: 9px; border-radius: 6px; }
+[data-ui="spinner"][data-size="small"]:theme { --gum-fan: 3px; width: 11px; height: 11px; margin: 3px; border-radius: 2px; }
+[data-ui="spinner"]:theme > * { display: none; }
+@media (prefers-reduced-motion: no-preference) { [data-ui="spinner"]:theme { animation: gum-deck ${time(3300)} infinite; } }
+
+/* 평소에는 선만 있고, 잡으러 가면 분홍이 된다. */
+.ui-scrollbar:theme::-webkit-scrollbar-track:vertical { border-left: ${LINE}; }
+.ui-scrollbar:theme::-webkit-scrollbar-track:horizontal { border-top: ${LINE}; }
+.ui-scrollbar:theme::-webkit-scrollbar-thumb { border: ${LINE}; }
+.ui-scrollbar:theme::-webkit-scrollbar-thumb:hover { border-color: ${EDGE}; }
+.ui-scrollbar:theme::-webkit-scrollbar-corner { background: var(--scrollbar-track); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+[data-ui="segmented-control-indicator"]:theme { ${transition(["transform", "width"], 180)} }
+[data-ui="progress-bar"]:theme { ${transition(["width"], 300)} }
+${ui("menu-item", "select-option", "suggestion-option", "tree-view-item", "side-nav-item", "command-palette-item", "picker-day-marker")}:theme { transition: none; }
+}`;

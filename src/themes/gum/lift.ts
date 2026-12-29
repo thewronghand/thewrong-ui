@@ -1,0 +1,107 @@
+import { SHADE } from "./colors";
+import { EASE, fan, FLAT, lift, MOVE, PRESS, raised, shade, time, transition, ui } from "./motion";
+
+/** 올리면 왼쪽 위로 뜨고 누르면 바닥에 붙는 것, 고르면 내려앉는 것. */
+
+const IS_ON = `:not(:disabled, [aria-disabled="true"], [data-disabled], [data-pending], [data-loading])`;
+const BUTTON = `${ui("button", "icon-button")}:is([data-appearance="filled"], [data-appearance="outlined"])${IS_ON}`;
+const BIG = `[data-ui="button"][data-variant="primary"][data-appearance="filled"][data-size="large"]${IS_ON}`;
+const CHIP = `[data-ui="chip"][data-selectable]${IS_ON}`;
+const ALONE = `:is(${BUTTON}, ${ui("toggle-button", "speed-dial-trigger", "chat-scroll-button")}${IS_ON})`;
+const LIFTED = `:is(${ALONE}, ${CHIP})`;
+/** 포인터는 바깥 버튼이 받고 안쪽의 동그라미만 뜬다. */
+const DIAL = (state: string) => `[role="menuitem"]${state}${IS_ON} > [data-ui="speed-dial-action"]`;
+const HELD = `:is([data-ui="file-input"][data-dragging]:not([data-disabled]), [data-ui="segmented-code-input-cell"][data-active][data-variant="box"])`;
+
+/** 버튼이 떠나온 자리. 여기까지 버튼으로 두어야 오른쪽 아래 끝에서 커서를 놓쳐 떨거나, 누르다 클릭을 잃지 않는다. 1px은 선의 두께다. */
+const reach = (inset: string) => `content: ""; position: absolute; z-index: -1; inset: ${inset};`;
+/** 칩은 안쪽 버튼이 눌리므로 버튼의 넓이를 칩에서 잰다. */
+const back = (state: string) => `${ALONE}${state}:theme::after, ${CHIP}${state}:theme > button[aria-pressed]::after`;
+
+const BOXES = ui("checkbox", "checkbox-group-box", "table-checkbox");
+const LABEL_HOVER = (target: string) => `label:hover input:enabled:not(:checked, :indeterminate) + ${target}`;
+const JUST_CHOSEN = "input:is(:checked, :indeterminate)";
+
+const RANGE = `[data-ui="range-slider"]:not([data-disabled])`;
+const THUMBS = ["::-webkit-slider-thumb", "::-moz-range-thumb"];
+/** 모르는 가상 요소가 섞이면 규칙이 통째로 버려지므로 브라우저마다 따로 적는다. */
+const thumb = (selector: string, body: string) => THUMBS.map((part) => `${selector}${part} { ${body} }`).join("\n");
+const SLIDER = `[data-ui="slider"]:enabled`;
+
+export const LIFT = `
+${thumb(`${SLIDER}:theme`, "border: 1px solid #000;")}
+${thumb(`${RANGE}:theme > input`, "border: 1px solid #000;")}
+${["::-webkit-slider-runnable-track", "::-moz-range-track"].map((part) => `[data-ui="slider"]:theme${part} { box-shadow: inset 0 0 0 1px var(--color-border-default); }`).join("\n")}
+[data-ui="range-slider"]:theme::before, [data-ui="range-slider"]:theme::after { box-shadow: inset 0 0 0 1px var(--color-border-default); }
+/* 떠오르며 그림자가 바뀌어도 남도록 포커스는 윤곽선으로 그린다. */
+${thumb(`[data-ui="slider"]:theme:focus-visible`, "outline: 2px solid var(--color-focus-primary); outline-offset: 2px; box-shadow: none;")}
+${thumb(`[data-ui="range-slider"]:not([data-by-pointer]):theme > input:focus-visible`, "outline: 2px solid var(--color-focus-primary); outline-offset: 2px; box-shadow: none;")}
+/*
+ * 커서가 닿은 손잡이만 뜬다. 두 입력칸을 저마다 제 손잡이 둘레로 오려 그 자리에서만 커서를 받는다.
+ * 받는 자리는 떠도 움직이지 않는다. 끄는 것은 바깥 상자가 맡으므로 그대로다.
+ */
+@media (hover: hover) {
+${RANGE}:theme > input {
+  --gum-at: calc((100% - var(--slider-thumb-width)) * var(--range-start));
+  pointer-events: auto; cursor: pointer;
+  clip-path: inset(-10px calc(100% - var(--gum-at) - var(--slider-thumb-width) - 7px) -10px calc(var(--gum-at) - 7px));
+}
+${RANGE}:theme > input:last-of-type { --gum-at: calc((100% - var(--slider-thumb-width)) * var(--range-end)); }
+${RANGE}:theme > input:dir(rtl) { clip-path: inset(-10px calc(var(--gum-at) - 7px) -10px calc(100% - var(--gum-at) - var(--slider-thumb-width) - 7px)); }
+}
+/* 칩의 좌우 여백도 버튼으로 눌리게 한다. */
+${CHIP}:theme > button[aria-pressed] { margin-left: -14px; padding-left: 14px; border-radius: 999px; }
+${CHIP}:theme > button[aria-pressed]:last-child { margin-right: -14px; padding-right: 14px; }
+${BIG}:theme { ${shade(fan(0))} }
+
+@media (prefers-reduced-motion: no-preference) {
+${LIFTED}:theme, ${ui("speed-dial-action", "file-input", "segmented-code-input-cell")}:theme { ${MOVE} scale: 1; }
+[data-ui="card"][data-interactive]:theme { ${transition(["box-shadow", "background-color"])} }
+[data-ui="card"][data-interactive]:active:theme { ${PRESS} }
+${HELD}:theme { ${lift(4, raised(4, SHADE))} }
+/* 뜬 칸은 분홍 면과 그림자로 지금 자리를 알린다. 링까지 두르면 그림자가 가려진다. */
+[data-ui="segmented-code-input-cell"][data-active][data-variant="box"]:theme { --tw-ring-shadow: 0 0 #0000; --tw-ring-offset-shadow: 0 0 #0000; }
+[data-ui="file-input"][data-dragging]:theme::after { ${reach("0 -5px -5px 0")} }
+@media (hover: hover) {
+${LIFTED}:hover:theme { ${lift(4)} }
+${back(":hover")} { ${reach("0 -5px -5px 0")} }
+${LIFTED}:active:theme { ${FLAT} ${PRESS} }
+${back(":active")} { ${reach("-5px")} }
+${BIG}:hover:theme { ${lift(8, fan(8))} }
+${BIG}:hover:theme::after { inset: 0 -17px -17px 0; }
+${BIG}:active:theme { ${lift(0, fan(0))} }
+${BIG}:active:theme::after { inset: -9px; }
+${DIAL(":hover")}:theme { ${lift(4)} }
+${DIAL(":active")}:theme { ${FLAT} ${PRESS} }
+}
+@media (hover: none) {
+${LIFTED}:active:theme { ${lift(4)} }
+${back(":active")} { ${reach("0 -5px -5px 0")} }
+${BIG}:active:theme { ${lift(4, fan(4))} }
+${DIAL(":active")}:theme { ${lift(4)} }
+}
+${thumb(`${SLIDER}:theme`, transition(["transform", "box-shadow"]))}
+${thumb(`${RANGE}:theme > input`, transition(["transform", "box-shadow"]))}
+@media (hover: hover) {
+${thumb(`${SLIDER}:hover:not(:active):theme`, `transform: translate(-3px, -3px); box-shadow: ${raised(3)};`)}
+${thumb(`${RANGE}:not([data-dragging]):theme > input:hover`, `transform: translate(-3px, -3px); box-shadow: ${raised(3)};`)}
+}
+
+${BOXES}:theme, [data-ui="radio-indicator"]:theme { ${transition(["transform", "box-shadow"])} }
+@media (hover: hover) { ${LABEL_HOVER(ui("checkbox", "checkbox-group-box"))}:theme, ${LABEL_HOVER(`[data-ui="radio"]`)}:theme [data-ui="radio-indicator"] { ${lift(2)} } }
+${JUST_CHOSEN} + ${BOXES}:theme, input:checked + [data-ui="radio"]:theme [data-ui="radio-indicator"] { animation: gum-land ${time(150)} ${EASE}; }
+[data-ui="chat-message"]:last-child [data-ui="chat-bubble"]:not([data-plain]):theme { animation: gum-drop ${time(260)} ${EASE}; }
+}
+
+/* 움직임을 줄인 화면에서는 뜨지 않고 바탕색으로 알린다. */
+@media (prefers-reduced-motion: reduce) {
+@media (hover: hover) {
+${LIFTED}:hover:theme, ${DIAL(":hover")}:theme { background-color: var(--color-button-secondary-hover); }
+${LABEL_HOVER(ui("checkbox", "checkbox-group-box"))}:theme, ${LABEL_HOVER(`[data-ui="radio"]`)}:theme [data-ui="radio-indicator"] { background-color: var(--color-bg-muted); }
+${thumb(`${SLIDER}:hover:theme`, "background: var(--color-bg-muted);")}
+${thumb(`${RANGE}:theme > input:hover`, "background: var(--color-bg-muted);")}
+}
+${LIFTED}:active:theme, ${DIAL(":active")}:theme { background-color: var(--color-button-secondary-active); scale: 1; }
+${thumb(`${SLIDER}:active:theme`, "background: var(--color-primary);")}
+${thumb(`${RANGE}[data-dragging]:theme > input:hover`, "background: var(--color-primary);")}
+}`;

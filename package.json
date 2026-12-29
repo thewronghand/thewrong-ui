@@ -68,7 +68,7 @@
     "typecheck": "tsc --noEmit",
     "test:unit": "vitest run --project unit",
     "test:stories": "vitest run --project storybook",
-    "test:browser": "vitest run --project unit scripts/qa/accessibility scripts/qa/added-components scripts/qa/charts scripts/qa/component-contract scripts/qa/consumer-interaction scripts/qa/dates scripts/qa/jelly scripts/qa/loading-overlay scripts/qa/locale-and-typing scripts/qa/motion-values scripts/qa/panes-and-prompts scripts/qa/shared-parts scripts/qa/splash scripts/qa/theme-fit scripts/qa/theme-scope scripts/qa/tooltip-toast && vitest run --project unit scripts/qa/overlays",
+    "test:browser": "vitest run --project unit scripts/qa/accessibility scripts/qa/added-components scripts/qa/charts scripts/qa/component-contract scripts/qa/consumer-interaction scripts/qa/dates scripts/qa/gum scripts/qa/jelly scripts/qa/loading-overlay scripts/qa/locale-and-typing scripts/qa/motion-values scripts/qa/panes-and-prompts scripts/qa/shared-parts scripts/qa/splash scripts/qa/theme-fit scripts/qa/theme-scope scripts/qa/tooltip-toast && vitest run --project unit scripts/qa/overlays",
     "test:react-18": "npm install --no-save --no-package-lock --prefix node_modules/.react-18 react@18 react-dom@18 && QA_REACT_MODULES=node_modules/.react-18/node_modules vitest run --project unit scripts/qa/component-contract scripts/qa/consumer-interaction scripts/qa/shared-parts scripts/qa/theme-fit",
     "check": "npm run typecheck && npm run lint && npm run check:tokens && npm run check:components && npm run check:docs && npm run test:unit",
     "looks": "node scripts/looks/run.mjs",
@@ -138,6 +138,7 @@
     "@eslint/js": "^9.39.4",
     "@floating-ui/react": "^0.27.19",
     "@fontsource-variable/noto-serif-kr": "^6.0.0",
+    "@fontsource-variable/schibsted-grotesk": "^6.0.1",
     "@fontsource/caprasimo": "^5.3.1",
     "@fontsource/d2coding": "^5.2.1",
     "@fontsource/nanum-pen-script": "^6.0.0",
@@ -173,7 +174,8 @@
     "typescript-eslint": "^8.61.0",
     "use-debounce": "^10.1.1",
     "vite-plugin-dts": "^5.0.2",
-    "vitest": "^4.1.8"
+    "vitest": "^4.1.8",
+    "wanted-sans": "^1.0.3"
   },
   "dependencies": {
     "clsx": "^2.1.1",
