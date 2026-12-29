@@ -31,6 +31,9 @@ export const dither = defineTheme({
     "--color-focus-danger": "var(--color-fg-danger)",
     "--color-bg-table-row-odd": ["#f8f6fc", "#211f23"],
     "--radius-circle": "0px",
+    // 떠 있는 것의 그림자는 번지지 않고 한 칸씩 두 단으로 옅어진다.
+    "--shadow-overlay-src": ["4px 4px 0 #2d1f4a38, 8px 8px 0 #2d1f4a1f", "4px 4px 0 #0000008c, 8px 8px 0 #00000052"],
+    "--shadow-tooltip-src": "var(--shadow-overlay-src)",
     "--scrollbar-radius": "0",
     "--radius-level-meter": "0px",
     "--slider-track-height": "8px",

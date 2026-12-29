@@ -140,6 +140,31 @@ describe("떠 있는 것", () => {
     }
   }, { query: `extend=${extend}` }));
 
+  it.each(["bottom", "top", "left", "right"])("다 켜지기 직전에 그림자까지 모두 켜져 있다: %s", (side) => withPage(async (page) => {
+    await openFloat(page, "팝오버");
+    const popover = slot(page, "popover");
+    await popover.waitFor();
+    const box = await popover.evaluate((node, side) => {
+      node.dataset.side = side;
+      // 켜지는 도중에 쪽을 바꾸면 처음 그림이 남으므로 다시 시작한다.
+      node.style.animation = "none";
+      node.getBoundingClientRect();
+      node.style.animation = "";
+      const wipe = node.getAnimations().find(({ animationName }) => animationName === "dither-wipe");
+      wipe.pause();
+      wipe.currentTime = wipe.effect.getComputedTiming().duration * 0.99;
+      const { x, y, width, height } = node.getBoundingClientRect();
+      return { x, y, width: width + 12, height: height + 12 };
+    }, side);
+    const shot = () => page.screenshot({ clip: box }).then((image) => PNG.sync.read(image));
+    const isCut = () => popover.evaluate((node) => getComputedStyle(node).maskImage !== "none");
+    expect(await isCut()).toBe(true);
+    const before = await shot();
+    await popover.evaluate((node) => { for (const animation of node.getAnimations()) if (animation.animationName === "dither-wipe") animation.finish(); });
+    expect(await isCut()).toBe(false);
+    expect(countChanged(before, await shot(), isSeen)).toBe(0);
+  }));
+
   it("메뉴와 선택칸에서 짚은 줄은 바로 칠하고, 떠난 줄에서만 흩어진다", () => withPage(async (page) => {
     const read = (row) => row.evaluate((node) => [getComputedStyle(node).getPropertyValue("--dither-lit"), node.getAnimations().some((animation) => animation.transitionProperty === "--dither-lit")]);
     await button(page, "메뉴").click();

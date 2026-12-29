@@ -16,6 +16,8 @@ const sides = (side: string, ...names: string[]) => `[data-side="${side}"]:is(${
 export const FLOAT = `
 /* 반 픽셀에 걸치면 칸 사이에 실금이 생기므로 가운데 자리를 정수로 맞춘다. */
 ${ui("modal")}:theme { top: round(down, 50%, 1px); left: round(down, 50%, 1px); transform: translate(round(-50%, 1px), round(-50%, 1px)) !important; }
+/* 버튼 옆의 짙은 이름은 툴팁처럼 그림자를 두지 않는다. */
+${ui("speed-dial")}:theme { --shadow-tooltip-src: 0 0 #0000; }
 `;
 
 /** 작은 것은 온 면에서 칸이 켜진다. 둘째 겹은 켜지 않을 것을 통째로 덮어 두는 데만 쓴다. */
@@ -48,20 +50,20 @@ export const FLOAT_MOTION = `
  * 다 켜진 곳 + (켜지기 시작한 곳 ∩ (40% + (가운데 ∩ 50%)))의 순서로 겹친다. 단색 층도 크기를 맞춰야 켜지기 전에 면이 비치지 않는다.
  */
 :where(${PANELS}, ${SHEETS}, ${OPENED}, ${REVEAL}):theme {
-  --dither-reach: calc(100% + ${cells(10)}); --dither-wipe: ${image("down")}; --dither-at: 0 0;
+  --dither-full: 100%; --dither-reach: calc(var(--dither-full) + ${cells(10)}); --dither-wipe: ${image("down")}; --dither-at: 0 0;
   --dither-s1: round(up, calc(var(--dither-open) * var(--dither-reach)), ${cells(1)}); --dither-s2: round(up, calc((var(--dither-open) + var(--dither-set)) / 2 * var(--dither-reach)), ${cells(1)}); --dither-s3: round(up, calc(var(--dither-set) * var(--dither-reach)), ${cells(1)});
-  --dither-z1: 100% var(--dither-s1); --dither-z2: 100% var(--dither-s2); --dither-z3: 100% var(--dither-s3);
+  --dither-z1: var(--dither-full) var(--dither-s1); --dither-z2: var(--dither-full) var(--dither-s2); --dither-z3: var(--dither-full) var(--dither-s3);
   --dither-sheet: var(--dither-wipe), var(--dither-wipe), linear-gradient(#0006 0 0), var(--dither-wipe), linear-gradient(#00000080 0 0);
   mask-origin: border-box; mask-repeat: no-repeat; mask-position: var(--dither-at);
   mask-size: var(--dither-z3), var(--dither-z1), var(--dither-z1), var(--dither-z2), var(--dither-z2); mask-composite: add, intersect, add, intersect, add;
 }
-/* 붙어 있는 쪽에서부터 켜지며 펼쳐지고, 닫으면 같은 쪽으로 성겨진다. */
-${PANELS}:theme { opacity: 1 !important; scale: 1 !important; ${alsoWatch("dither-wipe 380ms linear backwards")} }
+/* 붙어 있는 쪽에서부터 켜지며 펼쳐지고, 닫으면 같은 쪽으로 성겨진다. 면 밖으로 두 칸 나간 그림자도 함께 켜진다. */
+${PANELS}:theme { --dither-full: calc(100% + ${cells(2)}); mask-clip: no-clip; opacity: 1 !important; scale: 1 !important; ${alsoWatch("dither-wipe 380ms linear backwards")} }
 ${ui("popover")}:theme { transform: none !important; }
-${sides("top", "menu", "select-panel", "popover")}, ${ui("bottom-sheet")}:theme { --dither-wipe: ${image("up")}; --dither-at: 0 100%; }
+${sides("top", "menu", "select-panel", "popover")}, ${ui("bottom-sheet")}:theme { --dither-wipe: ${image("up")}; --dither-at: 0 var(--dither-full); }
 ${sides("right", "menu", "popover")} { --dither-wipe: ${image("right")}; }
-${sides("left", "menu", "popover")} { --dither-wipe: ${image("left")}; --dither-at: 100% 0; }
-:is(${sides("right", "menu", "popover")}, ${sides("left", "menu", "popover")}, ${ui("drawer")}:theme) { --dither-z1: var(--dither-s1) 100%; --dither-z2: var(--dither-s2) 100%; --dither-z3: var(--dither-s3) 100%; }
+${sides("left", "menu", "popover")} { --dither-wipe: ${image("left")}; --dither-at: var(--dither-full) 0; }
+:is(${sides("right", "menu", "popover")}, ${sides("left", "menu", "popover")}, ${ui("drawer")}:theme) { --dither-z1: var(--dither-s1) var(--dither-full); --dither-z2: var(--dither-s2) var(--dither-full); --dither-z3: var(--dither-s3) var(--dither-full); }
 ${any("menu", "select-panel")}[data-closing]:theme { ${alsoWatch("dither-unwipe 200ms linear forwards")} }
 ${ui("popover")}[data-closing]:theme { ${alsoWatch(`dither-unwipe ${leave(150)} linear forwards`)} }
 /* 드로어와 시트는 붙은 쪽이 먼저 차되, 줄 맞춰 흐르지 않게 넓은 띠에서 뭉텅이로 켜진다. */
@@ -78,10 +80,10 @@ ${ui("toast")}:theme { ${fade("620ms")} }
 ${ui("toast")}[data-closing]:theme { ${out("380ms")} }
 ${ui("action-toast")}:theme { opacity: 1 !important; transform: none !important; ${fade("620ms")} }
 ${ui("action-toast")}[data-closing]:theme { ${out("380ms")} }
-${POPS}:theme, ${ICONS}:theme { ${fade("300ms")} }
+${POPS}:theme, ${ICONS}:theme { mask-clip: no-clip; ${fade("300ms")} }
 ${ui("command-palette")}:theme { ${alsoWatch("dither-fade 300ms step-end")} }
 ${POPS}[data-closing]:theme { ${out("160ms")} }
-${ui("chat-typing")}:theme, ${ui("speed-dial")}:theme .ui-motion-rise { ${fade("360ms")} animation-delay: var(--motion-delay, 0ms); animation-fill-mode: backwards; }
+${ui("chat-typing")}:theme, ${ui("speed-dial")}:theme .ui-motion-rise { mask-clip: no-clip; ${fade("360ms")} animation-delay: var(--motion-delay, 0ms); animation-fill-mode: backwards; }
 ${ui("speed-dial")}:theme [data-closing] > .ui-motion-rise { ${out("160ms")} }
 
 /*
