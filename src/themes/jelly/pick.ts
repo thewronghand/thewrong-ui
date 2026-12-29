@@ -1,4 +1,4 @@
-import { GRAY, LINE, tint } from "./colors";
+import { ERROR, FG, GRAY, LINE, tint } from "./colors";
 import { drops, edge, FADED, flecks, TINT, ui, type Drop, type Fleck } from "./drops";
 import { eased, FLY, GLIDE, PRESS, SPRING } from "./motion";
 
@@ -7,8 +7,8 @@ import { eased, FLY, GLIDE, PRESS, SPRING } from "./motion";
 const ON = ":not(:disabled, [aria-disabled='true'], [data-pending], [data-loading])";
 
 const BUTTON = `${ui("button", "icon-button")}:not([data-appearance="link"])`;
-/** 놓을 때 방울이 튀는 버튼. 아이콘 버튼은 작아서 테두리만 있거나 투명해도 튄다. */
-const BURSTING = `:is([data-ui="button"][data-appearance="filled"], [data-ui="icon-button"]:not([data-appearance="link"]))`;
+/** 놓을 때 방울이 튀는 버튼. 아이콘 버튼은 작아서 테두리만 있거나 투명해도 튄다. Carousel은 지금 점에서만 튀므로 넘기는 버튼을 뺀다. */
+const BURSTING = `:is([data-ui="button"][data-appearance="filled"], [data-ui="icon-button"]:not([data-appearance="link"], [data-ui="carousel"] > div > *))`;
 /** 왼쪽에서 13%, 오른쪽에서 15%인 점에서 잰다. */
 const BUTTON_DROPS: Record<"left" | "right", Fleck[]> = {
   left: [
@@ -108,6 +108,9 @@ const CLEAR_ON_PINK = `:is([data-ui="chat-bubble"][data-side="sent"], [data-ui="
 export const PICK = `
 ${ui("button", "icon-button")}[data-variant="tertiary"]:theme { --jelly-tint: color-mix(in oklab, var(--color-fg-default) 20%, var(--color-bg-surface)); }
 ${ui("button", "icon-button")}[data-variant="danger"]:theme { --jelly-tint: color-mix(in oklab, var(--color-error) 55%, var(--color-bg-surface)); }
+/* 채우지 않은 아이콘 버튼의 방울은 가리킬 때 드러나는 바탕과 같은 계열이다. 작은 점이라 조금 더 짙게 한다. */
+[data-ui="icon-button"]:is([data-appearance="transparent"], [data-appearance="outlined"]:not([data-variant="primary"])):theme { --jelly-tint: ${tint(FG, 18)}; }
+[data-ui="icon-button"][data-variant="danger"]:not([data-appearance="filled"]):theme { --jelly-tint: ${tint(ERROR, 34)}; }
 
 /* 바탕이 없는 버튼의 회색과 붉은 글자는 분홍 위에서 흐리다. 면의 글자색을 물려받는다. */
 ${CLEAR_ON_PINK}:theme { color: inherit; }
@@ -284,7 +287,7 @@ ${BUTTON}${ON}:active:theme { scale: 1.045 0.88; transition: scale ${PRESS}, bac
 ${BURSTING}:theme::before, ${BURSTING}:theme::after { z-index: -1; transition: --jelly-burst 620ms ${FLY}; --jelly-burst: 1; }
 ${BURSTING}:theme::before { ${flecks(BUTTON_DROPS.left, { travel: "var(--jelly-burst)", x: "13%" })} }
 ${BURSTING}:theme::after { ${flecks(BUTTON_DROPS.right, { travel: "var(--jelly-burst)", x: "85%" })} }
-${BURSTING}:active:theme::before, ${BURSTING}:active:theme::after { --jelly-burst: 0; transition: none; }
+${BURSTING}${ON}:active:theme::before, ${BURSTING}${ON}:active:theme::after { --jelly-burst: 0; transition: none; }
 
 ${PICKS}:theme { transition: --jelly-pop 0s, --jelly-fill 160ms ease-out, ${UNPRESS}, ${PICK_COLORS}; }
 ${PICKED}:theme { transition: --jelly-pop 800ms linear, ${FILL}, ${UNPRESS}, ${PICK_COLORS}; }

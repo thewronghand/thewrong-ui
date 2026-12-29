@@ -44,7 +44,7 @@ const PAIR_STEPS = PAIR.map(({ value, label }) => ({ id: value, label }));
 
 function App() {
   const [step, setStep] = useState(1);
-  const [messages, setMessages] = useState(["sent", "received"] as const as readonly ("sent" | "received")[]);
+  const [messages, setMessages] = useState<readonly { id: number; side: "sent" | "received" }[]>([{ id: 0, side: "sent" }, { id: 1, side: "received" }]);
   const [choice, setChoice] = useState("a");
   const [option, setOption] = useState("a");
   const [amount, setAmount] = useState<number | null>(2);
@@ -65,9 +65,12 @@ function App() {
       <Edge name="icon-button"><IconButton aria-label="고치기">+</IconButton></Edge>
       <Edge name="stepper"><Stepper className="w-60" steps={PAIR_STEPS} currentStep={step} allowNonLinear onStepChange={setStep} /></Edge>
       <Carousel className="w-60" aria-label="사진">{[1, 2, 3].map((page) => <div key={page}>{page}</div>)}</Carousel>
-      <div style={{ width: 260, height: 260 }}><ChatMessageList>{messages.map((side, index) => <ChatMessage key={index} side={side}>안녕하세요</ChatMessage>)}</ChatMessageList></div>
-      <Button onClick={() => setMessages([...messages, "sent"])}>보내기</Button>
-      <Button onClick={() => setMessages([...messages, "received"])}>받기</Button>
+      <div style={{ width: 260, height: 260 }}><ChatMessageList>{messages.map(({ id, side }) => <ChatMessage key={id} side={side}>안녕하세요</ChatMessage>)}</ChatMessageList></div>
+      <Button onClick={() => setMessages([...messages, { id: Date.now(), side: "sent" }])}>보내기</Button>
+      <Button onClick={() => setMessages([...messages, { id: Date.now(), side: "received" }])}>받기</Button>
+      <Button onClick={() => setMessages(messages.slice(0, -1))}>되돌리기</Button>
+      <Button onClick={() => setMessages([{ id: Date.now(), side: "received" }, ...messages])}>이전 대화</Button>
+      <IconButton aria-label="올리는 중" loading>+</IconButton>
       <section className="flex w-96 flex-col gap-3" style={{ background: "var(--color-bg-surface)" }}>
         <Input aria-label="평소" defaultValue="값" />
         <Input aria-label="오류" defaultValue="값" hasError />

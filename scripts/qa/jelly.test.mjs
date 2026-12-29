@@ -93,6 +93,22 @@ describe("눌리거나 나타나는 곳마다 방울이 튄다", () => {
     } finally { await page.close(); }
   });
 
+  it.each([
+    ["캐러셀을 넘기는 버튼", '[data-ui="carousel"] [aria-label="Next"]', click('[data-ui="carousel"] [aria-label="Next"]')],
+    ["로딩 중인 아이콘 버튼", '[aria-label="올리는 중"]', (page) => page.locator('[aria-label="올리는 중"]').click({ force: true })],
+    ["뒤의 것을 지워 마지막이 된 말풍선", 'li:last-child > div > [data-ui="chat-bubble"]', send("되돌리기")],
+    ["위에 불러온 말풍선", 'li:first-child > div > [data-ui="chat-bubble"]', send("이전 대화")],
+  ])("여기서는 튀지 않는다: %s", async (_, selector, act) => {
+    const page = await open();
+    try {
+      await page.waitForTimeout(900);
+      await watch(page, selector);
+      await act(page);
+      await page.waitForTimeout(500);
+      expect(await page.evaluate(() => window.most)).toBe(0);
+    } finally { await page.close(); }
+  });
+
   it.each(CASES)("움직임 줄이기에서는 튀지 않는다: %s", async (_, selector, act) => {
     const page = await open({ reducedMotion: "reduce" });
     try {

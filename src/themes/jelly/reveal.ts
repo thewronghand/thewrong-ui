@@ -40,8 +40,10 @@ const TIP_DROPS: Fleck[] = [
   [8, 6, 15, -1, 2],
   [-14, -9, 3, -13, 2.2, true],
 ];
-/** 새로 도착한 말풍선. */
-const ARRIVED = `[data-ui="chat-message"]:theme:last-child [data-ui="chat-bubble"]:not([data-plain])`;
+const BUBBLE = `[data-ui="chat-bubble"]:not([data-plain])`;
+const BUBBLES = `[data-ui="chat-message"]:theme ${BUBBLE}`;
+/** 마지막이 아닌 말풍선. */
+const EARLIER = `[data-ui="chat-message"]:theme:not(:last-child) ${BUBBLE}`;
 
 /** 버튼 안의 것은 이름이 따로 없어 아이콘 이름으로 찾는다. */
 const SPINNER = `:is([data-ui="spinner"]:theme, [data-ui="button"]:theme svg[data-icon="loader"])`;
@@ -90,9 +92,11 @@ export const REVEAL_MOTION = `
 [data-ui="chat-bubble"][data-side="sent"]:theme { transform-origin: 100% 100%; }
 /* 방울은 글자 뒤로 지나간다. 보낸 말풍선의 색은 툴팁과 같다. */
 [data-ui="chat-bubble"]:theme { position: relative; isolation: isolate; }
-${ARRIVED}::after { z-index: -1; --jelly-pop: 0; --jelly-b: calc(${eased("var(--jelly-pop)")}); --jelly-tint: ${tint(LINE, 34, GRAY)}; ${flecks(BUBBLE_DROPS, { travel: "var(--jelly-b)", x: "100% - 12px", y: "10px" })} }
-${ARRIVED}[data-side="sent"]::after { --jelly-tint: var(--color-bg-tooltip); ${flecks(BUBBLE_DROPS, { travel: "var(--jelly-b)", x: "12px", y: "10px", direction: "-1" })} }
-${arriving([[ARRIVED, TIMES.puff], [`${ARRIVED}::after`, "jelly-pop 680ms linear"]])}
+${BUBBLES}::after { z-index: -1; --jelly-pop: 0; --jelly-b: calc(${eased("var(--jelly-pop)")}); --jelly-tint: ${tint(LINE, 34, GRAY)}; ${flecks(BUBBLE_DROPS, { travel: "var(--jelly-b)", x: "100% - 12px", y: "10px" })} }
+${BUBBLES}[data-side="sent"]::after { --jelly-tint: var(--color-bg-tooltip); ${flecks(BUBBLE_DROPS, { travel: "var(--jelly-b)", x: "12px", y: "10px", direction: "-1" })} }
+${arriving([[BUBBLES, TIMES.puff], [`${BUBBLES}::after`, "jelly-pop 680ms linear"]])}
+/* 위에 불러온 이전 대화는 다 나온 채로 둔다. 애니메이션은 모든 말풍선에 걸어 두어야, 마지막 것을 지웠을 때 앞의 것이 다시 나오지 않는다. */
+${EARLIER}, ${EARLIER}::after { animation-delay: -700ms; }
 [data-ui="chat-typing"]:theme { transform-origin: 0 100%; animation: ${TIMES.bubble}; }
 
 /* 사진은 가로세로 비율이 바뀌면 일그러져 보여, 통째로 커지며 지나친다. */
