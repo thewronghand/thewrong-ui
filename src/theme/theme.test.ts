@@ -248,8 +248,47 @@ describe("이어받기", () => {
   });
 });
 
+describe("짝으로 맞춘 툴팁 색", () => {
+  const paired = defineTheme({ name: "paired", css: ":theme { --own-face: #ffd1dc; --own-text: #331122; }", tokens: { "--color-bg-tooltip": ["var(--own-face, var(--color-primary))", "#222222"], "--color-fg-tooltip": ["var(--own-text, var(--color-fg-on-primary))", "#eeeeee"] } });
+
+  it("이어받아 하나만 다시 적으면 남은 하나는 대신 쓸 색으로 돌아간다", () => {
+    expect(defineTheme({ extends: paired, tokens: { "--color-bg-tooltip": "#1e3a8a" } }).tokens!["--color-fg-tooltip"]).toEqual(["var(--color-fg-on-primary)", "#eeeeee"]);
+    expect(defineTheme({ extends: paired, tokens: { "--color-fg-tooltip": ["#ffffff", "#ffffff"] } }).tokens!["--color-bg-tooltip"]).toEqual(["var(--color-primary)", "#222222"]);
+  });
+
+  it("다크의 색만 바꾸거나 둘 다 적으면 그대로 둔다", () => {
+    const face = "var(--own-face, var(--color-primary))";
+    expect(defineTheme({ extends: paired, tokens: { "--color-bg-tooltip": [face, "#23485a"] } }).tokens!["--color-fg-tooltip"]).toEqual(paired.tokens!["--color-fg-tooltip"]);
+    expect(defineTheme({ extends: paired, tokens: { "--color-bg-tooltip": "#111111", "--color-fg-tooltip": "#ffffff" } }).tokens).toMatchObject({ "--color-fg-tooltip": "#ffffff" });
+    expect(defineTheme({ extends: paired, accent: "#2563eb" }).tokens).toEqual(paired.tokens);
+  });
+
+  it("테마의 CSS가 아니라 앱이 정하는 변수를 쓴 색은 되돌리지 않는다", () => {
+    const branded = defineTheme({ name: "branded", css: "a:theme { color: var(--brand); }", tokens: { "--color-bg-tooltip": "var(--brand, var(--color-bg-surface))", "--color-fg-tooltip": "var(--color-fg-default)" } });
+    const text = { "--color-fg-tooltip": "#ffffff" };
+    expect(defineTheme({ extends: branded, tokens: text }).tokens).toEqual({ ...branded.tokens, ...text });
+    expect(defineTheme({ extends: branded, conditions: [{ when: { width: { below: 600 } }, tokens: text }] }).conditions![0]!.tokens).toEqual(text);
+  });
+
+  it("조건에 하나만 적으면 그 조건에서만 남은 하나를 대신 쓸 색으로 되돌린다", () => {
+    const when = { width: { below: 600 } };
+    const conditions = (tokens: ThemeInput["tokens"], base = paired) => defineTheme({ extends: base, conditions: [{ when, tokens }] });
+    const narrow = conditions({ "--color-bg-tooltip": "#1e3a8a" });
+    expect(narrow.conditions![0]!.tokens).toEqual({ "--color-bg-tooltip": "#1e3a8a", "--color-fg-tooltip": ["var(--color-fg-on-primary)", "#eeeeee"] });
+    expect(narrow.tokens).toEqual(paired.tokens);
+    const plain = defineTheme({ name: "plain", tokens: { "--color-bg-tooltip": "#111111", "--color-fg-tooltip": "#ffffff" } });
+    expect(conditions({ "--color-bg-tooltip": "#222222" }, plain).conditions![0]!.tokens).toEqual({ "--color-bg-tooltip": "#222222" });
+  });
+});
+
 describe("직접 쓰는 CSS", () => {
   const own = (text: string, name?: string) => css({ name, accent: "#2563eb", css: text });
+
+  it("테마의 CSS가 정하는 변수를 쓴 토큰은 대신 쓰이는 색으로 대비를 잰다", () => {
+    const check = (fallback: string) => buildThemeCss(defineTheme({ tokens: { "--color-bg-tooltip": `var(--acme-face, var(${fallback}))`, "--color-fg-tooltip": "#111827" } })).problems;
+    expect(check("--color-bg-surface").filter(({ mode }) => mode === "light")).toEqual([]);
+    expect(check("--color-fg-default").filter(({ mode }) => mode === "light").map(({ foreground, ratio }) => [foreground, ratio! < 1.5])).toEqual([["--color-fg-tooltip", true]]);
+  });
 
   it(":theme을 테마의 범위로 바꾸고, 다른 규칙과 같은 범위를 쓴다", () => {
     const output = buildThemeCss(

@@ -211,14 +211,15 @@ function ring(size) {
 /** 채워진 버튼 위의 얼룩. */
 const DEEP = "#24123f";
 const [LIGHT, DARK] = ["#5a4480", "#d6c6f2"];
+/** 압축은 32KB 앞까지만 같은 것을 찾으므로, 비슷한 그림끼리 가깝게 두고 가장 긴 것을 끝에 둔다. 순서만으로 0.8KB가 준다. */
 const EDGES = {
   right: front("right", 10), down: front("down", 10), left: front("left", 10), up: front("up", 10),
   fillRight: front("right", 5), fillLeft: front("left", 5), fillUp: front("up", 5),
-  driftLeft: drift("left", 56), driftUp: drift("up", 44),
   hoverLight: front("up", 6, { color: LIGHT, opacity: 0.15 }), hoverDark: front("up", 6, { color: DARK, opacity: 0.15 }), chart: front("up", 6, { color: DEEP, opacity: 0.13 }),
-  restLight: front("up", 6, { color: DEEP, opacity: 0.13, keep: 3 }), restDark: front("up", 6, { color: DEEP, opacity: 0.07, keep: 3 }),
-  liftLight: front("up", 6, { color: DEEP, opacity: 0.34, keep: 5 }), liftDark: front("up", 6, { color: DEEP, opacity: 0.12, keep: 5 }),
   sprayLight: spray("#5a4480"), sprayDark: spray("#b7a1de"), sprayError: spray("#c8432f"),
+  liftLight: front("up", 6, { color: DEEP, opacity: 0.34, keep: 5 }), liftDark: front("up", 6, { color: DEEP, opacity: 0.12, keep: 5 }),
+  restLight: front("up", 6, { color: DEEP, opacity: 0.13, keep: 3 }), restDark: front("up", 6, { color: DEEP, opacity: 0.07, keep: 3 }),
+  driftLeft: drift("left", 56), driftUp: drift("up", 44),
 };
 const SCENES = {
   still: still(black(...GLOW)), grazeLight: graze(LIGHT, 0.1), grazeDark: graze(DARK, 0.13), grazeDanger: graze("#d64533", 0.14),

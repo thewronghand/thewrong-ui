@@ -8,7 +8,8 @@ import { image, pair } from "./motion";
  */
 
 const SQUARE = { base: { borderRadius: "0" } };
-const PANEL = { base: { borderRadius: "0", boxShadow: "0 12px 32px -12px #1a102b52" } };
+/** 막 위에 뜨는 것과 짙은 도움말은 막이나 제 색이 바탕과 갈라 주므로 그림자를 두지 않는다. */
+const FLAT = { base: { boxShadow: "none" } };
 const SURFACE = "var(--color-bg-surface)";
 
 /** 놓으면 퍼지는 물결과 손끝에 모이는 칸이 얼룩 위에 놓인다. */
@@ -65,19 +66,18 @@ export const STYLES: ThemeInput["components"] = {
   "picker-month": { base: GRAZE },
   "picker-navigation": row,
 
-  menu: PANEL,
-  "select-panel": PANEL,
-  "suggestion-panel": PANEL,
-  "search-box-panel": PANEL,
-  "picker-panel": PANEL,
-  popover: PANEL,
-  drawer: PANEL,
-  "bottom-sheet": PANEL,
+  "picker-panel": SQUARE,
+  drawer: FLAT,
+  "bottom-sheet": FLAT,
   "bottom-sheet-handle": { base: { width: "40px", height: "4px", borderRadius: "0" } },
-  modal: { base: { boxShadow: "none" } },
+  modal: FLAT,
+  "modal-sub-view": FLAT,
+  "app-shell-navigation": FLAT,
+  "command-palette": FLAT,
   toast: { base: { width: "fit-content", maxWidth: "calc(100vw - 32px)", boxShadow: "none" } },
-  "action-toast": { base: { borderRadius: "0", boxShadow: "none"} },
+  "action-toast": FLAT,
   "info-tooltip": SQUARE,
+  "info-tooltip-content": FLAT,
 
   "menu-item": { base: GRAZE, danger: { backgroundImage: image("graze-danger") } },
   "select-option": { base: GRAZE, selected: PLAIN },

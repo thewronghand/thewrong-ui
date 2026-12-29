@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client";
 import { showActionToast } from "@/components/action-toast";
 import { Accordion } from "@/components/accordion";
 import { Alert } from "@/components/alert";
+import { AppShell } from "@/components/app-shell";
 import { Avatar } from "@/components/avatar";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { Button } from "@/components/button";
@@ -14,8 +15,9 @@ import { ChatMessage, ChatMessageList } from "@/components/chat";
 import { Checkbox } from "@/components/checkbox";
 import { Chip } from "@/components/chip";
 import { Collapsible } from "@/components/collapsible";
+import { CommandPalette } from "@/components/command-palette";
 import { DateInput } from "@/components/date-input";
-import { DatePicker } from "@/components/date-picker";
+import { DatePicker, DateRangePicker, type DateRange } from "@/components/date-picker";
 import { Drawer } from "@/components/drawer";
 import { IconButton } from "@/components/icon-button";
 import { InfoTooltip } from "@/components/info-tooltip";
@@ -30,8 +32,10 @@ import { Rating } from "@/components/rating";
 import { Select } from "@/components/select";
 import { Slider } from "@/components/slider";
 import { Skeleton } from "@/components/skeleton";
+import { SpeedDial } from "@/components/speed-dial";
 import { StatusText } from "@/components/status-text";
 import { Switch } from "@/components/switch";
+import { Table } from "@/components/table";
 import { TagInput } from "@/components/tag-input";
 import { ThemeScope } from "@/components/theme-scope";
 import { toast, ToastProvider } from "@/components/toast";
@@ -174,6 +178,16 @@ function Chat() {
   );
 }
 
+function Filtered() {
+  const [isOpen, setIsOpen] = useState(false);
+  return <div style={{ width: 200 }}><Button onClick={() => setIsOpen(!isOpen)}>필터 행</Button><Table aria-label="표" columns={[{ key: "name", header: "이름", headerFilter: <Input aria-label="이름으로 거르기" /> }]} data={[{ name: "가방" }]} showHeaderFilters={isOpen} /></div>;
+}
+
+function Period() {
+  const [value, setValue] = useState<DateRange>({ from: null, to: null });
+  return <DateRangePicker value={value} onValueChange={setValue}><Button>기간</Button></DateRangePicker>;
+}
+
 /** 움직이는 것과 다른 테마 안에 놓은 것. */
 function Page() {
   const body = <><p>본문</p><Button>안쪽</Button></>;
@@ -191,6 +205,7 @@ function Page() {
       <Button onClick={() => showActionToast({ message: "옮길까요?", actions: [{ label: "그대로", onClick: nothing }] })}>액션 토스트</Button>
       <Tooltip content="도움말입니다"><Button>툴팁</Button></Tooltip>
       <DatePicker value="2026-12-24" onValueChange={nothing}><Button>날짜</Button></DatePicker>
+      <Period />
       <Checkbox.Line aria-label="체크박스" />
       <Radio.Group><Radio.Item name="when" value="a" defaultChecked>바로</Radio.Item><Radio.Item name="when" value="b">나중에</Radio.Item></Radio.Group>
       <Switch aria-label="스위치" />
@@ -199,6 +214,7 @@ function Page() {
       <TagInput aria-label="태그" className="w-60" defaultValue={["바다"]} />
       <Chat />
       <Folded />
+      <Filtered />
       <Progress className="w-40" value={40} />
       <ThemeScope theme="paper">
         <div data-part="다른 테마" className="bg-bg-surface" style={{ padding: 16 }}>
@@ -210,12 +226,23 @@ function Page() {
   );
 }
 
+/** 앱의 틀과 그 위에 뜨는 것. `?shell=1`로 연다. 메뉴 버튼은 좁은 화면에서만 있다. */
+const Shell = () => (
+  <AppShell navigationLabel="메뉴" sidebar={<p>사진</p>}>
+    <div style={{ display: "grid", justifyItems: "start", gap: 16, minHeight: 400 }}>
+      <Opener name="명령">{(overlay) => <CommandPalette {...overlay} groups={[{ items: ROWS.map((row) => ({ value: row.label, ...row, onSelect: nothing })) }]} />}</Opener>
+      <InfoTooltip content="도움말입니다" />
+      <SpeedDial aria-label="더하기" isFixed={false} actions={ROWS.map((row) => ({ ...row, icon: <Heart />, onSelect: nothing }))} style={{ marginTop: 220, marginLeft: 200 }} />
+    </div>
+  </AppShell>
+);
+
 const face: (() => ReactNode) | undefined = FACES[params.get("face") ?? ""];
 createRoot(document.getElementById("root")!).render(
   <div data-ready="" className="bg-bg-page text-fg-default" style={{ minHeight: "100vh" }}>
     {/* 폭이 정해진 툴팁에서도 늘어놓은 것이 모두 면 위에 놓이게 한다. */}
     {face !== undefined && <style>{'[data-ui*="tooltip"] { width: auto !important; max-width: none !important; }'}</style>}
-    {face ? <div data-face="" style={{ padding: 24, width: "fit-content" }}>{face()}</div> : <Page />}
+    {face ? <div data-face="" style={{ padding: 24, width: "fit-content" }}>{face()}</div> : params.has("shell") ? <Shell /> : <Page />}
     <ToastProvider />
   </div>,
 );

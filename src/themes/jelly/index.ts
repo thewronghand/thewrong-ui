@@ -1,7 +1,7 @@
 import { defineTheme } from "@/theme";
 
 import { CHOOSE, CHOOSE_MOTION } from "./choose";
-import { COLORS, INK, PINK, SPEECH } from "./colors";
+import { COLORS, INK, PINK, SPEECH, SPEECH_COLORS } from "./colors";
 import { DRAG, DRAG_KEYFRAMES, DRAG_MOTION } from "./drag";
 import { FIELD, FIELD_KEYFRAMES, FIELD_MOTION } from "./field";
 import { FLOAT, FLOAT_KEYFRAMES, FLOAT_MOTION } from "./float";
@@ -47,6 +47,9 @@ ${DRAG_KEYFRAMES}
 ${FLOAT_KEYFRAMES}
 ${FIELD_KEYFRAMES}
 ${REVEAL_KEYFRAMES}
+@supports (color: oklch(from red l c h)) {
+${SPEECH_COLORS}
+}
 @supports (scale: mod(1, 1)) and (scale: exp(1)) and (transition-timing-function: linear(0, 1)) and (color: oklch(from red l c h)) {
 @media (forced-colors: none) {
 ${PICK}

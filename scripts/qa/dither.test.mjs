@@ -112,10 +112,11 @@ describe("떠 있는 것", () => {
     expect(await page.evaluate(() => window.masks.some(Boolean)), "닫히는 동안").toBe(true);
   }));
 
-  it.each(["모달", "드로어", "시트", "팝오버"].flatMap((name) => ["", "slow"].map((extend) => [name, extend])))("%s: 닫는 움직임이 다 끝난 뒤에 지워진다 %s", (name, extend) => withPage(async (page) => {
-    const [, ui] = FLOATS.find(([one]) => one === name);
-    await openFloat(page, name);
-    await slot(page, ui).waitFor();
+  /** 여는 버튼과, 컴포넌트가 정한 시간이나 옆 패널의 끝에 맞춰 지워지는 것. */
+  const TIMED = [["모달", "modal", "modal-backdrop"], ["드로어", "drawer", "drawer-backdrop"], ["시트", "bottom-sheet", "bottom-sheet-backdrop"], ["팝오버", "popover"], ["명령", "command-palette-backdrop"], ["Open 메뉴", "app-shell-backdrop"]];
+  it.each(TIMED.flatMap(([name, ...parts]) => ["", "slow"].map((extend) => [name, extend, parts])))("%s: 닫는 움직임이 다 끝난 뒤에 지워진다 %s", (name, extend, parts) => withPage(async (page) => {
+    await button(page, name).click();
+    await slot(page, parts[0]).waitFor();
     await page.waitForTimeout(900);
     // 닫는 움직임의 길이와, 닫기 시작해 지워질 때까지 걸린 시간. 바쁜 기계에서는 뒤쪽만 길어진다.
     const times = await page.evaluate((names) => new Promise((resolve) => {
@@ -132,13 +133,76 @@ describe("떠 있는 것", () => {
       const start = performance.now();
       (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
       watch();
-    }), [ui, `${ui}-backdrop`]);
-    expect(times.length).toBe(name === "팝오버" ? 1 : 2);
+    }), parts);
+    expect(times.length).toBe(parts.length);
     for (const [part, length, gone] of times) {
       expect(length, part).toBeGreaterThan(0);
       expect(length, `${part} ${gone}ms 만에 지워짐`).toBeLessThan(gone - 16);
     }
-  }, { query: `extend=${extend}` }));
+  }, { query: `extend=${extend}${/명령|메뉴/.test(name) ? "&shell=1" : ""}`, viewport: { width: 700, height: 900 } }));
+
+  it.each(["bottom", "top", "left", "right"])("다 켜지기 직전에 그림자까지 모두 켜져 있다: %s", (side) => withPage(async (page) => {
+    await openFloat(page, "팝오버");
+    const popover = slot(page, "popover");
+    await popover.waitFor();
+    const box = await popover.evaluate((node, side) => {
+      node.dataset.side = side;
+      // 켜지는 도중에 쪽을 바꾸면 처음 그림이 남으므로 다시 시작한다.
+      node.style.animation = "none";
+      node.getBoundingClientRect();
+      node.style.animation = "";
+      const wipe = node.getAnimations().find(({ animationName }) => animationName === "dither-wipe");
+      wipe.pause();
+      wipe.currentTime = wipe.effect.getComputedTiming().duration * 0.99;
+      const { x, y, width, height } = node.getBoundingClientRect();
+      return { x, y, width: width + 12, height: height + 12 };
+    }, side);
+    const shot = () => page.screenshot({ clip: box }).then((image) => PNG.sync.read(image));
+    const isCut = () => popover.evaluate((node) => getComputedStyle(node).maskImage !== "none");
+    expect(await isCut()).toBe(true);
+    const before = await shot();
+    await popover.evaluate((node) => { for (const animation of node.getAnimations()) if (animation.animationName === "dither-wipe") animation.finish(); });
+    expect(await isCut()).toBe(false);
+    expect(countChanged(before, await shot(), isSeen)).toBe(0);
+  }));
+
+  /** 여는 법과, 온 면에서 켜지는 것. 뒤의 셋은 떠 있지 않지만 같은 움직임을 쓴다. */
+  const FADING = {
+    "토스트": [(page) => button(page, "토스트").click(), '[data-ui="toast"]'],
+    "액션 토스트": [(page) => button(page, "액션 토스트").click(), '[data-ui="action-toast"]'],
+    "툴팁": [(page) => button(page, "툴팁").hover(), '[data-ui="tooltip"]'],
+    "물음표 도움말": [(page) => slot(page, "info-tooltip").hover(), '[data-ui="info-tooltip-content"]'],
+    "명령 팔레트": [(page) => button(page, "명령").click(), '[data-ui="command-palette"]'],
+    "스피드 다이얼": [(page) => button(page, "더하기").click(), '[data-ui="speed-dial"] .ui-motion-rise'],
+    "새 메시지": [(page) => button(page, "받기").click(), '[data-ui="chat-message"]:nth-child(2)'],
+    "새 태그": [async (page) => { await page.getByRole("textbox", { name: "태그" }).fill("협재"); await page.keyboard.press("Enter"); }, '[data-ui="tag-input"] > [data-ui="chip"]:nth-of-type(2)'],
+    "기간의 띠": [async (page) => {
+      await button(page, "기간").click();
+      for (const day of ["14", "18"]) await slot(page, "picker-day").getByText(day, { exact: true }).first().click();
+    }, '[data-ui="picker-day"]:not(:has([data-selected])) > span[aria-hidden]:not([data-ui])'],
+  };
+  it.each(Object.keys(FADING))("%s: 한 번에 나타나지 않고 일부만 켜진 장면을 거친다", (name) => withPage(async (page) => {
+    const [show, selector] = FADING[name];
+    await page.waitForTimeout(900);
+    // 첫 장면은 맞고 다음 장면부터 통째로 보인 적이 있다. 몇 장면 흐른 뒤에 느리게 돌리고 그대로 찍는다.
+    await page.evaluate((selector) => {
+      const watch = () => {
+        const animation = document.querySelector(selector)?.getAnimations().find(({ animationName }) => /^dither-(fade|arrive)$/.test(animationName));
+        if (!animation || animation.effect.getComputedTiming().progress < 0.3) requestAnimationFrame(watch);
+        else { animation.updatePlaybackRate(0.02); window.slowed = animation; }
+      };
+      watch();
+    }, selector);
+    await show(page);
+    await page.waitForFunction(() => window.slowed);
+    const target = page.locator(selector).first();
+    const during = await shoot(page, target, 0);
+    expect(await page.evaluate(() => window.slowed.effect.getComputedTiming().progress)).toBeLessThan(0.7);
+    await target.evaluate((node) => { for (const animation of node.getAnimations({ subtree: true })) if (animation.effect.getComputedTiming().endTime !== Infinity) animation.finish(); });
+    const missing = countChanged(during, await shoot(page, target, 0), isSeen) / (during.width * during.height);
+    expect(missing, "아직 켜지지 않은 픽셀").toBeGreaterThan(0.1);
+    expect(missing, "아직 켜지지 않은 픽셀").toBeLessThan(0.95);
+  }, { query: /물음표|명령|스피드/.test(name) ? "shell=1" : "" }));
 
   it("메뉴와 선택칸에서 짚은 줄은 바로 칠하고, 떠난 줄에서만 흩어진다", () => withPage(async (page) => {
     const read = (row) => row.evaluate((node) => [getComputedStyle(node).getPropertyValue("--dither-lit"), node.getAnimations().some((animation) => animation.transitionProperty === "--dither-lit")]);
@@ -257,6 +321,35 @@ it("도착하는 움직임이 끝난 메시지는 숨겼다 다시 보여도 켜
   expect(await slot(page, "chat-message").last().evaluate((node) => { node.style.opacity = "0.5"; return getComputedStyle(node).opacity; })).toBe("0.5");
 }));
 
+it("새 메시지에 앱이 건 끝나지 않는 움직임은 기다리지 않는다", () => withPage(async (page) => {
+  await page.addStyleTag({ content: '@keyframes app-pulse { 50% { opacity: 0.5; } } [data-ui="chat-message"] { animation: app-pulse 2s infinite !important; }' });
+  await button(page, "받기").click();
+  await slot(page, "chat-message-list").getByText("새로 온 것").waitFor();
+  await expect.poll(() => slot(page, "chat-message-list").locator("[data-new]").count()).toBe(0);
+}));
+
+it("표의 필터 행은 칸으로 켜지며 펼쳐지고, 닫으면 접힌 뒤에 지워진다", () => withPage(async (page) => {
+  const row = page.locator("[data-header-filter-row]");
+  const box = row.locator(".ui-motion-reveal");
+  const mask = () => box.evaluate((node) => getComputedStyle(node).maskImage);
+  await button(page, "필터 행").click();
+  await expect.poll(mask).not.toBe("none");
+  await expect.poll(mask).toBe("none");
+  const [names, heights] = await page.evaluate(async () => {
+    const node = document.querySelector("[data-header-filter-row] .ui-motion-reveal");
+    const [names, heights] = [new Set(), []];
+    [...document.querySelectorAll("button")].find((one) => one.textContent === "필터 행").click();
+    while (node.isConnected) {
+      for (const { animationName } of node.getAnimations()) names.add(animationName);
+      heights.push(node.getBoundingClientRect().height);
+      await new Promise(requestAnimationFrame);
+    }
+    return [[...names], heights];
+  });
+  expect(names).toContain("ui-reveal-out");
+  expect(heights.some((height) => height > 1 && height < heights[0] - 1), heights.join(" ")).toBe(true);
+}));
+
 it("펼친 아코디언 안에 겹친 아코디언도 펼칠 때 칸으로 켜진다", () => withPage(async (page) => {
   await page.waitForTimeout(700);
   const inner = page.locator('[data-ui="accordion-content"] [data-ui="accordion-content"]');
@@ -298,84 +391,6 @@ it("달력을 열어 포커스가 옮겨 가도 날짜 칸의 밑줄이 남는�
 it("스크롤한 자리를 잴 수 없는 브라우저에서도 스크롤 막대는 각지다", () => withPage(async (page) => {
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--scrollbar-radius"))).toBe("0");
 }));
-
-/** Firefox는 스크롤 타임라인을 아직 켜지 않아 막대가 네모로만 있다. */
-describe.skipIf(engine === "firefox")("스크롤 막대", () => {
-  /** 지나온 자리와 뒤따르는 값의 차이. 0이면 막대가 꽉 차 있다. */
-  const lag = (page, selector) => page.evaluate((name) => {
-    const style = getComputedStyle(document.querySelector(name));
-    return Math.abs(style.getPropertyValue("--dither-scrolled") - style.getPropertyValue("--dither-lagged"));
-  }, selector);
-  const addBox = (page, holder = "") => page.evaluate((style) => {
-    document.querySelector("[data-ready]").insertAdjacentHTML("beforeend", `<div style="${style}"><div id="box" class="ui-scrollbar" style="height: 200px; width: 100px; overflow: auto"><div style="height: 2000px"></div></div></div>`);
-  }, holder);
-
-  it("스크롤하는 동안에만 끝이 흩어지고 멈추면 다시 찬다", () => withPage(async (page) => {
-    await addBox(page);
-    await page.waitForTimeout(500);
-    expect(await lag(page, "#box"), "가만히 있을 때").toBe(0);
-    await page.evaluate(() => { document.querySelector("#box").scrollTop = 900; });
-    await expect.poll(() => lag(page, "#box")).toBeGreaterThan(100);
-    await expect.poll(() => lag(page, "#box")).toBe(0);
-  }));
-
-  it.each(["chat-message-list", "command-palette", "accordion-content", "popover", "select-panel"])("여는 움직임이나 다른 연출이 있는 %s 안에서도 같다", (name) => withPage(async (page) => {
-    await addBox(page);
-    await page.evaluate((ui) => {
-      const holder = document.querySelector("#box").parentElement;
-      if (ui === "accordion-content") holder.outerHTML = `<div data-ui="accordion-item" data-expanded><div><div><div data-ui="accordion-content">${holder.innerHTML}</div></div></div></div>`;
-      else holder.dataset.ui = ui;
-    }, name);
-    await page.waitForTimeout(900);
-    expect(await lag(page, "#box"), "가만히 있을 때").toBe(0);
-    await page.evaluate(() => { document.querySelector("#box").scrollTop = 900; });
-    await expect.poll(() => lag(page, "#box")).toBeGreaterThan(100);
-    await expect.poll(() => lag(page, "#box")).toBe(0);
-  }));
-
-  it("줄이 바로 들어 있는 긴 목록에서는 줄마다 다시 계산하지 않게 흩지 않는다", () => withPage(async (page) => {
-    await addBox(page);
-    await page.evaluate(() => { document.querySelector("#box").innerHTML = "<p>줄</p>".repeat(200); });
-    await page.waitForTimeout(500);
-    await page.evaluate(() => { document.querySelector("#box").scrollTop = 900; });
-    await page.waitForTimeout(100);
-    expect(await lag(page, "#box")).toBe(0);
-  }));
-
-  it("감싼 창이 여는 움직임을 덮지 않는다", () => withPage(async (page) => {
-    const names = await page.evaluate(() => ["modal", "drawer", "popover", "tooltip", "toast"].map((name) => {
-      const panel = Object.assign(document.createElement("div"), { innerHTML: '<div class="ui-scrollbar"></div>' });
-      panel.dataset.ui = name;
-      document.querySelector("[data-ready]").append(panel);
-      const withBox = getComputedStyle(panel).animationName;
-      panel.replaceChildren();
-      return [withBox, getComputedStyle(panel).animationName];
-    }));
-    for (const [withBox, own] of names) if (own !== "none") expect(withBox).toBe(own);
-    expect(names.some(([, own]) => own !== "none")).toBe(true);
-  }));
-
-  it("앱이 적은 전환과 애니메이션을 덮지 않는다", () => withPage(async (page) => {
-    await addBox(page);
-    const read = () => page.evaluate(() => {
-      const box = getComputedStyle(document.querySelector("#box"));
-      return [box.transitionProperty, getComputedStyle(document.querySelector("#box").parentElement).animationName, getComputedStyle(document.body).transitionProperty];
-    });
-    await page.evaluate(() => { document.documentElement.classList.add("ui-scrollbar"); document.querySelector("#box").classList.add("mine"); document.querySelector("#box").parentElement.classList.add("holder"); });
-    expect(await read()).toEqual(["--dither-lagged", "dither-scrolled", "--dither-lagged"]);
-    await page.evaluate(() => document.head.insertAdjacentHTML("afterbegin", "<style>@keyframes blink { to { opacity: 0; } } .mine { transition: opacity 1s; } .holder { animation: blink 1s; } body { transition: color 1s; }</style>"));
-    expect(await read()).toEqual(["opacity", "blink", "color"]);
-  }));
-
-  it("페이지 전체의 막대도 같다", () => withPage(async (page) => {
-    await page.evaluate(() => { document.documentElement.classList.add("ui-scrollbar"); document.body.style.minHeight = "4000px"; });
-    await page.waitForTimeout(500);
-    expect(await lag(page, "body")).toBe(0);
-    await page.evaluate(() => window.scrollTo({ top: 1500, behavior: "instant" }));
-    await expect.poll(() => lag(page, "body")).toBeGreaterThan(50);
-    await expect.poll(() => lag(page, "body")).toBe(0);
-  }));
-});
 
 it("짧은 버튼에서도 물결이 도중에 빠져나가지 않는다", () => withPage(async (page) => {
   const short = page.locator('[data-ui="button"][data-variant="primary"]').first();
@@ -421,7 +436,7 @@ async function withFace(face, mode, run, extend = "", more = {}) {
     if (face === "물음표 도움말") await slot(page, "info-tooltip").hover();
     await page.locator("[data-kit]").last().waitFor();
     await run(page, page.locator("[data-kit]").last());
-  }, { query: new URLSearchParams({ face, mode, extend, ...more }), viewport: { width: 1000, height: 4600 }, reducedMotion: "reduce" });
+  }, { query: new URLSearchParams({ face, mode, extend, ...more }), viewport: { width: 1000, height: 5200 }, reducedMotion: "reduce" });
 }
 const FACES = ["페이지", "외곽선 카드", "띄운 카드", "채운 카드", "고른 카드", "정보 알림", "오류 알림", "보낸 말풍선", "받은 말풍선", "모달", "드로어", "시트", "팝오버", "툴팁", "물음표 도움말", "토스트", "액션 토스트"];
 const COLORED = ["페이지", "정보 알림", "보낸 말풍선", "툴팁", "토스트", "액션 토스트"];

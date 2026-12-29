@@ -75,7 +75,7 @@ export const SMALL = <span style={{ display: "grid", gridTemplateColumns: "repea
   ]),
 ]}</span>;
 /** 제 바탕이 없는 글. 글을 담는 면(말풍선, 툴팁, 토스트)에 놓는다. */
-export const BARE = <span style={{ display: "grid", gridTemplateColumns: "repeat(2, auto)", gap: 4, zoom: 1.6 }}>{[
+export const BARE = <><span style={{ display: "grid", gridTemplateColumns: "repeat(2, auto)", gap: 4, zoom: 1.6 }}>{[
   part("글", <Text>가방</Text>),
   part("옅은 글", <Text color="muted">가방</Text>),
   ...VARIANTS.map((variant) => part(`${variant} 링크`, <Button appearance="link" variant={variant}>가방</Button>)),
@@ -86,7 +86,10 @@ export const BARE = <span style={{ display: "grid", gridTemplateColumns: "repeat
   part("고르지 않은 줄", <List><ListItem onClick={nothing}>가방</ListItem></List>),
   part("고른 가지", <TreeView aria-label="고름" value="a" items={[{ value: "a", label: "가방" }]} />),
   part("고르지 않은 가지", <TreeView aria-label="고르지 않음" items={[{ value: "a", label: "가방" }]} />),
-]}</span>;
+]}</span><span style={{ display: "grid", gap: 4, zoom: 1.6 }}>{[
+  part("명령", <CodeBlock title="가방" code="npm" hasCopyButton={false} />),
+  part("채운 카드", <Card variant="filled">가방</Card>),
+]}</span></>;
 /** 채우거나 그은 표시. 테스트는 `data-mark`마다 채운 것과 빈 것을 견준다. */
 const mark = (name: string, content: ReactNode) => <span key={name} data-mark={name} style={{ display: "block", padding: 4, width: 130 }}>{content}</span>;
 export const MARKS = <span style={{ display: "grid", gridTemplateColumns: "repeat(2, 130px)", gap: 4 }}>{[

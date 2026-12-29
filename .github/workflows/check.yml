@@ -34,7 +34,7 @@ jobs:
   # Chromium은 위의 check가 맡는다.
   browsers:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:

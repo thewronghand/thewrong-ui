@@ -24,11 +24,22 @@ export const pair = (...names: (Paired | (string & {}))[]): [string, string] => 
   return [list("light"), list("dark")];
 };
 
-/** 안쪽 `.ui-scrollbar`가 스크롤한 자리를 재는 애니메이션. 여는 움직임이 있는 창은 그 뒤에 이것을 잇는다(scroll.ts). */
-export const WATCH = "dither-scrolled linear both";
-const WATCHED = "timeline-scope: --dither-scroll; animation-timeline:";
-/** `animation`의 목록 끝에 `WATCH`를 이어 붙인다. */
-export const alsoWatch = (...animations: string[]) => `animation: ${[...animations, WATCH].join(", ")}; ${WATCHED} ${animations.map(() => "auto, ").join("")}--dither-scroll;`;
+/**
+ * 스크롤한 자리를 재는 애니메이션. 시간(1s)은 스크롤한 길이에 맞춰 늘어나므로 뜻이 없지만, 없으면 WebKit이 끝 값에 굳는다.
+ * 끝을 1px 넘겨 두어, 바닥에 닿을 때마다 애니메이션이 끝났다는 이벤트가 앱으로 올라가지 않게 한다.
+ */
+const watch = (animations: readonly string[], timeline = "--dither-scroll") =>
+  `animation: ${[...animations, "dither-scrolled 1s linear both"].join(", ")}; animation-timeline: ${[...animations.map(() => "auto"), timeline].join(", ")}; animation-range: 0% calc(100% + 1px);`;
+/** 안쪽 상자가 내놓은 이름을 이 요소에 가둔다. */
+export const SCOPE = "timeline-scope: --dither-scroll;";
+/** 안쪽 `.ui-scrollbar`가 스크롤한 자리를 잰다. 여는 움직임이 있는 창은 그 움직임을 넘겨 함께 적는다(scroll.ts). */
+export const alsoWatch = (...animations: string[]) => `${watch(animations)} ${SCOPE}`;
+/** 앱의 요소에 거는 것은 앞의 여덟 칸을 비운다. 앱이 `animation-name`이나 `transition-property`처럼 낱개로 적으면 앞 칸부터 바뀌므로, 막대의 타임라인과 곡선이 앱의 것에 붙지 않는다. */
+const spare = (empty: string) => Array.from({ length: 8 }, () => empty);
+export const WATCH = watch(spare("none"));
+export const WATCH_PAGE = watch(spare("none"), "scroll(root)");
+/** 스크롤하는 요소가 그 자리를 늦게 따라가는 전환. `all`은 `transition-duration`만 적은 앱의 것이 그대로 돌게 한다. */
+export const TRAIL = [...spare("all 0s"), "--dither-lagged 520ms cubic-bezier(0.3, 0.3, 0.3, 1)"].join(", ");
 
 const kebab = (name: string) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 const png = (data: string) => `url("data:image/png;base64,${data}")`;
@@ -43,9 +54,9 @@ ${[
 }`;
 
 /** 전환과 애니메이션으로 움직이는 값. 등록해야 사이 값을 그린다. 이름은 앱 전체에서 하나라 `dither-`를 붙인다. */
-const OWN = { lit: 0, open: 1, set: 1, ring: 1, grip: 0, scrolled: 0, lagged: 0, new: 0 };
-/** 가상 요소나 안쪽 요소가 읽는 값. lead가 앞서가고 fill이 뒤따른다. */
-const SHARED = { lead: 0, fill: 0, live: 0 };
+const OWN = { lit: 0, open: 1, set: 1, ring: 1, grip: 0, lagged: 0, new: 0 };
+/** 가상 요소나 안쪽 요소가 읽는 값. lead가 앞서가고 fill이 뒤따른다. scrolled는 WebKit이 물려주지 않는 변수의 애니메이션을 자식에 알리지 않아 여기에 둔다(scroll.ts). */
+const SHARED = { lead: 0, fill: 0, live: 0, scrolled: 0 };
 const EDGE_LENGTHS = ["lead-start", "lead-end", "fill-start", "fill-end"];
 export const PROPERTIES = [
   ...Object.entries(OWN).map(([name, initial]) => [name, "number", false, initial] as const),
@@ -63,7 +74,8 @@ const wipe = (name: string, curve: string, at: number) =>
   `@keyframes dither-${name} { 0% { --dither-open: 0; --dither-set: 0; mask-image: var(--dither-sheet); animation-timing-function: ${curve}; } ${at}% { --dither-open: 1; } 99.9% { mask-image: var(--dither-sheet); } to { --dither-open: 1; --dither-set: 1; } }`;
 
 export const KEYFRAMES = [
-  `@keyframes dither-fade { ${SHARP} ${flip("fade", FADE.length, 0, 92, { under: ", linear-gradient(#000 0 0)" })} 92%, to { mask-image: none; } }`,
+  `@keyframes dither-fade { ${SHARP} ${flip("fade", FADE.length, 0, 92)} 92%, to { mask-image: none; } }`,
+  `@keyframes dither-arrive { ${SHARP} ${flip("fade", FADE.length, 0, 92, { under: ", linear-gradient(#000 0 0)" })} 92%, to { mask-image: none; } }`,
   `@keyframes dither-fade-out { ${SHARP} ${flip("fade", FADE.length, 0, 92, { isReversed: true })} 92%, to { mask-image: ${EMPTY}; } }`,
   `@keyframes dither-mist { ${SHARP} 0% { mask-image: ${EMPTY}; } ${flip("mist", MIST.length, 2, 100)} }`,
   `@keyframes dither-mist-out { ${SHARP} ${flip("mist", MIST.length, 0, 92, { isReversed: true })} 92%, to { mask-image: ${EMPTY}; } }`,

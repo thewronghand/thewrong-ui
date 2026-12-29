@@ -6,8 +6,8 @@ const PANELS = any("menu", "select-panel", "suggestion-panel", "picker-panel", "
 const SHEETS = any("drawer", "bottom-sheet");
 /** 접힌 채 안에 든 아코디언은 고르지 않게 제 항목의 내용까지만 내려간다. */
 const OPENED = `:is(${ui("accordion-item")}[data-expanded] > * > * > ${ui("accordion-content")}, ${ui("collapsible")}[data-expanded] > ${ui("collapsible-content")})`;
-/** 펼치는 상자에는 이름표가 없다. */
-const REVEAL = ".ui-motion-reveal";
+/** 펼치는 상자에는 이름표가 없다. 접히는 동안은 뺀다. 표의 필터 행은 상자가 아니라 행에 닫힘이 적힌다. */
+const REVEAL = ".ui-motion-reveal:not([data-closing], [data-closing] > td > *)";
 const CHART = `${ui("chart-marks")}:not([data-type="pie"])`;
 const PIE = `${ui("chart-marks")}[data-type="pie"]`;
 const sides = (side: string, ...names: string[]) => `[data-side="${side}"]:is(${names.map(ui).join(", ")}):theme`;
@@ -16,14 +16,17 @@ const sides = (side: string, ...names: string[]) => `[data-side="${side}"]:is(${
 export const FLOAT = `
 /* 반 픽셀에 걸치면 칸 사이에 실금이 생기므로 가운데 자리를 정수로 맞춘다. */
 ${ui("modal")}:theme { top: round(down, 50%, 1px); left: round(down, 50%, 1px); transform: translate(round(-50%, 1px), round(-50%, 1px)) !important; }
+/* 버튼 옆의 짙은 이름은 툴팁처럼 그림자를 두지 않는다. */
+${ui("speed-dial")}:theme { --shadow-tooltip-src: 0 0 #0000; }
 `;
 
-/** 작은 것은 온 면에서 칸이 켜진다. 둘째 겹은 켜지 않을 것을 통째로 덮어 두는 데만 쓴다. */
-const fade = (time: string, cover = "0 0") => `mask-size: ${TILE}, ${cover}; animation: dither-fade ${time} step-end;`;
+/** 작은 것은 온 면에서 칸이 켜진다. */
+const fade = (time: string) => `mask-size: ${TILE}; animation: dither-fade ${time} step-end;`;
 const out = (time: string) => `animation: dither-fade-out ${time} step-end forwards;`;
 /**
  * 모달, 드로어, 시트와 그 백드롭, 팝오버는 `AnimatePresence`가 컴포넌트의 시간이 지나면 지운다. 닫는 움직임의 길이는 그 시간을 넘으면 안 된다.
- * CSS 애니메이션은 두 프레임쯤 늦게 시작하므로 그만큼 일찍 끝낸다. 나머지 떠 있는 것은 CSS가 끝나기를 기다려 지운다.
+ * CSS 애니메이션은 두 프레임쯤 늦게 시작하므로 그만큼 일찍 끝낸다. 나머지 떠 있는 것은 제 CSS가 끝나기를 기다려 지운다.
+ * 앱 셸과 명령 팔레트의 백드롭은 옆의 패널이 끝나면 함께 지워지므로 그 패널보다 일찍 끝낸다.
  */
 const leave = (time: number) => `calc(${time}ms * var(--motion-scale) - 32ms)`;
 const POPS = any("tooltip", "info-tooltip-content", "chart-tooltip", "command-palette", "lightbox", "loading-overlay", "chat-scroll-button");
@@ -47,21 +50,21 @@ export const FLOAT_MOTION = `
  * 넓은 면은 색을 따로 얹지 않고 면 자신을 마스크로 켠다. 앞선 칸은 40%, 그다음은 70%, 마지막에 제 색이 된다.
  * 다 켜진 곳 + (켜지기 시작한 곳 ∩ (40% + (가운데 ∩ 50%)))의 순서로 겹친다. 단색 층도 크기를 맞춰야 켜지기 전에 면이 비치지 않는다.
  */
-:where(${PANELS}, ${SHEETS}, ${OPENED}, ${REVEAL}:not([data-closing])):theme {
-  --dither-reach: calc(100% + ${cells(10)}); --dither-wipe: ${image("down")}; --dither-at: 0 0;
+:where(${PANELS}, ${SHEETS}, ${OPENED}, ${REVEAL}):theme {
+  --dither-full: 100%; --dither-reach: calc(var(--dither-full) + ${cells(10)}); --dither-wipe: ${image("down")}; --dither-at: 0 0;
   --dither-s1: round(up, calc(var(--dither-open) * var(--dither-reach)), ${cells(1)}); --dither-s2: round(up, calc((var(--dither-open) + var(--dither-set)) / 2 * var(--dither-reach)), ${cells(1)}); --dither-s3: round(up, calc(var(--dither-set) * var(--dither-reach)), ${cells(1)});
-  --dither-z1: 100% var(--dither-s1); --dither-z2: 100% var(--dither-s2); --dither-z3: 100% var(--dither-s3);
+  --dither-z1: var(--dither-full) var(--dither-s1); --dither-z2: var(--dither-full) var(--dither-s2); --dither-z3: var(--dither-full) var(--dither-s3);
   --dither-sheet: var(--dither-wipe), var(--dither-wipe), linear-gradient(#0006 0 0), var(--dither-wipe), linear-gradient(#00000080 0 0);
   mask-origin: border-box; mask-repeat: no-repeat; mask-position: var(--dither-at);
   mask-size: var(--dither-z3), var(--dither-z1), var(--dither-z1), var(--dither-z2), var(--dither-z2); mask-composite: add, intersect, add, intersect, add;
 }
-/* 붙어 있는 쪽에서부터 켜지며 펼쳐지고, 닫으면 같은 쪽으로 성겨진다. */
-${PANELS}:theme { opacity: 1 !important; scale: 1 !important; ${alsoWatch("dither-wipe 380ms linear backwards")} }
+/* 붙어 있는 쪽에서부터 켜지며 펼쳐지고, 닫으면 같은 쪽으로 성겨진다. 면 밖으로 두 칸 나간 그림자도 함께 켜진다. */
+${PANELS}:theme { --dither-full: calc(100% + ${cells(2)}); mask-clip: no-clip; opacity: 1 !important; scale: 1 !important; ${alsoWatch("dither-wipe 380ms linear backwards")} }
 ${ui("popover")}:theme { transform: none !important; }
-${sides("top", "menu", "select-panel", "popover")}, ${ui("bottom-sheet")}:theme { --dither-wipe: ${image("up")}; --dither-at: 0 100%; }
+${sides("top", "menu", "select-panel", "popover")}, ${ui("bottom-sheet")}:theme { --dither-wipe: ${image("up")}; --dither-at: 0 var(--dither-full); }
 ${sides("right", "menu", "popover")} { --dither-wipe: ${image("right")}; }
-${sides("left", "menu", "popover")} { --dither-wipe: ${image("left")}; --dither-at: 100% 0; }
-:is(${sides("right", "menu", "popover")}, ${sides("left", "menu", "popover")}, ${ui("drawer")}:theme) { --dither-z1: var(--dither-s1) 100%; --dither-z2: var(--dither-s2) 100%; --dither-z3: var(--dither-s3) 100%; }
+${sides("left", "menu", "popover")} { --dither-wipe: ${image("left")}; --dither-at: var(--dither-full) 0; }
+:is(${sides("right", "menu", "popover")}, ${sides("left", "menu", "popover")}, ${ui("drawer")}:theme) { --dither-z1: var(--dither-s1) var(--dither-full); --dither-z2: var(--dither-s2) var(--dither-full); --dither-z3: var(--dither-s3) var(--dither-full); }
 ${any("menu", "select-panel")}[data-closing]:theme { ${alsoWatch("dither-unwipe 200ms linear forwards")} }
 ${ui("popover")}[data-closing]:theme { ${alsoWatch(`dither-unwipe ${leave(150)} linear forwards`)} }
 /* 드로어와 시트는 붙은 쪽이 먼저 차되, 줄 맞춰 흐르지 않게 넓은 띠에서 뭉텅이로 켜진다. */
@@ -82,14 +85,16 @@ ${POPS}:theme, ${ICONS}:theme { ${fade("300ms")} }
 ${ui("command-palette")}:theme { ${alsoWatch("dither-fade 300ms step-end")} }
 ${POPS}[data-closing]:theme { ${out("160ms")} }
 ${ui("chat-typing")}:theme, ${ui("speed-dial")}:theme .ui-motion-rise { ${fade("360ms")} animation-delay: var(--motion-delay, 0ms); animation-fill-mode: backwards; }
+/* 되풀이하는 마스크는 상자 밖에 그려지지 않는다. 버튼의 그림자도 함께 켜지게 상자를 두 칸 넓힌다. */
+${ui("speed-dial")}:theme .ui-motion-rise { padding: 0 ${cells(2)} ${cells(2)} 0; margin: 0 ${cells(-2)} ${cells(-2)} 0; }
 ${ui("speed-dial")}:theme [data-closing] > .ui-motion-rise { ${out("160ms")} }
 
 /*
  * 처음부터 있던 것은 다 켜진 채로 두고, 상자가 그려지고 0.7초가 지난 뒤에 들어온 것만 제자리에서 켠다. 컴포넌트의 커지거나 떠오르는 움직임은 쓰지 않는다.
- * --dither-new는 들어온 순간에 정해진다. 먼저 와 있던 것은 전환이 1초 미뤄, 0.7초에 지연이 0으로 바뀌며 애니메이션이 되살아나도 덮인 채로 지나간다.
+ * 둘째 겹은 켜지 않을 것을 통째로 덮어 둔다. --dither-new는 들어온 순간에 정해진다. 먼저 와 있던 것은 전환이 1초 미뤄, 0.7초에 지연이 0으로 바뀌며 애니메이션이 되살아나도 덮인 채로 지나간다.
  */
 :is(${ARRIVING.map(([box]) => box).join(", ")}):theme { animation: dither-live 1ms 700ms both; }
-${NEWCOMER} { opacity: 1 !important; scale: 1 !important; --dither-new: 0; transition: --dither-new 0s 1s; ${fade("420ms", "calc((1 - var(--dither-new)) * 100%) 100%")} animation-delay: -700ms; }
+${NEWCOMER} { opacity: 1 !important; scale: 1 !important; --dither-new: 0; transition: --dither-new 0s 1s; mask-size: ${TILE}, calc((1 - var(--dither-new)) * 100%) 100%; animation: dither-arrive 420ms step-end -700ms; }
 @container style(--dither-live: 1) { ${NEWCOMER} { --dither-new: 1; animation-delay: 0s; } }
 ${ui("chat-message")}[data-new]:theme { opacity: 1 !important; translate: none !important; ${fade("420ms")} }
 
@@ -100,11 +105,13 @@ ${SCRIMS}:theme::before { content: ""; position: absolute; inset: 0; background:
 ${SCRIMS}:theme::after, ${SUB_VIEW}:theme::after { content: ""; position: absolute; inset: 0; opacity: 0; background: ${image("dots")} 0 0 / ${TILE}; image-rendering: pixelated; animation: dither-graze 440ms linear; }
 ${CLOSING_SCRIMS}:theme::before { animation: dither-undim 200ms linear forwards; }
 ${TIMED_SCRIMS}:theme::before { animation-duration: ${leave(200)}; }
+${ui("app-shell-backdrop")}[data-closing]:theme::before { animation-duration: ${leave(180)}; }
+${ui("command-palette-backdrop")}[data-closing]:theme::before { animation-duration: 128ms; }
 ${CLOSING_SCRIMS}:theme::after { display: none; }
 
 /* ── 펼치기: 높이가 열리는 동안 위에서부터 칸이 켜진다. ── */
 ${OPENED}:theme { ${alsoWatch("dither-wipe 480ms linear")} }
-${REVEAL}:not([data-closing]):theme { ${alsoWatch("ui-reveal-in 200ms var(--ease-control)", "dither-wipe 480ms linear")} }
+${REVEAL}:theme { ${alsoWatch("ui-reveal-in 200ms var(--ease-control)", "dither-wipe 480ms linear")} }
 
 /* ── 차트: 막대는 아래에서, 선은 왼쪽에서 흩어진 경계가 지나가며 드러난다. ── */
 :is(${CHART}, ${PIE}):theme { --dither-sheet: ${image("up")}; --dither-s1: round(up, calc(var(--dither-open) * (100% + ${cells(10)})), ${cells(1)}); mask-repeat: no-repeat; mask-position: 0 100%; mask-size: 100% var(--dither-s1); animation: dither-wipe 900ms linear; }
