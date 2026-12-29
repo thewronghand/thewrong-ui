@@ -190,7 +190,7 @@ createRoot(document.getElementById("root")!).render(
     <Case name="분홍 버튼" width={320}><Button trailingIcon={SMALL} style={{ height: "auto" }}>저장</Button></Case>
     <Case name="분홍 토글" width={320}><ToggleButton pressed style={{ height: "auto" }}>{SMALL}</ToggleButton></Case>
     <Case name="물음표"><InfoTooltip content={<>{SMALL}{BARE}{MARKS}</>} /></Case>
-    <Case name="토스트"><Button onClick={() => toast.success(<>{SMALL}{BARE}{MARKS}</>, { duration: Infinity })}>알리기</Button></Case>
+    <Case name="토스트"><Button onClick={() => toast.success(<>{SMALL}{BARE}{MARKS}<ToggleButton pressed>굵게</ToggleButton></>, { duration: Infinity })}>알리기</Button></Case>
     <Case name="오류 토스트"><Button onClick={() => toast.error(<>{BARE}{MARKS}</>, { duration: Infinity })}>망치기</Button></Case>
     <Case name="말풍선 버튼"><ChatMessage side="sent">{part("글", "가방")}{part("버튼", <Button>가방</Button>)}{part("줄", <Progress aria-label="참" value={100} style={{ width: 120 }} />)}{part("투명 버튼", <Button appearance="transparent">가방</Button>)}{part("고른 줄", <List><ListItem isSelected onClick={nothing}>가방</ListItem></List>)}</ChatMessage></Case>
     <Case name="빈 선택칸"><Select aria-label="빈 선택칸" options={PAIR} value="" onValueChange={nothing} /></Case>

@@ -41,6 +41,15 @@ describe.each(["light", "dark"])("글을 담는 면 (%s)", (mode) => {
     }
   }, query));
 
+  it("종이의 토스트에 넣은 켠 버튼은 키보드 포커스가 보인다", () => withPage(mode, async (page) => {
+    await page.getByRole("button", { name: "알리기" }).click();
+    const button = page.locator('[data-ui="toast"] [data-ui="toggle-button"]');
+    const before = await shoot(page, button);
+    await page.keyboard.press("Shift");
+    await button.focus();
+    expect(countChanged(before, await shoot(page, button), (one, other) => contrast(one, other) > 3)).toBeGreaterThan(90);
+  }, "?theme=paper"));
+
   it.each(FACES)("분홍 면에 놓은 목록과 트리의 고른 줄이 고르지 않은 줄과 구분된다: %s", (_, target, open) => withPage(mode, async (page) => {
     await open?.(page);
     const face = page.locator(target);

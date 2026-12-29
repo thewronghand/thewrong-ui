@@ -11,7 +11,8 @@ afterAll(() => fixture?.close());
 
 /** `tests/fixtures/jelly-states.tsx`를 연다. */
 export async function withPage(mode, run, query = "") {
-  const page = await fixture.browser.newPage({ viewport: { width: 2000, height: 3400 }, reducedMotion: "reduce" });
+  // 화면이 다 들어가야 한다. 스크롤되면 WebKit이 창 밖의 자리를 찍지 못한다.
+  const page = await fixture.browser.newPage({ viewport: { width: 2000, height: 3700 }, reducedMotion: "reduce" });
   try {
     page.setDefaultTimeout(8000);
     await page.goto(`${fixture.base}tests/fixtures/jelly-states.html${query}`);

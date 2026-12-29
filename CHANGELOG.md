@@ -9,17 +9,27 @@
 
 ### 앱에서 바꿀 것
 
-- `paper`를 이어받아 `components`에서 보낸 말풍선의 `backgroundColor`나 `color` 하나만 바꿨으면, 다크에서 글이 묻힐 수 있다. 다크의 바탕이 어두워지고 글자가 밝아졌기 때문이다. 다크의 색도 짝으로 적는다.
+`paper`나 `jelly`를 이어받아 보낸 말풍선, 툴팁, 토스트의 색을 직접 바꾼 앱만 해당한다. 바탕과 글자색을 새로 맞춘 자리라, 전에 적은 색과 어긋나면 글이 묻힌다. `tokens`나 `conditions`에 `--color-bg-tooltip`과 `--color-fg-tooltip`을 함께 적었으면 고칠 것이 없다. `jelly`는 하나만 적었어도 된다.
+
+- `paper`의 `components`에서 보낸 말풍선의 `backgroundColor`나 `color` 하나만 바꿨으면 다크의 색도 짝으로 적는다. 다크의 바탕이 어두워지고 글자가 밝아졌다.
 
   ```ts
   "chat-bubble": { "side:sent": { backgroundColor: ["#ffd1dc", "#5a3a44"] } }
   ```
 
-- `jelly`를 짙은 `accent`로 이어받고 `components`에서 보낸 말풍선, 툴팁, 토스트의 바탕이나 글자색 하나만 바꿨으면, 라이트에서 글이 묻힐 수 있다. 바탕이 밝아지고 글자가 어두워졌기 때문이다. 그 자리에 두 토큰을 함께 적으면 전과 같아진다. 테마의 `tokens`나 `conditions`에 적은 것은 고치지 않아도 된다.
+- `paper`의 `components`에서 툴팁, `InfoTooltip`, 토스트의 `backgroundColor`나 `color`를 바꿨으면, 둘 다 바꿨더라도 그 대신 토큰 두 개로 적는다. 다크에서 안에 넣은 것의 색을 이 토큰으로 만든다. 토스트의 토큰은 `--color-bg-toast`와 `--color-fg-toast`다.
+
+  ```ts
+  tooltip: { base: { "--color-bg-tooltip": ["#ffffff", "#222222"], "--color-fg-tooltip": ["#222222", "#eeeeee"] } }
+  ```
+
+- `jelly`를 짙은 `accent`로 이어받고 `components`에서 보낸 말풍선, 툴팁, 토스트의 바탕이나 글자색을 바꿨으면, 그 자리에 토큰 두 개를 함께 적는다. 전과 같아진다. 라이트의 바탕이 밝아지고 글자가 어두워졌다.
 
   ```ts
   "chat-bubble": { "side:sent": { "--color-bg-tooltip": "#1e3a8a", "--color-fg-tooltip": "#ffffff" } }
   ```
+
+- 테마의 `css`나 앱의 CSS에 `--color-bg-tooltip`과 `--color-fg-tooltip` 가운데 하나만 적었으면 나머지도 적는다.
 
 ## 0.20.0
 

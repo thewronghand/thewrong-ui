@@ -337,7 +337,7 @@ export const paper = defineTheme({
       "appearance:outlined": LINE,
       "variant:primary appearance:filled": { boxShadow: sealEdge("primary") },
       "variant:danger appearance:filled": { boxShadow: sealEdge("error"), ...FOCUS_ON_RED },
-      "variant:secondary appearance:filled": { borderWidth: "1.5px", borderStyle: "solid", borderColor: INK, ...edge(1.9), backgroundColor: "var(--color-bg-surface)", color: "var(--color-fg-default)", ":hover": { backgroundColor: "var(--color-bg-subtle)" } },
+      "variant:secondary appearance:filled": { borderWidth: "1.5px", borderStyle: "solid", borderColor: "var(--color-fg-default)", ...edge(1.9), backgroundColor: "var(--color-bg-surface)", color: "var(--color-fg-default)", ":hover": { backgroundColor: "var(--color-bg-subtle)" } },
     },
     "icon-button": { base: { ":active": STAMPED }, "variant:danger appearance:filled": FOCUS_ON_RED, "appearance:outlined": LINE, "shape:circle appearance:outlined": edge(1.6, "circle") },
     badge: {
@@ -469,7 +469,8 @@ export const paper = defineTheme({
     },
     "kbd-key": { base: { ...LINE, backgroundColor: "var(--color-bg-surface)", borderColor: RULE } },
     chip: { base: { ...LINE, borderRadius: "0" }, selected: { backgroundColor: MARKER, borderColor: INK, color: INK } },
-    "toggle-button": { base: LINE, pressed: { backgroundColor: MARKER, borderColor: INK, color: INK, ":disabled": { backgroundColor: "var(--color-bg-disabled)", borderColor: OFF, color: "var(--color-fg-disabled)" } } },
+    // 다크의 쪽지에 놓이면 쪽지의 포커스 색이 형광펜에 묻힌다. 제 바탕이 있으므로 화면의 색을 쓴다.
+    "toggle-button": { base: LINE, pressed: { "--color-focus-primary": ["inherit", "var(--color-primary-border)"], backgroundColor: MARKER, borderColor: INK, color: INK, ":disabled": { backgroundColor: "var(--color-bg-disabled)", borderColor: OFF, color: "var(--color-fg-disabled)" } } },
     "speed-dial-trigger": { base: { boxShadow: `${sealEdge("primary")}, 0 6px 14px #00000040` } },
     "stepper-marker": { base: { borderRadius: "50%" } },
   },
