@@ -43,7 +43,7 @@ ${INKED}:is(:hover, :active):theme { color: var(--color-fg-default); }
 ${ACCENTED}:hover:theme { color: color-mix(in oklab, var(--color-primary-fg) 60%, var(--color-fg-default)); }
 ${ACCENTED}:active:theme { color: var(--color-fg-default); }
 ${WARNED}:hover:theme { color: color-mix(in oklab, var(--color-fg-danger) 70%, var(--color-fg-default)); }
-${WARNED}:active:theme { color: color-mix(in oklab, var(--color-fg-danger) 25%, var(--color-fg-default)); }
+${WARNED}:active:theme { color: color-mix(in oklab, var(--color-fg-danger) 15%, var(--color-fg-default)); }
 ${kind("primary", '[data-appearance="filled"]')}:active:theme { color: oklch(from var(--color-fg-on-primary) round(l, 1) 0 0); }
 /* 이어받아 강조색을 밝게 바꾸면 밝은 화면의 짙은 얼룩이 어두운 글자를 묻으므로, 얼룩 위에 흰 막을 깐다. 글자가 밝은 색이면 막은 투명하다. */
 ${kind("primary", '[data-appearance="filled"]')}:is(:hover, :active):theme { --tw-inset-shadow: inset 0 0 0 99px light-dark(oklch(from var(--color-fg-on-primary) 1 0 0 / calc((1 - round(l, 1)) * 0.45)), #0000); }
@@ -67,7 +67,8 @@ ${ui("progress")}:theme { --dither-lead: var(--progress-value); --dither-fill: v
 ${ui("progress")}[data-size="small"]:theme { height: ${cells(2)}; }
 ${ui("progress")}:not([data-indeterminate]):theme > ${ui("progress-bar")} { ${bar("var(--dither-lead)", 5)} position: relative; width: 100% !important; background-color: ${FAR}; ${SPECK} transition: none; }
 ${ui("progress")}:not([data-indeterminate]):theme > ${ui("progress-bar")}::before { ${bar("(var(--dither-lead) + var(--dither-fill)) / 2", 2)} content: ""; position: absolute; inset: 0; background: inherit; background-color: ${NEAR}; }
-${ui("progress")}:not([data-indeterminate]):theme > ${ui("progress-bar")}::after { ${bar("var(--dither-fill)", 0)} content: ""; position: absolute; inset: 0; background: var(--color-primary-indicator); }`;
+${ui("progress")}:not([data-indeterminate]):theme > ${ui("progress-bar")}::after { ${bar("var(--dither-fill)", 0)} content: ""; position: absolute; inset: 0; background: var(--color-primary-indicator); }
+${ui("progress")}:not([data-indeterminate]):theme > ${ui("progress-bar")}:dir(rtl) { scale: -1 1; }`;
 
 /** 끝의 다섯 칸이 흩어진 막대. 세로로 한 무늬(16칸)만큼 크게 그려 두면, 위아래로 건너뛸 때 끝의 칸만 켜지고 꺼진다. */
 function bar(value: string, ahead: number) {

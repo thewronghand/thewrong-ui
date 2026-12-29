@@ -50,3 +50,15 @@ export function readWorstContrast(shot, bare, box = { x: 0, y: 0, width: shot.wi
   const text = ink ?? glyphs.reduce((best, color) => (contrast(color, main.color) > contrast(best, main.color) ? color : best));
   return Math.min(...[...faces.values()].filter(({ count }) => count >= glyphs.length * 0.03).map(({ color }) => contrast(text, color)));
 }
+/** 불투명한 CSS 색을 칠해지는 값으로 바꾼다. 엔진마다 색을 적는 꼴(`oklab()` 등)이 다르다. 반투명하거나 색이 없으면 비운다. */
+export const toBytes = (page, colors) => page.evaluate((list) => {
+  const context = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+  return list.map((color) => {
+    if (!color) return undefined;
+    context.clearRect(0, 0, 1, 1);
+    context.fillStyle = color;
+    context.fillRect(0, 0, 1, 1);
+    const [red, green, blue, alpha] = context.getImageData(0, 0, 1, 1).data;
+    return alpha === 255 ? [red, green, blue] : undefined;
+  });
+}, colors);

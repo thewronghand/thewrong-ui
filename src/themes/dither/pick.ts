@@ -104,6 +104,7 @@ ${ui("rating")}:theme label { scale: 1; }
 ${ui("rating-star")}:theme > :first-child { color: var(--color-icon-secondary); }
 ${ui("rating-star-fill")}:theme svg { stroke: light-dark(color-mix(in oklab, currentColor 80%, #000), currentColor); }
 ${ui("rating-star-fill")}:theme { width: 100% !important; mask: ${fillRight("clamp(0, var(--dither-fill) - var(--rating-index), 1)")}; }
+${ui("rating-star-fill")}:theme:dir(rtl) { scale: -1 1; }
 
 /* ── 슬라이더: 끄는 동안 손잡이와 채움 사이에 색이 남고, 멈추면 채워진다. ── */
 :is(${ui("slider")}, ${RANGE}):theme { --dither-rest: var(--slider-track-rest, var(--color-bg-muted)); transition: none; }

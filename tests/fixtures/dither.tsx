@@ -22,6 +22,7 @@ import { Drawer } from "@/components/drawer";
 import { IconButton } from "@/components/icon-button";
 import { InfoTooltip } from "@/components/info-tooltip";
 import { Input } from "@/components/input";
+import { LoadingOverlay } from "@/components/loading-overlay";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { Menu } from "@/components/menu";
 import { Modal } from "@/components/modal";
@@ -122,14 +123,21 @@ const TINTED = (
     <Skeleton className="size-10 rounded-full" />
   </div>
 );
+/** 늘어놓는 묶음. `?only=buttons states`처럼 고르면 그것만 놓아 화면이 짧아진다. */
+const only = params.get("only")?.split(" ");
+const GROUPS: [name: string, content: ReactNode][] = [
+  ["buttons", <>{BUTTONS}{LINKS}{ICONS}</>],
+  ["resting", RESTING],
+  ["states", STATES],
+  ["fields", FIELDS],
+  ["small", <>{SMALL}{BARE}{MARKS}</>],
+  ["large", LARGE],
+  ["boxes", BOXES],
+];
 /** 면마다 똑같이 늘어놓는 것. */
 const KIT = params.has("scoped") ? SCOPED : params.has("tinted") ? TINTED : (
   <div data-kit="" style={{ display: "grid", gap: 12, width: 660 }}>
-    <div data-group="buttons">{BUTTONS}{LINKS}{ICONS}</div>
-    <div data-group="resting">{RESTING}</div>
-    <div data-group="states">{STATES}</div>
-    <div data-group="fields">{FIELDS}</div>
-    {SMALL}{BARE}{MARKS}{LARGE}{BOXES}
+    {GROUPS.map(([name, content]) => (!only || only.includes(name)) && <div key={name} data-group={name} style={{ display: /small|large|boxes/.test(name) ? "contents" : "block" }}>{content}</div>)}
   </div>
 );
 
@@ -228,6 +236,11 @@ function Page() {
   );
 }
 
+const CITIES = Array.from({ length: 12 }, (_, index) => ({ value: String(index), label: `도시 ${index}` }));
+function Covered() {
+  const [isLoading, setIsLoading] = useState(false);
+  return <><Button onClick={() => setIsLoading(!isLoading)}>불러오기</Button><LoadingOverlay loading={isLoading} message="불러오는 중"><Card title="가방"><div className="h-20 bg-primary" /></Card></LoadingOverlay></>;
+}
 /** 그림자가 있는 작은 것과 여러 스크롤 영역. `?long=1`로 연다. */
 const Long = () => (
   <div style={{ display: "grid", gap: 24, width: 600, padding: 24 }}>
@@ -235,6 +248,8 @@ const Long = () => (
     <div style={{ display: "flex", height: 200 }}><ChatMessageList>{Array.from({ length: 20 }, (_, index) => <ChatMessage key={index}>안녕</ChatMessage>)}</ChatMessageList></div>
     <Textarea aria-label="소개" defaultValue={"줄\n".repeat(60)} />
     <div style={{ height: 160 }}><SplitPane panel={<div style={{ height: 2000 }} />} defaultPanelSize={200}><div style={{ height: 2000 }} /></SplitPane></div>
+    <Covered />
+    <Select aria-label="도시" searchable options={CITIES} value="1" onValueChange={nothing} />
   </div>
 );
 /** 앱의 틀과 그 위에 뜨는 것. `?shell=1`로 연다. 메뉴 버튼은 좁은 화면에서만 있다. */
