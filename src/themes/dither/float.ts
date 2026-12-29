@@ -4,7 +4,8 @@ import { alsoWatch, any, cells, image, LAG, TILE, ui } from "./motion";
 
 const PANELS = any("menu", "select-panel", "suggestion-panel", "picker-panel", "search-box-panel", "popover");
 const SHEETS = any("drawer", "bottom-sheet");
-const OPENED = `:is(${ui("accordion-item")}[data-expanded] ${ui("accordion-content")}, ${ui("collapsible")}[data-expanded] > ${ui("collapsible-content")})`;
+/** 접힌 채 안에 든 아코디언은 고르지 않게 제 항목의 내용까지만 내려간다. */
+const OPENED = `:is(${ui("accordion-item")}[data-expanded] > * > * > ${ui("accordion-content")}, ${ui("collapsible")}[data-expanded] > ${ui("collapsible-content")})`;
 /** 펼치는 상자에는 이름표가 없다. */
 const REVEAL = ".ui-motion-reveal";
 const CHART = `${ui("chart-marks")}:not([data-type="pie"])`;
@@ -20,17 +21,19 @@ ${ui("modal")}:theme { top: round(down, 50%, 1px); left: round(down, 50%, 1px); 
 /** 작은 것은 온 면에서 칸이 켜진다. 둘째 겹은 켜지 않을 것을 통째로 덮어 두는 데만 쓴다. */
 const fade = (time: string, cover = "0 0") => `mask-size: ${TILE}, ${cover}; animation: dither-fade ${time} step-end;`;
 const out = (time: string) => `animation: dither-fade-out ${time} step-end forwards;`;
-/** 모달, 드로어, 시트와 그 백드롭은 컴포넌트가 정한 시간이 지나면 지워진다. CSS 애니메이션은 그보다 두 프레임쯤 늦게 시작하므로 그만큼 일찍 끝낸다. */
+/**
+ * 모달, 드로어, 시트와 그 백드롭, 팝오버는 `AnimatePresence`가 컴포넌트의 시간이 지나면 지운다. 닫는 움직임의 길이는 그 시간을 넘으면 안 된다.
+ * CSS 애니메이션은 두 프레임쯤 늦게 시작하므로 그만큼 일찍 끝낸다. 나머지 떠 있는 것은 CSS가 끝나기를 기다려 지운다.
+ */
 const leave = (time: number) => `calc(${time}ms * var(--motion-scale) - 32ms)`;
 const POPS = any("tooltip", "info-tooltip-content", "chart-tooltip", "command-palette", "lightbox", "loading-overlay", "chat-scroll-button");
 /** 복사한 뒤의 체크와 크게 보는 그림에는 이름표가 없다. */
 const ICONS = `:is(${ui("lightbox")} img, ${ui("icon-button")} > svg.ui-motion-pop)`;
 
-/** 쓰는 동안 새로 들어오는 것. 그것을 담는 상자와 짝으로 적는다. 파일 목록의 상자에는 이름표가 없다. */
+/** 쓰는 동안 새로 들어오는 것. 그것을 담는 상자와 짝으로 적는다. 파일 목록의 상자에는 이름표가 없다. 새로 온 메시지는 컴포넌트가 `new`로 알린다. */
 const ARRIVING = [
   [ui("tag-input"), `${ui("tag-input")} > ${ui("chip")}`],
   [`div:has(> ${ui("file-input")})`, ui("file-input-item")],
-  [ui("chat-message-list"), ui("chat-message")],
 ];
 const NEWCOMER = `:is(${ARRIVING.map(([, item]) => item).join(", ")}):theme`;
 
@@ -59,7 +62,8 @@ ${sides("top", "menu", "select-panel", "popover")}, ${ui("bottom-sheet")}:theme 
 ${sides("right", "menu", "popover")} { --dither-wipe: ${image("right")}; }
 ${sides("left", "menu", "popover")} { --dither-wipe: ${image("left")}; --dither-at: 100% 0; }
 :is(${sides("right", "menu", "popover")}, ${sides("left", "menu", "popover")}, ${ui("drawer")}:theme) { --dither-z1: var(--dither-s1) 100%; --dither-z2: var(--dither-s2) 100%; --dither-z3: var(--dither-s3) 100%; }
-${any("menu", "select-panel", "popover")}[data-closing]:theme { ${alsoWatch("dither-unwipe 200ms linear forwards")} }
+${any("menu", "select-panel")}[data-closing]:theme { ${alsoWatch("dither-unwipe 200ms linear forwards")} }
+${ui("popover")}[data-closing]:theme { ${alsoWatch(`dither-unwipe ${leave(150)} linear forwards`)} }
 /* 드로어와 시트는 붙은 쪽이 먼저 차되, 줄 맞춰 흐르지 않게 넓은 띠에서 뭉텅이로 켜진다. */
 ${ui("drawer")}:theme { --dither-wipe: ${image("drift-left")}; --dither-at: 100% 0; --dither-reach: calc(100% + ${cells(56)}); opacity: 1 !important; transform: none !important; animation: dither-drift 640ms linear ${LAG} backwards; }
 ${ui("drawer")}[inert]:theme { animation: dither-unwipe ${leave(380)} linear forwards; }
@@ -75,6 +79,7 @@ ${ui("toast")}[data-closing]:theme { ${out("380ms")} }
 ${ui("action-toast")}:theme { opacity: 1 !important; transform: none !important; ${fade("620ms")} }
 ${ui("action-toast")}[data-closing]:theme { ${out("380ms")} }
 ${POPS}:theme, ${ICONS}:theme { ${fade("300ms")} }
+${ui("command-palette")}:theme { ${alsoWatch("dither-fade 300ms step-end")} }
 ${POPS}[data-closing]:theme { ${out("160ms")} }
 ${ui("chat-typing")}:theme, ${ui("speed-dial")}:theme .ui-motion-rise { ${fade("360ms")} animation-delay: var(--motion-delay, 0ms); animation-fill-mode: backwards; }
 ${ui("speed-dial")}:theme [data-closing] > .ui-motion-rise { ${out("160ms")} }
@@ -85,10 +90,8 @@ ${ui("speed-dial")}:theme [data-closing] > .ui-motion-rise { ${out("160ms")} }
  */
 :is(${ARRIVING.map(([box]) => box).join(", ")}):theme { animation: dither-live 1ms 700ms both; }
 ${NEWCOMER} { opacity: 1 !important; scale: 1 !important; --dither-new: 0; transition: --dither-new 0s 1s; ${fade("420ms", "calc((1 - var(--dither-new)) * 100%) 100%")} animation-delay: -700ms; }
-${ui("chat-message")}:theme { translate: none !important; }
 @container style(--dither-live: 1) { ${NEWCOMER} { --dither-new: 1; animation-delay: 0s; } }
-/* 위에 불러온 이전 대화는 켜진 채로 둔다. */
-${ui("chat-message")}:not(:last-child):theme { animation-delay: -700ms !important; }
+${ui("chat-message")}[data-new]:theme { opacity: 1 !important; translate: none !important; ${fade("420ms")} }
 
 /* ── 백드롭: 막은 부드럽게 어두워지고, 그 위로 조금 더 짙은 칸이 옅게 스친다. 투명도만 바뀌어 다시 그리지 않는다. ── */
 ${SCRIMS}:theme { --dither-scrim: var(--color-bg-overlay); opacity: 1 !important; background: none; animation: dither-hold 380ms; }
@@ -100,8 +103,8 @@ ${TIMED_SCRIMS}:theme::before { animation-duration: ${leave(200)}; }
 ${CLOSING_SCRIMS}:theme::after { display: none; }
 
 /* ── 펼치기: 높이가 열리는 동안 위에서부터 칸이 켜진다. ── */
-${OPENED}:theme { animation: dither-wipe 480ms linear; }
-${REVEAL}:not([data-closing]):theme { animation: ui-reveal-in 200ms var(--ease-control), dither-wipe 480ms linear; }
+${OPENED}:theme { ${alsoWatch("dither-wipe 480ms linear")} }
+${REVEAL}:not([data-closing]):theme { ${alsoWatch("ui-reveal-in 200ms var(--ease-control)", "dither-wipe 480ms linear")} }
 
 /* ── 차트: 막대는 아래에서, 선은 왼쪽에서 흩어진 경계가 지나가며 드러난다. ── */
 :is(${CHART}, ${PIE}):theme { --dither-sheet: ${image("up")}; --dither-s1: round(up, calc(var(--dither-open) * (100% + ${cells(10)})), ${cells(1)}); mask-repeat: no-repeat; mask-position: 0 100%; mask-size: 100% var(--dither-s1); animation: dither-wipe 900ms linear; }

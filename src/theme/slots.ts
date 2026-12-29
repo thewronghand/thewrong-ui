@@ -133,7 +133,7 @@ export const SLOTS = {
   "chart-center": { of: "chart" },
 
   "chat-composer": { of: "chat", states: ["disabled"] },
-  "chat-message": { of: "chat", values: { side: ["sent", "received", "system"] } },
+  "chat-message": { of: "chat", values: { side: ["sent", "received", "system"] }, states: ["new"] },
   "chat-bubble": { of: "chat", values: { side: ["sent", "received"] }, states: ["plain"] },
   "chat-message-list": { of: "chat" },
   "chat-typing": { of: "chat" },

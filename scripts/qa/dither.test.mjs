@@ -85,6 +85,7 @@ const FLOATS = [
   ["드로어", "drawer", (page) => page.keyboard.press("Escape")],
   ["시트", "bottom-sheet", (page) => page.keyboard.press("Escape")],
   ["메뉴", "menu", (page) => page.keyboard.press("Escape")],
+  ["팝오버", "popover", (page) => page.keyboard.press("Escape")],
   ["토스트", "toast", (page) => button(page, "토스트 닫기").click()],
   ["액션 토스트", "action-toast", (page) => page.keyboard.press("Escape")],
   ["툴팁", "tooltip", (page) => page.mouse.move(1190, 1090)],
@@ -111,27 +112,32 @@ describe("떠 있는 것", () => {
     expect(await page.evaluate(() => window.masks.some(Boolean)), "닫히는 동안").toBe(true);
   }));
 
-  it.each(["모달", "드로어", "시트"].flatMap((name) => ["", "slow"].map((extend) => [name, extend])))("%s: 닫는 움직임이 다 끝난 뒤에 지워진다 %s", { retry: 2 }, (name, extend) => withPage(async (page) => {
-    const [, ui, close] = FLOATS.find(([one]) => one === name);
+  it.each(["모달", "드로어", "시트", "팝오버"].flatMap((name) => ["", "slow"].map((extend) => [name, extend])))("%s: 닫는 움직임이 다 끝난 뒤에 지워진다 %s", (name, extend) => withPage(async (page) => {
+    const [, ui] = FLOATS.find(([one]) => one === name);
     await openFloat(page, name);
     await slot(page, ui).waitFor();
     await page.waitForTimeout(900);
-    // 지워지기 전 마지막 장면에서 닫는 움직임이 얼마나 나아갔는지 잰다. 화면을 CPU로 그려 장면이 드물어서 마지막 한두 장은 놓칠 수 있다.
-    await page.evaluate((names) => {
-      window.last = {};
+    // 닫는 움직임의 길이와, 닫기 시작해 지워질 때까지 걸린 시간. 바쁜 기계에서는 뒤쪽만 길어진다.
+    const times = await page.evaluate((names) => new Promise((resolve) => {
+      const nodes = names.flatMap((one) => document.querySelector(`[data-ui="${one}"]`) ?? []);
+      const [length, gone] = [new Map(), new Map()];
       const watch = () => {
-        for (const name of names) for (const { effect, animationName } of document.querySelector(`[data-ui="${name}"]`)?.getAnimations({ subtree: true }) ?? []) {
-          if (/^dither-(unwipe|mist-out|undim)$/.test(animationName)) window.last[name] = effect.getComputedTiming().progress;
+        for (const node of nodes) {
+          if (!node.isConnected) { if (!gone.has(node)) gone.set(node, performance.now() - start); continue; }
+          for (const { effect, animationName } of node.getAnimations({ subtree: true })) if (/^dither-(unwipe|mist-out|undim)$/.test(animationName)) length.set(node, effect.getComputedTiming().duration);
         }
-        requestAnimationFrame(watch);
+        if (gone.size < nodes.length) requestAnimationFrame(watch);
+        else resolve(nodes.map((node) => [node.dataset.ui, length.get(node), gone.get(node)]));
       };
+      const start = performance.now();
+      (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
       watch();
-    }, [ui, `${ui}-backdrop`]);
-    await close(page);
-    for (const one of [ui, `${ui}-backdrop`]) await slot(page, one).waitFor({ state: "detached" });
-    const last = await page.evaluate(() => window.last);
-    expect(last[ui], "면").toBeGreaterThan(0.8);
-    expect(last[`${ui}-backdrop`], "백드롭").toBeGreaterThan(0.8);
+    }), [ui, `${ui}-backdrop`]);
+    expect(times.length).toBe(name === "팝오버" ? 1 : 2);
+    for (const [part, length, gone] of times) {
+      expect(length, part).toBeGreaterThan(0);
+      expect(length, `${part} ${gone}ms 만에 지워짐`).toBeLessThan(gone - 16);
+    }
   }, { query: `extend=${extend}` }));
 
   it("메뉴와 선택칸에서 짚은 줄은 바로 칠하고, 떠난 줄에서만 흩어진다", () => withPage(async (page) => {
@@ -204,6 +210,42 @@ it("상자가 그려진 뒤 언제 들어와도 한 번 다 보인 것은 다시
   expect(seen).toEqual([0, 350, 450, 550, 650, 900].map((at) => [at, at > 700, false]));
 }));
 
+it("한꺼번에 온 메시지도, 잇달아 온 메시지도 모두 칸으로 켜지고 도중에 끊기지 않는다", () => withPage(async (page) => {
+  await page.waitForTimeout(900);
+  const frames = await page.evaluate(async () => {
+    const seen = {};
+    [...document.querySelectorAll("button")].find((node) => node.textContent === "주고받기").click();
+    const start = performance.now();
+    while (performance.now() - start < 900) {
+      await new Promise(requestAnimationFrame);
+      for (const node of document.querySelectorAll('[data-ui="chat-message"]')) {
+        const fade = node.getAnimations().find(({ animationName }) => animationName === "dither-fade");
+        (seen[node.textContent] ??= []).push([getComputedStyle(node).maskImage !== "none", fade?.effect.getComputedTiming().progress ?? null]);
+      }
+    }
+    return seen;
+  });
+  expect(Object.keys(frames)).toEqual(["처음", "나", "답", "덧붙임"]);
+  expect(frames["처음"].some(([isCut]) => isCut), "먼저 있던 것").toBe(false);
+  for (const name of ["나", "답", "덧붙임"]) {
+    expect(frames[name][0][0], `${name}의 첫 장면`).toBe(true);
+    const whole = frames[name].findIndex(([isCut]) => !isCut);
+    expect(frames[name].slice(whole).some(([isCut]) => isCut), `${name}이 다시 잘림`).toBe(false);
+    // 마지막 8%는 이미 온전하다. 그 앞에서 온전해졌으면 도중에 끊긴 것이다.
+    expect(frames[name][whole][1] ?? 1, name).toBeGreaterThanOrEqual(0.9);
+  }
+}));
+
+it("펼친 아코디언 안에 겹친 아코디언도 펼칠 때 칸으로 켜진다", () => withPage(async (page) => {
+  await page.waitForTimeout(700);
+  const inner = page.locator('[data-ui="accordion-content"] [data-ui="accordion-content"]');
+  const mask = () => inner.evaluate((node) => getComputedStyle(node).maskImage);
+  expect(await mask()).toBe("none");
+  await button(page, "겹친 것").click();
+  await expect.poll(mask).not.toBe("none");
+  await expect.poll(mask).toBe("none");
+}));
+
 it("접는 영역을 펼치면 칸으로 켜지고, 다 열리면 온전하다", () => withPage(async (page) => {
   const content = slot(page, "collapsible-content");
   const mask = () => content.evaluate((node) => getComputedStyle(node).maskImage);
@@ -250,6 +292,20 @@ describe.skipIf(engine === "firefox")("스크롤 막대", () => {
   it("스크롤하는 동안에만 끝이 흩어지고 멈추면 다시 찬다", () => withPage(async (page) => {
     await addBox(page);
     await page.waitForTimeout(500);
+    expect(await lag(page, "#box"), "가만히 있을 때").toBe(0);
+    await page.evaluate(() => { document.querySelector("#box").scrollTop = 900; });
+    await expect.poll(() => lag(page, "#box")).toBeGreaterThan(100);
+    await expect.poll(() => lag(page, "#box")).toBe(0);
+  }));
+
+  it.each(["chat-message-list", "command-palette", "accordion-content", "popover", "select-panel"])("여는 움직임이나 다른 연출이 있는 %s 안에서도 같다", (name) => withPage(async (page) => {
+    await addBox(page);
+    await page.evaluate((ui) => {
+      const holder = document.querySelector("#box").parentElement;
+      if (ui === "accordion-content") holder.outerHTML = `<div data-ui="accordion-item" data-expanded><div><div><div data-ui="accordion-content">${holder.innerHTML}</div></div></div></div>`;
+      else holder.dataset.ui = ui;
+    }, name);
+    await page.waitForTimeout(900);
     expect(await lag(page, "#box"), "가만히 있을 때").toBe(0);
     await page.evaluate(() => { document.querySelector("#box").scrollTop = 900; });
     await expect.poll(() => lag(page, "#box")).toBeGreaterThan(100);

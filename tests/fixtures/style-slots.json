@@ -223,6 +223,7 @@
   "chat-composer",
   "chat-composer disabled",
   "chat-message",
+  "chat-message new",
   "chat-message side:received",
   "chat-message side:sent",
   "chat-message side:system",

@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { showActionToast } from "@/components/action-toast";
+import { Accordion } from "@/components/accordion";
 import { Alert } from "@/components/alert";
 import { Avatar } from "@/components/avatar";
 import { BottomSheet } from "@/components/bottom-sheet";
@@ -158,7 +159,7 @@ function Opener({ name, children }: { name: string; children: (overlay: { open: 
 
 function Folded() {
   const [isOpen, setIsOpen] = useState(false);
-  return <div style={{ width: 200 }}><Button onClick={() => setIsOpen(!isOpen)}>접는 영역</Button><Collapsible open={isOpen}><p>가방</p></Collapsible></div>;
+  return <div style={{ width: 200 }}><Button onClick={() => setIsOpen(!isOpen)}>접는 영역</Button><Collapsible open={isOpen}><p>가방</p></Collapsible><Accordion defaultValue={["a"]} items={[{ value: "a", title: "바깥", content: <Accordion items={[{ value: "b", title: "겹친 것", content: "가방" }]} /> }]} /></div>;
 }
 
 function Chat() {
@@ -166,6 +167,7 @@ function Chat() {
   return (
     <div style={{ width: 200 }}>
       <Button onClick={() => setLines([...lines, "새로 온 것"])}>받기</Button>
+      <Button onClick={() => { setLines((now) => [...now, "나", "답"]); setTimeout(() => setLines((now) => [...now, "덧붙임"]), 150); }}>주고받기</Button>
       <Button onClick={() => setLines(["예전 것", ...lines])}>이전 대화</Button>
       <ChatMessageList>{lines.map((line) => <ChatMessage key={line}>{line}</ChatMessage>)}</ChatMessageList>
     </div>
@@ -182,6 +184,7 @@ function Page() {
       <Opener name="드로어">{(overlay) => <Drawer {...overlay} title="드로어" widthPx={300}>{body}</Drawer>}</Opener>
       <Opener name="시트">{(overlay) => <BottomSheet {...overlay} title="시트">{body}</BottomSheet>}</Opener>
       <Menu trigger={<Button>메뉴</Button>} items={ROWS} />
+      <Popover trigger={<Button>팝오버</Button>} content={body} />
       <Select aria-label="과일" options={FRUITS} value="b" onValueChange={nothing} />
       <Button onClick={() => toast.success("저장했어요", { id: "toast", duration: Infinity })}>토스트</Button>
       <Button onClick={() => toast.dismiss("toast")}>토스트 닫기</Button>

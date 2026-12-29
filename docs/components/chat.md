@@ -78,7 +78,7 @@ import { ChatMessage, ChatMessageList, ChatComposer } from "@thewrong/ui/chat";
 | 이름 | 조건 |
 |---|---|
 | `chat-composer` | `disabled` |
-| `chat-message` | `side:sent \| received \| system` |
+| `chat-message` | `side:sent \| received \| system`, `new` |
 | `chat-bubble` | `side:sent \| received`, `plain` |
 | `chat-message-list` |  |
 | `chat-typing` |  |

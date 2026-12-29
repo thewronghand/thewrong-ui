@@ -86,7 +86,7 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
       return () => observer.disconnect();
     }, [scrollToBottom]);
 
-    // 새로 도착한 메시지만 떠오른다. 처음 그린 것과 위에 불러온 이전 대화는 움직이지 않는다.
+    // 새로 도착한 메시지만 떠오른다. 테마도 알 수 있게 `data-new`를 붙인다. 처음 그린 것과 위에 불러온 이전 대화는 움직이지 않는다.
     const listRef = useRef<HTMLUListElement>(null);
     const lastMessageRef = useRef<Element | null>(null);
     useLayoutEffect(() => {
@@ -94,10 +94,11 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
       const previous = lastMessageRef.current;
       lastMessageRef.current = last;
       if (!previous?.isConnected || last === previous) return;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const isStill = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const duration = 200 * motionScale(last);
       for (let message = previous.nextElementSibling; message; message = message.nextElementSibling) {
-        message.animate?.([{ opacity: 0, translate: "0 12px" }, { opacity: 1, translate: "0 0" }], { duration, easing: "ease-out" });
+        message.setAttribute("data-new", "");
+        if (!isStill) message.animate?.([{ opacity: 0, translate: "0 12px" }, { opacity: 1, translate: "0 0" }], { duration, easing: "ease-out" });
       }
     });
 
