@@ -147,14 +147,13 @@ describe("떠 있는 것", () => {
   }, { query: `extend=${extend}${/명령|메뉴/.test(name) ? "&shell=1" : ""}`, viewport: { width: 700, height: 900 } }));
 
   it.each(["bottom", "top", "left", "right"])("다 켜지기 직전에 그림자까지 모두 켜져 있다: %s", (side) => withPage(async (page) => {
+    await holdAnimation(page, '[data-ui="popover"]', ["dither-attach"]);
     await openFloat(page, "팝오버");
     const popover = slot(page, "popover");
-    await popover.waitFor();
+    await page.waitForFunction(() => window.held);
     const box = await popover.evaluate((node, side) => {
       node.dataset.side = side;
-      const wipe = node.getAnimations().find(({ animationName }) => animationName === "dither-attach");
-      wipe.pause();
-      wipe.currentTime = wipe.effect.getComputedTiming().duration * 0.99;
+      window.held.currentTime = window.held.effect.getComputedTiming().duration * 0.99;
       const { x, y, width, height } = node.getBoundingClientRect();
       return { x, y, width, height };
     }, side);
@@ -248,12 +247,12 @@ describe("떠 있는 것", () => {
   it.each(["스피드 다이얼", "차트 도움말", "맨 아래로"])("%s: 다 켜지기 직전에 그림자까지 모두 켜져 있다", (name) => withPage(async (page) => {
     const [show, selector] = FADING[name];
     await page.waitForTimeout(900);
+    await holdAnimation(page, selector, ["dither-fade", "dither-spread"]);
     await show(page);
+    await page.waitForFunction(() => window.held);
     const target = page.locator(selector).first();
-    await target.waitFor();
-    const run = (progress) => target.evaluate((node, at) => {
-      const own = node.getAnimations().find(({ animationName }) => /^dither-(fade|spread)$/.test(animationName));
-      own.pause();
+    const run = (progress) => page.evaluate((at) => {
+      const own = window.held;
       const { delay, duration } = own.effect.getComputedTiming();
       own.currentTime = delay + duration * at;
       // 옆에서 함께 켜지는 것이 사진에 섞이지 않게 한다.
