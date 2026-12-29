@@ -118,12 +118,13 @@ const pull = (axis: Axis, isReversed = false) => {
 export const SCROLL_MOTION = `
 @supports (animation-timeline: scroll()) and (timeline-scope: --jelly) {
   @layer theme {
+    /* 부모에 \`:has()\`를 붙여 그 자식만 고르면, Chromium이 요소를 하나 넣을 때마다 화면 전체를 다시 계산한다. */
+    :theme { ${(["first", "next", "inner"] as const).flatMap((place) => axes((axis) => `--jelly-${place}-${axis}: initial;`)).join(" ")} }
     ${HOLDER} { ${scope(["first", "next"])} }
     ${OUTER} { ${scope(["inner"])} }
     ${HOLDER}${LIGHT} { ${WATCH} }
     ${OUTER}${LIGHT} { ${WATCH_INNER} }
     ${PAGE} { ${WATCH_PAGE} }
-    ${within(`:has(> ${BOXES}) > *`)}, ${within(`${BOXES} > *`)} { ${(["first", "next", "inner"] as const).flatMap((place) => axes((axis) => `--jelly-${place}-${axis}: initial;`)).join(" ")} }
     ${BOX} { ${follow("first")} }
     ${boxes(`${BOXES} ~ *`)} { ${follow("next")} }
     ${boxes(`${BOXES} > *`)} { ${follow("inner")} }

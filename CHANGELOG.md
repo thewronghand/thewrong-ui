@@ -36,8 +36,8 @@
 
 `jelly`에서 `ui-scrollbar`를 붙인 앱의 스크롤 영역과 그 바로 바깥 요소에 아래를 쓰는 경우에도 해당한다. 막대가 그 두 요소에 전환과 끝나지 않는 애니메이션을 건다.
 
-- `getAnimations()`의 `finished`를 모두 기다렸으면, `Number.isFinite(animation.effect?.getComputedTiming().endTime)`으로 끝나는 것만 거른다.
-- `transitionend`를 `propertyName`을 보지 않고 받았으면, 앱의 속성만 다루게 고친다.
+- `getAnimations()`의 `finished`를 모두 기다렸으면, `animation.timeline === document.timeline && Number.isFinite(animation.effect?.getComputedTiming().endTime)`으로 끝나는 것만 거른다.
+- `transition*`과 `animation*` 이벤트를 `propertyName`이나 `animationName`을 보지 않고 받았으면, 앱의 것만 다루게 고친다.
 
 ## 0.20.0
 

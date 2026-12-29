@@ -110,6 +110,34 @@ describe.skipIf(engine === "firefox")("젤리의 스크롤 막대", () => {
     await eachMoves(page, ["#box"]);
   }));
 
+  it.each([1, 2])("안내한 조건으로 거르면, 스크롤 영역이 %s개인 창의 `finished`를 모두 기다릴 수 있다", (count) => withBox(async (page) => {
+    await page.evaluate(() => document.querySelector("#holder").insertAdjacentHTML("afterend", '<div id="closing" style="transition: opacity 150ms"></div>'));
+    await addTall(page, "#closing", ...["one", "two"].slice(0, count));
+    await page.waitForTimeout(300);
+    const result = await page.evaluate(async () => {
+      const panel = document.querySelector("#closing");
+      panel.style.opacity = "0";
+      const all = panel.getAnimations({ subtree: true });
+      const ending = all.filter((animation) => animation.timeline === document.timeline && Number.isFinite(animation.effect?.getComputedTiming().endTime));
+      return [all.length > ending.length, ending.length, await Promise.race([Promise.all(ending.map(({ finished }) => finished)).then(() => "끝남"), new Promise((done) => setTimeout(done, 1500, "안 끝남"))])];
+    });
+    expect(result).toEqual([true, 1, "끝남"]);
+  }));
+
+  it.skipIf(engine !== "chromium").each([["있는", true], ["없는", false]])("스크롤바가 %s 화면에서 요소를 하나 넣어도 나머지를 다시 계산하지 않는다", (_, hasBox) => withBox(async (page) => {
+    await page.evaluate(([rows, keeps]) => {
+      if (!keeps) for (const box of document.querySelectorAll(".ui-scrollbar")) box.classList.remove("ui-scrollbar");
+      document.body.insertAdjacentHTML("beforeend", `<div id="many">${rows}</div><div id="few"></div>`);
+    }, [ROWS(1000), hasBox]);
+    await page.waitForTimeout(300);
+    await fixture.browser.startTracing(page, { categories: ["disabled-by-default-devtools.timeline", "devtools.timeline"] });
+    for (const id of ["few", "many"]) await page.evaluate((name) => { document.getElementById(name).append(document.createElement("p")); document.body.getBoundingClientRect(); }, id);
+    const { traceEvents } = JSON.parse((await fixture.browser.stopTracing()).toString());
+    const counts = traceEvents.filter(({ name }) => name === "UpdateLayoutTree").map(({ args }) => args.elementCount ?? 0);
+    expect(counts.length).toBeGreaterThan(0);
+    expect(Math.max(...counts)).toBeLessThan(50);
+  }));
+
   /** 하나씩 굴려 저마다 늘어나고, 굴리지 않은 것은 그대로인지 본다. */
   async function eachMoves(page, selectors) {
     for (const own of selectors) {
