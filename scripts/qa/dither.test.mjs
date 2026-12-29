@@ -236,6 +236,27 @@ it("한꺼번에 온 메시지도, 잇달아 온 메시지도 모두 칸으로 �
   }
 }));
 
+it("도착하는 움직임이 끝난 메시지는 숨겼다 다시 보여도 켜지지 않고, 앱이 준 투명도를 따른다", () => withPage(async (page) => {
+  await button(page, "주고받기").click();
+  const list = slot(page, "chat-message-list");
+  await list.getByText("덧붙임").waitFor();
+  expect(await list.locator("[data-new]").count()).toBeGreaterThan(0);
+  await expect.poll(() => list.locator("[data-new]").count()).toBe(0);
+  const cut = await list.evaluate(async (node) => {
+    let count = 0;
+    node.style.display = "none";
+    await new Promise(requestAnimationFrame);
+    node.style.display = "";
+    for (const start = performance.now(); performance.now() - start < 600;) {
+      count += [...node.querySelectorAll('[data-ui="chat-message"]')].filter((message) => getComputedStyle(message).maskImage !== "none").length;
+      await new Promise(requestAnimationFrame);
+    }
+    return count;
+  });
+  expect(cut).toBe(0);
+  expect(await slot(page, "chat-message").last().evaluate((node) => { node.style.opacity = "0.5"; return getComputedStyle(node).opacity; })).toBe("0.5");
+}));
+
 it("펼친 아코디언 안에 겹친 아코디언도 펼칠 때 칸으로 켜진다", () => withPage(async (page) => {
   await page.waitForTimeout(700);
   const inner = page.locator('[data-ui="accordion-content"] [data-ui="accordion-content"]');
