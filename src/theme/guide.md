@@ -161,7 +161,7 @@ defineTheme({
 
 막대는 스크롤 영역(`ui-scrollbar`)에 전환을, 바로 바깥 요소에 끝나지 않는 애니메이션을 건다. 그 요소에서 앱이 다음을 쓰면 확인한다.
 
-- `getAnimations()`의 `finished`를 모두 기다리면 끝나지 않는다. `animation.timeline === document.timeline && Number.isFinite(animation.effect?.getComputedTiming().endTime)`으로 끝나는 것만 거른다. 라이브러리의 `usePresence`는 그대로 써도 된다.
+- `getAnimations()`의 `finished`를 모두 기다리면 끝나지 않는다. `animation.timeline === document.timeline && Number.isFinite(animation.effect?.getComputedTiming().endTime)`으로 끝나는 것만 거른다. `Popover`, `Select`처럼 라이브러리가 닫는 창은 바꿀 것이 없다.
 - 스크롤 영역이 생기고 스크롤하고 사라질 때 `--jelly-*`의 `transition*` 이벤트와 `jelly-*`의 `animationstart`, `animationcancel`이 난다. `propertyName`과 `animationName`을 보고 앱의 것만 다룬다.
 - `transition-property`나 `animation-name`을 낱개 속성으로 여덟 개 넘게 적으면 아홉째부터 막대의 곡선과 타임라인이 붙는다. `transition`과 `animation`으로 적는다.
 - `@thewrong/ui/styles.css`는 앱의 `@layer`보다 먼저 불러온다. 막대의 규칙은 가장 낮은 `theme` 레이어에 있어, 앱의 레이어가 먼저 선언되면 앱의 것을 이긴다.
