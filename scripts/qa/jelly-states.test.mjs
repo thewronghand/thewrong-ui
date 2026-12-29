@@ -159,6 +159,10 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
     for (const part of parts) expect(await readContrast(page, part), await part.getAttribute("data-part")).toBeGreaterThan(4.5);
   }));
 
+  it("카드 안에 놓인 대화에서도 보낸 말풍선 안의 별과 투명한 버튼이 보인다", () => withPage(mode, async (page) => {
+    for (const name of ["별", "버튼"]) expect(await readContrast(page, inCase(page, "카드 안의 보낸 말풍선", `[data-part="${name}"]`)), name).toBeGreaterThan(4.5);
+  }));
+
   it("보낸 말풍선 안의 버튼과 누르는 카드는 가리킬 때와 누를 때 색이 달라지고 글이 읽힌다", () => withPage(mode, async (page) => {
     const bubble = page.locator('[data-case="보낸 말풍선"]');
     for (const name of [...APPEARANCES.flatMap((appearance) => VARIANTS.map((variant) => `${appearance} ${variant}`)), "누르는 카드"]) {

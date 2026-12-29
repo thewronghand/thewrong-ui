@@ -24,6 +24,7 @@ import { Popover } from "@/components/popover";
 import { Progress } from "@/components/progress";
 import { Radio } from "@/components/radio";
 import { RangeSlider } from "@/components/range-slider";
+import { Rating } from "@/components/rating";
 import { SegmentedControl } from "@/components/segmented-control";
 import { MultiSelect, Select } from "@/components/select";
 import { Skeleton } from "@/components/skeleton";
@@ -103,6 +104,7 @@ const BARE = <span style={{ display: "grid", gridTemplateColumns: "repeat(2, aut
   part("상태 점", <StatusDot color="success">가방</StatusDot>),
   part("체크 상자", <CheckboxGroup label="가방" options={PAIR} />),
   part("수치", <Stat label="가방" value="3" />),
+  part("별", <Rating aria-label="별" value={5} readOnly />),
 ]}</span>;
 const LARGE = [
   part("줄", <List><ListItem onClick={nothing} description="아삭하다">가방</ListItem></List>),
@@ -147,6 +149,7 @@ createRoot(document.getElementById("root")!).render(
     <Case name="토스트"><Button onClick={() => toast.success(<>{SMALL}{BARE}</>, { duration: Infinity })}>알리기</Button></Case>
     <Case name="빈 선택칸"><Select aria-label="빈 선택칸" options={PAIR} value="" onValueChange={nothing} /></Case>
     <Case name="비활성 선택칸"><Select aria-label="비활성 선택칸" options={PAIR} value="" disabled onValueChange={nothing} /></Case>
+    <Case name="카드 안의 보낸 말풍선"><Card><ChatMessage side="sent"><span style={{ zoom: 1.6 }}>{part("별", <Rating aria-label="별" value={5} readOnly />)}{part("버튼", <Button variant="danger" appearance="transparent">가방</Button>)}</span></ChatMessage></Card></Case>
     <Case name="보낸 말풍선" width={640}><ChatMessage side="sent">{SMALL}{BARE}{LARGE}{BUTTONS}</ChatMessage></Case>
     <Case name="중립 알림 안의 상자"><Alert color="neutral">{BOXES}</Alert></Case>
     <Case name="오류 알림 안의 상자"><Alert color="error">{BOXES}</Alert></Case>

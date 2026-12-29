@@ -10,6 +10,8 @@ const ITEMS = `:is([data-ui="menu-item"], [data-ui="select-option"])`;
 const BESIDE = `:is([data-side="left"], [data-side="right"])`;
 const TOAST = `[data-ui="toast"]`;
 const ACTION = `[data-ui="action-toast"]`;
+/** 닫히는 동안에는 포인터를 받지 않는다. 그때 애니메이션을 빼 두어야, 사라지기 전에 다시 띄워도 새로 튄다. */
+const ASKING = `${ACTION}:not(.pointer-events-none)`;
 const SHEETS = `:is(${TOAST}, ${ACTION})`;
 const CLOSES = `:is([data-ui="modal-close"], [data-ui="drawer-close"], [data-ui="bottom-sheet-close"])`;
 const LEAVE = "cubic-bezier(0.5, 0, 0.9, 0.5)";
@@ -158,8 +160,10 @@ ${SHEETS}:theme { --jelly-below: 1; }
 ${TOAST}.ui-toast:theme { animation: ${TIMES.toast}, ui-fade-in 80ms ease-out; }
 ${TOAST}.ui-toast[data-closing]:theme { animation: jelly-toast-out 220ms ${LEAVE} forwards; }
 /* 묻는 토스트는 넘친 것을 자르지 않아 양옆의 방울을 제가 그린다. */
-${ACTION}:theme { isolation: isolate; animation: ${TIMES.sheet}; }
-${ACTION}:theme::before, ${ACTION}:theme::after { z-index: -1; --jelly-pop: 0; --jelly-b: calc(${eased("var(--jelly-pop)")}); --jelly-tint: var(--color-bg-toast); animation: jelly-pop 760ms 150ms linear; }
+${ACTION}:theme { isolation: isolate; }
+${ASKING}:theme { animation: ${TIMES.sheet}; }
+${ACTION}:theme::before, ${ACTION}:theme::after { z-index: -1; --jelly-pop: 0; --jelly-b: calc(${eased("var(--jelly-pop)")}); --jelly-tint: var(--color-bg-toast); }
+${ASKING}:theme::before, ${ASKING}:theme::after { animation: jelly-pop 760ms 150ms linear; }
 ${ACTION}:theme::before { ${flecks(SHEET_DROPS.left, { travel: "var(--jelly-b)", x: "14px" })} }
 ${ACTION}:theme::after { ${flecks(SHEET_DROPS.right, { travel: "var(--jelly-b)", x: "100% - 14px" })} }
 [data-ui="toast-icon"]:not([data-type="loading"]):theme { animation: ${TIMES.bubble} 160ms backwards; }

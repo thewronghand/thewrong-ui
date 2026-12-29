@@ -101,8 +101,12 @@ const LISTS = ui("segmented-control", "tabs-list");
 const OPTION = `[data-ui="segmented-control-option"]`;
 const SWITCH = ui("switch", "switch-thumb");
 
-/** 분홍 면에 바로 놓인 투명한 버튼. 제 바탕을 가진 카드와 알림 안의 것은 뺀다. */
-const CLEAR_ON_PINK = `:is([data-ui="chat-bubble"][data-side="sent"], [data-ui="toast"]) ${ui("button", "icon-button")}[data-appearance="transparent"]:not(:disabled, [aria-disabled="true"], [data-pending], :is([data-ui="card"], [data-ui="alert"]) *)`;
+/** 글을 담는 분홍 면. */
+const SPEECHES = `:is([data-ui="chat-bubble"][data-side="sent"], ${ui("toast", "tooltip", "info-tooltip-content")})`;
+/** 그 안에서도 제 바탕을 가진 카드와 알림에 든 것은 뺀다. */
+const NOT_ON_CARD = `:not(${SPEECHES} ${ui("card", "alert")} *)`;
+/** 분홍 면에 바로 놓인 투명한 버튼. */
+const CLEAR_ON_PINK = `${SPEECHES} ${ui("button", "icon-button")}[data-appearance="transparent"]:not(:disabled, [aria-disabled="true"], [data-pending])${NOT_ON_CARD}`;
 
 /** 움직이지 않아도 보이는 모양. */
 export const PICK = `
@@ -116,6 +120,9 @@ ${ui("button", "icon-button")}[data-variant="danger"]:theme { --jelly-tint: colo
 ${CLEAR_ON_PINK}:theme { color: inherit; }
 @media (hover: hover) { ${CLEAR_ON_PINK}:hover:theme { background: ${tint("currentcolor", 9)}; } }
 ${CLEAR_ON_PINK}:active:theme { background: ${tint("currentcolor", 17)}; }
+
+/* 채운 별은 면과 같은 분홍이라 글자색으로 바꾼다. */
+${SPEECHES} [data-ui="rating"]${NOT_ON_CARD}:theme { --color-warning: currentcolor; --jelly-tint: currentcolor; }
 
 /* 회색 버튼의 링은 옅은 선의 색이라 회색 면 위에서 보이지 않는다. */
 ${ui("button", "icon-button")}[data-variant="tertiary"]:focus-visible:theme { --tw-ring-color: var(--color-focus-primary); }

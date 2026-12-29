@@ -71,7 +71,7 @@ describe("눌리거나 나타나는 곳마다 방울이 튄다", () => {
     ["액션 토스트", '[data-ui="action-toast"]', send("묻기")],
     ["월 범위에서 고른 달", '[data-ui="picker-month"][data-selected]', async (page) => {
       await send("기간")(page);
-      await page.locator('[data-ui="picker-month"]').nth(5).click();
+      await page.locator('[data-ui="picker-month"]').nth(8).click();
     }],
   ];
   /** 그 요소의 가상 요소에 보이는 방울이 가장 많았을 때의 개수. 반지름이 0보다 큰 그림자를 센다. */
@@ -102,6 +102,13 @@ describe("눌리거나 나타나는 곳마다 방울이 튄다", () => {
     ["캐러셀을 넘기는 버튼", '[data-ui="carousel"] [aria-label="Next"]', click('[data-ui="carousel"] [aria-label="Next"]')],
     ["로딩 중인 아이콘 버튼", '[aria-label="올리는 중"]', (page) => page.locator('[aria-label="올리는 중"]').click({ force: true })],
     ["뒤의 것을 지워 마지막이 된 말풍선", 'li:last-child > div > [data-ui="chat-bubble"]', send("되돌리기")],
+    ["해를 넘겨 다시 보이는 고른 달", '[data-ui="picker-month"][data-selected]', async (page) => {
+      await send("기간")(page);
+      const turn = (name) => page.getByRole("button", { name }).click();
+      await turn("Previous year");
+      await turn("Previous year");
+      await turn("Next year");
+    }],
     ["위에 불러온 말풍선", 'li:first-child > div > [data-ui="chat-bubble"]', send("이전 대화")],
   ])("여기서는 튀지 않는다: %s", async (_, selector, act) => {
     const page = await open();
@@ -121,6 +128,28 @@ describe("눌리거나 나타나는 곳마다 방울이 튄다", () => {
       await act(page);
       await page.waitForTimeout(400);
       expect(await page.evaluate(() => window.most)).toBe(0);
+    } finally { await page.close(); }
+  });
+
+  it("닫자마자 다시 띄운 액션 토스트에서도 튄다", async () => {
+    const page = await open();
+    try {
+      const ask = page.getByRole("button", { name: "묻기", exact: true });
+      await ask.click();
+      await page.waitForTimeout(1200);
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(150);
+      await watch(page, '[data-ui="action-toast"]');
+      await ask.evaluate((node) => node.click());
+      await expect.poll(() => page.evaluate(() => window.most)).toBeGreaterThanOrEqual(2);
+    } finally { await page.close(); }
+  });
+
+  it("지난 말풍선에는 방울을 그리지 않아 긴 대화가 무거워지지 않는다", async () => {
+    const page = await open();
+    try {
+      const contents = await page.locator('[data-ui="chat-bubble"]').evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node, "::after").content));
+      expect(contents).toEqual(["none", '""']);
     } finally { await page.close(); }
   });
 

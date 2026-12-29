@@ -74,7 +74,7 @@ function App() {
       <Button onClick={() => setMessages(messages.slice(0, -1))}>되돌리기</Button>
       <Button onClick={() => setMessages([{ id: Date.now(), side: "received" }, ...messages])}>이전 대화</Button>
       <Button onClick={() => showActionToast({ message: "나갈까요?", actions: [] })}>묻기</Button>
-      <MonthRangePicker onValueChange={() => {}}><Button>기간</Button></MonthRangePicker>
+      <MonthRangePicker value={{ from: { year: 2026, month: 3 }, to: { year: 2026, month: 6 } }} onValueChange={() => {}}><Button>기간</Button></MonthRangePicker>
       <IconButton aria-label="올리는 중" loading>+</IconButton>
       <section className="flex w-96 flex-col gap-3" style={{ background: "var(--color-bg-surface)" }}>
         <Input aria-label="평소" defaultValue="값" />
