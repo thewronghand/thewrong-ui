@@ -39,6 +39,13 @@ const press = async (page, ...keys) => {
 
 /** 메뉴가 열린 채 ESC를 누르면 메뉴만 닫히고 대화상자는 남는지 본다. 한 번 더 누르면 대화상자가 닫힌다. */
 async function expectEscapeClosesMenuFirst(page, returnTo) {
+  await page.evaluate(() => {
+    const start = performance.now();
+    window.trail = [`처음 ${document.activeElement?.textContent.slice(0, 6)} 툴팁 ${document.querySelectorAll("[role=tooltip]").length}`];
+    const note = (text) => window.trail.push(`${Math.round(performance.now() - start)} ${text}`);
+    for (const type of ["focusin", "focusout", "keydown", "mouseover", "pointermove"]) addEventListener(type, ({ target, key }) => note(`${type} ${key ?? ""} ${target.dataset?.ui ?? target.tagName} ${target.textContent?.slice(0, 6)} ${target.matches?.(":focus-visible")}`), true);
+    new MutationObserver(() => note(`툴팁 ${document.querySelectorAll("[role=tooltip]").length} 메뉴 ${document.querySelectorAll("[role=menu]").length}`)).observe(document.body, { childList: true, subtree: true });
+  });
   await press(page, "Escape");
   await expect.poll(() => page.getByRole("menu").count()).toBe(0);
   // 같은 ESC가 대화상자까지 갔다면 닫히는 움직임이 끝난 뒤 사라진다.
@@ -46,7 +53,7 @@ async function expectEscapeClosesMenuFirst(page, returnTo) {
   expect(await page.getByRole("dialog").count()).toBe(1);
   expect(await focusedText(page)).toBe(returnTo);
   // 툴팁이 남아 있으면 다음 ESC를 툴팁이 가져간다.
-  expect(await page.getByRole("tooltip").count()).toBe(0);
+  expect(await page.getByRole("tooltip").count(), (await page.evaluate(() => window.trail)).join("\n")).toBe(0);
   await press(page, "Escape");
   await expect.poll(() => page.getByRole("dialog").count()).toBe(0);
 }

@@ -44,6 +44,8 @@ it("슬라이더는 값만큼 채워져 있다", () => withFace("페이지", "li
 describe.each(["light", "dark"])("어느 면 위에서도 보인다 (%s)", (mode) => {
   it.each(forEngine([["페이지", ""], ["고른 카드", ""], ["보낸 말풍선", ""], ["토스트", ""], ["액션 토스트", ""], ["페이지", "teal"], ["보낸 말풍선", "teal"], ["페이지", "sun"]]))("%s에 놓은 버튼은 올릴 때와 누를 때 달라지고 글이 읽힌다 %s", (face, extend) => withFace(face, mode, async (page, kit) => {
     for (const target of await kit.locator('[data-group="buttons"] [data-ui="button"]').all()) {
+      // 누른 채 옮기면 WebKit이 링크를 끌기 시작해 다음 버튼이 눌리지 않는다.
+      await target.evaluate((node) => { node.draggable = false; });
       const name = await target.textContent();
       const read = async () => { const shot = await shoot(page, target, 0); return readWorstContrast(shot, await shootWithoutText(page, () => shoot(page, target, 0))); };
       const plain = await shoot(page, target, 0);

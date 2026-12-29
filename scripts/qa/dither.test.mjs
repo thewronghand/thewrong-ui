@@ -1,9 +1,9 @@
 import { PNG } from "pngjs";
 import { describe, expect, it } from "vitest";
 
-import { button, slot, withPage } from "./dither-page.mjs";
 import { engine } from "./browser.mjs";
-import { countChanged, isSeen, pixel, shoot, shootClip } from "./painted.mjs";
+import { button, shootClip, shootFace, slot, withPage } from "./dither-page.mjs";
+import { countChanged, isSeen, pixel } from "./painted.mjs";
 
 it.each(["light", "dark"])("안에 넣은 다른 테마에는 아무것도 새지 않는다 (%s)", (mode) => withPage(async (page) => {
   await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important }" });
@@ -20,18 +20,29 @@ it.each(["light", "dark"])("안에 넣은 다른 테마에는 아무것도 새�
 }, { query: `mode=${mode}` }));
 
 describe("버튼의 물결", () => {
-  /** 놓은 뒤 100ms의 장면에서 물결의 주황과 분홍이 모인 자리(버튼 안의 비율). */
+  /** 물결이 시작하는 순간 100ms의 장면에 멈춰 둔다. 놓은 뒤에 멈추면 느린 기계에서는 이미 끝나 있다. */
+  const holdWave = (target) => target.evaluate((node) => {
+    window.held = "";
+    addEventListener("transitionrun", ({ target: from, propertyName }) => {
+      if (from !== node || propertyName !== "--dither-ring") return;
+      for (const animation of node.getAnimations()) { animation.pause(); animation.currentTime = 100; }
+      window.held = "멈춤";
+    });
+  });
+  /** 물결의 주황과 분홍이 모인 자리(버튼 안의 비율). */
   async function findWave(page, target) {
-    await target.evaluate((node) => { for (const animation of node.getAnimations()) { animation.pause(); animation.currentTime = 100; } });
-    const shot = await shoot(page, target, 0);
+    await page.waitForFunction(() => window.held, undefined, { timeout: 2000 }).catch(() => undefined);
+    const shot = await shootFace(page, target);
     const found = Array.from({ length: shot.width * shot.height }, (_, index) => index).filter((index) => { const [red, green, blue] = pixel(shot, index); return red > 190 && red - green > 50 && red - blue > 60; });
-    expect(found.length, "물결의 픽셀").toBeGreaterThan(60);
+    const state = await target.evaluate((node) => { const style = getComputedStyle(node); return JSON.stringify([window.held, style.getPropertyValue("--dither-ring"), style.backgroundPosition, style.backgroundSize, node.getAnimations().map((animation) => [animation.transitionProperty, animation.playState, animation.currentTime])]); });
+    expect(found.length, `물결의 픽셀 ${state}`).toBeGreaterThan(60);
     return found.reduce((sum, index) => sum + (index % shot.width), 0) / found.length / shot.width;
   }
   it.each([0.2, 0.8])("누른 자리에서 번진다: 왼쪽에서 %s", (at) => withPage(async (page) => {
     const target = button(page, "저장하기");
     const { width, height } = await target.boundingBox();
     await target.hover({ position: { x: width * at, y: height / 2 } });
+    await holdWave(target);
     await page.mouse.down();
     await page.waitForTimeout(300);
     await page.mouse.up();
@@ -43,6 +54,7 @@ describe("버튼의 물결", () => {
     expect(await target.evaluate((node) => node.matches(":focus-visible"))).toBe(true);
     const { width, height } = await target.boundingBox();
     await target.hover({ position: { x: width * 0.2, y: height / 2 } });
+    await holdWave(target);
     await page.mouse.down();
     await page.waitForTimeout(300);
     await page.mouse.up();
@@ -58,6 +70,7 @@ describe("버튼의 물결", () => {
     await page.keyboard.press("Tab");
     await page.keyboard.press("Shift+Tab");
     expect(await target.evaluate((node) => node.matches(":focus-visible"))).toBe(true);
+    await holdWave(target);
     await page.keyboard.down("Space");
     await page.waitForTimeout(300);
     await page.keyboard.up("Space");
@@ -190,7 +203,8 @@ describe("떠 있는 것", () => {
     const box = await target.boundingBox();
     const shot = async (progress) => { await run(progress); return shootClip(page, { x: box.x, y: box.y, width: box.width + SHADE, height: box.height + SHADE }); };
     const [part, before, after] = [await shot(0.5), await shot(0.91), await shot(0.99)];
-    expect(countChanged(before, after, isSeen)).toBe(0);
+    const apart = Array.from({ length: before.width * before.height }, (_, index) => index).filter((index) => isSeen(pixel(before, index), pixel(after, index))).map((index) => [index % before.width, Math.floor(index / before.width)]);
+    expect(apart.length, `크기 ${[before.width, before.height]}, 달라진 자리 ${JSON.stringify(apart.slice(0, 200))}`).toBe(0);
     /** 면 아래로 비치는 그림자만 센다. 스피드 다이얼은 상자를 두 칸 넓혀 두었다. */
     const below = (image) => { const from = Math.ceil(box.height) + (name === "스피드 다이얼" ? -7 : 1); const strip = new PNG({ width: image.width, height: image.height - from }); PNG.bitblt(image, strip, 0, from, image.width, image.height - from, 0, 0); return strip; };
     if (SHADE > 0) expect(countChanged(below(part), below(after), isSeen), "그림자도 일부만 켜진 장면을 거친다").toBeGreaterThan(20);
@@ -199,22 +213,25 @@ describe("떠 있는 것", () => {
   it.each(Object.keys(FADING))("%s: 한 번에 나타나지 않고 일부만 켜진 장면을 거친다", (name) => withPage(async (page) => {
     const [show, selector] = FADING[name];
     await page.waitForTimeout(900);
-    // 첫 장면은 맞고 다음 장면부터 통째로 보인 적이 있다. 몇 장면 흐른 뒤에 느리게 돌리고 그대로 찍는다.
+    // 첫 장면은 맞고 다음 장면부터 통째로 보인 적이 있다. 느리게 돌려 몇 장면 흐르게 두고 찍는다.
     await page.evaluate((selector) => {
-      const watch = () => {
-        const animation = document.querySelector(selector)?.getAnimations().find(({ animationName }) => /^dither-(fade|arrive|spread)$/.test(animationName));
-        if (!animation || animation.effect.getComputedTiming().progress < 0.3) requestAnimationFrame(watch);
-        else { animation.playbackRate = 0.02; window.slowed = animation; }
-      };
-      watch();
+      // 장면마다 지켜보면 느린 기계에서는 보기 전에 끝난다.
+      addEventListener("animationstart", ({ target, animationName }) => {
+        if (window.slowed || !/^dither-(fade|arrive|spread)$/.test(animationName) || !target.matches(selector)) return;
+        const animation = target.getAnimations().find((one) => one.animationName === animationName);
+        const { delay, duration } = animation.effect.getComputedTiming();
+        animation.playbackRate = 0.02;
+        animation.currentTime = delay + duration * 0.35;
+        window.slowed = animation;
+      });
     }, selector);
     await show(page);
     await page.waitForFunction(() => window.slowed);
     const target = page.locator(selector).first();
-    const during = await shoot(page, target, 0);
+    const during = await shootFace(page, target);
     expect(await page.evaluate(() => window.slowed.effect.getComputedTiming().progress)).toBeLessThan(0.7);
     await target.evaluate((node) => { for (const animation of node.getAnimations({ subtree: true })) if (animation.effect.getComputedTiming().endTime !== Infinity) animation.finish(); });
-    const missing = countChanged(during, await shoot(page, target, 0), isSeen) / (during.width * during.height);
+    const missing = countChanged(during, await shootFace(page, target), isSeen) / (during.width * during.height);
     expect(missing, "아직 켜지지 않은 픽셀").toBeGreaterThan(0.1);
     expect(missing, "아직 켜지지 않은 픽셀").toBeLessThan(0.95);
   }, { query: fadingQuery(name) }));
@@ -417,10 +434,26 @@ it("스크롤한 자리를 잴 수 없는 브라우저에서도 스크롤 막대
 it("짧은 버튼에서도 물결이 도중에 빠져나가지 않는다", () => withPage(async (page) => {
   const short = page.locator('[data-ui="button"][data-variant="primary"]').first();
   await short.evaluate((node) => { node.textContent = ""; node.style.cssText = "width: 44px; min-width: 0; padding: 0; transition: none"; });
-  const before = await shoot(page, short, 0);
+  const before = await shootFace(page, short);
   await short.evaluate((node) => node.style.setProperty("--dither-ring", "0.6"));
-  expect(countChanged(before, await shoot(page, short, 0), isSeen)).toBeGreaterThan(300);
+  expect(countChanged(before, await shootFace(page, short), isSeen)).toBeGreaterThan(300);
 }));
+
+it.each([["progress", "--progress-value"], ["rating", "--rating-value"]])("오른쪽에서 왼쪽으로 쓰는 화면에서는 %s가 오른쪽부터 찬다", (name, value) => withPage(async (page) => {
+  await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important }" });
+  const target = slot(page, name).first();
+  const face = name === "rating" ? slot(page, "rating-star-fill").first() : target;
+  const shot = async (at) => { await target.evaluate((node, [key, to]) => node.style.setProperty(key, to), [value, at]); return shootFace(page, face); };
+  /** 채워진 픽셀이 모인 자리(0은 왼쪽 끝, 1은 오른쪽 끝). */
+  const filled = async () => {
+    const [empty, part] = [await shot("0"), await shot("0.5")];
+    const found = Array.from({ length: part.width * part.height }, (_, index) => index).filter((index) => isSeen(pixel(empty, index), pixel(part, index)));
+    return found.reduce((sum, index) => sum + (index % part.width), 0) / found.length / part.width;
+  };
+  const usual = await filled();
+  await target.evaluate((node) => { node.dir = "rtl"; });
+  expect(await filled()).toBeGreaterThan(usual + 0.05);
+}, { query: name === "rating" ? new URLSearchParams({ face: "페이지", only: "states" }) : "" }));
 
 it("움직임을 줄이면 애니메이션과 전환이 돌지 않고 상태는 바로 바뀐다", () => withPage(async (page) => {
   await page.evaluate(() => {
@@ -435,7 +468,7 @@ it("움직임을 줄이면 애니메이션과 전환이 돌지 않고 상태는 
     await close(page);
     await slot(page, ui).waitFor({ state: "detached" });
   }
-  const dyed = async (target) => { const shot = await shoot(page, target, 0); return countChanged(shot, shot, ([red, green, blue]) => blue - green > 40 && blue > red) / (shot.width * shot.height); };
+  const dyed = async (target) => { const shot = await shootFace(page, target); return countChanged(shot, shot, ([red, green, blue]) => blue - green > 40 && blue > red) / (shot.width * shot.height); };
   for (const [name, ui] of [["체크박스", "checkbox"], ["스위치", "switch"]]) {
     const target = page.getByRole("checkbox", { name, exact: true });
     const face = target.locator(`xpath=following-sibling::*[@data-ui="${ui}"]`);
