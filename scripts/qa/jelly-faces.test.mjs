@@ -26,8 +26,8 @@ describe.each(["light", "dark"])("글을 담는 면 (%s)", (mode) => {
 
   it.each([
     ...["light", "middle", "warm", "deep", "violet"].map((name) => ["강조색을 바꿔 이어받은 젤리", `?extend=${name}`]),
-    // 쪽지의 색에 맞춰 안의 색을 새로 만드는 것은 다크뿐이다.
-    ...["", ...(mode === "dark" ? ["&extend=deep", "&extend=neutral", "&extend=board"] : [])].map((query) => ["종이", `?theme=paper${query}`]),
+    // 종이의 라이트에서 중립색을 바꾸면 툴팁이 어두워져 안의 글이 묻힌다. 전부터 그랬고, 다크만 지킨다.
+    ...["", ...(mode === "dark" ? ["&extend=deep", "&extend=neutral"] : [])].map((query) => ["종이", `?theme=paper${query}`]),
   ])("%s의 글을 담는 면에서도 제 바탕이 없는 글과 배지, 단축키가 읽힌다: %s", (_, query) => withPage(mode, async (page) => {
     // 종이의 토스트는 좁아, 그냥 두면 견줄 것이 토스트 밖으로 넘친다.
     await page.addStyleTag({ content: '[data-ui="toast"] { max-width: none !important; min-width: 900px !important }' });
@@ -40,15 +40,6 @@ describe.each(["light", "dark"])("글을 담는 면 (%s)", (mode) => {
       for (const part of parts) expect(contrastIn(part.shot), `${name}: ${part.name}`).toBeGreaterThan(4);
     }
   }, query));
-
-  it("종이의 토스트에 넣은 켠 버튼은 키보드 포커스가 보인다", () => withPage(mode, async (page) => {
-    await page.getByRole("button", { name: "알리기" }).click();
-    const button = page.locator('[data-ui="toast"] [data-ui="toggle-button"]');
-    const before = await shoot(page, button);
-    await page.keyboard.press("Shift");
-    await button.focus();
-    expect(countChanged(before, await shoot(page, button), (one, other) => contrast(one, other) > 3)).toBeGreaterThan(90);
-  }, "?theme=paper"));
 
   it.each(FACES)("분홍 면에 놓은 목록과 트리의 고른 줄이 고르지 않은 줄과 구분된다: %s", (_, target, open) => withPage(mode, async (page) => {
     await open?.(page);

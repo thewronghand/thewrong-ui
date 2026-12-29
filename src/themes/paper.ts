@@ -20,59 +20,12 @@ const MARKER: Pair = ["#ffe95c", "#5d6a3c"];
 /** 다크에서 노란 분필을 옅게 문지른 바탕. 빨강을 비롯한 상태 색 글자가 놓이므로 이보다 밝히면 대비가 모자란다. */
 const RUBBED = "#404b24";
 const OFF: Pair = ["#a8a496", "#6d8579"];
-/** 포스트잇은 두 모드 모두 노랗다. */
-const NOTE = { paper: "#ffec8a", ink: "#2b2a22", muted: "#6a6136" };
-/** 빈칸에 적은 글. 다크의 밝은 쪽지에서는 노란 분필이 묻히므로 쪽지가 정한 `--paper-pen`을 쓴다. */
-const WRITTEN: Pair = [PEN[0], `var(--paper-pen, ${PEN[1]})`];
-const blend = (color: string, amount: number, base: string) => `color-mix(in oklab, ${color} ${amount}%, ${base})`;
-/**
- * 다크에서도 바탕이 밝은 쪽지(툴팁, 토스트) 안의 색. 분필 색은 묻히므로 쪽지의 글자색을 섞어 짙게 하고, 제 바탕을 가진 것은 쪽지의 바탕에서 만든다.
- * 이어받은 테마가 쪽지의 색을 바꾸면 함께 바뀐다. 글자색만 바꾸면 제 바탕을 가진 것의 글이 묻히므로, 컴포넌트가 글을 놓는 바탕을 모두 함께 적는다.
- */
-const onNote = (note: "tooltip" | "toast"): StyleRule => {
-  const [ink, sheet] = [`var(--color-fg-${note})`, `var(--color-bg-${note})`];
-  const inDark: Record<string, string> = {
-    "fg-default": ink,
-    "fg-muted": blend(ink, 80, sheet),
-    "fg-subtle": blend(ink, 80, sheet),
-    "neutral-fg": blend(ink, 80, sheet),
-    "fg-disabled": blend(ink, 60, sheet),
-    "fg-accent": blend("var(--color-primary)", 35, ink),
-    "primary-fg": blend("var(--color-primary)", 35, ink),
-    "fg-danger": blend("var(--color-error)", 40, ink),
-    "focus-primary": blend("var(--color-primary)", 35, ink),
-    "focus-danger": blend("var(--color-error)", 40, ink),
-    "primary-indicator": blend("var(--color-primary)", 35, ink),
-    "icon-primary": blend(ink, 90, sheet),
-    "icon-secondary": blend(ink, 70, sheet),
-    "icon-tertiary": blend(ink, 70, sheet),
-    "border-default": blend(ink, 40, sheet),
-    "border-subtle": blend(ink, 25, sheet),
-    "bg-page": blend(ink, 10, sheet),
-    "bg-surface": sheet,
-    "bg-subtle": blend(ink, 6, sheet),
-    "bg-muted": blend(ink, 10, sheet),
-    "bg-faint": blend(ink, 3, sheet),
-    "bg-disabled": blend(ink, 10, sheet),
-    "bg-table-header": blend(ink, 6, sheet),
-    "bg-table-row-plain": sheet,
-    "bg-table-row-even": sheet,
-    "bg-table-row-odd": blend(ink, 3, sheet),
-    "bg-table-row-hover": blend(ink, 10, sheet),
-    "bg-table-row-selected": blend("var(--color-primary)", 25, sheet),
-    "bg-table-row-selected-hover": blend("var(--color-primary)", 35, sheet),
-    "neutral-subtle": blend(ink, 6, sheet),
-    "primary-subtle": blend("var(--color-primary)", 12, sheet),
-    "button-secondary-hover": blend(ink, 6, sheet),
-    "button-secondary-active": blend(ink, 10, sheet),
-    "error-muted": blend("var(--color-error)", 20, sheet),
-    "error-surface": blend("var(--color-error)", 12, sheet),
-    ...Object.fromEntries((["success", "warning", "error", "info"] as const).flatMap((status) => [
-      [`${status}-fg`, blend(`var(--color-${status})`, 40, ink)],
-      [`${status}-subtle`, blend(`var(--color-${status})`, 12, sheet)],
-    ])),
-  };
-  return Object.fromEntries(Object.entries(inDark).map(([name, color]) => [`--color-${name}`, ["inherit", color]])) as StyleRule;
+/** 포스트잇. 안에 무엇이든 놓이므로, 다크에서는 분필로 적은 글이 읽히도록 노란 분필을 뉘어 칠한 자리로 둔다. */
+const NOTE: Record<"paper" | "ink" | "muted" | "edge", Pair> = {
+  paper: ["#ffec8a", RUBBED],
+  ink: ["#2b2a22", INK[1]],
+  muted: ["#6a6136", "#d0dbd1"],
+  edge: ["0 0 #0000", `inset 0 0 0 1px ${MARKER[1]}`],
 };
 
 const HAND = '"Nanum Pen Script", var(--font-body)';
@@ -196,15 +149,18 @@ const LYING: Pair = ["0 1px 1px #26251f1a, 0 4px 8px -4px #26251f33", "0 1px 1px
 const COVER_EDGE = both((mode) => `0 0 0 2px ${SHEET[mode]}, 0 -3px 0 2px ${SHEET[mode]}, inset 0 0 6px 2px ${SHEET[mode]}`);
 const SHEET_OF_PAPER: StyleRule = { ...FRAME, boxShadow: DROP };
 
+/** 툴팁의 바탕 안쪽에 두른 빨간 줄. */
+const TAG_EDGE = both((mode) => `inset 0 0 0 2px var(--color-bg-tooltip), inset 0 0 0 3px ${RED[mode]}, 0 2px 6px #00000033`);
+
 /** 서식의 가는 칸. */
 const LINE = edge(1.7);
 /** 서식의 빈칸. 적은 글은 볼펜 색이다. */
-const FIELD: StyleRule = { ...LINE, borderColor: "var(--color-border-default)", "--color-fg-default": WRITTEN, ":focus-within": { borderColor: WRITTEN } };
+const FIELD: StyleRule = { ...LINE, borderColor: RULE, "--color-fg-default": PEN, ":focus-within": { borderColor: PEN } };
 const INVALID: StyleRule = { borderColor: "var(--color-border-danger)", ":focus-within": { borderColor: "var(--color-border-danger)" } };
 const FIELDS = { base: FIELD, invalid: INVALID };
 /** 밑줄만 있는 `line`에는 상자를 두르지 않는다. */
 const FIELD_VARIANTS = {
-  base: { "--color-fg-default": WRITTEN },
+  base: { "--color-fg-default": PEN },
   ...Object.fromEntries((["box", "big", "hero"] as const).flatMap((variant) => [
     [`variant:${variant}`, FIELD],
     [`variant:${variant} invalid`, INVALID],
@@ -221,7 +177,7 @@ const INPUT_VARIANTS = {
     [`variant:${variant} disabled`, frame(FAINT_RULE, 1.8)],
   ])),
 } satisfies ComponentStyles["input"];
-const FIELD_LABEL = { base: { color: "var(--color-fg-default)", fontWeight: "600" } };
+const FIELD_LABEL = { base: { color: INK, fontWeight: "600" } };
 /** 도움말 앞에 붙는 당구장 표시. */
 const REMARK = { base: { "::before": { content: '"※ "' } } };
 /** 왼쪽에서 오른쪽으로 한 번 긋는다. */
@@ -274,7 +230,6 @@ const CHART_FILL = {
 export const paper = defineTheme({
   name: "paper",
   accent: PEN,
-  css: `:is([data-ui="tooltip"], [data-ui="info-tooltip-content"], [data-ui="toast"]):theme { --paper-pen: var(--color-primary-fg); }`,
   neutral: ["#7d796b", "#7f9a8b"],
   success: ["#2c7a3f", "#a5dc9a"],
   warning: ["#b26a00", "#f5b963"],
@@ -316,8 +271,8 @@ export const paper = defineTheme({
     "--color-fg-default": INK,
     "--color-fg-muted": ["#57544a", "#d0dbd1"],
     "--color-fg-subtle": ["#605d53", "#b3c4b8"],
-    "--color-bg-tooltip": ["#ffffff", "#f7f5ea"],
-    "--color-fg-tooltip": ["#26251f", "#26251f"],
+    "--color-bg-tooltip": ["#ffffff", "#14251e"],
+    "--color-fg-tooltip": INK,
     "--color-bg-toast": "#23392f",
     "--color-fg-toast": "#eef1e6",
     "--shadow-control-src": "0 0 #0000",
@@ -337,7 +292,7 @@ export const paper = defineTheme({
       "appearance:outlined": LINE,
       "variant:primary appearance:filled": { boxShadow: sealEdge("primary") },
       "variant:danger appearance:filled": { boxShadow: sealEdge("error"), ...FOCUS_ON_RED },
-      "variant:secondary appearance:filled": { borderWidth: "1.5px", borderStyle: "solid", borderColor: "var(--color-fg-default)", ...edge(1.9), backgroundColor: "var(--color-bg-surface)", color: "var(--color-fg-default)", ":hover": { backgroundColor: "var(--color-bg-subtle)" } },
+      "variant:secondary appearance:filled": { borderWidth: "1.5px", borderStyle: "solid", borderColor: INK, ...edge(1.9), backgroundColor: SHEET, color: INK, ":hover": { backgroundColor: "var(--color-bg-subtle)" } },
     },
     "icon-button": { base: { ":active": STAMPED }, "variant:danger appearance:filled": FOCUS_ON_RED, "appearance:outlined": LINE, "shape:circle appearance:outlined": edge(1.6, "circle") },
     badge: {
@@ -391,17 +346,16 @@ export const paper = defineTheme({
     "select-help": REMARK,
     "textarea-help": REMARK,
 
-    alert: { base: { borderWidth: "3px", borderStyle: "double", borderColor: "currentColor", backgroundColor: "var(--color-bg-surface)", ...edge(1.5), "::before": lineAlong(1.5, "-3.5px"), "::after": lineAlong(1.4, "0px") } },
+    alert: { base: { borderWidth: "3px", borderStyle: "double", borderColor: "currentColor", backgroundColor: SHEET, ...edge(1.5), "::before": lineAlong(1.5, "-3.5px"), "::after": lineAlong(1.4, "0px") } },
     toast: {
       base: {
-        ...onNote("toast"),
         "--color-bg-toast": NOTE.paper,
         "--color-fg-toast": NOTE.ink,
         "--color-fg-toast-muted": NOTE.muted,
         "--color-fg-toast-hover": NOTE.ink,
-        "--color-toast-tone-success": "#2c7a3f",
-        "--color-toast-tone-danger": "#b3261c",
-        "--color-toast-tone-info": "#1f6f93",
+        "--color-toast-tone-success": ["#2c7a3f", "#a5dc9a"],
+        "--color-toast-tone-danger": ["#b3261c", RED[1]],
+        "--color-toast-tone-info": ["#1f6f93", "#a4d4ee"],
         backgroundImage: "linear-gradient(#0000000f, transparent 14px)",
         width: "fit-content",
         minWidth: "min(240px, calc(100vw - 32px))",
@@ -409,12 +363,12 @@ export const paper = defineTheme({
         marginInline: "auto",
         paddingBlock: "18px",
         rotate: "-1.5deg",
-        boxShadow: "0 1px 1px #00000026, 2px 10px 14px -4px #0000004d",
+        boxShadow: both((mode) => `${NOTE.edge[mode]}, 0 1px 1px #00000026, 2px 10px 14px -4px #0000004d`),
       },
     },
     "toast-message": { base: { fontFamily: HAND, fontSize: "21px", lineHeight: "1.1" } },
-    tooltip: { base: { ...onNote("tooltip"), boxShadow: "inset 0 0 0 2px var(--color-bg-tooltip), inset 0 0 0 3px #cf2e24, 0 2px 6px #00000033", padding: "6px 10px" } },
-    "info-tooltip-content": { base: { ...onNote("tooltip"), boxShadow: "inset 0 0 0 2px var(--color-bg-tooltip), inset 0 0 0 3px #cf2e24, 0 2px 6px #00000033" } },
+    tooltip: { base: { boxShadow: TAG_EDGE, padding: "6px 10px" } },
+    "info-tooltip-content": { base: { boxShadow: TAG_EDGE } },
 
     modal: { base: { ...SHEET_OF_PAPER, "::before": STAPLE } },
     drawer: { base: { borderLeft: inkLine("1.5px solid"), ...frame(INK, 1.7, "left") } },
@@ -425,7 +379,7 @@ export const paper = defineTheme({
     "suggestion-panel": { base: SHEET_OF_PAPER },
     popover: { base: SHEET_OF_PAPER },
     "picker-panel": { base: SHEET_OF_PAPER },
-    "loading-overlay": { base: { backgroundColor: "color-mix(in srgb, var(--color-bg-surface) 80%, transparent)", boxShadow: COVER_EDGE } },
+    "loading-overlay": { base: { backgroundColor: ["#fbfaf4cc", "#2a4439cc"], boxShadow: COVER_EDGE } },
 
     "menu-item": { base: { ":hover": PICKED, ":focus-visible": PICKED }, danger: { ":hover": PICKED_DANGER, ":focus-visible": PICKED_DANGER } },
     "select-option": { active: PICKED },
@@ -437,7 +391,7 @@ export const paper = defineTheme({
     "picker-day": { base: { "--color-bg-muted": MARKER }, selected: { "--color-fg-on-primary": INK } },
     "picker-day-marker": { selected: { ...CIRCLED, animation: "ui-pencil 200ms ease-out" } },
     "picker-month": { between: { backgroundColor: MARKER, color: INK }, selected: { ...CIRCLED, color: INK } },
-    "pagination-button": { current: { ...CIRCLED, borderColor: "transparent", color: "var(--color-fg-default)" } },
+    "pagination-button": { current: { ...CIRCLED, borderColor: "transparent", color: INK } },
     "tabs-list": { base: { borderColor: INK } },
     "tabs-tab": {
       base: { border: "1px solid transparent", borderRadius: "4px 4px 0 0", paddingInline: "14px" },
@@ -445,7 +399,7 @@ export const paper = defineTheme({
     },
 
     table: { base: { borderBlock: inkLine("2px solid") } },
-    "table-header-cell": { base: { color: "var(--color-fg-default)", fontWeight: "700" } },
+    "table-header-cell": { base: { color: INK, fontWeight: "700" } },
     progress: { base: { height: "12px", borderRadius: "0", border: inkLine("1px solid"), ...frame(INK, 1.4), backgroundColor: SHEET } },
     "progress-bar": { base: { borderRadius: "0", backgroundColor: "transparent", backgroundImage: hatch("var(--color-primary)") } },
     "chart-lines": { base: GRAINED },
@@ -462,15 +416,13 @@ export const paper = defineTheme({
     // 네모로 겹치면 옆 칸이 글자와 테두리를 가린다. 겹친 만큼 띄워 나란히 놓는다.
     "avatar-group": { base: { gap: "12px" } },
     "chat-bubble": {
-      // 말풍선에는 무엇이든 놓인다. 다크에서는 분필로 적은 글이 읽히도록 포스트잇 대신 노란 분필을 뉘어 칠한 자리로 둔다.
-      "side:sent": { backgroundColor: [NOTE.paper, RUBBED], color: [NOTE.ink, INK[1]], borderRadius: "0", boxShadow: ["1px 4px 6px -2px #00000040", `inset 0 0 0 1px ${MARKER[1]}`] },
-      "side:received": { backgroundColor: "var(--color-bg-surface)", border: inkLine("1px solid"), ...frame(INK, 1.4), borderRadius: "0" },
+      "side:sent": { backgroundColor: NOTE.paper, color: NOTE.ink, borderRadius: "0", boxShadow: both((mode) => `${NOTE.edge[mode]}, 1px 4px 6px -2px #00000040`) },
+      "side:received": { backgroundColor: SHEET, border: inkLine("1px solid"), ...frame(INK, 1.4), borderRadius: "0" },
       plain: { border: "0", borderImage: "none", backgroundColor: "transparent" },
     },
-    "kbd-key": { base: { ...LINE, backgroundColor: "var(--color-bg-surface)", borderColor: RULE } },
+    "kbd-key": { base: { ...LINE, backgroundColor: SHEET, borderColor: RULE } },
     chip: { base: { ...LINE, borderRadius: "0" }, selected: { backgroundColor: MARKER, borderColor: INK, color: INK } },
-    // 다크의 쪽지에 놓이면 쪽지의 포커스 색이 형광펜에 묻힌다. 제 바탕이 있으므로 화면의 색을 쓴다.
-    "toggle-button": { base: LINE, pressed: { "--color-focus-primary": ["inherit", "var(--color-primary-border)"], backgroundColor: MARKER, borderColor: INK, color: INK, ":disabled": { backgroundColor: "var(--color-bg-disabled)", borderColor: OFF, color: "var(--color-fg-disabled)" } } },
+    "toggle-button": { base: LINE, pressed: { backgroundColor: MARKER, borderColor: INK, color: INK, ":disabled": { backgroundColor: "var(--color-bg-disabled)", borderColor: OFF, color: "var(--color-fg-disabled)" } } },
     "speed-dial-trigger": { base: { boxShadow: `${sealEdge("primary")}, 0 6px 14px #00000040` } },
     "stepper-marker": { base: { borderRadius: "50%" } },
   },
