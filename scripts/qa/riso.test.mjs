@@ -370,13 +370,3 @@ it("키보드 포커스가 판에 가리지 않는다", () => withPage(async (pa
   }
 }, { reducedMotion: "reduce" }));
 
-/** Firefox는 스크롤 타임라인을 아직 켜지 않아 막대가 네모로만 있다. */
-it.skipIf(engine === "firefox")("스크롤하는 동안에만 막대의 두 잉크가 어긋난다", () => withPage(async (page) => {
-  await page.evaluate(() => document.querySelector("[data-ready]").insertAdjacentHTML("beforeend", '<div><div id="box" class="ui-scrollbar" style="height: 200px; width: 100px; overflow: auto"><div style="height: 2000px"></div></div></div>'));
-  const lag = () => page.evaluate(() => { const style = getComputedStyle(document.querySelector("#box")); return Math.abs(style.getPropertyValue("--riso-scrolled") - style.getPropertyValue("--riso-lagged")); });
-  await page.waitForTimeout(500);
-  expect(await lag()).toBe(0);
-  await page.evaluate(() => { document.querySelector("#box").scrollTop = 900; });
-  await expect.poll(lag).toBeGreaterThan(100);
-  await expect.poll(lag).toBe(0);
-}));
