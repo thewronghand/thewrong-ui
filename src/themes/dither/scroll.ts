@@ -1,4 +1,4 @@
-import { alsoWatch, any, cells, WATCH } from "./motion";
+import { alsoWatch, any, cells, SCOPE, TRAIL, ui, WATCH, WATCH_PAGE } from "./motion";
 
 /**
  * 스크롤 막대. 멈춰 있으면 각진 막대(`--scrollbar-radius`)이고, 스크롤하면 지나온 쪽 끝이 성겨졌다가 슬라이더의 채움처럼 늦게 따라 찬다.
@@ -8,12 +8,15 @@ import { alsoWatch, any, cells, WATCH } from "./motion";
 
 /** 흩어지는 끝의 길이(칸). */
 const TAIL = 5;
-/** 여는 움직임이나 전환이 있는 요소의 것을 덮지 않는다. 라이브러리의 클래스로 건 것은 이름으로 거르고, 나머지는 `:where`로 순위를 0으로 낮춰 테마나 앱이 적은 것이 이기게 한다. */
-const BUSY = `:not([class*="ui-motion-"], [class*="anima"], [class*="transition"], ${any("picker-panel", "search-box-panel", "textarea")})`;
-/** 막대가 값을 물려받으면 스크롤하는 요소의 바로 안쪽 자식도 프레임마다 다시 계산된다. 줄이 바로 들어 있는 긴 목록이 느려지지 않게, 자식이 많으면 네모로만 둔다. */
+/** 네모로만 두는 것. 여는 움직임이 있는 창이 스스로 스크롤하는 것, 낮은 여러 줄 입력칸, 폭의 전환이 있는 `SplitPane`의 곁 칸이다. */
+const STILL = `:not([class*="ui-motion-"], ${any("picker-panel", "search-box-panel", "textarea", "split-pane-panel")})`;
+/** 한 부모 안에서 이름이 겹치면 브라우저가 둘 다 재지 않는다. 나란한 둘째부터와 다른 스크롤 영역 바로 안의 것은 이름을 내놓지 않는다. */
+const FIRST = `:not(.ui-scrollbar${STILL} ~ *, .ui-scrollbar > *)`;
+/** 자리를 재는 부모와 스크롤하는 요소는 바로 안쪽 자식까지 프레임마다 다시 계산된다. 줄이 바로 들어 있는 긴 목록이 느려지지 않게, 자식이 많으면 네모로만 둔다. */
 const LIGHT = ":not(:has(> :nth-child(41)))";
-const BOX = `:theme:where(.ui-scrollbar${BUSY}${LIGHT})`;
-const HOLDER = `:theme:where(:not(html, body, .ui-scrollbar)${BUSY}:has(> .ui-scrollbar))`;
+const BOX = `:theme:where(.ui-scrollbar${STILL}${FIRST}${LIGHT})`;
+const holder = (light = "") => `:theme:where(:not(html, html.ui-scrollbar > body, .ui-scrollbar)${light}:has(> .ui-scrollbar))`;
+const NAVIGATION = ui("app-shell-navigation");
 /** 페이지 전체의 막대는 body에 적은 모양을 쓴다. */
 const PAGE = ":theme:where(html.ui-scrollbar)";
 const BODY = `:theme:where(html.ui-scrollbar > body${LIGHT})`;
@@ -34,21 +37,35 @@ const TIPS = LIMITS.map((limit, cell) => {
 
 const thumbs = (state = "") => [BOX, BODY].map((box) => `${box}${THUMB}:vertical${state}`).join(", ");
 
+/**
+ * 앱의 요소에 거는 전환과 애니메이션은 가장 낮은 레이어(Tailwind의 `theme`)에 둔다. 레이어 밖에 두면 순위가 0이어도 앱이 레이어에 적은 것을 이긴다.
+ * 앱이나 컴포넌트가 제 움직임을 적은 요소에서는 그것이 이겨 막대가 멈춰 있고, 컴포넌트의 것은 레이어 밖에서 함께 적는다.
+ */
 export const SCROLL_MOTION = `
 @supports (animation-timeline: scroll()) and (width: calc(1px * log(2, 2))) {
   ${BODY} { scrollbar-color: auto; }
   ${BODY}::-webkit-scrollbar { width: var(--scrollbar-size); height: var(--scrollbar-size); }
   ${BODY}::-webkit-scrollbar-track { background: var(--scrollbar-track, transparent); }
+  ${BODY}::-webkit-scrollbar-corner { background: transparent; }
   ${BODY}${THUMB} { background: var(--scrollbar-thumb, var(--color-icon-secondary)); }
   ${BODY}${THUMB}:horizontal { min-width: 24px; }
-  ${HOLDER} { ${alsoWatch()} }
-  ${PAGE} { animation: ${WATCH}; animation-timeline: scroll(root); }
-  ${BOX} { scroll-timeline: --dither-scroll; }
-  ${BOX}, ${BODY} { --dither-scrolled: inherit; --dither-lagged: var(--dither-scrolled); transition: --dither-lagged 520ms cubic-bezier(0.3, 0.3, 0.3, 1); }
+  @layer theme {
+    /* 스크롤하는 요소가 아닌 자식까지 물려받지 않게 끊는다. 부모에 \`:has()\`를 붙여 그 자식만 고르면, Chromium이 요소를 하나 넣을 때마다 화면 전체를 다시 계산한다. */
+    :theme { --dither-scrolled: initial; }
+    ${holder()} { ${SCOPE} }
+    ${holder(LIGHT)} { ${WATCH} }
+    ${PAGE} { ${WATCH_PAGE} }
+    ${BOX} { scroll-timeline: --dither-scroll; }
+    ${BOX}, ${BODY} { --dither-scrolled: inherit; --dither-lagged: var(--dither-scrolled); transition: ${TRAIL}; }
+  }
+  ${NAVIGATION}:theme { ${alsoWatch("ui-slide-in calc(220ms * var(--motion-scale)) var(--ease-control)")} }
+  ${NAVIGATION}[data-closing]:theme { ${alsoWatch("ui-slide-out calc(180ms * var(--motion-scale)) var(--ease-control) forwards")} }
   ${thumbs()} {
     --dither-scrolled: inherit; --dither-lagged: inherit; --dither-bar: var(--scrollbar-thumb, var(--color-icon-secondary));
-    --dither-fill-up: ${FILL}; --dither-up: ${UP}; --dither-loose: round(up, 1 - var(--dither-fill-up), 1); min-height: ${cells(12)};
+    --dither-fill-up: ${FILL}; --dither-up: ${UP}; --dither-loose: round(up, 1 - var(--dither-fill-up), 1);
     background: ${TIPS.join(", ")}, linear-gradient(var(--dither-bar) 0 0) 0 calc(${cells(TAIL)} * var(--dither-loose) * (1 - var(--dither-up))) / 100% calc(100% - ${cells(TAIL)} * var(--dither-loose)) no-repeat;
   }
+  /* 긴 목록에서도 잘 보이게 막대를 조금 길게 둔다. 상자보다 길면 막대가 사라지므로 높이에 맞춘다. WebKit은 여기에 %를 적으면 최소 길이를 0으로 보아 Chromium에서만 쓴다(\`app-region\`은 Chromium에만 있다). */
+  @supports (app-region: drag) { ${thumbs()} { min-height: clamp(24px, 60%, ${cells(12)}); } }
   ${thumbs(":hover")} { --dither-bar: var(--scrollbar-thumb-hover, var(--scrollbar-thumb, var(--color-fg-muted))); }
 }`;
