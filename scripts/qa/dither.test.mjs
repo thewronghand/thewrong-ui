@@ -166,6 +166,44 @@ describe("떠 있는 것", () => {
     expect(countChanged(before, await shot(), isSeen)).toBe(0);
   }));
 
+  /** 여는 법과, 온 면에서 켜지는 것. 뒤의 셋은 떠 있지 않지만 같은 움직임을 쓴다. */
+  const FADING = {
+    "토스트": [(page) => button(page, "토스트").click(), '[data-ui="toast"]'],
+    "액션 토스트": [(page) => button(page, "액션 토스트").click(), '[data-ui="action-toast"]'],
+    "툴팁": [(page) => button(page, "툴팁").hover(), '[data-ui="tooltip"]'],
+    "물음표 도움말": [(page) => slot(page, "info-tooltip").hover(), '[data-ui="info-tooltip-content"]'],
+    "명령 팔레트": [(page) => button(page, "명령").click(), '[data-ui="command-palette"]'],
+    "스피드 다이얼": [(page) => button(page, "더하기").click(), '[data-ui="speed-dial"] .ui-motion-rise'],
+    "새 메시지": [(page) => button(page, "받기").click(), '[data-ui="chat-message"]:nth-child(2)'],
+    "새 태그": [async (page) => { await page.getByRole("textbox", { name: "태그" }).fill("협재"); await page.keyboard.press("Enter"); }, '[data-ui="tag-input"] > [data-ui="chip"]:nth-of-type(2)'],
+    "기간의 띠": [async (page) => {
+      await button(page, "기간").click();
+      for (const day of ["14", "18"]) await slot(page, "picker-day").getByText(day, { exact: true }).first().click();
+    }, '[data-ui="picker-day"]:not(:has([data-selected])) > span[aria-hidden]:not([data-ui])'],
+  };
+  it.each(Object.keys(FADING))("%s: 한 번에 나타나지 않고 일부만 켜진 장면을 거친다", (name) => withPage(async (page) => {
+    const [show, selector] = FADING[name];
+    await page.waitForTimeout(900);
+    // 첫 장면은 맞고 다음 장면부터 통째로 보인 적이 있다. 몇 장면 흐른 뒤에 느리게 돌리고 그대로 찍는다.
+    await page.evaluate((selector) => {
+      const watch = () => {
+        const animation = document.querySelector(selector)?.getAnimations().find(({ animationName }) => /^dither-(fade|arrive)$/.test(animationName));
+        if (!animation || animation.effect.getComputedTiming().progress < 0.3) requestAnimationFrame(watch);
+        else { animation.updatePlaybackRate(0.02); window.slowed = animation; }
+      };
+      watch();
+    }, selector);
+    await show(page);
+    await page.waitForFunction(() => window.slowed);
+    const target = page.locator(selector).first();
+    const during = await shoot(page, target, 0);
+    expect(await page.evaluate(() => window.slowed.effect.getComputedTiming().progress)).toBeLessThan(0.7);
+    await target.evaluate((node) => { for (const animation of node.getAnimations({ subtree: true })) if (animation.effect.getComputedTiming().endTime !== Infinity) animation.finish(); });
+    const missing = countChanged(during, await shoot(page, target, 0), isSeen) / (during.width * during.height);
+    expect(missing, "아직 켜지지 않은 픽셀").toBeGreaterThan(0.1);
+    expect(missing, "아직 켜지지 않은 픽셀").toBeLessThan(0.95);
+  }, { query: /물음표|명령|스피드/.test(name) ? "shell=1" : "" }));
+
   it("메뉴와 선택칸에서 짚은 줄은 바로 칠하고, 떠난 줄에서만 흩어진다", () => withPage(async (page) => {
     const read = (row) => row.evaluate((node) => [getComputedStyle(node).getPropertyValue("--dither-lit"), node.getAnimations().some((animation) => animation.transitionProperty === "--dither-lit")]);
     await button(page, "메뉴").click();

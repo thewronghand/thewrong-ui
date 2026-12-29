@@ -63,7 +63,8 @@ const wipe = (name: string, curve: string, at: number) =>
   `@keyframes dither-${name} { 0% { --dither-open: 0; --dither-set: 0; mask-image: var(--dither-sheet); animation-timing-function: ${curve}; } ${at}% { --dither-open: 1; } 99.9% { mask-image: var(--dither-sheet); } to { --dither-open: 1; --dither-set: 1; } }`;
 
 export const KEYFRAMES = [
-  `@keyframes dither-fade { ${SHARP} ${flip("fade", FADE.length, 0, 92, { under: ", linear-gradient(#000 0 0)" })} 92%, to { mask-image: none; } }`,
+  `@keyframes dither-fade { ${SHARP} ${flip("fade", FADE.length, 0, 92)} 92%, to { mask-image: none; } }`,
+  `@keyframes dither-arrive { ${SHARP} ${flip("fade", FADE.length, 0, 92, { under: ", linear-gradient(#000 0 0)" })} 92%, to { mask-image: none; } }`,
   `@keyframes dither-fade-out { ${SHARP} ${flip("fade", FADE.length, 0, 92, { isReversed: true })} 92%, to { mask-image: ${EMPTY}; } }`,
   `@keyframes dither-mist { ${SHARP} 0% { mask-image: ${EMPTY}; } ${flip("mist", MIST.length, 2, 100)} }`,
   `@keyframes dither-mist-out { ${SHARP} ${flip("mist", MIST.length, 0, 92, { isReversed: true })} 92%, to { mask-image: ${EMPTY}; } }`,

@@ -20,8 +20,8 @@ ${ui("modal")}:theme { top: round(down, 50%, 1px); left: round(down, 50%, 1px); 
 ${ui("speed-dial")}:theme { --shadow-tooltip-src: 0 0 #0000; }
 `;
 
-/** 작은 것은 온 면에서 칸이 켜진다. 둘째 겹은 켜지 않을 것을 통째로 덮어 두는 데만 쓴다. */
-const fade = (time: string, cover = "0 0") => `mask-size: ${TILE}, ${cover}; animation: dither-fade ${time} step-end;`;
+/** 작은 것은 온 면에서 칸이 켜진다. */
+const fade = (time: string) => `mask-size: ${TILE}; animation: dither-fade ${time} step-end;`;
 const out = (time: string) => `animation: dither-fade-out ${time} step-end forwards;`;
 /**
  * 모달, 드로어, 시트와 그 백드롭, 팝오버는 `AnimatePresence`가 컴포넌트의 시간이 지나면 지운다. 닫는 움직임의 길이는 그 시간을 넘으면 안 된다.
@@ -81,18 +81,20 @@ ${ui("toast")}:theme { ${fade("620ms")} }
 ${ui("toast")}[data-closing]:theme { ${out("380ms")} }
 ${ui("action-toast")}:theme { opacity: 1 !important; transform: none !important; ${fade("620ms")} }
 ${ui("action-toast")}[data-closing]:theme { ${out("380ms")} }
-${POPS}:theme, ${ICONS}:theme { mask-clip: no-clip; ${fade("300ms")} }
+${POPS}:theme, ${ICONS}:theme { ${fade("300ms")} }
 ${ui("command-palette")}:theme { ${alsoWatch("dither-fade 300ms step-end")} }
 ${POPS}[data-closing]:theme { ${out("160ms")} }
-${ui("chat-typing")}:theme, ${ui("speed-dial")}:theme .ui-motion-rise { mask-clip: no-clip; ${fade("360ms")} animation-delay: var(--motion-delay, 0ms); animation-fill-mode: backwards; }
+${ui("chat-typing")}:theme, ${ui("speed-dial")}:theme .ui-motion-rise { ${fade("360ms")} animation-delay: var(--motion-delay, 0ms); animation-fill-mode: backwards; }
+/* 되풀이하는 마스크는 상자 밖에 그려지지 않는다. 버튼의 그림자도 함께 켜지게 상자를 두 칸 넓힌다. */
+${ui("speed-dial")}:theme .ui-motion-rise { padding: 0 ${cells(2)} ${cells(2)} 0; margin: 0 ${cells(-2)} ${cells(-2)} 0; }
 ${ui("speed-dial")}:theme [data-closing] > .ui-motion-rise { ${out("160ms")} }
 
 /*
  * 처음부터 있던 것은 다 켜진 채로 두고, 상자가 그려지고 0.7초가 지난 뒤에 들어온 것만 제자리에서 켠다. 컴포넌트의 커지거나 떠오르는 움직임은 쓰지 않는다.
- * --dither-new는 들어온 순간에 정해진다. 먼저 와 있던 것은 전환이 1초 미뤄, 0.7초에 지연이 0으로 바뀌며 애니메이션이 되살아나도 덮인 채로 지나간다.
+ * 둘째 겹은 켜지 않을 것을 통째로 덮어 둔다. --dither-new는 들어온 순간에 정해진다. 먼저 와 있던 것은 전환이 1초 미뤄, 0.7초에 지연이 0으로 바뀌며 애니메이션이 되살아나도 덮인 채로 지나간다.
  */
 :is(${ARRIVING.map(([box]) => box).join(", ")}):theme { animation: dither-live 1ms 700ms both; }
-${NEWCOMER} { opacity: 1 !important; scale: 1 !important; --dither-new: 0; transition: --dither-new 0s 1s; ${fade("420ms", "calc((1 - var(--dither-new)) * 100%) 100%")} animation-delay: -700ms; }
+${NEWCOMER} { opacity: 1 !important; scale: 1 !important; --dither-new: 0; transition: --dither-new 0s 1s; mask-size: ${TILE}, calc((1 - var(--dither-new)) * 100%) 100%; animation: dither-arrive 420ms step-end -700ms; }
 @container style(--dither-live: 1) { ${NEWCOMER} { --dither-new: 1; animation-delay: 0s; } }
 ${ui("chat-message")}[data-new]:theme { opacity: 1 !important; translate: none !important; ${fade("420ms")} }
 

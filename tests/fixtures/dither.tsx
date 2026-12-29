@@ -17,7 +17,7 @@ import { Chip } from "@/components/chip";
 import { Collapsible } from "@/components/collapsible";
 import { CommandPalette } from "@/components/command-palette";
 import { DateInput } from "@/components/date-input";
-import { DatePicker } from "@/components/date-picker";
+import { DatePicker, DateRangePicker, type DateRange } from "@/components/date-picker";
 import { Drawer } from "@/components/drawer";
 import { IconButton } from "@/components/icon-button";
 import { InfoTooltip } from "@/components/info-tooltip";
@@ -183,6 +183,11 @@ function Filtered() {
   return <div style={{ width: 200 }}><Button onClick={() => setIsOpen(!isOpen)}>필터 행</Button><Table aria-label="표" columns={[{ key: "name", header: "이름", headerFilter: <Input aria-label="이름으로 거르기" /> }]} data={[{ name: "가방" }]} showHeaderFilters={isOpen} /></div>;
 }
 
+function Period() {
+  const [value, setValue] = useState<DateRange>({ from: null, to: null });
+  return <DateRangePicker value={value} onValueChange={setValue}><Button>기간</Button></DateRangePicker>;
+}
+
 /** 움직이는 것과 다른 테마 안에 놓은 것. */
 function Page() {
   const body = <><p>본문</p><Button>안쪽</Button></>;
@@ -200,6 +205,7 @@ function Page() {
       <Button onClick={() => showActionToast({ message: "옮길까요?", actions: [{ label: "그대로", onClick: nothing }] })}>액션 토스트</Button>
       <Tooltip content="도움말입니다"><Button>툴팁</Button></Tooltip>
       <DatePicker value="2026-12-24" onValueChange={nothing}><Button>날짜</Button></DatePicker>
+      <Period />
       <Checkbox.Line aria-label="체크박스" />
       <Radio.Group><Radio.Item name="when" value="a" defaultChecked>바로</Radio.Item><Radio.Item name="when" value="b">나중에</Radio.Item></Radio.Group>
       <Switch aria-label="스위치" />
