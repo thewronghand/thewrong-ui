@@ -112,10 +112,11 @@ describe("떠 있는 것", () => {
     expect(await page.evaluate(() => window.masks.some(Boolean)), "닫히는 동안").toBe(true);
   }));
 
-  it.each(["모달", "드로어", "시트", "팝오버"].flatMap((name) => ["", "slow"].map((extend) => [name, extend])))("%s: 닫는 움직임이 다 끝난 뒤에 지워진다 %s", (name, extend) => withPage(async (page) => {
-    const [, ui] = FLOATS.find(([one]) => one === name);
-    await openFloat(page, name);
-    await slot(page, ui).waitFor();
+  /** 여는 버튼과, 컴포넌트가 정한 시간이나 옆 패널의 끝에 맞춰 지워지는 것. */
+  const TIMED = [["모달", "modal", "modal-backdrop"], ["드로어", "drawer", "drawer-backdrop"], ["시트", "bottom-sheet", "bottom-sheet-backdrop"], ["팝오버", "popover"], ["명령", "command-palette-backdrop"], ["Open 메뉴", "app-shell-backdrop"]];
+  it.each(TIMED.flatMap(([name, ...parts]) => ["", "slow"].map((extend) => [name, extend, parts])))("%s: 닫는 움직임이 다 끝난 뒤에 지워진다 %s", (name, extend, parts) => withPage(async (page) => {
+    await button(page, name).click();
+    await slot(page, parts[0]).waitFor();
     await page.waitForTimeout(900);
     // 닫는 움직임의 길이와, 닫기 시작해 지워질 때까지 걸린 시간. 바쁜 기계에서는 뒤쪽만 길어진다.
     const times = await page.evaluate((names) => new Promise((resolve) => {
@@ -132,13 +133,13 @@ describe("떠 있는 것", () => {
       const start = performance.now();
       (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
       watch();
-    }), [ui, `${ui}-backdrop`]);
-    expect(times.length).toBe(name === "팝오버" ? 1 : 2);
+    }), parts);
+    expect(times.length).toBe(parts.length);
     for (const [part, length, gone] of times) {
       expect(length, part).toBeGreaterThan(0);
       expect(length, `${part} ${gone}ms 만에 지워짐`).toBeLessThan(gone - 16);
     }
-  }, { query: `extend=${extend}` }));
+  }, { query: `extend=${extend}${/명령|메뉴/.test(name) ? "&shell=1" : ""}`, viewport: { width: 700, height: 900 } }));
 
   it.each(["bottom", "top", "left", "right"])("다 켜지기 직전에 그림자까지 모두 켜져 있다: %s", (side) => withPage(async (page) => {
     await openFloat(page, "팝오버");

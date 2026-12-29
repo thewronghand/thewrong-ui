@@ -25,7 +25,8 @@ const fade = (time: string, cover = "0 0") => `mask-size: ${TILE}, ${cover}; ani
 const out = (time: string) => `animation: dither-fade-out ${time} step-end forwards;`;
 /**
  * 모달, 드로어, 시트와 그 백드롭, 팝오버는 `AnimatePresence`가 컴포넌트의 시간이 지나면 지운다. 닫는 움직임의 길이는 그 시간을 넘으면 안 된다.
- * CSS 애니메이션은 두 프레임쯤 늦게 시작하므로 그만큼 일찍 끝낸다. 나머지 떠 있는 것은 CSS가 끝나기를 기다려 지운다.
+ * CSS 애니메이션은 두 프레임쯤 늦게 시작하므로 그만큼 일찍 끝낸다. 나머지 떠 있는 것은 제 CSS가 끝나기를 기다려 지운다.
+ * 앱 셸과 명령 팔레트의 백드롭은 옆의 패널이 끝나면 함께 지워지므로 그 패널보다 일찍 끝낸다.
  */
 const leave = (time: number) => `calc(${time}ms * var(--motion-scale) - 32ms)`;
 const POPS = any("tooltip", "info-tooltip-content", "chart-tooltip", "command-palette", "lightbox", "loading-overlay", "chat-scroll-button");
@@ -102,6 +103,8 @@ ${SCRIMS}:theme::before { content: ""; position: absolute; inset: 0; background:
 ${SCRIMS}:theme::after, ${SUB_VIEW}:theme::after { content: ""; position: absolute; inset: 0; opacity: 0; background: ${image("dots")} 0 0 / ${TILE}; image-rendering: pixelated; animation: dither-graze 440ms linear; }
 ${CLOSING_SCRIMS}:theme::before { animation: dither-undim 200ms linear forwards; }
 ${TIMED_SCRIMS}:theme::before { animation-duration: ${leave(200)}; }
+${ui("app-shell-backdrop")}[data-closing]:theme::before { animation-duration: ${leave(180)}; }
+${ui("command-palette-backdrop")}[data-closing]:theme::before { animation-duration: 128ms; }
 ${CLOSING_SCRIMS}:theme::after { display: none; }
 
 /* ── 펼치기: 높이가 열리는 동안 위에서부터 칸이 켜진다. ── */
