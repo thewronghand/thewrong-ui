@@ -55,29 +55,34 @@ const LENGTHS = ["la", "lb", "ra", "rb", "late"];
 export const PLACES = ["first", "next", "inner", "page"] as const;
 export type Place = (typeof PLACES)[number];
 const watches = (place: Place) => [`jelly-${place}-y`, `jelly-${place}-x`];
-/** 자리는 프레임마다 바뀐다. 안쪽 전체로 물려주면 모두 다시 계산되므로 읽는 곳에서만 `inherit`로 받는다. */
-const OWN = ["scroll-y", "scroll-x", "trail-y", "trail-x", ...PLACES.flatMap(watches).map((name) => name.replace("jelly-", ""))];
+/** 읽는 곳에서만 `inherit`로 받는 값. 프레임마다 바뀌므로 안쪽 전체로 물려주면 모두 다시 계산된다. */
+const OWN = ["scroll-y", "scroll-x", "trail-y", "trail-x", "page-y", "page-x"];
+/** 부모가 재서 스크롤하는 요소에 넘기는 값. WebKit은 물려주지 않는 변수가 움직이면 `inherit`로 받은 자식에 알리지 않으므로 물려주고, 그 밖의 자식에서는 `initial`로 끊는다(scroll.ts). */
+const HANDED = (["first", "next", "inner"] as const).flatMap((place) => [`${place}-y`, `${place}-x`]);
 export const PROPERTIES = [
   ...Object.entries(NUMBERS).map(([name, initial]) => [name, "number", initial] as const),
   ...LENGTHS.map((name) => [name, "length", "0px"] as const),
+  ...HANDED.map((name) => [name, "number", 0] as const),
   ...OWN.map((name) => [name, "number", 0, false] as const),
 ].map(([name, syntax, initial, inherits = true]) => `@property --jelly-${name} { syntax: "<${syntax}>"; inherits: ${inherits}; initial-value: ${initial}; }`).join("\n");
 
 /**
  * 스크롤한 자리를 재는 애니메이션. `animations`가 있으면 그 뒤에 잇는다.
- * 끝을 1px 넘겨 두어, 바닥에 닿을 때마다 애니메이션이 끝났다는 이벤트가 앱으로 올라가지 않게 한다.
+ * 끝을 1px 넘겨 두어, 바닥에 닿을 때마다 애니메이션이 끝났다는 이벤트가 앱으로 올라가지 않게 한다. 시간(1s)은 스크롤한 길이에 맞춰 늘어나므로 뜻이 없지만, 없으면 WebKit이 재는 이름을 찾지 못한 동안 끝난 것으로 보아 1을 남긴다.
  */
 function watch(places: readonly Place[], animations: readonly string[] = []) {
   const names = places.flatMap(watches);
   const timelines = places.includes("page") ? ["scroll(root)", "scroll(root x)"] : names.map((name) => `--${name}`);
-  return `animation: ${[...animations, ...names.map((name) => `${name} linear both`)].join(", ")}; animation-timeline: ${[...animations.map(() => "auto"), ...timelines].join(", ")}; animation-range: 0% calc(100% + 1px);${
+  return `animation: ${[...animations, ...names.map((name) => `${name} 1s linear both`)].join(", ")}; animation-timeline: ${[...animations.map(() => "auto"), ...timelines].join(", ")}; animation-range: 0% calc(100% + 1px);${
     places.includes("page") ? "" : ` timeline-scope: ${timelines.join(", ")};`
   }`;
 }
 /** 안쪽 `.ui-scrollbar`가 스크롤한 자리를 잰다. 여는 움직임이 있는 창은 그 움직임을 넘겨 함께 적는다(scroll.ts). */
 export const alsoWatch = (...animations: string[]) => watch(["first", "next"], animations);
-export const WATCH_INNER = watch(["inner"]);
-export const WATCH_PAGE = watch(["page"]);
+/** 앱의 요소에 거는 것은 첫 칸을 비운다. 앱이 `animation-name`처럼 낱개로 적으면 첫 칸이 바뀌므로, 재는 이름이 앱의 애니메이션에 붙지 않는다. */
+export const WATCH = watch(["first", "next"], ["none"]);
+export const WATCH_INNER = watch(["inner"], ["none"]);
+export const WATCH_PAGE = watch(["page"], ["none"]);
 
 /** 스크롤하는 요소가 그 자리를 늦게 따라가는 전환. 다른 전환이 있는 목록은 그 뒤에 이것을 잇는다. */
 export const TRAIL = `--jelly-trail-y ${SWAY}, --jelly-trail-x ${SWAY}`;
