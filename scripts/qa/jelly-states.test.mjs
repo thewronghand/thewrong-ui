@@ -143,13 +143,16 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
     expect(Math.max(...column.map((color) => contrast(color, column[0])))).toBeGreaterThan(1.15);
   }));
 
-  it.each([
-    ["분홍 버튼", '[data-case="분홍 버튼"]'],
-    ["분홍 토글", '[data-case="분홍 토글"]'],
+  const FACES = [
     ["보낸 말풍선", '[data-case="보낸 말풍선"]'],
     ["툴팁", '[data-ui="tooltip"]', (page) => page.getByRole("button", { name: "도움말" }).hover()],
     ["물음표 도움말", '[data-ui="info-tooltip-content"]', (page) => page.locator('[data-ui="info-tooltip"]').hover()],
     ["토스트", '[data-ui="toast"]', (page) => page.getByRole("button", { name: "알리기" }).click()],
+  ];
+  it.each([
+    ["분홍 버튼", '[data-case="분홍 버튼"]'],
+    ["분홍 토글", '[data-case="분홍 토글"]'],
+    ...FACES,
   ])("분홍 면에 놓은 것의 글이 읽힌다: %s", (_, target, open) => withPage(mode, async (page) => {
     await open?.(page);
     const face = page.locator(target);
@@ -157,6 +160,18 @@ describe.each(["light", "dark"])("젤리의 상태 구분 (%s)", (mode) => {
     const parts = await face.locator("[data-part]").all();
     expect(parts.length).toBeGreaterThanOrEqual(20);
     for (const part of parts) expect(await readContrast(page, part), await part.getAttribute("data-part")).toBeGreaterThan(4.5);
+  }));
+
+  it.each(FACES)("분홍 면에 놓은 목록과 트리의 고른 줄이 고르지 않은 줄과 구분된다: %s", (_, target, open) => withPage(mode, async (page) => {
+    await open?.(page);
+    const face = page.locator(target);
+    await face.waitFor();
+    /** 왼쪽 끝의 가운데. 글자가 없고 둥근 모서리에 걸리지 않는다. */
+    const paint = async (name) => {
+      const shot = await shoot(page, face.locator(`[data-part="${name}"] :is([data-ui="list-item"], [data-ui="tree-view-item"])`), -4);
+      return pixel(shot, Math.floor(shot.height / 2) * shot.width);
+    };
+    for (const kind of ["줄", "가지"]) expect(isSeen(await paint(`고른 ${kind}`), await paint(`고르지 않은 ${kind}`)), kind).toBe(true);
   }));
 
   it("카드 안에 놓인 대화에서도 보낸 말풍선 안의 별과 투명한 버튼이 보인다", () => withPage(mode, async (page) => {

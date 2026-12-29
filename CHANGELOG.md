@@ -28,6 +28,7 @@
 - 고대비 모드의 `terminal` 테마에서 고르지 않은 체크박스의 칸이 보이지 않던 것을 고쳤다.
 - `BottomSheet`가 순식간에 사라지던 것을 고쳤다. 손잡이로 끌어 닫으면 놓은 자리에서 이어서 내려간다. `ResponsiveOverlay`의 시트와, 모바일에서 시트로 열리는 날짜 선택, `SearchBox`, 표의 프리셋도 함께 바뀐다.
 - `SegmentedControl`과 `Radio`를 마우스로 고를 때, `RangeSlider`를 마우스로 끌 때 포커스 링이 뜨던 것을 고쳤다. 키보드로 옮기면 그대로 보인다.
+- `MonthPicker`와 `MonthRangePicker`에서 해를 넘기면, 앞의 해에서 고른 달의 색이 새로 보이는 해의 같은 달에 잠깐 남아 있던 것을 고쳤다.
 
 ### 앱에서 바꿀 것
 

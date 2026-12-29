@@ -37,6 +37,7 @@ import { Tabs } from "@/components/tabs";
 import { Text } from "@/components/text";
 import { toast, ToastProvider } from "@/components/toast";
 import { ToggleButton } from "@/components/toggle-button";
+import { TreeView } from "@/components/tree-view";
 import { Tooltip } from "@/components/tooltip";
 import "@/styles/index.css";
 import { buildThemeCss } from "@/theme";
@@ -105,6 +106,10 @@ const BARE = <span style={{ display: "grid", gridTemplateColumns: "repeat(2, aut
   part("체크 상자", <CheckboxGroup label="가방" options={PAIR} />),
   part("수치", <Stat label="가방" value="3" />),
   part("별", <Rating aria-label="별" value={5} readOnly />),
+  part("고른 줄", <List><ListItem isSelected onClick={nothing}>가방</ListItem></List>),
+  part("고르지 않은 줄", <List><ListItem onClick={nothing}>가방</ListItem></List>),
+  part("고른 가지", <TreeView aria-label="고름" value="a" items={[{ value: "a", label: "가방" }]} />),
+  part("고르지 않은 가지", <TreeView aria-label="고르지 않음" items={[{ value: "a", label: "가방" }]} />),
 ]}</span>;
 const LARGE = [
   part("줄", <List><ListItem onClick={nothing} description="아삭하다">가방</ListItem></List>),
