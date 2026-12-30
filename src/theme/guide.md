@@ -253,6 +253,7 @@ defineTheme({
 | `toast` | `closing` | 닫히는 동안. 움직임의 길이와 상관없이 닫은 지 1초 뒤에 지워진다. `animation`은 1초 안에 끝내고 `forwards`를 함께 적는다 |
 | `picker-grid` | `turn` | 달이나 해를 넘겨 새로 그린 격자에만 붙는다. 다음 달이나 해로 넘겼으면 `next`, 이전으로 넘겼으면 `previous`. 창을 열 때와 앞뒤 달의 날을 눌러 넘어갈 때는 없다. 넘길 때마다 `picker-row`가 모두 새로 들어온다 |
 | `picker-day` `picker-month`와 각각의 `-band` | `start` `end` | 시작과 끝이 모두 정해진 기간의 두 끝. 하루나 한 달짜리면 칸에 둘 다 붙고 띠는 없다 |
+| `picker-day-band` `picker-month-band` | `--band-index` `--band-count` | 0부터 세는 기간 안의 순서와, 기간의 날이나 달의 수(2 이상). 줄이 바뀌고 달이나 해를 넘겨도 이어서 센다 |
 | `picker-month` | `--picker-month-inner` `--picker-month-cell` | 배경은 안쪽의 `picker-month-marker`와 `picker-month-band`가 칠한다. 둘을 적지 않고 칸에 배경, 그림자, 테두리, `::before`처럼 글자와 모서리 말고 다른 것을 적은 테마에서는 `defineTheme`이 이 변수로 둘을 비우고 칸이 칠하게 한다. 새 테마는 칸이 아니라 표시와 띠에 적는다 |
 | `chat-message` `chip` `file-input-item` | `new` | 쓰는 동안 새로 들어온 것. 여기에 유한한 `animation`을 적으면 끝날 때까지 붙어 있다. 처음 그릴 때부터 있던 것에는 붙지 않는다. `chip`은 `TagInput` 안에서만 붙는다. 태그나 파일이 수백 개면 붙지 않는다 |
 | `select-panel` `popover` `tooltip` | `--opener-x` `--opener-y` | 패널 안에서 잰, 연 버튼의 가운데(px). `transform-origin`에 쓰면 버튼에서 자라난다 |
@@ -286,19 +287,25 @@ defineTheme({
 });
 ```
 
-달을 넘기면 넘긴 쪽에서 줄이 밀려 들어오고, 기간의 띠가 왼쪽 칸부터 차례로 차게 하려면 이렇게 적는다.
+달을 넘기면 넘긴 쪽에서 줄이 밀려 들어오고, 기간의 띠가 시작하는 날부터 끝나는 날까지 한 줄로 이어서 차게 하려면 이렇게 적는다. 양 끝의 띠는 반 칸이라 시간도 반만 준다.
 
 ```js
 defineTheme({
   name: "acme",
   components: {
     "picker-row": { base: { animation: "row-in 200ms ease-out" } },
-    "picker-day-band": { base: { transformOrigin: "left", animation: "band-in 80ms linear calc(var(--column) * 80ms) backwards" } },
   },
   css: `
     [data-ui="picker-grid"][data-turn="next"]:theme { --from: 24px; }
     [data-ui="picker-grid"][data-turn="previous"]:theme { --from: -24px; }
-    ${[1, 2, 3, 4, 5, 6, 7].map((day) => `[data-ui="picker-row"]:theme > :nth-child(${day}) { --column: ${day - 1}; }`).join("\n")}
+    /* 기간이 길어도 480ms 안에 끝까지 찬다. */
+    [data-ui="picker-day-band"]:theme {
+      --step: calc(480ms / (var(--band-count) - 1));
+      transform-origin: left;
+      animation: band-in var(--step) linear calc((var(--band-index) - 0.5) * var(--step)) backwards;
+    }
+    [data-ui="picker-day-band"]:is([data-start], [data-end]):theme { animation-duration: calc(var(--step) / 2); }
+    [data-ui="picker-day-band"][data-start]:theme { animation-delay: 0s; }
     @media (prefers-reduced-motion: no-preference) {
       @keyframes row-in { from { opacity: 0; translate: var(--from, 0) 0; } }
       @keyframes band-in { from { scale: 0 1; } }
