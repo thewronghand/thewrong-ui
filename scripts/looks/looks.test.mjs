@@ -4,6 +4,7 @@ import { join, resolve } from "node:path";
 import { build } from "vite";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
+import { launchBrowser } from "../qa/browser.mjs";
 import { captureOpen, launchCamera, openUnits, UNITS } from "./capture.mjs";
 import { compareSites, pairUnits } from "./compare.mjs";
 import { copy, isSame, readPng, trim, writePng } from "./pixels.mjs";
@@ -177,6 +178,36 @@ describe("소개 사이트 비교", () => {
     };
     const [usual, late] = await Promise.all([captureOpen(browser, sites.before, look, "confirm-dialog"), captureOpen(slow, sites.before, look, "confirm-dialog")]);
     expect(late?.shots[0].equals(usual.shots[0])).toBe(true);
+  });
+
+  it("테마를 바꿔도 머리글의 자리와 모양은 그대로이고, 모드는 페이지를 따른다", { timeout: 60000 }, async () => {
+    // 테마마다 폭이 다른 스크롤바를 보이게 띄운다.
+    const visible = await launchBrowser({ ignoreDefaultArgs: ["--hide-scrollbars"] });
+    cleanups.unshift(() => visible.close());
+    const page = await visible.newPage({ reducedMotion: "reduce" });
+    const readHeader = () =>
+      page.evaluate(() => {
+        const button = document.querySelector('header [aria-label^="Switch to"]');
+        const { backgroundColor, fontFamily } = getComputedStyle(document.querySelector(".site-header"));
+        return { right: button.getBoundingClientRect().right, radius: getComputedStyle(button).borderRadius, backgroundColor, fontFamily };
+      });
+    const colors = [];
+    for (const mode of ["light", "dark"]) {
+      const [scrollbars, headers] = [new Set(), []];
+      for (const theme of ["default", "jelly", "rpg"]) {
+        await page.goto(`${sites.before}?theme=${theme}&mode=${mode}`);
+        await page.locator(".wall > *").first().waitFor();
+        scrollbars.add(await page.evaluate(() => innerWidth - document.documentElement.clientWidth));
+        for (const width of [600, 1440]) {
+          await page.setViewportSize({ width, height: 800 });
+          headers.push({ width, ...(await readHeader()) });
+        }
+      }
+      expect(scrollbars.size).toBe(3);
+      expect(headers.slice(2)).toEqual([...headers.slice(0, 2), ...headers.slice(0, 2)]);
+      colors.push(headers[0].backgroundColor);
+    }
+    expect(colors[0]).not.toBe(colors[1]);
   });
 
   it("없는 테마를 고르면 쓸 수 있는 이름을 알려 주며 멈춘다", async () => {

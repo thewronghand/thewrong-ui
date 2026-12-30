@@ -90,7 +90,7 @@ export function ConfirmDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={title}
-      widthPx={440}
+      size="small"
       initialFocus={cancelRef}
       describedBy={descriptionId}
       dismissible={!isPending}

@@ -14,6 +14,7 @@ import { Popover } from "@/components/popover";
 import { DatePicker } from "@/components/date-picker";
 import { Portal } from "@/lib/Portal";
 import BasicExample from "./examples/basic";
+import ByContentExample from "./examples/by-content";
 
 /**
  * 모달 — 화면 가운데에 뜨는 대화상자. ESC·백드롭 클릭으로 닫힌다.
@@ -301,7 +302,7 @@ export const 정책_AnimatedHeight_적용: Story = {
           open={open}
           onClose={() => setOpen(false)}
           title="설정"
-          widthPx={420}
+          size="medium"
           primaryAction={{ label: "저장", onClick: () => setOpen(false) }}
         >
           <AnimatedHeight>
@@ -313,7 +314,7 @@ export const 정책_AnimatedHeight_적용: Story = {
               />
               {expanded && (
                 <div className="rounded-lg bg-bg-subtle p-3 text-sm text-fg-muted">
-                  고급 옵션 영역. 너비는 widthPx로 고정돼 있어 토글 시 높이만
+                  고급 옵션 영역. 너비는 size로 고정돼 있어 토글 시 높이만
                   부드럽게 늘고 줄어요(가로 흔들림 없음).
                 </div>
               )}
@@ -342,7 +343,7 @@ export const 정책_AnimatedHeight_미적용: Story = {
           open={open}
           onClose={() => setOpen(false)}
           title="설정"
-          widthPx={420}
+          size="medium"
           primaryAction={{ label: "저장", onClick: () => setOpen(false) }}
         >
           <div className="flex flex-col gap-3">
@@ -354,7 +355,7 @@ export const 정책_AnimatedHeight_미적용: Story = {
             {expanded && (
               <div className="rounded-lg bg-bg-subtle p-3 text-sm text-fg-muted">
                 고급 옵션 영역. AnimatedHeight로 감싸지 않아 토글 시 높이가 툭
-                바뀝니다(너비는 widthPx로 고정).
+                바뀝니다(너비는 size로 고정).
               </div>
             )}
           </div>
@@ -383,7 +384,7 @@ export const 레이어드_SubView: Story = {
           open={open}
           onClose={() => setOpen(false)}
           title="한도 수정"
-          widthPx={460}
+          size="medium"
           subView={
             <ModalSubView
               open={subOpen}
@@ -516,7 +517,7 @@ export const 레이어드_ActionToast_질문: Story = {
 export const 정책_너비고정: Story = {
   args: { open: false, onClose: () => {}, children: null },
   parameters: story(
-    "설계 제약: 모달은 너비를 애니메이션하지 않는다. 동적 너비는 데스크탑 중앙 정렬(translateX -50%) 기준점과 함께 움직여 한쪽으로 밀리는 부자연스러운 모션이 되기 때문(framer-motion layout도 transform 정렬과 충돌). → 높이만 AnimatedHeight로 부드럽게, 너비는 widthPx로 고정. 콘텐츠 폭이 인터랙션으로 변할 수 있는 모달이라면 widthPx 지정이 사실상 필수.",
+    "설계 제약: 모달은 너비를 애니메이션하지 않는다. 동적 너비는 데스크탑 중앙 정렬(translateX -50%) 기준점과 함께 움직여 한쪽으로 밀리는 부자연스러운 모션이 되기 때문(framer-motion layout도 transform 정렬과 충돌). → 높이만 AnimatedHeight로 부드럽게, 너비는 size로 고정. 콘텐츠 폭이 인터랙션으로 변할 수 있는 모달이라면 size 지정이 사실상 필수.",
   ),
   render: () => {
     const [open, setOpen] = useState(false);
@@ -528,7 +529,7 @@ export const 정책_너비고정: Story = {
           open={open}
           onClose={() => setOpen(false)}
           title="너비는 고정"
-          widthPx={420}
+          size="medium"
           footer={
             <div className="flex justify-end border-t border-border-subtle px-5 py-4">
               <Button size="small" onClick={() => setOpen(false)}>
@@ -544,7 +545,7 @@ export const 정책_너비고정: Story = {
               onCheckedChange={setWide}
             />
             <p className="text-sm text-fg-muted">
-              widthPx=420 고정. 내용을 늘려도 시트 너비는 그대로 — 높이만 변한다.
+              size=medium 고정. 내용을 늘려도 시트 너비는 그대로 — 높이만 변한다.
             </p>
             {wide && (
               <p className="text-sm text-fg-muted">
@@ -573,7 +574,7 @@ export const 정책_서브뷰높이: Story = {
           open={open}
           onClose={() => setOpen(false)}
           title="권한 설정"
-          widthPx={460}
+          size="medium"
           subView={
             <ModalSubView
               open={subOpen}
@@ -615,20 +616,20 @@ export const 정책_서브뷰높이: Story = {
 export const Base_고정폭: Story = {
   args: { open: false, onClose: () => {}, children: null },
   parameters: story(
-    "base Modal은 footer를 직접 그린다. widthPx로 데스크탑 폭을 고정 — 콘텐츠 폭이 변해도 시트가 흔들리지 않게.",
+    "base Modal은 footer를 직접 그린다. size로 데스크탑 폭을 고정 — 콘텐츠 폭이 변해도 시트가 흔들리지 않게.",
   ),
   render: () => {
     const [open, setOpen] = useState(false);
     return (
       <>
         <Button variant="secondary" onClick={() => setOpen(true)}>
-          base Modal (widthPx=480)
+          base Modal (size=medium)
         </Button>
         <Modal
           open={open}
           onClose={() => setOpen(false)}
           title="자유 레이아웃"
-          widthPx={480}
+          size="medium"
           footer={
             <div className="flex justify-end gap-2 border-t border-border-subtle px-5 py-4">
               <Button variant="secondary" appearance="outlined" size="small" onClick={() => setOpen(false)}>
@@ -738,7 +739,7 @@ export const 모달_안_Select: Story = {
     return (
       <>
         <Button onClick={() => setOpen(true)}>Select 폼 열기</Button>
-        <Modal open={open} onClose={() => setOpen(false)} title="Select 폼" widthPx={420}>
+        <Modal open={open} onClose={() => setOpen(false)} title="Select 폼" size="medium">
           <div className="flex flex-col gap-3 p-4">
             <Input variant="box" label="이름" placeholder="이름 입력" />
             <Select variant="box" label="지역" options={options} value={country} onValueChange={setCountry} />
@@ -769,7 +770,7 @@ export const 모달_안_Popover_DatePicker: Story = {
           open={open}
           onClose={() => setOpen(false)}
           title="부유 레이어"
-          widthPx={420}
+          size="medium"
         >
           <div className="flex flex-col gap-3 p-4">
             <Input variant="box" label="이름" placeholder="부유 레이어 입력" />
@@ -931,7 +932,7 @@ export const 서브뷰가_열린_채_다시_열기: Story = {
           open={open}
           onClose={() => setOpen(false)}
           title="서브뷰 유지 모달"
-          widthPx={420}
+          size="medium"
           footer={<div className="flex justify-end p-4"><Button>푸터 버튼</Button></div>}
           subView={
             <ModalSubView
@@ -959,3 +960,4 @@ export const 서브뷰가_열린_채_다시_열기: Story = {
 
 // 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
 export const 예제: StoryObj = { parameters: { layout: "padded" }, render: () => <BasicExample /> };
+export const 내용으로_고른_크기: StoryObj = { parameters: { layout: "padded" }, render: () => <ByContentExample /> };

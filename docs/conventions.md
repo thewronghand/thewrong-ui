@@ -7,7 +7,7 @@
 | 열림 상태 | `open`, `defaultOpen`, `onOpenChange(open)` |
 | 값 | `value`, `defaultValue`, `onValueChange(value)` |
 | 선택 여부 | `checked`, `defaultChecked`, `onCheckedChange(checked)` |
-| 크기 | `size`: `mini`, `small`, `medium`, `large` 중 지원하는 값 |
+| 크기 | `size`: `mini`, `small`, `medium`, `large`, `xlarge` 중 지원하는 값 |
 | 모양 | `variant`. 항상 기본값이 있다 |
 | 네이티브와 같은 상태 | `disabled`, `required`, `readOnly`, `loading` |
 | 그 밖의 상태 | `isX`, `hasX` |

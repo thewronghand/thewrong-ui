@@ -1,5 +1,15 @@
 # 변경 기록
 
+## 다음 버전
+
+### 새로 생긴 것
+
+- `Modal`, `StandardModal`, `ResponsiveOverlay`에 `size`가 있다. `small` 400px, `medium` 480px, `large` 640px, `xlarge` 960px이고, 지정하지 않으면 전처럼 내용의 폭에 맞춘다. `widthPx`를 함께 주면 `widthPx`를 따른다. 내용으로 크기를 고르고 배치하는 기준은 문서의 "화면 구성"에 있다.
+
+### 바뀐 것
+
+- `useConfirm`과 `ConfirmDialog`의 폭이 440px에서 400px(`size="small"`)로 줄었다.
+
 ## 0.22.0
 
 ### 새로 생긴 것
