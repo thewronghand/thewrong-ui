@@ -7,7 +7,8 @@ export const EASE = "cubic-bezier(0.4, 0, 0.2, 1)";
 export const time = (ms: number) => `calc(${ms}ms * var(--motion-scale))`;
 export const PRESS = `transition-duration: ${time(60)};`;
 export const transition = (properties: string[], ms = 150) => `transition: ${properties.map((property) => `${property} ${time(ms)} ${EASE}`).join(", ")};`;
-export const MOVE = transition(["transform", "box-shadow", "background-color", "border-color"]);
+export const FACE = ["box-shadow", "background-color", "border-color"];
+export const MOVE = transition(["transform", ...FACE]);
 
 /** 셋은 크게 풀고 왼쪽 아래만 각지게 둔 모서리. */
 export const LOOSE_CORNERS = "24px 24px 24px 4px";

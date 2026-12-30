@@ -1,9 +1,10 @@
 import { INK, SHADE } from "./colors";
-import { EASE, fan, FLAT, lift, MOVE, PRESS, raised, shade, time, transition, ui } from "./motion";
+import { EASE, FACE, fan, FLAT, lift, MOVE, PRESS, raised, shade, time, transition, ui } from "./motion";
 
 /** 올리면 왼쪽 위로 뜨고 누르면 바닥에 붙는 것, 고르면 내려앉는 것. */
 
 const IS_ON = `:not(:disabled, [aria-disabled="true"], [data-disabled], [data-pending], [data-loading])`;
+const RISING = transition(["--gum-lift", ...FACE]);
 const BUTTON = `${ui("button", "icon-button")}:is([data-appearance="filled"], [data-appearance="outlined"])${IS_ON}`;
 const BIG = `[data-ui="button"][data-variant="primary"][data-appearance="filled"][data-size="large"]${IS_ON}`;
 const CHIP = `[data-ui="chip"][data-selectable]${IS_ON}`;
@@ -14,12 +15,15 @@ const DIAL = (state: string) => `[role="menuitem"]${state}${IS_ON} > [data-ui="s
 const HELD = `:is([data-ui="file-input"][data-dragging]:not([data-disabled]), [data-ui="segmented-code-input-cell"][data-active][data-variant="box"])`;
 
 /**
- * 버튼이 떠나온 자리. 여기까지 버튼으로 두어야 오른쪽 아래 끝에서 커서를 놓쳐 떨거나, 누르다 클릭을 잃지 않는다. 1px은 선의 두께다.
- * 버튼과 같은 시간, 같은 곡선으로 움직여 늘 원래 자리의 끝까지만 덮는다. 모자라면 짧은 클릭을 잃고, 넘치면 스크롤바가 생긴다.
+ * 뜨는 높이는 `--gum-lift` 하나가 움직이고, 버튼의 자리와 아래의 덮는 자리를 모두 거기서 계산한다. 둘을 따로 전환하면
+ * 도중에 누르거나 다시 올릴 때 CSS가 한쪽의 시간만 줄여 어긋난다. 쉴 때는 `transform`을 두지 않으므로 돌아가는 것만 `transform`의 전환이 맡는다.
  */
-/** 시작 값이 누른 때의 값과 같으면 CSS가 되돌아가는 전환으로 보아 이쪽만 시간을 줄인다. 뜨는 도중에 누르면 버튼보다 먼저 줄어 빈틈이 생기므로 조금 다르게 둔다. */
-const span = (inset: string) => `inset: ${inset}; @starting-style { inset: -1.01px; }`;
-const reach = (inset: string, press = "") => `content: ""; position: absolute; z-index: -1; ${transition(["inset"])} ${press} ${span(inset)}`;
+const rise = (px: number, shadow = raised(px)) => `--gum-lift: ${px}px; transform: translate(calc(-1 * var(--gum-lift)), calc(-1 * var(--gum-lift))); ${shade(shadow)}`;
+/**
+ * 원래 자리와 다 떠오른 자리를 함께 덮어, 버튼이 어디에 있든 화면의 같은 넓이를 버튼으로 둔다. 모자라면 끝에서 커서를 놓쳐
+ * 떨거나 짧은 클릭을 잃고, 넘치면 스크롤바가 생긴다. 1px은 선의 두께다.
+ */
+const cover = (px: number) => `--gum-from: calc(var(--gum-lift) - ${px + 1}px); --gum-to: calc(-1px - var(--gum-lift)); content: ""; position: absolute; z-index: -1; inset: var(--gum-from) var(--gum-to) var(--gum-to) var(--gum-from);`;
 /** 칩은 안쪽 버튼이 눌리므로 버튼의 넓이를 칩에서 잰다. */
 const back = (state: string) => `${ALONE}${state}:theme::after, ${CHIP}${state}:theme > button[aria-pressed]::after`;
 
@@ -34,6 +38,7 @@ const thumb = (selector: string, body: string) => THUMBS.map((part) => `${select
 const SLIDER = `[data-ui="slider"]:enabled`;
 
 export const LIFT = `
+@property --gum-lift { syntax: "<length>"; inherits: true; initial-value: 0px; }
 ${thumb(`[data-ui="slider"]:theme`, "border-width: 1px;")}
 ${thumb(`[data-ui="range-slider"]:theme > input`, "border-width: 1px;")}
 ${ui("slider", "range-slider")}:theme { --gum-track-line: ${INK}; }
@@ -62,29 +67,29 @@ ${CHIP}:theme > button[aria-pressed]:last-child { margin-inline-end: -14px; padd
 ${BIG}:theme { ${shade(fan(0))} }
 
 @media (prefers-reduced-motion: no-preference) {
-${LIFTED}:theme, ${ui("speed-dial-action", "file-input", "segmented-code-input-cell")}:theme { ${MOVE} scale: 1; }
+${LIFTED}:theme, ${ui("file-input", "segmented-code-input-cell")}:theme { --gum-lift: 0px; ${transition(["--gum-lift", "transform", ...FACE])} scale: 1; }
+${ui("speed-dial-action")}:theme { ${MOVE} scale: 1; }
 [data-ui="card"][data-interactive]:theme { ${transition(["box-shadow", "background-color"])} }
 [data-ui="card"][data-interactive]:active:theme { ${PRESS} }
-${HELD}:theme { ${lift(4, raised(4, SHADE))} }
+${HELD}:theme { ${RISING} ${rise(4, raised(4, SHADE))} }
 /* 뜬 칸은 분홍 면과 그림자로 지금 자리를 알린다. 링까지 두르면 그림자가 가려진다. */
 [data-ui="segmented-code-input-cell"][data-active][data-variant="box"]:theme { --tw-ring-shadow: 0 0 #0000; --tw-ring-offset-shadow: 0 0 #0000; }
-[data-ui="file-input"][data-dragging]:theme::after { ${reach("0 -5px -5px 0")} }
+[data-ui="file-input"][data-dragging]:theme::after { ${cover(4)} }
 @media (hover: hover) {
-${LIFTED}:hover:theme { ${lift(4)} }
-${back(":hover")} { ${reach("0 -5px -5px 0")} }
-${LIFTED}:active:theme { ${FLAT} ${PRESS} }
-${back(":active")} { ${reach("-5px -1px -1px -5px", PRESS)} }
-${BIG}:hover:theme { ${lift(8, fan(8))} }
-${BIG}:hover:theme::after { ${span("0 -9px -9px 0")} }
-${BIG}:active:theme { ${lift(0, fan(0))} }
-${BIG}:active:theme::after { ${span("-9px -1px -1px -9px")} }
+${LIFTED}:hover:theme { ${RISING} ${rise(4)} }
+${back(":hover")} { ${cover(4)} }
+${LIFTED}:active:theme { ${RISING} ${rise(0)} ${PRESS} }
+${back(":active")} { ${cover(4)} }
+${BIG}:hover:theme { ${rise(8, fan(8))} }
+${BIG}:active:theme { ${rise(0, fan(0))} }
+${BIG}:is(:hover, :active):theme::after { ${cover(8)} }
 ${DIAL(":hover")}:theme { ${lift(4)} }
 ${DIAL(":active")}:theme { ${FLAT} ${PRESS} }
 }
 @media (hover: none) {
-${LIFTED}:active:theme { ${lift(4)} }
-${back(":active")} { ${reach("0 -5px -5px 0")} }
-${BIG}:active:theme { ${lift(4, fan(4))} }
+${LIFTED}:active:theme { ${RISING} ${rise(4)} }
+${back(":active")} { ${cover(4)} }
+${BIG}:active:theme { ${rise(4, fan(4))} }
 ${DIAL(":active")}:theme { ${lift(4)} }
 }
 ${thumb(`${SLIDER}:theme`, transition(["transform", "box-shadow"]))}

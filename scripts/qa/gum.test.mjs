@@ -86,28 +86,36 @@ it.each([["filled", "button"], ["outlined", "button"], ["big", "button"], ["icon
   }
 }));
 
-it.each(["filled", "big"])("뜨는 도중에 눌러도 %s 버튼과 원래 자리의 끝 사이에 빈틈이 없다", (name) => withPage(async (page) => {
+it.each(["filled", "big"])("%s 버튼은 움직이는 도중에 누르거나 다시 올려도 원래 자리의 끝까지 덮는다", (name) => withPage(async (page) => {
   // 짧은 틈이라 여섯 배로 늘려 장면마다 본다.
   await page.evaluate(() => document.documentElement.style.setProperty("--motion-scale", "6", "important"));
   const button = inCase(page, name, "button");
+  const { x, y, width, height } = await button.boundingBox();
   await button.evaluate((node) => {
-    window.gaps = [];
+    window.ends = [];
     const look = () => {
       const cover = getComputedStyle(node, "::after");
-      if (node.matches(":active") && cover.content !== "none") window.gaps.push(new DOMMatrix(getComputedStyle(node).transform).m41 - parseFloat(cover.right) - 1);
+      if (cover.content !== "none") window.ends.push(new DOMMatrix(getComputedStyle(node).transform).m41 - parseFloat(cover.right) - 1);
       requestAnimationFrame(look);
     };
     look();
   });
-  await button.hover();
+  const over = () => page.mouse.move(x + width / 2, y + height / 2);
+  await over();
   await page.waitForTimeout(350);
+  await page.mouse.move(2, 2);
+  await page.waitForTimeout(250);
+  await over();
+  await page.waitForTimeout(250);
   await page.mouse.down();
-  await page.waitForTimeout(450);
+  await page.waitForTimeout(150);
   await page.mouse.up();
-  const gaps = await page.evaluate(() => window.gaps);
-  expect(gaps.length).toBeGreaterThan(5);
-  // 장면 하나쯤 늦게 시작한 만큼은 봐준다. 어긋나면 0.7px을 넘는다.
-  expect(Math.min(...gaps)).toBeGreaterThan(-0.5);
+  await page.waitForTimeout(300);
+  const ends = await page.evaluate(() => window.ends);
+  expect(ends.length).toBeGreaterThan(20);
+  // 모자라면 클릭을 잃고, 넘치면 스크롤바가 생긴다.
+  expect(Math.min(...ends)).toBeGreaterThan(-0.05);
+  expect(Math.max(...ends)).toBeLessThan(0.05);
 }));
 
 describe("손잡이는 커서가 닿은 것만 뜬다", () => {
@@ -153,9 +161,11 @@ describe.each(["", "&dark"])("라벨이 선에 끼는 칸 (%s)", (mode) => {
     const [pink] = await page.evaluate(() => { const probe = document.body.appendChild(document.createElement("i")); probe.style.color = "var(--color-border-primary)"; const { color } = getComputedStyle(probe); probe.remove(); return [color.match(/\d+/g).map(Number)]; });
     const isPink = (color) => color.every((value, channel) => Math.abs(value - pink[channel]) < 40);
     const [area, text] = [await box.boundingBox(), await label.boundingBox()];
-    const count = async (clip) => { const shot = await shootClip(page, clip); return Array.from({ length: shot.width * shot.height }, (_, index) => pixel(shot, index)).filter(isPink).length; };
-    expect(await count({ x: Math.ceil(text.x) + 1, y: Math.ceil(text.y), width: Math.floor(text.width) - 3, height: Math.floor(text.height) - 1 })).toBe(0);
-    expect(await count({ x: Math.round(area.x + area.width) - 40, y: Math.round(area.y) - 4, width: 20, height: 5 })).toBeGreaterThan(40);
+    // 선만 본다. 빨간 글자의 가장자리는 칠하는 방식에 따라 분홍에 가까워진다.
+    await label.evaluate((node) => node.style.setProperty("color", "transparent", "important"));
+    const pinks = async (clip) => { const shot = await shootClip(page, clip); return Array.from({ length: shot.width * shot.height }, (_, index) => pixel(shot, index)).filter(isPink); };
+    expect(await pinks({ x: Math.ceil(text.x) + 1, y: Math.ceil(text.y), width: Math.floor(text.width) - 3, height: Math.floor(text.height) - 1 })).toEqual([]);
+    expect((await pinks({ x: Math.round(area.x + area.width) - 40, y: Math.round(area.y) - 4, width: 20, height: 5 })).length).toBeGreaterThan(40);
   }, { reducedMotion: "reduce" }, `?labels${mode}`));
 });
 
