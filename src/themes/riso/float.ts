@@ -7,7 +7,6 @@ import { alsoWatch } from "./scroll";
 const POP = any("select-panel", "menu", "popover", "picker-panel", "search-box-panel", "suggestion-panel");
 const COVERING = any("modal", "command-palette");
 const BLOOM = `:is(${POP}, ${COVERING})`;
-const CLOSING = ":is([data-closing], [inert])";
 /** 안의 내용. 스스로 움직이는 것은 그대로 둔다. */
 const INNER = ':not([class*="ui-motion-"], [class*="anima"])';
 /** 그 가운데 바로 안에 스크롤 영역이 있는 것. 막대의 자리도 함께 잰다. */
@@ -79,11 +78,6 @@ ${["shadow", "tag"].map((name) => `@keyframes riso-cast-${name} { 0% { border-im
 @keyframes riso-lead { 0% { ${bands(0, 0)} } 12%, 28% { ${bands(20, 48)} } 100% { ${RESTING} } }
 @keyframes riso-trail { 0% { ${RESTING} } 45%, 70% { ${bands(34, 76)} } 100% { ${bands(0, 0)} } }`;
 
-/**
- * 모달, 드로어, 시트, 팝오버는 `AnimatePresence`가 컴포넌트의 시간이 지나면 지운다. 닫는 움직임은 그보다 짧아야 끊기지 않는다.
- * CSS 애니메이션은 두 프레임쯤 늦게 시작하므로 그만큼 일찍 끝낸다. 나머지 떠 있는 것은 CSS가 끝나기를 기다려 지운다.
- */
-const leave = (time: number) => `max(0ms, calc(${time}ms * var(--riso-pace) - 32ms))`;
 const bloomIn = `riso-bloom ${t(340)} linear backwards`;
 const popIn = [bloomIn, `riso-cast-shadow ${t(220)} linear ${t(240)} backwards`];
 const innerIn = `riso-appear ${t(180)} ease-out ${t(200)} backwards`;
@@ -91,38 +85,34 @@ const innerOut = `riso-gone ${t(90)} forwards`;
 const popOut = [`riso-fade ${t(230)} ease-in forwards`, `riso-uncast ${t(130)} linear forwards`];
 
 export const FLOAT_MOTION = `
-/* 컴포넌트의 커지거나 흐려지는 움직임은 쓰지 않는다. */
-${BLOOM}:theme { opacity: 1 !important; scale: 1 !important; }
-${any("modal", "popover")}:theme { transform: none !important; }
-${ui("modal")}:theme { inset: 0; margin: auto; height: fit-content; }
+/* 컴포넌트는 가운데 자리를 제 크기의 절반만큼 옮겨 잡는다. 점이 번지지 않게 옮기지 않고 놓는다. */
+${ui("modal")}:theme { transform: none !important; inset: 0; margin: auto; height: fit-content; }
 ${COVERING}:theme { ${alsoWatch(bloomIn)} }
 ${POP}:theme { animation: ${popIn.join(", ")}; }
 /* 이 둘은 안쪽의 것이 스크롤한다. 나머지는 스스로 스크롤해 바깥에서 잰다. */
 ${any("select-panel", "popover")}:theme { ${alsoWatch(...popIn)} }
 ${BLOOM}:theme > ${INNER} { animation: ${innerIn}; }
 ${BLOOM}:theme > ${HOLDER} { ${alsoWatch(innerIn)} }
-${POP}${CLOSING}:theme { animation: ${popOut.join(", ")}; }
-${ui("select-panel")}[data-closing]:theme { ${alsoWatch(...popOut)} }
-${ui("modal")}${CLOSING}:theme { ${alsoWatch(`riso-fade ${leave(250)} ease-in forwards`)} }
-${ui("command-palette")}${CLOSING}:theme { ${alsoWatch(`riso-fade ${t(230)} ease-in forwards`)} }
-${ui("popover")}[data-closing]:theme { ${alsoWatch(`riso-fade ${leave(150)} ease-in forwards`, `riso-uncast ${leave(130)} linear forwards`)} }
-${BLOOM}${CLOSING}:theme > ${INNER} { animation: ${innerOut}; }
-${BLOOM}${CLOSING}:theme > ${HOLDER} { ${alsoWatch(innerOut)} }
+${POP}[data-closing]:theme { animation: ${popOut.join(", ")}; }
+${any("select-panel", "popover")}[data-closing]:theme { ${alsoWatch(...popOut)} }
+${ui("modal")}[data-closing]:theme { ${alsoWatch(`riso-fade ${t(250)} ease-in forwards`)} }
+${ui("command-palette")}[data-closing]:theme { ${alsoWatch(`riso-fade ${t(230)} ease-in forwards`)} }
+${BLOOM}[data-closing]:theme > ${INNER} { animation: ${innerOut}; }
+${BLOOM}[data-closing]:theme > ${HOLDER} { ${alsoWatch(innerOut)} }
 
 ${FACES}:theme::before, ${FACES}:theme::after { animation: riso-meet ${t(480)} cubic-bezier(.2,1.25,.4,1) backwards; }
-${ui("action-toast")}:theme { opacity: 1 !important; transform: none !important; }
-${ui("toast")}.ui-toast:theme { animation: none; }
+${ui("toast")}.ui-toast:theme, ${ui("action-toast")}:theme { animation: none; }
 ${TOAST}:theme > * { animation: riso-appear ${t(200)} ease-out ${t(200)} backwards; }
 :is(${TIPS}, ${SENT}):theme { animation: riso-reveal ${t(260)} ease-out backwards; }
 /* 판이 다 갈라질 때까지 지워지지 않게 붙들어 둔다. */
-${ui("toast")}[data-closing].ui-toast:theme { animation: riso-hold ${t(300)} forwards; }
+${ui("toast")}[data-closing].ui-toast:theme, ${ui("action-toast")}[data-closing]:theme { animation: riso-hold ${t(300)} forwards; }
 ${TOAST}[data-closing]:theme::before, ${TOAST}[data-closing]:theme::after { animation: riso-part ${t(280)} ease-in forwards; }
 ${TOAST}[data-closing]:theme > * { animation: riso-gone ${t(100)} forwards; }
 
 /* 들어올 때는 분홍과 보라 띠가 앞서고, 나갈 때는 종이가 먼저 빠지고 두 띠가 뒤따른다. 띠는 지워지기 전에 0이 된다. */
 ${SHEETS}:theme { animation: riso-lead ${t(720)} cubic-bezier(.3,0,.2,1) both; }
-${ui("drawer")}[inert]:theme { animation: riso-trail ${leave(380)} linear both; }
-${ui("bottom-sheet")}[inert]:theme { animation: riso-trail ${leave(400)} linear both; }
+${ui("drawer")}[data-closing]:theme { animation: riso-trail ${t(380)} linear both; }
+${ui("bottom-sheet")}[data-closing]:theme { animation: riso-trail ${t(400)} linear both; }
 
 ${ACTION}:theme::before { animation: riso-cast-round ${t(220)} linear ${t(120)} backwards; }
 ${LABEL}:theme::before { animation: riso-cast-tag ${t(220)} linear ${t(120)} backwards; }`;
@@ -130,8 +120,8 @@ ${LABEL}:theme::before { animation: riso-cast-tag ${t(220)} linear ${t(120)} bac
 /** 점이 돋는 동안에만 점을 그리는 층이 보인다. */
 export const FLOAT_INK_MOTION = `
 ${BLOOM}:theme::after, ${POP}:theme::before { animation: riso-shown ${t(340)} linear backwards; }
-${BLOOM}${CLOSING}:theme::after, ${POP}${CLOSING}:theme::before { visibility: visible; animation: none; }`;
-/** 점을 그리지 못하는 브라우저에서는 창이 옅어지며 여닫힌다. 투명도는 컴포넌트의 것을 끄느라 고정해 두었다. */
+${BLOOM}[data-closing]:theme::after, ${POP}[data-closing]:theme::before { visibility: visible; animation: none; }`;
+/** 점을 그리지 못하는 브라우저에서는 창이 옅어지며 여닫힌다. */
 export const FLOAT_PLAIN = `
 @keyframes riso-bloom { from { filter: opacity(0); } }
 @keyframes riso-fade { to { filter: opacity(0); } }`;
