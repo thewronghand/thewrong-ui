@@ -14,12 +14,16 @@ import { buildThemeCss, defineTheme } from "@/theme";
 import * as themes from "@/themes";
 
 /** 변경 기록의 "앱에서 바꿀 것"에 적은 대로 월 칸의 배경을 바꾼 앱의 테마. 상태의 일부만 적은 테마도 전과 같은 색이어야 한다. */
-const HOVER = { ":hover": { "--color-bg-subtle": "#fb7185", "--color-bg-muted": "#fb7185", "--color-primary": "#fb7185" } };
-const CURRENT = { "--color-bg-muted": "#fde047", "--color-primary": "#fde047" };
+const cover = (color: string) => ({ "--color-bg-subtle": color, "--color-bg-muted": color, "--color-primary": color });
+const fill = (color: string) => ({ backgroundColor: color, ...cover(color) });
+const image = (color: string) => ({ backgroundImage: `linear-gradient(${color}, ${color})`, ...cover("transparent") });
+const [HOVER, SELECTED, CURRENT, BETWEEN] = ["#fb7185", "#0f766e", "#fde047", "#ccfbf1"];
 const apps = [
-  defineTheme({ name: "app-all", components: { "picker-month": { base: HOVER, selected: { "--color-primary": "#0f766e" }, current: CURRENT, between: { "--color-bg-muted": "#ccfbf1" } } } }),
-  defineTheme({ name: "app-current", components: { "picker-month": { current: CURRENT } } }),
-  defineTheme({ name: "app-hover", components: { "picker-month": { base: HOVER } } }),
+  defineTheme({ name: "app-all", components: { "picker-month": { base: { ":hover": fill(HOVER) }, selected: fill(SELECTED), current: fill(CURRENT), between: fill(BETWEEN) } } }),
+  defineTheme({ name: "app-current", components: { "picker-month": { current: fill(CURRENT) } } }),
+  defineTheme({ name: "app-hover", components: { "picker-month": { base: { ":hover": fill(HOVER) } } } }),
+  defineTheme({ name: "app-base", components: { "picker-month": { base: fill("#e0f2fe"), selected: fill(SELECTED) } } }),
+  defineTheme({ name: "app-image", components: { "picker-month": { base: { ":hover": image(HOVER) }, selected: image(SELECTED), current: image(CURRENT), between: image(BETWEEN) } } }),
 ];
 
 const style = document.createElement("style");

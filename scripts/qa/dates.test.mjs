@@ -592,12 +592,16 @@ describe("넘긴 방향", () => {
 describe("월 칸의 배경을 바꾼 앱의 테마", () => {
   const [HOVER, SELECTED, CURRENT, BETWEEN] = [[0xfb, 0x71, 0x85], [0x0f, 0x76, 0x6e], [0xfd, 0xe0, 0x47], [0xcc, 0xfb, 0xf1]];
   const [PLAIN, FROM, INSIDE, THIS_MONTH] = ["2026년 6월", "2026년 10월", "2026년 11월", "2026년 12월"];
-  // [테마, 그대로 둔 칸의 색, 가리킨 칸의 색]
+  const BASE = [0xe0, 0xf2, 0xfe];
+  const all = [[[FROM, SELECTED], [INSIDE, BETWEEN], [THIS_MONTH, BETWEEN]], [[PLAIN, HOVER], [INSIDE, BETWEEN]], CURRENT];
+  // [테마, 그대로 둔 칸의 색, 가리킨 칸의 색, 기간 밖으로 나온 이번 달의 색]
   it.each([
-    ["app-all", [[FROM, SELECTED], [INSIDE, BETWEEN], [THIS_MONTH, BETWEEN]], [[PLAIN, HOVER], [INSIDE, BETWEEN]]],
-    ["app-current", [[THIS_MONTH, CURRENT]], []],
-    ["app-hover", [], [[PLAIN, HOVER], [FROM, HOVER], [INSIDE, HOVER], [THIS_MONTH, HOVER]]],
-  ])("%s: 적은 색이 화면에 보인다", (theme, still, hovered) =>
+    ["app-all", ...all],
+    ["app-image", ...all],
+    ["app-current", [[THIS_MONTH, CURRENT]], [], CURRENT],
+    ["app-hover", [], [[PLAIN, HOVER], [FROM, HOVER], [INSIDE, HOVER], [THIS_MONTH, HOVER]], null],
+    ["app-base", [[PLAIN, BASE], [FROM, SELECTED], [INSIDE, BASE], [THIS_MONTH, BASE]], [], BASE],
+  ])("%s: 적은 색이 화면에 보인다", (theme, still, hovered, alone) =>
     onPage(async (page) => {
       await setTheme(page, theme);
       /** 글자를 피해 칸의 왼쪽 가운데에 칠해진 색을 읽는다. */
@@ -612,10 +616,10 @@ describe("월 칸의 배경을 바꾼 앱의 테마", () => {
         await button(page, name).hover();
         await expect.poll(() => readColor(name), `${name} 가리킴`).toEqual(color);
       }
-      if (still.length === 0) return;
+      if (!alone) return;
       // 기간을 앞으로 옮겨 이번 달을 비운다.
       await button(page, "2026년 5월").click();
-      await expect.poll(() => readColor(THIS_MONTH), "기간 밖의 이번 달").toEqual(CURRENT);
+      await expect.poll(() => readColor(THIS_MONTH), "기간 밖의 이번 달").toEqual(alone);
     }));
 });
 

@@ -27,26 +27,25 @@
 
 ### 앱에서 바꿀 것
 
-`picker-month`에 배경을 적은 테마에 해당한다. 이제 그 위를 새 표시와 띠가 덮으므로, 배경 대신 그것들이 칠하는 색의 변수를 같은 자리에 적는다. 적었던 상태만 아래처럼 바꾸면 전과 같은 색이다. 고르거나 기간에 든 채 막힌 달만 다르다. 전에는 기본 테마의 색이었고, 이제 날짜처럼 적은 색이 흐리게 보인다.
+`picker-month`에 배경을 적은 테마에 해당한다. 이제 그 위를 새 표시와 띠가 덮는다. 적은 것은 그대로 두고, 배경을 적은 자리마다 표시와 띠가 칠하는 변수 셋을 함께 적는다. `base`, `:hover`, `selected`, `disabled` 등 어느 자리든 같다.
 
 ```ts
 // 전
 "picker-month": {
   base: { ":hover": { backgroundColor: "#fb7185" } },
   selected: { backgroundColor: "#0f766e" },
-  current: { backgroundColor: "#fde047" },
-  between: { backgroundColor: "#ccfbf1" },
 }
 // 후
+const cover = (color: string) => ({ "--color-bg-subtle": color, "--color-bg-muted": color, "--color-primary": color });
+
 "picker-month": {
-  base: { ":hover": { "--color-bg-subtle": "#fb7185", "--color-bg-muted": "#fb7185", "--color-primary": "#fb7185" } },
-  selected: { "--color-primary": "#0f766e" },
-  current: { "--color-bg-muted": "#fde047", "--color-primary": "#fde047" },
-  between: { "--color-bg-muted": "#ccfbf1" },
+  base: { ":hover": { backgroundColor: "#fb7185", ...cover("#fb7185") } },
+  selected: { backgroundColor: "#0f766e", ...cover("#0f766e") },
 }
 ```
 
-배경 그림과 안쪽 그림자는 변수로 옮길 수 없다. 고른 달과 이번 달의 것은 `picker-month-marker`에, 기간의 것은 `picker-month-band`에 적는다. 기간 안의 이번 달은 띠가 칠하므로 표시에 `current`가 붙지 않는다.
+- 불투명한 색은 같은 색을 적는다. 고르거나 기간에 든 채 막힌 달만 전과 다르다. `disabled`에 배경을 적지 않았으면 전에는 기본 테마의 색이었고, 이제 날짜처럼 적은 색이 흐리게 보인다.
+- 반투명한 색, 배경 그림, 안쪽 그림자는 `cover("transparent")`를 적는다. 그림이나 그림자만 적고 배경색은 기본 테마의 것을 쓰던 자리에는 배경색도 적는다. 고르거나 기간에 든 채 막힌 달은 바탕이 비므로, 보여야 하면 `disabled`에 배경을 적는다.
 
 ## 0.22.0
 
