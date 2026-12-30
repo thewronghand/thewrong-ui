@@ -647,6 +647,22 @@ describe("기간의 시작과 끝", () => {
       expect(await readEnds(page)).toEqual(["picker-month 5월 start end"]);
     }));
 
+  it("띠가 기간 안의 순서와 길이를 알리고, 줄과 달과 해가 바뀌어도 이어서 센다", () =>
+    onPage(async (page) => {
+      /** 격자마다 띠의 "순서/길이". 앞뒤 달의 날은 뺀다. */
+      const readOrder = () => dialog(page).locator('[data-ui="picker-grid"]').evaluateAll((grids) =>
+        grids.map((grid) => [...grid.querySelectorAll(':not([data-outside]) > [data-ui$="-band"]')].map((band) => `${band.style.getPropertyValue("--band-index")}/${band.style.getPropertyValue("--band-count")}`)));
+      const count = (from, to, total) => Array.from({ length: to - from }, (_, index) => `${from + index}/${total}`);
+      await open(page, "기간");
+      await button(page, "2026년 12월 24일 목요일").click();
+      await button(page, "2027년 1월 5일 화요일").click();
+      expect(await readOrder()).toEqual([count(0, 8, 13), count(8, 13, 13)]);
+      await page.keyboard.press("Escape");
+      await closed(page);
+      await open(page, "월 기간");
+      expect(await readOrder()).toEqual([count(0, 3, 5), count(3, 5, 5)]);
+    }));
+
   it("하나만 고르는 피커에는 붙지 않는다", () =>
     onPage(async (page) => {
       for (const name of ["하루", "월"]) {

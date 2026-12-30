@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type ReactNode } from "react";
 
 import { ChevronDown, ChevronLeft, ChevronRight } from "@/components/_shared/icons";
 import { slot } from "@/components/_shared/slot";
@@ -29,6 +29,9 @@ export function useCellFocus() {
     focusCell: () => setRequest((count) => count + 1),
   };
 }
+
+/** 기간의 띠가 테마에 알리는 자리. index는 0부터 세는 기간 안의 순서, last는 끝나는 칸의 순서. */
+export const bandOrder = (index: number, last: number) => ({ "--band-index": index, "--band-count": last + 1 }) as CSSProperties;
 
 /** 달이나 해를 넘긴 방향. 넘긴 적이 없으면 없다. */
 export type Turn = "next" | "previous" | undefined;

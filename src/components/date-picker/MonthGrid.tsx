@@ -4,7 +4,7 @@ import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 import { useMessages } from "@/locale/context";
 import { clampMonth, compareMonths, isMonthDisabled, moveMonth, toMonthValue, type MonthLimits, type MonthValue } from "./month-value";
-import { PanelHeader, useCellFocus, type Turn } from "./picker-parts";
+import { bandOrder, PanelHeader, useCellFocus, type Turn } from "./picker-parts";
 
 const ROWS = [0, 1, 2].map((row) => [1, 2, 3, 4].map((column) => row * 4 + column));
 
@@ -93,7 +93,7 @@ export function MonthGrid({ yearCount = 1, from, to = null, min, max, onSelect, 
                   const isRange = Boolean(from && to);
                   const isBetween = Boolean(from && to && compareMonths(current, from) > 0 && compareMonths(current, to) < 0);
                   const ends = { start: isRange && isFrom, end: isRange && isTo };
-                  const hasBand = isBetween || (isRange && isFrom !== isTo);
+                  const band = from && to && (isBetween || isFrom !== isTo) ? bandOrder(compareMonths(current, from), compareMonths(to, from)) : null;
                   const isCurrent = compareMonths(current, today) === 0;
                   const isDisabled = isMonthDisabled(current, limits);
                   const isTabStop = compareMonths(current, focused) === 0;
@@ -135,9 +135,10 @@ export function MonthGrid({ yearCount = 1, from, to = null, min, max, onSelect, 
                         )}
                       >
                         {/* 칸이 서로 떨어져 있어 띠가 이어져 보이지 않는다. 양 끝에서는 칠하지 않고 자리만 두어, 이어 그리는 테마가 쓰게 한다. */}
-                        {hasBand && (
+                        {band && (
                           <span
                             {...slot("picker-month-band", ends)}
+                            style={band}
                             aria-hidden
                             className={cn("absolute inset-0 rounded-[inherit]", isBetween && "bg-[color:var(--picker-month-inner,var(--color-bg-muted))] forced-colors:border-2 forced-colors:border-[Highlight]")}
                           />
