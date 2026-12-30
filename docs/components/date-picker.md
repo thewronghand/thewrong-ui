@@ -90,9 +90,10 @@ import { DateRangePicker, DatePicker, DatePickerBody, MonthPicker } from "@thewr
 
 | 이름 | 조건 |
 |---|---|
-| `picker-panel` |  |
+| `picker-panel` | `side:top \| right \| bottom \| left` |
 | `picker-navigation` |  |
 | `picker-day` | `selected`, `outside`, `between`, `current`, `disabled` |
+| `picker-day-band` |  |
 | `picker-day-marker` | `selected` |
 | `picker-month` | `selected`, `current`, `between`, `disabled` |
 

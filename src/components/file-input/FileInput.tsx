@@ -8,7 +8,7 @@ import { useListMotion } from "@/components/_shared/use-list-motion";
 import { cn } from "@/lib/utils";
 import { useMessages } from "@/locale/context";
 
-import { formatFileSize, splitFiles, type FileRejection } from "./file-utils";
+import { formatFileSize, splitFiles, withKeys, type FileRejection } from "./file-utils";
 
 export interface FileInputProps
   extends Omit<ComponentPropsWithoutRef<"input">, "value" | "defaultValue" | "onChange" | "type" | "size"> {
@@ -76,7 +76,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
     const [files, setFiles] = useControllable(value, defaultValue, onValueChange);
     const [isDragging, setIsDragging] = useState(false);
     const listRef = useRef<HTMLUListElement>(null);
-    useListMotion(listRef);
+    useListMotion(listRef, hasFileList);
     const inputRef = useRef<HTMLInputElement | null>(null);
     const { helpId, controlProps } = useFieldControl({
       ...props,
@@ -160,9 +160,9 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
         </label>
         {hasFileList && files.length > 0 && (
           <ul ref={listRef} aria-label={messages.chosenFiles} className="flex flex-col gap-1">
-            {files.map((file, index) => (
+            {withKeys(files).map(({ file, key }, index) => (
               <li
-                key={`${file.name}-${file.size}-${file.lastModified}-${index}`}
+                key={key}
                 {...slot("file-input-item")}
                 className="flex items-center gap-2 rounded-control-medium border border-border-subtle bg-bg-surface py-1.5 pr-1.5 pl-3 text-sm text-fg-default"
               >

@@ -183,7 +183,7 @@ function Chat() {
       <Button onClick={() => setLines([...lines, "새로 온 것"])}>받기</Button>
       <Button onClick={() => { setLines((now) => [...now, "나", "답"]); setTimeout(() => setLines((now) => [...now, "덧붙임"]), 150); }}>주고받기</Button>
       <Button onClick={() => setLines(["예전 것", ...lines])}>이전 대화</Button>
-      <ChatMessageList>{lines.map((line) => <ChatMessage key={line}>{line}</ChatMessage>)}</ChatMessageList>
+      <ChatMessageList>{lines.map((line) => <ChatMessage key={line}>{line === "새로 온 것" ? <div className="ui-scrollbar" style={{ height: 20, overflow: "auto" }}><div style={{ height: 60 }}>{line}</div></div> : line}</ChatMessage>)}</ChatMessageList>
     </div>
   );
 }

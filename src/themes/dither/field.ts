@@ -10,9 +10,8 @@ const LINE = fillLayers("var(--dither-w)", "var(--dither-tone)", 1, "100%");
 const HEAD_ROWS = 3;
 
 const MARKER = ui("stepper-marker");
-/** 가로 단계를 잇는 선에는 이름표가 없다. */
-const RAIL = `${ui("stepper-step")}[data-orientation="horizontal"]:theme > span:last-child`;
-const DONE = `${ui("stepper-step")}[data-orientation="horizontal"][data-status="completed"]:theme > span:last-child`;
+const RAIL = `${ui("stepper-connector")}[data-orientation="horizontal"]:theme`;
+const DONE = `${ui("stepper-connector")}[data-orientation="horizontal"][data-status="completed"]:theme`;
 const RAIL_FILL = fillLayers("var(--dither-w)", "var(--color-primary-indicator)", 1);
 const DOT = ui("carousel-indicator");
 const full = (fill: string) => `round(up, calc(${fill} * (100% + ${cells(5)})), ${cells(1)})`;

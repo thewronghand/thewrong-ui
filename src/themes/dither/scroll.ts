@@ -8,7 +8,6 @@ import { cells, TRACE } from "./motion";
 
 /** 흩어지는 끝의 길이(칸). */
 const TAIL = 5;
-const { body: BODY } = TRACE;
 
 const THUMB = "::-webkit-scrollbar-thumb";
 const RATE = "1000 * (var(--dither-scroll-y) - var(--dither-trail-y))";
@@ -24,16 +23,10 @@ const TIPS = LIMITS.map((limit, cell) => {
   return `linear-gradient(rgb(from var(--dither-bar) r g b / calc(alpha * clamp(0, round(var(--dither-fill-up) * 1.8 + ${start}, 0.33), 1))) 0 0) ${(cell % 2) * 100}% calc(100% * var(--dither-up) + ${cells(row)} * (1 - 2 * var(--dither-up))) / 50% calc(${cells(1)} * var(--dither-loose)) no-repeat`;
 });
 
-const thumbs = (state = "") => [TRACE.boxes(), BODY].map((box) => `${box}${THUMB}:vertical${state}`).join(", ");
+const thumbs = (state = "") => [TRACE.boxes(), TRACE.body].map((box) => `${box}${THUMB}:vertical${state}`).join(", ");
 
 export const SCROLL_MOTION = `
-@supports (animation-timeline: scroll()) and (width: calc(1px * log(2, 2))) {
-  ${BODY} { scrollbar-color: auto; }
-  ${BODY}::-webkit-scrollbar { width: var(--scrollbar-size); height: var(--scrollbar-size); }
-  ${BODY}::-webkit-scrollbar-track { background: var(--scrollbar-track, transparent); }
-  ${BODY}::-webkit-scrollbar-corner { background: transparent; }
-  ${BODY}${THUMB} { background: var(--scrollbar-thumb, var(--color-icon-secondary)); }
-  ${BODY}${THUMB}:horizontal { min-width: 24px; }${TRACE.rules}
+@supports (animation-timeline: scroll()) and (width: calc(1px * log(2, 2))) {${TRACE.page}${TRACE.rules}
   ${thumbs()} {
     --dither-scroll-y: inherit; --dither-trail-y: inherit; --dither-bar: var(--scrollbar-thumb, var(--color-icon-secondary));
     --dither-fill-up: ${FILL}; --dither-up: ${UP}; --dither-loose: round(up, 1 - var(--dither-fill-up), 1);

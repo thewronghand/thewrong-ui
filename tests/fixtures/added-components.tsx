@@ -80,6 +80,7 @@ function PaletteCase({ log }: { log: Log }) {
 
 function InputCase({ log }: { log: Log }) {
   const [range, setRange] = useState<[number, number]>([20, 60]);
+  const [hasFileList, setHasFileList] = useState(true);
   const [quantity, setQuantity] = useState<number | null>(1);
   return (
     <form
@@ -95,7 +96,8 @@ function InputCase({ log }: { log: Log }) {
       </Field>
       <TagInput aria-label="키워드" name="tag" maxTags={3} onReject={(rejected) => log("거절 " + rejected.join())} />
       <NumberInput aria-label="수량" min={0} max={3} value={quantity} onValueChange={setQuantity} />
-      <FileInput aria-label="첨부" name="file" multiple accept="image/*" onReject={(rejections) => log("거절 " + rejections.map((item) => item.reason).join())} />
+      <button type="button" onClick={() => setHasFileList(!hasFileList)}>파일 목록 접기</button>
+      <FileInput hasFileList={hasFileList} aria-label="첨부" name="file" multiple accept="image/*" onReject={(rejections) => log("거절 " + rejections.map((item) => item.reason).join())} />
       <div style={{ width: 416 }}>
         <RangeSlider aria-label="가격" value={range} onValueChange={setRange} onValueCommit={(value) => log("확정 " + value.join())} />
       </div>

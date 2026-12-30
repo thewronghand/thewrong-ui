@@ -5,10 +5,20 @@
 ### 새로 생긴 것
 
 - `Modal`, `StandardModal`, `ResponsiveOverlay`에 `size`가 있다. `small` 400px, `medium` 480px, `large` 640px, `xlarge` 960px이고, 지정하지 않으면 전처럼 내용의 폭에 맞춘다. `widthPx`를 함께 주면 `widthPx`를 따른다. 내용으로 크기를 고르고 배치하는 기준은 문서의 "화면 구성"에 있다.
+- 이름표 `stepper-connector`(단계를 잇는 선)와 `picker-day-band`(기간의 띠). 테마가 자식의 순서로 찾지 않아도 된다.
+- 쓰는 동안 `TagInput`에 더한 `chip`과 `FileInput`에 고른 `file-input-item`에도 `new` 상태가 붙는다. 처음부터 있던 것에는 붙지 않는다.
+- `picker-panel`, `suggestion-panel`, `search-box-panel`이 `Menu`처럼 실제로 뜬 쪽을 `side`로 알린다.
 
 ### 바뀐 것
 
 - `useConfirm`과 `ConfirmDialog`의 폭이 440px에서 400px(`size="small"`)로 줄었다.
+
+### 고친 것
+
+- 자리가 없어 위나 옆으로 열리는 날짜 창과 `SearchBox`의 선택 목록, 위로 열리는 추천 목록이 `jelly`와 `dither`에서 늘 위에서부터 열리던 것을 고쳤다. 이제 연 칸에 붙은 쪽에서 열린다. 추천 목록은 다른 테마에서도 같다.
+- `FileInput`에 처음 고른 파일만 나타나는 움직임 없이 뜨던 것을 고쳤다. 앞의 파일을 지우면 뒤의 파일이 새로 온 것처럼 다시 나타나던 것도 고쳐, 이제 `TagInput`처럼 미끄러져 자리를 채운다.
+- 화면이 뜨고 0.7초 안에 더한 태그와 파일이 `jelly`와 `dither`에서, 메시지가 `jelly`에서 움직임 없이 뜨던 것을 고쳤다.
+- `riso`의 `Tooltip`과 `InfoTooltip`이 닫힐 때 바로 사라지던 것을 고쳤다. 토스트처럼 두 판이 짧게 갈라지며 사라진다.
 
 ## 0.22.0
 

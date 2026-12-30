@@ -14,6 +14,7 @@ import {
 import { cloneElement, useContext, useRef, useState, version, type HTMLProps, type ReactElement, type ReactNode, type Ref, type RefObject } from "react";
 
 import { FloatingPortal } from "@/components/_shared/floating-portal";
+import { sideOf, useUntilPlaced } from "@/components/_shared/side";
 import { slot } from "@/components/_shared/slot";
 import { useReturnFocus } from "@/components/_shared/use-return-focus";
 import { BottomSheet } from "@/components/bottom-sheet";
@@ -95,6 +96,7 @@ export function Picker({ children, disabled = false, disableMobileSheet, title, 
   ]);
   const triggerRef = useMergeRefs([refs.setReference, getRef(trigger)]);
 
+  const untilPlaced = useUntilPlaced(context);
   const returnFocus = useReturnFocus(context);
   const close = () => setIsRequested(false);
   const apply = (report: () => void) => {
@@ -121,7 +123,8 @@ export function Picker({ children, disabled = false, disableMobileSheet, title, 
           <FloatingPortal>
             <FloatingFocusManager context={context} modal={false} initialFocus={movesFocus ? initialFocusRef : -1} returnFocus={returnFocus.target}>
               <div
-                {...slot("picker-panel")}
+                {...slot("picker-panel", { side: sideOf(context.placement) })}
+                {...untilPlaced}
                 ref={refs.setFloating}
                 style={floatingStyles}
                 {...getFloatingProps()}

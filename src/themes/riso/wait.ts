@@ -6,8 +6,7 @@ const SPINNER = ui("spinner");
 const PROGRESS = ui("progress");
 const BAR = `${PROGRESS}:not([data-indeterminate]) > ${ui("progress-bar")}`;
 const MARKER = ui("stepper-marker");
-/** 가로 단계를 잇는 선에는 이름표가 없다. */
-const rail = (state = "") => `${ui("stepper-step")}[data-orientation="horizontal"]${state}:theme > span:last-child`;
+const rail = (state = "") => `${ui("stepper-connector")}[data-orientation="horizontal"]${state}:theme`;
 const SKELETON = ui("skeleton");
 const TYPING = `:is(${ui("chat-typing")}, ${ui("chat-bubble")}:not([data-side="sent"])) ${ui("typing-dots")}`;
 const OVERLAY = ui("loading-overlay");

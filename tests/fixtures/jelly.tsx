@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
+import { Autocomplete } from "@/components/autocomplete";
 import { showActionToast } from "@/components/action-toast";
 import { Button } from "@/components/button";
 import { Carousel } from "@/components/carousel";
@@ -90,6 +91,7 @@ function App() {
       <section style={{ width: 600, paddingLeft: 200 }}>
         <DateInput aria-label="날짜" value="2026-12-24" onValueChange={() => {}} />
         <SearchBox fields={[{ key: "kind", label: "종류", type: "select", options: PAIR }]} values={{ kind: "a" }} onSearch={() => {}} />
+        <Autocomplete aria-label="도시" options={["서울", "부산", "울산"]} />
         <InfoTooltip content="따로 저장하지 않아요" aria-label="도움말" />
       </section>
       <section style={{ width: 600, height: 200 }}>

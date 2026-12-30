@@ -8,7 +8,6 @@ import { scrollTrace } from "@/themes/scroll-trace";
 
 const TRACE = scrollTrace("riso", { axes: ["y"], mostChildren: 40, lag: "520ms cubic-bezier(0.3, 0.3, 0.3, 1)" });
 export const { alsoWatch, properties: SCROLL_PROPERTIES, keyframes: SCROLL_KEYFRAMES } = TRACE;
-const { body: BODY } = TRACE;
 
 const THUMB = "::-webkit-scrollbar-thumb";
 const RATE = "1000 * (var(--riso-scroll-y) - var(--riso-trail-y))";
@@ -16,16 +15,10 @@ const RATE = "1000 * (var(--riso-scroll-y) - var(--riso-trail-y))";
 const GAP = `calc(18px * clamp(0, log(max(1, 2 * (${RATE}), -2 * (${RATE})), 2), 6) / 6)`;
 const DOWN = `clamp(0, (${RATE}) * 9999, 1)`;
 const end = (pinkShare: string) => `color-mix(in srgb, var(--riso-pink) calc(100% * ${pinkShare}), var(--riso-blue))`;
-const thumbs = [TRACE.boxes(), BODY].map((box) => `${box}${THUMB}:vertical`).join(", ");
+const thumbs = [TRACE.boxes(), TRACE.body].map((box) => `${box}${THUMB}:vertical`).join(", ");
 
 export const SCROLL_MOTION = `
-@supports (animation-timeline: scroll()) and (width: calc(1px * log(2, 2))) {
-  ${BODY} { scrollbar-color: auto; }
-  ${BODY}::-webkit-scrollbar { width: var(--scrollbar-size); height: var(--scrollbar-size); }
-  ${BODY}::-webkit-scrollbar-track { background: var(--scrollbar-track, transparent); }
-  ${BODY}::-webkit-scrollbar-corner { background: transparent; }
-  ${BODY}${THUMB} { background: var(--scrollbar-thumb); }
-  ${BODY}${THUMB}:horizontal { min-width: 24px; }${TRACE.rules}
+@supports (animation-timeline: scroll()) and (width: calc(1px * log(2, 2))) {${TRACE.page}${TRACE.rules}
   ${thumbs} {
     --riso-scroll-y: inherit; --riso-trail-y: inherit; --riso-gap: ${GAP}; --riso-down: ${DOWN};
     background: linear-gradient(${end("(1 - var(--riso-down))")} var(--riso-gap), var(--scrollbar-thumb) 0 calc(100% - var(--riso-gap)), ${end("var(--riso-down)")} 0);

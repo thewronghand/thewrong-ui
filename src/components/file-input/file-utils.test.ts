@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatFileSize, matchesAccept, splitFiles } from "./file-utils";
+import { formatFileSize, matchesAccept, splitFiles, withKeys } from "./file-utils";
 
 const file = (name: string, type: string, size = 1) => new File(["x".repeat(size)], name, { type });
 
@@ -21,6 +21,15 @@ describe("splitFiles", () => {
     const { accepted, rejected } = splitFiles(files, 1, { accept: "image/*", maxSize: 10, maxFiles: 2 });
     expect(accepted.map((item) => item.name)).toEqual(["b.png"]);
     expect(rejected.map((item) => [item.file.name, item.reason])).toEqual([["a.txt", "type"], ["큰.png", "size"], ["c.png", "count"]]);
+  });
+});
+
+describe("withKeys", () => {
+  it("앞의 파일을 지워도 뒤의 key는 그대로이고, 같은 파일을 두 번 골라도 겹치지 않는다", () => {
+    const [first, second] = [new File(["1"], "a.png", { lastModified: 1 }), new File(["2"], "b.png", { lastModified: 1 })];
+    const keys = withKeys([first, second, second]).map(({ key }) => key);
+    expect(new Set(keys).size).toBe(3);
+    expect(withKeys([second, second]).map(({ key }) => key)).toEqual(keys.slice(1));
   });
 });
 
