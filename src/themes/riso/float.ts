@@ -31,6 +31,8 @@ export const cast = (name: string, corner: number) => `border-image: var(--riso-
 export const FLOAT = `
 ${BLOOM}:theme { isolation: isolate; border: 1.5px solid transparent; outline: 1.5px solid var(--riso-blue); outline-offset: -1.5px; border-radius: 0; box-shadow: none; background: var(--color-bg-surface); --color-bg-subtle: color-mix(in srgb, var(--riso-pale) 60%, var(--color-bg-surface)); --color-primary-subtle: transparent; }
 ${POP}:theme { ${cast("shadow", 64)} }
+/* 반 픽셀에 걸치면 점이 번지므로 가운데 자리를 정수로 맞춘다. inset: 0과 margin: auto로 놓으면 폭을 적지 않은 모달이 화면 끝까지 늘어난다. */
+${ui("modal")}:theme { top: round(down, 50%, 1px); left: round(down, 50%, 1px); transform: translate(round(-50%, 1px), round(-50%, 1px)) !important; }
 ${ui("popover")}:theme { ${HOLD} }
 
 /* 파랑과 분홍이 양쪽에서 와서 겹친 곳에 글이 뜬다. 판은 두고 안의 색면만 옮긴다. 판이 넉넉해지는 것은 움직이는 동안뿐이다. 늘 넉넉하면 안 보이는 자리까지 가로로 스크롤된다. */
@@ -86,8 +88,6 @@ const innerOut = `riso-gone ${t(90)} forwards`;
 const popOut = [`riso-fade ${t(230)} ease-in forwards`, `riso-uncast ${t(130)} linear forwards`];
 
 export const FLOAT_MOTION = `
-/* 컴포넌트는 가운데 자리를 제 크기의 절반만큼 옮겨 잡는다. 점이 번지지 않게 옮기지 않고 놓는다. */
-${ui("modal")}:theme { transform: none !important; inset: 0; margin: auto; height: fit-content; }
 ${COVERING}:theme { ${alsoWatch(bloomIn)} }
 ${POP}:theme { animation: ${popIn.join(", ")}; }
 /* 이 둘은 안쪽의 것이 스크롤한다. 나머지는 스스로 스크롤해 바깥에서 잰다. */
