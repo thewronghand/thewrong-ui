@@ -12,10 +12,14 @@ body {
   background: var(--color-bg-page);
 }
 
-/* 스크롤바의 폭은 테마마다 다르다. 그만큼 여백을 줄여, 테마를 바꿔도 머리글의 오른쪽 끝이 밀리지 않게 한다. */
+/* 스크롤바의 폭은 테마마다 다르다. 8px을 넘는 만큼 여백을 줄여, 테마를 바꿔도 머리글의 오른쪽 끝이 밀리지 않게 한다. */
+.site-header {
+  --gutter: 1rem;
+  padding-inline: var(--gutter) min(var(--gutter), var(--gutter) + 0.5rem - (100vw - 100%));
+}
 @media (min-width: 48rem) {
   .site-header {
-    padding-right: calc(2rem - (100vw - 100%));
+    --gutter: 1.5rem;
   }
 }
 /* 얌전한 테마와 화려한 테마 사이의 세로선. 고대비 모드에서도 보이게 배경이 아니라 테두리로 그린다. */
