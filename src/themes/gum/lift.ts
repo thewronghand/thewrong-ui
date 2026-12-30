@@ -90,7 +90,8 @@ ${thumb(`${RANGE}:not([data-dragging]):theme > input:hover`, `transform: transla
 ${BOXES}:theme, [data-ui="radio-indicator"]:theme { ${transition(["transform", "box-shadow"])} }
 @media (hover: hover) { ${LABEL_HOVER(ui("checkbox", "checkbox-group-box"))}:theme, ${LABEL_HOVER(`[data-ui="radio"]`)}:theme [data-ui="radio-indicator"] { ${lift(2)} } }
 ${JUST_CHOSEN} + ${BOXES}:theme, input:checked + [data-ui="radio"]:theme [data-ui="radio-indicator"] { animation: gum-land ${time(150)} ${EASE}; }
-[data-ui="chat-message"]:last-child [data-ui="chat-bubble"]:not([data-plain]):theme { animation: gum-drop ${time(260)} ${EASE}; }
+/* data-new는 0.2초 뒤에 떨어진다. */
+[data-ui="chat-message"][data-new] [data-ui="chat-bubble"]:not([data-plain]):theme { animation: gum-drop ${time(180)} ${EASE}; }
 }
 
 /* 움직임을 줄인 화면에서는 뜨지 않고 바탕색으로 알린다. */

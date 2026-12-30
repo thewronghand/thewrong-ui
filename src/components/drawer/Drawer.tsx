@@ -24,8 +24,8 @@ const DRAWER_FORM: OverlayForm = {
   bodyClassName: "ui-scrollbar overflow-x-auto",
   style: (widthPx) => ({ width: widthPx, maxWidth: "100vw" }),
   hidden: { x: "100%" },
-  transitions: ({ move, seconds, spring }) => ({
-    backdrop: move({ duration: seconds(0.2) }),
+  transitions: ({ move, cssMove, spring }) => ({
+    backdrop: cssMove(0.2),
     enter: move(spring(30, 280)),
     exit: move(spring(30, 280)),
   }),

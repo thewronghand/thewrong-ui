@@ -36,7 +36,7 @@ import {
   SLOT_GAP_CLASS,
   SLOT_ICON_SIZE_CLASS,
 } from "@/components/_shared/form-size-tokens";
-import { openerPosition, sideOf } from "@/components/_shared/side";
+import { openerPosition, sideOf, useUntilPlaced } from "@/components/_shared/side";
 import { slot } from "@/components/_shared/slot";
 import { Splash } from "@/components/_shared/splash";
 import { useEarlyArrowFocus } from "@/components/_shared/use-early-arrow-focus";
@@ -412,6 +412,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
 
   const presence = usePresence(isOpen);
   const setPanel = useMergeRefs([refs.setFloating, presence.ref]);
+  const untilPlaced = useUntilPlaced(context);
   const keepContent = useLastOpenContent(isOpen);
   const glideRef = useGlide("y", () => {
     const option = activeIndex === null ? undefined : filteredOptions[activeIndex];
@@ -958,6 +959,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
           >
             <div
               {...slot("select-panel", { side: sideOf(context.placement) })}
+              {...untilPlaced}
               ref={setPanel}
               style={floatingStyles}
               // 닫히는 패널은 여는 칸과 이어진 목록이 아니다.

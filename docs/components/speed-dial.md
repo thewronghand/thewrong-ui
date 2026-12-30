@@ -46,6 +46,7 @@ import { SpeedDial } from "@thewrong/ui/speed-dial";
 | `speed-dial` |  |
 | `speed-dial-trigger` | `open` |
 | `speed-dial-action` |  |
+| `speed-dial-label` |  |
 
 ## 타입
 

@@ -21,11 +21,10 @@ import {
   useMergeRefs,
   useRole,
 } from "@floating-ui/react";
-import { motion, AnimatePresence, useIsPresent } from "motion/react";
 
 import { FloatingPortal } from "@/components/_shared/floating-portal";
-import { useThemedMotion } from "@/components/_shared/themed-motion";
-import { openerPosition, sideOf } from "@/components/_shared/side";
+import { useLastOpenContent, usePresence } from "@/components/_shared/use-presence";
+import { openerPosition, sideOf, useUntilPlaced } from "@/components/_shared/side";
 import { slot } from "@/components/_shared/slot";
 import { Splash } from "@/components/_shared/splash";
 import { Button } from "@/components/button";
@@ -83,33 +82,6 @@ export interface PopoverProps {
    * `cn`(tailwind-merge)으로 병합된다. 위치를 잡는 바깥 wrapper(floating-ui 제어)에는 적용 안 됨.
    */
   className?: string;
-}
-
-interface PopoverCardProps {
-  side: ReturnType<typeof sideOf>;
-  className?: string;
-  children: ReactNode;
-}
-
-/** 보이는 상자. 닫히는 동안에는 `AnimatePresence`가 바깥을 다시 그리지 않으므로 닫히는 중인지를 여기서 읽는다. */
-function PopoverCard({ side, className, children }: PopoverCardProps) {
-  const isPresent = useIsPresent();
-  const { seconds } = useThemedMotion();
-  return (
-    <motion.div
-      {...slot("popover", { side, closing: !isPresent })}
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.95 }}
-      transition={{ duration: seconds(0.15) }}
-      className={cn(
-        "bg-bg-surface text-fg-default rounded-surface shadow-tooltip border border-border-subtle p-4 min-w-60 max-w-[320px]",
-        className,
-      )}
-    >
-      {children}
-    </motion.div>
-  );
 }
 
 /**
@@ -173,6 +145,10 @@ export function Popover({
     role,
   ]);
 
+  const presence = usePresence(isOpen);
+  const keepContent = useLastOpenContent(isOpen);
+  const untilPlaced = useUntilPlaced(context);
+
   const close = () => handleOpenChange(false);
 
   const triggerElement =
@@ -209,24 +185,23 @@ export function Popover({
     <>
       {renderTrigger()}
       <FloatingPortal>
-        <AnimatePresence>
-          {isOpen && (
-            // 바깥 div: floating-ui가 위치(position/transform) 담당.
-            // 안쪽 motion.div: scale/opacity 애니메이션 담당.
-            // 한 요소에 둘을 합치면 motion이 floating-ui의 transform을 덮어써 위치가 (0,0)으로 깨진다.
+        {presence.isMounted && (
+          // 바깥 div는 floating-ui가 자리를 잡고, 안쪽 div가 여닫히며 움직인다.
+          <div ref={refs.setFloating} style={floatingStyles} {...getFloatingProps()} className="z-floating">
+            <Splash of="popover" side={sideOf(context.placement)} panel={refs.floating} isShown={isOpen} className="absolute -z-10" />
             <div
-              ref={refs.setFloating}
-              style={floatingStyles}
-              {...getFloatingProps()}
-              className="z-floating"
+              {...slot("popover", { side: sideOf(context.placement) })}
+              {...untilPlaced}
+              ref={presence.ref}
+              className={cn(
+                "ui-motion-pop min-w-60 max-w-[320px] rounded-surface border border-border-subtle bg-bg-surface p-4 text-fg-default shadow-tooltip",
+                className,
+              )}
             >
-              <Splash of="popover" side={sideOf(context.placement)} panel={refs.floating} isShown={isOpen} className="absolute -z-10" />
-              <PopoverCard side={sideOf(context.placement)} className={className}>
-                {typeof content === "function" ? content(close) : content}
-              </PopoverCard>
+              {keepContent(() => (typeof content === "function" ? content(close) : content))}
             </div>
-          )}
-        </AnimatePresence>
+          </div>
+        )}
       </FloatingPortal>
     </>
   );

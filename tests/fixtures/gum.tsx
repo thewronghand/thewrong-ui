@@ -49,6 +49,7 @@ function Case({ name, children }: { name: string; children: ReactNode }) {
 
 function App() {
   const [isOpen, setIsOpen] = useState(false);
+  const [messages, setMessages] = useState(12);
   const [range, setRange] = useState<[number, number]>([20, 70]);
   return (
     <main data-ready="" className="flex flex-wrap items-start gap-4 p-6">
@@ -60,9 +61,10 @@ function App() {
       <Case name="toggle"><ToggleButton onPressedChange={count("toggle")}>굵게</ToggleButton></Case>
       <Case name="chat">
         <div style={{ width: 260, height: 200, display: "flex" }}>
-          <ChatMessageList>{Array.from({ length: 12 }, (_, id) => <ChatMessage key={id} side={id % 2 ? "sent" : "received"}>안녕하세요</ChatMessage>)}</ChatMessageList>
+          <ChatMessageList>{Array.from({ length: messages }, (_, id) => <ChatMessage key={id} side={id % 2 ? "sent" : "received"}>안녕하세요</ChatMessage>)}</ChatMessageList>
         </div>
       </Case>
+      <Case name="say"><Button onClick={() => setMessages(messages + 1)}>말하기</Button></Case>
       <Case name="dial"><div style={{ height: 180, display: "flex", alignItems: "flex-end" }}><SpeedDial aria-label="새로 만들기" isFixed={false} actions={[{ label: "글", icon: "글", onSelect: nothing }]} /></div></Case>
       <Case name="slider"><div style={{ width: 240 }}><Slider aria-label="크기" defaultValue={5} max={10} /></div></Case>
       <Case name="range"><div style={{ width: 240 }}><RangeSlider aria-label="값" value={range} onValueChange={setRange} /></div></Case>

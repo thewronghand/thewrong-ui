@@ -8,7 +8,7 @@
 import { showActionToast, dismissActionToast, isActionToastActive } from "@thewrong/ui/action-toast";
 ```
 
-함께 설치할 패키지: `motion`, `react-hot-toast`
+함께 설치할 패키지: `react-hot-toast`
 
 ## 언제 어떻게 쓰나
 
@@ -25,8 +25,8 @@ import { showActionToast, dismissActionToast, isActionToastActive } from "@thewr
 
 | 이름 | 조건 |
 |---|---|
-| `action-toast` | `tone:warning \| info \| danger` |
-| `action-toast-backdrop` |  |
+| `action-toast` | `tone:warning \| info \| danger`, `closing` |
+| `action-toast-backdrop` | `closing` |
 | `action-toast-close` |  |
 
 ## 함수와 값

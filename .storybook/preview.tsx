@@ -5,9 +5,11 @@ import "@/styles/index.css";
 import "./preview.css";
 import { buildThemeCss } from "@/theme";
 import * as themes from "@/themes";
+import "@/themes/fonts/dither.css";
 import "@/themes/fonts/gum.css";
 import "@/themes/fonts/jelly.css";
 import "@/themes/fonts/paper.css";
+import "@/themes/fonts/riso.css";
 import "@/themes/fonts/rpg.css";
 import "@/themes/fonts/terminal.css";
 

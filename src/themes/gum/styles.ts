@@ -222,6 +222,7 @@ export const STYLES: ThemeInput["components"] = {
   "chat-typing": { base: { ...line(), borderRadius: "16px", backgroundColor: SURFACE } },
   "chat-scroll-button": { base: { ...PAPER_TONES, ...line(), backgroundColor: SURFACE, color: FG, boxShadow: flat() } },
   "speed-dial-trigger": { base: { ...PINK_TONES, ...line(EDGE), backgroundColor: PRIMARY, color: ON_PRIMARY, boxShadow: flat() }, open: { ...tones("#dfe12f", "#c9cb2a"), backgroundColor: YELLOW, color: EDGE } },
+  "speed-dial-label": { base: { ...line(), backgroundColor: EDGE } },
   "speed-dial-action": { base: { ...PAPER_TONES, ...line(), backgroundColor: SURFACE, color: FG, boxShadow: flat() } },
 
   badge: {

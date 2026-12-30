@@ -46,8 +46,8 @@ export const SLOTS = {
   "accordion-trigger": { of: "accordion", states: ["expanded"] },
   "accordion-content": { of: "accordion" },
 
-  "action-toast": { of: "action-toast", values: { tone: ["warning", "info", "danger"] } },
-  "action-toast-backdrop": { of: "action-toast" },
+  "action-toast": { of: "action-toast", values: { tone: ["warning", "info", "danger"] }, states: ["closing"], direct: ["closing"] },
+  "action-toast-backdrop": { of: "action-toast", states: ["closing"], direct: ["closing"] },
   "action-toast-close": { of: "action-toast" },
 
   alert: { of: "alert", values: { color: ["neutral", "success", "warning", "error", "info"] }, open: "color" },
@@ -62,8 +62,8 @@ export const SLOTS = {
   "app-shell-sidebar": { of: "app-shell" },
   "app-shell-main": { of: "app-shell" },
   "app-shell-footer": { of: "app-shell" },
-  "app-shell-navigation": { of: "app-shell" },
-  "app-shell-backdrop": { of: "app-shell" },
+  "app-shell-navigation": { of: "app-shell", states: ["closing"], direct: ["closing"] },
+  "app-shell-backdrop": { of: "app-shell", states: ["closing"], direct: ["closing"] },
 
   autocomplete: { of: "autocomplete", values: { size: SIZES }, states: ["invalid", "disabled"] },
   "suggestion-panel": { of: "autocomplete" },
@@ -83,8 +83,8 @@ export const SLOTS = {
     open: "color",
   },
 
-  "bottom-sheet": { of: "bottom-sheet" },
-  "bottom-sheet-backdrop": { of: "bottom-sheet" },
+  "bottom-sheet": { of: "bottom-sheet", states: ["closing"], direct: ["closing"] },
+  "bottom-sheet-backdrop": { of: "bottom-sheet", states: ["closing"], direct: ["closing"] },
   "bottom-sheet-handle": { of: "bottom-sheet" },
   "bottom-sheet-header": { of: "bottom-sheet" },
   "bottom-sheet-title": { of: "bottom-sheet" },
@@ -133,7 +133,7 @@ export const SLOTS = {
   "chart-center": { of: "chart" },
 
   "chat-composer": { of: "chat", states: ["disabled"] },
-  "chat-message": { of: "chat", values: { side: ["sent", "received", "system"] } },
+  "chat-message": { of: "chat", values: { side: ["sent", "received", "system"] }, states: ["new"] },
   "chat-bubble": { of: "chat", values: { side: ["sent", "received"] }, states: ["plain"] },
   "chat-message-list": { of: "chat" },
   "chat-typing": { of: "chat" },
@@ -152,6 +152,9 @@ export const SLOTS = {
   },
   "chip-remove": { of: "chip" },
 
+  collapsible: { of: "collapsible", states: ["expanded"] },
+  "collapsible-content": { of: "collapsible" },
+
   "code-block": { of: "code-block" },
   "code-block-title": { of: "code-block" },
   "code-block-line": { of: "code-block", states: ["highlighted"] },
@@ -159,8 +162,8 @@ export const SLOTS = {
   "code-diff-header": { of: "code-diff" },
   "code-diff-lines": { of: "code-diff" },
 
-  "command-palette": { of: "command-palette" },
-  "command-palette-backdrop": { of: "command-palette" },
+  "command-palette": { of: "command-palette", states: ["closing"], direct: ["closing"] },
+  "command-palette-backdrop": { of: "command-palette", states: ["closing"], direct: ["closing"] },
   "command-palette-input": { of: "command-palette" },
   "command-palette-label": { of: "command-palette" },
   "command-palette-item": { of: "command-palette", states: ["active", "disabled"] },
@@ -181,8 +184,8 @@ export const SLOTS = {
 
   divider: { of: "divider", values: { orientation: ORIENTATIONS } },
 
-  drawer: { of: "drawer" },
-  "drawer-backdrop": { of: "drawer" },
+  drawer: { of: "drawer", states: ["closing"], direct: ["closing"] },
+  "drawer-backdrop": { of: "drawer", states: ["closing"], direct: ["closing"] },
   "drawer-header": { of: "drawer" },
   "drawer-title": { of: "drawer" },
   "drawer-close": { of: "drawer" },
@@ -247,16 +250,16 @@ export const SLOTS = {
   "menu-label": { of: "menu" },
   "menu-separator": { of: "menu" },
 
-  modal: { of: "modal" },
-  "modal-backdrop": { of: "modal" },
+  modal: { of: "modal", states: ["closing"], direct: ["closing"] },
+  "modal-backdrop": { of: "modal", states: ["closing"], direct: ["closing"] },
   "modal-header": { of: "modal" },
   "modal-title": { of: "modal" },
   "modal-close": { of: "modal" },
   "modal-body": { of: "modal" },
   "modal-footer": { of: "modal" },
-  "modal-sub-view": { of: "modal", values: { variant: ["full", "drawer"] } },
+  "modal-sub-view": { of: "modal", values: { variant: ["full", "drawer"] }, states: ["closing"], direct: ["closing"] },
   "modal-sub-view-header": { of: "modal" },
-  "modal-sub-view-backdrop": { of: "modal" },
+  "modal-sub-view-backdrop": { of: "modal", states: ["closing"], direct: ["closing"] },
 
   "number-input": { of: "number-input", values: { size: SIZES }, states: ["invalid", "disabled"] },
   "number-input-button": { of: "number-input" },
@@ -264,7 +267,7 @@ export const SLOTS = {
   "page-title": { of: "page-title" },
   "page-title-subtitle": { of: "page-title" },
 
-  popover: { of: "popover", values: { side: SIDES }, states: ["closing"] },
+  popover: { of: "popover", values: { side: SIDES }, states: ["closing"], direct: ["closing"] },
 
   progress: { of: "progress", values: { size: ["small", "medium"] }, states: ["indeterminate"] },
   "progress-bar": { of: "progress" },
@@ -319,6 +322,7 @@ export const SLOTS = {
   "speed-dial": { of: "speed-dial" },
   "speed-dial-trigger": { of: "speed-dial", states: ["open"] },
   "speed-dial-action": { of: "speed-dial" },
+  "speed-dial-label": { of: "speed-dial" },
 
   splash: {
     of: "theme-scope",

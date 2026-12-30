@@ -29,7 +29,7 @@ ${ui("button", "icon-button", "toggle-button", "tabs-tab", "accordion-trigger", 
 @media (hover: hover) { [data-ui="picker-day"]:not([data-disabled]):hover:theme > [data-ui="picker-day-marker"]:not([data-selected]) { border-color: ${INK}; background: ${SURFACE}; } }
 [data-ui="picker-day"][data-current]:not([data-selected]):theme > [data-ui="picker-day-marker"] { border: 1px dashed ${INK}; }
 /* 기간의 띠 */
-[data-ui="picker-day"]:theme > span:first-child:not([data-ui]) { background: ${mix(PRIMARY, 32, SURFACE)}; }
+[data-ui="picker-day"]:theme > span:first-child:not([data-ui="picker-day-marker"]) { background: ${mix(PRIMARY, 32, SURFACE)}; }
 
 /* 고대비에서는 바탕과 그림자가 지워져 아무것도 남지 않으므로 기본 그림을 쓴다. */
 @media (forced-colors: none) {

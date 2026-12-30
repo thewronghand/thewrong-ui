@@ -16,6 +16,13 @@ import { buildThemeCss, defineTheme } from "@/theme";
 const themes = [
   defineTheme({ name: "steps", motion: "none", tokens: { "--motion-steps": "5", "--ease-spin": "steps(8)" } }),
   defineTheme({ name: "still", motion: "none" }),
+  // 닫는 움직임이 컴포넌트의 시간보다 길다.
+  defineTheme({
+    name: "lingering",
+    components: Object.fromEntries(
+      (["modal", "modal-backdrop", "drawer", "drawer-backdrop", "bottom-sheet", "bottom-sheet-backdrop", "modal-sub-view", "modal-sub-view-backdrop"] as const).map((name) => [name, { closing: { animation: "ui-fade-out 900ms forwards", "::after": { content: '""', animation: "ui-fade-out 900ms" } } }]),
+    ),
+  }),
 ];
 
 type Overlay = { open: boolean; onOpenChange: (open: boolean) => void };
@@ -74,7 +81,7 @@ function Discard({ place }: { place: "앞" | "뒤" | "안" }) {
 }
 
 /** 서브뷰 위에 확인을 띄우고 둘만 닫는다. 바깥 모달은 남는다. */
-function DiscardSubView({ place, variant }: { place: "앞" | "뒤"; variant: "full" | "drawer" }) {
+function DiscardSubView({ place, variant, name = `확인이 ${place}에 있는 ${variant} 서브뷰` }: { place: "앞" | "뒤"; variant: "full" | "drawer"; name?: string }) {
   const [open, setOpen] = useState(false);
   const [isSubOpen, setIsSubOpen] = useState(false);
   const [asking, setAsking] = useState(false);
@@ -90,7 +97,7 @@ function DiscardSubView({ place, variant }: { place: "앞" | "뒤"; variant: "fu
   );
   return (
     <>
-      <Button onClick={() => setOpen(true)}>{`확인이 ${place}에 있는 ${variant} 서브뷰`}</Button>
+      <Button onClick={() => setOpen(true)}>{name}</Button>
       {place === "앞" && confirm}
       <Modal
         open={open}
@@ -111,6 +118,8 @@ function DiscardSubView({ place, variant }: { place: "앞" | "뒤"; variant: "fu
 
 function Page() {
   const [isSubOpen, setIsSubOpen] = useState(false);
+  const [, redraw] = useState({});
+  Object.assign(window, { redraw: () => redraw({}) });
   return (
     <div data-ready="">
       <Overlays theme="기본" />
@@ -121,6 +130,10 @@ function Page() {
         </div>
       </ThemeScope>
       <ThemeScope theme="still"><Overlays theme="멈춘" /></ThemeScope>
+      <ThemeScope theme="lingering">
+        <Overlays theme="오래" />
+        {(["full", "drawer"] as const).map((variant) => <DiscardSubView key={variant} place="뒤" variant={variant} name={`오래 ${variant}`} />)}
+      </ThemeScope>
       {(["modal", "standard-modal", "drawer"] as const).map((variant) => (
         <Opener key={variant} name={`반응형 ${variant}`}>
           {(overlay) => <ResponsiveOverlay variant={variant} {...overlay} title={variant}><input aria-label="메모" /></ResponsiveOverlay>}

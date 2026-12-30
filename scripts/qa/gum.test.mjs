@@ -1,8 +1,8 @@
-import { PNG } from "pngjs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { engine } from "./browser.mjs";
 import { startFixtureBrowser } from "./fixture-browser.mjs";
+import { contrast, focusByKeyboard, shootClip } from "./painted.mjs";
 
 let fixture;
 beforeAll(async () => {
@@ -32,8 +32,6 @@ function readPaint(node, property) {
   context.fillRect(0, 0, 1, 1);
   return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
 }
-const luminance = (color) => color.map((value) => value / 255).map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)).reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
-const contrast = (one, other) => { const [low, high] = [luminance(one), luminance(other)].sort((a, b) => a - b); return (high + 0.05) / (low + 0.05); };
 
 describe("원래 자리의 끝에서도 떠 있고, 눌러도 클릭된다", () => {
   const CASES = [
@@ -76,7 +74,7 @@ describe("손잡이는 커서가 닿은 것만 뜬다", () => {
     const size = await inCase(page, name, "input").evaluate((node) => parseFloat(getComputedStyle(node).getPropertyValue("--slider-thumb-width")));
     const isRtl = await page.evaluate(() => document.documentElement.dir === "rtl");
     const at = (value) => [x + (width - size) * (isRtl ? 1 - value : value) + size / 2, y + height / 2];
-    const shoot = () => Promise.all(values.map(async (value) => { const [left, top] = at(value); return PNG.sync.read(await page.screenshot({ clip: { x: Math.round(left - size), y: Math.round(top - size), width: size * 2, height: size * 2 } })); }));
+    const shoot = async () => { const shots = []; for (const value of values) { const [left, top] = at(value); shots.push(await shootClip(page, { x: Math.round(left - size), y: Math.round(top - size), width: size * 2, height: size * 2 })); } return shots; };
     const still = await shoot();
     return { at, size, readLifted: async () => { await settle(page); return (await shoot()).map(({ data }, index) => data.filter((value, byte) => Math.abs(value - still[index].data[byte]) > 60).length > 60); } };
   }
@@ -133,10 +131,12 @@ it("모달은 크기를 바꾸지 않고 떠오르며 열렸다 붙으며 닫히
     })();
   });
   const takeFrames = () => page.evaluate(() => window.frames.splice(0));
+  // 바쁜 기계에서도 여닫는 도중을 여러 장면 볼 수 있게 늘린다.
+  await page.evaluate(() => document.documentElement.style.setProperty("--motion-scale", "4"));
   await inCase(page, "modal", "button").click();
   const modal = page.locator('[data-ui="modal"]');
   await modal.waitFor();
-  await page.waitForTimeout(500);
+  await modal.evaluate((node) => Promise.all(node.getAnimations().map(({ finished }) => finished)));
   const opening = await takeFrames();
   const box = await modal.boundingBox();
   expect(box.x + box.width / 2).toBeCloseTo(600, 0);
@@ -148,12 +148,30 @@ it("모달은 크기를 바꾸지 않고 떠오르며 열렸다 붙으며 닫히
   expect(Math.max(...opening.map(([, shift]) => shift))).toBeGreaterThan(4);
   expect(opening.at(-1)[1]).toBe(0);
   expect(closing.at(-1)[1]).toBe(8);
+  await page.evaluate(() => document.documentElement.style.removeProperty("--motion-scale"));
   await settle(page);
   expect(await countParts()).toEqual(before);
   const opener = inCase(page, "modal", "button");
   await opener.hover();
   await settle(page);
   expect(await lifted(opener)).toBe(4);
+}));
+
+it("모달은 홀수 크기의 화면에서도 픽셀에 맞게 놓여 1px 선이 흐려지지 않는다", () => withPage(async (page) => {
+  await inCase(page, "modal", "button").click();
+  const { x, y, width, height } = await page.locator('[data-ui="modal"]').boundingBox();
+  expect([x, y].every((value) => Math.abs(value - Math.round(value)) < 0.01)).toBe(true);
+  expect(Math.abs(x + width / 2 - 1201 / 2)).toBeLessThanOrEqual(1);
+  expect(Math.abs(y + height / 2 - 1001 / 2)).toBeLessThanOrEqual(1);
+}, { viewport: { width: 1201, height: 1001 }, reducedMotion: "reduce" }));
+
+it("새로 온 말풍선만 내려앉는다", () => withPage(async (page) => {
+  const readDrops = () => page.evaluate(() => [...document.querySelectorAll('[data-case="chat"] [data-ui="chat-bubble"]')].map((node) => node.getAnimations().some(({ animationName }) => animationName === "gum-drop")));
+  expect(await readDrops()).not.toContain(true);
+  await page.evaluate(() => document.documentElement.style.setProperty("--motion-scale", "8"));
+  await inCase(page, "say", "button").click();
+  await expect.poll(readDrops).toEqual([...Array(12).fill(false), true]);
+  await expect.poll(readDrops, { timeout: 5000 }).not.toContain(true);
 }));
 
 describe("강조색만 바꿔 이어받아도 고른 것의 글이 읽힌다", () => {
@@ -182,8 +200,7 @@ it("끈 줄에는 선이 없고, 끈 채 일부만 고른 것은 분홍이 아�
 
 it("키보드로 온 버튼에 2px 테두리가 둘린다", () => withPage(async (page) => {
   const button = inCase(page, "outlined", "button");
-  await inCase(page, "filled", "button").focus();
-  await page.keyboard.press("Tab");
+  await focusByKeyboard(page, button);
   expect(await button.evaluate((node) => { const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(node); return [outlineStyle, outlineWidth, outlineColor]; })).toEqual(["solid", "2px", "rgb(0, 0, 0)"]);
 }, { reducedMotion: "reduce" }));
 
@@ -197,8 +214,7 @@ it.skipIf(engine === "webkit")("고대비 화면에서 고른 것과 포커스�
     expect(marks, selector).toContain(system.Highlight);
   }
   const button = inCase(page, "outlined", "button");
-  await inCase(page, "filled", "button").focus();
-  await page.keyboard.press("Tab");
+  await focusByKeyboard(page, button);
   expect([system.Highlight, system.ButtonText, system.CanvasText]).toContain(await paint(button, "outlineColor"));
   expect(parseFloat(await paint(button, "outlineWidth"))).toBeGreaterThanOrEqual(2);
   expect(await paint(button, "outlineStyle")).toBe("solid");

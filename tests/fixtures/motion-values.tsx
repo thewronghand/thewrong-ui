@@ -1,9 +1,11 @@
 import { useState, type CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
 
+import { showActionToast } from "@/components/action-toast";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { Button } from "@/components/button";
 import { ContextMenu } from "@/components/context-menu";
+import { IconButton } from "@/components/icon-button";
 import { LevelMeter } from "@/components/level-meter";
 import { LocaleProvider, ko } from "@/components/locale-provider";
 import { Menu } from "@/components/menu";
@@ -18,6 +20,7 @@ import { MultiSelect, Select } from "@/components/select";
 import { Slider } from "@/components/slider";
 import { SplitPane } from "@/components/split-pane";
 import { Tabs } from "@/components/tabs";
+import { ToastProvider } from "@/components/toast";
 import { Tooltip } from "@/components/tooltip";
 import "@/styles/index.css";
 import { buildThemeCss, defineTheme } from "@/theme";
@@ -36,6 +39,7 @@ const moving = defineTheme({
     "select-list": glide("top"),
     "select-panel": { closing: LEAVE },
     tooltip: { closing: LEAVE },
+    "icon-button": { base: { "--track-pointer": "1" } },
   },
 });
 
@@ -45,6 +49,10 @@ const fading = defineTheme({
   name: "fading",
   components: { "select-panel": FADE, tooltip: FADE, progress: { base: LEAVE } },
 });
+
+/** 떠 있는 것이 모두 CSS로 열리는 테마. 기본 테마의 셀렉트와 툴팁은 여는 움직임이 없다. */
+const ENTER = { base: { animation: "ui-fade-in 400ms" } };
+const entering = defineTheme({ name: "entering", components: { menu: ENTER, "select-panel": ENTER, popover: ENTER, tooltip: ENTER, "action-toast": ENTER, "action-toast-backdrop": { ...ENTER, closing: { animation: "ui-fade-out 200ms" } } } });
 
 /** 소비자의 style이 남는지 본다. */
 const OWN = { "--own": "1", opacity: 0.99 } as CSSProperties;
@@ -81,6 +89,16 @@ function Lists() {
         <Select aria-label="검색" searchable options={FRUITS} value={searched} onValueChange={setSearched} />
         <MultiSelect aria-label="여럿" searchable options={FRUITS} value={many} onValueChange={setMany} />
       </form>
+    </section>
+  );
+}
+
+function Presses() {
+  return (
+    <section>
+      <Button>누르기</Button>
+      <IconButton aria-label="아이콘 누르기">+</IconButton>
+      <Button onClick={() => showActionToast({ message: "지울까요?", actions: [{ label: "취소", onClick() {} }] })}>묻기</Button>
     </section>
   );
 }
@@ -143,7 +161,7 @@ function Sheets() {
 }
 
 const style = document.createElement("style");
-style.textContent = buildThemeCss(moving).css + buildThemeCss(fading).css;
+style.textContent = buildThemeCss(moving).css + buildThemeCss(fading).css + buildThemeCss(entering).css;
 document.head.append(style);
 const theme = new URLSearchParams(location.search).get("theme");
 if (theme) document.documentElement.dataset.theme = theme;
@@ -153,8 +171,10 @@ createRoot(document.getElementById("root")!).render(
       <Picks />
       <Lists />
       <Values />
+      <Presses />
       <Edges />
       <Sheets />
     </div>
+    <ToastProvider />
   </LocaleProvider>,
 );

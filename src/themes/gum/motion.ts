@@ -47,13 +47,7 @@ const DECK = SHEETS.map((_, turn) => {
   return `${at(0)}, ${at(0.12)} { ${deck(sheets, 0)} animation-timing-function: ${EASE}; } ${at(0.42)}, ${at(0.62)} { ${deck(sheets, 1)} animation-timing-function: ${EASE}; } ${at(0.92)}, ${at(0.999)} { ${deck(sheets, 0)} }`;
 }).join(" ");
 
-/**
- * Modal은 가운데를 잡는 `transform`과 `opacity`를 motion이 인라인으로 적으며 움직인다. 애니메이션은 인라인보다 세므로 그동안 제자리에 붙잡아 둔다.
- * motion의 0.25초보다 길어야 끝날 때 튀지 않는다.
- */
-const CENTERED = "transform: translate(-50%, -50%); opacity: 1;";
 const LOW = (px: number, color = INK) => `translate: ${px}px ${px}px; box-shadow: ${flat(color)};`;
-const HIGH = (px: number, color = INK) => `translate: 0 0; box-shadow: ${raised(px, color)};`;
 
 export const KEYFRAMES = `
 @keyframes gum-deck { ${DECK} }
@@ -61,12 +55,9 @@ export const KEYFRAMES = `
 @keyframes gum-drop { from { transform: translate(-6px, -6px); box-shadow: ${raised(6)}; } }
 @keyframes gum-up { from { ${LOW(4)} } }
 @keyframes gum-down { to { ${LOW(4)} opacity: 0; } }
-@keyframes gum-pop-up { from { transform: none; ${LOW(4)} } to { transform: none; } }
-@keyframes gum-pop-down { from { transform: none; } to { transform: none; ${LOW(4)} } }
-@keyframes gum-modal-open { from { ${CENTERED} ${LOW(8, PRIMARY)} } 77%, to { ${CENTERED} ${HIGH(8, PRIMARY)} } }
-@keyframes gum-modal-shut { from { ${CENTERED} ${HIGH(8, PRIMARY)} } 70% { ${CENTERED} ${LOW(8, PRIMARY)} } to { transform: translate(-50%, -50%); opacity: 0; ${LOW(8, PRIMARY)} } }
-@keyframes gum-palette-open { from { ${LOW(8, PRIMARY)} } }
-@keyframes gum-palette-shut { 70% { opacity: 1; ${LOW(8, PRIMARY)} } to { opacity: 0; ${LOW(8, PRIMARY)} } }
+@keyframes gum-dialog-open { from { ${LOW(8, PRIMARY)} } }
+@keyframes gum-dialog-shut { 70% { opacity: 1; ${LOW(8, PRIMARY)} } to { opacity: 0; ${LOW(8, PRIMARY)} } }
 @keyframes gum-tip { from { translate: 0 4px; opacity: 0; } }
+@keyframes gum-tip-out { to { translate: 0 4px; opacity: 0; } }
 @keyframes gum-toast { from { translate: 0 calc(100% + 100px); } }
 @keyframes gum-toast-out { to { translate: 0 calc(100% + 100px); } }`;
