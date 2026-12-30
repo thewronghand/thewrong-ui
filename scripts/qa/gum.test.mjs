@@ -33,6 +33,9 @@ function readPaint(node, property) {
   return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
 }
 
+/** 가장 넓게 칠해진 색. */
+const faceIn = (shot) => [...Map.groupBy(Array.from({ length: shot.width * shot.height }, (_, index) => pixel(shot, index)), String).values()].sort((one, other) => other.length - one.length)[0][0];
+
 describe("원래 자리의 끝에서도 떠 있고, 눌러도 클릭된다", () => {
   const CASES = [
     ["filled", "button", 4], ["outlined", "button", 4], ["big", "button", 8], ["icon", "button", 4],
@@ -101,6 +104,27 @@ describe("손잡이는 커서가 닿은 것만 뜬다", () => {
   }));
 });
 
+it.each(["filled", "big"])("스크롤 영역의 끝에 붙은 %s 버튼은 올리거나 눌러도 스크롤을 만들지 않는다", (name) => withPage(async (page) => {
+  const button = inCase(page, name, "button");
+  await button.evaluate((node) => {
+    const area = Object.assign(document.createElement("div"), { id: "area" });
+    area.style.cssText = "position: fixed; right: 40px; bottom: 40px; width: 320px; overflow: auto; z-index: 9;";
+    node.style.width = "100%";
+    node.style.display = "flex";
+    node.before(area);
+    area.append(node);
+  });
+  const area = page.locator("#area");
+  const spill = () => area.evaluate((node) => [node.scrollWidth - node.clientWidth, node.scrollHeight - node.clientHeight]);
+  await area.locator("button").hover();
+  await settle(page);
+  expect(await spill()).toEqual([0, 0]);
+  await page.mouse.down();
+  await settle(page);
+  expect(await spill()).toEqual([0, 0]);
+  await page.mouse.up();
+}));
+
 describe("움직임을 줄인 화면", () => {
   it("뜨지 않고 색으로 알리며, 스피너는 펼친 채 멈춘다", () => withPage(async (page) => {
     for (const name of ["filled", "outlined", "chip", "toggle", "icon"]) {
@@ -116,6 +140,22 @@ describe("움직임을 줄인 화면", () => {
     expect(spinner.shift).toBeLessThan(0);
     expect(spinner.sheets).toBe(4);
   }, { reducedMotion: "reduce" }));
+
+  it.each(["", "&dark"])("커서를 올린 슬라이더 손잡이는 색이 바뀌어도 바탕에서 드러난다 (%s)", (mode) => withPage(async (page) => {
+    for (const name of ["눈금", "범위"]) {
+      const { x, y, width, height } = await page.locator(`[data-case="${name}"] :is([data-ui="slider"], [data-ui="range-slider"])`).boundingBox();
+      const [center, middle] = [Math.round(x + 12 + (width - 24) * 0.2), Math.round(y + height / 2)];
+      const thumb = async () => faceIn(await shootClip(page, { x: center - 3, y: middle - 3, width: 6, height: 6 }));
+      // 손잡이의 위쪽 끝을 지나는 세로줄. 면이나 선 가운데 하나는 바탕과 갈려야 한다.
+      const edge = async () => { const shot = await shootClip(page, { x: center - 1, y: middle - 18, width: 2, height: 18 }); return Math.max(...Array.from({ length: shot.width * shot.height }, (_, index) => contrast(pixel(shot, index), pixel(shot, 0)))); };
+      const resting = await thumb();
+      await page.mouse.move(center, middle);
+      await settle(page);
+      expect(await thumb(), name).not.toEqual(resting);
+      expect(await edge(), name).toBeGreaterThan(3);
+      await page.mouse.move(0, 0);
+    }
+  }, { reducedMotion: "reduce" }, `?more${mode}`));
 });
 
 it("모달은 크기를 바꾸지 않고 떠오르며 열렸다 붙으며 닫히고, 아무것도 남기지 않는다", () => withPage(async (page) => {
@@ -244,7 +284,8 @@ describe.each(["", "&dark"])("기본 테마에서 구분되는 갈래는 여기�
   it("올리거나 눌러도 글이 읽힌다", () => withPage(async (page) => {
     for (const one of await page.locator('[data-kind^="버튼"] > button, [data-kind="고른 칩"] > *').all()) {
       const name = await one.evaluate((node) => `${node.parentElement.dataset.kind} ${node.parentElement.dataset.of}`);
-      const read = async () => { await page.waitForTimeout(30); return contrastIn(await shoot(page, one, -3)); };
+      // 가는 글자는 흐려진 가장자리만 찍히고 엔진마다 다르게 흐려지므로, 글자색은 칠하는 값으로 읽는다.
+      const read = async () => { await page.waitForTimeout(30); return contrast(faceIn(await shoot(page, one, -3)), await one.evaluate(readPaint, "color")); };
       expect(await read(), name).toBeGreaterThan(4.5);
       await one.hover();
       expect(await read(), `${name} 올림`).toBeGreaterThan(4.5);
@@ -270,6 +311,14 @@ describe.each(["", "&dark"])("끈 것과 지금 달 (%s)", (mode) => {
       expect(await box.evaluate((node) => getComputedStyle(node).borderTopColor), name).toBe("rgba(0, 0, 0, 0)");
       const line = await box.locator("> fieldset").evaluate((node) => getComputedStyle(node).borderBottomColor);
       expect(line, name).toMatch(/0\.55\)$/);
+    }
+  }, undefined, `?more${mode}`));
+
+  it("끈 스위치는 선 하나만 그린다", () => withPage(async (page) => {
+    for (const box of await page.locator('[data-case="끈 스위치"] [data-ui="switch"]').all()) {
+      const [border, shadow] = await box.evaluate((node) => { const style = getComputedStyle(node); return [style.borderTopWidth, style.boxShadow]; });
+      expect(border).toBe("1px");
+      expect(shadow).not.toMatch(/ [1-9]\d*px inset/);
     }
   }, undefined, `?more${mode}`));
 
@@ -338,7 +387,8 @@ describe.skipIf(engine === "webkit").each(["light", "dark"])("고대비 (%s)", (
       const center = x + 12 + (width - 24) * at;
       const shot = await shootClip(page, { x: Math.round(center) - 1, y: Math.round(y + height / 2) - 16, width: 2, height: 9 });
       const line = Math.max(...Array.from({ length: shot.width * shot.height }, (_, index) => contrast(pixel(shot, index), pixel(shot, 0))));
-      expect(line, name).toBeGreaterThan(3);
+      // 굽은 1px 선이라 흐려진 만큼 옅게 찍힌다. 선이 없으면 1이다.
+      expect(line, name).toBeGreaterThan(2);
     }
   }, options, "?more"));
 

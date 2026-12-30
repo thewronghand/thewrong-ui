@@ -35,6 +35,8 @@ ${ui("button", "icon-button", "toggle-button", "tabs-tab", "accordion-trigger", 
 /* 비활성이어도 선은 안쪽의 fieldset 하나만 그린다. */
 ${ui("input", "select")}[data-floating][data-disabled]:theme { border-color: transparent; }
 ${ui("input", "select")}[data-floating][data-disabled]:theme > fieldset { border-color: ${mix(INK, 55)}; }
+/* 컴포넌트의 안쪽 선은 그림자가 아니라 링이라 boxShadow로 지워지지 않는다. */
+input:disabled + [data-ui="switch"]:theme { --tw-ring-shadow: 0 0 #0000; }
 /* 컴포넌트가 표시를 강조색 위의 글자색으로 칠하고 칸을 흐리게 한다. */
 input:disabled + [data-ui="table-checkbox"]:theme { opacity: 1; }
 input:disabled + [data-ui="table-checkbox"]:theme > * { color: var(--color-fg-disabled); }

@@ -4,24 +4,33 @@
 
 ### 새로 생긴 것
 
-- 테마가 `Modal`, `Drawer`, `BottomSheet`, `ModalSubView`, `CommandPalette`, `AppShell`의 패널과 백드롭에도 `closing`으로 닫는 움직임을 넣을 수 있다. 컴포넌트가 정한 시간보다 길어도 끝까지 보인 뒤에 사라진다. `Popover`와 `ActionToast`의 `closing`도 같은 방식이 됐다.
-- 완성된 테마 `dither`. 가지색의 각진 모양이고, 채우는 것과 띄우는 것이 4px 칸으로 켜지고 꺼진다. 버튼을 누르면 손끝에 칸이 모였다가 물결로 번지고, 슬라이더와 진행률의 채움, 스크롤 막대의 끝은 늦게 따라온다. 움직임 줄이기를 켜면 바로 바뀐다. 글꼴은 `pretendard`를 설치하고 `@thewrong/ui/themes/dither-fonts.css`로 불러온다.
-- 완성된 테마 `riso`. 파랑과 분홍 잉크로 찍은 리소그래프 인쇄물 모양이다. 커서 둘레에 망점이 돋고, 누르면 그 자리에서 번져 두 잉크가 겹친 보라가 된다. 고르는 것과 알림, 말풍선에서는 두 색이 따로 와서 겹치고, 떠 있는 창에는 망점 그림자가 진다. 움직임 줄이기를 켜면 끝난 모양만 보인다. 망점은 Chrome, Edge, Firefox와 27.3부터의 Safari에서 보이고, 그보다 낮은 Safari에서는 점 없이 같은 색과 모양이다. 글꼴은 `pretendard`를 설치하고 `@thewrong/ui/themes/riso-fonts.css`로 불러온다.
 - 완성된 테마 `gum`. 종이색 바탕에 1px 검은 선과 분홍을 쓴 네오브루탈리즘 모양이다. 버튼과 칩, 슬라이더의 손잡이는 올리면 그림자를 남기고 떠오르고, 누르면 바닥에 붙는다. 창과 메뉴도 같은 식으로 떠오르며 열린다. 모달과 안쪽 여백이 큰 카드는 왼쪽 아래만 각진 모서리다. 버튼과 입력칸의 높이가 다른 테마보다 크다(보통 48px). 움직임 줄이기를 켜면 뜨지 않고 색으로 알린다. 글꼴은 `@fontsource-variable/schibsted-grotesk`와 `wanted-sans`를 설치하고 `@thewrong/ui/themes/gum-fonts.css`로 불러온다.
-- 커서를 따르는 테마를 만들 수 있다. 테마가 `--motion-track`과 `--track-pointer`를 켠 요소에는 커서의 자리가 `--pointer-x`와 `--pointer-y`로, 누른 자리가 `--press-x`와 `--press-y`로 적히고, 누를 때마다 `press` 상태가 `a`와 `b`로 번갈아 바뀐다. 켜지 않은 테마에서는 아무것도 적지 않는다.
-- 이름표 `collapsible`, `collapsible-content`, `speed-dial-label`. `collapsible`에 `expanded` 상태가 있다. `ChatMessageList`에 새로 도착한 `chat-message`에는 도착하는 움직임이 끝날 때까지 `new` 상태가 붙는다.
+- `Modal`, `StandardModal`, `ResponsiveOverlay`에 `size`가 있다. `small` 400px, `medium` 480px, `large` 640px, `xlarge` 960px이고, 지정하지 않으면 전처럼 내용의 폭에 맞춘다. `widthPx`를 함께 주면 `widthPx`를 따른다. 내용으로 크기를 고르고 배치하는 기준은 문서의 "화면 구성"에 있다.
+
+### 바뀐 것
+
+- `useConfirm`과 `ConfirmDialog`의 폭이 440px에서 400px(`size="small"`)로 줄었다.
+
+## 0.22.0
+
+### 새로 생긴 것
+
+- 완성된 테마 `riso`. 파랑과 분홍 잉크로 찍은 리소그래프 인쇄물 모양이다. 커서 둘레에 망점이 돋고, 누르면 그 자리에서 번져 두 잉크가 겹친 보라가 된다. 고르는 것과 알림, 말풍선에서는 두 색이 따로 와서 겹치고, 떠 있는 창에는 망점 그림자가 진다. 움직임 줄이기를 켜면 끝난 모양만 보인다. 망점은 Chrome, Edge, Firefox와 27.3부터의 Safari에서 보이고, 그보다 낮은 Safari에서는 점 없이 같은 색과 모양이다. 글꼴은 `pretendard`를 설치하고 `@thewrong/ui/themes/riso-fonts.css`로 불러온다.
+- 테마가 `Modal`, `Drawer`, `BottomSheet`, `ModalSubView`, `CommandPalette`, `AppShell`의 패널과 백드롭에도 `closing`으로 닫는 움직임을 넣을 수 있다. 컴포넌트가 정한 시간보다 길어도 끝까지 보인 뒤에 사라진다. `Popover`와 `ActionToast`의 `closing`도 같은 방식이 됐다. `ActionToast`는 닫은 지 1초가 되면 움직임이 남아 있어도 사라진다.
+- 커서를 따르는 테마를 만들 수 있다. 테마가 `--motion-track`과 `--track-pointer`를 켠 요소에는 커서의 자리가 `--pointer-x`와 `--pointer-y`로, 누른 자리가 `--press-x`와 `--press-y`로 적히고, 누를 때마다 `data-press`가 `a`와 `b`로 번갈아 바뀐다. 켜지 않은 테마에서는 아무것도 적지 않는다.
+- 이름표 `speed-dial-label`.
 
 ### 바뀐 것
 
 - `Modal`, `Popover`, `ActionToast`와 백드롭의 여닫는 움직임을 CSS로 옮겼다. 테마나 앱이 `animation`을 적으면 원래의 움직임을 대신한다. `Popover`는 닫힐 때 0.15초가 아니라 `Menu`처럼 0.1초에 사라지고, `ResponsiveOverlay`가 시트에서 모달로 바뀔 때 모달의 여는 움직임이 돈다. 여는 도중에 닫거나 닫는 도중에 다시 열면, 있던 모습에서 이어지지 않고 `Menu`처럼 그 움직임의 처음부터 돈다. `Popover`, `Toolbar`, `ActionToast`만 쓰면 `motion`을 설치하지 않아도 된다.
-- `jelly`에 빠져 있던 스크롤바를 더했다. 회색 막대 대신 분홍 젤리이고, 스크롤하면 지나온 쪽으로 늘어나며 방울이 떨어지고 멈추면 다시 붙으며 출렁인다. 방울의 양은 `--splash-drops`를 따른다. 스크롤바의 폭이 8px에서 14px로 늘어, 스크롤이 생기는 상자의 안쪽이 그만큼 좁아진다. 움직임은 스크롤 타임라인을 지원하는 브라우저에서만 보이고, Firefox에서는 색만 바뀐다. 낮은 상자, 바로 안쪽이나 바로 옆의 요소가 100개를 넘는 상자(항목이 많은 `Select` 등), 움직임을 줄인 화면에서는 모양만 같다. 앱이 스크롤 영역에 적은 `transition`과 바로 바깥 요소에 적은 `animation`은 그대로 돌고, 그때도 막대는 모양만 같다.
+- 움직임 줄이기를 켜면 테마가 `closing`에 적은 움직임을 기다리지 않고 바로 사라진다. `toast`는 예외라 그 안에 넣은 움직임을 테마가 직접 끈다.
 
 ### 고친 것
 
 - 자리가 없어 반대쪽으로 뒤집혀 열리는 `Menu`, `Select`, `Popover`, `Tooltip`이 처음 쪽의 움직임으로 시작하던 것을 고쳤다. 쪽마다 다른 움직임을 넣은 테마에서 끝에 튀어 보일 수 있었다.
-- 고대비 모드에서 `<html class="ui-scrollbar">`로 켠 페이지 전체의 스크롤 막대가 보이지 않던 것을 고쳤다. 모든 테마가 같다.
-- `paper` 테마의 다크에서 보낸 말풍선, 툴팁, 토스트 안에 넣은 글이 거의 보이지 않던 것을 고쳤다. 밝은 쪽지에 분필색 글이 놓이던 것이 까닭이라, 셋 다 다크에서는 어두운 바탕에 밝은 글자다. 말풍선과 토스트는 노란 분필을 옅게 문지른 자리이고, 툴팁은 짙은 초록에 분홍 분필로 줄을 둘렀다. 라이트의 모양은 그대로다.
-- `jelly`를 짙은 `accent`로 이어받으면 라이트의 보낸 말풍선, 툴팁, 토스트에 넣은 글이 묻히던 것을 고쳤다. 이 셋은 강조색을 그대로 쓰는 대신, 원래의 분홍만큼 밝고 옅게 한 색에 어두운 글자를 쓴다. 밝은 강조색도 선명하면 조금 옅어진다. `accent`를 바꾸지 않은 `jelly`의 모양은 그대로다. 전처럼 강조색 그대로 칠하려면 `tokens`에 `"--color-bg-tooltip": ["var(--color-primary)", "#5c3440"]`을 적는다.
+- 테마가 `closing`에 `forwards` 없이 적은 움직임이 끝난 뒤, 사라지기 전에 한 장면 다시 보이던 것을 고쳤다. `Drawer`, `BottomSheet`, `ModalSubView`는 컴포넌트의 움직임이 더 길면 지금도 `forwards`를 함께 적어야 한다. 닫은 뒤 1초 동안 남는 `toast`에는 늘 적는다.
+- `dither`에서 스크롤 영역 바로 안에 넣은 스크롤 영역의 막대가 움직이지 않던 것을 고쳤다. 한 영역에 하나까지 움직인다.
+- `jelly`의 스크롤 영역 바로 안에 다른 테마를 넣으면 스크롤할 때 그 안쪽까지 다시 계산하던 것을 고쳤다. 모양은 같다.
 
 ### 앱에서 바꿀 것
 
@@ -30,6 +39,27 @@
 ```ts
 popover: { base: { animation: "ui-pop-in 150ms, my-glow 400ms" }, closing: { animation: "ui-pop-out 100ms forwards" } }
 ```
+
+## 0.21.0
+
+### 새로 생긴 것
+
+- `ActionToast`는 닫히는 동안 `closing` 상태가 붙는다.
+- 완성된 테마 `dither`. 가지색의 각진 모양이고, 채우는 것과 띄우는 것이 4px 칸으로 켜지고 꺼진다. 버튼을 누르면 손끝에 칸이 모였다가 물결로 번지고, 슬라이더와 진행률의 채움, 스크롤 막대의 끝은 늦게 따라온다. 움직임 줄이기를 켜면 바로 바뀐다. 글꼴은 `pretendard`를 설치하고 `@thewrong/ui/themes/dither-fonts.css`로 불러온다.
+- 이름표 `collapsible`과 `collapsible-content`. `collapsible`에 `expanded` 상태가 있다. `ChatMessageList`에 새로 도착한 `chat-message`에는 도착하는 움직임이 끝날 때까지 `new` 상태가 붙는다.
+
+### 바뀐 것
+
+- `jelly`에 빠져 있던 스크롤바를 더했다. 회색 막대 대신 분홍 젤리이고, 스크롤하면 지나온 쪽으로 늘어나며 방울이 떨어지고 멈추면 다시 붙으며 출렁인다. 방울의 양은 `--splash-drops`를 따른다. 스크롤바의 폭이 8px에서 14px로 늘어, 스크롤이 생기는 상자의 안쪽이 그만큼 좁아진다. 움직임은 스크롤 타임라인을 지원하는 브라우저에서만 보이고, Firefox에서는 색만 바뀐다. 낮은 상자, 바로 안쪽이나 바로 옆의 요소가 100개를 넘는 상자(항목이 많은 `Select` 등), 움직임을 줄인 화면에서는 모양만 같다. 앱이 스크롤 영역에 적은 `transition`과 바로 바깥 요소에 적은 `animation`은 그대로 돌고, 그때도 막대는 모양만 같다.
+- 테마를 CSS로 바꿀 때의 대비 검사가 `var(--brand, var(--color-bg-surface))`처럼 대신 쓸 색을 함께 적은 값을 그 색으로 잰다. 전에는 계산할 수 없다고 알렸다. 이제 대비가 낮으면 그 비율을 알린다.
+
+### 고친 것
+
+- 고대비 모드에서 `<html class="ui-scrollbar">`로 켠 페이지 전체의 스크롤 막대가 보이지 않던 것을 고쳤다. 모든 테마가 같다.
+- `paper` 테마의 다크에서 보낸 말풍선, 툴팁, 토스트 안에 넣은 글이 거의 보이지 않던 것을 고쳤다. 밝은 쪽지에 분필색 글이 놓이던 것이 까닭이라, 셋 다 다크에서는 어두운 바탕에 밝은 글자다. 말풍선과 토스트는 노란 분필을 옅게 문지른 자리이고, 툴팁은 짙은 초록에 분홍 분필로 줄을 둘렀다. 라이트의 모양은 그대로다.
+- `jelly`를 짙은 `accent`로 이어받으면 라이트의 보낸 말풍선, 툴팁, 토스트에 넣은 글이 묻히던 것을 고쳤다. 이 셋은 강조색을 그대로 쓰는 대신, 원래의 분홍만큼 밝고 옅게 한 색에 어두운 글자를 쓴다. 밝은 강조색도 선명하면 조금 옅어진다. `accent`를 바꾸지 않은 `jelly`의 모양은 그대로다. 전처럼 강조색 그대로 칠하려면 `tokens`에 `"--color-bg-tooltip": ["var(--color-primary)", "#5c3440"]`을 적는다.
+
+### 앱에서 바꿀 것
 
 `paper`나 `jelly`에서 보낸 말풍선, 툴팁, 토스트의 색을 앱이 직접 바꾼 경우에 해당한다. 바탕과 글자색이 함께 바뀌어, 전에 적은 색과 어긋나면 글이 묻힌다.
 
@@ -60,7 +90,7 @@ popover: { base: { animation: "ui-pop-in 150ms, my-glow 400ms" }, closing: { ani
 
 ### 새로 생긴 것
 
-- 완성된 테마 `paper`. 갱지에 인쇄한 시험지와 관공서 서식 모양이고, 다크는 칠판이다. 고른 칸은 색연필 동그라미와 형광펜, 스위치는 색연필로 칠한 동그라미, 토스트는 포스트잇으로 보인다. 손으로 그은 표시와 버튼, 입력칸, 메뉴, 대화상자의 테두리에는 색연필(다크는 분필)의 결이 있다. 글자와 아이콘은 잉크가 번진 것처럼 외곽선이 거칠다. 글꼴은 `@fontsource-variable/noto-serif-kr`와 `@fontsource/nanum-pen-script`를 설치하고 `@thewrong/ui/themes/paper-fonts.css`로 불러온다. 거친 본문 글꼴 Paper Myeongjo가 패키지에 들어가 내려받는 크기가 0.8MB에서 6.4MB로 커진다. 앱의 번들에는 `paper-fonts.css`를 불러올 때만 들어간다.
+- 완성된 테마 `paper`. 갱지에 인쇄한 시험지와 관공서 서식 모양이고, 다크는 칠판이다. 고른 칸은 색연필 동그라미와 형광펜, 스위치는 색연필로 칠한 동그라미, 토스트는 포스트잇으로 보인다. 손으로 그은 표시와 버튼, 입력칸, 메뉴, 대화상자의 테두리에는 색연필(다크는 분필)의 결이 있다. 글자와 아이콘은 잉크가 번진 것처럼 외곽선이 거칠다. 글꼴은 `@fontsource-variable/noto-serif-kr`와 `@fontsource/nanum-pen-script`를 설치하고 `@thewrong/ui/themes/paper-fonts.css`로 불러온다. 거친 본문 글꼴 Paper Myeongjo가 패키지에 들어가 내려받는 크기가 0.8MB에서 6.6MB로 커진다. 앱의 번들에는 `paper-fonts.css`를 불러올 때만 들어간다.
 - 완성된 테마 `jelly`. 무광 연분홍 젤리 모양이고, 누르거나 고르면 출렁이며 방울이 튄다. 입력칸은 포커스하면 옅은 분홍 띠가 부풀고, 새로 더한 태그와 파일, 도착한 말풍선은 부풀며 나타난다. 움직임 줄이기를 켜면 이 움직임이 모두 꺼진다. 글꼴은 `pretendard`를 설치하고 `@thewrong/ui/themes/jelly-fonts.css`로 불러온다.
 - 차트 `BarChart`, `LineChart`, `PieChart`. `@thewrong/ui/chart`에서 가져온다. 막대와 선은 짚거나 방향키로 옮기면 그 자리의 값을 보이고, 스크린리더에는 같은 값을 표로 읽어 준다. 원은 값과 비율을 옆의 목록에 늘 적는다. 외부 차트 라이브러리를 쓰지 않는다.
 - 차트 색 토큰 `--color-chart-1` ~ `--color-chart-6`. `accent`나 `neutral`을 정한 테마에서는 `defineTheme`이 강조색에 맞춰 만들고, `tokens`로 바꿀 수 있다. `--chart-line-width`와 `--chart-dot`은 선 굵기와 도트의 크기를 정한다.

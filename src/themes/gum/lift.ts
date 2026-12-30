@@ -68,11 +68,11 @@ ${HELD}:theme { ${lift(4, raised(4, SHADE))} }
 ${LIFTED}:hover:theme { ${lift(4)} }
 ${back(":hover")} { ${reach("0 -5px -5px 0")} }
 ${LIFTED}:active:theme { ${FLAT} ${PRESS} }
-${back(":active")} { ${reach("-5px")} }
+${back(":active")} { ${reach("-5px -1px -1px -5px")} }
 ${BIG}:hover:theme { ${lift(8, fan(8))} }
 ${BIG}:hover:theme::after { inset: 0 -9px -9px 0; }
 ${BIG}:active:theme { ${lift(0, fan(0))} }
-${BIG}:active:theme::after { inset: -9px; }
+${BIG}:active:theme::after { inset: -9px -1px -1px -9px; }
 ${DIAL(":hover")}:theme { ${lift(4)} }
 ${DIAL(":active")}:theme { ${FLAT} ${PRESS} }
 }
@@ -101,8 +101,8 @@ ${JUST_CHOSEN} + ${BOXES}:theme, input:checked + [data-ui="radio"]:theme [data-u
 @media (hover: hover) {
 ${LIFTED}:hover:theme, ${DIAL(":hover")}:theme { background-color: var(--color-button-secondary-hover); }
 ${LABEL_HOVER(ui("checkbox", "checkbox-group-box"))}:theme, ${LABEL_HOVER(`[data-ui="radio"]`)}:theme [data-ui="radio-indicator"] { background-color: var(--color-bg-muted); }
-${thumb(`${SLIDER}:hover:theme`, "background: var(--color-bg-muted);")}
-${thumb(`${RANGE}:theme > input:hover`, "background: var(--color-bg-muted);")}
+${thumb(`${SLIDER}:hover:theme`, "background: color-mix(in srgb, var(--slider-thumb-background) 85%, #000);")}
+${thumb(`${RANGE}:theme > input:hover`, "background: color-mix(in srgb, var(--slider-thumb-background) 85%, #000);")}
 }
 ${LIFTED}:active:theme, ${DIAL(":active")}:theme { background-color: var(--color-button-secondary-active); scale: 1; }
 ${thumb(`${SLIDER}:active:theme`, "background: var(--color-primary);")}

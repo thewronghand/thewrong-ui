@@ -79,6 +79,7 @@ const More = () => (
       <Case name="범위"><div style={{ width: 240 }}><RangeSlider aria-label="범위" value={[20, 70]} onValueChange={nothing} /></div></Case>
       <Case name="끈 입력"><Input label="이름" labelMode="floating" defaultValue="가방" disabled /></Case>
       <Case name="끈 선택"><Select label="종류" labelMode="floating" options={PAIR} value="a" disabled onValueChange={nothing} /></Case>
+      <Case name="끈 스위치"><Switch disabled aria-label="끔" /><Switch disabled defaultChecked aria-label="켬" /></Case>
       <Card padding="large" title="큰 카드" onClick={nothing} style={{ width: 200 }}>본문</Card>
       <Case name="쪽"><Pagination currentPage={1} totalPages={3} onPageChange={nothing} /></Case>
       <Case name="목록"><List><ListItem onClick={nothing}>누르는 줄</ListItem></List></Case>
