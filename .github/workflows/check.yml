@@ -2,6 +2,7 @@ name: Check
 
 # PR을 열 때와 초안을 풀 때만 돈다. push(synchronize)로는 돌지 않는다.
 # 병합에는 마지막 커밋의 통과가 필요하므로, 돌지 않은 커밋은 병합되지 않는다. 다시 돌리려면 초안으로 바꿨다가 푼다.
+# 처음 것이 도는 중에 초안을 풀어도 멈추지 않게, 같은 PR의 실행을 묶어 취소하지 않는다.
 # 작업에 초안 조건을 거는 방법은 쓰지 않는다. 건너뛴 작업이 통과로 보인다.
 on:
   pull_request:
@@ -9,10 +10,6 @@ on:
 
 permissions:
   contents: read
-
-concurrency:
-  group: check-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   # 테마가 늘어도 한 작업이 길어지지 않게 테스트를 나눠 함께 돌린다. 한 작업이 10분을 넘기 시작하면 나누는 수를 늘린다.
