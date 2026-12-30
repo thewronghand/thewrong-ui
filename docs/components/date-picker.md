@@ -99,7 +99,7 @@ import { DateRangePicker, DatePicker, DatePickerBody, MonthPicker } from "@thewr
 | `picker-day-marker` | `selected` |
 | `picker-month` | `selected`, `start`, `end`, `current`, `between`, `disabled` |
 | `picker-month-band` | `start`, `end` |
-| `picker-month-marker` | `selected` |
+| `picker-month-marker` | `selected`, `current` |
 
 ## 타입
 

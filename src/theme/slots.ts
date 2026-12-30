@@ -182,7 +182,7 @@ export const SLOTS = {
   "picker-day-marker": { of: "date-picker", states: ["selected"] },
   "picker-month": { of: "date-picker", states: ["selected", "start", "end", "current", "between", "disabled"] },
   "picker-month-band": { of: "date-picker", states: ["start", "end"] },
-  "picker-month-marker": { of: "date-picker", states: ["selected"] },
+  "picker-month-marker": { of: "date-picker", states: ["selected", "current"] },
 
   "description-list": { of: "description-list", values: { orientation: ORIENTATIONS }, states: ["divided"] },
   "description-list-term": { of: "description-list" },

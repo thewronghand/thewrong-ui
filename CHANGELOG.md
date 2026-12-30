@@ -27,13 +27,19 @@
 
 ### 앱에서 바꿀 것
 
-`picker-month`의 `selected`나 `between`에 배경을 적은 테마에 해당한다. 그대로 두면 새 표시와 띠가 그 위를 덮는다. 고른 달은 `picker-month-marker`에, 기간은 `picker-month-band`에 적는다. 글자색과 굵기는 `picker-month`에 그대로 둔다.
+`picker-month`에 배경을 적은 테마에 해당한다. 그대로 두면 고른 달, 이번 달, 기간, 가리킨 달에서 새 표시와 띠가 그 위를 덮는다. 고른 달과 이번 달은 `picker-month-marker`에, 기간은 `picker-month-band`에 적고, 가리킨 달은 칸의 `--color-bg-subtle`로 바꾼다. 글자색과 굵기는 `picker-month`에 그대로 둔다.
 
 ```ts
 // 전
-"picker-month": { selected: { backgroundColor: "#0f766e" }, between: { backgroundColor: "#ccfbf1" } }
+"picker-month": {
+  base: { ":hover": { backgroundColor: "#fb7185" } },
+  selected: { backgroundColor: "#0f766e" },
+  current: { backgroundColor: "#fde047" },
+  between: { backgroundColor: "#ccfbf1" },
+}
 // 후
-"picker-month-marker": { selected: { backgroundColor: "#0f766e" } },
+"picker-month": { base: { "--color-bg-subtle": "#fb7185" } },
+"picker-month-marker": { selected: { backgroundColor: "#0f766e" }, current: { backgroundColor: "#fde047" } },
 "picker-month-band": { base: { backgroundColor: "#ccfbf1" } }
 ```
 

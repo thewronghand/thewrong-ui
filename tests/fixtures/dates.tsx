@@ -10,11 +10,21 @@ import { Modal } from "@/components/modal";
 import { MonthRangePicker } from "@/components/month-range-picker";
 import { TimeInput, TimePicker } from "@/components/time-picker";
 import "@/styles/index.css";
-import { buildThemeCss } from "@/theme";
+import { buildThemeCss, defineTheme } from "@/theme";
 import * as themes from "@/themes";
 
+/** 변경 기록의 "앱에서 바꿀 것"에 적은 대로 월 칸의 배경을 바꾼 앱의 테마. */
+const acme = defineTheme({
+  name: "acme",
+  components: {
+    "picker-month": { base: { "--color-bg-subtle": "#fb7185" } },
+    "picker-month-marker": { selected: { backgroundColor: "#0f766e" }, current: { backgroundColor: "#fde047" } },
+    "picker-month-band": { base: { backgroundColor: "#ccfbf1" } },
+  },
+});
+
 const style = document.createElement("style");
-style.textContent = Object.values(themes).map((theme) => buildThemeCss(theme).css).join("\n");
+style.textContent = [...Object.values(themes), acme].map((theme) => buildThemeCss(theme).css).join("\n");
 document.head.append(style);
 
 const LIMITS = { min: "2026-12-10", max: "2027-01-20", isDateDisabled: (date: string) => date === "2026-12-25" };

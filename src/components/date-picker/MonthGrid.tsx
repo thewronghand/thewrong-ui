@@ -136,7 +136,7 @@ export function MonthGrid({ yearCount = 1, from, to = null, min, max, onSelect, 
                           />
                         )}
                         <span
-                          {...slot("picker-month-marker", { selected: isEdge })}
+                          {...slot("picker-month-marker", { selected: isEdge, current: isCurrent })}
                           aria-hidden
                           className={cn(
                             // 포커스 링은 바탕을 칠하는 요소에 그린다. 버튼에 그리면 둥근 모서리에서 바탕과의 사이가 비친다.

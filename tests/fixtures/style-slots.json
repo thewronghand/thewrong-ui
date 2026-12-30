@@ -483,6 +483,7 @@
   "picker-month-band end",
   "picker-month-band start",
   "picker-month-marker",
+  "picker-month-marker current",
   "picker-month-marker selected",
   "picker-navigation",
   "picker-panel",
