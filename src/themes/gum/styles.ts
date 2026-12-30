@@ -52,6 +52,8 @@ const BUSY = { "appearance:filled pending": OFF, "appearance:outlined pending": 
 /** 흰 바탕이 아닌 면에서는 분홍 테두리가 옅어 검은 선을 한 겹 더한다(parts.ts의 --gum-ring). */
 const FOCUSED: StyleRule = { borderColor: INK, boxShadow: "inset 0 0 0 1px var(--gum-ring, transparent)", outline: "3px solid var(--color-border-primary)", outlineOffset: "0" };
 const FIELD: StyleRule = { ...line(), backgroundColor: SURFACE, boxShadow: "none", ":focus-within": FOCUSED };
+/** 읽기 전용이면 컴포넌트가 바탕을 바꾸는 칸. 바탕을 적으면 그 표시가 덮인다. */
+const { backgroundColor: _, ...OPEN_FIELD } = FIELD;
 const FIELD_OFF: StyleRule = { borderColor: HALF, backgroundColor: "var(--color-bg-disabled)" };
 /** 밑줄만 있는 칸은 밑줄이 굵어진다. */
 const THICK: StyleRule = { outline: "none", boxShadow: `0 1px 0 0 ${INK}, 0 4px 0 0 var(--color-border-primary)` };
@@ -128,9 +130,9 @@ export const STYLES: ThemeInput["components"] = {
   textarea: field,
   autocomplete: field,
   "tag-input": field,
-  "date-input": field,
+  "date-input": { ...field, base: OPEN_FIELD },
   "number-input": field,
-  "time-input": { base: FIELD, disabled: FIELD_OFF },
+  "time-input": { base: OPEN_FIELD, disabled: FIELD_OFF },
   "chat-composer": { base: { ...FIELD, borderRadius: "4px" }, disabled: FIELD_OFF },
   "search-box-field": { base: FIELD, active: FOCUSED },
   "number-input-button": { base: { borderColor: INK, backgroundColor: "transparent", color: FG, ":hover": { backgroundColor: PRIMARY, color: ON_PRIMARY }, ":active": { backgroundColor: YELLOW, color: EDGE }, ":disabled": { color: "var(--color-fg-disabled)" } } },
