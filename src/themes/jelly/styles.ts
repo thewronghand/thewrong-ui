@@ -86,6 +86,7 @@ export const STYLES: ThemeInput["components"] = {
     "variant:box disabled": { backgroundColor: tint(FG, 5) },
     "variant:box open": { backgroundColor: tint(PRIMARY, 34, SURFACE) },
     "variant:box invalid": { borderColor: ERROR, "--color-fg-danger": STRONG_ERROR },
+    "variant:box floating": { borderColor: "transparent" },
   },
   "select-panel": panel(),
   "select-list": { base: { padding: "6px", "--color-primary-subtle": CHOSEN } },

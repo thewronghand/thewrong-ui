@@ -72,7 +72,7 @@ it("모든 테마에서 오류, 끌어다 놓는 중, 호버, 읽기 전용, 모
     // 고른 채 비활성인 토글 버튼은 다른 테마에서 모두 활성과 같다. 컴포넌트의 문제라 여기서는 paper만 본다.
     found.push(...(await findSame("toggle-button", "비활성")).filter((name) => name.startsWith("paper")));
     // 알고 남긴 것. 고치면 여기서 지운다.
-    expect(found).toEqual(["rpg light file-input 호버", "rpg dark file-input 호버", "rpg light time-input 읽기 전용", "rpg dark time-input 읽기 전용"]);
+    expect(found).toEqual(["rpg light file-input 호버", "rpg dark file-input 호버"]);
   } finally { await page.close(); }
 }, 60000);
 

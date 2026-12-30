@@ -117,6 +117,8 @@ export const STYLES: ThemeInput["components"] = {
   "avatar-count": SQUARE,
   "stepper-marker": { base: { backgroundImage: pair("speck") } },
   "chat-bubble": { base: { borderRadius: "0" }, "side:sent": { backgroundImage: pair("rest") } },
+  // 강조색의 옅은 면은 코드의 바탕과 거의 같다.
+  "code-block-line": { highlighted: { backgroundColor: ["color-mix(in oklab, var(--color-primary) 18%, var(--color-bg-surface))", "color-mix(in oklab, var(--color-primary) 36%, var(--color-bg-surface))"] } },
   "chat-typing": SQUARE,
   skeleton: SQUARE,
 };

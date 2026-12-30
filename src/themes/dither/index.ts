@@ -40,6 +40,7 @@ export const dither = defineTheme({
     "--slider-track-radius": "0px",
     "--slider-track-filled": "var(--color-primary-indicator)",
     "--slider-track-rest": "var(--color-bg-muted)",
+    "--slider-mark-height": "20px",
     "--slider-thumb-width": "8px",
     "--slider-thumb-height": "24px",
     "--slider-thumb-radius": "0px",

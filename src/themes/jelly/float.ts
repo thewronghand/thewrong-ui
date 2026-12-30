@@ -115,6 +115,9 @@ ${ITEMS}:theme { background: none; }
 [data-ui="menu-item"][aria-expanded="true"]:not([tabindex="0"]):theme { background: var(--color-primary-subtle); }
 /* 검색하는 Select는 안쪽 입력이 포커스를 받는다. */
 [data-ui="select"][data-variant="box"]:has(:focus-visible):theme { border-color: var(--color-focus-primary); box-shadow: 0 0 0 1px var(--color-focus-primary); }
+/* 라벨이 윗선에 끼는 칸은 라벨 자리가 끊긴 안쪽의 fieldset이 선을 그린다. */
+[data-ui="select"][data-floating][data-variant="box"]:has(:focus-visible):theme { border-color: transparent; box-shadow: none; }
+[data-ui="select"][data-floating]:not([data-invalid]):has(:focus-visible):theme > fieldset { border-width: 2px; border-color: var(--color-focus-primary); }
 [data-ui="menu-item"]:not([data-danger], [data-disabled]):theme svg:not([data-icon="check"]) { color: color-mix(in oklab, var(--color-primary-fg) 80%, transparent); }
 [data-ui="select-option"][data-selected]:not([data-disabled]):theme { color: var(--color-fg-default); font-weight: 600; }
 [data-ui="select-option"][data-selected]:theme::after { content: ""; flex: none; align-self: center; width: 9px; height: 9px; border-radius: 50%; background: oklch(from var(--color-primary) calc(l - 0.13) calc(c * 1.25) h); }
