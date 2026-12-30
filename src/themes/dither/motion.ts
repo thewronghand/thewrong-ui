@@ -1,3 +1,4 @@
+import { scrollTrace } from "@/themes/scroll-trace";
 import { svgUrl } from "@/themes/svg-url";
 
 import { EDGES, FADE, MIST, SCENES } from "./images";
@@ -24,27 +25,9 @@ export const pair = (...names: (Paired | (string & {}))[]): [string, string] => 
   return [list("light"), list("dark")];
 };
 
-/** 스크롤한 자리를 재는 이름. 한 부모 안에서 이름이 겹치면 브라우저가 둘 다 재지 않으므로, 나란한 둘째(`next`)와 페이지 전체(`page`)를 따로 둔다. */
-export type Place = "first" | "next" | "page";
-const NEAR_PLACES = ["first", "next"] as const;
-/**
- * 스크롤한 자리를 재는 애니메이션. 시간(1s)은 스크롤한 길이에 맞춰 늘어나므로 뜻이 없지만, 없으면 WebKit이 끝 값에 굳는다.
- * 끝을 1px 넘겨 두어, 바닥에 닿을 때마다 애니메이션이 끝났다는 이벤트가 앱으로 올라가지 않게 한다.
- */
-const watch = (animations: readonly string[], places: readonly Place[] = NEAR_PLACES) =>
-  `animation: ${[...animations, ...places.map((place) => `dither-${place} 1s linear both`)].join(", ")}; animation-timeline: ${[...animations.map(() => "auto"), ...places.map((place) => (place === "page" ? "scroll(root)" : `--dither-${place}`))].join(", ")}; animation-range: 0% calc(100% + 1px);`;
-/** 안쪽 상자가 내놓은 이름을 이 요소에 가둔다. */
-export const SCOPE = `timeline-scope: ${NEAR_PLACES.map((place) => `--dither-${place}`).join(", ")};`;
-/** 안쪽 `.ui-scrollbar`가 스크롤한 자리를 잰다. 여는 움직임이 있는 창은 그 움직임을 넘겨 함께 적는다(scroll.ts). */
-export const alsoWatch = (...animations: string[]) => `${watch(animations)} ${SCOPE}`;
-/** 앱의 요소에 거는 것은 앞의 여덟 칸을 비운다. 앱이 `animation-name`이나 `transition-property`처럼 낱개로 적으면 앞 칸부터 바뀌므로, 막대의 타임라인과 곡선이 앱의 것에 붙지 않는다. */
-const spare = (empty: string) => Array.from({ length: 8 }, () => empty);
-export const WATCH = watch(spare("none"));
-export const WATCH_PAGE = watch(spare("none"), ["page"]);
-/** 스크롤하는 요소가 그 자리를 늦게 따라가는 전환. 다른 전환이 있는 목록은 그 뒤에 이것을 잇는다. */
-export const TRAIL = "--dither-lagged 520ms cubic-bezier(0.3, 0.3, 0.3, 1)";
-/** 앱의 요소에 거는 전환. `all`은 `transition-duration`만 적은 앱의 것이 그대로 돌게 한다. */
-export const APP_TRAIL = [...spare("all 0s"), TRAIL].join(", ");
+/** 스크롤한 자리를 재서 막대의 끝이 늦게 따라오게 한다(scroll.ts). */
+export const TRACE = scrollTrace("dither", { axes: ["y"], mostChildren: 40, lag: "520ms cubic-bezier(0.3, 0.3, 0.3, 1)" });
+export const { alsoWatch } = TRACE;
 
 const kebab = (name: string) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 const png = (data: string) => `url("data:image/png;base64,${data}")`;
@@ -59,9 +42,9 @@ ${[
 }`;
 
 /** 전환과 애니메이션으로 움직이는 값. 등록해야 사이 값을 그린다. 이름은 앱 전체에서 하나라 `dither-`를 붙인다. */
-const OWN = { lit: 0, open: 1, set: 1, ring: 1, grip: 0, scrolled: 0, lagged: 0, page: 0, new: 0 };
-/** 가상 요소나 안쪽 요소가 읽는 값. lead가 앞서가고 fill이 뒤따른다. first와 next는 스크롤한 자리인데, WebKit이 물려주지 않는 변수의 애니메이션을 자식에 알리지 않아 여기에 둔다(scroll.ts). */
-const SHARED = { lead: 0, fill: 0, live: 0, first: 0, next: 0 };
+const OWN = { lit: 0, open: 1, set: 1, ring: 1, grip: 0, new: 0 };
+/** 가상 요소나 안쪽 요소가 읽는 값. lead가 앞서가고 fill이 뒤따른다. */
+const SHARED = { lead: 0, fill: 0, live: 0 };
 const EDGE_LENGTHS = ["lead-start", "lead-end", "fill-start", "fill-end"];
 export const PROPERTIES = [
   ...Object.entries(OWN).map(([name, initial]) => [name, "number", false, initial] as const),
@@ -97,7 +80,7 @@ export const KEYFRAMES = [
   "@keyframes dither-run { from { --dither-lead: 0; --dither-fill: -0.45; } to { --dither-lead: 1.5; --dither-fill: 1.05; } }",
   "@keyframes dither-pass { from { --dither-lead: 0; --dither-fill: -0.4; } to { --dither-lead: 1.4; --dither-fill: 1; } }",
   "@keyframes dither-live { to { --dither-live: 1; } }",
-  ...["first", "next", "page"].map((place) => `@keyframes dither-${place} { to { --dither-${place}: 1000; } }`),
+  TRACE.keyframes,
   "@keyframes dither-hold { from, to { visibility: visible; } }",
   "@keyframes dither-dim { from { opacity: 0; } }",
   "@keyframes dither-undim { to { opacity: 0; } }",

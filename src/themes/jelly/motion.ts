@@ -1,3 +1,5 @@
+import { scrollTrace } from "@/themes/scroll-trace";
+
 /** 젤리의 용수철. 식으로 계산한 자세를 `linear()`와 키프레임으로 적어, 앱에서는 CSS만으로 움직인다. */
 
 const round = (value: number, digits = 3) => +value.toFixed(digits);
@@ -49,48 +51,14 @@ const NUMBERS = {
   focus: 0, live: 0, show: 0,
 };
 const LENGTHS = ["la", "lb", "ra", "rb", "late"];
-/**
- * 스크롤한 자리를 재는 이름. 한 부모 안에서 이름이 겹치면 브라우저가 둘 다 재지 않으므로, 나란한 둘째(`next`), 스크롤 영역 바로 안의 것(`inner`), 페이지 전체(`page`)를 따로 둔다.
- */
-export const PLACES = ["first", "next", "inner", "page"] as const;
-export type Place = (typeof PLACES)[number];
-const watches = (place: Place) => [`jelly-${place}-y`, `jelly-${place}-x`];
-/** 읽는 곳에서만 `inherit`로 받는 값. 프레임마다 바뀌므로 안쪽 전체로 물려주면 모두 다시 계산된다. */
-const OWN = ["scroll-y", "scroll-x", "trail-y", "trail-x", "page-y", "page-x"];
-/** 부모가 재서 스크롤하는 요소에 넘기는 값. WebKit은 물려주지 않는 변수가 움직이면 `inherit`로 받은 자식에 알리지 않으므로 물려주고, 그 밖의 자식에서는 `initial`로 끊는다(scroll.ts). */
-const HANDED = (["first", "next", "inner"] as const).flatMap((place) => [`${place}-y`, `${place}-x`]);
 export const PROPERTIES = [
   ...Object.entries(NUMBERS).map(([name, initial]) => [name, "number", initial] as const),
   ...LENGTHS.map((name) => [name, "length", "0px"] as const),
-  ...HANDED.map((name) => [name, "number", 0] as const),
-  ...OWN.map((name) => [name, "number", 0, false] as const),
-].map(([name, syntax, initial, inherits = true]) => `@property --jelly-${name} { syntax: "<${syntax}>"; inherits: ${inherits}; initial-value: ${initial}; }`).join("\n");
+].map(([name, syntax, initial]) => `@property --jelly-${name} { syntax: "<${syntax}>"; inherits: true; initial-value: ${initial}; }`).join("\n");
 
-/**
- * 스크롤한 자리를 재는 애니메이션. `animations`가 있으면 그 뒤에 잇는다.
- * 끝을 1px 넘겨 두어, 바닥에 닿을 때마다 애니메이션이 끝났다는 이벤트가 앱으로 올라가지 않게 한다. 시간(1s)은 스크롤한 길이에 맞춰 늘어나므로 뜻이 없지만, 없으면 WebKit이 재는 이름을 찾지 못한 동안 끝난 것으로 보아 1을 남긴다.
- */
-function watch(places: readonly Place[], animations: readonly string[] = []) {
-  const names = places.flatMap(watches);
-  const timelines = places.includes("page") ? ["scroll(root)", "scroll(root x)"] : names.map((name) => `--${name}`);
-  return `animation: ${[...animations, ...names.map((name) => `${name} 1s linear both`)].join(", ")}; animation-timeline: ${[...animations.map(() => "auto"), ...timelines].join(", ")}; animation-range: 0% calc(100% + 1px);${
-    places.includes("page") ? "" : ` ${scope(places)}`
-  }`;
-}
-/** 안쪽 상자가 내놓은 이름을 이 요소에 가둔다. 재지 않는 부모에도 적어야 이름이 바깥으로 올라가 바깥 막대를 멈추지 않는다. */
-export const scope = (places: readonly Place[]) => `timeline-scope: ${places.flatMap(watches).map((name) => `--${name}`).join(", ")};`;
-/** 안쪽 `.ui-scrollbar`가 스크롤한 자리를 잰다. 여는 움직임이 있는 창은 그 움직임을 넘겨 함께 적는다(scroll.ts). */
-export const alsoWatch = (...animations: string[]) => watch(["first", "next"], animations);
-/** 앱의 요소에 거는 것은 앞의 여덟 칸을 비운다. 앱이 `animation-name`이나 `transition-property`처럼 낱개로 적으면 앞 칸부터 바뀌므로, 막대의 타임라인과 용수철이 앱의 것에 붙지 않는다. */
-const spare = (empty: string) => Array.from({ length: 8 }, () => empty);
-export const WATCH = watch(["first", "next"], spare("none"));
-export const WATCH_INNER = watch(["inner"], spare("none"));
-export const WATCH_PAGE = watch(["page"], spare("none"));
-
-/** 스크롤하는 요소가 그 자리를 늦게 따라가는 전환. 다른 전환이 있는 목록은 그 뒤에 이것을 잇는다. */
-export const TRAIL = `--jelly-trail-y ${SWAY}, --jelly-trail-x ${SWAY}`;
-/** 앱의 요소에 거는 전환. `all`은 `transition-duration`만 적은 앱의 것이 그대로 돌게 한다. */
-export const APP_TRAIL = [...spare("all 0s"), TRAIL].join(", ");
+/** 스크롤한 자리를 재서 막대가 용수철로 늦게 따라오게 한다(scroll.ts). */
+export const TRACE = scrollTrace("jelly", { axes: ["y", "x"], mostChildren: 100, lag: SWAY });
+export const { alsoWatch, trail: TRAIL } = TRACE;
 
 function keyframes(name: string, seconds: number, pose: (time: number) => string, rest: string, count: number) {
   const steps = Array.from({ length: count }, (_, index) => `${round((index / count) * 100, 1)}% { ${pose((index / count) * seconds)} }`);
@@ -169,7 +137,7 @@ export const KEYFRAMES = [
   }, "translate: none; scale: 1;", 50),
   drift("w1", DRIFTS.w1, -1),
   drift("w2", DRIFTS.w2, 1),
-  ...PLACES.flatMap(watches).map((name) => `@keyframes ${name} { to { --${name}: 1; } }`),
+  TRACE.keyframes,
   count("burst"),
   count("pop"),
   // 이름이 달라야 값이 다시 바뀔 때 처음부터 돈다.

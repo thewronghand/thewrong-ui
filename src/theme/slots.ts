@@ -322,6 +322,7 @@ export const SLOTS = {
   "speed-dial": { of: "speed-dial" },
   "speed-dial-trigger": { of: "speed-dial", states: ["open"] },
   "speed-dial-action": { of: "speed-dial" },
+  "speed-dial-label": { of: "speed-dial" },
 
   splash: {
     of: "theme-scope",

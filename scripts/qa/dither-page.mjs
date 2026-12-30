@@ -1,4 +1,3 @@
-import { PNG } from "pngjs";
 import { afterAll, beforeAll } from "vitest";
 
 import { engine, startFixtureBrowser } from "./fixture-browser.mjs";
@@ -22,17 +21,6 @@ export async function withPage(run, { query = "", ...options } = {}) {
 }
 export const button = (page, name) => page.getByRole("button", { name, exact: true });
 export const slot = (page, name) => page.locator(`[data-ui="${name}"]`);
-
-/** 자리(clip)를 찍는다. Firefox와 WebKit의 사진에는 방금 바꾼 상태나 처음 쓰는 그림이 아직 없을 때가 있어 두 장면을 넘긴 뒤에 찍는다. */
-export async function shootClip(page, clip) {
-  if (engine !== "chromium") await page.evaluate(() => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 50))); }));
-  return PNG.sync.read(await page.screenshot({ clip }));
-}
-/** 요소가 놓인 자리를 둘레 없이 찍는다. */
-export async function shootFace(page, target) {
-  const { x, y, width, height } = await target.boundingBox();
-  return shootClip(page, { x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height) });
-}
 
 /** 여는 버튼을 눌러야 나오는 면. Firefox와 WebKit은 마우스를 쓴 뒤 포커스 링을 그리지 않으므로 키보드로 연다. */
 const OPENED = ["팝오버", "토스트", "액션 토스트"];

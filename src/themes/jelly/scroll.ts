@@ -1,11 +1,13 @@
+import { EVERY_BOX, PAGE_BODY, type Axis } from "@/themes/scroll-trace";
+
 import { INK, tint, type Pair } from "./colors";
 import { amount } from "./drops";
-import { alsoWatch, APP_TRAIL, scope, TRAIL, WATCH, WATCH_INNER, WATCH_PAGE, type Place } from "./motion";
+import { TRACE } from "./motion";
 
 /**
  * 스크롤 막대. 스크롤하면 지나온 쪽으로 늘어나며 방울 둘이 떨어지고, 멈추면 다시 붙으며 출렁인다.
  *
- * 스크롤한 자리(`scroll`)와 그것을 용수철로 늦게 따라오는 값(`trail`)의 차이만큼 늘어난다. 전환은 물려받은 값이 바뀔 때만 걸리므로 자리는 부모가 재고 스크롤하는 요소가 물려받는다.
+ * 스크롤한 자리(`scroll`)와 그것을 용수철로 늦게 따라오는 값(`trail`)의 차이만큼 늘어난다. 재는 일은 `scroll-trace.ts`가 한다.
  */
 
 /** 막대의 색. 버튼의 분홍은 흰 바탕에서 1.6:1이라 가는 막대로는 잘 안 보여, 한 단계 진한 분홍을 쓴다(라이트에서 카드 위 3.1:1, 페이지 바탕 위 2.9:1). */
@@ -14,36 +16,20 @@ export const THUMB_HOVER: Pair = [tint(THUMB_COLOR, 85, INK), "var(--color-prima
 
 const THUMB = "::-webkit-scrollbar-thumb";
 const AXES = { y: "vertical", x: "horizontal" } as const;
-type Axis = keyof typeof AXES;
-const BOXES = ".ui-scrollbar";
-/** 자리를 재는 부모와 스크롤하는 요소는 바로 안쪽 자식까지 프레임마다 다시 계산된다. 줄이 바로 들어 있는 긴 목록이 느려지지 않게, 자식이 많으면 움직이지 않는다. */
-const LIGHT = ":where(:not(:has(> :nth-child(101))))";
-/** 나뉜 화면의 패널은 폭의 전환이 있어, 막대의 전환을 함께 적는다. */
-const PANE = '[data-ui="split-pane-panel"]';
-const NAVIGATION = '[data-ui="app-shell-navigation"]';
-const within = (selector: string) => `:theme:where(${selector})`;
-const boxes = (where = "*") => within(`${BOXES}:is(${where})${LIGHT}`);
-const BOX = boxes();
 /** 여러 줄 입력칸은 서너 줄 높이라 막대도 짧다. */
-const FIELD = boxes("textarea");
-const HOLDER = within(`:not(html, ${BOXES}):has(> ${BOXES})`);
-const OUTER = within(`${BOXES}:has(> ${BOXES})`);
-/** 페이지 전체의 막대는 body에 적은 모양을 쓴다. */
-const PAGE = within(`html${BOXES}`);
-const BODY = within(`html${BOXES} > body`);
-const MOVING_BODY = within(`html${BOXES} > body${LIGHT}`);
+const FIELD = TRACE.boxes("textarea");
 
 const thumbs = (boxes: string[], state = "") => boxes.map((box) => `${box}${THUMB}${state}`).join(", ");
-const STILL = [within(BOXES), BODY];
-const MOVING = [BOX, MOVING_BODY];
+const STILL = [EVERY_BOX, PAGE_BODY];
+const MOVING = [TRACE.boxes(), TRACE.body];
 
 /** 바탕을 막대보다 4px 넓게 잡고 투명한 테두리만큼 안쪽에 그린다. */
 export const SCROLL = `
 @supports selector(::-webkit-scrollbar) {
-  ${BODY} { scrollbar-color: auto; }
+  ${PAGE_BODY} { scrollbar-color: auto; }
   ${STILL.map((box) => `${box}::-webkit-scrollbar`).join(", ")} { width: calc(var(--scrollbar-size) + 4px); height: calc(var(--scrollbar-size) + 4px); }
-  ${BODY}::-webkit-scrollbar-track { background: var(--scrollbar-track, transparent); }
-  ${BODY}::-webkit-scrollbar-corner { background: transparent; }
+  ${PAGE_BODY}::-webkit-scrollbar-track { background: var(--scrollbar-track, transparent); }
+  ${PAGE_BODY}::-webkit-scrollbar-corner { background: transparent; }
   ${thumbs(STILL)} { min-width: 24px; min-height: 24px; border: 2px solid transparent; border-radius: var(--scrollbar-radius); background: var(--scrollbar-thumb) padding-box; }
   ${thumbs(STILL, ":hover")} { background: var(--scrollbar-thumb-hover) padding-box; }
 }`;
@@ -104,11 +90,6 @@ function paint(axis: Axis) {
 }
 
 const axes = (write: (axis: Axis) => string) => (Object.keys(AXES) as Axis[]).map(write);
-/** 부모가 잰 자리를 물려받아 따라간다. */
-const follow = (place: Place) => `${place === "page" ? "" : `scroll-timeline: ${axes((axis) => `--jelly-${place}-${axis} ${axis}`).join(", ")}; `}${
-  axes((axis) => `--jelly-${place}-${axis}: inherit; --jelly-scroll-${axis}: var(--jelly-${place}-${axis}); --jelly-trail-${axis}: var(--jelly-${place}-${axis});`).join(" ")}`;
-/** 잴 이름이 남지 않은 자리(나란한 셋째부터, 겹친 안쪽의 둘째부터). 이름이 겹쳐 다른 막대까지 멈추지 않게 재지 않는다. */
-const STOP = `scroll-timeline: none; ${axes((axis) => `--jelly-scroll-${axis}: 0; --jelly-trail-${axis}: 0;`).join(" ")}`;
 /** 늘어난 정도. 오른쪽에서 왼쪽으로 쓰는 글의 가로 스크롤은 오른쪽 끝에서부터 센다. */
 const pull = (axis: Axis, isReversed = false) => {
   const ahead = reach(`var(--jelly-scroll-${axis})`, `var(--jelly-trail-${axis})`);
@@ -116,30 +97,8 @@ const pull = (axis: Axis, isReversed = false) => {
   return `--jelly-start: ${isReversed ? behind : ahead}; --jelly-end: ${isReversed ? ahead : behind};`;
 };
 
-/**
- * 앱의 요소에 거는 전환과 애니메이션은 가장 낮은 레이어(Tailwind의 `theme`)에 둔다. 레이어 밖에 두면 순위가 0이어도 앱이 레이어에 적은 것을 이긴다.
- * 앱이나 컴포넌트가 제 움직임을 적은 요소에서는 그것이 이겨 막대가 멈춰 있고, 컴포넌트의 것은 레이어 밖에서 함께 적는다.
- */
 export const SCROLL_MOTION = `
-@supports (animation-timeline: scroll()) and (timeline-scope: --jelly) {
-  @layer theme {
-    /* 부모에 \`:has()\`를 붙여 그 자식만 고르면, Chromium이 요소를 하나 넣을 때마다 화면 전체를 다시 계산한다. */
-    :theme { ${(["first", "next", "inner"] as const).flatMap((place) => axes((axis) => `--jelly-${place}-${axis}: initial;`)).join(" ")} }
-    ${HOLDER} { ${scope(["first", "next"])} }
-    ${OUTER} { ${scope(["inner"])} }
-    ${HOLDER}${LIGHT} { ${WATCH} }
-    ${OUTER}${LIGHT} { ${WATCH_INNER} }
-    ${PAGE} { ${WATCH_PAGE} }
-    ${BOX} { ${follow("first")} }
-    ${boxes(`${BOXES} ~ *`)} { ${follow("next")} }
-    ${boxes(`${BOXES} > *`)} { ${follow("inner")} }
-    ${boxes(`${BOXES} ~ ${BOXES} ~ *, ${BOXES} > ${BOXES} ~ *, ${BOXES} > ${BOXES} > *`)} { ${STOP} }
-    ${MOVING_BODY} { ${follow("page")} }
-    ${MOVING.join(", ")} { transition: ${APP_TRAIL}; }
-  }
-  ${PANE}[class*="transition"]:theme { transition: width var(--duration-fast) var(--ease-control), height var(--duration-fast) var(--ease-control), ${TRAIL}; }
-  ${NAVIGATION}:theme { ${alsoWatch("ui-slide-in calc(220ms * var(--motion-scale)) var(--ease-control)")} }
-  ${NAVIGATION}[data-closing]:theme { ${alsoWatch("ui-slide-out calc(180ms * var(--motion-scale)) var(--ease-control) forwards")} }
+@supports (animation-timeline: scroll()) and (timeline-scope: --jelly) {${TRACE.rules}
   ${thumbs(MOVING)} {
     --jelly-bar: var(--scrollbar-thumb); --jelly-half: calc(var(--scrollbar-size) / 2 - 2.2px * max(var(--jelly-start), var(--jelly-end)));
     --jelly-scale: 1; --jelly-long: ${LONG}px;

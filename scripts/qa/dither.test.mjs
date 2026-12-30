@@ -2,8 +2,8 @@ import { PNG } from "pngjs";
 import { describe, expect, it } from "vitest";
 
 import { engine } from "./browser.mjs";
-import { button, shootClip, shootFace, slot, withPage } from "./dither-page.mjs";
-import { countChanged, isSeen, pixel } from "./painted.mjs";
+import { button, slot, withPage } from "./dither-page.mjs";
+import { countChanged, focusByKeyboard, holdAnimation, isSeen, pixel, shootClip, shootFace } from "./painted.mjs";
 
 it.each(["light", "dark"])("안에 넣은 다른 테마에는 아무것도 새지 않는다 (%s)", (mode) => withPage(async (page) => {
   await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important }" });
@@ -72,10 +72,7 @@ describe("버튼의 물결", () => {
     await target.click({ position: { x: 30, y: 10 } });
     await page.mouse.move(1190, 1090);
     await page.waitForTimeout(700);
-    // Firefox와 WebKit은 마우스를 쓴 뒤의 focus()를 키보드로 고른 것으로 보지 않는다. 탭으로 나갔다 들어온다.
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Shift+Tab");
-    expect(await target.evaluate((node) => node.matches(":focus-visible"))).toBe(true);
+    await focusByKeyboard(page, target);
     await holdWave(target);
     await page.keyboard.down("Space");
     await page.waitForTimeout(300);
@@ -110,7 +107,8 @@ describe("떠 있는 것", () => {
     const isStill = () => slot(page, ui).evaluate((node) => node.getAnimations().every(({ playState, timeline }) => playState === "finished" || timeline !== document.timeline));
     await openFloat(page, name);
     await slot(page, ui).waitFor();
-    expect(await page.evaluate(() => window.masks.some(Boolean)), "열리는 동안").toBe(true);
+    // 나타난 것을 알아챈 때에는 아직 움직임이 시작되지 않았을 수 있다. 그동안 적힌 것에서 찾는다.
+    await expect.poll(() => page.evaluate(() => window.masks), "열리는 동안").toContain(true);
     await expect.poll(isStill).toBe(true);
     await expect.poll(() => slot(page, ui).evaluate((node) => { const style = getComputedStyle(node); return [style.maskImage, style.opacity]; })).toEqual(["none", "1"]);
 
@@ -150,14 +148,13 @@ describe("떠 있는 것", () => {
   }, { query: `extend=${extend}${/명령|메뉴/.test(name) ? "&shell=1" : ""}`, viewport: { width: 700, height: 900 } }));
 
   it.each(["bottom", "top", "left", "right"])("다 켜지기 직전에 그림자까지 모두 켜져 있다: %s", (side) => withPage(async (page) => {
+    await holdAnimation(page, '[data-ui="popover"]', ["dither-attach"]);
     await openFloat(page, "팝오버");
     const popover = slot(page, "popover");
-    await popover.waitFor();
+    await page.waitForFunction(() => window.held);
     const box = await popover.evaluate((node, side) => {
       node.dataset.side = side;
-      const wipe = node.getAnimations().find(({ animationName }) => animationName === "dither-attach");
-      wipe.pause();
-      wipe.currentTime = wipe.effect.getComputedTiming().duration * 0.99;
+      window.held.currentTime = window.held.effect.getComputedTiming().duration * 0.99;
       const { x, y, width, height } = node.getBoundingClientRect();
       return { x, y, width, height };
     }, side);
@@ -173,19 +170,13 @@ describe("떠 있는 것", () => {
   it.each([["메뉴", "menu", (page) => button(page, "메뉴")], ["선택칸", "select-panel", (page) => page.getByRole("combobox", { name: "과일" })]])("자리가 없어 위로 뒤집혀 열려도 버튼 쪽부터 켜지고 남는 칸이 없다: %s", (name, ui, find) => withPage(async (page) => {
     const opener = find(page);
     await opener.evaluate((node) => { Object.assign(node.style, { position: "fixed", bottom: "8px", left: "200px", zIndex: 1 }); });
-    await page.evaluate((selector) => {
-      addEventListener("animationstart", ({ target, animationName }) => {
-        if (!target.matches(selector) || animationName !== "dither-attach") return;
-        window.wipe = target.getAnimations().find((one) => one.animationName === animationName);
-        window.wipe.pause();
-      });
-    }, `[data-ui="${ui}"]`);
+    await holdAnimation(page, `[data-ui="${ui}"]`, ["dither-attach"]);
     await opener.click();
     const panel = slot(page, ui);
     await expect.poll(() => panel.getAttribute("data-side")).toBe("top");
-    await page.waitForFunction(() => window.wipe);
+    await page.waitForFunction(() => window.held);
     await page.waitForTimeout(100);
-    const at = async (progress) => { await page.evaluate((progress) => { window.wipe.currentTime = window.wipe.effect.getComputedTiming().duration * progress; }, progress); return shootFace(page, panel); };
+    const at = async (progress) => { await page.evaluate((progress) => { window.held.currentTime = window.held.effect.getComputedTiming().duration * progress; }, progress); return shootFace(page, panel); };
     const [part, before, after] = [await at(0.2), await at(0.99), await at(1)];
     const half = (image, from) => { const strip = new PNG({ width: image.width, height: Math.floor(image.height / 2) }); PNG.bitblt(image, strip, 0, from, strip.width, strip.height, 0, 0); return strip; };
     const middle = Math.floor(after.height / 2);
@@ -226,14 +217,8 @@ describe("떠 있는 것", () => {
   it("로딩 덮개가 켜지고 꺼지는 동안 덮인 면의 색이 깨지지 않는다", () => withPage(async (page) => {
     // 그래픽 가속이 없는 Chrome은 뒤를 흐리는 면에 마스크가 걸리면 하늘색으로 그린다.
     const broken = async () => { const shot = await shootFace(page, slot(page, "loading-overlay")); return Array.from({ length: shot.width * shot.height }, (_, index) => pixel(shot, index)).filter(([red, green, blue]) => red < 20 && green > 235 && blue > 235).length; };
-    await page.evaluate(() => addEventListener("animationstart", ({ target, animationName }) => {
-      if (target.dataset?.ui !== "loading-overlay") return;
-      const animation = target.getAnimations().find((one) => one.animationName === animationName);
-      animation.pause();
-      animation.currentTime = animation.effect.getComputedTiming().duration * (animationName === "dither-fade" ? 0.5 : 0.25);
-      window.held = animation;
-    }));
-    for (const name of ["dither-fade", "dither-fade-out"]) {
+    for (const [name, at] of [["dither-fade", 0.5], ["dither-fade-out", 0.25]]) {
+      await holdAnimation(page, '[data-ui="loading-overlay"]', [name], { at });
       await button(page, "불러오기").click();
       await page.waitForFunction((name) => window.held?.animationName === name, name);
       expect(await broken(), name).toBe(0);
@@ -263,12 +248,12 @@ describe("떠 있는 것", () => {
   it.each(["스피드 다이얼", "차트 도움말", "맨 아래로"])("%s: 다 켜지기 직전에 그림자까지 모두 켜져 있다", (name) => withPage(async (page) => {
     const [show, selector] = FADING[name];
     await page.waitForTimeout(900);
+    await holdAnimation(page, selector, ["dither-fade", "dither-spread"]);
     await show(page);
+    await page.waitForFunction(() => window.held);
     const target = page.locator(selector).first();
-    await target.waitFor();
-    const run = (progress) => target.evaluate((node, at) => {
-      const own = node.getAnimations().find(({ animationName }) => /^dither-(fade|spread)$/.test(animationName));
-      own.pause();
+    const run = (progress) => page.evaluate((at) => {
+      const own = window.held;
       const { delay, duration } = own.effect.getComputedTiming();
       own.currentTime = delay + duration * at;
       // 옆에서 함께 켜지는 것이 사진에 섞이지 않게 한다.
@@ -288,22 +273,12 @@ describe("떠 있는 것", () => {
     const [show, selector] = FADING[name];
     await page.waitForTimeout(900);
     // 첫 장면은 맞고 다음 장면부터 통째로 보인 적이 있다. 느리게 돌려 몇 장면 흐르게 두고 찍는다.
-    await page.evaluate((selector) => {
-      // 장면마다 지켜보면 느린 기계에서는 보기 전에 끝난다.
-      addEventListener("animationstart", ({ target, animationName }) => {
-        if (window.slowed || !/^dither-(fade|arrive|spread)$/.test(animationName) || !target.matches(selector)) return;
-        const animation = target.getAnimations().find((one) => one.animationName === animationName);
-        const { delay, duration } = animation.effect.getComputedTiming();
-        animation.playbackRate = 0.02;
-        animation.currentTime = delay + duration * 0.35;
-        window.slowed = animation;
-      });
-    }, selector);
+    await holdAnimation(page, selector, ["dither-fade", "dither-arrive", "dither-spread"], { at: 0.35, speed: 0.02 });
     await show(page);
-    await page.waitForFunction(() => window.slowed);
+    await page.waitForFunction(() => window.held);
     const target = page.locator(selector).first();
     const during = await shootFace(page, target);
-    expect(await page.evaluate(() => window.slowed.effect.getComputedTiming().progress)).toBeLessThan(0.7);
+    expect(await page.evaluate(() => window.held.effect.getComputedTiming().progress)).toBeLessThan(0.7);
     await target.evaluate((node) => { for (const animation of node.getAnimations({ subtree: true })) if (animation.effect.getComputedTiming().endTime !== Infinity) animation.finish(); });
     const missing = countChanged(during, await shootFace(page, target), isSeen) / (during.width * during.height);
     expect(missing, "아직 켜지지 않은 픽셀").toBeGreaterThan(0.1);

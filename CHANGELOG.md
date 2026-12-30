@@ -5,9 +5,10 @@
 ### 새로 생긴 것
 
 - 테마가 `Modal`, `Drawer`, `BottomSheet`, `ModalSubView`, `CommandPalette`, `AppShell`의 패널과 백드롭에도 `closing`으로 닫는 움직임을 넣을 수 있다. 컴포넌트가 정한 시간보다 길어도 끝까지 보인 뒤에 사라진다. `Popover`와 `ActionToast`의 `closing`도 같은 방식이 됐다.
-- 테마가 쓸 수 있는 값 둘. `Button`과 `IconButton`은 누른 자리를 `--press-x`와 `--press-y`로 적고, `ActionToast`는 닫히는 동안 `closing`이 붙는다. 누른 자리는 테마가 `--motion-track`을 켰을 때만 잰다.
 - 완성된 테마 `dither`. 가지색의 각진 모양이고, 채우는 것과 띄우는 것이 4px 칸으로 켜지고 꺼진다. 버튼을 누르면 손끝에 칸이 모였다가 물결로 번지고, 슬라이더와 진행률의 채움, 스크롤 막대의 끝은 늦게 따라온다. 움직임 줄이기를 켜면 바로 바뀐다. 글꼴은 `pretendard`를 설치하고 `@thewrong/ui/themes/dither-fonts.css`로 불러온다.
-- 이름표 `collapsible`과 `collapsible-content`. `collapsible`에 `expanded` 상태가 있다. `ChatMessageList`에 새로 도착한 `chat-message`에는 도착하는 움직임이 끝날 때까지 `new` 상태가 붙는다.
+- 완성된 테마 `riso`. 파랑과 분홍 잉크로 찍은 리소그래프 인쇄물 모양이다. 커서 둘레에 망점이 돋고, 누르면 그 자리에서 번져 두 잉크가 겹친 보라가 된다. 고르는 것과 알림, 말풍선에서는 두 색이 따로 와서 겹치고, 떠 있는 창에는 망점 그림자가 진다. 움직임 줄이기를 켜면 끝난 모양만 보인다. 망점은 Chrome, Edge, Firefox와 27.3부터의 Safari에서 보이고, 그보다 낮은 Safari에서는 점 없이 같은 색과 모양이다. 글꼴은 `pretendard`를 설치하고 `@thewrong/ui/themes/riso-fonts.css`로 불러온다.
+- 커서를 따르는 테마를 만들 수 있다. 테마가 `--motion-track`과 `--track-pointer`를 켠 요소에는 커서의 자리가 `--pointer-x`와 `--pointer-y`로, 누른 자리가 `--press-x`와 `--press-y`로 적히고, 누를 때마다 `press` 상태가 `a`와 `b`로 번갈아 바뀐다. 켜지 않은 테마에서는 아무것도 적지 않는다.
+- 이름표 `collapsible`, `collapsible-content`, `speed-dial-label`. `collapsible`에 `expanded` 상태가 있다. `ChatMessageList`에 새로 도착한 `chat-message`에는 도착하는 움직임이 끝날 때까지 `new` 상태가 붙는다.
 
 ### 바뀐 것
 
@@ -23,7 +24,7 @@
 
 ### 앱에서 바꿀 것
 
-`modal`, `popover`, `action-toast`나 백드롭에 `animation`을 직접 적은 테마와 앱에 해당한다. 전에는 컴포넌트의 옅어지고 커지는 움직임이 함께 돌았고, 이제는 적은 것만 돈다. 함께 돌게 하려면 원래의 이름을 앞에 적는다.
+`modal`, `popover`, `action-toast`나 백드롭에 `animation`을 직접 적은 테마와 앱에 해당한다. 전에는 컴포넌트의 옅어지고 커지는 움직임이 함께 돌았고, 이제는 적은 것만 돈다. 열 때의 것만 적으면 닫을 때는 움직이지 않고 바로 사라지므로 `closing`도 함께 적는다. 원래의 움직임도 함께 돌게 하려면 그 이름을 앞에 적는다.
 
 ```ts
 popover: { base: { animation: "ui-pop-in 150ms, my-glow 400ms" }, closing: { animation: "ui-pop-out 100ms forwards" } }
