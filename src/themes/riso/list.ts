@@ -15,8 +15,8 @@ const LIT = `:is(${ROWS}${ON}, ${BITS}${ON}${FREE}):hover:theme`;
 
 const NAV = any("side-nav-item", "tree-view-item");
 const HERE = `:is(${ui("side-nav-item")}[data-current], ${ui("tree-view-item")}[data-selected])`;
-const SET = any("picker-month", "pagination-button", "carousel-indicator");
-const CHOSEN = `:is(${ui("picker-month")}[data-selected], ${any("pagination-button", "carousel-indicator")}[data-current])`;
+const SET = any("picker-month-marker", "pagination-button", "carousel-indicator");
+const CHOSEN = `:is(${ui("picker-month-marker")}[data-selected], ${any("pagination-button", "carousel-indicator")}[data-current])`;
 const HANDLE = ui("split-pane-handle");
 const split = (side: string, sign: string) => (side === "x" ? `calc(4px ${sign} var(--riso-shift)) 0 / 3px 100%` : `0 calc(4px ${sign} var(--riso-shift)) / 100% 3px`);
 const lines = (side: string) => `background: ${ink("pink")} ${split(side, "+")} no-repeat, ${ink("blue")} ${split(side, "-")} no-repeat; background-blend-mode: var(--riso-blend), normal;`;
@@ -43,8 +43,13 @@ ${HERE}:theme::before { --riso-left: 1; transition: --riso-left ${t(420)} cubic-
 /* 고른 달, 지금 쪽, 지금 장은 칩처럼 양옆에서 와서 겹친다. */
 ${SET}:theme { border-radius: 0; --riso-left: 0; ${MEETING} }
 ${CHOSEN}:theme { --riso-left: 1; transition: --riso-left ${t(380)} cubic-bezier(.2,.8,.3,1), width ${t(240)}; }
-${any("picker-month", "pagination-button")}:is([data-selected], [data-current]${ui("pagination-button")}):theme { color: var(--riso-on-over); }
-${ui("picker-month")}[data-between]:theme { background: var(--riso-pale); color: var(--riso-text); }
+${ui("pagination-button")}[data-current]:theme { color: var(--riso-on-over); }
+/* 칸의 점은 띠와 표시 위에 돋는다. */
+${any("picker-month-band", "picker-month-marker")}:theme { z-index: -1; }
+${ui("picker-month")}[data-selected]:theme { transition: none; }
+/* 앱이 칸을 직접 꾸며 칸이 칠하게 되어도 고른 달과 가리킨 달은 표시의 망점이 칠한다. */
+${ui("picker-month")}:not([data-between]):theme { --picker-month-cell: transparent; }
+${ui("picker-month")}[data-between]:theme { color: var(--riso-text); }
 ${ui("carousel-indicator")}:not([data-current]):theme { background: var(--riso-line); }
 /* 나누는 선은 잡으면 두 색으로 갈라진다. */
 ${HANDLE}:theme { background: var(--riso-line); --riso-shift: 0px; transition: --riso-shift ${t(240)} cubic-bezier(.3,1.5,.5,1); }

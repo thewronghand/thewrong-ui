@@ -170,7 +170,7 @@ export const STYLES: ThemeInput["components"] = {
   "carousel-indicator": { current: { backgroundColor: LINE } },
   "picker-day": { base: { borderRadius: "12px" } },
   "picker-day-marker": { base: { borderRadius: "12px" } },
-  "picker-month": { base: { borderRadius: "13px" }, between: { backgroundColor: tint(PRIMARY, 34) }, selected: { backgroundColor: PRIMARY } },
+  "picker-month": { base: { borderRadius: "13px" }, between: { "--color-bg-muted": tint(PRIMARY, 34) } },
   "picker-navigation": { base: { borderColor: "transparent", borderRadius: "11px", backgroundColor: tint(FG, 6) } },
 
   accordion: { base: { borderTopColor: "transparent" } },

@@ -9,10 +9,14 @@
 - 이름표 `stepper-connector`(단계를 잇는 선)와 `picker-day-band`(기간의 띠). 테마가 자식의 순서로 찾지 않아도 된다.
 - 쓰는 동안 `TagInput`에 더한 `chip`과 `FileInput`에 고른 `file-input-item`에도 `new` 상태가 붙는다. 처음부터 있던 것에는 붙지 않는다.
 - `picker-panel`, `suggestion-panel`, `search-box-panel`이 `Menu`처럼 실제로 뜬 쪽을 `side`로 알린다.
+- 테마가 `picker-panel`의 `closing`으로 날짜와 시각 창에 닫는 움직임을 넣을 수 있다. 적지 않으면 전처럼 바로 사라진다. `jelly`, `dither`, `riso`, `gum`의 창은 `Menu`처럼 닫힌다.
+- 테마가 달과 해를 넘기는 움직임을 만들 수 있다. 이름표 `picker-grid`가 넘긴 방향을 `turn`으로 알리고, 이름표 `picker-row`가 줄마다 붙는다. 예시는 문서의 "테마 만들기"에 있다.
+- `picker-day`와 `picker-month`, 기간의 띠에 `start`와 `end` 상태가 있다. 월에도 날짜처럼 이름표 `picker-month-band`(기간의 띠)와 `picker-month-marker`(고른 표시)가 있다.
 
 ### 바뀐 것
 
 - `useConfirm`과 `ConfirmDialog`의 폭이 440px에서 400px(`size="small"`)로 줄었다.
+- 월 칸의 고른 색과 기간의 색을 칸이 아니라 그 안의 `picker-month-marker`와 `picker-month-band`가 칠한다. 기본 모양은 같다. 칸을 직접 꾸민 테마의 모양도 대부분 그대로다. 예외는 아래 "앱에서 바꿀 것"에 있다.
 
 ### 고친 것
 
@@ -20,6 +24,17 @@
 - `FileInput`에 처음 고른 파일만 나타나는 움직임 없이 뜨던 것을 고쳤다. 앞의 파일을 지우면 뒤의 파일이 새로 온 것처럼 다시 나타나던 것도 고쳐, 이제 `TagInput`처럼 미끄러져 자리를 채운다.
 - 화면이 뜨고 0.7초 안에 더한 태그와 파일이 `jelly`와 `dither`에서, 메시지가 `jelly`에서 움직임 없이 뜨던 것을 고쳤다.
 - `riso`의 `Tooltip`과 `InfoTooltip`이 닫힐 때 바로 사라지던 것을 고쳤다. 토스트처럼 두 판이 짧게 갈라지며 사라진다.
+
+### 앱에서 바꿀 것
+
+`picker-month`에 배경, 그림자, 테두리, `::before`나 `::after`처럼 글자와 모서리 말고 다른 것을 적은 테마에 해당한다. `defineTheme`의 `components`에 적은 것은, `paper`, `dither`, `riso`를 이어받은 테마가 아니면 전처럼 보인다. 아래만 바꾼다.
+
+- 테마를 CSS 파일로 만들어 두었으면 다시 만든다.
+- `components`가 아니라 CSS로 꾸몄으면 아래 규칙을 함께 적는다. 표시와 띠가 비고 전처럼 칸이 칠한다.
+  - `defineTheme`의 `css`: `[data-ui="picker-month"]:theme { --picker-month-inner: transparent; --picker-month-cell: initial; }`
+  - 앱의 CSS: `[data-ui="picker-month"] { --picker-month-inner: transparent; --picker-month-cell: initial; }`
+- `paper`, `dither`, `riso`는 표시에 제 모양을 칠한다. 이 테마를 이어받아 칸을 꾸몄으면, `selected`와 `current`에 적은 것은 속성 그대로 `picker-month-marker`로, `between`에 적은 것은 `picker-month-band`의 `base`로 옮긴다. `css`에 적은 것도 되돌리는 규칙 대신 이렇게 옮긴다. `dither`와 `riso`에서는 `between`에 적은 배경이 전에는 보이지 않았으므로, 옮기지 말고 지우면 전과 같다. 글자색은 칸에 그대로 둔다. 전과 똑같지는 않으므로 화면을 확인한다. 기간 안의 이번 달은 `current`가 아니라 띠의 색으로 보인다.
+- `jelly`를 이어받아 `picker-month`에 테두리나 배경을 적었으면 화면을 확인한다. 테두리와 기간 띠 사이에 틈이 보이고, 고를 수 없는데 고른 달의 색과 진하기가 조금 다르다.
 
 ## 0.22.0
 

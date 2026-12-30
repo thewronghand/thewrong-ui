@@ -30,6 +30,9 @@ export function useCellFocus() {
   };
 }
 
+/** 달이나 해를 넘긴 방향. 넘긴 적이 없으면 없다. */
+export type Turn = "next" | "previous" | undefined;
+
 interface PanelHeaderProps {
   /** 넘기는 버튼의 이름. */
   previousLabel: string;

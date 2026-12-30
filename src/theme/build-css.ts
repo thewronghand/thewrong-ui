@@ -93,6 +93,21 @@ function slotSelector(slot: SlotName, conditions: string, state: string | undefi
 
 type Declaration = [property: string, value: ThemeValue];
 
+/**
+ * 월 칸은 안쪽의 표시와 띠가 칠한다. 둘이 생기기 전처럼 칸을 직접 꾸민 테마에서는 둘을 비우고 칸이 칠하게 되돌린다.
+ * 표시나 띠를 적은 테마는 새 구조를 아는 것이므로 그대로 둔다.
+ */
+function monthCellRules({ components = {}, conditions = [] }: Theme, scope: string): string[] {
+  const all = [components, ...conditions.map((condition) => condition.components ?? {})];
+  if (all.some((own) => own["picker-month-marker"] !== undefined || own["picker-month-band"] !== undefined)) return [];
+  // 칠을 셈하면 테두리나 윤곽선처럼 빠지는 것이 생긴다. 표시와 띠에 가려지지 않는 것만 빼고 모두 꾸민 것으로 본다.
+  const isCoverProof = (property: string) => /^(--|color$|font|letterSpacing$|lineHeight$|text|border\w*Radius$)/.test(property);
+  const isDecorated = (rule: object): boolean =>
+    Object.entries(rule).some(([key, value]) => (/^:[^:]/.test(key) ? isDecorated(value) : !isCoverProof(key)));
+  if (!all.some((own) => Object.values(own["picker-month"] ?? {}).some(isDecorated))) return [];
+  return [`[data-ui="picker-month"]${scope} { --picker-month-inner: transparent; --picker-month-cell: initial; }`];
+}
+
 function componentRules(components: ComponentStyles, scopes: ThemeScopes["rules"], variants?: VariantStyles): string[] {
   const rules: string[] = [];
   const emit = (slot: SlotName, conditions: string, state: string | undefined, declarations: Declaration[]) => {
@@ -231,6 +246,7 @@ export function buildThemeCss(theme: Theme): ThemeCss {
     ...radiusRules(theme.radius, scopes.rules),
     ...componentRules(added, scopes.rules, theme.variants),
     ...componentRules(theme.components ?? {}, scopes.rules, theme.variants),
+    ...monthCellRules(theme, scopes.rules.light),
     ...iconRules({ ...theme.icons, ...theme.appIcons }, scopes),
   ];
   if (rules.length > 0) parts.push(rules.join("\n"));

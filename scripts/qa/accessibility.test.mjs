@@ -366,7 +366,7 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
       await page.evaluate((name) => { document.documentElement.dataset.theme = name; }, theme);
       const { seen, painted } = await page.evaluate(() => {
         const picked = [...document.querySelectorAll("[data-ui]:is([data-selected], [data-current], [data-pressed], [data-active], [data-between])")]
-          .filter((element) => element.textContent.trim() || element.dataset.ui === "picker-day-marker");
+          .filter((element) => element.textContent.trim() || ["picker-day-marker", "picker-month-marker", "picker-month-band"].includes(element.dataset.ui));
         return {
           seen: picked.length,
           painted: picked.filter((element) => getComputedStyle(element).backgroundImage.includes("url(")).map((element) => element.dataset.ui),

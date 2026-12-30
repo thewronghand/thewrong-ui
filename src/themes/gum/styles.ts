@@ -241,12 +241,11 @@ export const STYLES: ThemeInput["components"] = {
   "toolbar-summary-item": { base: { ...line(), ...PILL, backgroundColor: SURFACE, color: FG, fontWeight: "500" }, "variant:success": summary("success"), "variant:error": summary("error"), "variant:warning": summary("warning"), "variant:info": summary("info") },
   "picker-day-marker": { base: { ...NO_LINE, borderRadius: "4px" }, selected: { borderColor: EDGE, backgroundColor: PRIMARY } },
   "picker-month": {
-    base: { ...NO_LINE, borderRadius: "4px", backgroundColor: "transparent", color: FG, fontWeight: "500", ":hover": { borderColor: INK } },
-    between: { backgroundColor: PALE_PINK },
-    current: { borderStyle: "dashed", borderColor: INK },
-    selected: { ...PINK_FILL, borderStyle: "solid" },
+    base: { borderRadius: "4px", color: FG, fontWeight: "500" },
+    selected: { color: PINK_FILL.color },
     disabled: { color: "var(--color-fg-disabled)" },
   },
+  "picker-month-marker": { base: { ...NO_LINE, backgroundColor: "transparent" }, selected: PINK_FILL },
   "picker-navigation": { base: { ...NO_LINE, ...PILL, backgroundColor: "transparent", color: FG, ":hover": { borderColor: INK } } },
 
   "tree-view-item": { base: { ...ROW, ":hover": ROW_HOVER }, selected: HEAVY, disabled: { color: "var(--color-fg-disabled)" } },

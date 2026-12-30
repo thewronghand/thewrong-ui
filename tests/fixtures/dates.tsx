@@ -10,11 +10,30 @@ import { Modal } from "@/components/modal";
 import { MonthRangePicker } from "@/components/month-range-picker";
 import { TimeInput, TimePicker } from "@/components/time-picker";
 import "@/styles/index.css";
-import { buildThemeCss } from "@/theme";
+import { buildThemeCss, defineTheme } from "@/theme";
 import * as themes from "@/themes";
 
+/** 월 칸에 배경을 적은 앱의 테마. 표시와 띠가 따로 생기기 전에 적은 그대로 보여야 한다. */
+const fill = (color: string) => ({ backgroundColor: color });
+const image = (color: string) => ({ backgroundImage: `linear-gradient(${color}, ${color})` });
+const [HOVER, SELECTED, CURRENT, BETWEEN] = ["#fb7185", "#0f766e", "#fde047", "#ccfbf1"];
+const apps = [
+  defineTheme({ name: "app-all", components: { "picker-month": { base: { ":hover": fill(HOVER) }, selected: fill(SELECTED), current: fill(CURRENT), between: fill(BETWEEN) } } }),
+  defineTheme({ name: "app-image", components: { "picker-month": { base: { ":hover": image(HOVER) }, selected: image(SELECTED), current: image(CURRENT), between: image(BETWEEN) } } }),
+  defineTheme({ name: "app-current", components: { "picker-month": { current: fill(CURRENT) } } }),
+  defineTheme({ name: "app-base", components: { "picker-month": { base: fill("#e0f2fe"), selected: fill(SELECTED) } } }),
+  // 표시와 띠가 읽는 토큰을 그대로 적은 테마.
+  defineTheme({ name: "app-token", tokens: { "--color-primary": SELECTED, "--color-bg-muted": HOVER }, components: { "picker-month": { base: { ":hover": fill("var(--color-bg-muted)") }, selected: fill("var(--color-primary)") } } }),
+  // 배경색을 적지 않은 테마. 고른 달과 기간은 기본 색이어야 한다.
+  defineTheme({ name: "app-line", tokens: { "--color-primary": SELECTED, "--color-bg-muted": BETWEEN }, components: { "picker-month": { base: { boxShadow: "inset 0 0 0 1px #888888" } } } }),
+  // 칸 안쪽에 두꺼운 윤곽선만 그은 테마.
+  defineTheme({ name: "app-outline", tokens: { "--color-primary": SELECTED }, components: { "picker-month": { selected: { outline: `12px solid ${HOVER}`, outlineOffset: "-12px" }, current: { borderWidth: "0 0 0 12px", borderStyle: "solid", borderColor: CURRENT } } } }),
+  // 칸의 왼쪽을 덮는 장식을 붙인 테마.
+  defineTheme({ name: "app-mark", components: { "picker-month": { selected: { "::before": { content: '""', position: "absolute", inset: "0 auto 0 0", width: "12px", backgroundColor: HOVER } }, current: { "::before": { content: '""', display: "inline-block", width: "100%", height: "100%", backgroundColor: CURRENT } } } } }),
+];
+
 const style = document.createElement("style");
-style.textContent = Object.values(themes).map((theme) => buildThemeCss(theme).css).join("\n");
+style.textContent = [...Object.values(themes), ...apps].map((theme) => buildThemeCss(theme).css).join("\n");
 document.head.append(style);
 
 const LIMITS = { min: "2026-12-10", max: "2027-01-20", isDateDisabled: (date: string) => date === "2026-12-25" };

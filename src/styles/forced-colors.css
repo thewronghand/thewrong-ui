@@ -71,7 +71,7 @@
   /* 바깥 상자가 테두리를 그리는 칸이다. 테마가 안쪽에 덧그린 선은 투명한 색이 시스템 색으로 바뀌어 드러난다. */
   [data-ui="number-input"] [data-ui="input"]::before { content: none !important; }
   /* 테마가 그림으로 칠한 바탕은 지워지지 않아 시스템 색의 글자를 가린다. */
-  :is([data-ui="menu-item"], [data-ui="list-item"], [data-ui="picker-month"], [data-ui="picker-day-marker"]) { background-image: none !important; }
+  :is([data-ui="menu-item"], [data-ui="list-item"], [data-ui="picker-month"], [data-ui="picker-month-marker"], [data-ui="picker-day-marker"]) { background-image: none !important; }
   /* 테마가 화살표를 놓으려고 투명한 테두리로 비운 자리가 굵은 막대로 드러나지 않게 한다. */
   :is([data-ui="menu-item"], [data-ui="select-option"], [data-ui="suggestion-option"], [data-ui="command-palette-item"], [data-ui="side-nav-item"], [data-ui="tree-view-item"]) {
     border-color: Canvas !important;
@@ -365,15 +365,15 @@
   }
   /* 테마가 그림을 깔려고 지운 바탕을 되살린다. 숫자는 HighlightText라 바탕이 없으면 보이지 않는다. */
   [data-ui="picker-day-marker"][data-selected] { background-color: Highlight !important; }
+  [data-ui="picker-month-marker"][data-selected] { background-color: var(--picker-month-inner, Highlight) !important; }
   [data-ui="picker-month"][data-selected]:not([data-disabled]) {
-    background-color: Highlight !important;
+    background-color: var(--picker-month-cell, Highlight) !important;
     color: HighlightText !important;
   }
   /* 고른 채 비활성인 항목은 채우지 않고 굵은 테두리로 남긴다. */
   :is([data-ui="toggle-button"][data-pressed], [data-ui="chip"][data-selected], [data-ui="pagination-button"][data-current]):disabled,
   :is([data-ui="chip"], [data-ui="side-nav-item"], [data-ui="tree-view-item"])[data-disabled]:is([data-selected], [data-current]),
-  [data-ui="picker-month"][data-selected][data-disabled],
-  [data-ui="picker-day"][data-selected][data-disabled] [data-ui="picker-day-marker"],
+  :is([data-ui="picker-day"], [data-ui="picker-month"])[data-selected][data-disabled] > :is([data-ui="picker-day-marker"], [data-ui="picker-month-marker"]),
   [data-ui="segmented-control"]:has(input:checked:disabled) [data-ui="segmented-control-indicator"] {
     background: Canvas !important;
     outline: 2px solid GrayText !important;

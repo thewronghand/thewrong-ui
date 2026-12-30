@@ -475,7 +475,7 @@ describe.each(["", "&dark"])("끈 것과 지금 달 (%s)", (mode) => {
 
   it("이번 달은 점선이라 다른 달과 달라 보이고, 고르면 실선이다", () => withPage(async (page) => {
     await page.getByRole("button", { name: "달 고르기" }).click();
-    const read = (selector) => page.locator(`[data-ui="picker-month"]${selector}`).first().evaluate((node) => { const style = getComputedStyle(node); return [style.borderTopStyle, style.borderTopColor]; });
+    const read = (selector) => page.locator(`[data-ui="picker-month"]${selector} > [data-ui="picker-month-marker"]`).first().evaluate((node) => { const style = getComputedStyle(node); return [style.borderTopStyle, style.borderTopColor]; });
     const [style, color] = await read("[data-current]");
     expect(style).toBe("dashed");
     expect(color).not.toBe("rgba(0, 0, 0, 0)");
@@ -548,8 +548,8 @@ describe.skipIf(engine === "webkit").each(["light", "dark"])("고대비 (%s)", (
     expect(await border(page, '[data-ui="list-item"]')).toBe("없음");
     await page.getByRole("button", { name: "달 고르기" }).click();
     await page.locator('[data-ui="picker-month"]').first().waitFor();
-    expect(await border(page, '[data-ui="picker-month"]:not([data-current], [data-selected], [data-between])')).toBe("없음");
-    expect(await border(page, '[data-ui="picker-month"][data-between]')).not.toBe("없음");
-    expect(await border(page, '[data-ui="picker-month"][data-current]')).not.toBe("없음");
+    expect(await border(page, '[data-ui="picker-month"]:not([data-current], [data-selected], [data-between]) > [data-ui="picker-month-marker"]')).toBe("없음");
+    expect(await border(page, '[data-ui="picker-month"][data-between] > [data-ui="picker-month-band"]')).not.toBe("없음");
+    expect(await border(page, '[data-ui="picker-month"][data-current] > [data-ui="picker-month-marker"]')).not.toBe("없음");
   }, options, "?more"));
 });

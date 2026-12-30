@@ -70,7 +70,7 @@ describe("눌리거나 나타나는 곳마다 방울이 튄다", () => {
     ["받은 말풍선", 'li:last-child > div > [data-ui="chat-bubble"]', send("받기")],
     ["인포툴팁", '[data-ui="info-tooltip-content"]', (page) => page.locator('[data-ui="info-tooltip"]').hover()],
     ["액션 토스트", '[data-ui="action-toast"]', send("묻기")],
-    ["월 범위에서 고른 달", '[data-ui="picker-month"][data-selected]', async (page) => {
+    ["월 범위에서 고른 달", '[data-ui="picker-month-marker"][data-selected]', async (page) => {
       await send("기간")(page);
       await page.locator('[data-ui="picker-month"]').nth(8).click();
     }],
@@ -103,7 +103,7 @@ describe("눌리거나 나타나는 곳마다 방울이 튄다", () => {
     ["캐러셀을 넘기는 버튼", '[data-ui="carousel"] [aria-label="Next"]', click('[data-ui="carousel"] [aria-label="Next"]')],
     ["로딩 중인 아이콘 버튼", '[aria-label="올리는 중"]', (page) => page.locator('[aria-label="올리는 중"]').click({ force: true })],
     ["뒤의 것을 지워 마지막이 된 말풍선", 'li:last-child > div > [data-ui="chat-bubble"]', send("되돌리기")],
-    ["해를 넘겨 다시 보이는 고른 달", '[data-ui="picker-month"][data-selected]', async (page) => {
+    ["해를 넘겨 다시 보이는 고른 달", '[data-ui="picker-month-marker"][data-selected]', async (page) => {
       await send("기간")(page);
       const turn = (name) => page.getByRole("button", { name }).click();
       await turn("Previous year");

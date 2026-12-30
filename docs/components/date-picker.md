@@ -90,12 +90,16 @@ import { DateRangePicker, DatePicker, DatePickerBody, MonthPicker } from "@thewr
 
 | 이름 | 조건 |
 |---|---|
-| `picker-panel` | `side:top \| right \| bottom \| left` |
+| `picker-panel` | `side:top \| right \| bottom \| left`, `closing` |
 | `picker-navigation` |  |
-| `picker-day` | `selected`, `outside`, `between`, `current`, `disabled` |
-| `picker-day-band` |  |
+| `picker-grid` | `turn:next \| previous` |
+| `picker-row` |  |
+| `picker-day` | `selected`, `start`, `end`, `outside`, `between`, `current`, `disabled` |
+| `picker-day-band` | `start`, `end` |
 | `picker-day-marker` | `selected` |
-| `picker-month` | `selected`, `current`, `between`, `disabled` |
+| `picker-month` | `selected`, `start`, `end`, `current`, `between`, `disabled` |
+| `picker-month-band` | `start`, `end` |
+| `picker-month-marker` | `selected`, `current` |
 
 ## 타입
 

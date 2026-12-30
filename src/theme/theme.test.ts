@@ -119,6 +119,21 @@ describe("테마 CSS", () => {
     expect(rules[4]).toMatch(/^\[data-ui="button"\]\[data-variant="primary"\]\[data-size="large"\]/);
   });
 
+  it("월 칸을 직접 꾸미고 표시와 띠를 적지 않은 테마에서만 안쪽을 비우고 칸이 칠한다", () => {
+    const isCellPainted = (input: ThemeInput) => css({ name: "butter", ...input }).includes("--picker-month-inner: transparent; --picker-month-cell: initial;");
+    const marker = { "picker-month-marker": { base: { borderRadius: "4px" } } };
+    const filled = { "picker-month": { base: { ":hover": { backgroundColor: "#ffffff" } } } };
+    expect(isCellPainted({ components: filled })).toBe(true);
+    expect(isCellPainted({ components: { "picker-month": { base: { boxShadow: "var(--shadow-sm)" } } } })).toBe(true);
+    expect(isCellPainted({ components: { "picker-month": { current: { "::before": { content: '"["' } } } } })).toBe(true);
+    expect(isCellPainted({ components: { "picker-month": { selected: { borderColor: "#111111" } } } })).toBe(true);
+    expect(isCellPainted({ components: { "picker-month": { selected: { outline: "2px solid #111111" } } } })).toBe(true);
+    expect(isCellPainted({ conditions: [{ when: { pointer: "coarse" }, components: filled }] })).toBe(true);
+    expect(isCellPainted({ components: { "picker-month": { base: { color: "#111111", borderRadius: "4px", "--color-bg-muted": "#eeeeee", ":hover": { fontWeight: "700" } } } } })).toBe(false);
+    expect(isCellPainted({ components: { "picker-day": { base: { backgroundColor: "#ffffff" } } } })).toBe(false);
+    expect(isCellPainted({ components: { ...filled, ...marker } })).toBe(false);
+  });
+
   it("입력 요소가 따로 있는 자리는 그 요소의 상태를 읽는다", () => {
     const output = css({
       components: {
