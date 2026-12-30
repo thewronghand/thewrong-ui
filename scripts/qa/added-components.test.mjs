@@ -315,11 +315,12 @@ describe("입력", () => {
       await page.mouse.move(at(25), y);
       await page.mouse.down();
       expect(await value()).toBe("25,60");
+      // 끄는 동안의 값은 다음 장면에야 그려질 수 있다.
       await page.mouse.move(at(90), y, { steps: 5 });
-      expect(await value()).toBe("60,60");
+      await expect.poll(value).toBe("60,60");
       await page.mouse.move(at(40), y, { steps: 5 });
       await page.mouse.up();
-      expect(await value()).toBe("40,60");
+      await expect.poll(value).toBe("40,60");
       await expectLog("확정 40,60");
       await page.getByRole("slider", { name: "최댓값" }).focus();
       await press(page, "ArrowRight");
