@@ -32,6 +32,15 @@ ${ui("button", "icon-button", "toggle-button", "tabs-tab", "accordion-trigger", 
 [data-ui="picker-day"]:theme > span:first-child:not([data-ui="picker-day-marker"]) { background: ${mix(PRIMARY, 32, SURFACE)}; }
 [data-ui="picker-day"][data-outside]:theme > span:first-child:not([data-ui="picker-day-marker"]) { background: ${mix(PRIMARY, 18, SURFACE)}; }
 
+/* 포커스의 테두리는 라벨 자리에서 끊기지 않으므로 라벨이 제 바탕으로 가린다. */
+[data-ui][data-floating-label]:is(:focus-within, [data-open]):theme label { background: ${SURFACE}; }
+[data-ui][data-floating-label]:not([data-invalid]):is(:focus-within, [data-open]):theme > fieldset { border-color: ${INK}; }
+:is([data-ui="date-input-label"], [data-ui="search-box-field"] > [aria-hidden]):theme { z-index: 1; }
+/* 가린 번호 칸은 눈 버튼의 자리로 48px만 비워 둔다. */
+[data-ui="segmented-code-input"] > [data-ui="button"]:theme { width: 48px; }
+/* 좁은 화면의 본문은 여백이 줄어든다. */
+@media (max-width: 639px) { [data-ui="modal-header"]:theme { padding-inline: 16px; } }
+
 /* 비활성이어도 선은 안쪽의 fieldset 하나만 그린다. */
 ${ui("input", "select")}[data-floating][data-disabled]:theme { border-color: transparent; }
 ${ui("input", "select")}[data-floating][data-disabled]:theme > fieldset { border-color: ${mix(INK, 55)}; }

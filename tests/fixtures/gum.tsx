@@ -17,7 +17,9 @@ import { Modal } from "@/components/modal";
 import { MonthRangePicker } from "@/components/month-range-picker";
 import { Popover } from "@/components/popover";
 import { RangeSlider } from "@/components/range-slider";
-import { Select } from "@/components/select";
+import { SearchBox } from "@/components/search-box";
+import { SegmentedCodeInput } from "@/components/segmented-code-input";
+import { MultiSelect, Select } from "@/components/select";
 import { SideNav } from "@/components/side-nav";
 import { Slider } from "@/components/slider";
 import { SpeedDial } from "@/components/speed-dial";
@@ -70,6 +72,20 @@ const Kinds = () => (
 
 const NOW = new Date();
 const monthFromNow = (count: number) => { const at = new Date(NOW.getFullYear(), NOW.getMonth() + count); return { year: at.getFullYear(), month: at.getMonth() + 1 }; };
+/** 라벨이 선에 끼는 칸과 가린 번호 칸. `?labels`이면 이것만 그린다. */
+const Labels = () => (
+  <main data-ready="" className="grid grid-cols-2 items-start gap-6 p-6" style={{ width: 700 }}>
+    <Case name="입력"><Input label="받는 사람" labelMode="floating" defaultValue="가방" /></Case>
+    <Case name="틀린 입력"><Input label="받는 사람" labelMode="floating" defaultValue="가방" hasError /></Case>
+    <Case name="하나 고르기"><Select label="종류 고르기" labelMode="floating" options={PAIR} value="a" onValueChange={nothing} /></Case>
+    <Case name="여럿 고르기"><MultiSelect label="종류 고르기" labelMode="floating" options={PAIR} value={["a"]} onValueChange={nothing} /></Case>
+    <Case name="날짜"><DateInput label="받는 날" value="2026-12-29" onValueChange={nothing} /></Case>
+    <Case name="검색"><SearchBox fields={[{ type: "text", key: "word", label: "검색어 적기" }]} values={{ word: "가방" }} onSearch={nothing} /></Case>
+    <Case name="지우는 칩"><Chip onSelectedChange={nothing} onRemove={nothing}>가방</Chip></Case>
+    <Case name="번호"><div style={{ width: 400 }}><SegmentedCodeInput aria-label="번호" length={6} masked value="123" onValueChange={nothing} /></div></Case>
+  </main>
+);
+
 /** 끈 것, 고대비, 토스트. `?more`이면 이것만 그린다. */
 const More = () => (
   <ToastProvider>
@@ -138,4 +154,4 @@ function App() {
     </main>
   );
 }
-createRoot(document.getElementById("root")!).render(query.has("kinds") ? <Kinds /> : query.has("more") ? <More /> : <App />);
+createRoot(document.getElementById("root")!).render(query.has("kinds") ? <Kinds /> : query.has("more") ? <More /> : query.has("labels") ? <Labels /> : <App />);

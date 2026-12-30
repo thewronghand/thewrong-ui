@@ -69,6 +69,23 @@ describe("원래 자리의 끝에서도 떠 있고, 눌러도 클릭된다", () 
   }));
 });
 
+it.each([["filled", "button"], ["outlined", "button"], ["big", "button"], ["icon", "button"], ["chip", '[data-ui="chip"]'], ["toggle", "button"]])("%s의 끝을 아주 짧게 눌러도 클릭된다", (name, selector) => withPage(async (page) => {
+  const target = inCase(page, name, selector);
+  const { x, y, width, height } = await target.boundingBox();
+  const read = () => page.evaluate((key) => Number(document.documentElement.dataset[key] ?? 0), name);
+  // 다 떠오른 뒤와, 떠오르는 도중.
+  for (const wait of [210, 40]) for (const inner of name === "big" ? [1, 3, 6] : [1, 3]) for (const at of [[x + width - inner, y + height / 2], [x + width / 2, y + height - inner]]) {
+    await page.mouse.move(...at);
+    await page.waitForTimeout(wait);
+    const before = await read();
+    await page.mouse.down();
+    await page.mouse.up();
+    expect(await read(), `${inner}px 안쪽, ${wait}ms`).toBe(before + 1);
+    await page.mouse.move(2, 2);
+    await settle(page);
+  }
+}));
+
 describe("손잡이는 커서가 닿은 것만 뜬다", () => {
   /** 손잡이의 계산된 모양은 읽을 수 없어 사진으로 본다. `at`은 손잡이의 가운데다. */
   async function openThumbs(page, name, selector, values) {
@@ -104,6 +121,38 @@ describe("손잡이는 커서가 닿은 것만 뜬다", () => {
   }));
 });
 
+describe.each(["", "&dark"])("라벨이 선에 끼는 칸 (%s)", (mode) => {
+  it.each(["입력", "틀린 입력", "하나 고르기", "여럿 고르기", "날짜", "검색"])("%s: 포커스의 테두리가 라벨을 가로지르지 않는다", (name) => withPage(async (page) => {
+    const [box, label] = [page.locator(`[data-case="${name}"] :is([data-ui="input"], [data-ui="select"], [data-ui="date-input"], [data-ui="search-box-field"])`).first(), page.locator(`[data-case="${name}"] :is(label, [data-ui="date-input-label"], [data-ui="search-box-field"] > [aria-hidden])`).first()];
+    await box.locator("input, button, [role=combobox]").first().click();
+    await settle(page);
+    const [pink] = await page.evaluate(() => { const probe = document.body.appendChild(document.createElement("i")); probe.style.color = "var(--color-border-primary)"; const { color } = getComputedStyle(probe); probe.remove(); return [color.match(/\d+/g).map(Number)]; });
+    const isPink = (color) => color.every((value, channel) => Math.abs(value - pink[channel]) < 40);
+    const [area, text] = [await box.boundingBox(), await label.boundingBox()];
+    const count = async (clip) => { const shot = await shootClip(page, clip); return Array.from({ length: shot.width * shot.height }, (_, index) => pixel(shot, index)).filter(isPink).length; };
+    expect(await count({ x: Math.ceil(text.x) + 1, y: Math.ceil(text.y), width: Math.floor(text.width) - 3, height: Math.floor(text.height) - 1 })).toBe(0);
+    expect(await count({ x: Math.round(area.x + area.width) - 40, y: Math.round(area.y) - 4, width: 20, height: 5 })).toBeGreaterThan(40);
+  }, { reducedMotion: "reduce" }, `?labels${mode}`));
+});
+
+it("가린 번호의 눈 버튼은 칸을 덮지 않고, 칩의 고르는 버튼은 지우기 버튼 밑으로 들어가지 않는다", async () => {
+  for (const dir of ["ltr", "rtl"]) await withPage(async (page) => {
+    const boxes = async (selector) => (await page.locator(selector).evaluateAll((nodes) => nodes.map((node) => { const { left, right } = node.getBoundingClientRect(); return { left, right }; })));
+    const cells = await boxes('[data-case="번호"] [data-code-slot]');
+    const [eye] = await boxes('[data-case="번호"] [data-ui="button"]');
+    for (const cell of cells) expect(Math.min(cell.right, eye.right) - Math.max(cell.left, eye.left), dir).toBeLessThanOrEqual(0);
+    const [[chip], [pick], [remove]] = [await boxes('[data-case="지우는 칩"] [data-ui="chip"]'), await boxes('[data-case="지우는 칩"] button[aria-pressed]'), await boxes('[data-case="지우는 칩"] button:not([aria-pressed])')];
+    expect(Math.min(pick.right, remove.right) - Math.max(pick.left, remove.left), dir).toBeLessThanOrEqual(0.5);
+    expect(dir === "ltr" ? pick.left - chip.left : chip.right - pick.right, dir).toBeLessThanOrEqual(1.5);
+  }, undefined, `?labels&dir=${dir}`);
+});
+
+it("좁은 화면의 모달은 제목이 본문보다 많이 들어가지 않는다", () => withPage(async (page) => {
+  await inCase(page, "modal", "button").click();
+  const header = page.locator('[data-ui="modal-header"]');
+  expect(await header.evaluate((node) => getComputedStyle(node).paddingInlineStart)).toBe("16px");
+}, { viewport: { width: 390, height: 700 }, reducedMotion: "reduce" }));
+
 it.each(["filled", "big"])("스크롤 영역의 끝에 붙은 %s 버튼은 올리거나 눌러도 스크롤을 만들지 않는다", (name) => withPage(async (page) => {
   const button = inCase(page, name, "button");
   await button.evaluate((node) => {
@@ -115,14 +164,16 @@ it.each(["filled", "big"])("스크롤 영역의 끝에 붙은 %s 버튼은 올�
     area.append(node);
   });
   const area = page.locator("#area");
-  const spill = () => area.evaluate((node) => [node.scrollWidth - node.clientWidth, node.scrollHeight - node.clientHeight]);
-  await area.locator("button").hover();
-  await settle(page);
-  expect(await spill()).toEqual([0, 0]);
-  await page.mouse.down();
-  await settle(page);
-  expect(await spill()).toEqual([0, 0]);
-  await page.mouse.up();
+  // 움직이는 도중에도 넘치면 스크롤바가 잠깐 나타나 폭이 흔들린다.
+  const watch = async (act) => {
+    await area.evaluate((node) => { window.most = 0; const look = () => { window.most = Math.max(window.most, node.scrollWidth - node.clientWidth, node.scrollHeight - node.clientHeight); window.looking = requestAnimationFrame(look); }; look(); });
+    await act();
+    await settle(page);
+    return page.evaluate(() => { cancelAnimationFrame(window.looking); return window.most; });
+  };
+  expect(await watch(() => area.locator("button").hover()), "올림").toBe(0);
+  expect(await watch(() => page.mouse.down()), "누름").toBe(0);
+  expect(await watch(() => page.mouse.up()), "뗌").toBe(0);
 }));
 
 describe("움직임을 줄인 화면", () => {

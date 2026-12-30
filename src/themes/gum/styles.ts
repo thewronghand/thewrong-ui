@@ -188,7 +188,7 @@ export const STYLES: ThemeInput["components"] = {
   "rating-star-fill": { base: { color: FG } },
 
   progress: { base: { ...line(), height: "16px", borderRadius: "4px", backgroundColor: SURFACE } },
-  "progress-bar": { base: { borderRadius: "0", borderRightWidth: "1px", borderRightStyle: "solid", borderRightColor: EDGE, backgroundColor: PRIMARY } },
+  "progress-bar": { base: { borderRadius: "0", borderInlineEndWidth: "1px", borderInlineEndStyle: "solid", borderInlineEndColor: EDGE, backgroundColor: PRIMARY } },
   "level-meter-segment": {
     base: { ...line(), borderRadius: "0", backgroundColor: SURFACE },
     lit: { borderColor: EDGE, backgroundColor: PRIMARY },

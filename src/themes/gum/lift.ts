@@ -13,8 +13,12 @@ const LIFTED = `:is(${ALONE}, ${CHIP})`;
 const DIAL = (state: string) => `[role="menuitem"]${state}${IS_ON} > [data-ui="speed-dial-action"]`;
 const HELD = `:is([data-ui="file-input"][data-dragging]:not([data-disabled]), [data-ui="segmented-code-input-cell"][data-active][data-variant="box"])`;
 
-/** 버튼이 떠나온 자리. 여기까지 버튼으로 두어야 오른쪽 아래 끝에서 커서를 놓쳐 떨거나, 누르다 클릭을 잃지 않는다. 1px은 선의 두께다. */
-const reach = (inset: string) => `content: ""; position: absolute; z-index: -1; inset: ${inset};`;
+/**
+ * 버튼이 떠나온 자리. 여기까지 버튼으로 두어야 오른쪽 아래 끝에서 커서를 놓쳐 떨거나, 누르다 클릭을 잃지 않는다. 1px은 선의 두께다.
+ * 버튼과 같은 시간, 같은 곡선으로 움직여 늘 원래 자리의 끝까지만 덮는다. 모자라면 짧은 클릭을 잃고, 넘치면 스크롤바가 생긴다.
+ */
+const span = (inset: string) => `inset: ${inset}; @starting-style { inset: -1px; }`;
+const reach = (inset: string, press = "") => `content: ""; position: absolute; z-index: -1; ${transition(["inset"])} ${press} ${span(inset)}`;
 /** 칩은 안쪽 버튼이 눌리므로 버튼의 넓이를 칩에서 잰다. */
 const back = (state: string) => `${ALONE}${state}:theme::after, ${CHIP}${state}:theme > button[aria-pressed]::after`;
 
@@ -52,8 +56,8 @@ ${RANGE}:theme > input:last-of-type { --gum-at: calc((100% - var(--slider-thumb-
 ${RANGE}:theme > input:dir(rtl) { clip-path: inset(-10px calc(var(--gum-at) - 7px) -10px calc(100% - var(--gum-at) - var(--slider-thumb-width) - 7px)); }
 }
 /* 칩의 좌우 여백도 버튼으로 눌리게 한다. */
-${CHIP}:theme > button[aria-pressed] { margin-left: -14px; padding-left: 14px; border-radius: 999px; }
-${CHIP}:theme > button[aria-pressed]:last-child { margin-right: -14px; padding-right: 14px; }
+${CHIP}:theme > button[aria-pressed] { margin-inline-start: -14px; padding-inline-start: 14px; border-radius: 999px; }
+${CHIP}:theme > button[aria-pressed]:last-child { margin-inline-end: -14px; padding-inline-end: 14px; }
 ${BIG}:theme { ${shade(fan(0))} }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -68,11 +72,11 @@ ${HELD}:theme { ${lift(4, raised(4, SHADE))} }
 ${LIFTED}:hover:theme { ${lift(4)} }
 ${back(":hover")} { ${reach("0 -5px -5px 0")} }
 ${LIFTED}:active:theme { ${FLAT} ${PRESS} }
-${back(":active")} { ${reach("-5px -1px -1px -5px")} }
+${back(":active")} { ${reach("-5px -1px -1px -5px", PRESS)} }
 ${BIG}:hover:theme { ${lift(8, fan(8))} }
-${BIG}:hover:theme::after { inset: 0 -9px -9px 0; }
+${BIG}:hover:theme::after { ${span("0 -9px -9px 0")} }
 ${BIG}:active:theme { ${lift(0, fan(0))} }
-${BIG}:active:theme::after { inset: -9px -1px -1px -9px; }
+${BIG}:active:theme::after { ${span("-9px -1px -1px -9px")} }
 ${DIAL(":hover")}:theme { ${lift(4)} }
 ${DIAL(":active")}:theme { ${FLAT} ${PRESS} }
 }
