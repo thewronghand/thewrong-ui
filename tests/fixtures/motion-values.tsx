@@ -39,6 +39,7 @@ const moving = defineTheme({
     "select-list": glide("top"),
     "select-panel": { closing: LEAVE },
     tooltip: { closing: LEAVE },
+    "icon-button": { base: { "--track-pointer": "1" } },
   },
 });
 
@@ -92,7 +93,6 @@ function Presses() {
   return (
     <section>
       <Button>누르기</Button>
-      <Button as="a" href="#pressed">링크 누르기</Button>
       <IconButton aria-label="아이콘 누르기">+</IconButton>
       <Button onClick={() => showActionToast({ message: "지울까요?", actions: [{ label: "취소", onClick() {} }] })}>묻기</Button>
     </section>

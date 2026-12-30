@@ -274,6 +274,7 @@ const SHAPE_TOKENS = [
   "--motion-scale",
   "--motion-steps",
   "--motion-track",
+  "--track-pointer",
   "--splash-drops",
   "--ease-spin",
   "--ease-pulse",

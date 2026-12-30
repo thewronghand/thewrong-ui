@@ -39,25 +39,42 @@ async function expectGlide(list, picked, expected) {
   expect(await glide(list, picked)).toMatchObject({ on: "1", isGliding: true, ...expected });
 }
 
-describe("누른 자리", () => {
-  const press = async (page, target) => {
-    await target.scrollIntoViewIfNeeded();
-    const { x, y } = await target.boundingBox();
-    await page.mouse.move(x + 7, y + 9);
-    await page.mouse.down();
-    await page.mouse.up();
-    return Promise.all(["--press-x", "--press-y"].map(async (name) => Math.round(parseFloat(await variable(target, name)))));
-  };
-  const targets = (page) => [button(page, "누르기"), page.getByRole("link", { name: "링크 누르기" }), button(page, "아이콘 누르기")];
+describe("테마가 고른 요소의 커서", () => {
+  const values = (target) => Promise.all(["--pointer-x", "--pointer-y", "--press-x", "--press-y"].map(async (name) => Math.round(parseFloat(await variable(target, name)))));
 
-  it("버튼과 링크 버튼, 아이콘 버튼은 누른 자리를 적는다", async () => {
+  it("고른 요소에는 커서와 누른 자리를 적고, 누를 때마다 표시를 바꾼다", async () => {
     const page = await open({ theme: "moving" });
-    for (const target of targets(page)) expect(await press(page, target)).toEqual([7, 9]);
+    const target = button(page, "아이콘 누르기");
+    await target.scrollIntoViewIfNeeded();
+    const { x, y, width, height } = await target.boundingBox();
+    await page.mouse.move(x + 5, y + 6);
+    await page.mouse.move(x + 7, y + 9);
+    expect((await values(target)).slice(0, 2)).toEqual([7, 9]);
+    const marks = [];
+    for (let count = 0; count < 3; count += 1) {
+      await page.mouse.click(x + 7, y + 9);
+      marks.push(await target.getAttribute("data-press"));
+    }
+    expect(marks).toEqual(["a", "b", "a"]);
+    // 떠난 뒤에는 마지막 자리로 남는다.
+    await page.mouse.move(2, 2);
+    expect(await values(target)).toEqual([7, 9, 7, 9]);
+    // 키보드로 누르면 가운데다.
+    await page.waitForTimeout(600);
+    await target.focus();
+    await page.keyboard.press("Enter");
+    expect((await values(target)).slice(2)).toEqual([Math.round(width / 2), Math.round(height / 2)]);
+    expect(await target.getAttribute("data-press")).toBe("b");
   });
 
-  it("쓰지 않는 테마에서는 적지 않는다", async () => {
-    const page = await open();
-    for (const target of targets(page)) expect(await press(page, target)).toEqual([NaN, NaN]);
+  it("고르지 않은 요소와 쓰지 않는 테마에는 적지 않는다", async () => {
+    for (const [theme, name] of [["moving", "누르기"], [undefined, "아이콘 누르기"]]) {
+      const page = await open({ theme });
+      const target = button(page, name);
+      await target.click();
+      expect(await values(target)).toEqual([NaN, NaN, NaN, NaN]);
+      expect(await target.getAttribute("data-press")).toBeNull();
+    }
   });
 });
 

@@ -6,6 +6,7 @@ import { pixelIcons } from "./pixel-icons";
 export { dither } from "./dither";
 export { jelly } from "./jelly";
 export { paper } from "./paper";
+export { riso } from "./riso";
 export { rpg } from "./rpg";
 
 const MONO = '"D2Coding", ui-monospace, "SF Mono", Menlo, Consolas, "Noto Sans Mono CJK KR", monospace';

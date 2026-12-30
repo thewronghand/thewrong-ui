@@ -1,6 +1,5 @@
 import { forwardRef, useEffect, useRef, useState } from "react";
 
-import { markPressPoint } from "@/components/_shared/press-point";
 import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
@@ -149,10 +148,6 @@ export const Button = forwardRef<
         aria-busy={loading ? true : linkProps["aria-busy"]}
         // 로딩 중에는 포커스를 유지해야 하므로 비활성일 때만 탭 순서에서 뺀다.
         tabIndex={disabled ? -1 : linkProps.tabIndex}
-        onPointerDown={(e) => {
-          markPressPoint(e);
-          linkProps.onPointerDown?.(e);
-        }}
         onClick={handleLinkClick}
       >
         {appearance === "link" && (loading || leadingIcon) ? (
@@ -191,10 +186,6 @@ export const Button = forwardRef<
       disabled={disabled}
       aria-disabled={isPending ? true : buttonProps["aria-disabled"]}
       aria-busy={loading ? true : buttonProps["aria-busy"]}
-      onPointerDown={(e) => {
-        markPressPoint(e);
-        buttonProps.onPointerDown?.(e);
-      }}
       onClick={handleButtonClick}
     >
       {appearance === "link" && (loading || leadingIcon) ? (
