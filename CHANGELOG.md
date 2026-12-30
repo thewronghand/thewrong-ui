@@ -5,19 +5,19 @@
 ### 새로 생긴 것
 
 - 완성된 테마 `riso`. 파랑과 분홍 잉크로 찍은 리소그래프 인쇄물 모양이다. 커서 둘레에 망점이 돋고, 누르면 그 자리에서 번져 두 잉크가 겹친 보라가 된다. 고르는 것과 알림, 말풍선에서는 두 색이 따로 와서 겹치고, 떠 있는 창에는 망점 그림자가 진다. 움직임 줄이기를 켜면 끝난 모양만 보인다. 망점은 Chrome, Edge, Firefox와 27.3부터의 Safari에서 보이고, 그보다 낮은 Safari에서는 점 없이 같은 색과 모양이다. 글꼴은 `pretendard`를 설치하고 `@thewrong/ui/themes/riso-fonts.css`로 불러온다.
-- 테마가 `Modal`, `Drawer`, `BottomSheet`, `ModalSubView`, `CommandPalette`, `AppShell`의 패널과 백드롭에도 `closing`으로 닫는 움직임을 넣을 수 있다. 컴포넌트가 정한 시간보다 길어도 끝까지 보인 뒤에 사라진다. `Popover`와 `ActionToast`의 `closing`도 같은 방식이 됐다.
-- 커서를 따르는 테마를 만들 수 있다. 테마가 `--motion-track`과 `--track-pointer`를 켠 요소에는 커서의 자리가 `--pointer-x`와 `--pointer-y`로, 누른 자리가 `--press-x`와 `--press-y`로 적히고, 누를 때마다 `press` 상태가 `a`와 `b`로 번갈아 바뀐다. 켜지 않은 테마에서는 아무것도 적지 않는다.
+- 테마가 `Modal`, `Drawer`, `BottomSheet`, `ModalSubView`, `CommandPalette`, `AppShell`의 패널과 백드롭에도 `closing`으로 닫는 움직임을 넣을 수 있다. 컴포넌트가 정한 시간보다 길어도 끝까지 보인 뒤에 사라진다. `Popover`와 `ActionToast`의 `closing`도 같은 방식이 됐다. `ActionToast`는 닫은 지 1초가 되면 움직임이 남아 있어도 사라진다.
+- 커서를 따르는 테마를 만들 수 있다. 테마가 `--motion-track`과 `--track-pointer`를 켠 요소에는 커서의 자리가 `--pointer-x`와 `--pointer-y`로, 누른 자리가 `--press-x`와 `--press-y`로 적히고, 누를 때마다 `data-press`가 `a`와 `b`로 번갈아 바뀐다. 켜지 않은 테마에서는 아무것도 적지 않는다.
 - 이름표 `speed-dial-label`.
 
 ### 바뀐 것
 
 - `Modal`, `Popover`, `ActionToast`와 백드롭의 여닫는 움직임을 CSS로 옮겼다. 테마나 앱이 `animation`을 적으면 원래의 움직임을 대신한다. `Popover`는 닫힐 때 0.15초가 아니라 `Menu`처럼 0.1초에 사라지고, `ResponsiveOverlay`가 시트에서 모달로 바뀔 때 모달의 여는 움직임이 돈다. 여는 도중에 닫거나 닫는 도중에 다시 열면, 있던 모습에서 이어지지 않고 `Menu`처럼 그 움직임의 처음부터 돈다. `Popover`, `Toolbar`, `ActionToast`만 쓰면 `motion`을 설치하지 않아도 된다.
-- 움직임 줄이기를 켜면 테마가 `closing`에 적은 움직임을 기다리지 않고 바로 사라진다. 전에는 테마가 그 움직임을 직접 꺼야 했다.
+- 움직임 줄이기를 켜면 테마가 `closing`에 적은 움직임을 기다리지 않고 바로 사라진다. `toast`는 예외라 그 안에 넣은 움직임을 테마가 직접 끈다.
 
 ### 고친 것
 
 - 자리가 없어 반대쪽으로 뒤집혀 열리는 `Menu`, `Select`, `Popover`, `Tooltip`이 처음 쪽의 움직임으로 시작하던 것을 고쳤다. 쪽마다 다른 움직임을 넣은 테마에서 끝에 튀어 보일 수 있었다.
-- 테마가 `closing`에 `forwards` 없이 적은 움직임이 끝난 뒤, 사라지기 전에 한 장면 다시 보이던 것을 고쳤다. `Drawer`, `BottomSheet`, `ModalSubView`는 컴포넌트의 움직임이 더 길면 지금도 `forwards`를 함께 적어야 한다.
+- 테마가 `closing`에 `forwards` 없이 적은 움직임이 끝난 뒤, 사라지기 전에 한 장면 다시 보이던 것을 고쳤다. `Drawer`, `BottomSheet`, `ModalSubView`는 컴포넌트의 움직임이 더 길면 지금도 `forwards`를 함께 적어야 한다. 닫은 뒤 1초 동안 남는 `toast`에는 늘 적는다.
 - `dither`에서 스크롤 영역 바로 안에 넣은 스크롤 영역의 막대가 움직이지 않던 것을 고쳤다. 한 영역에 하나까지 움직인다.
 - `jelly`의 스크롤 영역 바로 안에 다른 테마를 넣으면 스크롤할 때 그 안쪽까지 다시 계산하던 것을 고쳤다. 모양은 같다.
 
