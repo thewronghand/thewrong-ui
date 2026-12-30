@@ -75,6 +75,7 @@ ${ui("card")}[data-selected]:hover:theme { border-color: var(--riso-over); outli
 /* 누르고 있는 동안에는 번진 채로 있다가, 떼면 빠진다. */
 ${FACED}${ON}:active:theme, ${CARD}${HELD}:theme { --riso-full: var(--riso-most, 1); transition: --riso-near ${t(260)} ease-out; }
 ${CARD}:theme { --riso-most: 0.43; }
+${CARD}${HELD}:theme { ${ON_DOTS} }
 ${FACED}:theme { --riso-most: 1; }
 ${ui("file-input")}:not([data-disabled], [data-invalid]):is(:hover, [data-dragging]):theme { border-color: var(--riso-over); }
 ${ui("file-input")}[data-dragging]:theme { --riso-near: 0.55; --riso-lens: 900px; ${ON_DOTS} }
@@ -92,12 +93,17 @@ ${any("speed-dial-trigger", "speed-dial-action")}:theme { box-shadow: none; bord
 
 export const PRESS_INK = `${PRESSED}:theme::after { ${PRESS_DOTS} }`;
 
-/** 이름만 다른 둘을 번갈아 걸어, 잇달아 눌러도 처음부터 다시 번진다. 짧게 눌러도 끝까지 번진 뒤에 빠진다. */
+/** 이름만 다른 둘을 번갈아 걸어, 잇달아 눌러도 처음부터 다시 번진다. 짧게 눌러도 끝까지 번진 뒤에 빠진다. 손가락이나 키보드로 누르면 커서를 올린 때의 글자색이 없으므로, 카드는 점이 있는 동안 글자색도 바꾼다. */
 export const PRESS_KEYFRAMES = ["a", "b"].map((name) => `
 @keyframes riso-spread-${name} { from { --riso-reach: 0px; --riso-grown: 0; } 35% { --riso-grown: 0; } 82% { --riso-grown: 1; } to { --riso-reach: calc(100% + 34px); --riso-grown: 1; } }
-@keyframes riso-dry-${name} { from, 35.4% { --riso-dry: var(--riso-most, 1); animation-timing-function: cubic-bezier(.4,0,.6,1); } to { --riso-dry: ${EMPTY}; } }`).join("");
-export const PRESS_MOTION = ["a", "b"].map((name) => `
-${PRESSED}[data-press="${name}"]:theme { animation: riso-spread-${name} ${t(340)} cubic-bezier(.3,.3,.4,1) forwards, riso-dry-${name} ${t(960)} linear; }`).join("");
+@keyframes riso-dry-${name} { from, 35.4% { --riso-dry: var(--riso-most, 1); animation-timing-function: cubic-bezier(.4,0,.6,1); } to { --riso-dry: ${EMPTY}; } }
+@keyframes riso-read-${name} { from, to { ${ON_DOTS} } }`).join("");
+export const PRESS_MOTION = ["a", "b"].map((name) => {
+  const spread = `riso-spread-${name} ${t(340)} cubic-bezier(.3,.3,.4,1) forwards, riso-dry-${name} ${t(960)} linear`;
+  return `
+${PRESSED}[data-press="${name}"]:theme { animation: ${spread}; }
+${PRESSED}${CARD}[data-press="${name}"]:theme { animation: ${spread}, riso-read-${name} ${t(960)}; }`;
+}).join("");
 /** 커서를 따라다니지 않고, 올리면 온 면에 작은 점이 고르게 있고 누르는 동안에만 겹친다. */
 export const PRESS_STILL = `${PRESSED}:theme { --track-pointer: 0; --riso-lens: 9999px; --riso-reach: calc(100% + 34px); --riso-grown: 1; }
 @media (hover: hover) { ${FACED}${ON}:hover:theme { --riso-near: 0.4; } }`;

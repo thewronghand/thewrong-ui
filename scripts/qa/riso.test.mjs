@@ -366,6 +366,21 @@ describe.each(["light", "dark"])("겹쳐 놓이는 것과 갈래 (%s)", (mode) =
     expect(low).toEqual([]);
   }, { query: `hover=1&mode=${mode}`, reducedMotion, viewport: { width: 1100, height: 1800 } }), 40000);
 
+  it("키보드로 누른 카드의 글이 번진 점에 묻히지 않는다", () => withPage(async (page) => {
+    const card = page.locator('[data-hovered="화면"] [data-ui="card"]').first();
+    await card.getByRole("button").focus();
+    await page.waitForTimeout(600);
+    await page.keyboard.press("Enter");
+    expect(await freeze(card, 339)).toBeGreaterThan(1);
+    for (const name of ["제목", "설명", "본문"]) {
+      const text = card.getByText(name);
+      const take = () => shoot(page, text, 0);
+      const shot = await take();
+      const [ink] = await toBytes(page, [await text.evaluate((node) => getComputedStyle(node).color)]);
+      expect(readWorstContrast(shot, await shootWithoutText(page, take), undefined, ink), name).toBeGreaterThan(3.6);
+    }
+  }, { query: `hover=1&mode=${mode}` }));
+
   it("좁은 줄에 늘어놓은 칩이 찌그러지지 않고 줄이 스크롤된다", () => withPage(async (page) => {
     const [row, chips] = await part(page, "좁은 줄").evaluate((node) => [[node.scrollWidth, node.clientWidth], [...node.querySelectorAll('[data-ui="chip"]')].map((chip) => [chip.scrollWidth, chip.clientWidth])]);
     expect(row[0]).toBeGreaterThan(row[1] + 100);
