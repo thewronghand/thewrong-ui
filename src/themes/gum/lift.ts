@@ -1,4 +1,4 @@
-import { SHADE } from "./colors";
+import { INK, SHADE } from "./colors";
 import { EASE, fan, FLAT, lift, MOVE, PRESS, raised, shade, time, transition, ui } from "./motion";
 
 /** 올리면 왼쪽 위로 뜨고 누르면 바닥에 붙는 것, 고르면 내려앉는 것. */
@@ -29,10 +29,12 @@ const thumb = (selector: string, body: string) => THUMBS.map((part) => `${select
 const SLIDER = `[data-ui="slider"]:enabled`;
 
 export const LIFT = `
-${thumb(`${SLIDER}:theme`, "border: 1px solid #000;")}
-${thumb(`${RANGE}:theme > input`, "border: 1px solid #000;")}
-${["::-webkit-slider-runnable-track", "::-moz-range-track"].map((part) => `[data-ui="slider"]:theme${part} { box-shadow: inset 0 0 0 1px var(--color-border-default); }`).join("\n")}
-[data-ui="range-slider"]:theme::before, [data-ui="range-slider"]:theme::after { box-shadow: inset 0 0 0 1px var(--color-border-default); }
+${thumb(`[data-ui="slider"]:theme`, "border-width: 1px;")}
+${thumb(`[data-ui="range-slider"]:theme > input`, "border-width: 1px;")}
+${ui("slider", "range-slider")}:theme { --gum-track-line: ${INK}; }
+:is([data-ui="slider"]:disabled, [data-ui="range-slider"][data-disabled]):theme { --gum-track-line: var(--color-fg-disabled); }
+${["::-webkit-slider-runnable-track", "::-moz-range-track"].map((part) => `[data-ui="slider"]:theme${part} { box-shadow: inset 0 0 0 1px var(--gum-track-line); }`).join("\n")}
+[data-ui="range-slider"]:theme::before, [data-ui="range-slider"]:theme::after { box-shadow: inset 0 0 0 1px var(--gum-track-line); }
 /* 떠오르며 그림자가 바뀌어도 남도록 포커스는 윤곽선으로 그린다. */
 ${thumb(`[data-ui="slider"]:theme:focus-visible`, "outline: 2px solid var(--color-focus-primary); outline-offset: 2px; box-shadow: none;")}
 ${thumb(`[data-ui="range-slider"]:not([data-by-pointer]):theme > input:focus-visible`, "outline: 2px solid var(--color-focus-primary); outline-offset: 2px; box-shadow: none;")}
@@ -68,7 +70,7 @@ ${back(":hover")} { ${reach("0 -5px -5px 0")} }
 ${LIFTED}:active:theme { ${FLAT} ${PRESS} }
 ${back(":active")} { ${reach("-5px")} }
 ${BIG}:hover:theme { ${lift(8, fan(8))} }
-${BIG}:hover:theme::after { inset: 0 -17px -17px 0; }
+${BIG}:hover:theme::after { inset: 0 -9px -9px 0; }
 ${BIG}:active:theme { ${lift(0, fan(0))} }
 ${BIG}:active:theme::after { inset: -9px; }
 ${DIAL(":hover")}:theme { ${lift(4)} }

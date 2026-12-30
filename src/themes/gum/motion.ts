@@ -59,5 +59,5 @@ export const KEYFRAMES = `
 @keyframes gum-dialog-shut { 70% { opacity: 1; ${LOW(8, PRIMARY)} } to { opacity: 0; ${LOW(8, PRIMARY)} } }
 @keyframes gum-tip { from { translate: 0 4px; opacity: 0; } }
 @keyframes gum-tip-out { to { translate: 0 4px; opacity: 0; } }
-@keyframes gum-toast { from { translate: 0 calc(100% + 100px); } }
-@keyframes gum-toast-out { to { translate: 0 calc(100% + 100px); } }`;
+@keyframes gum-toast { from { translate: 0 var(--gum-toast-from); } }
+@keyframes gum-toast-out { 60% { opacity: 1; } to { translate: 0 var(--gum-toast-from); opacity: 0; } }`;

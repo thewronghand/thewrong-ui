@@ -11,6 +11,8 @@ ${ui("menu", "select-panel", "popover")}[data-closing]:theme { animation: gum-do
 [data-ui="tooltip"][data-closing]:theme { animation: gum-tip-out ${time(100)} ${EASE} forwards; }
 ${ui("modal", "command-palette")}:theme { animation: gum-dialog-open ${time(200)} ${EASE}; }
 ${ui("modal", "command-palette")}[data-closing]:theme { animation: gum-dialog-shut ${time(160)} ${EASE} forwards; }
-[data-ui="toast"].ui-toast:theme { animation: gum-toast ${time(260)} cubic-bezier(0.2, 1.2, 0.4, 1); }
+/* 토스트는 좁은 화면에서 위에 뜬다. 가까운 가장자리에서 들어오고, 지워질 때까지 남는 동안 보이지 않게 사라지며 나간다. */
+[data-ui="toast"].ui-toast:theme { --gum-toast-from: calc(100% + 100px); animation: gum-toast ${time(260)} cubic-bezier(0.2, 1.2, 0.4, 1); }
 [data-ui="toast"][data-closing].ui-toast:theme { animation: gum-toast-out ${time(180)} ${EASE} forwards; }
+@media (max-width: 639px) { [data-ui="toast"].ui-toast:theme { --gum-toast-from: calc(-100% - 100px); } }
 }`;

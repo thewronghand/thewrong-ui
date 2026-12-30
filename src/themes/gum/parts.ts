@@ -1,5 +1,5 @@
 import { EDGE, INK, mix, ON_PRIMARY, PRIMARY, SURFACE } from "./colors";
-import { SPREAD_DECK, time, transition, ui } from "./motion";
+import { LOOSE_CORNERS, SPREAD_DECK, time, transition, ui } from "./motion";
 
 /** `components`가 고를 수 없는 부품: 스크롤바, 부모나 형제의 상태를 따르는 것, 이름표 없는 안쪽 요소. */
 
@@ -32,6 +32,22 @@ ${ui("button", "icon-button", "toggle-button", "tabs-tab", "accordion-trigger", 
 [data-ui="picker-day"]:theme > span:first-child:not([data-ui="picker-day-marker"]) { background: ${mix(PRIMARY, 32, SURFACE)}; }
 [data-ui="picker-day"][data-outside]:theme > span:first-child:not([data-ui="picker-day-marker"]) { background: ${mix(PRIMARY, 18, SURFACE)}; }
 
+/* 비활성이어도 선은 안쪽의 fieldset 하나만 그린다. */
+${ui("input", "select")}[data-floating][data-disabled]:theme { border-color: transparent; }
+${ui("input", "select")}[data-floating][data-disabled]:theme > fieldset { border-color: ${mix(INK, 55)}; }
+/* 컴포넌트가 표시를 강조색 위의 글자색으로 칠하고 칸을 흐리게 한다. */
+input:disabled + [data-ui="table-checkbox"]:theme { opacity: 1; }
+input:disabled + [data-ui="table-checkbox"]:theme > * { color: var(--color-fg-disabled); }
+/* 카드를 덮은 제목이 포커스 링을 그린다. */
+[data-ui="card"][data-padding="large"]:theme > * > [data-ui="card-header"] [data-ui="card-title"] > *::after { border-radius: ${LOOSE_CORNERS}; }
+
+/* 고대비에서는 투명한 선이 드러나, 고르거나 가리키지 않은 것에도 상자가 생긴다. */
+@media (forced-colors: active) {
+${ui("picker-month", "picker-navigation", "pagination-button")}:theme, [data-ui="picker-day"]:not([data-current]) > [data-ui="picker-day-marker"]:theme, [data-ui="list"]:not([data-divided]) > [data-ui="list-item"]:theme { border-width: 0; }
+[data-ui="picker-month"][data-current]:theme { border: ${LINE}; border-style: dashed; }
+[data-ui="picker-month"][data-between]:not([data-selected]):theme { border: 2px solid Highlight; }
+[data-ui="tabs-tab"]:theme { border-radius: 0; }
+}
 /* 고대비에서는 바탕과 그림자가 지워져 아무것도 남지 않으므로 기본 그림을 쓴다. */
 @media (forced-colors: none) {
 [data-ui="spinner"]:theme { --gum-fan: 5px; width: 20px; height: 20px; margin: 6px; border: 1px solid ${EDGE}; border-radius: 4px; ${SPREAD_DECK} animation: none; }

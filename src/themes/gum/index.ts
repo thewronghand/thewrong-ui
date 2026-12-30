@@ -1,6 +1,6 @@
 import { defineTheme } from "@/theme";
 
-import { BLUE, COLORS, FACE_COLOR, ORANGE, PINK, RED, SURFACE, TEAL } from "./colors";
+import { BLUE, COLORS, EDGE, FACE_COLOR, ORANGE, PINK, RED, SURFACE, TEAL } from "./colors";
 import { FLOAT } from "./float";
 import { LIFT } from "./lift";
 import { KEYFRAMES } from "./motion";
@@ -44,7 +44,9 @@ export const gum = defineTheme({
     "--slider-thumb-height": "24px",
     "--slider-track-filled": "var(--color-primary)",
     "--slider-track-rest": SURFACE,
+    "--slider-mark-height": "20px",
     "--slider-thumb-background": "#ffffff",
+    "--slider-thumb-border": EDGE,
     "--scrollbar-size": "14px",
     "--scrollbar-radius": "0px",
     "--scrollbar-thumb": ["#ffffff", "#383836"],

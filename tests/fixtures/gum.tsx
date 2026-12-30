@@ -14,6 +14,7 @@ import { Input } from "@/components/input";
 import { List, ListItem } from "@/components/list";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { Modal } from "@/components/modal";
+import { MonthRangePicker } from "@/components/month-range-picker";
 import { Popover } from "@/components/popover";
 import { RangeSlider } from "@/components/range-slider";
 import { Select } from "@/components/select";
@@ -21,8 +22,10 @@ import { SideNav } from "@/components/side-nav";
 import { Slider } from "@/components/slider";
 import { SpeedDial } from "@/components/speed-dial";
 import { Switch } from "@/components/switch";
+import { Pagination } from "@/components/table";
 import { TableCheckbox } from "@/components/table-checkbox";
 import { Tabs } from "@/components/tabs";
+import { toast, ToastProvider } from "@/components/toast";
 import { ToggleButton } from "@/components/toggle-button";
 import "@/styles/index.css";
 import { buildThemeCss, defineTheme } from "@/theme";
@@ -63,6 +66,26 @@ const Kinds = () => (
     <div className="flex">{(["outlined", "elevated", "filled"] as const).map((variant) => kind("카드", variant, <Card variant={variant} style={{ width: 160 }}>가방</Card>))}</div>
     <div className="flex">{(["primary", "secondary"] as const).flatMap((color) => ([["네모", Checkbox.Line], ["선", Checkbox.LineTransparent]] as const).map(([name, Box]) => kind("체크", `${name} ${color}`, <Box baseColor={color} checked onCheckedChange={nothing} aria-label={color} />)))}</div>
   </main>
+);
+
+const NOW = new Date();
+const monthFromNow = (count: number) => { const at = new Date(NOW.getFullYear(), NOW.getMonth() + count); return { year: at.getFullYear(), month: at.getMonth() + 1 }; };
+/** 끈 것, 고대비, 토스트. `?more`이면 이것만 그린다. */
+const More = () => (
+  <ToastProvider>
+    <main data-ready="" className="flex flex-wrap items-start gap-6 p-6">
+      {([["빈 칸", {}], ["고름", { checked: true }], ["일부", { indeterminate: true }]] as const).map(([name, state]) => <Case key={name} name={name}><TableCheckbox checked={false} {...state} disabled ariaLabel={name} /></Case>)}
+      <Case name="눈금"><div style={{ width: 240 }}><Slider aria-label="눈금" defaultValue={20} snapPoints={[50]} /></div></Case>
+      <Case name="범위"><div style={{ width: 240 }}><RangeSlider aria-label="범위" value={[20, 70]} onValueChange={nothing} /></div></Case>
+      <Case name="끈 입력"><Input label="이름" labelMode="floating" defaultValue="가방" disabled /></Case>
+      <Case name="끈 선택"><Select label="종류" labelMode="floating" options={PAIR} value="a" disabled onValueChange={nothing} /></Case>
+      <Card padding="large" title="큰 카드" onClick={nothing} style={{ width: 200 }}>본문</Card>
+      <Case name="쪽"><Pagination currentPage={1} totalPages={3} onPageChange={nothing} /></Case>
+      <Case name="목록"><List><ListItem onClick={nothing}>누르는 줄</ListItem></List></Case>
+      <Case name="달"><MonthRangePicker value={{ from: monthFromNow(-3), to: monthFromNow(-1) }} onValueChange={nothing}><Button>달 고르기</Button></MonthRangePicker></Case>
+      <Case name="토스트"><Button onClick={() => { for (const id of ["하나", "둘", "셋"]) toast(id, { id, duration: Infinity }); }}>알리기</Button></Case>
+    </main>
+  </ToastProvider>
 );
 
 function App() {
@@ -114,4 +137,4 @@ function App() {
     </main>
   );
 }
-createRoot(document.getElementById("root")!).render(query.has("kinds") ? <Kinds /> : <App />);
+createRoot(document.getElementById("root")!).render(query.has("kinds") ? <Kinds /> : query.has("more") ? <More /> : <App />);

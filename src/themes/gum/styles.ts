@@ -101,7 +101,7 @@ const awayFromText = (name: string) => {
 export const STYLES: ThemeInput["components"] = {
   button: { base: { letterSpacing: "-0.02em" }, ...BUTTON, ...BUSY },
   "icon-button": { ...BUTTON, "appearance:filled loading": OFF, "appearance:outlined loading": OFF },
-  "toggle-button": { base: { ...PAPER_TONES, ...line(), borderRadius: "4px", backgroundColor: SURFACE, color: FG, boxShadow: flat(), ":disabled": OFF }, pressed: PINK_FILL },
+  "toggle-button": { base: { ...PAPER_TONES, ...line(), backgroundColor: SURFACE, color: FG, boxShadow: flat(), ":disabled": OFF }, pressed: PINK_FILL },
   chip: {
     base: { ...line(), ...PILL, paddingInline: "14px", backgroundColor: SURFACE, color: FG, fontWeight: "500" },
     "color:primary": { backgroundColor: PALE_PINK },
@@ -167,7 +167,7 @@ export const STYLES: ThemeInput["components"] = {
   radio: { base: { borderWidth: "0", paddingInline: "0", backgroundColor: "transparent", ":checked": { backgroundColor: "transparent" }, ":hover": { backgroundColor: "transparent" }, ":disabled": { backgroundColor: "transparent" } } },
   "radio-indicator": { base: { ...line(), width: "22px", height: "22px", backgroundColor: SURFACE, boxShadow: flat(), ":checked": PINK_FILL, ":disabled": { borderColor: "var(--color-fg-disabled)", backgroundColor: "var(--color-bg-disabled)" } } },
   "radio-dot": { base: { width: "16px", height: "16px", backgroundColor: ON_PRIMARY, ":disabled": { backgroundColor: "var(--color-fg-disabled)" } } },
-  switch: { base: { ...line(), backgroundColor: SURFACE, ":checked": { borderColor: EDGE, backgroundColor: PRIMARY }, ":disabled": { borderColor: "var(--color-fg-disabled)", backgroundColor: "var(--color-bg-disabled)" } } },
+  switch: { base: { ...line(), backgroundColor: SURFACE, ":checked": { borderColor: EDGE, backgroundColor: PRIMARY }, ":disabled": { boxShadow: "none", borderColor: "var(--color-fg-disabled)", backgroundColor: "var(--color-bg-disabled)" } } },
   "switch-thumb": { base: { ...line(EDGE), backgroundColor: FG, boxShadow: "none", ":checked": { backgroundColor: "#fff" }, ":disabled": { borderColor: "transparent", backgroundColor: "var(--color-fg-disabled)" } } },
   "segmented-control": { base: { ...line(), borderRadius: "4px", backgroundColor: SURFACE, boxShadow: "none" } },
   "segmented-control-indicator": { base: { ...line(EDGE), borderRadius: "3px", backgroundColor: PRIMARY } },
@@ -243,7 +243,8 @@ export const STYLES: ThemeInput["components"] = {
   "picker-month": {
     base: { ...NO_LINE, borderRadius: "4px", backgroundColor: "transparent", color: FG, fontWeight: "500", ":hover": { borderColor: INK } },
     between: { backgroundColor: PALE_PINK },
-    selected: PINK_FILL,
+    current: { borderStyle: "dashed", borderColor: INK },
+    selected: { ...PINK_FILL, borderStyle: "solid" },
     disabled: { color: "var(--color-fg-disabled)" },
   },
   "picker-navigation": { base: { ...NO_LINE, ...PILL, backgroundColor: "transparent", color: FG, ":hover": { borderColor: INK } } },
@@ -293,12 +294,14 @@ export const STYLES: ThemeInput["components"] = {
   "error-boundary-button": { base: line(EDGE) },
 
   "chart-grid": { base: { backgroundColor: mix(FG, 14) }, zero: { backgroundColor: HALF } },
-  "chart-bar": { base: { ...line(EDGE), background: SERIES_FILL }, "orientation:vertical": { borderRadius: "3px 3px 0 0" }, "orientation:horizontal": { borderRadius: "0 3px 3px 0" } },
+  "chart-bar": { base: { ...line(EDGE), background: SERIES_FILL } },
   // 분홍 선은 흰 바탕에서 옅어 검은 윤곽을 두른다.
   "chart-lines": { base: { overflow: "visible", filter: `drop-shadow(0 1px 0 ${EDGE}) drop-shadow(0 -1px 0 ${EDGE})` } },
   "chart-line": { base: { stroke: SERIES } },
   "chart-area": { base: { background: SERIES_FILL } },
-  "chart-slice": { base: { background: SERIES_FILL } },
-  "chart-point": { base: { borderColor: EDGE, background: SERIES_FILL } },
+  // 바깥 상자가 마스크로 잘라, 윤곽이 들어갈 만큼 조각을 줄인다.
+  "chart-marks": { "type:pie": { filter: [["1px 0", "-1px 0", "0 1px", "0 -1px"].map((at) => `drop-shadow(${at} 0 ${EDGE})`).join(" "), "none"] } },
+  "chart-slice": { base: { scale: "0.98", background: SERIES_FILL } },
+  "chart-point": { base: { background: SERIES_FILL, boxShadow: `0 0 0 1px ${EDGE}` } },
   "chart-swatch": { base: { background: SERIES_FILL, boxShadow: `0 0 0 1px ${EDGE}` } },
 };

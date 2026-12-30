@@ -255,3 +255,100 @@ describe.each(["", "&dark"])("기본 테마에서 구분되는 갈래는 여기�
     }
   }, { reducedMotion: "reduce" }, `?kinds${mode}`));
 });
+
+describe.each(["", "&dark"])("끈 것과 지금 달 (%s)", (mode) => {
+  it.each(["", "&accent=%232563eb", "&accent=%231a1a1a"])("끈 표 체크박스의 표시가 보인다 (강조색 %s)", (accent) => withPage(async (page) => {
+    const read = async (name) => contrastIn(await shoot(page, page.locator(`[data-case="${name}"] [data-ui="table-checkbox"]`), -2));
+    expect(await read("빈 칸")).toBeLessThan(1.1);
+    // 1.5px 획이라 가장자리가 흐려져 칠한 색보다 낮게 재진다. 칠한 색끼리는 3:1이 넘는다.
+    for (const name of ["고름", "일부"]) expect(await read(name), name).toBeGreaterThan(2);
+  }, undefined, `?more${mode}${accent}`));
+
+  it("끈 플로팅 칸은 바깥 선 없이 안쪽 선 하나만 흐리게 그린다", () => withPage(async (page) => {
+    for (const name of ["끈 입력", "끈 선택"]) {
+      const box = page.locator(`[data-case="${name}"] [data-floating]`).first();
+      expect(await box.evaluate((node) => getComputedStyle(node).borderTopColor), name).toBe("rgba(0, 0, 0, 0)");
+      const line = await box.locator("> fieldset").evaluate((node) => getComputedStyle(node).borderBottomColor);
+      expect(line, name).toMatch(/0\.55\)$/);
+    }
+  }, undefined, `?more${mode}`));
+
+  it("이번 달은 점선이라 다른 달과 달라 보이고, 고르면 실선이다", () => withPage(async (page) => {
+    await page.getByRole("button", { name: "달 고르기" }).click();
+    const read = (selector) => page.locator(`[data-ui="picker-month"]${selector}`).first().evaluate((node) => { const style = getComputedStyle(node); return [style.borderTopStyle, style.borderTopColor]; });
+    const [style, color] = await read("[data-current]");
+    expect(style).toBe("dashed");
+    expect(color).not.toBe("rgba(0, 0, 0, 0)");
+    expect(await read(":not([data-current], [data-selected], [data-between])")).toEqual(["solid", "rgba(0, 0, 0, 0)"]);
+    expect((await read("[data-selected]"))[0]).toBe("solid");
+  }, undefined, `?more${mode}`));
+
+  it("슬라이더의 눈금이 트랙 위아래로 드러난다", () => withPage(async (page) => {
+    const slider = page.locator('[data-case="눈금"] input');
+    const { x, y, width, height } = await slider.boundingBox();
+    const shot = await shootClip(page, { x: Math.round(x + width / 2) - 6, y: Math.round(y + height / 2) - 12, width: 12, height: 5 + 2 });
+    const column = Array.from({ length: shot.height }, (_, row) => Math.max(...Array.from({ length: shot.width }, (__, at) => contrast(pixel(shot, row * shot.width + at), pixel(shot, 0)))));
+    expect(column.filter((value) => value > 2).length).toBeGreaterThanOrEqual(3);
+  }, undefined, `?more${mode}`));
+});
+
+it("큰 카드의 키보드 포커스 링이 카드의 모서리를 따른다", () => withPage(async (page) => {
+  const title = page.getByRole("button", { name: "큰 카드" });
+  await focusByKeyboard(page, title);
+  const [ring, card] = await title.evaluate((node) => [getComputedStyle(node, "::after").borderRadius, getComputedStyle(node.closest('[data-ui="card"]')).borderRadius]);
+  expect(ring).toBe(card);
+}, undefined, "?more"));
+
+describe("닫은 토스트", () => {
+  // 지워지기까지 1초쯤 화면에 남으므로, 다 나간 뒤에는 보이지 않아야 한다.
+  it.each([["좁은 화면", 390, "셋"], ["좁은 화면", 390, "하나"], ["넓은 화면", 1200, "하나"], ["넓은 화면", 1200, "셋"]])("%s(%i)에서 닫은 '%s'은 나간 자리에 남아 보이지 않는다", (_, width, name) => withPage(async (page) => {
+    await page.getByRole("button", { name: "알리기" }).click();
+    const card = page.locator('[data-ui="toast"]').filter({ hasText: name });
+    await card.waitFor();
+    await page.waitForTimeout(400);
+    // 지워지기 전에 재도록, 닫는 움직임의 끝을 세워 놓고 본다.
+    await card.getByRole("button").evaluate((node) => node.click());
+    const { opacity, isOut } = await card.evaluate(async (node) => {
+      while (!node.hasAttribute("data-closing")) await new Promise(requestAnimationFrame);
+      await Promise.all(node.getAnimations().map((animation) => animation.finished));
+      const box = node.getBoundingClientRect();
+      return { opacity: Number(getComputedStyle(node).opacity), isOut: box.bottom <= 0 || box.top >= innerHeight };
+    });
+    expect(opacity === 0 || isOut).toBe(true);
+  }, { viewport: { width, height: 700 } }, "?more"));
+
+  it("좁은 화면에서는 토스트가 뜨는 위쪽 가장자리에서 들어온다", () => withPage(async (page) => {
+    await page.addStyleTag({ content: '[data-ui="toast"] { animation-play-state: paused !important; }' });
+    await page.getByRole("button", { name: "알리기" }).click();
+    const card = page.locator('[data-ui="toast"]').first();
+    await card.waitFor({ state: "attached" });
+    expect(await card.evaluate((node) => node.getBoundingClientRect().bottom)).toBeLessThanOrEqual(0);
+  }, { viewport: { width: 390, height: 700 } }, "?more"));
+});
+
+// WebKit에는 고대비 모드가 없다.
+describe.skipIf(engine === "webkit").each(["light", "dark"])("고대비 (%s)", (colorScheme) => {
+  const options = { forcedColors: "active", colorScheme };
+  const border = (page, selector) => page.locator(selector).first().evaluate((node) => { const style = getComputedStyle(node); return parseFloat(style.borderTopWidth) === 0 ? "없음" : style.borderTopColor; });
+
+  it("슬라이더 손잡이의 선이 보인다", () => withPage(async (page) => {
+    for (const [name, at] of [["눈금", 0.2], ["범위", 0.2]]) {
+      const { x, y, width, height } = await page.locator(`[data-case="${name}"] :is([data-ui="slider"], [data-ui="range-slider"])`).boundingBox();
+      // 손잡이의 위쪽 끝을 세로로 지나며, 바탕과 뚜렷이 다른 선이 있는지 본다.
+      const center = x + 12 + (width - 24) * at;
+      const shot = await shootClip(page, { x: Math.round(center) - 1, y: Math.round(y + height / 2) - 16, width: 2, height: 9 });
+      const line = Math.max(...Array.from({ length: shot.width * shot.height }, (_, index) => contrast(pixel(shot, index), pixel(shot, 0))));
+      expect(line, name).toBeGreaterThan(3);
+    }
+  }, options, "?more"));
+
+  it("사이의 달만 선이 둘리고, 고르지 않은 달과 쪽 번호와 줄에는 상자가 생기지 않는다", () => withPage(async (page) => {
+    expect(await border(page, '[data-ui="pagination-button"]:not([data-current])')).toBe("없음");
+    expect(await border(page, '[data-ui="list-item"]')).toBe("없음");
+    await page.getByRole("button", { name: "달 고르기" }).click();
+    await page.locator('[data-ui="picker-month"]').first().waitFor();
+    expect(await border(page, '[data-ui="picker-month"]:not([data-current], [data-selected], [data-between])')).toBe("없음");
+    expect(await border(page, '[data-ui="picker-month"][data-between]')).not.toBe("없음");
+    expect(await border(page, '[data-ui="picker-month"][data-current]')).not.toBe("없음");
+  }, options, "?more"));
+});
