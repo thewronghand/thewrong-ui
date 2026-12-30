@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { engine, startFixtureBrowser } from "./fixture-browser.mjs";
+import { holdAnimation } from "./painted.mjs";
 
 let fixture;
 beforeAll(async () => {
@@ -292,21 +293,15 @@ describe("값", () => {
 
   it("위로 뒤집혀 열리는 추천 목록은 아래 변에서 자라난다", async () => {
     const page = await open();
-    await page.evaluate(() => {
-      window.edges = [];
-      (function watch() {
-        const panel = document.querySelector('[data-ui="suggestion-panel"]');
-        if (panel) { const { top, bottom } = panel.getBoundingClientRect(); window.edges.push([top, bottom]); }
-        requestAnimationFrame(watch);
-      })();
-    });
-    await page.addStyleTag({ content: '[data-ui="suggestion-panel"] { animation-duration: 400ms !important; }' });
+    await holdAnimation(page, '[data-ui="suggestion-panel"]', ["ui-pop-in"]);
     await page.getByRole("combobox", { name: "아래 도시" }).press("ArrowDown");
-    await page.waitForTimeout(700);
-    const edges = await page.evaluate(() => window.edges);
-    const spread = (index) => Math.max(...edges.map((edge) => edge[index])) - Math.min(...edges.map((edge) => edge[index]));
-    expect(spread(0)).toBeGreaterThan(1);
-    expect(spread(1)).toBeLessThan(1);
+    await page.waitForFunction(() => window.held);
+    const read = () => page.locator('[data-ui="suggestion-panel"]').evaluate((node) => { const { top, bottom } = node.getBoundingClientRect(); return { top, bottom }; });
+    const start = await read();
+    await page.evaluate(() => window.held.finish());
+    const end = await read();
+    expect(start.top - end.top).toBeGreaterThan(1);
+    expect(Math.abs(start.bottom - end.bottom)).toBeLessThan(1);
   });
 
   it("떠 있는 것은 뒤집힌 뒤의 쪽을 알리고, 팝오버는 닫히는 동안 알린다", async () => {

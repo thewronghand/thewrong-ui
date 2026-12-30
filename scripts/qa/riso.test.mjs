@@ -483,6 +483,8 @@ describe("떠 있는 것", () => {
     const [, ui, close] = FLOATS.find(([one]) => one === name);
     await openFloat(page, name, ui);
     await page.waitForTimeout(700);
+    // 원래의 0.16초는 바쁜 기계에서 한 장면도 보지 못하고 지날 수 있다.
+    await page.addStyleTag({ content: ["", "::before", "::after"].map((pseudo) => `[data-ui="${ui}"][data-closing]${pseudo} { animation-duration: 600ms !important }`).join("\n") });
     await page.evaluate((one) => {
       window.apart = 0;
       const node = document.querySelector(`[data-ui="${one}"]`);

@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { engine } from "./browser.mjs";
 import { startFixtureBrowser } from "./fixture-browser.mjs";
+import { holdAnimation } from "./painted.mjs";
 
 let fixture;
 beforeAll(async () => {
@@ -236,15 +237,19 @@ it.each([
         requestAnimationFrame(watch);
       })();
     }, slot);
+    // 시작하는 순간에 세워 재고 놓아준다. 바쁜 기계에서는 처음 본 장면이 이미 다 자란 뒤일 수 있다.
+    await holdAnimation(page, `[data-ui="${slot}"]`, ["jelly-unfold", "jelly-pop-y", "jelly-puff"]);
     await show(opener);
-    await page.locator(`[data-ui="${slot}"]`).waitFor();
+    await page.waitForFunction(() => window.held);
+    const small = await page.locator(`[data-ui="${slot}"]`).evaluate((node) => node.getBoundingClientRect().height);
+    await page.evaluate(() => window.held.play());
     await page.waitForTimeout(900);
     const [places, shown] = await page.evaluate(() => [window.places, window.side]);
     if (slot !== "info-tooltip-content") expect(shown).toBe(side);
     const edges = places.map((place) => place[ATTACHED[side]]);
     expect(Math.max(...edges.map((edge) => Math.abs(edge - edges.at(-1))))).toBeLessThan(slot === "info-tooltip-content" ? 20 : 3);
     // 시작할 때는 작다. 다 자란 채로 나타나면 위의 것은 저절로 맞는다.
-    expect(places[0].bottom - places[0].top).toBeLessThan((places.at(-1).bottom - places.at(-1).top) * 0.95);
+    expect(small).toBeLessThan((places.at(-1).bottom - places.at(-1).top) * 0.95);
     if (side !== "bottom" || slot === "suggestion-panel") return;
     // 다 열린 뒤에 자리가 없어져 옆으로 옮겨도 다시 열리지 않는다.
     await page.evaluate((name) => {
