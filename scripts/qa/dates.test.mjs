@@ -589,7 +589,7 @@ describe("넘긴 방향", () => {
     }));
 });
 
-describe("월 칸의 배경을 바꾼 앱의 테마", () => {
+describe("월 칸을 직접 꾸민 앱의 테마", () => {
   const [HOVER, SELECTED, CURRENT, BETWEEN] = [[0xfb, 0x71, 0x85], [0x0f, 0x76, 0x6e], [0xfd, 0xe0, 0x47], [0xcc, 0xfb, 0xf1]];
   const [PLAIN, FROM, INSIDE, THIS_MONTH] = ["2026년 6월", "2026년 10월", "2026년 11월", "2026년 12월"];
   const BASE = [0xe0, 0xf2, 0xfe];
@@ -600,6 +600,8 @@ describe("월 칸의 배경을 바꾼 앱의 테마", () => {
     ["app-image", ...all],
     ["app-current", [[THIS_MONTH, CURRENT]], [], CURRENT],
     ["app-token", [[FROM, SELECTED]], [[PLAIN, HOVER]], HOVER],
+    ["app-line", [[FROM, SELECTED], [INSIDE, BETWEEN]], [], BETWEEN],
+    ["app-mark", [[FROM, HOVER]], [], CURRENT],
     ["app-base", [[PLAIN, BASE], [FROM, SELECTED], [INSIDE, BASE], [THIS_MONTH, BASE]], [], BASE],
   ])("%s: 적은 색이 화면에 보인다", (theme, still, hovered, alone) =>
     onPage(async (page) => {

@@ -19,9 +19,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const BASELINE_PATH = join(ROOT, "scripts/token-baseline.json");
 const RATCHET = ["dark", "palette"];
 const ZERO = ["primitive", "undefined"];
-// 현재 검사 대상에는 런타임에서만 주입되는 변수 참조가 없다.
-/** 기본 CSS가 정하지 않는 변수. `--picker-month-cover`는 테마가 월 칸에 배경을 적었을 때 `defineTheme`이 정한다. */
-const RUNTIME_VARIABLE_ALLOWLIST = new Set(["--picker-month-cover"]);
+/** 기본 CSS가 정하지 않는 변수. 테마가 월 칸을 직접 꾸몄을 때 `defineTheme`이 정한다. */
+const RUNTIME_VARIABLE_ALLOWLIST = new Set(["--picker-month-inner", "--picker-month-cell"]);
 
 function listFiles(dir, filter) {
   const out = [];

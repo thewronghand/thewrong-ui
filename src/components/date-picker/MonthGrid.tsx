@@ -115,6 +115,13 @@ export function MonthGrid({ yearCount = 1, from, to = null, min, max, onSelect, 
                           onSelect(current);
                         }}
                         className={cn(
+                          // 배경은 안쪽의 표시와 띠가 칠한다. 칸을 직접 꾸민 테마에서만 두 변수가 바뀌어 칸이 칠한다(`theme/build-css.ts`).
+                          "[--picker-month-cell:transparent]",
+                          isEdge
+                            ? "bg-[color:var(--picker-month-cell,var(--color-primary))]"
+                            : isBetween || isCurrent
+                              ? "bg-[color:var(--picker-month-cell,var(--color-bg-muted))]"
+                              : !isDisabled && "hover:bg-[color:var(--picker-month-cell,var(--color-bg-subtle))]",
                           "group relative h-10 w-full rounded-lg text-sm transition-colors",
                           "focus-visible:z-20 focus-visible:outline-hidden",
                           isDisabled ? "cursor-not-allowed text-fg-disabled opacity-40 forced-colors:text-[GrayText] forced-colors:opacity-100" : "cursor-pointer",
@@ -132,7 +139,7 @@ export function MonthGrid({ yearCount = 1, from, to = null, min, max, onSelect, 
                           <span
                             {...slot("picker-month-band", ends)}
                             aria-hidden
-                            className={cn("absolute inset-0 rounded-[inherit]", isBetween && "bg-[color:var(--picker-month-cover,var(--color-bg-muted))] forced-colors:border-2 forced-colors:border-[Highlight]")}
+                            className={cn("absolute inset-0 rounded-[inherit]", isBetween && "bg-[color:var(--picker-month-inner,var(--color-bg-muted))] forced-colors:border-2 forced-colors:border-[Highlight]")}
                           />
                         )}
                         {/* 기간의 가운데는 띠가 칠한다. 이번 달이라도 표시가 그 위를 덮지 않게 `current`를 알리지 않는다. */}
@@ -142,7 +149,7 @@ export function MonthGrid({ yearCount = 1, from, to = null, min, max, onSelect, 
                           className={cn(
                             // 포커스 링은 바탕을 칠하는 요소에 그린다. 버튼에 그리면 둥근 모서리에서 바탕과의 사이가 비친다.
                             "absolute inset-0 rounded-[inherit] transition-colors group-focus-visible:ring-button group-focus-visible:ring-focus-primary",
-                            isEdge ? "bg-[color:var(--picker-month-cover,var(--color-primary))] forced-colors:bg-[Highlight]" : !isBetween && (isCurrent ? "bg-[color:var(--picker-month-cover,var(--color-bg-muted))]" : !isDisabled && "group-hover:bg-[color:var(--picker-month-cover,var(--color-bg-subtle))]"),
+                            isEdge ? "bg-[color:var(--picker-month-inner,var(--color-primary))] forced-colors:bg-[Highlight]" : !isBetween && (isCurrent ? "bg-[color:var(--picker-month-inner,var(--color-bg-muted))]" : !isDisabled && "group-hover:bg-[color:var(--picker-month-inner,var(--color-bg-subtle))]"),
                           )}
                         />
                         <span className="relative">{messages.monthShort(month)}</span>

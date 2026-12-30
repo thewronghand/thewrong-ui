@@ -119,23 +119,17 @@ describe("테마 CSS", () => {
     expect(rules[4]).toMatch(/^\[data-ui="button"\]\[data-variant="primary"\]\[data-size="large"\]/);
   });
 
-  it("월 칸에 배경을 적은 규칙에서만 안쪽의 표시와 띠를 비운다", () => {
-    const { css: output } = buildThemeCss(
-      defineTheme({
-        name: "butter",
-        components: {
-          "picker-month": {
-            base: { color: "#111111", ":hover": { backgroundColor: ["#ffffff", "#000000"] } },
-            selected: { backgroundImage: "none" },
-            current: { boxShadow: "inset 0 0 0 1px red" },
-            between: { boxShadow: "0 1px 2px red", "::before": { backgroundColor: "#ffffff" } },
-          },
-          "picker-day": { base: { backgroundColor: "#ffffff" } },
-        },
-      }),
-    );
-    const emptied = output.split("\n").filter((line) => line.includes("--picker-month-cover: transparent;"));
-    expect(emptied.map((line) => /\[data-ui="picker-month"\]((?:\[data-\w+\]|:hover)?)/.exec(line)?.[1])).toEqual([":hover", "[data-selected]", "[data-current]"]);
+  it("월 칸을 직접 꾸미고 표시와 띠를 적지 않은 테마에서만 안쪽을 비우고 칸이 칠한다", () => {
+    const isCellPainted = (input: ThemeInput) => css({ name: "butter", ...input }).includes("--picker-month-inner: transparent; --picker-month-cell: initial;");
+    const marker = { "picker-month-marker": { base: { borderRadius: "4px" } } };
+    const filled = { "picker-month": { base: { ":hover": { backgroundColor: "#ffffff" } } } };
+    expect(isCellPainted({ components: filled })).toBe(true);
+    expect(isCellPainted({ components: { "picker-month": { base: { boxShadow: "var(--shadow-sm)" } } } })).toBe(true);
+    expect(isCellPainted({ components: { "picker-month": { current: { "::before": { content: '"["' } } } } })).toBe(true);
+    expect(isCellPainted({ conditions: [{ when: { pointer: "coarse" }, components: filled }] })).toBe(true);
+    expect(isCellPainted({ components: { "picker-month": { base: { color: "#111111", borderRadius: "4px" } } } })).toBe(false);
+    expect(isCellPainted({ components: { "picker-day": { base: { backgroundColor: "#ffffff" } } } })).toBe(false);
+    expect(isCellPainted({ components: { ...filled, ...marker } })).toBe(false);
   });
 
   it("입력 요소가 따로 있는 자리는 그 요소의 상태를 읽는다", () => {

@@ -47,6 +47,8 @@ ${ui("pagination-button")}[data-current]:theme { color: var(--riso-on-over); }
 /* 칸의 점은 띠와 표시 위에 돋는다. */
 ${any("picker-month-band", "picker-month-marker")}:theme { z-index: -1; }
 ${ui("picker-month")}[data-selected]:theme { transition: none; }
+/* 앱이 칸을 직접 꾸며 칸이 칠하게 되어도 고른 달과 가리킨 달은 표시의 망점이 칠한다. */
+${ui("picker-month")}:not([data-between]):theme { --picker-month-cell: transparent; }
 ${ui("picker-month")}[data-between]:theme { color: var(--riso-text); }
 ${ui("carousel-indicator")}:not([data-current]):theme { background: var(--riso-line); }
 /* 나누는 선은 잡으면 두 색으로 갈라진다. */

@@ -53,7 +53,7 @@ ${ROWS}:theme { scale: calc(1 + 0.008 * var(--jelly-wobble)) calc(1 - 0.12 * var
 [data-ui="list"][data-divided]:theme > [data-ui="list-item"] { scale: 1; }
 :is([data-ui="stepper-marker"], [data-ui="picker-day-marker"]):theme { --jelly-soft: 0.24; }
 ${MONTH}:theme { scale: none; }
-${MONTH}:theme ${MONTH_FACE} { display: block; ${WOBBLE} }
+${MONTH}:theme ${MONTH_FACE} { display: inline-block; ${WOBBLE} }
 
 /* 지나온 길은 분홍으로 잇는다. */
 ${ui("stepper-connector")}[data-status="completed"]:theme { background: ${PRIMARY}; }
@@ -67,12 +67,14 @@ ${DAY}[data-outside] > ${DAY_BAND}:theme { background: ${tint(PRIMARY, 16, SURFA
 /* 달은 칸 사이가 떨어져 있어 그림자로 메운다. 출렁이는 옆 칸을 덮지 않게 모든 칸의 밑에 깐다. */
 [data-ui="picker-grid"]:theme { isolation: isolate; }
 ${MONTH_BAND}:theme { z-index: -1; }
+/* 앱이 칸을 직접 꾸며 칸이 칠하게 되어도 기간은 띠가 칠한다. */
+${MONTH}[data-between]:theme { --picker-month-cell: transparent; }
 [role="gridcell"]:not(:last-child) ${MONTH_BAND}:not([data-end]):theme { box-shadow: 8px 0 ${BAND}; }
 [role="gridcell"]:not(:last-child) ${MONTH_BAND}:not([data-end]):dir(rtl):theme { box-shadow: -8px 0 ${BAND}; }
 /* 고를 수 없는 달도 띠는 옆 칸과 같은 진하기로 잇고 표시와 글자만 흐린다. */
 ${MONTH}[data-disabled]:is([data-selected], [data-between]):theme { opacity: 1; }
 ${MONTH}[data-disabled]:is([data-selected], [data-between]):theme ${MONTH_FACE} { opacity: 0.4; }
-${MONTH}[data-disabled][data-selected]:theme { background: ${BAND}; }`;
+${MONTH}[data-disabled][data-selected]:theme { --picker-month-inner: initial; background: ${BAND}; }`;
 
 const LEAVE = "130ms cubic-bezier(0.5, 0, 0.9, 0.5) forwards";
 export const CHOOSE_MOTION = `

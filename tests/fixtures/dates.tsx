@@ -24,6 +24,10 @@ const apps = [
   defineTheme({ name: "app-base", components: { "picker-month": { base: fill("#e0f2fe"), selected: fill(SELECTED) } } }),
   // 표시와 띠가 읽는 토큰을 그대로 적은 테마.
   defineTheme({ name: "app-token", tokens: { "--color-primary": SELECTED, "--color-bg-muted": HOVER }, components: { "picker-month": { base: { ":hover": fill("var(--color-bg-muted)") }, selected: fill("var(--color-primary)") } } }),
+  // 배경색을 적지 않은 테마. 고른 달과 기간은 기본 색이어야 한다.
+  defineTheme({ name: "app-line", tokens: { "--color-primary": SELECTED, "--color-bg-muted": BETWEEN }, components: { "picker-month": { base: { boxShadow: "inset 0 0 0 1px #888888" } } } }),
+  // 칸의 왼쪽을 덮는 장식을 붙인 테마.
+  defineTheme({ name: "app-mark", components: { "picker-month": { selected: { "::before": { content: '""', position: "absolute", inset: "0 auto 0 0", width: "12px", backgroundColor: HOVER } }, current: { "::before": { content: '""', display: "inline-block", width: "100%", height: "100%", backgroundColor: CURRENT } } } } }),
 ];
 
 const style = document.createElement("style");

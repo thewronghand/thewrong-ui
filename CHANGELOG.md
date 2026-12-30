@@ -16,7 +16,7 @@
 ### 바뀐 것
 
 - `useConfirm`과 `ConfirmDialog`의 폭이 440px에서 400px(`size="small"`)로 줄었다.
-- 월 칸의 고른 색과 기간의 색을 칸이 아니라 그 안의 `picker-month-marker`와 `picker-month-band`가 칠한다. 기본 모양은 같다. 칸에 배경을 적은 테마의 색도 그대로다. 예외는 아래 "앱에서 바꿀 것"에 있다.
+- 월 칸의 고른 색과 기간의 색을 칸이 아니라 그 안의 `picker-month-marker`와 `picker-month-band`가 칠한다. 기본 모양은 같다. 칸을 직접 꾸민 테마의 모양도 그대로다. 예외는 아래 "앱에서 바꿀 것"에 있다.
 
 ### 고친 것
 
@@ -27,12 +27,11 @@
 
 ### 앱에서 바꿀 것
 
-`picker-month`에 배경을 적은 테마에 해당한다. `components`에 적은 것은 `defineTheme`이 표시와 띠를 비워 전과 같은 색으로 보인다. 아래만 바꾼다.
+`picker-month`에 배경, 안쪽 그림자, `::before`나 `::after`를 적은 테마에 해당한다. `defineTheme`의 `components`에 적은 것은 전처럼 보인다. 아래만 바꾼다.
 
 - 테마를 CSS 파일로 만들어 두었으면 다시 만든다.
-- `css`에 직접 적은 배경에는 같은 규칙에 `--picker-month-cover: transparent`를 함께 적는다.
-- 배경색 없이 배경 그림이나 안쪽 그림자만 적은 자리에는 배경색도 적는다. 이제 그 뒤에 기본 테마의 색이 깔리지 않는다.
-- 내장 테마를 이어받아 월 칸의 배경을 바꿨으면 화면을 확인한다. 원본이 표시나 띠에 칠한 색에 가려지면 `picker-month-marker`나 `picker-month-band`에 적는다.
+- `css`나 앱의 CSS에만 적었으면 `[data-ui="picker-month"] { --picker-month-inner: transparent; --picker-month-cell: initial; }`를 함께 적는다. 표시와 띠가 비고 전처럼 칸이 칠한다.
+- `picker-month-marker`나 `picker-month-band`를 적은 테마에서는 표시와 띠가 칠한다. 이 둘을 적은 내장 테마(`paper`, `dither`, `gum`)를 이어받아 칸을 꾸몄으면 같은 규칙을 `css`에 적거나, 꾸민 것을 표시와 띠로 옮긴다.
 
 ## 0.22.0
 
