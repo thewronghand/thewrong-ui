@@ -126,8 +126,10 @@ describe("테마 CSS", () => {
     expect(isCellPainted({ components: filled })).toBe(true);
     expect(isCellPainted({ components: { "picker-month": { base: { boxShadow: "var(--shadow-sm)" } } } })).toBe(true);
     expect(isCellPainted({ components: { "picker-month": { current: { "::before": { content: '"["' } } } } })).toBe(true);
+    expect(isCellPainted({ components: { "picker-month": { selected: { borderColor: "#111111" } } } })).toBe(true);
+    expect(isCellPainted({ components: { "picker-month": { selected: { outline: "2px solid #111111" } } } })).toBe(true);
     expect(isCellPainted({ conditions: [{ when: { pointer: "coarse" }, components: filled }] })).toBe(true);
-    expect(isCellPainted({ components: { "picker-month": { base: { color: "#111111", borderRadius: "4px" } } } })).toBe(false);
+    expect(isCellPainted({ components: { "picker-month": { base: { color: "#111111", borderRadius: "4px", "--color-bg-muted": "#eeeeee", ":hover": { fontWeight: "700" } } } } })).toBe(false);
     expect(isCellPainted({ components: { "picker-day": { base: { backgroundColor: "#ffffff" } } } })).toBe(false);
     expect(isCellPainted({ components: { ...filled, ...marker } })).toBe(false);
   });

@@ -601,6 +601,7 @@ describe("월 칸을 직접 꾸민 앱의 테마", () => {
     ["app-current", [[THIS_MONTH, CURRENT]], [], CURRENT],
     ["app-token", [[FROM, SELECTED]], [[PLAIN, HOVER]], HOVER],
     ["app-line", [[FROM, SELECTED], [INSIDE, BETWEEN]], [], BETWEEN],
+    ["app-outline", [[FROM, HOVER], [THIS_MONTH, CURRENT]], [], CURRENT],
     ["app-mark", [[FROM, HOVER]], [], CURRENT],
     ["app-base", [[PLAIN, BASE], [FROM, SELECTED], [INSIDE, BASE], [THIS_MONTH, BASE]], [], BASE],
   ])("%s: 적은 색이 화면에 보인다", (theme, still, hovered, alone) =>

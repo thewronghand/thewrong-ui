@@ -253,7 +253,7 @@ defineTheme({
 | `toast` | `closing` | 닫히는 동안. 움직임의 길이와 상관없이 닫은 지 1초 뒤에 지워진다. `animation`은 1초 안에 끝내고 `forwards`를 함께 적는다 |
 | `picker-grid` | `turn` | 달이나 해를 넘겨 새로 그린 격자에만 붙는다. 다음 달이나 해로 넘겼으면 `next`, 이전으로 넘겼으면 `previous`. 창을 열 때와 앞뒤 달의 날을 눌러 넘어갈 때는 없다. 넘길 때마다 `picker-row`가 모두 새로 들어온다 |
 | `picker-day` `picker-month`와 각각의 `-band` | `start` `end` | 시작과 끝이 모두 정해진 기간의 두 끝. 하루나 한 달짜리면 칸에 둘 다 붙고 띠는 없다 |
-| `picker-month` | `--picker-month-inner` `--picker-month-cell` | 배경은 안쪽의 `picker-month-marker`와 `picker-month-band`가 칠한다. 둘을 적지 않고 칸에 배경, 그림자, `::before`나 `::after`를 적은 테마에서는 `defineTheme`이 이 변수로 둘을 비우고 칸이 칠하게 한다. 새 테마는 칸이 아니라 표시와 띠에 적는다 |
+| `picker-month` | `--picker-month-inner` `--picker-month-cell` | 배경은 안쪽의 `picker-month-marker`와 `picker-month-band`가 칠한다. 둘을 적지 않고 칸에 배경, 그림자, 테두리, `::before`처럼 글자와 모서리 말고 다른 것을 적은 테마에서는 `defineTheme`이 이 변수로 둘을 비우고 칸이 칠하게 한다. 새 테마는 칸이 아니라 표시와 띠에 적는다 |
 | `chat-message` `chip` `file-input-item` | `new` | 쓰는 동안 새로 들어온 것. 여기에 유한한 `animation`을 적으면 끝날 때까지 붙어 있다. 처음 그릴 때부터 있던 것에는 붙지 않는다. `chip`은 `TagInput` 안에서만 붙는다. 태그나 파일이 수백 개면 붙지 않는다 |
 | `select-panel` `popover` `tooltip` | `--opener-x` `--opener-y` | 패널 안에서 잰, 연 버튼의 가운데(px). `transform-origin`에 쓰면 버튼에서 자라난다 |
 | `bottom-sheet` | `--sheet-pull` | 손잡이로 끌어 내린 거리(px). 놓으면 돌아가는 동안 줄어 0이 된다 |
