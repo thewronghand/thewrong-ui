@@ -229,7 +229,6 @@ defineTheme({
 | `level-meter-segment` | `--segment-index` `tone` | 0부터 세는 순서, 켜지지 않아도 붙는 구간(`normal` `warning` `danger`) |
 | `rating` | `--rating-value` | 보이는 점수. 마우스로 가리킨 점수를 포함한다. `--level-value`처럼 물려주지 않는다 |
 | `rating-star` | `--rating-index` | 0부터 세는 순서. 색을 채운 부분은 `rating-star-fill`이다 |
-| `button` `icon-button` | `--press-x` `--press-y` | 포인터로 마지막에 누른 자리(px). 버튼의 왼쪽 위에서 잰다. 키보드로 누르면 바뀌지 않는다 |
 | `split-pane-handle` | `--split-pane-size` | 칸의 지금 크기(px) |
 | `action-toast` `action-toast-backdrop` | `closing` | 닫히는 동안 |
 | `menu` `select-panel` `popover` `tooltip` | `side` | 실제로 뜬 쪽(`top` `right` `bottom` `left`) |
