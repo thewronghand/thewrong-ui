@@ -354,11 +354,13 @@ it("그려지자마자 더한 태그도 켜지고, 다 켜진 태그는 숨겼�
     await page.getByRole("textbox", { name: "태그" }).fill(name);
     await page.keyboard.press("Enter");
   }
-  await expect.poll(() => page.evaluate(() => window.faded)).toEqual(["협재", "애월"]);
+  // 둘이 한 장면에 함께 시작하면 알리는 순서는 브라우저마다 다르다.
+  const faded = () => page.evaluate(() => window.faded.toSorted());
+  await expect.poll(faded).toEqual(["애월", "협재"]);
   await expect.poll(() => box.locator("[data-new]").count()).toBe(0);
   await box.evaluate(async (node) => { node.style.display = "none"; await new Promise(requestAnimationFrame); node.style.display = ""; });
   await page.waitForTimeout(200);
-  expect(await page.evaluate(() => window.faded)).toEqual(["협재", "애월"]);
+  expect(await faded()).toEqual(["애월", "협재"]);
   expect(await chips.evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).maskImage))).toEqual(["none", "none", "none"]);
 }));
 
