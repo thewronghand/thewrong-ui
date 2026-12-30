@@ -233,7 +233,7 @@ it.each([
       window.places = [];
       (function watch() {
         const panel = document.querySelector(`[data-ui="${name}"]`);
-        if (panel) { const { left, top, right, bottom } = panel.getBoundingClientRect(); window.places.push({ left, top, right, bottom }); window.side = panel.dataset.side; }
+        if (panel) { const { left, top, right, bottom } = panel.getBoundingClientRect(); window.places.push({ left, top, right, bottom, scale: (right - left) / panel.offsetWidth }); window.side = panel.dataset.side; }
         requestAnimationFrame(watch);
       })();
     }, slot);
@@ -242,8 +242,8 @@ it.each([
     await show(opener);
     await page.waitForFunction(() => window.held);
     const small = await page.locator(`[data-ui="${slot}"]`).evaluate((node) => node.getBoundingClientRect().height);
-    await page.evaluate(() => window.held.play());
-    await page.waitForTimeout(900);
+    await page.evaluate(() => { window.held.play(); return window.held.finished.then(() => undefined); });
+    await page.waitForTimeout(300);
     const [places, shown] = await page.evaluate(() => [window.places, window.side]);
     if (slot !== "info-tooltip-content") expect(shown).toBe(side);
     const edges = places.map((place) => place[ATTACHED[side]]);
@@ -261,8 +261,9 @@ it.each([
     await expect.poll(() => page.evaluate(() => window.side)).toMatch(/left|right/);
     await page.waitForTimeout(700);
     expect(await page.evaluate(() => window.restarted)).toEqual([]);
-    const widths = await page.evaluate(() => window.places.map(({ left, right }) => right - left));
-    expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(2);
+    // 폭으로 재지 않는다. 화면이 낮아지면 창에 스크롤 막대가 생겨 그만큼 넓어진다.
+    const scales = await page.evaluate(() => window.places.map(({ scale }) => scale));
+    expect(Math.max(...scales.map((scale) => Math.abs(scale - 1)))).toBeLessThan(0.01);
   } finally { await page.close(); }
 });
 
