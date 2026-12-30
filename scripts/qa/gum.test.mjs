@@ -118,6 +118,29 @@ it.each(["filled", "big"])("%s 버튼은 움직이는 도중에 누르거나 다
   expect(Math.max(...ends)).toBeLessThan(0.05);
 }));
 
+it.each([["filled", 4], ["big", 8]])("%s 버튼은 다 뜨기 전에 벗어나거나 다시 올려도 튀지 않는다", (name, height) => withPage(async (page) => {
+  await page.evaluate(() => document.documentElement.style.setProperty("--motion-scale", "6", "important"));
+  const button = inCase(page, name, "button");
+  const { x, y, width, height: tall } = await button.boundingBox();
+  await button.evaluate((node) => {
+    window.path = [];
+    const look = () => { window.path.push([document.timeline.currentTime, -new DOMMatrix(getComputedStyle(node).transform).m41, node.matches(":hover")]); requestAnimationFrame(look); };
+    look();
+  });
+  const over = () => page.mouse.move(x + width / 2, y + tall / 2);
+  for (const step of [over, () => page.mouse.move(2, 2), over, () => page.mouse.move(2, 2)]) { await step(); await page.waitForTimeout(250); }
+  const path = await page.evaluate(() => window.path);
+  expect(Math.max(...path.map(([, at]) => at))).toBeGreaterThan(height / 8);
+  // 벗어나면 그때부터 낮아지기만 한다.
+  for (const [index, [time, at, isOver]] of path.entries()) {
+    if (index === 0) continue;
+    const [before, last, wasOver] = path[index - 1];
+    if (!isOver && !wasOver) expect(at).toBeLessThanOrEqual(last + 0.01);
+    // 가장 빠를 때가 고르게 갈 때의 세 배에 못 미친다. 900ms는 늘린 시간이다.
+    expect(Math.abs(at - last), `${Math.round(time)}ms`).toBeLessThan((3 * height * (time - before + 17)) / 900);
+  }
+}));
+
 describe("손잡이는 커서가 닿은 것만 뜬다", () => {
   /** 손잡이의 계산된 모양은 읽을 수 없어 사진으로 본다. `at`은 손잡이의 가운데다. */
   async function openThumbs(page, name, selector, values) {
