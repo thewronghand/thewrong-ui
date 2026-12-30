@@ -579,6 +579,52 @@ describe("움직임", () => {
     });
   });
 
+  it.each(["no-preference", "reduce"])("쓰는 동안 새로 들어온 태그와 파일에만 `data-new`가 붙었다가 떨어진다 (움직임: %s)", (reducedMotion) => withPage("input", async (page) => {
+    await page.evaluate(() => {
+      window.marked = [];
+      new MutationObserver((records) => { for (const { target } of records) if (target.hasAttribute("data-new")) window.marked.push(target.dataset.ui); }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["data-new"] });
+    });
+    const takeMarked = async (expected) => {
+      await expect.poll(() => page.evaluate(() => window.marked)).toEqual(expected);
+      await expect.poll(() => page.locator("[data-new]").count()).toBe(0);
+      await page.evaluate(() => { window.marked = []; });
+    };
+    const tags = page.getByLabel("키워드");
+    for (const name of ["하나", "둘"]) {
+      await tags.fill(name);
+      await press(page, "Enter");
+      await takeMarked(["chip"]);
+    }
+    await page.getByRole("button", { name: "하나 제거" }).click();
+    await expect.poll(() => page.locator('[data-ui="tag-input"] [data-ui="chip"]').count()).toBe(1);
+    const files = page.locator("input[type=file]");
+    const png = (name) => ({ name, mimeType: "image/png", buffer: Buffer.from(name) });
+    // 목록은 파일이 있을 때만 그려진다. 처음 고른 것도 새로 온 것이다.
+    await files.setInputFiles(png("첫째.png"));
+    await takeMarked(["file-input-item"]);
+    await files.setInputFiles([png("둘째.png"), png("셋째.png")]);
+    await takeMarked(["file-input-item", "file-input-item"]);
+    // 앞의 것을 지우면 남은 줄은 그대로 있고, 새로 온 것으로 보지 않는다.
+    await page.locator('[data-ui="file-input-item"]').evaluateAll((nodes) => { window.kept = nodes.slice(1); });
+    await page.getByRole("button", { name: "첫째.png 제거" }).click();
+    await expect.poll(() => page.locator('[data-ui="file-input-item"]').count()).toBe(2);
+    expect(await page.evaluate(() => window.kept.every((node) => node.isConnected))).toBe(true);
+    await takeMarked([]);
+    // 숨겼던 목록을 다시 보일 때도 마찬가지다.
+    const fold = page.getByRole("button", { name: "파일 목록 접기" });
+    await fold.click();
+    await expect.poll(() => page.locator('[data-ui="file-input-item"]').count()).toBe(0);
+    await fold.click();
+    await expect.poll(() => page.locator('[data-ui="file-input-item"]').count()).toBe(2);
+    await takeMarked([]);
+    // 너무 많아 재지 않던 목록이 줄어들 때도 마찬가지다.
+    await files.setInputFiles(Array.from({ length: 199 }, (_, index) => png(`${index}.png`)));
+    await expect.poll(() => page.locator('[data-ui="file-input-item"]').count()).toBe(201);
+    await page.getByRole("button", { name: "둘째.png 제거" }).click();
+    await expect.poll(() => page.locator('[data-ui="file-input-item"]').count()).toBe(200);
+    await takeMarked([]);
+  }, { reducedMotion }));
+
   it("명령 팔레트는 나타나는 동안에도 가운데에 있다", () =>
     withPage("palette", async (page) => {
       await page.getByRole("button", { name: "검색 열기" }).click();

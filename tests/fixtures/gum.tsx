@@ -4,11 +4,13 @@ import { createRoot } from "react-dom/client";
 import { Alert } from "@/components/alert";
 import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
+import { ButtonGroup } from "@/components/button-group";
 import { Card } from "@/components/card";
 import { ChatMessage, ChatMessageList } from "@/components/chat";
 import { Checkbox } from "@/components/checkbox";
 import { Chip } from "@/components/chip";
 import { DateInput } from "@/components/date-input";
+import { DateRangePicker } from "@/components/date-picker";
 import { IconButton } from "@/components/icon-button";
 import { Input } from "@/components/input";
 import { List, ListItem } from "@/components/list";
@@ -72,7 +74,7 @@ const Kinds = () => (
 
 const NOW = new Date();
 const monthFromNow = (count: number) => { const at = new Date(NOW.getFullYear(), NOW.getMonth() + count); return { year: at.getFullYear(), month: at.getMonth() + 1 }; };
-/** 라벨이 선에 끼는 칸과 가린 번호 칸. `?labels`이면 이것만 그린다. */
+/** 라벨이 선에 끼는 칸, 가린 번호 칸, 이어 붙인 버튼. `?labels`이면 이것만 그린다. */
 const Labels = () => (
   <main data-ready="" className="grid grid-cols-2 items-start gap-6 p-6" style={{ width: 700 }}>
     <Case name="입력"><Input label="받는 사람" labelMode="floating" defaultValue="가방" /></Case>
@@ -82,6 +84,7 @@ const Labels = () => (
     <Case name="날짜"><DateInput label="받는 날" value="2026-12-29" onValueChange={nothing} /></Case>
     <Case name="검색"><SearchBox fields={[{ type: "text", key: "word", label: "검색어 적기" }]} values={{ word: "가방" }} onSearch={nothing} /></Case>
     <Case name="지우는 칩"><Chip onSelectedChange={nothing} onRemove={nothing}>가방</Chip></Case>
+    {(["horizontal", "vertical"] as const).map((orientation) => <Case key={orientation} name={orientation}><ButtonGroup orientation={orientation} aria-label={orientation}>{["일", "주", "월"].map((name) => <Button key={name} appearance="outlined">{name}</Button>)}</ButtonGroup></Case>)}
     <Case name="번호"><div style={{ width: 400 }}><SegmentedCodeInput aria-label="번호" length={6} masked value="123" onValueChange={nothing} /></div></Case>
   </main>
 );
@@ -100,6 +103,7 @@ const More = () => (
       <Case name="쪽"><Pagination currentPage={1} totalPages={3} onPageChange={nothing} /></Case>
       <Case name="목록"><List><ListItem onClick={nothing}>누르는 줄</ListItem></List></Case>
       <Case name="달"><MonthRangePicker value={{ from: monthFromNow(-3), to: monthFromNow(-1) }} onValueChange={nothing}><Button>달 고르기</Button></MonthRangePicker></Case>
+      <Case name="날"><DateRangePicker value={{ from: "2026-12-24", to: "2027-01-02" }} onValueChange={nothing}><Button>날 고르기</Button></DateRangePicker></Case>
       <Case name="토스트"><Button onClick={() => { for (const id of ["하나", "둘", "셋"]) toast(id, { id, duration: Infinity }); }}>알리기</Button></Case>
     </main>
   </ToastProvider>

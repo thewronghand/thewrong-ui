@@ -29,9 +29,12 @@ ${ui("button", "icon-button", "toggle-button", "tabs-tab", "accordion-trigger", 
 @media (hover: hover) { [data-ui="picker-day"]:not([data-disabled]):hover:theme > [data-ui="picker-day-marker"]:not([data-selected]) { border-color: ${INK}; background: ${SURFACE}; } }
 [data-ui="picker-day"][data-current]:not([data-selected]):theme > [data-ui="picker-day-marker"] { border: 1px dashed ${INK}; }
 /* 기간의 띠. 앞뒤 달은 흐린 글자가 읽히게 옅다. */
-[data-ui="picker-day"]:theme > span:first-child:not([data-ui="picker-day-marker"]) { background: ${mix(PRIMARY, 32, SURFACE)}; }
-[data-ui="picker-day"][data-outside]:theme > span:first-child:not([data-ui="picker-day-marker"]) { background: ${mix(PRIMARY, 18, SURFACE)}; }
+[data-ui="picker-day-band"]:theme { background: ${mix(PRIMARY, 32, SURFACE)}; }
+[data-outside] > [data-ui="picker-day-band"]:theme { background: ${mix(PRIMARY, 18, SURFACE)}; }
 
+/* 컴포넌트는 1.5px 선에 맞춰 겹친다. 1px 선끼리는 1px만 겹쳐야 칸막이의 굵기가 같다. */
+[data-ui="button-group"][data-attached][data-orientation="horizontal"]:theme > :not(:first-child) { margin-left: -1px; }
+[data-ui="button-group"][data-attached][data-orientation="vertical"]:theme > :not(:first-child) { margin-top: -1px; }
 /* 포커스의 테두리는 라벨 자리에서 끊기지 않으므로 라벨이 제 바탕으로 가린다. */
 [data-ui][data-floating-label]:is(:focus-within, [data-open]):theme label { background: ${SURFACE}; }
 [data-ui][data-floating-label]:not([data-invalid]):is(:focus-within, [data-open]):theme > fieldset { border-color: ${INK}; }

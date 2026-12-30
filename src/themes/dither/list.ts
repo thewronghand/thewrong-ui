@@ -35,4 +35,4 @@ ${POINTED}:theme { transition: ${ENTER}; }
 ${DAYS}:theme { transition: ${LEAVE}, ${TURN}; }
 ${ui("picker-month")}:not([data-disabled]):hover:theme, ${ui("picker-day")}:not([data-disabled]):hover > ${ui("picker-day-marker")}:theme { transition: ${ENTER}, ${TURN}; }
 /* 기간의 띠는 날마다 새로 그려지므로 나타날 때 켠다. */
-${ui("picker-day")}:theme > span[aria-hidden]:not([data-ui]) { mask-size: ${TILE}; animation: dither-fade 320ms step-end; }`;
+${ui("picker-day-band")}:theme { mask-size: ${TILE}; animation: dither-fade 320ms step-end; }`;

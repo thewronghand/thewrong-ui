@@ -12,6 +12,7 @@ import {
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 import { FloatingPortal } from "@/components/_shared/floating-portal";
+import { sideOf, useUntilPlaced } from "@/components/_shared/side";
 import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 import { useMessages } from "@/locale/context";
@@ -76,6 +77,8 @@ export function useSuggestions({ options, disabled = false, loading = false, emp
       }),
     ],
   });
+  const untilPlaced = useUntilPlaced(context);
+  const side = sideOf(context.placement);
   const { getReferenceProps, getFloatingProps, getItemProps } = useInteractions([
     useRole(context, { role: "listbox" }),
     useDismiss(context),
@@ -107,13 +110,17 @@ export function useSuggestions({ options, disabled = false, loading = false, emp
   const panel = isOpen && (
     <FloatingPortal>
       <div
-        {...slot("suggestion-panel")}
+        {...slot("suggestion-panel", { side })}
+        {...untilPlaced}
         ref={refs.setFloating}
         style={floatingStyles}
         {...getFloatingProps()}
         // 목록을 눌러도 입력칸이 포커스를 잃지 않게 한다. 잃으면 blur로 값이 먼저 확정된다.
         onMouseDown={(event) => event.preventDefault()}
-        className="ui-scrollbar ui-motion-pop origin-top z-floating overflow-y-auto rounded-surface border border-border-subtle bg-bg-surface p-1 text-sm text-fg-default shadow-overlay outline-none"
+        className={cn(
+          "ui-scrollbar ui-motion-pop z-floating overflow-y-auto rounded-surface border border-border-subtle bg-bg-surface p-1 text-sm text-fg-default shadow-overlay outline-none",
+          side === "top" ? "origin-bottom" : "origin-top",
+        )}
       >
         {options.map((option, index) => (
           <div

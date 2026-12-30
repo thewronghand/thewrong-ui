@@ -50,7 +50,7 @@ import { Autocomplete } from "@thewrong/ui/autocomplete";
 | 이름 | 조건 |
 |---|---|
 | `autocomplete` | `size:mini \| small \| medium \| large`, `invalid`, `disabled` |
-| `suggestion-panel` |  |
+| `suggestion-panel` | `side:top \| right \| bottom \| left` |
 | `suggestion-option` | `active`, `disabled` |
 
 ## 타입

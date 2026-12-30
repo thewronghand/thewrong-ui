@@ -50,7 +50,7 @@ import { FileInput, formatFileSize } from "@thewrong/ui/file-input";
 | 이름 | 조건 |
 |---|---|
 | `file-input` | `dragging`, `invalid`, `disabled` |
-| `file-input-item` |  |
+| `file-input-item` | `new` |
 
 ## 함수와 값
 

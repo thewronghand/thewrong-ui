@@ -77,6 +77,7 @@ ${["shadow", "tag"].map((name) => `@keyframes riso-cast-${name} { 0% { border-im
 @keyframes riso-meet { from, 99.9% { ${ROOMY} } from { --riso-shift: var(--riso-apart); opacity: 0; } 35% { opacity: 1; } }
 @keyframes riso-part { from, to { ${ROOMY} } to { --riso-shift: var(--riso-apart); opacity: 0; } }
 @keyframes riso-reveal { 0%, 40% { color: transparent; } }
+@keyframes riso-conceal { 60%, to { color: transparent; } }
 @keyframes riso-lead { 0% { ${bands(0, 0)} } 12%, 28% { ${bands(20, 48)} } 100% { ${RESTING} } }
 @keyframes riso-trail { 0% { ${RESTING} } 45%, 70% { ${bands(34, 76)} } 100% { ${bands(0, 0)} } }`;
 
@@ -107,7 +108,9 @@ ${TOAST}:theme > * { animation: riso-appear ${t(200)} ease-out ${t(200)} backwar
 /* 판이 다 갈라질 때까지 지워지지 않게 붙들어 둔다. */
 ${ui("toast")}[data-closing].ui-toast:theme, ${ui("action-toast")}[data-closing]:theme { animation: riso-hold ${t(300)} forwards; }
 ${TOAST}[data-closing]:theme::before, ${TOAST}[data-closing]:theme::after { animation: riso-part ${t(280)} ease-in forwards; }
-${TOAST}[data-closing]:theme > * { animation: riso-gone ${t(100)} forwards; }
+${any("toast", "action-toast", "tooltip", "info-tooltip-content")}[data-closing]:theme > * { animation: riso-gone ${t(100)} forwards; }
+${TIPS}[data-closing]:theme { animation: riso-conceal ${t(160)} ease-in forwards; }
+${TIPS}[data-closing]:theme::before, ${TIPS}[data-closing]:theme::after { animation: riso-part ${t(160)} ease-in forwards; }
 
 /* 들어올 때는 분홍과 보라 띠가 앞서고, 나갈 때는 종이가 먼저 빠지고 두 띠가 뒤따른다. 띠는 지워지기 전에 0이 된다. */
 ${SHEETS}:theme { animation: riso-lead ${t(720)} cubic-bezier(.3,0,.2,1) both; }

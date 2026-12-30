@@ -197,7 +197,7 @@ function DayCell({ day, from, to, rules, isOutside, isFocused, initialFocusRef, 
       >
         {/* 기간의 띠가 칸 사이에서 끊기지 않게 양 끝에서는 반쪽만 칠한다. 앞뒤 달은 흐린 글자가 읽히게 띠도 옅게 칠한다. */}
         {hasBand && (
-          <span aria-hidden className={cn("absolute inset-y-0 forced-colors:border-y-2 forced-colors:border-[Highlight]", isOutside ? "bg-bg-subtle" : "bg-bg-muted", isFrom ? "left-1/2" : "left-0", isTo ? "right-1/2" : "right-0")} />
+          <span {...slot("picker-day-band")} aria-hidden className={cn("absolute inset-y-0 forced-colors:border-y-2 forced-colors:border-[Highlight]", isOutside ? "bg-bg-subtle" : "bg-bg-muted", isFrom ? "left-1/2" : "left-0", isTo ? "right-1/2" : "right-0")} />
         )}
         <span
           {...slot("picker-day-marker", { selected: isEdge })}

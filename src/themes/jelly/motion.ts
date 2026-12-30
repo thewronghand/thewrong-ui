@@ -48,7 +48,7 @@ const NUMBERS = {
   s: 0, s2: 0, osc: 0, e1: 0, e2: 0, slosh: 1, from: 0, place: 0, w1: 0, w2: 0,
   spill: 1, right: 0, left: 0, "fall-1": 0, "fall-2": 0, "fall-3": 0,
   grip: 0, swell: 0, time: 0, on: 0, bulge: 0,
-  focus: 0, live: 0, show: 0,
+  focus: 0, show: 0,
 };
 const LENGTHS = ["la", "lb", "ra", "rb", "late"];
 export const PROPERTIES = [
@@ -107,7 +107,8 @@ export const KEYFRAMES = [
   // 컴포넌트가 `scale`을 움직이는 요소에 겹쳐 쓰도록 `transform`으로 적는다.
   keyframes("puff", 0.62, (time) => { const [cross, along] = popPose(time); return `transform: scale(${along}, ${cross});`; }, "transform: none;", 44),
   // 인라인 `transform`으로 자리를 잡는 패널은 `scale`을 쓰면 옮긴 거리까지 줄어 딴 곳에서 날아온다. 자리 뒤에 더하도록(`animation-composition: add`) 적는다.
-  keyframes("unfold", 0.62, (time) => { const [cross, along] = popPose(time); return `transform: scale(${cross}, ${along});`; }, "transform: none;", 44),
+  // 옆으로 열리면(`--jelly-beside`가 1) 가로로 자란다. 애니메이션을 나누면, 연 채로 스크롤하다 쪽이 바뀔 때 처음부터 다시 돈다.
+  keyframes("unfold", 0.62, (time) => { const [cross, along] = popPose(time); const lerp = (from: number, to: number) => `calc(${from} + ${round(to - from)} * var(--jelly-beside, 0))`; return `transform: scale(${lerp(cross, along)}, ${lerp(along, cross)});`; }, "transform: none;", 44),
   // 폭이 넓은 줄은 옆으로 늘리면 상자를 넘으므로 높이만 출렁인다.
   keyframes("row", 0.62, (time) => `transform: scale(1, ${popPose(time)[1]});`, "transform: none;", 30),
   keyframes("bubble", 0.6, (time) => {

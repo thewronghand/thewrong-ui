@@ -47,5 +47,5 @@ import { Chip } from "@thewrong/ui/chip";
 
 | 이름 | 조건 |
 |---|---|
-| `chip` | `color:neutral \| primary \| success \| warning \| error \| info`, `size:mini \| small \| medium`, `selectable`, `selected`, `disabled` |
+| `chip` | `color:neutral \| primary \| success \| warning \| error \| info`, `size:mini \| small \| medium`, `selectable`, `selected`, `disabled`, `new` |
 | `chip-remove` |  |

@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { engine } from "./browser.mjs";
 import { startFixtureBrowser } from "./fixture-browser.mjs";
+import { holdAnimation } from "./painted.mjs";
 
 let fixture;
 beforeAll(async () => {
@@ -184,8 +185,8 @@ describe("눌리거나 나타나는 곳마다 방울이 튄다", () => {
       await page.waitForSelector("[data-ready]");
       await page.waitForTimeout(900);
       const seen = await page.evaluate(() => window.burst);
-      expect(seen).toContain("jelly-live");
-      expect(seen.filter((name) => /tap|burst/.test(name))).toEqual([]);
+      expect(seen.length).toBeGreaterThan(0);
+      expect(seen.filter((name) => /tap|burst|puff|pop/.test(name))).toEqual([]);
       expect(await page.locator('li:last-child [data-ui="chat-bubble"]').evaluate((node) => node.getAnimations({ subtree: true }).length)).toBe(0);
     } finally { await page.close(); }
   });
@@ -210,30 +211,58 @@ describe.runIf(engine === "chromium")("고른 표시가 건너가는 동안 화�
   });
 });
 
+/** 붙은 쪽의 변. 패널이 자라는 동안에도 제자리에 있다. */
+const ATTACHED = { top: "bottom", bottom: "top", left: "right", right: "left" };
+/** 그쪽으로 열리게 하는 여는 칸의 자리. 옆은 위아래에 모두 자리가 없는 낮은 화면에서 연다. */
+const PLACES = { bottom: { top: "20px", left: "300px" }, top: { bottom: "20px", left: "300px" }, right: { top: "35px", left: "20px" }, left: { top: "35px", right: "20px" } };
+const DATE = ["picker-panel", '[data-ui="date-input"]', (opener) => opener.locator("button").first().click()];
+const SEARCH = ["search-box-panel", '[data-ui="search-box-field"]', (opener) => opener.click()];
+const SUGGESTION = ["suggestion-panel", '[data-ui="autocomplete"]', (opener) => opener.page().getByRole("combobox", { name: "도시" }).press("ArrowDown")];
 // 자리를 인라인 transform으로 잡는 패널에 `scale`을 겹치면 옮긴 거리까지 줄어 화면 왼쪽 위에서 날아온다.
 it.each([
-  ["picker-panel", (page) => page.locator('[data-ui="date-input"] button').first().click()],
-  ["search-box-panel", (page) => page.locator('[data-ui="search-box-field"]').first().click()],
-  ["info-tooltip-content", (page) => page.locator('[data-ui="info-tooltip"]').hover()],
-])("%s는 자기 자리에서 자라 나온다", async (slot, show) => {
+  ...["bottom", "top", "right", "left"].flatMap((side) => [[side, ...DATE], [side, ...SEARCH]]),
+  ...["bottom", "top"].map((side) => [side, ...SUGGESTION]),
+  ["top", "info-tooltip-content", '[data-ui="info-tooltip"]', (opener) => opener.hover()],
+])("%s쪽으로 열리는 %s는 붙은 자리에서 자라 나온다", async (side, slot, selector, show) => {
   const page = await open();
   try {
+    const opener = page.locator(selector).first();
+    if (/left|right/.test(side)) await page.setViewportSize({ width: 1000, height: 110 });
+    await opener.evaluate((node, place) => { Object.assign(node.style, { position: "fixed", width: "160px", zIndex: 1, ...place }); }, PLACES[side]);
     await page.evaluate((name) => {
       window.places = [];
       (function watch() {
         const panel = document.querySelector(`[data-ui="${name}"]`);
-        if (panel) { const { left, top } = panel.getBoundingClientRect(); window.places.push([left, top]); }
+        if (panel) { const { left, top, right, bottom } = panel.getBoundingClientRect(); window.places.push({ left, top, right, bottom }); window.side = panel.dataset.side; }
         requestAnimationFrame(watch);
       })();
     }, slot);
-    await show(page);
-    await page.locator(`[data-ui="${slot}"]`).waitFor();
+    // 시작하는 순간에 세워 재고 놓아준다. 바쁜 기계에서는 처음 본 장면이 이미 다 자란 뒤일 수 있다.
+    await holdAnimation(page, `[data-ui="${slot}"]`, ["jelly-unfold", "jelly-pop-y", "jelly-puff"]);
+    await show(opener);
+    await page.waitForFunction(() => window.held);
+    const small = await page.locator(`[data-ui="${slot}"]`).evaluate((node) => node.getBoundingClientRect().height);
+    await page.evaluate(() => window.held.play());
     await page.waitForTimeout(900);
-    const places = await page.evaluate(() => window.places);
-    const [left, top] = places.at(-1);
-    expect(left).toBeGreaterThan(100);
-    expect(Math.min(...places.map(([x]) => x)) - left).toBeGreaterThan(-20);
-    expect(Math.min(...places.map(([, y]) => y)) - top).toBeGreaterThan(-20);
+    const [places, shown] = await page.evaluate(() => [window.places, window.side]);
+    if (slot !== "info-tooltip-content") expect(shown).toBe(side);
+    const edges = places.map((place) => place[ATTACHED[side]]);
+    expect(Math.max(...edges.map((edge) => Math.abs(edge - edges.at(-1))))).toBeLessThan(slot === "info-tooltip-content" ? 20 : 3);
+    // 시작할 때는 작다. 다 자란 채로 나타나면 위의 것은 저절로 맞는다.
+    expect(small).toBeLessThan((places.at(-1).bottom - places.at(-1).top) * 0.95);
+    if (side !== "bottom" || slot === "suggestion-panel") return;
+    // 다 열린 뒤에 자리가 없어져 옆으로 옮겨도 다시 열리지 않는다.
+    await page.evaluate((name) => {
+      window.places = [];
+      window.restarted = [];
+      addEventListener("animationstart", ({ target, animationName }) => { if (target.dataset.ui === name) window.restarted.push(animationName); });
+    }, slot);
+    await page.setViewportSize({ width: 1000, height: 110 });
+    await expect.poll(() => page.evaluate(() => window.side)).toMatch(/left|right/);
+    await page.waitForTimeout(700);
+    expect(await page.evaluate(() => window.restarted)).toEqual([]);
+    const widths = await page.evaluate(() => window.places.map(({ left, right }) => right - left));
+    expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(2);
   } finally { await page.close(); }
 });
 

@@ -147,6 +147,16 @@ it("가린 번호의 눈 버튼은 칸을 덮지 않고, 칩의 고르는 버튼
   }, undefined, `?labels&dir=${dir}`);
 });
 
+it("이어 붙인 버튼의 칸막이는 굵기가 모두 같다", () => withPage(async (page) => {
+  for (const [name, isTall] of [["horizontal", false], ["vertical", true]]) {
+    const { x, y, width, height } = await page.locator(`[data-case="${name}"] [data-ui="button-group"]`).boundingBox();
+    // 글자를 피해 가장자리 가까이를 지나는 한 줄. 검은 자리마다 이어진 픽셀을 센다.
+    const shot = await shootClip(page, isTall ? { x: Math.round(x) + 8, y: Math.round(y) - 2, width: 1, height: Math.round(height) + 4 } : { x: Math.round(x) - 2, y: Math.round(y) + 8, width: Math.round(width) + 4, height: 1 });
+    const line = Array.from({ length: shot.width * shot.height }, (_, index) => (contrast(pixel(shot, index), [255, 255, 255]) > 3 ? "#" : "."));
+    expect(line.join("").match(/#+/g), name).toEqual(["#", "#", "#", "#"]);
+  }
+}, undefined, "?labels"));
+
 it("좁은 화면의 모달은 제목이 본문보다 많이 들어가지 않는다", () => withPage(async (page) => {
   await inCase(page, "modal", "button").click();
   const header = page.locator('[data-ui="modal-header"]');
@@ -363,6 +373,15 @@ describe.each(["", "&dark"])("끈 것과 지금 달 (%s)", (mode) => {
       const line = await box.locator("> fieldset").evaluate((node) => getComputedStyle(node).borderBottomColor);
       expect(line, name).toMatch(/0\.55\)$/);
     }
+  }, undefined, `?more${mode}`));
+
+  it("기간의 띠는 분홍이고, 앞뒤 달에서는 더 옅다", () => withPage(async (page) => {
+    await page.getByRole("button", { name: "날 고르기" }).click();
+    await page.locator('[data-ui="picker-day-band"]').first().waitFor();
+    // 분홍은 초록이 가장 적다. 그 차이가 클수록 짙다.
+    const [inside, outside] = await Promise.all([":not([data-outside])", "[data-outside]"].map(async (day) => { const [red, green] = await page.locator(`[data-ui="picker-day"]${day} > [data-ui="picker-day-band"]`).first().evaluate(readPaint, "backgroundColor"); return red - green; }));
+    expect(outside).toBeGreaterThan(10);
+    expect(inside).toBeGreaterThan(outside + 5);
   }, undefined, `?more${mode}`));
 
   it("끈 스위치는 선 하나만 그린다", () => withPage(async (page) => {
