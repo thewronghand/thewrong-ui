@@ -4,6 +4,7 @@ import { lineIcons } from "./line-icons";
 import { pixelIcons } from "./pixel-icons";
 
 export { dither } from "./dither";
+export { gum } from "./gum";
 export { jelly } from "./jelly";
 export { paper } from "./paper";
 export { riso } from "./riso";
