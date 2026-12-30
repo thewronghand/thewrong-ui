@@ -118,6 +118,19 @@ it.each(["filled", "big"])("%s 버튼은 움직이는 도중에 누르거나 다
   expect(Math.max(...ends)).toBeLessThan(0.05);
 }));
 
+/** `path`는 장면마다의 시각, 뜬 높이, 올리거나 누르고 있는지다. */
+function expectSmooth(path, height) {
+  expect(Math.max(...path.map(([, at]) => at))).toBeGreaterThan(height / 8);
+  // 벗어나면 그때부터 낮아지기만 한다.
+  for (const [index, [time, at, isHeld]] of path.entries()) {
+    if (index === 0) continue;
+    const [before, last, wasHeld] = path[index - 1];
+    if (!isHeld && !wasHeld) expect(at).toBeLessThanOrEqual(last + 0.01);
+    // 가장 빠를 때가 고르게 갈 때의 세 배에 못 미친다. 900ms는 늘린 시간이다.
+    expect(Math.abs(at - last), `${Math.round(time)}ms`).toBeLessThan((3 * height * (time - before + 17)) / 900);
+  }
+}
+
 it.each([["filled", 4], ["big", 8]])("%s 버튼은 다 뜨기 전에 벗어나거나 다시 올려도 튀지 않는다", (name, height) => withPage(async (page) => {
   await page.evaluate(() => document.documentElement.style.setProperty("--motion-scale", "6", "important"));
   const button = inCase(page, name, "button");
@@ -129,17 +142,27 @@ it.each([["filled", 4], ["big", 8]])("%s 버튼은 다 뜨기 전에 벗어나�
   });
   const over = () => page.mouse.move(x + width / 2, y + tall / 2);
   for (const step of [over, () => page.mouse.move(2, 2), over, () => page.mouse.move(2, 2)]) { await step(); await page.waitForTimeout(250); }
-  const path = await page.evaluate(() => window.path);
-  expect(Math.max(...path.map(([, at]) => at))).toBeGreaterThan(height / 8);
-  // 벗어나면 그때부터 낮아지기만 한다.
-  for (const [index, [time, at, isOver]] of path.entries()) {
-    if (index === 0) continue;
-    const [before, last, wasOver] = path[index - 1];
-    if (!isOver && !wasOver) expect(at).toBeLessThanOrEqual(last + 0.01);
-    // 가장 빠를 때가 고르게 갈 때의 세 배에 못 미친다. 900ms는 늘린 시간이다.
-    expect(Math.abs(at - last), `${Math.round(time)}ms`).toBeLessThan((3 * height * (time - before + 17)) / 900);
-  }
+  expectSmooth(await page.evaluate(() => window.path), height);
 }));
+
+// Firefox의 Playwright는 터치 화면 흉내를 지원하지 않는다.
+it.skipIf(engine === "firefox").each([["filled", 4], ["big", 4]])("터치 화면에서 %s 버튼은 다 뜨기 전에 손을 떼도 튀지 않는다", (name, height) => withPage(async (page) => {
+  expect(await page.evaluate(() => matchMedia("(hover: none)").matches)).toBe(true);
+  await page.evaluate(() => document.documentElement.style.setProperty("--motion-scale", "6", "important"));
+  const button = inCase(page, name, "button");
+  const { x, y, width, height: tall } = await button.boundingBox();
+  await button.evaluate((node) => {
+    window.path = [];
+    const look = () => { window.path.push([document.timeline.currentTime, -new DOMMatrix(getComputedStyle(node).transform).m41, node.matches(":active")]); requestAnimationFrame(look); };
+    look();
+  });
+  await page.mouse.move(x + width / 2, y + tall / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(250);
+  await page.mouse.up();
+  await page.waitForTimeout(400);
+  expectSmooth(await page.evaluate(() => window.path), height);
+}, { hasTouch: true, isMobile: true }));
 
 describe("손잡이는 커서가 닿은 것만 뜬다", () => {
   /** 손잡이의 계산된 모양은 읽을 수 없어 사진으로 본다. `at`은 손잡이의 가운데다. */
