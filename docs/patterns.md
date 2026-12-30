@@ -63,6 +63,47 @@ const remove = () =>
 return <>{dialog}<Button variant="danger" onClick={remove}>프로젝트 삭제</Button></>;
 ```
 
+## 모달의 크기와 배치
+
+`Modal`과 `StandardModal`에는 `size`를 준다. 위에서부터 보고, 내용이 들어가는 첫 크기를 고른다.
+
+| `size` | 내용 | 배치 |
+|---|---|---|
+| `small` 400px | 확인, 짧은 안내, 입력 1~2개 | 한 열 |
+| `medium` 480px | 입력 3~6개, 이름과 값 몇 줄을 보는 상세, 약관처럼 긴 글 | 한 열. 시작과 끝, 금액과 단위처럼 짝인 것만 나란히 |
+| `large` 640px | 입력 7개 이상, 열이 3~4개인 표 | 입력은 두 열. 주소나 메모처럼 긴 값은 한 줄 전체 |
+| `xlarge` 960px | 열이 5개 이상인 표, 목록과 상세처럼 함께 보아야 하는 두 부분 | 좌우로 나누기 |
+
+- **폭은 내용의 양이 아니라 나란히 놓을 것으로 정한다.** 길기만 한 글이나 목록은 크기를 키우지 않고 아래로 스크롤한다. 한 줄이 길어지면 오히려 읽기 어렵다.
+- 입력은 가장 많이 보일 때를 센다. 꺼 두었거나 고르는 값에 따라 나타나는 칸도 세고, 단계로 나뉜 폼은 가장 큰 단계를 센다. 열려 있는 동안 크기를 바꾸지 않는다.
+- 여러 가지가 섞이면 그중 큰 쪽을 따른다. 가로 스크롤이 생기면 한 단계 키운다.
+- **두 열은 `<Grid minItemWidth={240}>`으로 놓는다.** 모달 안쪽의 폭에 맞춰 열이 정해져 휴대폰에서는 저절로 한 열이 된다. `columns={{ base: 1, sm: 2 }}`는 화면의 폭을 보므로 모달 안에서는 쓰지 않는다. 한 줄을 다 쓰는 칸은 `gridColumn: "1 / -1"`인 요소로 감싼다. 좌우로 나눌 때는 `minItemWidth={320}`이다.
+- **결정에 꼭 필요한 것을 위에 놓는다.** 필수 입력이 먼저이고, 안 적어도 되는 것은 아래에 둔다.
+- 묶음의 제목(`<Heading level={4}>`)은 입력이 12개를 넘을 때만 단다. 그보다 적으면 제목 없이 이어 놓아 한 화면에 다 보이게 한다. 제목이 붙으면 줄이 늘어 맨 아래 칸이 스크롤 밑으로 밀린다. 묶을 때는 뜻이 같은 것끼리 모으고, 필수 입력은 묶음 안에서 먼저 놓는다. 설정 하나 때문에 묶음을 새로 만들지 않는다.
+- 두 열에서 옆자리가 비지 않게 한다. 혼자 남는 칸은 순서를 바꿔 짝을 맞추거나 한 줄 전체로 늘린다.
+- `widthPx`는 정해진 크기의 그림처럼 맞는 단계가 없을 때만 쓴다.
+
+모달에 담지 않는 것:
+
+| 상황 | 방법 |
+|---|---|
+| 모달 안에서 한 단계 더 들어가는 화면 | `ModalSubView` |
+| 차례대로 채우는 2~4단계 | 모달 하나에 `Stepper`. 단계마다 모달을 새로 열지 않는다 |
+| 뒤의 목록을 보면서 하나씩 살펴볼 때 | `Drawer` |
+| 입력이 20개를 넘거나, 묶음이 4개 이상이거나, `xlarge`에도 가로로 넘칠 때 | 페이지 |
+
+```tsx
+<StandardModal open={open} onOpenChange={setOpen} size="large" title="상품 등록" primaryAction={{ label: "등록", onClick: create }}>
+  <Grid minItemWidth={240}>
+    <Field label="상품명" required><Input required /></Field>
+    <Field label="분류" required><Select options={categories} value={category} onValueChange={setCategory} /></Field>
+    <div style={{ gridColumn: "1 / -1" }}>
+      <Field label="상품 설명"><Textarea /></Field>
+    </div>
+  </Grid>
+</StandardModal>
+```
+
 ## 안내 메시지
 
 - **뜻이 끊기는 곳에서 줄을 바꾼다.** 첫 줄에 결과를, 다음 줄에 이유나 할 일을 적는다. `toast`와 `ActionToast`는 `\n`에서 줄을 바꾸고 낱말 중간에서 끊지 않는다.

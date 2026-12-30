@@ -4,6 +4,7 @@
 
 ### 새로 생긴 것
 
+- `Modal`, `StandardModal`, `ResponsiveOverlay`에 `size`가 있다. `small` 400px, `medium` 480px, `large` 640px, `xlarge` 960px이고, 지정하지 않으면 전처럼 내용의 폭에 맞춘다. `widthPx`를 함께 주면 `widthPx`를 따른다. 내용으로 크기를 고르고 배치하는 기준은 문서의 "화면 구성"에 있다.
 - 테마가 `Modal`, `Drawer`, `BottomSheet`, `ModalSubView`, `CommandPalette`, `AppShell`의 패널과 백드롭에도 `closing`으로 닫는 움직임을 넣을 수 있다. 컴포넌트가 정한 시간보다 길어도 끝까지 보인 뒤에 사라진다. `Popover`와 `ActionToast`의 `closing`도 같은 방식이 됐다.
 - 완성된 테마 `dither`. 가지색의 각진 모양이고, 채우는 것과 띄우는 것이 4px 칸으로 켜지고 꺼진다. 버튼을 누르면 손끝에 칸이 모였다가 물결로 번지고, 슬라이더와 진행률의 채움, 스크롤 막대의 끝은 늦게 따라온다. 움직임 줄이기를 켜면 바로 바뀐다. 글꼴은 `pretendard`를 설치하고 `@thewrong/ui/themes/dither-fonts.css`로 불러온다.
 - 완성된 테마 `riso`. 파랑과 분홍 잉크로 찍은 리소그래프 인쇄물 모양이다. 커서 둘레에 망점이 돋고, 누르면 그 자리에서 번져 두 잉크가 겹친 보라가 된다. 고르는 것과 알림, 말풍선에서는 두 색이 따로 와서 겹치고, 떠 있는 창에는 망점 그림자가 진다. 움직임 줄이기를 켜면 끝난 모양만 보인다. 망점은 Chrome, Edge, Firefox와 27.3부터의 Safari에서 보이고, 그보다 낮은 Safari에서는 점 없이 같은 색과 모양이다. 글꼴은 `pretendard`를 설치하고 `@thewrong/ui/themes/riso-fonts.css`로 불러온다.
@@ -12,6 +13,7 @@
 
 ### 바뀐 것
 
+- `useConfirm`과 `ConfirmDialog`의 폭이 440px에서 400px(`size="small"`)로 줄었다.
 - `Modal`, `Popover`, `ActionToast`와 백드롭의 여닫는 움직임을 CSS로 옮겼다. 테마나 앱이 `animation`을 적으면 원래의 움직임을 대신한다. `Popover`는 닫힐 때 0.15초가 아니라 `Menu`처럼 0.1초에 사라지고, `ResponsiveOverlay`가 시트에서 모달로 바뀔 때 모달의 여는 움직임이 돈다. 여는 도중에 닫거나 닫는 도중에 다시 열면, 있던 모습에서 이어지지 않고 `Menu`처럼 그 움직임의 처음부터 돈다. `Popover`, `Toolbar`, `ActionToast`만 쓰면 `motion`을 설치하지 않아도 된다.
 - `jelly`에 빠져 있던 스크롤바를 더했다. 회색 막대 대신 분홍 젤리이고, 스크롤하면 지나온 쪽으로 늘어나며 방울이 떨어지고 멈추면 다시 붙으며 출렁인다. 방울의 양은 `--splash-drops`를 따른다. 스크롤바의 폭이 8px에서 14px로 늘어, 스크롤이 생기는 상자의 안쪽이 그만큼 좁아진다. 움직임은 스크롤 타임라인을 지원하는 브라우저에서만 보이고, Firefox에서는 색만 바뀐다. 낮은 상자, 바로 안쪽이나 바로 옆의 요소가 100개를 넘는 상자(항목이 많은 `Select` 등), 움직임을 줄인 화면에서는 모양만 같다. 앱이 스크롤 영역에 적은 `transition`과 바로 바깥 요소에 적은 `animation`은 그대로 돌고, 그때도 막대는 모양만 같다.
 

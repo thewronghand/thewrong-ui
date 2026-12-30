@@ -1,12 +1,22 @@
 import { OverlaySurface, SHOWN, type OverlayForm, type OverlayProps, type OverlaySurfaceProps } from "@/components/_shared/overlay-surface";
 import { slot } from "@/components/_shared/slot";
 
+/** 크기마다의 폭(px). 무엇을 담을 때 쓰는지는 docs/patterns.md의 "모달의 크기와 배치"에 있다. */
+const MODAL_WIDTH = { small: 400, medium: 480, large: 640, xlarge: 960 };
+
+export type ModalSize = keyof typeof MODAL_WIDTH;
+
 export interface ModalProps extends OverlayProps {
   /**
-   * 고정 폭(px). 지정하지 않으면 내용 폭에 맞춘다. 화면보다 넓으면 화면에 맞게 줄어든다.
+   * 폭의 단계. 지정하지 않으면 내용 폭에 맞추므로, 조작하는 동안 폭이 흔들리지 않게 되도록 지정한다. 화면보다 넓으면 화면에 맞게 줄어든다.
    *
-   * 모달은 너비를 애니메이션하지 않으므로, 조작하는 동안 내용의 폭이 바뀌면 이 값으로 고정해 흔들림을 막는다.
+   * - `small`(400px): 확인, 짧은 안내, 입력 1~2개
+   * - `medium`(480px): 한 열로 쌓는 폼과 상세, 긴 글
+   * - `large`(640px): 두 열로 놓는 폼, 열이 서너 개인 표
+   * - `xlarge`(960px): 열이 많은 표, 목록과 상세처럼 좌우로 나눈 화면
    */
+  size?: ModalSize;
+  /** 맞는 `size`가 없을 때 직접 적는 폭(px). 함께 주면 `size`를 이긴다. */
   widthPx?: number;
   /**
    * 바디 스크롤 컨테이너 자체에 좌우 여백을 줘 스크롤바가 가장자리가 아니라 안쪽에 떠 있게 한다.
@@ -37,8 +47,9 @@ const MODAL_FORM: OverlayForm = {
   },
 };
 
-export const modalSurface = ({ bodyPadded = false, ...props }: ModalProps): OverlaySurfaceProps => ({
+export const modalSurface = ({ size, widthPx = size && MODAL_WIDTH[size], bodyPadded = false, ...props }: ModalProps): OverlaySurfaceProps => ({
   ...props,
+  widthPx,
   form: MODAL_FORM,
   bodyClassName: bodyPadded ? "mx-1 sm:mx-4" : undefined,
 });
@@ -57,7 +68,7 @@ export const modalSurface = ({ bodyPadded = false, ...props }: ModalProps): Over
  * 감싸면 높이가 부드럽게 이행된다. 미적용 시 instant jump.
  *
  * **너비는 고정한다**: 너비를 애니메이션하면 가운데 정렬의 기준점이 함께 움직여 한쪽으로 밀려 보인다.
- * 콘텐츠 폭이 모드 전환 등으로 변할 수 있으면 `widthPx`로 고정한다.
+ * `size`로 고정하고, 맞는 단계가 없을 때만 `widthPx`를 쓴다.
  *
  * **레이어드 오버레이**: ESC/백드롭은 `overlayStack`에서 자신이 top일 때만 반응한다.
  * ActionToast나 열린 ModalSubView가 위에 떠 있으면 자동으로 양보된다.

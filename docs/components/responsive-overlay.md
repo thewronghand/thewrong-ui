@@ -22,7 +22,7 @@ import { ResponsiveOverlay } from "@thewrong/ui/responsive-overlay";
 
 넓은 화면에서는 모달이나 드로어, 640px보다 좁은 화면에서는 바텀시트로 보이는 대화상자.
 
-- 바텀시트일 때 `widthPx`는 쓰지 않는다.
+- 바텀시트일 때 `size`와 `widthPx`는 쓰지 않는다.
 - 열려 있는 동안 화면 폭이 바뀌어도 내용은 그대로라 입력하던 값이 남는다.
 - 화면 폭과 상관없이 한 가지 모양이면 `Modal`, `Drawer`, `BottomSheet`를 바로 쓴다.
 
@@ -42,7 +42,8 @@ import { ResponsiveOverlay } from "@thewrong/ui/responsive-overlay";
 |---|---|---|---|
 | `children` (필수) | `ReactNode` |  |  |
 | `variant` | `"modal" \| "standard-modal" \| "drawer"` | `"modal"` | 넓은 화면(640px 이상)에서 쓸 모양. 나머지 prop은 고른 컴포넌트의 것을 그대로 받는다. |
-| `widthPx` | `number` | `480` | 고정 폭(px). 지정하지 않으면 내용 폭에 맞춘다. 화면보다 넓으면 화면에 맞게 줄어든다. 모달은 너비를 애니메이션하지 않으므로, 조작하는 동안 내용의 폭이 바뀌면 이 값으로 고정해 흔들림을 막는다. |
+| `size` | `"small" \| "medium" \| "large" \| "xlarge"` |  | 폭의 단계. 지정하지 않으면 내용 폭에 맞추므로, 조작하는 동안 폭이 흔들리지 않게 되도록 지정한다. 화면보다 넓으면 화면에 맞게 줄어든다. - `small`(400px): 확인, 짧은 안내, 입력 1~2개 - `medium`(480px): 한 열로 쌓는 폼과 상세, 긴 글 - `large`(640px): 두 열로 놓는 폼, 열이 서너 개인 표 - `xlarge`(960px): 열이 많은 표, 목록과 상세처럼 좌우로 나눈 화면 |
+| `widthPx` | `number` | `480` | 맞는 `size`가 없을 때 직접 적는 폭(px). 함께 주면 `size`를 이긴다. |
 | `bodyPadded` | `boolean` | `false` | 바디 스크롤 컨테이너 자체에 좌우 여백을 줘 스크롤바가 가장자리가 아니라 안쪽에 떠 있게 한다. 이 옵션을 켜면 본문에서는 좌우 패딩을 빼고 세로만 둔다. |
 | `open` | `boolean` |  | 열림 상태. |
 | `onOpenChange` | `(open: boolean) => void` |  | 열림 상태가 바뀌어야 할 때 새 상태로 호출한다. 닫기 버튼·ESC·백드롭·드래그는 `false`를 보낸다. |

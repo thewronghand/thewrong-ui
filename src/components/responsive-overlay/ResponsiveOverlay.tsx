@@ -24,7 +24,7 @@ function wideSurface(props: ResponsiveOverlayProps) {
 /**
  * 넓은 화면에서는 모달이나 드로어, 640px보다 좁은 화면에서는 바텀시트로 보이는 대화상자.
  *
- * - 바텀시트일 때 `widthPx`는 쓰지 않는다.
+ * - 바텀시트일 때 `size`와 `widthPx`는 쓰지 않는다.
  * - 열려 있는 동안 화면 폭이 바뀌어도 내용은 그대로라 입력하던 값이 남는다.
  * - 화면 폭과 상관없이 한 가지 모양이면 `Modal`, `Drawer`, `BottomSheet`를 바로 쓴다.
  *
