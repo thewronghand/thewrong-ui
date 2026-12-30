@@ -210,32 +210,41 @@ describe.runIf(engine === "chromium")("고른 표시가 건너가는 동안 화�
   });
 });
 
+/** 붙은 쪽의 변. 패널이 자라는 동안에도 제자리에 있다. */
+const ATTACHED = { top: "bottom", bottom: "top", left: "right", right: "left" };
+/** 그쪽으로 열리게 하는 여는 칸의 자리. 옆은 위아래에 모두 자리가 없는 낮은 화면에서 연다. */
+const PLACES = { bottom: { top: "20px", left: "300px" }, top: { bottom: "20px", left: "300px" }, right: { top: "35px", left: "20px" }, left: { top: "35px", right: "20px" } };
+const DATE = ["picker-panel", '[data-ui="date-input"]', (opener) => opener.locator("button").first().click()];
+const SEARCH = ["search-box-panel", '[data-ui="search-box-field"]', (opener) => opener.click()];
+const SUGGESTION = ["suggestion-panel", '[data-ui="autocomplete"]', (opener) => opener.page().getByRole("combobox", { name: "도시" }).press("ArrowDown")];
 // 자리를 인라인 transform으로 잡는 패널에 `scale`을 겹치면 옮긴 거리까지 줄어 화면 왼쪽 위에서 날아온다.
 it.each([
-  ["picker-panel", (page) => page.locator('[data-ui="date-input"] button').first().click()],
-  ["search-box-panel", (page) => page.locator('[data-ui="search-box-field"]').first().click()],
-  ["info-tooltip-content", (page) => page.locator('[data-ui="info-tooltip"]').hover()],
-])("%s는 자기 자리에서 자라 나온다", async (slot, show) => {
+  ...["bottom", "top", "right", "left"].flatMap((side) => [[side, ...DATE], [side, ...SEARCH]]),
+  ...["bottom", "top"].map((side) => [side, ...SUGGESTION]),
+  ["top", "info-tooltip-content", '[data-ui="info-tooltip"]', (opener) => opener.hover()],
+])("%s쪽으로 열리는 %s는 붙은 자리에서 자라 나온다", async (side, slot, selector, show) => {
   const page = await open();
   try {
+    const opener = page.locator(selector).first();
+    if (/left|right/.test(side)) await page.setViewportSize({ width: 1000, height: 110 });
+    await opener.evaluate((node, place) => { Object.assign(node.style, { position: "fixed", width: "160px", zIndex: 1, ...place }); }, PLACES[side]);
     await page.evaluate((name) => {
       window.places = [];
       (function watch() {
         const panel = document.querySelector(`[data-ui="${name}"]`);
-        // 붙은 쪽의 변은 자라는 동안에도 제자리에 있다. 위로 뒤집혀 열리면 아래 변이다.
-        if (panel) { const { left, top, bottom } = panel.getBoundingClientRect(); window.places.push([left, panel.dataset.side === "top" ? bottom : top]); }
+        if (panel) { const { left, top, right, bottom } = panel.getBoundingClientRect(); window.places.push({ left, top, right, bottom }); window.side = panel.dataset.side; }
         requestAnimationFrame(watch);
       })();
     }, slot);
-    await show(page);
+    await show(opener);
     await page.locator(`[data-ui="${slot}"]`).waitFor();
     await page.waitForTimeout(900);
-    const places = await page.evaluate(() => window.places);
-    const [left, edge] = places.at(-1);
-    expect(left).toBeGreaterThan(100);
-    expect(Math.min(...places.map(([x]) => x)) - left).toBeGreaterThan(-20);
-    expect(Math.min(...places.map(([, y]) => y)) - edge).toBeGreaterThan(-20);
-    if (slot !== "info-tooltip-content") expect(Math.max(...places.map(([, y]) => Math.abs(y - edge)))).toBeLessThan(3);
+    const [places, shown] = await page.evaluate(() => [window.places, window.side]);
+    if (slot !== "info-tooltip-content") expect(shown).toBe(side);
+    const edges = places.map((place) => place[ATTACHED[side]]);
+    expect(Math.max(...edges.map((edge) => Math.abs(edge - edges.at(-1))))).toBeLessThan(slot === "info-tooltip-content" ? 20 : 3);
+    // 시작할 때는 작다. 다 자란 채로 나타나면 위의 것은 저절로 맞는다.
+    expect(places[0].bottom - places[0].top).toBeLessThan((places.at(-1).bottom - places.at(-1).top) * 0.95);
   } finally { await page.close(); }
 });
 

@@ -409,8 +409,8 @@ it("도착하는 움직임이 끝난 메시지는 숨겼다 다시 보여도 켜
   expect(await slot(page, "chat-message").last().evaluate((node) => { node.style.opacity = "0.5"; return getComputedStyle(node).opacity; })).toBe("0.5");
 }));
 
-it("새 메시지에 앱이 건 끝나지 않는 움직임은 기다리지 않는다", () => withPage(async (page) => {
-  await page.addStyleTag({ content: '@keyframes app-pulse { 50% { opacity: 0.5; } } [data-ui="chat-message"] { animation: app-pulse 2s infinite !important; }' });
+it.each([["끝나지 않는 것", "chat-message", "infinite"], ["안쪽에 멈춰 둔 것", "chat-bubble", "paused"]])("새 메시지에 앱이 건 움직임은 기다리지 않는다: %s", (_, target, state) => withPage(async (page) => {
+  await page.addStyleTag({ content: `@keyframes app-pulse { 50% { opacity: 0.5; } } [data-ui="${target}"] { animation: app-pulse 2s ${state} !important; }` });
   await button(page, "받기").click();
   await slot(page, "chat-message-list").getByText("새로 온 것").waitFor();
   await expect.poll(() => slot(page, "chat-message-list").locator("[data-new]").count()).toBe(0);

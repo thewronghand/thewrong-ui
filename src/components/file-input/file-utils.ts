@@ -54,3 +54,14 @@ export function formatFileSize(bytes: number): string {
   } while (size >= 1024 && unit < units.length - 1);
   return `${size >= 10 ? Math.round(size) : Number(size.toFixed(1))}${units[unit]}`;
 }
+
+/** 파일마다 key를 붙인다. 앞의 것을 지워도 뒤의 key가 바뀌지 않게, 같은 파일을 두 번 고른 때에만 순번으로 가른다. */
+export function withKeys(files: readonly File[]) {
+  const counts = new Map<string, number>();
+  return files.map((file) => {
+    const name = `${file.name}-${file.size}-${file.lastModified}`;
+    const count = counts.get(name) ?? 0;
+    counts.set(name, count + 1);
+    return { file, key: `${name}-${count}` };
+  });
+}

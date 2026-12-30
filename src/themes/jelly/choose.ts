@@ -92,6 +92,7 @@ ${LANDINGS}:is([data-status="current"], [data-current]):theme::after { --jelly-t
 ${ui("suggestion-panel")}:theme { transform-origin: 50% 0; animation: ${TIMES.popY}, ui-fade-in 90ms ease-out; }
 ${ui("search-box-panel", "picker-panel")}:theme { transform-origin: 50% 0; animation: ${TIMES.unfold}, ui-fade-in 90ms ease-out; animation-composition: add, replace; }
 ${ui("suggestion-panel", "search-box-panel", "picker-panel")}[data-side="top"]:theme { transform-origin: 50% 100%; }
+${ui("search-box-panel", "picker-panel")}:is([data-side="left"], [data-side="right"]):theme { animation: ${TIMES.puff}, ui-fade-in 90ms ease-out; animation-composition: add, replace; }
 ${ui("search-box-panel", "picker-panel")}[data-side="right"]:theme { transform-origin: 0 50%; }
 ${ui("search-box-panel", "picker-panel")}[data-side="left"]:theme { transform-origin: 100% 50%; }
 ${ui("command-palette")}:theme { transform-origin: 50% 0; ${alsoWatch(TIMES.popY, "ui-fade-in 90ms ease-out")} }

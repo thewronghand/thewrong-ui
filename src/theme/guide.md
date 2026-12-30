@@ -243,7 +243,7 @@ defineTheme({
 | `menu` `select-panel` `popover` `tooltip` `picker-panel` `suggestion-panel` `search-box-panel` | `side` | 실제로 뜬 쪽(`top` `right` `bottom` `left`). 여는 `animation`은 이 쪽이 정해진 뒤에 시작한다 |
 | `menu` `select-panel` `popover` `tooltip` | `closing` | 닫히는 동안. 여기에 `animation`을 적으면 끝날 때까지 남고, 적지 않은 `select-panel`과 `tooltip`은 바로 사라진다 |
 | `modal` `drawer` `bottom-sheet` `modal-sub-view` `command-palette` `app-shell-navigation` `action-toast`와 각각의 백드롭 | `closing` | 닫히는 동안. 여기에 `animation`을 적으면 끝날 때까지 남는다. `base`에만 적으면 원래의 닫는 움직임까지 덮어 바로 사라진다. `drawer`, `bottom-sheet`, `modal-sub-view`, `modal-sub-view-backdrop`은 컴포넌트의 움직임도 함께 돌아 그것이 끝날 때까지 남으므로, 더 짧은 `animation`에는 `forwards`를 함께 적는다. 적지 않으면 사라졌다가 다시 보인다 |
-| `chat-message` `chip` `file-input-item` | `new` | 쓰는 동안 새로 들어온 것. 여기에 유한한 `animation`을 적으면 끝날 때까지 붙어 있다. 처음 그릴 때부터 있던 것에는 붙지 않는다. `chip`은 `TagInput` 안에서만 붙는다 |
+| `chat-message` `chip` `file-input-item` | `new` | 쓰는 동안 새로 들어온 것. 여기에 유한한 `animation`을 적으면 끝날 때까지 붙어 있다. 처음 그릴 때부터 있던 것에는 붙지 않는다. `chip`은 `TagInput` 안에서만 붙는다. 태그나 파일이 수백 개면 붙지 않는다 |
 | `select-panel` `popover` `tooltip` | `--opener-x` `--opener-y` | 패널 안에서 잰, 연 버튼의 가운데(px). `transform-origin`에 쓰면 버튼에서 자라난다 |
 | `bottom-sheet` | `--sheet-pull` | 손잡이로 끌어 내린 거리(px). 놓으면 돌아가는 동안 줄어 0이 된다 |
 

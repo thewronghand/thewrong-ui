@@ -604,6 +604,18 @@ describe("움직임", () => {
     await takeMarked(["file-input-item"]);
     await files.setInputFiles([png("둘째.png"), png("셋째.png")]);
     await takeMarked(["file-input-item", "file-input-item"]);
+    // 앞의 것을 지우면 남은 줄은 그대로 있고, 새로 온 것으로 보지 않는다.
+    await page.locator('[data-ui="file-input-item"]').evaluateAll((nodes) => { window.kept = nodes.slice(1); });
+    await page.getByRole("button", { name: "첫째.png 제거" }).click();
+    await expect.poll(() => page.locator('[data-ui="file-input-item"]').count()).toBe(2);
+    expect(await page.evaluate(() => window.kept.every((node) => node.isConnected))).toBe(true);
+    await takeMarked([]);
+    // 너무 많아 재지 않던 목록이 줄어들 때도 마찬가지다.
+    await files.setInputFiles(Array.from({ length: 199 }, (_, index) => png(`${index}.png`)));
+    await expect.poll(() => page.locator('[data-ui="file-input-item"]').count()).toBe(201);
+    await page.getByRole("button", { name: "둘째.png 제거" }).click();
+    await expect.poll(() => page.locator('[data-ui="file-input-item"]').count()).toBe(200);
+    await takeMarked([]);
   }, { reducedMotion }));
 
   it("명령 팔레트는 나타나는 동안에도 가운데에 있다", () =>

@@ -5,8 +5,10 @@
 export function markNew(elements: readonly Element[]) {
   for (const element of elements) element.setAttribute("data-new", "");
   for (const element of elements) {
-    // 앱이 건 끝나지 않는 움직임은 기다리지 않는다. 테마가 가상 요소와 안쪽에 넣은 것도 센다.
-    const running = (element.getAnimations?.({ subtree: true }) ?? []).filter((animation) => Number.isFinite(animation.effect?.getComputedTiming().endTime));
+    // 테마가 가상 요소와 안쪽에 넣은 것도 센다. 끝나지 않는 것과 스크롤에 매인 것, 앱이 안쪽에 멈춰 둔 것은 기다리지 않는다.
+    const running = (element.getAnimations?.({ subtree: true }) ?? []).filter(
+      ({ effect, playState, timeline }) => timeline === document.timeline && (playState !== "paused" || (effect as KeyframeEffect).target === element) && Number.isFinite(effect?.getComputedTiming().endTime),
+    );
     void Promise.allSettled(running.map((animation) => animation.finished)).then(() => element.removeAttribute("data-new"));
   }
 }
