@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { engine } from "./browser.mjs";
 import { startFixtureBrowser } from "./fixture-browser.mjs";
-import { contrast, focusByKeyboard, shootClip } from "./painted.mjs";
+import { contrast, contrastIn, focusByKeyboard, pixel, shoot, shootClip } from "./painted.mjs";
 
 let fixture;
 beforeAll(async () => {
@@ -219,3 +219,39 @@ it.skipIf(engine === "webkit")("고대비 화면에서 고른 것과 포커스�
   expect(parseFloat(await paint(button, "outlineWidth"))).toBeGreaterThanOrEqual(2);
   expect(await paint(button, "outlineStyle")).toBe("solid");
 }, { forcedColors: "active", reducedMotion: "reduce" }));
+
+describe.each(["", "&dark"])("기본 테마에서 구분되는 갈래는 여기서도 구분된다 (%s)", (mode) => {
+  const KINDS = [["칩", 6], ["고른 칩", 5], ["배지", 12], ["버튼 filled", 4], ["버튼 outlined", 4], ["버튼 transparent", 4], ["아이콘 버튼", 4], ["카드", 3], ["체크", 4]];
+
+  it("색, 종류, 모양이 다른 것은 서로 다르게 보인다", () => withPage(async (page) => {
+    for (const [kind, count] of KINDS) {
+      const all = [];
+      for (const one of await page.locator(`[data-kind="${kind}"] > *`).all()) all.push({ name: await one.locator("..").getAttribute("data-of"), shot: await shoot(page, one, 6) });
+      expect(all.length, kind).toBe(count);
+      // 글자의 흐린 가장자리에 흔들리지 않게, 많이 칠해진 색의 넓이로 견준다.
+      const areas = ({ shot }) => {
+        const found = new Map();
+        for (let index = 0; index < shot.width * shot.height; index++) { const key = String(pixel(shot, index)); found.set(key, (found.get(key) ?? 0) + 1); }
+        return found;
+      };
+      const seen = all.map((one) => ({ ...one, areas: areas(one) }));
+      const apart = (one, other) => [...new Set([...one.areas.keys(), ...other.areas.keys()])].reduce((sum, key) => sum + Math.abs((one.areas.get(key) ?? 0) - (other.areas.get(key) ?? 0)), 0);
+      const same = seen.flatMap((one, at) => seen.slice(at + 1).filter((other) => apart(one, other) < 60).map((other) => `${kind} ${one.name} = ${other.name}`));
+      expect(same).toEqual([]);
+    }
+  }, { reducedMotion: "reduce" }, `?kinds${mode}`));
+
+  it("올리거나 눌러도 글이 읽힌다", () => withPage(async (page) => {
+    for (const one of await page.locator('[data-kind^="버튼"] > button, [data-kind="고른 칩"] > *').all()) {
+      const name = await one.evaluate((node) => `${node.parentElement.dataset.kind} ${node.parentElement.dataset.of}`);
+      const read = async () => { await page.waitForTimeout(30); return contrastIn(await shoot(page, one, -3)); };
+      expect(await read(), name).toBeGreaterThan(4.5);
+      await one.hover();
+      expect(await read(), `${name} 올림`).toBeGreaterThan(4.5);
+      await page.mouse.down();
+      expect(await read(), `${name} 누름`).toBeGreaterThan(4.5);
+      await page.mouse.up();
+      await page.mouse.move(0, 0);
+    }
+  }, { reducedMotion: "reduce" }, `?kinds${mode}`));
+});

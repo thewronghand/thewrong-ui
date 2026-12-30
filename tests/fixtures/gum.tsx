@@ -2,7 +2,9 @@ import { useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { Alert } from "@/components/alert";
+import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
+import { Card } from "@/components/card";
 import { ChatMessage, ChatMessageList } from "@/components/chat";
 import { Checkbox } from "@/components/checkbox";
 import { Chip } from "@/components/chip";
@@ -46,6 +48,22 @@ const count = (name: string) => () => {
 function Case({ name, children }: { name: string; children: ReactNode }) {
   return <div data-case={name} className="p-5">{children}</div>;
 }
+
+const COLORS = ["neutral", "primary", "success", "warning", "error", "info"] as const;
+const VARIANTS = ["primary", "secondary", "tertiary", "danger"] as const;
+const kind = (name: string, of: string, content: ReactNode) => <div key={of} data-kind={name} data-of={of} style={{ padding: 10 }}>{content}</div>;
+/** 갈래마다 다르게 보여야 하는 것. `?kinds`이면 이것만 그린다. */
+const Kinds = () => (
+  <main data-ready="" className="p-6">
+    <div className="flex">{COLORS.map((color) => kind("칩", color, <Chip color={color}>가방</Chip>))}</div>
+    <div className="flex">{(["neutral", "success", "warning", "error", "info"] as const).map((color) => kind("고른 칩", color, <Chip color={color} selected onSelectedChange={nothing}>가방</Chip>))}</div>
+    <div className="flex">{(["fill", "weak"] as const).flatMap((variant) => COLORS.map((color) => kind("배지", `${variant} ${color}`, <Badge color={color} variant={variant}>가방</Badge>)))}</div>
+    {(["filled", "outlined", "transparent"] as const).map((appearance) => <div key={appearance} className="flex">{VARIANTS.map((variant) => kind(`버튼 ${appearance}`, variant, <Button appearance={appearance} variant={variant}>가방</Button>))}</div>)}
+    <div className="flex">{VARIANTS.map((variant) => kind("아이콘 버튼", variant, <IconButton aria-label={variant} variant={variant}>+</IconButton>))}</div>
+    <div className="flex">{(["outlined", "elevated", "filled"] as const).map((variant) => kind("카드", variant, <Card variant={variant} style={{ width: 160 }}>가방</Card>))}</div>
+    <div className="flex">{(["primary", "secondary"] as const).flatMap((color) => ([["네모", Checkbox.Line], ["선", Checkbox.LineTransparent]] as const).map(([name, Box]) => kind("체크", `${name} ${color}`, <Box baseColor={color} checked onCheckedChange={nothing} aria-label={color} />)))}</div>
+  </main>
+);
 
 function App() {
   const [isOpen, setIsOpen] = useState(false);
@@ -96,4 +114,4 @@ function App() {
     </main>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(query.has("kinds") ? <Kinds /> : <App />);

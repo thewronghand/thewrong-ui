@@ -21,6 +21,15 @@ const PICKED: StyleRule = { ...ON_FACE, ...PICKED_FILL };
 const PINK_FILL: StyleRule = { ...PINK_TONES, borderColor: EDGE, backgroundColor: PRIMARY, color: ON_PRIMARY };
 /** 기간의 사이처럼 고른 것에 딸린 자리. */
 const PALE_PINK = mix(PRIMARY, 32, SURFACE);
+/** 어두운 화면에서는 주 버튼이 분홍이라, 거기서만 옅은 분홍 면으로 물러난다. */
+const SOFT_PINK: StyleRule = {
+  ...tones(["var(--color-primary-hover)", mix(PRIMARY, 38, SURFACE)], ["var(--color-primary-active)", mix(PRIMARY, 44, SURFACE)]),
+  borderColor: [EDGE, PRIMARY],
+  backgroundColor: [PRIMARY, PALE_PINK],
+  color: [ON_PRIMARY, FG],
+};
+/** 덜 중요한 버튼의 옅은 글. 올리거나 누르면 바탕이 바뀌므로 본래 색으로 돌아온다. */
+const quiet = (color: string): StyleRule => ({ color, ":hover": { color: FG }, ":active": { color: FG } });
 const OFF: StyleRule = { borderColor: HALF, backgroundColor: "transparent", color: "var(--color-fg-disabled)" };
 
 const BUTTON = {
@@ -29,7 +38,11 @@ const BUTTON = {
   "appearance:transparent": { ...NO_LINE, ...PILL, color: FG, fontWeight: "500", ":hover": { borderColor: INK, backgroundColor: SURFACE }, ":active": { borderColor: INK, backgroundColor: "var(--color-bg-subtle)" } },
   "variant:primary appearance:filled": { ...tones([mix(FG, 80, SURFACE), "var(--color-primary-hover)"], [mix(FG, 62, SURFACE), "var(--color-primary-active)"]), borderColor: EDGE, backgroundColor: [FG, PRIMARY], color: [SURFACE, ON_PRIMARY] },
   "variant:secondary appearance:filled": { backgroundColor: SURFACE, color: FG },
-  "variant:tertiary appearance:filled": PINK_FILL,
+  "variant:tertiary appearance:filled": SOFT_PINK,
+  "variant:secondary appearance:outlined": quiet("var(--color-fg-muted)"),
+  "variant:tertiary appearance:outlined": { borderColor: HALF, ...quiet("var(--color-fg-muted)") },
+  "variant:secondary appearance:transparent": quiet("var(--color-fg-muted)"),
+  "variant:tertiary appearance:transparent": quiet("var(--color-fg-subtle)"),
   "variant:danger appearance:filled": { ...tones("var(--color-error-hover)", "var(--color-error-active)"), borderColor: EDGE, backgroundColor: "var(--color-error)", color: "var(--color-fg-on-error)" },
   "variant:danger appearance:outlined": { ...DANGER_TONES, borderColor: "var(--color-border-danger)", color: "var(--color-error-fg)" },
   "variant:danger appearance:transparent": { ...DANGER_TONES, color: "var(--color-error-fg)" },
@@ -65,12 +78,23 @@ const CHECK = {
   ":checked": PINK_FILL,
   ":disabled": { borderColor: "var(--color-fg-disabled)", backgroundColor: "var(--color-bg-disabled)", color: "var(--color-fg-disabled)" },
 } as const satisfies StyleRule;
+const OFF_CHECK = { ":disabled": CHECK[":disabled"] } as const;
+const DARK_CHECK: StyleRule = { ":checked": { borderColor: INK, backgroundColor: FG, color: SURFACE }, ...OFF_CHECK };
+const CLEAR_CHECK: StyleRule = { ":checked": { backgroundColor: "transparent" }, ...OFF_CHECK };
 /** 일부만 고른 것. */
-const PARTLY: StyleRule = { ...PINK_FILL, ":disabled": CHECK[":disabled"] };
+const PARTLY: StyleRule = { ...PINK_FILL, ...OFF_CHECK };
 
 const SERIES_FILL: Pair = [`linear-gradient(${SERIES[0]} 0 0)`, `linear-gradient(${SERIES[1]} 0 0)`];
+/** 고르지 않은 색 있는 칩은 옅은 면, 고른 것은 짙은 면이다. */
+const CHIP_STATUS = ["success", "warning", "error", "info"] as const;
 const status = (name: string): StyleRule => ({ backgroundColor: mix(`var(--color-${name})`, 20, SURFACE) });
 const summary = (name: string): StyleRule => ({ borderColor: EDGE, backgroundColor: `var(--color-${name})`, color: `var(--color-fg-on-${name})` });
+
+/** 짙은 면의 바탕은 글자색의 반대쪽으로 옮긴다. */
+const awayFromText = (name: string) => {
+  const far = `oklch(from var(--color-fg-on-${name}) calc(1 - l) 0 0)`;
+  return tones(mix(`var(--color-${name})`, 85, far), mix(`var(--color-${name})`, 70, far));
+};
 
 export const STYLES: ThemeInput["components"] = {
   button: { base: { letterSpacing: "-0.02em" }, ...BUTTON, ...BUSY },
@@ -78,16 +102,21 @@ export const STYLES: ThemeInput["components"] = {
   "toggle-button": { base: { ...PAPER_TONES, ...line(), borderRadius: "4px", backgroundColor: SURFACE, color: FG, boxShadow: flat(), ":disabled": OFF }, pressed: PINK_FILL },
   chip: {
     base: { ...line(), ...PILL, paddingInline: "14px", backgroundColor: SURFACE, color: FG, fontWeight: "500" },
-    selectable: { ...PAPER_TONES, boxShadow: flat() },
+    "color:primary": { backgroundColor: PALE_PINK },
+    ...Object.fromEntries(CHIP_STATUS.map((name) => [`color:${name}`, status(name)])),
+    selectable: { ...PAPER_TONES, backgroundColor: SURFACE, boxShadow: flat() },
     selected: PINK_FILL,
+    ...Object.fromEntries(CHIP_STATUS.map((name) => [`color:${name} selected`, { ...awayFromText(name), ...summary(name) }])),
     disabled: OFF,
   },
 
   card: {
     base: { ...line(), borderRadius: "4px", backgroundColor: SURFACE, boxShadow: flat() },
     "padding:large": { borderColor: HALF, borderRadius: LOOSE_CORNERS },
+    "variant:elevated": { boxShadow: raised(4) },
     "variant:filled": { backgroundColor: "var(--color-bg-subtle)" },
     interactive: { ":hover": { boxShadow: raised(4) }, ":active": { boxShadow: flat() } },
+    "variant:elevated interactive": { ":hover": { boxShadow: raised(8) } },
     selected: { borderColor: INK, backgroundColor: "var(--color-bg-table-row-selected)", ":hover": { backgroundColor: "var(--color-bg-table-row-selected)" } },
   },
   "card-media": { base: { borderBottomWidth: "1px", borderBottomStyle: "solid", borderBottomColor: INK } },
@@ -121,7 +150,15 @@ export const STYLES: ThemeInput["components"] = {
   "editable-text": { base: { borderRadius: "4px", ":hover": { backgroundColor: "transparent", boxShadow: `0 0 0 1px ${INK}` } } },
   "copyable-text": { base: { borderRadius: "4px", color: FG, ":hover": { backgroundColor: "transparent", boxShadow: `0 0 0 1px ${INK}` } } },
 
-  checkbox: { base: CHECK, "variant:circle": PILL },
+  checkbox: {
+    base: CHECK,
+    "variant:circle": PILL,
+    "color:secondary": DARK_CHECK,
+    "color:neutral": DARK_CHECK,
+    "variant:lineTransparent": { ":checked": { borderColor: INK, backgroundColor: PALE_PINK, color: FG }, ...OFF_CHECK },
+    "variant:lineTransparent color:secondary": CLEAR_CHECK,
+    "variant:lineTransparent color:neutral": CLEAR_CHECK,
+  },
   "checkbox-group-box": { base: CHECK, indeterminate: PARTLY, invalid: { borderColor: "var(--color-error-fg)" } },
   "table-checkbox": { base: CHECK, indeterminate: PARTLY },
   // 줄 전체가 아니라 동그라미만 고른 것을 나타낸다.
@@ -227,9 +264,11 @@ export const STYLES: ThemeInput["components"] = {
 
   badge: {
     base: { ...line(EDGE), ...PILL, fontWeight: "500" },
+    "color:neutral": { borderColor: INK, backgroundColor: "var(--color-bg-muted)", color: FG },
+    "color:secondary": { borderColor: INK, backgroundColor: "var(--color-bg-muted)", color: FG },
     "variant:weak": { borderColor: INK },
-    "color:neutral": { borderColor: INK, backgroundColor: SURFACE, color: FG },
-    "color:secondary": { borderColor: INK, backgroundColor: SURFACE, color: FG },
+    "variant:weak color:neutral": { backgroundColor: SURFACE },
+    "variant:weak color:secondary": { backgroundColor: SURFACE },
   },
   alert: { base: { ...line(), borderRadius: "4px", color: FG }, "color:success": status("success"), "color:warning": status("warning"), "color:error": status("error"), "color:info": status("info") },
   "alert-title": HEADING,
