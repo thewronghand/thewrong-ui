@@ -35,7 +35,11 @@ const NO_SLOT = {
 const NO_GUIDANCE = {};
 
 /** `variant`나 `size`에 기본값이 없어도 되는 prop과 이유. */
-const NO_DEFAULT = {};
+const NO_DEFAULT = {
+  "modal/Modal.size": "지정하지 않으면 내용의 폭에 맞춘다",
+  "modal/StandardModal.size": "Modal과 같다",
+  "responsive-overlay/ResponsiveOverlay.size": "Modal과 같다",
+};
 
 /** 테마가 바꿀 수 없게 만드는 가져오기와 대신 쓸 것. 감싼 파일 자신은 빼고 본다. */
 const THEMELESS_IMPORTS = [

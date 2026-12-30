@@ -605,13 +605,13 @@ type CustomVariant = never
 ### Palette
 
 ```ts
-type Palette = { 100: string; 300: string; 50: string; 200: string; 400: string; 500: string; 600: string; 700: string; 800: string; 900: string; 950: string; }
+type Palette = { 400: string; 100: string; 300: string; 50: string; 200: string; 500: string; 600: string; 700: string; 800: string; 900: string; 950: string; }
 ```
 
 ### PaletteStep
 
 ```ts
-type PaletteStep = 100 | 300 | 50 | 200 | 400 | 500 | 600 | 700 | 800 | 900 | 950
+type PaletteStep = 400 | 100 | 300 | 50 | 200 | 500 | 600 | 700 | 800 | 900 | 950
 ```
 
 ### ContrastProblem

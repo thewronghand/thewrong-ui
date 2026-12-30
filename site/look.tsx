@@ -3,7 +3,11 @@ import * as themes from "@thewrong/ui/themes";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 export const MY_THEME = "my-theme";
-export const THEME_NAMES = ["default", ...Object.keys(themes)];
+/** 모양이 얌전한 테마. 고르는 곳에서 앞에 모은다. */
+const CALM_THEMES: string[] = ["default", "carrot", "harbor", "ink"] satisfies ("default" | keyof typeof themes)[];
+/** 모양이나 움직임이 화려한 테마. 새로 만든 테마는 따로 적지 않아도 여기 들어간다. */
+export const LOUD_THEMES = Object.keys(themes).filter((name) => !CALM_THEMES.includes(name));
+export const THEME_NAMES = [...CALM_THEMES, ...LOUD_THEMES];
 export type Mode = "light" | "dark";
 
 /** 편집기에서 고른 것. `defineTheme`에 넘길 항목과 이어받을 테마다. */
