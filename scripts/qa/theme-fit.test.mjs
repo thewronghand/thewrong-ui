@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import * as themes from "@/themes";
+
 import { startFixtureBrowser } from "./fixture-browser.mjs";
 
 let fixture;
@@ -342,6 +344,32 @@ describe("표의 페이지 이동 줄", () => {
         return [...element.querySelectorAll("button")].map((button) => button.textContent).filter(Boolean);
       });
       expect(numbers).toEqual(["1", "11", "12", "13", "40"]);
+    } finally { await page.close(); }
+  }, 60000);
+});
+
+/** 여는 예제와 뜨는 것의 이름표. 토스트와 툴팁의 폭은 테마가 정하므로 뺀다. */
+const OPENED = [["modal", "modal"], ["responsive-overlay", "modal"], ["confirm-dialog", "modal"], ["drawer", "drawer"], ["bottom-sheet", "bottom-sheet"], ["command-palette", "command-palette"], ["popover", "popover"], ["menu", "menu"]];
+
+describe("떠서 열리는 것의 폭", () => {
+  // 움직임을 켠 화면에만 거는 규칙이 자리까지 바꿀 수 있어, 움직임을 줄인 화면만 재면 놓친다.
+  it.each(["no-preference", "reduce"])("어떤 테마에서도 기본 테마와 비슷하고, 화면 폭으로 늘어나지 않는다 (움직임: %s)", async (reducedMotion) => {
+    const page = await fixture.browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion });
+    try {
+      for (const [example, ui] of OPENED) {
+        await page.goto(`${fixture.base}tests/fixtures/examples.html?only=${example}`);
+        await page.locator(`[data-example="${example}/basic"] button`).first().click();
+        const panel = page.locator(`[data-ui="${ui}"]`);
+        await panel.waitFor();
+        const [base, ...widths] = await panel.evaluate((element, names) => names.map((name) => {
+          document.documentElement.dataset.theme = name;
+          // 여는 도중의 확대와 축소는 세지 않는다.
+          return [name, element.offsetWidth];
+        }), ["", ...Object.values(themes).map((theme) => theme.name)]);
+        expect(widths.length).toBeGreaterThan(5);
+        // 글꼴과 테두리의 굵기만큼은 다를 수 있다.
+        expect(widths.filter(([, width]) => Math.abs(width / base[1] - 1) > 0.1), `${example}: 기본 테마 ${base[1]}px`).toEqual([]);
+      }
     } finally { await page.close(); }
   }, 60000);
 });
