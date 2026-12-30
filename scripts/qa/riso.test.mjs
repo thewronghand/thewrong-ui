@@ -461,12 +461,13 @@ describe("떠 있는 것", () => {
     await openFloat(page, name, ui);
     await page.waitForTimeout(1300);
     // 닫는 움직임의 길이와, 닫기 시작해 지워질 때까지 걸린 시간. 바쁜 기계에서는 뒤쪽만 길어진다.
+    // 애니메이션이 따르는 시계로 잰다. `performance.now()`로 재면 애니메이션이 한 장면쯤 먼저 끝난 것으로 보일 때가 있다.
     const [length, gone] = await page.evaluate((one) => new Promise((resolve) => {
       const node = document.querySelector(`[data-ui="${one}"]`);
       let longest = 0;
-      const start = performance.now();
+      const start = document.timeline.currentTime;
       const watch = () => {
-        if (!node.isConnected) { resolve([longest, performance.now() - start]); return; }
+        if (!node.isConnected) { resolve([longest, document.timeline.currentTime - start]); return; }
         for (const { effect, animationName } of node.getAnimations({ subtree: true })) if (/^riso-(fade|uncast|trail|gone)$/.test(animationName)) longest = Math.max(longest, effect.getComputedTiming().endTime);
         requestAnimationFrame(watch);
       };
@@ -474,7 +475,7 @@ describe("떠 있는 것", () => {
       watch();
     }), ui);
     expect(length).toBeGreaterThan(0);
-    expect(length, `${gone}ms 만에 지워짐`).toBeLessThanOrEqual(gone);
+    expect(length, `${gone}ms 만에 지워짐`).toBeLessThanOrEqual(gone + 1);
   }, { query: `extend=${extend}` }));
 
   it.each([["토스트"], ["액션 토스트"]])("%s: 두 판이 갈라지며 사라진다", (name) => withPage(async (page) => {

@@ -27,7 +27,8 @@ export function startLeaving(node: HTMLElement, onEnd: () => void, { isInert = t
   );
   if (running.length === 0) onEnd();
   else
-    // 끝난 모습을 붙들지 않는(`forwards`가 없는) 움직임은 끝나자마자 원래 모습으로 돌아온다. 그 장면이 그려지기 전에 지운다.
+    // 끝난 모습을 붙들지 않는(`forwards`가 없는) 움직임은 끝나자마자 원래 모습으로 돌아온다. 그 장면이 그려지기 전에 알린다.
+    // motion의 움직임도 기다리는 것(`WaitForCss`)은 그 뒤에도 남을 수 있어 테마가 `forwards`를 적는다.
     void Promise.allSettled(running.map((animation) => animation.finished)).then(() => {
       if (!isCancelled) flushSync(onEnd);
     });

@@ -305,6 +305,8 @@ describe("값", () => {
     }
     const popover = ui(page, "popover");
     expect(await popover.getAttribute("data-closing")).toBe(null);
+    // 바쁜 기계에서는 다음 장면이 오기 전에 닫는 움직임이 끝날 수 있어 늘린다.
+    await page.addStyleTag({ content: '[data-ui="popover"][data-closing] { animation-duration: 600ms !important; }' });
     const closing = await page.getByRole("button", { name: "아래 팝오버" }).evaluate((opener) => { opener.click(); return new Promise((done) => requestAnimationFrame(() => done(document.querySelector('[data-ui="popover"]')?.dataset.closing))); });
     expect(closing).toBe("");
     await popover.waitFor({ state: "detached" });

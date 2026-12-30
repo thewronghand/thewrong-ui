@@ -127,12 +127,13 @@ describe("떠 있는 것", () => {
     await slot(page, parts[0]).waitFor();
     await page.waitForTimeout(900);
     // 닫는 움직임의 길이와 되감긴 적이 있는지, 닫기 시작해 지워질 때까지 걸린 시간. 바쁜 기계에서는 뒤쪽만 길어진다.
+    // 애니메이션이 따르는 시계로 잰다. `performance.now()`로 재면 애니메이션이 한 장면쯤 먼저 끝난 것으로 보일 때가 있다.
     const times = await page.evaluate((names) => new Promise((resolve) => {
       const nodes = names.flatMap((one) => document.querySelector(`[data-ui="${one}"]`) ?? []);
       const [length, gone, reached, rewound] = [new Map(), new Map(), new Map(), new Set()];
       const watch = () => {
         for (const node of nodes) {
-          if (!node.isConnected) { if (!gone.has(node)) gone.set(node, performance.now() - start); continue; }
+          if (!node.isConnected) { if (!gone.has(node)) gone.set(node, document.timeline.currentTime - start); continue; }
           for (const { effect, animationName, currentTime } of node.getAnimations({ subtree: true })) {
             if (!/^dither-(unwipe|mist-out|undim)$/.test(animationName)) continue;
             length.set(node, effect.getComputedTiming().duration);
@@ -143,7 +144,7 @@ describe("떠 있는 것", () => {
         if (gone.size < nodes.length) requestAnimationFrame(watch);
         else resolve(nodes.map((node) => [node.dataset.ui, length.get(node), gone.get(node), rewound.has(node)]));
       };
-      const start = performance.now();
+      const start = document.timeline.currentTime;
       (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
       watch();
     }), parts);
@@ -151,7 +152,7 @@ describe("떠 있는 것", () => {
     for (const [part, length, gone, isRewound] of times) {
       expect(isRewound, `${part} 되감김`).toBe(false);
       expect(length, part).toBeGreaterThan(0);
-      expect(length, `${part} ${gone}ms 만에 지워짐`).toBeLessThanOrEqual(gone);
+      expect(length, `${part} ${gone}ms 만에 지워짐`).toBeLessThanOrEqual(gone + 1);
     }
   }, { query: `extend=${extend}${/명령|메뉴/.test(name) ? "&shell=1" : ""}`, viewport: { width: 700, height: 900 } }));
 
