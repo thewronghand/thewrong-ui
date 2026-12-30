@@ -124,24 +124,30 @@ describe("떠 있는 것", () => {
     await button(page, name).click();
     await slot(page, parts[0]).waitFor();
     await page.waitForTimeout(900);
-    // 닫는 움직임의 길이와, 닫기 시작해 지워질 때까지 걸린 시간. 바쁜 기계에서는 뒤쪽만 길어진다.
+    // 닫는 움직임의 길이와 되감긴 적이 있는지, 닫기 시작해 지워질 때까지 걸린 시간. 바쁜 기계에서는 뒤쪽만 길어진다.
     const times = await page.evaluate((names) => new Promise((resolve) => {
       const nodes = names.flatMap((one) => document.querySelector(`[data-ui="${one}"]`) ?? []);
-      const [length, gone] = [new Map(), new Map()];
+      const [length, gone, reached, rewound] = [new Map(), new Map(), new Map(), new Set()];
       const watch = () => {
         for (const node of nodes) {
           if (!node.isConnected) { if (!gone.has(node)) gone.set(node, performance.now() - start); continue; }
-          for (const { effect, animationName } of node.getAnimations({ subtree: true })) if (/^dither-(unwipe|mist-out|undim)$/.test(animationName)) length.set(node, effect.getComputedTiming().duration);
+          for (const { effect, animationName, currentTime } of node.getAnimations({ subtree: true })) {
+            if (!/^dither-(unwipe|mist-out|undim)$/.test(animationName)) continue;
+            length.set(node, effect.getComputedTiming().duration);
+            if (currentTime < reached.get(node)) rewound.add(node);
+            reached.set(node, currentTime);
+          }
         }
         if (gone.size < nodes.length) requestAnimationFrame(watch);
-        else resolve(nodes.map((node) => [node.dataset.ui, length.get(node), gone.get(node)]));
+        else resolve(nodes.map((node) => [node.dataset.ui, length.get(node), gone.get(node), rewound.has(node)]));
       };
       const start = performance.now();
       (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
       watch();
     }), parts);
     expect(times.length).toBe(parts.length);
-    for (const [part, length, gone] of times) {
+    for (const [part, length, gone, isRewound] of times) {
+      expect(isRewound, `${part} 되감김`).toBe(false);
       expect(length, part).toBeGreaterThan(0);
       expect(length, `${part} ${gone}ms 만에 지워짐`).toBeLessThan(gone - 16);
     }

@@ -209,6 +209,22 @@ describe("CommandPalette", () => {
       await press(page, "Escape");
       await expect.poll(() => page.getByRole("dialog").count()).toBe(0);
     }));
+
+  it("배경이 더 늦게 사라지는 테마에서 곧바로 다시 열어도 검색어가 비어 있다", () =>
+    withPage("palette", async (page) => {
+      await page.addStyleTag({ content: '[data-ui="command-palette-backdrop"][data-closing] { animation: ui-fade-out 5s forwards !important; }' });
+      const opener = page.getByRole("button", { name: "검색 열기" });
+      await opener.click();
+      await waitForInput(page);
+      await page.keyboard.type("sett");
+      await press(page, "Escape");
+      await expect.poll(() => page.getByRole("dialog").count()).toBe(0);
+      expect(await page.locator('[data-ui="command-palette-backdrop"]').count()).toBe(1);
+      await press(page, "Control+k");
+      await waitForInput(page);
+      expect(await page.getByRole("combobox").inputValue()).toBe("");
+      expect(await page.getByRole("option").count()).toBe(3);
+    }));
 });
 
 describe("입력", () => {

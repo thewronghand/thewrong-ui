@@ -1,4 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 
 interface LeavingOptions {
   /** false면 닫히는 동안에도 누름을 받는다. 뒤의 화면이 잘못 눌리지 않게 막는 배경에 쓴다. @default true */
@@ -18,14 +19,17 @@ export function startLeaving(node: HTMLElement, onEnd: () => void, { isInert = t
   if (isInert) node.inert = true;
   node.setAttribute("data-closing", "");
   let isCancelled = false;
+  // 움직임 줄이기를 켰으면 테마가 넣은 움직임이 무엇이든 기다리지 않는다.
+  const isReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   // 스피너처럼 끝나지 않는 애니메이션은 기다리지 않는다.
-  const running = animations().filter(
+  const running = isReduced ? [] : animations().filter(
     (animation) => !leftover.has(animation) && Number.isFinite(animation.effect?.getComputedTiming().endTime),
   );
   if (running.length === 0) onEnd();
   else
+    // 끝난 모습을 붙들지 않는(`forwards`가 없는) 움직임은 끝나자마자 원래 모습으로 돌아온다. 그 장면이 그려지기 전에 지운다.
     void Promise.allSettled(running.map((animation) => animation.finished)).then(() => {
-      if (!isCancelled) onEnd();
+      if (!isCancelled) flushSync(onEnd);
     });
   return () => {
     isCancelled = true;
@@ -61,8 +65,6 @@ export function usePresence(isOpen: boolean, { isInert = true }: LeavingOptions 
   }, []);
   return { isMounted: isOpen || isLingering, ref };
 }
-
-export type Presence = ReturnType<typeof usePresence>;
 
 /**
  * 닫히는 동안 보일 내용을 닫기 직전 그대로 둔다. 닫으면서 비우는 검색어나 짚은 항목이 사라지는 패널에 비치지 않는다.

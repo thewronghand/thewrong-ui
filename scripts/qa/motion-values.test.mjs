@@ -88,6 +88,29 @@ it("액션 토스트와 백드롭은 닫히는 동안 closing이 붙는다", asy
   await expect.poll(marks).toBe(2);
 });
 
+it("액션 토스트와 백드롭은 닫는 움직임이 없거나 끝나면 다시 보이지 않는다", async () => {
+  const page = await open({ theme: "entering" });
+  await button(page, "묻기").click();
+  await ui(page, "action-toast").waitFor();
+  await page.waitForTimeout(500);
+  const seen = await page.evaluate(async () => {
+    const parts = [...document.querySelectorAll('[data-ui="action-toast"], [data-ui="action-toast-backdrop"]')];
+    const opacities = Object.fromEntries(parts.map((part) => [part.dataset.ui, []]));
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    for (const start = performance.now(); performance.now() - start < 900;) {
+      await new Promise(requestAnimationFrame);
+      for (const part of parts) opacities[part.dataset.ui].push(part.isConnected ? Number(getComputedStyle(part).opacity) : 0);
+    }
+    return opacities;
+  });
+  // 토스트에는 닫는 움직임이 없고, 백드롭의 움직임은 끝난 모습을 붙들지 않는다.
+  expect(seen["action-toast"].slice(1).some(Boolean)).toBe(false);
+  const backdrop = seen["action-toast-backdrop"];
+  expect(backdrop.some((opacity) => opacity > 0 && opacity < 1)).toBe(true);
+  expect(backdrop.every((opacity, index) => index === 0 || opacity <= backdrop[index - 1])).toBe(true);
+  expect(backdrop.at(-1)).toBe(0);
+});
+
 describe("고른 칸의 자리", () => {
   it("SegmentedControl과 Tabs는 고른 칸의 끝과 옮겨 간 방향을 적고, 크기만 바뀌면 방향을 두고 다시 잰다", async () => {
     const page = await open({ theme: "moving" });

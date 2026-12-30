@@ -20,7 +20,7 @@ const themes = [
   defineTheme({
     name: "lingering",
     components: Object.fromEntries(
-      (["modal", "modal-backdrop", "drawer", "drawer-backdrop", "bottom-sheet", "bottom-sheet-backdrop", "modal-sub-view", "modal-sub-view-backdrop"] as const).map((name) => [name, { closing: { animation: "ui-fade-out 900ms forwards" } }]),
+      (["modal", "modal-backdrop", "drawer", "drawer-backdrop", "bottom-sheet", "bottom-sheet-backdrop", "modal-sub-view", "modal-sub-view-backdrop"] as const).map((name) => [name, { closing: { animation: "ui-fade-out 900ms forwards", "::after": { content: '""', animation: "ui-fade-out 900ms" } } }]),
     ),
   }),
 ];
@@ -118,6 +118,8 @@ function DiscardSubView({ place, variant, name = `확인이 ${place}에 있는 $
 
 function Page() {
   const [isSubOpen, setIsSubOpen] = useState(false);
+  const [, redraw] = useState({});
+  Object.assign(window, { redraw: () => redraw({}) });
   return (
     <div data-ready="">
       <Overlays theme="기본" />

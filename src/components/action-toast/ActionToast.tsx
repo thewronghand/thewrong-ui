@@ -1,5 +1,6 @@
 import { TriangleAlert, CircleX, Info } from "@/components/_shared/icons";
 import {
+  useCallback,
   useEffect,
   useId,
   useRef,
@@ -12,6 +13,7 @@ import toast, { type Toast } from "react-hot-toast";
 
 import { useFocusTrap, useIsMobile } from "@/hooks";
 import { ThemedPortalContent } from "@/lib/theme-scope";
+import { usePresence } from "@/components/_shared/use-presence";
 import { slot } from "@/components/_shared/slot";
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
@@ -196,9 +198,6 @@ const TONE_ICON_CLASSES: Record<ActionToastViewProps["tone"], string> = {
   danger: "text-toast-tone-danger",
 };
 
-/** react-hot-toast는 닫은 뒤에도 요소를 1초 남긴다. 움직임을 줄여 닫는 움직임이 돌지 않으면 바로 감춘다. */
-const LEFT_CLASS = "pointer-events-none motion-reduce:opacity-0";
-
 function defaultIconForTone(
   tone: ActionToastViewProps["tone"],
   sizeClass: string,
@@ -224,6 +223,9 @@ function ActionToastView({
 }: ActionToastViewProps) {
   const messages = useMessages();
   const isMobile = useIsMobile();
+  // react-hot-toast는 닫은 뒤에도 1초 남기므로, 닫는 움직임이 끝나는 대로 먼저 지운다.
+  const sheetPresence = usePresence(toastInstance.visible, { isInert: false });
+  const backdropPresence = usePresence(toastInstance.visible, { isInert: false });
 
   // 모바일에서 사이즈를 한 단계 다운: 텍스트/아이콘/버튼/패딩.
   const iconSizeClass = isMobile ? "h-4 w-4" : "h-4.5 w-4.5";
@@ -261,6 +263,14 @@ function ActionToastView({
 
   // 백드롭이 있으면 뒤의 화면을 쓸 수 없으므로 모달처럼 포커스를 가둔다. 없으면 위에서 입력칸에만 옮긴다.
   const [sheet, setSheet] = useState<HTMLDivElement | null>(null);
+  const keepSheet = sheetPresence.ref;
+  const sheetRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      setSheet(node);
+      keepSheet(node);
+    },
+    [keepSheet],
+  );
   const messageId = useId();
   const { focusInside, restoreFocus } = useFocusTrap(sheet, {
     enabled: toastInstance.visible,
@@ -301,7 +311,7 @@ function ActionToastView({
     const ro = new ResizeObserver(measure);
     ro.observe(node);
     return () => ro.disconnect();
-  }, [message]);
+  }, [message, sheet]);
   const stackOnMobile = isMobile && isMultiLine && !input;
 
   // 다른 토스트로 바뀌거나 세로 배치로 바뀌면 포커스된 버튼이 사라지거나 꺼진다.
@@ -394,17 +404,18 @@ function ActionToastView({
         약한 백드롭. body로 portal해야 viewport 전체를 덮는다.
         visible=false일 때 pointer-events를 끊어 잔상 백드롭이 클릭을 가로채는 것을 방지.
       */}
-      {backdrop &&
+      {backdrop && backdropPresence.isMounted &&
         createPortal(
           <ThemedPortalContent><div
-            {...slot("action-toast-backdrop", { closing: !toastInstance.visible })}
+            {...slot("action-toast-backdrop")}
+            ref={backdropPresence.ref}
             onClick={() => {
               toast.dismiss(toastInstance.id);
               setActionToastActive(false);
             }}
             className={cn(
               "ui-motion-fade fixed inset-0 z-toast-backdrop bg-bg-toast-backdrop",
-              !toastInstance.visible && LEFT_CLASS,
+              !toastInstance.visible && "pointer-events-none",
             )}
             aria-hidden
           /></ThemedPortalContent>,
@@ -414,101 +425,30 @@ function ActionToastView({
         시트 본체. 전역 Toaster position을 따르므로 fade + scale 위주.
         시트도 visible=false 동안 pointer-events-none.
       */}
-      <div
-        ref={setSheet}
-        {...slot("action-toast", { tone, closing: !toastInstance.visible })}
-        // `dark` 클래스를 시트 자체에 박아, 내부 Input/Textarea/Button 같은 공용 컴포넌트가
-        // 호스트 페이지의 라이트/다크 모드와 무관하게 항상 다크 톤으로 렌더되도록 강제.
-        className={cn(
-          "ui-motion-settle dark relative rounded-toast bg-bg-toast text-fg-toast shadow-overlay",
-          !toastInstance.visible && LEFT_CLASS,
-          className,
-        )}
-        style={{ width: `min(${widthPx}px, calc(100vw - 32px))` }}
-        role="alertdialog"
-        data-ui-action-toast=""
-        aria-modal={backdrop ? "true" : undefined}
-        aria-label={messages.actionNeeded}
-        aria-describedby={messageId}
-      >
-        {input ? (
-          // 입력 모드: 메시지(아이콘+텍스트) → 입력 → 입력 우측 하단에 액션 버튼
-          <div
-            className={`flex flex-col gap-2.5 ${containerPaddingStackClass}`}
-          >
-            <div className={`flex items-start ${gapClass}`}>
-              {resolvedIcon}
-              <div
-                id={messageId}
-                className={`min-w-0 flex-1 ${textSizeClass} leading-relaxed whitespace-pre-line break-keep wrap-break-word`}
-              >
-                {message}
-              </div>
-              {closeButton}
-            </div>
-            {input.type === "text" ? (
-              <Input
-                ref={textInputRef}
-                variant="box"
-                size={isMobile ? "mini" : "small"}
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                onKeyDown={handleTextInputKeyDown}
-                placeholder={input.placeholder}
-              />
-            ) : (
-              <Textarea
-                ref={textareaRef}
-                size={isMobile ? "mini" : "small"}
-                rows={input.rows ?? 3}
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                placeholder={input.placeholder}
-              />
-            )}
-            {renderActions("flex justify-end gap-1.5")}
-          </div>
-        ) : (
-          <>
-            {/*
-              측정 전용 hidden 노드. 가로 레이아웃의 메시지 영역과 동일한 구조로
-              메시지 텍스트가 가로 모드에서 한 줄을 넘는지 판정.
-            */}
+      {sheetPresence.isMounted && (
+        <div
+          ref={sheetRef}
+          {...slot("action-toast", { tone })}
+          // `dark` 클래스를 시트 자체에 박아, 내부 Input/Textarea/Button 같은 공용 컴포넌트가
+          // 호스트 페이지의 라이트/다크 모드와 무관하게 항상 다크 톤으로 렌더되도록 강제.
+          className={cn(
+            "ui-motion-settle dark relative rounded-toast bg-bg-toast text-fg-toast shadow-overlay",
+            !toastInstance.visible && "pointer-events-none",
+            className,
+          )}
+          style={{ width: `min(${widthPx}px, calc(100vw - 32px))` }}
+          role="alertdialog"
+          data-ui-action-toast=""
+          aria-modal={backdrop ? "true" : undefined}
+          aria-label={messages.actionNeeded}
+          aria-describedby={messageId}
+        >
+          {input ? (
+            // 입력 모드: 메시지(아이콘+텍스트) → 입력 → 입력 우측 하단에 액션 버튼
             <div
-              aria-hidden
-              className={`invisible pointer-events-none absolute inset-0 flex items-center ${gapClass} ${containerPaddingClass}`}
+              className={`flex flex-col gap-2.5 ${containerPaddingStackClass}`}
             >
-              <span className={`${iconSizeClass} shrink-0`} />
-              <div
-                ref={measureRef}
-                className={`min-w-0 flex-1 ${textSizeClass} leading-relaxed whitespace-pre-line break-keep wrap-break-word`}
-              >
-                {message}
-              </div>
-              {renderActions("flex shrink-0 gap-1.5", true)}
-            </div>
-            {stackOnMobile ? (
-              // 모바일 + 여러 줄 메시지: 아이콘(상단 중앙) → 텍스트 → 버튼(우측 정렬)
-              <div
-                className={`relative flex flex-col ${gapClass} ${containerPaddingStackClass}`}
-              >
-                {closeButton && (
-                  <div className="absolute right-3 top-3">{closeButton}</div>
-                )}
-                <div className="flex justify-center">{resolvedIcon}</div>
-                <div
-                  id={messageId}
-                  className={`${textSizeClass} leading-relaxed text-center whitespace-pre-line break-keep wrap-break-word`}
-                >
-                  {message}
-                </div>
-                {renderActions("flex justify-end gap-1.5")}
-              </div>
-            ) : (
-              // 일반 모드: 한 줄에 아이콘 + 메시지 + 우측 액션 버튼
-              <div
-                className={`flex items-center ${gapClass} ${containerPaddingClass}`}
-              >
+              <div className={`flex items-start ${gapClass}`}>
                 {resolvedIcon}
                 <div
                   id={messageId}
@@ -516,13 +456,86 @@ function ActionToastView({
                 >
                   {message}
                 </div>
-                {renderActions("flex shrink-0 gap-1.5")}
                 {closeButton}
               </div>
-            )}
-          </>
-        )}
-      </div>
+              {input.type === "text" ? (
+                <Input
+                  ref={textInputRef}
+                  variant="box"
+                  size={isMobile ? "mini" : "small"}
+                  value={inputValue}
+                  onChange={(e) => setInputValue(e.target.value)}
+                  onKeyDown={handleTextInputKeyDown}
+                  placeholder={input.placeholder}
+                />
+              ) : (
+                <Textarea
+                  ref={textareaRef}
+                  size={isMobile ? "mini" : "small"}
+                  rows={input.rows ?? 3}
+                  value={inputValue}
+                  onChange={(e) => setInputValue(e.target.value)}
+                  placeholder={input.placeholder}
+                />
+              )}
+              {renderActions("flex justify-end gap-1.5")}
+            </div>
+          ) : (
+            <>
+              {/*
+                측정 전용 hidden 노드. 가로 레이아웃의 메시지 영역과 동일한 구조로
+                메시지 텍스트가 가로 모드에서 한 줄을 넘는지 판정.
+              */}
+              <div
+                aria-hidden
+                className={`invisible pointer-events-none absolute inset-0 flex items-center ${gapClass} ${containerPaddingClass}`}
+              >
+                <span className={`${iconSizeClass} shrink-0`} />
+                <div
+                  ref={measureRef}
+                  className={`min-w-0 flex-1 ${textSizeClass} leading-relaxed whitespace-pre-line break-keep wrap-break-word`}
+                >
+                  {message}
+                </div>
+                {renderActions("flex shrink-0 gap-1.5", true)}
+              </div>
+              {stackOnMobile ? (
+                // 모바일 + 여러 줄 메시지: 아이콘(상단 중앙) → 텍스트 → 버튼(우측 정렬)
+                <div
+                  className={`relative flex flex-col ${gapClass} ${containerPaddingStackClass}`}
+                >
+                  {closeButton && (
+                    <div className="absolute right-3 top-3">{closeButton}</div>
+                  )}
+                  <div className="flex justify-center">{resolvedIcon}</div>
+                  <div
+                    id={messageId}
+                    className={`${textSizeClass} leading-relaxed text-center whitespace-pre-line break-keep wrap-break-word`}
+                  >
+                    {message}
+                  </div>
+                  {renderActions("flex justify-end gap-1.5")}
+                </div>
+              ) : (
+                // 일반 모드: 한 줄에 아이콘 + 메시지 + 우측 액션 버튼
+                <div
+                  className={`flex items-center ${gapClass} ${containerPaddingClass}`}
+                >
+                  {resolvedIcon}
+                  <div
+                    id={messageId}
+                    className={`min-w-0 flex-1 ${textSizeClass} leading-relaxed whitespace-pre-line break-keep wrap-break-word`}
+                  >
+                    {message}
+                  </div>
+                  {renderActions("flex shrink-0 gap-1.5")}
+                  {closeButton}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
     </>
   );
 }

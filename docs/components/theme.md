@@ -248,14 +248,13 @@ defineTheme({
 | | `--press-x` `--press-y` | 마지막에 누른 자리(px). 키보드로 누르면 가운데다 |
 | | `press` | 누를 때마다 `a`와 `b`가 번갈아 붙는다. 둘에 이름만 다른 애니메이션을 걸면 짧게 눌러도 끝까지 다시 돈다 |
 | `split-pane-handle` | `--split-pane-size` | 칸의 지금 크기(px) |
-| `action-toast` `action-toast-backdrop` | `closing` | 닫히는 동안 |
 | `menu` `select-panel` `popover` `tooltip` | `side` | 실제로 뜬 쪽(`top` `right` `bottom` `left`). 여는 `animation`은 이 쪽이 정해진 뒤에 시작한다 |
 | | `closing` | 닫히는 동안. 여기에 `animation`을 적으면 끝날 때까지 남고, 적지 않은 `select-panel`과 `tooltip`은 바로 사라진다 |
-| `modal` `drawer` `bottom-sheet` `modal-sub-view` `command-palette` `app-shell-navigation`과 각각의 백드롭 | `closing` | 닫히는 동안. 여기에 `animation`을 적으면 끝날 때까지 남는다. `drawer`와 `bottom-sheet`, `modal-sub-view`는 컴포넌트가 자리를 옮기는 움직임도 함께 돈다 |
+| `modal` `drawer` `bottom-sheet` `modal-sub-view` `command-palette` `app-shell-navigation` `action-toast`와 각각의 백드롭 | `closing` | 닫히는 동안. 여기에 `animation`을 적으면 끝날 때까지 남는다. `base`에만 적으면 원래의 닫는 움직임까지 덮어 바로 사라진다. `drawer`와 `bottom-sheet`, `modal-sub-view`는 컴포넌트가 자리를 옮기는 움직임도 함께 돈다 |
 | `select-panel` `popover` `tooltip` | `--opener-x` `--opener-y` | 패널 안에서 잰, 연 버튼의 가운데(px). `transform-origin`에 쓰면 버튼에서 자라난다 |
 | `bottom-sheet` | `--sheet-pull` | 손잡이로 끌어 내린 거리(px). 놓으면 돌아가는 동안 줄어 0이 된다 |
 
-사용자가 움직임 줄이기를 켜면 `gliding`이 붙은 요소, `select-panel`, `tooltip`, `drawer`, `bottom-sheet`, `modal-sub-view`에서는 그 요소와 `::before`, `::after`의 `animation`과 `transition`이 꺼진다. 표시는 바로 옮겨 가고 패널은 바로 사라진다. 다른 자리에 넣은 움직임은 `@keyframes`를 `@media (prefers-reduced-motion: no-preference)` 안에 적어 막는다. `transition`은 `css` 칸의 `@media (prefers-reduced-motion: reduce)` 안에 `transition: none`을 적어 끈다.
+사용자가 움직임 줄이기를 켜면 `gliding`이 붙은 요소, `select-panel`, `tooltip`에서는 그 요소와 `::before`, `::after`의 `animation`과 `transition`이 꺼진다. 표시는 바로 옮겨 간다. `closing`에 적은 움직임은 어디에 적었든 기다리지 않고 바로 사라진다. 다른 자리에 넣은 움직임은 `@keyframes`를 `@media (prefers-reduced-motion: no-preference)` 안에 적어 막는다. `transition`은 `css` 칸의 `@media (prefers-reduced-motion: reduce)` 안에 `transition: none`을 적어 끈다.
 
 고른 탭의 밑줄이 옆으로 미끄러지게 하려면 이렇게 적는다.
 

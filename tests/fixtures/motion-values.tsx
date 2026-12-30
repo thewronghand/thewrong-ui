@@ -52,7 +52,7 @@ const fading = defineTheme({
 
 /** 떠 있는 것이 모두 CSS로 열리는 테마. 기본 테마의 셀렉트와 툴팁은 여는 움직임이 없다. */
 const ENTER = { base: { animation: "ui-fade-in 400ms" } };
-const entering = defineTheme({ name: "entering", components: { menu: ENTER, "select-panel": ENTER, popover: ENTER, tooltip: ENTER } });
+const entering = defineTheme({ name: "entering", components: { menu: ENTER, "select-panel": ENTER, popover: ENTER, tooltip: ENTER, "action-toast": ENTER, "action-toast-backdrop": { ...ENTER, closing: { animation: "ui-fade-out 200ms" } } } });
 
 /** 소비자의 style이 남는지 본다. */
 const OWN = { "--own": "1", opacity: 0.99 } as CSSProperties;

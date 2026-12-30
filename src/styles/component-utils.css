@@ -352,13 +352,15 @@
   [class*="ui-motion-"],
   [data-closing] > .ui-motion-rise { animation: none !important; }
   /* 테마가 움직임을 넣는 자리. 테마에는 움직임 줄이기를 고르는 조건이 없다. */
-  :is([data-ui="select-panel"], [data-ui="tooltip"], [data-ui="drawer"], [data-ui="bottom-sheet"], [data-ui="modal-sub-view"], [data-gliding], [data-resumed]),
-  :is([data-ui="select-panel"], [data-ui="tooltip"], [data-ui="drawer"], [data-ui="bottom-sheet"], [data-ui="modal-sub-view"], [data-gliding], [data-resumed])::before,
-  :is([data-ui="select-panel"], [data-ui="tooltip"], [data-ui="drawer"], [data-ui="bottom-sheet"], [data-ui="modal-sub-view"], [data-gliding], [data-resumed])::after { animation: none !important; transition: none !important; }
+  :is([data-ui="select-panel"], [data-ui="tooltip"], [data-gliding], [data-resumed]),
+  :is([data-ui="select-panel"], [data-ui="tooltip"], [data-gliding], [data-resumed])::before,
+  :is([data-ui="select-panel"], [data-ui="tooltip"], [data-gliding], [data-resumed])::after { animation: none !important; transition: none !important; }
 }
 
 /* 놓일 쪽이 정해지기 전에는 여는 움직임을 시작하지 않는다(`useUntilPlaced`). 정해지면 그 쪽의 움직임으로 처음부터 돈다. */
 [data-placing], [data-placing]::before, [data-placing]::after { animation: none !important; }
+/* 그동안 한 장면이라도 그려지면 엉뚱한 자리에 보인다. 투명도로 감추면 투명도에 전환을 건 테마에서 전환이 돈다. */
+[data-placing] { clip-path: inset(50%) !important; }
 
 @keyframes ui-fade-in { from { opacity: 0; } }
 @keyframes ui-fade-out { to { opacity: 0; } }

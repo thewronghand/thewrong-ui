@@ -1,5 +1,5 @@
 import { usePresence } from "motion/react";
-import { useLayoutEffect, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 
 import { startLeaving } from "@/components/_shared/use-presence";
 
@@ -17,10 +17,16 @@ interface WaitForCssProps {
  */
 export function WaitForCss({ node, isInert, children }: WaitForCssProps) {
   const [isPresent, remove] = usePresence();
+  // `remove`는 다시 그릴 때마다 새 함수다. 효과가 거기에 매이면 닫는 움직임이 그때마다 처음부터 다시 돈다.
+  const latestRemove = useRef(remove);
+  useLayoutEffect(() => {
+    latestRemove.current = remove;
+  });
   useLayoutEffect(() => {
     if (isPresent) return;
-    if (!node) return remove();
-    return startLeaving(node, remove, { isInert });
-  }, [isPresent, remove, node, isInert]);
+    const end = () => latestRemove.current?.();
+    if (!node) return end();
+    return startLeaving(node, end, { isInert });
+  }, [isPresent, node, isInert]);
   return children;
 }
