@@ -4,11 +4,21 @@
 
 ### 새로 생긴 것
 
-- `ActionToast`는 닫히는 동안 `closing` 상태가 붙는다.
-- 완성된 테마 `dither`. 가지색의 각진 모양이고, 채우는 것과 띄우는 것이 4px 칸으로 켜지고 꺼진다. 버튼을 누르면 손끝에 칸이 모였다가 물결로 번지고, 슬라이더와 진행률의 채움, 스크롤 막대의 끝은 늦게 따라온다. 움직임 줄이기를 켜면 바로 바뀐다. 글꼴은 `pretendard`를 설치하고 `@thewrong/ui/themes/dither-fonts.css`로 불러온다.
 - 완성된 테마 `riso`. 파랑과 분홍 잉크로 찍은 리소그래프 인쇄물 모양이다. 커서 둘레에 망점이 돋고, 누르면 그 자리에서 번져 두 잉크가 겹친 보라가 된다. 고르는 것과 알림, 말풍선에서는 두 색이 따로 와서 겹치고, 떠 있는 창에는 망점 그림자가 진다. 움직임 줄이기를 켜면 끝난 모양만 보인다. 망점은 Chrome, Edge, Firefox와 27.3부터의 Safari에서 보이고, 그보다 낮은 Safari에서는 점 없이 같은 색과 모양이다. 글꼴은 `pretendard`를 설치하고 `@thewrong/ui/themes/riso-fonts.css`로 불러온다.
 - 커서를 따르는 테마를 만들 수 있다. 테마가 `--motion-track`과 `--track-pointer`를 켠 요소에는 커서의 자리가 `--pointer-x`와 `--pointer-y`로, 누른 자리가 `--press-x`와 `--press-y`로 적히고, 누를 때마다 `press` 상태가 `a`와 `b`로 번갈아 바뀐다. 켜지 않은 테마에서는 아무것도 적지 않는다.
-- 이름표 `collapsible`, `collapsible-content`, `speed-dial-label`. `collapsible`에 `expanded` 상태가 있다. `ChatMessageList`에 새로 도착한 `chat-message`에는 도착하는 움직임이 끝날 때까지 `new` 상태가 붙는다.
+- 이름표 `speed-dial-label`.
+
+### 고친 것
+
+- `dither`에서 스크롤 영역 바로 안에 넣은 스크롤 영역의 막대가 움직이지 않던 것을 고쳤다. 한 영역에 하나까지 움직인다.
+
+## 0.21.0
+
+### 새로 생긴 것
+
+- `ActionToast`는 닫히는 동안 `closing` 상태가 붙는다.
+- 완성된 테마 `dither`. 가지색의 각진 모양이고, 채우는 것과 띄우는 것이 4px 칸으로 켜지고 꺼진다. 버튼을 누르면 손끝에 칸이 모였다가 물결로 번지고, 슬라이더와 진행률의 채움, 스크롤 막대의 끝은 늦게 따라온다. 움직임 줄이기를 켜면 바로 바뀐다. 글꼴은 `pretendard`를 설치하고 `@thewrong/ui/themes/dither-fonts.css`로 불러온다.
+- 이름표 `collapsible`과 `collapsible-content`. `collapsible`에 `expanded` 상태가 있다. `ChatMessageList`에 새로 도착한 `chat-message`에는 도착하는 움직임이 끝날 때까지 `new` 상태가 붙는다.
 
 ### 바뀐 것
 
@@ -51,7 +61,7 @@
 
 ### 새로 생긴 것
 
-- 완성된 테마 `paper`. 갱지에 인쇄한 시험지와 관공서 서식 모양이고, 다크는 칠판이다. 고른 칸은 색연필 동그라미와 형광펜, 스위치는 색연필로 칠한 동그라미, 토스트는 포스트잇으로 보인다. 손으로 그은 표시와 버튼, 입력칸, 메뉴, 대화상자의 테두리에는 색연필(다크는 분필)의 결이 있다. 글자와 아이콘은 잉크가 번진 것처럼 외곽선이 거칠다. 글꼴은 `@fontsource-variable/noto-serif-kr`와 `@fontsource/nanum-pen-script`를 설치하고 `@thewrong/ui/themes/paper-fonts.css`로 불러온다. 거친 본문 글꼴 Paper Myeongjo가 패키지에 들어가 내려받는 크기가 0.8MB에서 6.4MB로 커진다. 앱의 번들에는 `paper-fonts.css`를 불러올 때만 들어간다.
+- 완성된 테마 `paper`. 갱지에 인쇄한 시험지와 관공서 서식 모양이고, 다크는 칠판이다. 고른 칸은 색연필 동그라미와 형광펜, 스위치는 색연필로 칠한 동그라미, 토스트는 포스트잇으로 보인다. 손으로 그은 표시와 버튼, 입력칸, 메뉴, 대화상자의 테두리에는 색연필(다크는 분필)의 결이 있다. 글자와 아이콘은 잉크가 번진 것처럼 외곽선이 거칠다. 글꼴은 `@fontsource-variable/noto-serif-kr`와 `@fontsource/nanum-pen-script`를 설치하고 `@thewrong/ui/themes/paper-fonts.css`로 불러온다. 거친 본문 글꼴 Paper Myeongjo가 패키지에 들어가 내려받는 크기가 0.8MB에서 6.6MB로 커진다. 앱의 번들에는 `paper-fonts.css`를 불러올 때만 들어간다.
 - 완성된 테마 `jelly`. 무광 연분홍 젤리 모양이고, 누르거나 고르면 출렁이며 방울이 튄다. 입력칸은 포커스하면 옅은 분홍 띠가 부풀고, 새로 더한 태그와 파일, 도착한 말풍선은 부풀며 나타난다. 움직임 줄이기를 켜면 이 움직임이 모두 꺼진다. 글꼴은 `pretendard`를 설치하고 `@thewrong/ui/themes/jelly-fonts.css`로 불러온다.
 - 차트 `BarChart`, `LineChart`, `PieChart`. `@thewrong/ui/chart`에서 가져온다. 막대와 선은 짚거나 방향키로 옮기면 그 자리의 값을 보이고, 스크린리더에는 같은 값을 표로 읽어 준다. 원은 값과 비율을 옆의 목록에 늘 적는다. 외부 차트 라이브러리를 쓰지 않는다.
 - 차트 색 토큰 `--color-chart-1` ~ `--color-chart-6`. `accent`나 `neutral`을 정한 테마에서는 `defineTheme`이 강조색에 맞춰 만들고, `tokens`로 바꿀 수 있다. `--chart-line-width`와 `--chart-dot`은 선 굵기와 도트의 크기를 정한다.
