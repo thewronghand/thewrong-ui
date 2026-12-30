@@ -1,8 +1,51 @@
 import { PNG } from "pngjs";
 
+import { engine } from "./browser.mjs";
+
 /** 화면에 칠해진 색으로 재는 도구. 그림과 반투명이 겹친 자리는 계산된 스타일로 알 수 없다. */
 
-/** 링은 요소 바깥에 그려지므로 둘레까지 찍는다. */
+/** 자리(clip)를 찍는다. Firefox와 WebKit의 사진에는 방금 바꾼 상태나 처음 쓰는 그림이 아직 없을 때가 있어 두 장면을 넘긴 뒤에 찍는다. */
+export async function shootClip(page, clip) {
+  if (engine !== "chromium") await page.evaluate(() => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 50))); }));
+  return PNG.sync.read(await page.screenshot({ clip }));
+}
+/**
+ * `selector`에 걸리는 `names`의 CSS 애니메이션을 `at`(0~1)에 세우고 `window.held`에 담는다. `speed`를 주면 세우지 않고 그 빠르기로 흐르게 한다.
+ * 여는 동작보다 먼저 부르고, 다시 부르면 앞의 것은 그만둔다. 멈춘 채로 시작하게 해 두고 찾는다. 시작한 것을 보고 세우면 바쁜 기계에서는 그 사이에 끝난다.
+ */
+export const holdAnimation = (page, selector, names, { at = 0, speed = 0 } = {}) => page.evaluate(([selector, names, at, speed]) => {
+  window.held = undefined;
+  window.holding?.remove();
+  const style = Object.assign(document.createElement("style"), { textContent: ["", "::before", "::after"].map((pseudo) => `:is(${selector})${pseudo} { animation-play-state: paused !important }`).join("\n") });
+  window.holding = style;
+  document.head.append(style);
+  const look = () => {
+    if (!style.isConnected) return;
+    const animation = [...document.querySelectorAll(selector)].flatMap((node) => node.getAnimations({ subtree: true }).filter(({ effect }) => effect.target === node)).find(({ animationName }) => names.includes(animationName));
+    if (!animation) { requestAnimationFrame(look); return; }
+    const { delay, duration } = animation.effect.getComputedTiming();
+    if (speed > 0) { animation.playbackRate = speed; animation.play(); }
+    else animation.pause();
+    animation.currentTime = delay + duration * at;
+    window.held = animation;
+    style.remove();
+  };
+  look();
+}, [selector, names, at, speed]);
+/** 포커스 링을 켠다. Firefox와 WebKit은 마우스를 쓴 뒤의 `focus()`를 키보드로 고른 것으로 보지 않아 링을 그리지 않으므로, 탭으로 나갔다 들어온다. */
+export async function focusByKeyboard(page, target) {
+  await target.focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  if (!(await target.evaluate((node) => node.matches(":focus-visible")))) throw new Error("포커스 링이 켜지지 않음");
+}
+
+/** 요소가 놓인 자리를 둘레 없이, 다 그려진 뒤에 찍는다. */
+export async function shootFace(page, target) {
+  const { x, y, width, height } = await target.boundingBox();
+  return shootClip(page, { x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height) });
+}
+/** 움직임을 모두 끈 화면을 찍는다. 그려지기를 기다리지 않아 많이 찍을 때 빠르다. 링은 요소 바깥에 그려지므로 둘레까지 찍는다. */
 export async function shoot(page, target, margin = 6) {
   const { x, y, width, height } = await target.boundingBox();
   return PNG.sync.read(await page.screenshot({ clip: { x: Math.round(x) - margin, y: Math.round(y) - margin, width: Math.round(width) + margin * 2, height: Math.round(height) + margin * 2 } }));

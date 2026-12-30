@@ -122,7 +122,9 @@ You can also read them on GitHub: [naming rules](https://github.com/thewronghand
 npm install
 npm run dev        # Storybook on :6006
 npm run dev:site   # demo site on :5180
-npm run check      # types, lint, tokens, docs and tests
+npm run check:static # types, lint, tokens and docs
+npm run test:changed # only the tests your changes can affect
+npm run check      # everything above plus all tests. Pull requests run it too
 ```
 
 The browser tests need Chromium: `npx playwright install chromium`. The rules for adding components are in [AGENTS.md](https://github.com/thewronghand/thewrong-ui/blob/main/AGENTS.md), and the rest of the development notes are in the [Korean README](https://github.com/thewronghand/thewrong-ui/blob/main/README.ko.md#개발).
