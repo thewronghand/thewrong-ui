@@ -55,8 +55,8 @@ import { BottomSheet } from "@thewrong/ui/bottom-sheet";
 
 | 이름 | 조건 |
 |---|---|
-| `bottom-sheet` |  |
-| `bottom-sheet-backdrop` |  |
+| `bottom-sheet` | `closing` |
+| `bottom-sheet-backdrop` | `closing` |
 | `bottom-sheet-handle` |  |
 | `bottom-sheet-header` |  |
 | `bottom-sheet-title` |  |

@@ -46,7 +46,6 @@
       "specifier": "@thewrong/ui/action-toast",
       "file": "docs/components/action-toast.md",
       "peers": [
-        "motion",
         "react-hot-toast"
       ],
       "exports": [
@@ -742,7 +741,6 @@
       "specifier": "@thewrong/ui/popover",
       "file": "docs/components/popover.md",
       "peers": [
-        "motion",
         "@floating-ui/react"
       ],
       "exports": [
@@ -1200,7 +1198,6 @@
       "specifier": "@thewrong/ui/toolbar",
       "file": "docs/components/toolbar.md",
       "peers": [
-        "motion",
         "@floating-ui/react"
       ],
       "exports": [

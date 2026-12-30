@@ -195,6 +195,98 @@ describe("움직임", () => {
     await page.close();
   });
 
+  /**
+   * 닫은 순간부터 지워질 때까지 부품마다 닫는 움직임이 어디까지 갔는지(0~1), 되감긴 적이 있는지, 언제 지워졌는지 잰다.
+   * `redraws`는 닫는 도중에 페이지를 다시 그릴 시각(ms)이다. 앱의 상태는 닫는 도중에도 바뀐다.
+   */
+  const closeAndTrace = (page, redraws = []) =>
+    page.evaluate(async (times) => {
+      const parts = [...document.querySelectorAll('[data-ui]:is([data-ui$="-backdrop"], [role="dialog"], [data-ui="modal-sub-view"])')];
+      // 서브뷰가 열려 있으면 Escape는 서브뷰만 닫는다.
+      const inner = parts.filter((part) => part.dataset.ui.startsWith("modal-sub-view"));
+      const leaving = inner.length > 0 ? inner : parts;
+      const seen = Object.fromEntries(leaving.map((part) => [part.dataset.ui, { reached: null, isRewound: false, gone: null }]));
+      document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      const start = performance.now();
+      while (leaving.some((part) => part.isConnected) && performance.now() - start < 5000) {
+        await new Promise(requestAnimationFrame);
+        const now = performance.now() - start;
+        if (now > times[0]) { times.shift(); window.redraw(); }
+        for (const part of leaving) {
+          const one = seen[part.dataset.ui];
+          if (!part.isConnected) { one.gone ??= now; continue; }
+          const move = part.getAnimations().find(({ animationName }) => animationName?.endsWith("-out"));
+          if (!move) continue;
+          const at = move.currentTime / move.effect.getTiming().duration;
+          if (at < one.reached) one.isRewound = true;
+          one.reached = at;
+        }
+      }
+      return seen;
+    }, redraws);
+  const LINGERING = [["오래 모달", ["modal-backdrop", "modal"]], ["오래 드로어", ["drawer-backdrop", "drawer"]], ["오래 시트", ["bottom-sheet-backdrop", "bottom-sheet"]], ["오래 full", ["modal-sub-view"]], ["오래 drawer", ["modal-sub-view-backdrop", "modal-sub-view"]]];
+  const openLingering = async (page, name, parts) => {
+    await click(page, name);
+    if (parts.includes("modal-sub-view")) await click(page, "편집하기");
+    for (const part of parts) await page.locator(`[data-ui="${part}"]`).waitFor();
+    await settle(page);
+  };
+
+  it.each(LINGERING)("%s: 테마의 닫는 움직임이 더 길면, 도중에 다시 그려도 되감기지 않고 끝까지 보인 뒤에 지워진다", async (name, parts) => {
+    const page = await open(DESKTOP);
+    await openLingering(page, name, parts);
+    const seen = await closeAndTrace(page, [100, 300, 500]);
+    expect(Object.keys(seen)).toEqual(parts);
+    for (const part of parts) {
+      expect(seen[part].isRewound, part).toBe(false);
+      // 마지막 화면과 지워지는 화면 사이의 몇 장면은 세지 못한다.
+      expect(seen[part].reached, part).toBeGreaterThan(0.85);
+      expect(seen[part].gone, part).not.toBe(null);
+    }
+    await page.close();
+  });
+
+  it("기본 테마의 모달은 백드롭이 먼저 지워져도 되감기지 않고 한 번에 닫힌다", async () => {
+    const page = await open(DESKTOP);
+    await openLingering(page, "기본 모달", ["modal-backdrop", "modal"]);
+    const { modal } = await closeAndTrace(page);
+    expect(modal.isRewound).toBe(false);
+    expect(modal.reached).toBeGreaterThan(0);
+    expect(modal.gone).not.toBe(null);
+    await page.close();
+  });
+
+  it.each(LINGERING)("%s: 움직임 감소를 켜면 테마가 요소와 가상 요소에 넣은 닫는 움직임을 기다리지 않는다", async (name, parts) => {
+    const page = await open(DESKTOP, { reducedMotion: "reduce" });
+    await openLingering(page, name, parts);
+    const seen = await closeAndTrace(page);
+    expect(Object.keys(seen)).toEqual(parts);
+    for (const part of parts) {
+      expect(seen[part].gone, part).not.toBe(null);
+      expect(seen[part].gone, part).toBeLessThan(600);
+    }
+    await page.close();
+  });
+
+  it("닫히는 동안 다시 열면 되살아나 누를 수 있고, 다시 닫을 수 있다", async () => {
+    const page = await open(DESKTOP);
+    for (const [name, parts] of LINGERING.slice(0, 3)) {
+      await openLingering(page, name, parts);
+      const isSame = await page.evaluate(async ([opener, part]) => {
+        const panel = document.querySelector(`[data-ui="${part}"]`);
+        document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        await new Promise((done) => setTimeout(done, 100));
+        [...document.querySelectorAll("button")].find((button) => button.textContent === opener).click();
+        await new Promise((done) => setTimeout(done, 1200));
+        return panel.isConnected && !panel.inert && !panel.hasAttribute("data-closing") && getComputedStyle(panel).opacity === "1";
+      }, [name, parts[1]]);
+      expect(isSame, name).toBe(true);
+      await page.keyboard.press("Escape");
+      for (const part of parts) await page.locator(`[data-ui="${part}"]`).waitFor({ state: "detached" });
+    }
+    await page.close();
+  });
+
   it("덜 끌고 놓으면 테마에 맞게 돌아가고, 끝까지 끌면 닫힌다", async () => {
     const page = await open(MOBILE);
     const drag = async (distance) => {

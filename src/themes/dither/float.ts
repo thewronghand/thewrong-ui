@@ -26,12 +26,6 @@ ${ui("loading-overlay")}:theme { background-color: color-mix(in srgb, var(--colo
 /** 작은 것은 온 면에서 칸이 켜진다. */
 const fade = (time: string) => `mask-size: ${TILE}; animation: dither-fade ${time} step-end;`;
 const out = (time: string) => `animation: dither-fade-out ${time} step-end forwards;`;
-/**
- * 모달, 드로어, 시트와 그 백드롭, 팝오버는 `AnimatePresence`가 컴포넌트의 시간이 지나면 지운다. 닫는 움직임의 길이는 그 시간을 넘으면 안 된다.
- * CSS 애니메이션은 두 프레임쯤 늦게 시작하므로 그만큼 일찍 끝낸다. 나머지 떠 있는 것은 제 CSS가 끝나기를 기다려 지운다.
- * 앱 셸과 명령 팔레트의 백드롭은 옆의 패널이 끝나면 함께 지워지므로 그 패널보다 일찍 끝낸다.
- */
-const leave = (time: number) => `calc(${time}ms * var(--motion-scale) - 32ms)`;
 const POPS = any("tooltip", "info-tooltip-content", "command-palette", "lightbox", "loading-overlay");
 /** 온 면에서 켜지는 것 가운데 그림자가 있는 것. 되풀이하는 마스크는 상자 밖에 그려지지 않아, 그림을 가로세로 석 장씩 이어 그림자까지 덮는다(도움말의 폭은 256px까지다). */
 const SHADED = any("chart-tooltip", "chat-scroll-button");
@@ -47,8 +41,7 @@ const ARRIVING = [
 const NEWCOMER = `:is(${ARRIVING.map(([, item]) => item).join(", ")}):theme`;
 
 const SCRIMS = any("modal-backdrop", "drawer-backdrop", "bottom-sheet-backdrop", "command-palette-backdrop", "app-shell-backdrop", "action-toast-backdrop");
-const TIMED_SCRIMS = `${any("modal-backdrop", "drawer-backdrop", "bottom-sheet-backdrop")}:has(+ [inert])`;
-const CLOSING_SCRIMS = `:is(${any("command-palette-backdrop", "app-shell-backdrop", "action-toast-backdrop")}[data-closing], ${TIMED_SCRIMS})`;
+const CLOSING_SCRIMS = `${SCRIMS}[data-closing]`;
 const SUB_VIEW = ui("modal-sub-view-backdrop");
 
 export const FLOAT_MOTION = `
@@ -68,30 +61,28 @@ export const FLOAT_MOTION = `
  * 붙어 있는 쪽에서부터 켜지며 펼쳐지고, 닫으면 같은 쪽으로 성겨진다. 쪽을 알리지 않는 날짜 창과 추천 목록, 검색 창은 늘 위에서부터 켜진다. 면 밖으로 두 칸 나간 그림자도 함께 켜진다.
  * 자리가 없으면 연 뒤나 스크롤하는 도중에 반대쪽으로 뒤집힌다. 키프레임에 적은 그림은 시작할 때의 쪽에 머물므로, 키프레임은 켜지는 중(--dither-busy)인지만 알리고 그림은 여기서 고른다.
  */
-${PANELS}:theme { --dither-full: calc(100% + ${cells(2)}); --dither-mask: var(--dither-busy) var(--dither-sheet); mask-image: var(--dither-mask, none); mask-clip: no-clip; opacity: 1 !important; scale: 1 !important; animation: ${OPENING}; }
+${PANELS}:theme { --dither-full: calc(100% + ${cells(2)}); --dither-mask: var(--dither-busy) var(--dither-sheet); mask-image: var(--dither-mask, none); mask-clip: no-clip; animation: ${OPENING}; }
 /* 이 둘은 안쪽의 것이 스크롤한다. 나머지는 스스로 스크롤해 바깥에서 잰다. */
 ${any("select-panel", "popover")}:theme { ${alsoWatch(OPENING)} }
-${ui("popover")}:theme { transform: none !important; }
 ${sides("top", "menu", "select-panel", "popover")}, ${ui("bottom-sheet")}:theme { --dither-wipe: ${image("up")}; --dither-at: 0 var(--dither-full); }
 ${sides("right", "menu", "popover")} { --dither-wipe: ${image("right")}; }
 ${sides("left", "menu", "popover")} { --dither-wipe: ${image("left")}; --dither-at: var(--dither-full) 0; }
 :is(${sides("right", "menu", "popover")}, ${sides("left", "menu", "popover")}, ${ui("drawer")}:theme) { --dither-z1: var(--dither-s1) var(--dither-full); --dither-z2: var(--dither-s2) var(--dither-full); --dither-z3: var(--dither-s3) var(--dither-full); }
 ${ui("menu")}[data-closing]:theme { animation: dither-unwipe 200ms linear forwards; }
-${ui("select-panel")}[data-closing]:theme { ${alsoWatch("dither-unwipe 200ms linear forwards")} }
-${ui("popover")}[data-closing]:theme { ${alsoWatch(`dither-unwipe ${leave(150)} linear forwards`)} }
+${any("select-panel", "popover")}[data-closing]:theme { ${alsoWatch("dither-unwipe 200ms linear forwards")} }
 /* 드로어와 시트는 붙은 쪽이 먼저 차되, 줄 맞춰 흐르지 않게 넓은 띠에서 뭉텅이로 켜진다. */
 ${ui("drawer")}:theme { --dither-wipe: ${image("drift-left")}; --dither-at: 100% 0; --dither-reach: calc(100% + ${cells(56)}); opacity: 1 !important; transform: none !important; animation: dither-drift 640ms linear ${LAG} backwards; }
-${ui("drawer")}[inert]:theme { animation: dither-unwipe ${leave(380)} linear forwards; }
+${ui("drawer")}[data-closing]:theme { animation: dither-unwipe 380ms linear forwards; }
 /* 시트는 열릴 때만 자리를 고정한다. 끄는 동안과 끌어내려 닫을 때는 컴포넌트가 옮긴다. */
 ${ui("bottom-sheet")}:theme { --dither-wipe: ${image("drift-up")}; --dither-reach: calc(100% + ${cells(44)}); opacity: 1 !important; animation: dither-drift 620ms linear ${LAG} backwards, dither-stay 620ms linear ${LAG} backwards; }
-${ui("bottom-sheet")}[inert]:theme { animation: dither-unwipe ${leave(400)} linear forwards; }
+${ui("bottom-sheet")}[data-closing]:theme { animation: dither-unwipe 400ms linear forwards; }
 /* 모달은 붙어 있는 가장자리가 없어 방향 없이 켠다. */
-${ui("modal")}:theme { opacity: 1 !important; mask-size: ${TILE}; animation: dither-mist 420ms step-end ${LAG} backwards; }
-${ui("modal")}[inert]:theme { animation: dither-mist-out ${leave(250)} step-end forwards; }
+${ui("modal")}:theme { mask-size: ${TILE}; animation: dither-mist 420ms step-end ${LAG} backwards; }
+${ui("modal")}[data-closing]:theme { animation: dither-mist-out 250ms step-end forwards; }
 /* 토스트와 툴팁 */
 ${ui("toast")}:theme { ${fade("620ms")} }
 ${ui("toast")}[data-closing]:theme { ${out("380ms")} }
-${ui("action-toast")}:theme { opacity: 1 !important; transform: none !important; ${fade("620ms")} }
+${ui("action-toast")}:theme { ${fade("620ms")} }
 ${ui("action-toast")}[data-closing]:theme { ${out("380ms")} }
 ${POPS}:theme, ${ICONS}:theme { ${fade("300ms")} }
 ${SHADED}:theme { --dither-frame: none; mask: ${NINE.map((at) => `var(--dither-frame) ${at} / ${TILE} ${TILE} no-repeat no-clip`).join(", ")}; animation: dither-spread 300ms step-end; }
@@ -112,14 +103,11 @@ ${NEWCOMER} { opacity: 1 !important; scale: 1 !important; --dither-new: 0; trans
 ${ui("chat-message")}[data-new]:theme { opacity: 1 !important; translate: none !important; ${fade("420ms")} }
 
 /* ── 백드롭: 막은 부드럽게 어두워지고, 그 위로 조금 더 짙은 칸이 옅게 스친다. 투명도만 바뀌어 다시 그리지 않는다. ── */
-${SCRIMS}:theme { --dither-scrim: var(--color-bg-overlay); opacity: 1 !important; background: none; animation: dither-hold 380ms; }
+${SCRIMS}:theme { --dither-scrim: var(--color-bg-overlay); background: none; animation: dither-hold 380ms; }
 ${ui("action-toast-backdrop")}:theme { --dither-scrim: var(--color-bg-toast-backdrop); }
 ${SCRIMS}:theme::before { content: ""; position: absolute; inset: 0; background: var(--dither-scrim); animation: dither-dim 380ms cubic-bezier(0.3, 0.2, 0.4, 1); }
 ${SCRIMS}:theme::after, ${SUB_VIEW}:theme::after { content: ""; position: absolute; inset: 0; opacity: 0; background: ${image("dots")} 0 0 / ${TILE}; image-rendering: pixelated; animation: dither-graze 440ms linear; }
 ${CLOSING_SCRIMS}:theme::before { animation: dither-undim 200ms linear forwards; }
-${TIMED_SCRIMS}:theme::before { animation-duration: ${leave(200)}; }
-${ui("app-shell-backdrop")}[data-closing]:theme::before { animation-duration: ${leave(180)}; }
-${ui("command-palette-backdrop")}[data-closing]:theme::before { animation-duration: 128ms; }
 ${CLOSING_SCRIMS}:theme::after { display: none; }
 
 /* ── 펼치기: 높이가 열리는 동안 위에서부터 칸이 켜진다. ── */

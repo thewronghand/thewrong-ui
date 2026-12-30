@@ -88,6 +88,29 @@ it("액션 토스트와 백드롭은 닫히는 동안 closing이 붙는다", asy
   await expect.poll(marks).toBe(2);
 });
 
+it("액션 토스트와 백드롭은 닫는 움직임이 없거나 끝나면 다시 보이지 않는다", async () => {
+  const page = await open({ theme: "entering" });
+  await button(page, "묻기").click();
+  await ui(page, "action-toast").waitFor();
+  await page.waitForTimeout(500);
+  const seen = await page.evaluate(async () => {
+    const parts = [...document.querySelectorAll('[data-ui="action-toast"], [data-ui="action-toast-backdrop"]')];
+    const opacities = Object.fromEntries(parts.map((part) => [part.dataset.ui, []]));
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    for (const start = performance.now(); performance.now() - start < 900;) {
+      await new Promise(requestAnimationFrame);
+      for (const part of parts) opacities[part.dataset.ui].push(part.isConnected ? Number(getComputedStyle(part).opacity) : 0);
+    }
+    return opacities;
+  });
+  // 토스트에는 닫는 움직임이 없고, 백드롭의 움직임은 끝난 모습을 붙들지 않는다.
+  expect(seen["action-toast"].slice(1).some(Boolean)).toBe(false);
+  const backdrop = seen["action-toast-backdrop"];
+  expect(backdrop.some((opacity) => opacity > 0 && opacity < 1)).toBe(true);
+  expect(backdrop.every((opacity, index) => index === 0 || opacity <= backdrop[index - 1])).toBe(true);
+  expect(backdrop.at(-1)).toBe(0);
+});
+
 describe("고른 칸의 자리", () => {
   it("SegmentedControl과 Tabs는 고른 칸의 끝과 옮겨 간 방향을 적고, 크기만 바뀌면 방향을 두고 다시 잰다", async () => {
     const page = await open({ theme: "moving" });
@@ -282,10 +305,45 @@ describe("값", () => {
     }
     const popover = ui(page, "popover");
     expect(await popover.getAttribute("data-closing")).toBe(null);
+    // 바쁜 기계에서는 다음 장면이 오기 전에 닫는 움직임이 끝날 수 있어 늘린다.
+    await page.addStyleTag({ content: '[data-ui="popover"][data-closing] { animation-duration: 600ms !important; }' });
     const closing = await page.getByRole("button", { name: "아래 팝오버" }).evaluate((opener) => { opener.click(); return new Promise((done) => requestAnimationFrame(() => done(document.querySelector('[data-ui="popover"]')?.dataset.closing))); });
     expect(closing).toBe("");
     await popover.waitFor({ state: "detached" });
   });
+});
+
+it("여는 움직임은 뒤집혀 놓일 쪽이 정해진 뒤에 한 번만 시작한다", async () => {
+  const page = await open({ theme: "entering" });
+  await page.evaluate(() => {
+    window.seen = [];
+    // 쪽과, 그때 이미 돌고 있는 움직임의 수.
+    const note = (node) => window.seen.push([node.dataset.side, node.getAnimations().length]);
+    new MutationObserver((records) => {
+      for (const { type, target, addedNodes } of records) {
+        if (type === "attributes") note(target);
+        else for (const added of addedNodes) for (const node of [added, ...(added.querySelectorAll?.("[data-side]") ?? [])]) if (node.dataset?.side) note(node);
+      }
+    }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-side"] });
+    document.addEventListener("animationstart", ({ target }) => target.dataset.side && window.seen.push([target.dataset.side, "시작"]));
+  });
+  const openAndRead = async (act, side) => {
+    await act();
+    await expect.poll(() => page.evaluate(() => window.seen.some(([, what]) => what === "시작"))).toBe(true);
+    await page.waitForTimeout(100);
+    const seen = await page.evaluate(() => window.seen.splice(0));
+    expect(seen.filter(([, what]) => what === "시작")).toEqual([[side, "시작"]]);
+    const before = seen.filter(([at]) => at !== side);
+    expect(before.length).toBeGreaterThan(0);
+    expect(before.filter(([, count]) => count !== 0)).toEqual([]);
+  };
+  for (const [name, slot] of [["아래 메뉴", "menu"], ["아래 과일", "select-panel"], ["아래 팝오버", "popover"]]) {
+    await openAndRead(() => page.locator(`button:is([aria-label="${name}"], :text-is("${name}"))`).click(), "top");
+    await page.keyboard.press("Escape");
+    await ui(page, slot).waitFor({ state: "detached" });
+    await page.evaluate(() => window.seen.splice(0));
+  }
+  await openAndRead(() => button(page, "위 끝").hover(), "bottom");
 });
 
 /** 닫히는 신호를 준 바로 다음 화면에서 패널을 읽는다. */
@@ -376,7 +434,7 @@ describe("닫히는 움직임", () => {
     await page.keyboard.press("Enter");
     await expect.poll(() => page.evaluate(() => document.activeElement.textContent)).toBe("감");
     await page.waitForTimeout(500);
-    expect(await panel.evaluate((node) => [node.inert, node.hasAttribute("data-closing"), node.getAttribute("role"), node.getAttribute("aria-hidden")])).toEqual([false, false, "listbox", null]);
+    expect(await panel.evaluate((node) => [node.inert, node.hasAttribute("data-closing"), node.hasAttribute("data-placing"), node.getAttribute("role"), node.getAttribute("aria-hidden")])).toEqual([false, false, false, "listbox", null]);
     await page.keyboard.press("Escape");
     await page.evaluate(() => document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "사", bubbles: true })));
     // 닫히는 동안 글자로 찾은 옵션을 비우지 않는다.

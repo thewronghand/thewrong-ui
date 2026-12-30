@@ -8,7 +8,7 @@
 import { showActionToast, dismissActionToast, isActionToastActive } from "@thewrong/ui/action-toast";
 ```
 
-함께 설치할 패키지: `motion`, `react-hot-toast`
+함께 설치할 패키지: `react-hot-toast`
 
 ## 언제 어떻게 쓰나
 
