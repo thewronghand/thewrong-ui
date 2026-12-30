@@ -603,6 +603,7 @@ it("앱의 테마가 고른 달, 이번 달, 기간, 가리킨 달에 적은 배
     await expect.poll(() => readColor("2026년 6월")).toEqual([0xfb, 0x71, 0x85]);
     expect(await readColor("2026년 10월")).toEqual([0x0f, 0x76, 0x6e]);
     expect(await readColor("2026년 11월")).toEqual([0xcc, 0xfb, 0xf1]);
+    expect(await readColor("2026년 12월"), "기간 안의 이번 달").toEqual([0xcc, 0xfb, 0xf1]);
     // 기간을 앞으로 옮겨 이번 달을 비운다.
     await button(page, "2026년 5월").click();
     await expect.poll(() => readColor("2026년 12월")).toEqual([0xfd, 0xe0, 0x47]);

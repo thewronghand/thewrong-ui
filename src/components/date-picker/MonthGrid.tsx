@@ -135,8 +135,9 @@ export function MonthGrid({ yearCount = 1, from, to = null, min, max, onSelect, 
                             className={cn("absolute inset-0 rounded-[inherit]", isBetween && "bg-bg-muted forced-colors:border-2 forced-colors:border-[Highlight]")}
                           />
                         )}
+                        {/* 기간의 가운데는 띠가 칠한다. 이번 달이라도 표시가 그 위를 덮지 않게 `current`를 알리지 않는다. */}
                         <span
-                          {...slot("picker-month-marker", { selected: isEdge, current: isCurrent })}
+                          {...slot("picker-month-marker", { selected: isEdge, current: isCurrent && !isBetween })}
                           aria-hidden
                           className={cn(
                             // 포커스 링은 바탕을 칠하는 요소에 그린다. 버튼에 그리면 둥근 모서리에서 바탕과의 사이가 비친다.

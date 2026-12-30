@@ -27,7 +27,7 @@
 
 ### 앱에서 바꿀 것
 
-`picker-month`에 배경을 적은 테마에 해당한다. 그대로 두면 고른 달, 이번 달, 기간, 가리킨 달에서 새 표시와 띠가 그 위를 덮는다. 고른 달과 이번 달은 `picker-month-marker`에, 기간은 `picker-month-band`에 적고, 가리킨 달은 칸의 `--color-bg-subtle`로 바꾼다. 글자색과 굵기는 `picker-month`에 그대로 둔다.
+`picker-month`에 배경이나 안쪽 그림자를 적은 테마에 해당한다. 그대로 두면 고른 달, 이번 달, 기간, 가리킨 달에서 새 표시와 띠가 그 위를 덮는다. 고른 달과 이번 달은 `picker-month-marker`에, 기간은 `picker-month-band`에 적고, 가리킨 달은 칸의 `--color-bg-subtle`로 바꾼다. 글자색과 굵기는 `picker-month`에 그대로 둔다.
 
 ```ts
 // 전
