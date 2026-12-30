@@ -13,18 +13,17 @@ import "@/styles/index.css";
 import { buildThemeCss, defineTheme } from "@/theme";
 import * as themes from "@/themes";
 
-/** 변경 기록의 "앱에서 바꿀 것"에 적은 대로 월 칸의 배경을 바꾼 앱의 테마. */
-const acme = defineTheme({
-  name: "acme",
-  components: {
-    "picker-month": { base: { "--color-bg-subtle": "#fb7185" } },
-    "picker-month-marker": { selected: { backgroundColor: "#0f766e" }, current: { backgroundColor: "#fde047" } },
-    "picker-month-band": { base: { backgroundColor: "#ccfbf1" } },
-  },
-});
+/** 변경 기록의 "앱에서 바꿀 것"에 적은 대로 월 칸의 배경을 바꾼 앱의 테마. 상태의 일부만 적은 테마도 전과 같은 색이어야 한다. */
+const HOVER = { ":hover": { "--color-bg-subtle": "#fb7185", "--color-bg-muted": "#fb7185", "--color-primary": "#fb7185" } };
+const CURRENT = { "--color-bg-muted": "#fde047", "--color-primary": "#fde047" };
+const apps = [
+  defineTheme({ name: "app-all", components: { "picker-month": { base: HOVER, selected: { "--color-primary": "#0f766e" }, current: CURRENT, between: { "--color-bg-muted": "#ccfbf1" } } } }),
+  defineTheme({ name: "app-current", components: { "picker-month": { current: CURRENT } } }),
+  defineTheme({ name: "app-hover", components: { "picker-month": { base: HOVER } } }),
+];
 
 const style = document.createElement("style");
-style.textContent = [...Object.values(themes), acme].map((theme) => buildThemeCss(theme).css).join("\n");
+style.textContent = [...Object.values(themes), ...apps].map((theme) => buildThemeCss(theme).css).join("\n");
 document.head.append(style);
 
 const LIMITS = { min: "2026-12-10", max: "2027-01-20", isDateDisabled: (date: string) => date === "2026-12-25" };

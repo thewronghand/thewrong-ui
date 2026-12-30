@@ -589,25 +589,35 @@ describe("넘긴 방향", () => {
     }));
 });
 
-it("앱의 테마가 고른 달, 이번 달, 기간, 가리킨 달에 적은 배경이 화면에 보인다", () =>
-  onPage(async (page) => {
-    await setTheme(page, "acme");
-    /** 글자를 피해 칸의 왼쪽 가운데에 칠해진 색을 읽는다. */
-    const readColor = async (name) => {
-      const { x, y, height } = await button(page, name).boundingBox();
-      const { data } = await shootClip(page, { x: Math.round(x + 6), y: Math.round(y + height / 2), width: 1, height: 1 });
-      return [...data.subarray(0, 3)];
-    };
-    await open(page, "월 기간");
-    await button(page, "2026년 6월").hover();
-    await expect.poll(() => readColor("2026년 6월")).toEqual([0xfb, 0x71, 0x85]);
-    expect(await readColor("2026년 10월")).toEqual([0x0f, 0x76, 0x6e]);
-    expect(await readColor("2026년 11월")).toEqual([0xcc, 0xfb, 0xf1]);
-    expect(await readColor("2026년 12월"), "기간 안의 이번 달").toEqual([0xcc, 0xfb, 0xf1]);
-    // 기간을 앞으로 옮겨 이번 달을 비운다.
-    await button(page, "2026년 5월").click();
-    await expect.poll(() => readColor("2026년 12월")).toEqual([0xfd, 0xe0, 0x47]);
-  }));
+describe("월 칸의 배경을 바꾼 앱의 테마", () => {
+  const [HOVER, SELECTED, CURRENT, BETWEEN] = [[0xfb, 0x71, 0x85], [0x0f, 0x76, 0x6e], [0xfd, 0xe0, 0x47], [0xcc, 0xfb, 0xf1]];
+  const [PLAIN, FROM, INSIDE, THIS_MONTH] = ["2026년 6월", "2026년 10월", "2026년 11월", "2026년 12월"];
+  // [테마, 그대로 둔 칸의 색, 가리킨 칸의 색]
+  it.each([
+    ["app-all", [[FROM, SELECTED], [INSIDE, BETWEEN], [THIS_MONTH, BETWEEN]], [[PLAIN, HOVER], [INSIDE, BETWEEN]]],
+    ["app-current", [[THIS_MONTH, CURRENT]], []],
+    ["app-hover", [], [[PLAIN, HOVER], [FROM, HOVER], [INSIDE, HOVER], [THIS_MONTH, HOVER]]],
+  ])("%s: 적은 색이 화면에 보인다", (theme, still, hovered) =>
+    onPage(async (page) => {
+      await setTheme(page, theme);
+      /** 글자를 피해 칸의 왼쪽 가운데에 칠해진 색을 읽는다. */
+      const readColor = async (name) => {
+        const { x, y, height } = await button(page, name).boundingBox();
+        const { data } = await shootClip(page, { x: Math.round(x + 6), y: Math.round(y + height / 2), width: 1, height: 1 });
+        return [...data.subarray(0, 3)];
+      };
+      await open(page, "월 기간");
+      for (const [name, color] of still) expect(await readColor(name), name).toEqual(color);
+      for (const [name, color] of hovered) {
+        await button(page, name).hover();
+        await expect.poll(() => readColor(name), `${name} 가리킴`).toEqual(color);
+      }
+      if (still.length === 0) return;
+      // 기간을 앞으로 옮겨 이번 달을 비운다.
+      await button(page, "2026년 5월").click();
+      await expect.poll(() => readColor(THIS_MONTH), "기간 밖의 이번 달").toEqual(CURRENT);
+    }));
+});
 
 describe("기간의 시작과 끝", () => {
   /** 시작이나 끝이 붙은 칸과 띠. */

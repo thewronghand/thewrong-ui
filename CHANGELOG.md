@@ -27,7 +27,7 @@
 
 ### 앱에서 바꿀 것
 
-`picker-month`에 배경이나 안쪽 그림자를 적은 테마에 해당한다. 그대로 두면 고른 달, 이번 달, 기간, 가리킨 달에서 새 표시와 띠가 그 위를 덮는다. 고른 달과 이번 달은 `picker-month-marker`에, 기간은 `picker-month-band`에 적고, 가리킨 달은 칸의 `--color-bg-subtle`로 바꾼다. 글자색과 굵기는 `picker-month`에 그대로 둔다. 옮기면 같은 색이고, 고를 수 없는 달만 다르다. 고르거나 기간에 든 채 막힌 달은 전에는 기본 테마의 색이었고, 이제 날짜처럼 적은 색이 흐리게 보인다.
+`picker-month`에 배경을 적은 테마에 해당한다. 이제 그 위를 새 표시와 띠가 덮으므로, 배경 대신 그것들이 칠하는 색의 변수를 같은 자리에 적는다. 적었던 상태만 아래처럼 바꾸면 전과 같은 색이다. 고르거나 기간에 든 채 막힌 달만 다르다. 전에는 기본 테마의 색이었고, 이제 날짜처럼 적은 색이 흐리게 보인다.
 
 ```ts
 // 전
@@ -38,10 +38,15 @@
   between: { backgroundColor: "#ccfbf1" },
 }
 // 후
-"picker-month": { base: { "--color-bg-subtle": "#fb7185" } },
-"picker-month-marker": { selected: { backgroundColor: "#0f766e" }, current: { backgroundColor: "#fde047" } },
-"picker-month-band": { base: { backgroundColor: "#ccfbf1" } }
+"picker-month": {
+  base: { ":hover": { "--color-bg-subtle": "#fb7185", "--color-bg-muted": "#fb7185", "--color-primary": "#fb7185" } },
+  selected: { "--color-primary": "#0f766e" },
+  current: { "--color-bg-muted": "#fde047", "--color-primary": "#fde047" },
+  between: { "--color-bg-muted": "#ccfbf1" },
+}
 ```
+
+배경 그림과 안쪽 그림자는 변수로 옮길 수 없다. 고른 달과 이번 달의 것은 `picker-month-marker`에, 기간의 것은 `picker-month-band`에 적는다. 기간 안의 이번 달은 띠가 칠하므로 표시에 `current`가 붙지 않는다.
 
 ## 0.22.0
 
