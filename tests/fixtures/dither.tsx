@@ -200,7 +200,7 @@ function Period() {
 
 /** 움직이는 것과 다른 테마 안에 놓은 것. */
 function Page() {
-  const body = <><p>본문</p><Button>안쪽</Button></>;
+  const body = <><p>본문</p><Button>안쪽</Button>{params.has("tall") && <div style={{ height: 3000 }} />}</>;
   return (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 16, padding: 24 }}>
       <div data-part="누르는 버튼"><Button style={{ width: 320 }}>저장하기</Button></div>
@@ -208,7 +208,7 @@ function Page() {
       <Opener name="드로어">{(overlay) => <Drawer {...overlay} title="드로어" widthPx={300}>{body}</Drawer>}</Opener>
       <Opener name="시트">{(overlay) => <BottomSheet {...overlay} title="시트">{body}</BottomSheet>}</Opener>
       <Menu trigger={<Button>메뉴</Button>} items={ROWS} />
-      <Popover trigger={<Button>팝오버</Button>} content={body} />
+      <Popover trigger={<Button>팝오버</Button>} content={params.has("tall") ? <div className="ui-scrollbar" style={{ height: 200, overflow: "auto" }}>{body}</div> : body} />
       <Select aria-label="과일" options={FRUITS} value="b" onValueChange={nothing} />
       <Button onClick={() => toast.success("저장했어요", { id: "toast", duration: Infinity })}>토스트</Button>
       <Button onClick={() => toast.dismiss("toast")}>토스트 닫기</Button>

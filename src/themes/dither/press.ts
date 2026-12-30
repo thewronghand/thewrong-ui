@@ -22,7 +22,7 @@ const sheet = ([wide]: readonly number[], isShown: string) => `calc(${cells(wide
 
 export const PRESS = `
 ${BUTTON} {
-  --dither-lit: 0; --dither-grip: 0; --dither-ring: 1; --dither-rise: 80%;
+  --track-pointer: 1; --dither-lit: 0; --dither-grip: 0; --dither-ring: 1; --dither-rise: 80%;
   --dither-press-x: round(var(--press-x), ${cells(1)}); --dither-press-y: round(var(--press-y), ${cells(1)});
   image-rendering: pixelated; background-repeat: no-repeat; background-origin: border-box;
   background-position: ${frame(WAVE, "var(--dither-ring)")}, ${frame(BLOB, "var(--dither-grip)")}, 0 100%, 0 100%;

@@ -10,22 +10,27 @@ export async function shootClip(page, clip) {
   return PNG.sync.read(await page.screenshot({ clip }));
 }
 /**
- * `selector`에서 `names`의 CSS 애니메이션이 시작하는 순간 `at`(0~1)에 세우고 `window.held`에 담는다. `speed`를 주면 세우지 않고 그 빠르기로 흐르게 한다.
- * 여는 동작보다 먼저 부르고, 다시 부르면 앞의 것은 그만둔다. 시작한 뒤에 세우거나 장면마다 지켜보면 느린 기계에서는 이미 끝나 있다.
+ * `selector`에 걸리는 `names`의 CSS 애니메이션을 `at`(0~1)에 세우고 `window.held`에 담는다. `speed`를 주면 세우지 않고 그 빠르기로 흐르게 한다.
+ * 여는 동작보다 먼저 부르고, 다시 부르면 앞의 것은 그만둔다. 멈춘 채로 시작하게 해 두고 찾는다. 시작한 것을 보고 세우면 바쁜 기계에서는 그 사이에 끝난다.
  */
 export const holdAnimation = (page, selector, names, { at = 0, speed = 0 } = {}) => page.evaluate(([selector, names, at, speed]) => {
   window.held = undefined;
-  window.stopHolding?.abort();
-  window.stopHolding = new AbortController();
-  addEventListener("animationstart", ({ target, animationName }) => {
-    if (window.held || !names.includes(animationName) || !target.matches(selector)) return;
-    const animation = target.getAnimations({ subtree: true }).find((one) => one.animationName === animationName && one.effect.target === target);
+  window.holding?.remove();
+  const style = Object.assign(document.createElement("style"), { textContent: ["", "::before", "::after"].map((pseudo) => `:is(${selector})${pseudo} { animation-play-state: paused !important }`).join("\n") });
+  window.holding = style;
+  document.head.append(style);
+  const look = () => {
+    if (!style.isConnected) return;
+    const animation = [...document.querySelectorAll(selector)].flatMap((node) => node.getAnimations({ subtree: true }).filter(({ effect }) => effect.target === node)).find(({ animationName }) => names.includes(animationName));
+    if (!animation) { requestAnimationFrame(look); return; }
     const { delay, duration } = animation.effect.getComputedTiming();
-    if (speed > 0) animation.playbackRate = speed;
+    if (speed > 0) { animation.playbackRate = speed; animation.play(); }
     else animation.pause();
     animation.currentTime = delay + duration * at;
     window.held = animation;
-  }, { signal: window.stopHolding.signal });
+    style.remove();
+  };
+  look();
 }, [selector, names, at, speed]);
 /** 포커스 링을 켠다. Firefox와 WebKit은 마우스를 쓴 뒤의 `focus()`를 키보드로 고른 것으로 보지 않아 링을 그리지 않으므로, 탭으로 나갔다 들어온다. */
 export async function focusByKeyboard(page, target) {

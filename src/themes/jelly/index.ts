@@ -5,7 +5,7 @@ import { COLORS, INK, PINK, SPEECH, SPEECH_COLORS } from "./colors";
 import { DRAG, DRAG_KEYFRAMES, DRAG_MOTION } from "./drag";
 import { FIELD, FIELD_KEYFRAMES, FIELD_MOTION } from "./field";
 import { FLOAT, FLOAT_KEYFRAMES, FLOAT_MOTION } from "./float";
-import { CURVES, KEYFRAMES, PROPERTIES } from "./motion";
+import { CURVES, KEYFRAMES, PROPERTIES, TRACE } from "./motion";
 import { PICK, PICK_MOTION } from "./pick";
 import { REVEAL, REVEAL_KEYFRAMES, REVEAL_MOTION } from "./reveal";
 import { SCROLL, SCROLL_MOTION, THUMB_COLOR, THUMB_HOVER } from "./scroll";
@@ -46,6 +46,7 @@ export const jelly = defineTheme({
   components: STYLES,
   // 하나라도 모르는 브라우저와 고대비에는 위의 모양만 쓴다. 상태를 그리는 식이 반만 읽히면 켠 것이 꺼져 보인다.
   css: `${PROPERTIES}
+${TRACE.properties}
 ${KEYFRAMES}
 ${DRAG_KEYFRAMES}
 ${FLOAT_KEYFRAMES}

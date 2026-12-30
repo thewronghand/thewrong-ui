@@ -4,7 +4,7 @@ category: 유틸
 summary: 기준 색 몇 개로 테마 CSS를 만들고 컴포넌트 모양, variant, 아이콘까지 바꾸기
 ---
 
-완성된 테마를 그대로 쓰려면 CSS만 불러온다. `carrot`, `harbor`, `ink`, `terminal`, `rpg`, `paper`, `jelly`, `dither`가 있다.
+완성된 테마를 그대로 쓰려면 CSS만 불러온다. `carrot`, `harbor`, `ink`, `terminal`, `rpg`, `paper`, `jelly`, `dither`, `riso`가 있다.
 
 ```ts
 import "@thewrong/ui/styles.css";
@@ -48,6 +48,13 @@ import "@thewrong/ui/themes/jelly.css";
 ```ts
 import "@thewrong/ui/themes/dither-fonts.css"; // npm i pretendard
 import "@thewrong/ui/themes/dither.css";
+```
+
+`riso`는 파랑과 분홍 잉크로 찍은 리소그래프 인쇄물 모양이다. 두 잉크가 따로 움직이다가 겹치면 보라가 되고, 짙고 옅음은 망점의 크기로 나타난다. 커서 둘레에 점이 돋고, 버튼을 누르면 그 자리에서 번진다. 글꼴은 `jelly`처럼 Pretendard다. 망점은 Safari에서 27.3부터 보인다. 그보다 낮으면 점 없이 같은 색과 모양이다.
+
+```ts
+import "@thewrong/ui/themes/riso-fonts.css"; // npm i pretendard
+import "@thewrong/ui/themes/riso.css";
 ```
 
 `carrot`의 주황 위 흰 글자는 대비가 2.9:1로 WCAG AA 기준(4.5:1)보다 낮다. 기기에서 높은 대비를 고르면 5:1을 넘는 짙은 주황으로 바뀐다. 항상 기준을 지켜야 하면 `extends: carrot`으로 이어받아 `accent`를 `#c24100`으로 적는다.
@@ -229,7 +236,9 @@ defineTheme({
 | `level-meter-segment` | `--segment-index` `tone` | 0부터 세는 순서, 켜지지 않아도 붙는 구간(`normal` `warning` `danger`) |
 | `rating` | `--rating-value` | 보이는 점수. 마우스로 가리킨 점수를 포함한다. `--level-value`처럼 물려주지 않는다 |
 | `rating-star` | `--rating-index` | 0부터 세는 순서. 색을 채운 부분은 `rating-star-fill`이다 |
-| `button` `icon-button` | `--press-x` `--press-y` | 포인터로 마지막에 누른 자리(px). 버튼의 왼쪽 위에서 잰다. 키보드로 누르면 바뀌지 않는다 |
+| 테마가 고른 요소 | `--pointer-x` `--pointer-y` | 커서의 자리(px). 떠난 뒤에는 마지막 자리로 남는다. 아래 "커서를 따르는 움직임"을 본다 |
+| | `--press-x` `--press-y` | 마지막에 누른 자리(px). 키보드로 누르면 가운데다 |
+| | `press` | 누를 때마다 `a`와 `b`가 번갈아 붙는다. 둘에 이름만 다른 애니메이션을 걸면 짧게 눌러도 끝까지 다시 돈다 |
 | `split-pane-handle` | `--split-pane-size` | 칸의 지금 크기(px) |
 | `action-toast` `action-toast-backdrop` | `closing` | 닫히는 동안 |
 | `menu` `select-panel` `popover` `tooltip` | `side` | 실제로 뜬 쪽(`top` `right` `bottom` `left`) |
@@ -265,6 +274,27 @@ defineTheme({
 });
 ```
 
+### 커서를 따르는 움직임
+
+커서 둘레에 무늬가 돋거나 누른 자리에서 번지는 움직임은 받을 요소를 테마가 고른다. `--motion-track`을 켜고, 이름표에 `--track-pointer: 1`을 적는다. 이름표가 겹쳐 있으면 가장 안쪽의 고른 요소 하나에만 적는다.
+
+```js
+defineTheme({
+  name: "acme",
+  tokens: { "--motion-track": "1" },
+  components: {
+    "menu-item": {
+      base: {
+        "--track-pointer": "1",
+        ":hover": { background: "radial-gradient(60px at var(--pointer-x) var(--pointer-y), var(--color-bg-muted), transparent)" },
+      },
+    },
+  },
+});
+```
+
+`--pointer-x`와 `--pointer-y`는 커서를 따라 계속 바뀌어 안쪽으로 물려주지 않는다. `::before`나 `::after`에서 읽으려면 그 안에 `--pointer-x: inherit; --pointer-y: inherit;`을 적는다.
+
 ### `jelly`의 말풍선 색
 
 `jelly`의 보낸 말풍선과 토스트는 툴팁의 색을 함께 쓴다. `jelly`를 이어받아 `accent`를 바꾸면 밝은 화면에서는 따라 바뀐다. 안에 넣은 글이 묻히지 않도록 짙은 강조색은 밝히고 선명한 강조색은 옅게 한다. 어두운 화면의 짙은 분홍은 고정값이다. 어두운 화면까지 바꾸려면 `"--color-bg-tooltip": ["var(--jelly-speech, var(--color-primary))", "#23485a"]`처럼 짝으로 적는다. 밝은 화면에 `var(--color-primary)`처럼 다른 색을 적으면 그 색을 그대로 칠하고, 글자색은 `--color-fg-on-primary`가 된다. 이때 안에 넣은 목록이나 옅은 글은 묻힐 수 있다. `neutral`을 바꾸면 셋 다 새 회색 바탕에 흰 글자가 된다.
@@ -275,7 +305,7 @@ defineTheme({
 
 - 움직임을 줄인 화면.
 - 바로 안쪽 자식이 40개를 넘는 상자와, 그런 부모 바로 안에 있는 상자. 스크롤할 때마다 자식의 스타일이 다시 계산되기 때문이다. 줄을 요소 하나로 감싸 넣으면 움직인다.
-- 한 부모 안에 나란한 스크롤 영역의 셋째부터와, 다른 스크롤 영역 바로 안에 넣은 것. 부모가 자리를 재는데 이름이 둘뿐이기 때문이다. 하나씩 요소로 감싸면 움직인다.
+- 한 부모 안에 나란한 스크롤 영역의 셋째부터, 스크롤 영역 바로 안에 넣은 것 가운데 둘째부터. 부모가 자리를 재는데 이름이 둘뿐이기 때문이다. 하나씩 요소로 감싸면 움직인다.
 - 스크롤 영역에 앱이 적은 `transition`이, 바로 바깥 요소에 앱이 적은 `animation`이 있을 때. 앱의 것이 이긴다. 그것을 다른 요소로 옮기면 움직인다.
 
 막대는 스크롤 영역에 전환을, 바로 바깥 요소에 끝나지 않는 애니메이션을 건다. 앱이 그 요소에서 확인할 것은 [`jelly`의 막대](#스크롤바)와 같고, 이름은 `--dither-*`와 `dither-*`다.
@@ -291,6 +321,18 @@ defineTheme({
 ### `dither`에 남는 색
 
 `dither`를 이어받아 `accent`를 바꾸면 채움, 고른 것, 도는 고리가 따라 바뀐다. 그림에 든 색은 가지색으로 남는다. 버튼의 얼룩과 누를 때의 물결, 입력칸의 밑줄이 그어질 때 지나가는 앞머리, 올렸을 때의 옅은 면이다. 라이트의 그림자에도 옅게 남는데, 이것은 `tokens`의 `--shadow-overlay-src`로 바꿀 수 있다.
+
+### `riso`의 스크롤 막대
+
+`.ui-scrollbar`를 붙인 곳은 스크롤하면 세로 막대의 가는 쪽 끝에 분홍이, 지나온 쪽 끝에 파랑이 드러났다가 다시 겹친다. 막대가 그대로 있는 곳과 앱의 CSS가 이기는 조건은 위의 `dither`와 같다.
+
+### `riso`에 남는 색
+
+`riso`를 이어받아 `accent`를 바꾸면 파랑 판과, 그 위에 분홍이 겹친 색이 함께 바뀐다. 분홍 판은 그대로다. 그림에 든 색도 그대로 남는다. 분홍 망점, 떠 있는 창 밑의 파란 망점 그림자, 창이 열릴 때의 종이색 점, 불러오는 동안 덮는 점이다. 강조색이 어중간하게 밝으면 토스트, 툴팁, 보낸 말풍선에서는 글이 읽히도록 강조색을 라이트에서 어둡게, 다크에서 밝게 고쳐 쓴다.
+
+### `riso`에서 커서를 올린 카드의 상태 글자
+
+누르는 `Card`, 줄, `FileInput`에 커서를 올리면 글과 아이콘이 점 위에서 읽히는 색으로 바뀐다. `StatusText`, `Stat`의 변화량, `Alert`의 아이콘처럼 상태의 색을 가진 것은 색이 곧 뜻이라 그대로 두므로, 점과 겹치는 동안 덜 보인다. 올린 채로도 꼭 읽혀야 하면 색 면이 있는 `Badge`를 쓴다.
 
 ### 튀는 방울
 

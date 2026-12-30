@@ -107,7 +107,8 @@ describe("떠 있는 것", () => {
     const isStill = () => slot(page, ui).evaluate((node) => node.getAnimations().every(({ playState, timeline }) => playState === "finished" || timeline !== document.timeline));
     await openFloat(page, name);
     await slot(page, ui).waitFor();
-    expect(await page.evaluate(() => window.masks.some(Boolean)), "열리는 동안").toBe(true);
+    // 나타난 것을 알아챈 때에는 아직 움직임이 시작되지 않았을 수 있다. 그동안 적힌 것에서 찾는다.
+    await expect.poll(() => page.evaluate(() => window.masks), "열리는 동안").toContain(true);
     await expect.poll(isStill).toBe(true);
     await expect.poll(() => slot(page, ui).evaluate((node) => { const style = getComputedStyle(node); return [style.maskImage, style.opacity]; })).toEqual(["none", "1"]);
 

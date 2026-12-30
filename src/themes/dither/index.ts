@@ -4,7 +4,7 @@ import { FIELD, FIELD_MOTION } from "./field";
 import { FLOAT, FLOAT_MOTION } from "./float";
 import { GROUND } from "./ground";
 import { LIST, LIST_MOTION } from "./list";
-import { IMAGES, KEYFRAMES, PROPERTIES } from "./motion";
+import { IMAGES, KEYFRAMES, PROPERTIES, TRACE } from "./motion";
 import { PICK, PICK_MOTION } from "./pick";
 import { PRESS, PRESS_MOTION } from "./press";
 import { SCROLL_MOTION } from "./scroll";
@@ -50,6 +50,7 @@ export const dither = defineTheme({
   conditions: [{ when: { pointer: "coarse" }, text: { base: 16 } }],
   // 하나라도 모르는 브라우저와 고대비에는 위의 모양만 쓴다. 상태를 그리는 식이 반만 읽히면 켠 것이 꺼져 보인다.
   css: `${PROPERTIES}
+${TRACE.properties}
 ${KEYFRAMES}
 @supports (width: round(up, 1px, 1px)) and (mask-composite: exclude) and (color: light-dark(red, red)) and (color: oklch(from color-mix(in srgb, red, red) round(1 - l, 1) c h)) {
 @media (forced-colors: none) {

@@ -1,3 +1,4 @@
+import { watchPointer } from "@/components/_shared/pointer-trace";
 import type { SlotAttributes, SlotName } from "@/theme/slots";
 
 type DataAttributes = { "data-ui": string } & Record<`data-${string}`, string | undefined>;
@@ -13,6 +14,7 @@ export function slot<N extends SlotName>(
   name: N,
   ...[attributes]: keyof SlotAttributes<N> extends never ? [] : [SlotAttributes<N>]
 ): DataAttributes {
+  watchPointer();
   const result: DataAttributes = { "data-ui": name };
   for (const [key, value] of Object.entries(attributes ?? {}) as [string, string | boolean | undefined][])
     result[`data-${key}`] = value === true ? "" : value === false ? undefined : value;

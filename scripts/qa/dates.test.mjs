@@ -8,7 +8,7 @@ const DESKTOP = { width: 1000, height: 800 };
 const MOBILE = { width: 390, height: 800 };
 /** 페이지의 오늘. fixture의 기간 가운데에 두어, 언제 돌려도 기간 안의 오늘을 검사한다. */
 const TODAY = "2026-12-25T12:00:00";
-const THEMES = ["default", "quiet", "high-contrast", "carrot", "harbor", "ink", "terminal", "rpg", "paper", "jelly", "dither"];
+const THEMES = ["default", "quiet", "high-contrast", "carrot", "harbor", "ink", "terminal", "rpg", "paper", "jelly", "dither", "riso"];
 
 let fixture;
 beforeAll(async () => {
@@ -472,12 +472,15 @@ describe("axe", () => {
     onPage(async (page) => {
       // rpg의 창은 그러데이션이라 axe가 재지 못한다. 바탕의 단색으로 잰다.
       // paper의 고른 날은 동그라미 그림 뒤로 형광펜이 글자의 반만 지난다. 글자 전체가 형광펜 위에 있는 것으로 잰다.
+      // riso는 고른 날을 가상 요소의 두 동그라미가 겹친 색으로 칠한다.
       // dither는 고른 날의 면을 가상 요소로 칠하고 훑는 면을 그림으로 깐다. 다 켜진 색으로 잰다.
       await page.addStyleTag({ content: `*, *::before, *::after { transition: none !important }
         [data-ui="picker-panel"] { background-image: none !important }
         [data-theme="paper"] [data-ui="picker-day-marker"][data-selected] { background: var(--color-bg-muted) !important }
         [data-theme="dither"] [data-ui="picker-day-marker"] { background-image: none !important }
-        [data-theme="dither"] [data-ui="picker-day-marker"][data-selected] { background: var(--color-primary) !important }` });
+        [data-theme="dither"] [data-ui="picker-day-marker"][data-selected] { background: var(--color-primary) !important }
+        [data-theme="riso"] [data-ui="picker-day-marker"]::before, [data-theme="riso"] [data-ui="picker-day-marker"]::after { content: none !important }
+        [data-theme="riso"] [data-ui="picker-day-marker"][data-selected] { background: var(--riso-over) !important }` });
       await page.addScriptTag({ path: AXE });
       await open(page, "달을 넘는 기간");
       const inRange = dialog(page).locator('[data-ui="picker-day"][data-between]');
