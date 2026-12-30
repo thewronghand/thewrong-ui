@@ -1,4 +1,4 @@
-import { OverlaySurface, type OverlayForm, type OverlayProps, type OverlaySurfaceProps } from "@/components/_shared/overlay-surface";
+import { OverlaySurface, SHOWN, type OverlayForm, type OverlayProps, type OverlaySurfaceProps } from "@/components/_shared/overlay-surface";
 import { slot } from "@/components/_shared/slot";
 
 export interface ModalProps extends OverlayProps {
@@ -27,13 +27,13 @@ const MODAL_FORM: OverlayForm = {
   },
   splash: { of: "modal", className: "left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" },
   className:
-    "left-1/2 top-1/2 max-h-[90vh] w-[calc(100vw-2rem)] max-w-[calc(100vw-2rem)] rounded-surface shadow-overlay sm:w-auto sm:min-w-[320px] sm:max-w-[90vw]",
+    "ui-motion-dialog left-1/2 top-1/2 max-h-[90vh] w-[calc(100vw-2rem)] max-w-[calc(100vw-2rem)] rounded-surface shadow-overlay sm:w-auto sm:min-w-[320px] sm:max-w-[90vw]",
   bodyClassName: "overflow-x-hidden",
   style: (widthPx) => ({ translateX: "-50%", translateY: "-50%", ...(widthPx ? { width: widthPx } : {}) }),
-  hidden: { opacity: 0, y: 24, scale: 0.96 },
+  hidden: SHOWN,
   transitions: ({ seconds }) => {
-    const panel = { duration: seconds(0.25), ease: [0.32, 0.72, 0, 1] as const };
-    return { backdrop: { duration: seconds(0.2) }, enter: panel, exit: panel };
+    const still = { duration: 0 };
+    return { backdrop: `${seconds(0.2) * 1000}ms ease-in-out`, enter: still, exit: still };
   },
 };
 

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type Keyboard
 import { slot } from "@/components/_shared/slot";
 import { matchesQuery } from "@/components/_shared/text-match";
 import { useDialogLayer } from "@/components/_shared/use-dialog-layer";
-import { usePresence } from "@/components/_shared/use-presence";
+import { usePresence, type Presence } from "@/components/_shared/use-presence";
 import { Kbd } from "@/components/kbd";
 import { Portal } from "@/lib/Portal";
 import { cn } from "@/lib/utils";
@@ -73,8 +73,9 @@ function Palette({
   onQueryChange,
   loading = false,
   isOpen,
-  presenceRef,
-}: Omit<CommandPaletteProps, "open" | "hotkey"> & { isOpen: boolean; presenceRef: (node: HTMLElement | null) => void }) {
+  panel: { isMounted, ref: presenceRef },
+  backdrop,
+}: Omit<CommandPaletteProps, "open" | "hotkey"> & { isOpen: boolean; panel: Presence; backdrop: Presence }) {
   const messages = useMessages();
   const placeholder = givenPlaceholder ?? messages.commandPlaceholder;
   const [sheet, setSheet] = useState<HTMLDivElement | null>(null);
@@ -128,93 +129,97 @@ function Palette({
 
   return (
     <Portal>
-      <div {...slot("command-palette-backdrop")} aria-hidden="true" onClick={() => onOpenChange(false)} data-closing={isOpen ? undefined : ""} className="ui-motion-fade fixed inset-0 z-overlay bg-bg-overlay" />
-      <div
-        {...slot("command-palette")}
-        ref={sheetRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={placeholder}
-        tabIndex={-1}
-        className="ui-motion-drop fixed inset-x-0 top-[12vh] z-overlay mx-auto flex max-h-[min(480px,70vh)] w-[min(640px,calc(100vw-2rem))] flex-col overflow-hidden rounded-surface border border-border-subtle bg-bg-surface text-fg-default shadow-overlay outline-none"
-      >
-        <div className="flex shrink-0 items-center gap-3 border-b border-border-subtle px-4">
-          <Search aria-hidden="true" className="size-4 shrink-0 text-icon-secondary" />
-          <input
-            {...slot("command-palette-input")}
-            autoFocus
-            type="text"
-            role="combobox"
-            aria-label={placeholder}
-            aria-expanded="true"
-            aria-controls={listId}
-            aria-autocomplete="list"
-            aria-activedescendant={activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined}
-            autoComplete="off"
-            spellCheck={false}
-            value={query}
-            placeholder={placeholder}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setActiveValue(undefined);
-              onQueryChange?.(event.target.value);
-            }}
-            onKeyDown={handleKeyDown}
-            className="h-12 min-w-0 flex-1 bg-transparent text-base outline-hidden placeholder:text-fg-subtle"
-          />
-          <Kbd keys="esc" className="hidden sm:inline-flex" />
-        </div>
-        <div ref={listRef} id={listId} role="listbox" aria-label={messages.results} aria-busy={loading || undefined} className="ui-scrollbar min-h-0 flex-1 overflow-y-auto p-2">
-          {visibleGroups.map((group, groupIndex) => {
-            const offset = visibleGroups.slice(0, groupIndex).reduce((sum, previous) => sum + previous.items.length, 0);
-            const labelId = `${listId}-group-${groupIndex}`;
-            return (
-              <div key={group.label ?? groupIndex} role="group" aria-labelledby={group.label ? labelId : undefined}>
-                {group.label && (
-                  <div {...slot("command-palette-label")} id={labelId} className="px-2.5 pt-2 pb-1 text-xs font-medium text-fg-subtle">{group.label}</div>
-                )}
-                {group.items.map((item, itemIndex) => {
-                  const index = offset + itemIndex;
-                  const isActive = index === activeIndex;
-                  return (
-                    <div
-                      key={item.value}
-                      {...slot("command-palette-item", { active: isActive, disabled: item.disabled })}
-                      id={`${listId}-${index}`}
-                      role="option"
-                      aria-selected={isActive}
-                      aria-disabled={item.disabled || undefined}
-                      onMouseMove={() => {
-                        if (!item.disabled && !isActive) setActiveValue(item.value);
-                      }}
-                      onClick={() => run(item)}
-                      className={cn(
-                        "flex items-center gap-3 rounded-control-medium px-2.5 py-2 text-sm",
-                        item.disabled ? "cursor-not-allowed text-fg-disabled" : "cursor-pointer",
-                        isActive && "bg-bg-subtle",
-                      )}
-                    >
-                      {item.icon && (
-                        <span aria-hidden="true" className="flex shrink-0 text-icon-secondary [&_svg]:size-4.5">{item.icon}</span>
-                      )}
-                      <span className="min-w-0 flex-1 truncate">
-                        {item.label}
-                        {item.description && <span className="ml-2 text-xs text-fg-subtle">{item.description}</span>}
-                      </span>
-                      {item.shortcut && <Kbd keys={item.shortcut} size="mini" className="shrink-0" />}
-                    </div>
-                  );
-                })}
-              </div>
-            );
-          })}
-        </div>
-        {items.length === 0 && (
-          <div role="status" className="px-4 pb-8 text-center text-sm text-fg-muted">
-            {loading ? messages.loadingList : emptyMessage === undefined ? messages.noResults : emptyMessage}
+      {backdrop.isMounted && (
+        <div {...slot("command-palette-backdrop")} ref={backdrop.ref} aria-hidden="true" onClick={() => onOpenChange(false)} className="ui-motion-fade fixed inset-0 z-overlay bg-bg-overlay" />
+      )}
+      {isMounted && (
+        <div
+          {...slot("command-palette")}
+          ref={sheetRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={placeholder}
+          tabIndex={-1}
+          className="ui-motion-drop fixed inset-x-0 top-[12vh] z-overlay mx-auto flex max-h-[min(480px,70vh)] w-[min(640px,calc(100vw-2rem))] flex-col overflow-hidden rounded-surface border border-border-subtle bg-bg-surface text-fg-default shadow-overlay outline-none"
+        >
+          <div className="flex shrink-0 items-center gap-3 border-b border-border-subtle px-4">
+            <Search aria-hidden="true" className="size-4 shrink-0 text-icon-secondary" />
+            <input
+              {...slot("command-palette-input")}
+              autoFocus
+              type="text"
+              role="combobox"
+              aria-label={placeholder}
+              aria-expanded="true"
+              aria-controls={listId}
+              aria-autocomplete="list"
+              aria-activedescendant={activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined}
+              autoComplete="off"
+              spellCheck={false}
+              value={query}
+              placeholder={placeholder}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setActiveValue(undefined);
+                onQueryChange?.(event.target.value);
+              }}
+              onKeyDown={handleKeyDown}
+              className="h-12 min-w-0 flex-1 bg-transparent text-base outline-hidden placeholder:text-fg-subtle"
+            />
+            <Kbd keys="esc" className="hidden sm:inline-flex" />
           </div>
-        )}
-      </div>
+          <div ref={listRef} id={listId} role="listbox" aria-label={messages.results} aria-busy={loading || undefined} className="ui-scrollbar min-h-0 flex-1 overflow-y-auto p-2">
+            {visibleGroups.map((group, groupIndex) => {
+              const offset = visibleGroups.slice(0, groupIndex).reduce((sum, previous) => sum + previous.items.length, 0);
+              const labelId = `${listId}-group-${groupIndex}`;
+              return (
+                <div key={group.label ?? groupIndex} role="group" aria-labelledby={group.label ? labelId : undefined}>
+                  {group.label && (
+                    <div {...slot("command-palette-label")} id={labelId} className="px-2.5 pt-2 pb-1 text-xs font-medium text-fg-subtle">{group.label}</div>
+                  )}
+                  {group.items.map((item, itemIndex) => {
+                    const index = offset + itemIndex;
+                    const isActive = index === activeIndex;
+                    return (
+                      <div
+                        key={item.value}
+                        {...slot("command-palette-item", { active: isActive, disabled: item.disabled })}
+                        id={`${listId}-${index}`}
+                        role="option"
+                        aria-selected={isActive}
+                        aria-disabled={item.disabled || undefined}
+                        onMouseMove={() => {
+                          if (!item.disabled && !isActive) setActiveValue(item.value);
+                        }}
+                        onClick={() => run(item)}
+                        className={cn(
+                          "flex items-center gap-3 rounded-control-medium px-2.5 py-2 text-sm",
+                          item.disabled ? "cursor-not-allowed text-fg-disabled" : "cursor-pointer",
+                          isActive && "bg-bg-subtle",
+                        )}
+                      >
+                        {item.icon && (
+                          <span aria-hidden="true" className="flex shrink-0 text-icon-secondary [&_svg]:size-4.5">{item.icon}</span>
+                        )}
+                        <span className="min-w-0 flex-1 truncate">
+                          {item.label}
+                          {item.description && <span className="ml-2 text-xs text-fg-subtle">{item.description}</span>}
+                        </span>
+                        {item.shortcut && <Kbd keys={item.shortcut} size="mini" className="shrink-0" />}
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
+          {items.length === 0 && (
+            <div role="status" className="px-4 pb-8 text-center text-sm text-fg-muted">
+              {loading ? messages.loadingList : emptyMessage === undefined ? messages.noResults : emptyMessage}
+            </div>
+          )}
+        </div>
+      )}
     </Portal>
   );
 }
@@ -232,7 +237,8 @@ function Palette({
  * ```
  */
 export function CommandPalette({ open, onOpenChange, hotkey, ...props }: CommandPaletteProps) {
-  const presence = usePresence(open);
+  const panel = usePresence(open);
+  const backdrop = usePresence(open, { isInert: false });
   useEffect(() => {
     if (!hotkey) return;
     const key = hotkey.slice("mod+".length).toLowerCase();
@@ -247,5 +253,5 @@ export function CommandPalette({ open, onOpenChange, hotkey, ...props }: Command
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [hotkey, open, onOpenChange]);
 
-  return presence.isMounted ? <Palette isOpen={open} presenceRef={presence.ref} onOpenChange={onOpenChange} {...props} /> : null;
+  return panel.isMounted || backdrop.isMounted ? <Palette isOpen={open} panel={panel} backdrop={backdrop} onOpenChange={onOpenChange} {...props} /> : null;
 }

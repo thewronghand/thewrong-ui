@@ -44,8 +44,8 @@ import { CommandPalette } from "@thewrong/ui/command-palette";
 
 | 이름 | 조건 |
 |---|---|
-| `command-palette` |  |
-| `command-palette-backdrop` |  |
+| `command-palette` | `closing` |
+| `command-palette-backdrop` | `closing` |
 | `command-palette-input` |  |
 | `command-palette-label` |  |
 | `command-palette-item` | `active`, `disabled` |

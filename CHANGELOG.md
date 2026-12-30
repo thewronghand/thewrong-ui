@@ -4,21 +4,30 @@
 
 ### 새로 생긴 것
 
+- 테마가 `Modal`, `Drawer`, `BottomSheet`, `ModalSubView`, `CommandPalette`, `AppShell`의 패널과 백드롭에도 `closing`으로 닫는 움직임을 넣을 수 있다. 컴포넌트가 정한 시간보다 길어도 끝까지 보인 뒤에 사라진다. `Popover`와 `ActionToast`의 `closing`도 같은 방식이 됐다.
 - 테마가 쓸 수 있는 값 둘. `Button`과 `IconButton`은 누른 자리를 `--press-x`와 `--press-y`로 적고, `ActionToast`는 닫히는 동안 `closing`이 붙는다. 누른 자리는 테마가 `--motion-track`을 켰을 때만 잰다.
 - 완성된 테마 `dither`. 가지색의 각진 모양이고, 채우는 것과 띄우는 것이 4px 칸으로 켜지고 꺼진다. 버튼을 누르면 손끝에 칸이 모였다가 물결로 번지고, 슬라이더와 진행률의 채움, 스크롤 막대의 끝은 늦게 따라온다. 움직임 줄이기를 켜면 바로 바뀐다. 글꼴은 `pretendard`를 설치하고 `@thewrong/ui/themes/dither-fonts.css`로 불러온다.
 - 이름표 `collapsible`과 `collapsible-content`. `collapsible`에 `expanded` 상태가 있다. `ChatMessageList`에 새로 도착한 `chat-message`에는 도착하는 움직임이 끝날 때까지 `new` 상태가 붙는다.
 
 ### 바뀐 것
 
+- `Modal`, `Popover`, `ActionToast`와 백드롭의 여닫는 움직임을 CSS로 옮겼다. 테마나 앱이 `animation`을 적으면 원래의 움직임을 대신한다. `Popover`는 닫힐 때 0.15초가 아니라 `Menu`처럼 0.1초에 사라지고, `ResponsiveOverlay`가 시트에서 모달로 바뀔 때 모달의 여는 움직임이 돈다. `Popover`, `Toolbar`, `ActionToast`만 쓰면 `motion`을 설치하지 않아도 된다.
 - `jelly`에 빠져 있던 스크롤바를 더했다. 회색 막대 대신 분홍 젤리이고, 스크롤하면 지나온 쪽으로 늘어나며 방울이 떨어지고 멈추면 다시 붙으며 출렁인다. 방울의 양은 `--splash-drops`를 따른다. 스크롤바의 폭이 8px에서 14px로 늘어, 스크롤이 생기는 상자의 안쪽이 그만큼 좁아진다. 움직임은 스크롤 타임라인을 지원하는 브라우저에서만 보이고, Firefox에서는 색만 바뀐다. 낮은 상자, 바로 안쪽이나 바로 옆의 요소가 100개를 넘는 상자(항목이 많은 `Select` 등), 움직임을 줄인 화면에서는 모양만 같다. 앱이 스크롤 영역에 적은 `transition`과 바로 바깥 요소에 적은 `animation`은 그대로 돌고, 그때도 막대는 모양만 같다.
 
 ### 고친 것
 
+- 자리가 없어 반대쪽으로 뒤집혀 열리는 `Menu`, `Select`, `Popover`, `Tooltip`이 처음 쪽의 움직임으로 시작하던 것을 고쳤다. 쪽마다 다른 움직임을 넣은 테마에서 끝에 튀어 보일 수 있었다.
 - 고대비 모드에서 `<html class="ui-scrollbar">`로 켠 페이지 전체의 스크롤 막대가 보이지 않던 것을 고쳤다. 모든 테마가 같다.
 - `paper` 테마의 다크에서 보낸 말풍선, 툴팁, 토스트 안에 넣은 글이 거의 보이지 않던 것을 고쳤다. 밝은 쪽지에 분필색 글이 놓이던 것이 까닭이라, 셋 다 다크에서는 어두운 바탕에 밝은 글자다. 말풍선과 토스트는 노란 분필을 옅게 문지른 자리이고, 툴팁은 짙은 초록에 분홍 분필로 줄을 둘렀다. 라이트의 모양은 그대로다.
 - `jelly`를 짙은 `accent`로 이어받으면 라이트의 보낸 말풍선, 툴팁, 토스트에 넣은 글이 묻히던 것을 고쳤다. 이 셋은 강조색을 그대로 쓰는 대신, 원래의 분홍만큼 밝고 옅게 한 색에 어두운 글자를 쓴다. 밝은 강조색도 선명하면 조금 옅어진다. `accent`를 바꾸지 않은 `jelly`의 모양은 그대로다. 전처럼 강조색 그대로 칠하려면 `tokens`에 `"--color-bg-tooltip": ["var(--color-primary)", "#5c3440"]`을 적는다.
 
 ### 앱에서 바꿀 것
+
+`modal`, `popover`, `action-toast`나 백드롭에 `animation`을 직접 적은 테마와 앱에 해당한다. 전에는 컴포넌트의 옅어지고 커지는 움직임이 함께 돌았고, 이제는 적은 것만 돈다. 함께 돌게 하려면 원래의 이름을 앞에 적는다.
+
+```ts
+popover: { base: { animation: "ui-pop-in 150ms, my-glow 400ms" }, closing: { animation: "ui-pop-out 100ms forwards" } }
+```
 
 `paper`나 `jelly`에서 보낸 말풍선, 툴팁, 토스트의 색을 앱이 직접 바꾼 경우에 해당한다. 바탕과 글자색이 함께 바뀌어, 전에 적은 색과 어긋나면 글이 묻힌다.
 

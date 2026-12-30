@@ -271,6 +271,39 @@ describe("값", () => {
   });
 });
 
+it("여는 움직임은 뒤집혀 놓일 쪽이 정해진 뒤에 한 번만 시작한다", async () => {
+  const page = await open({ theme: "entering" });
+  await page.evaluate(() => {
+    window.seen = [];
+    // 쪽과, 그때 이미 돌고 있는 움직임의 수.
+    const note = (node) => window.seen.push([node.dataset.side, node.getAnimations().length]);
+    new MutationObserver((records) => {
+      for (const { type, target, addedNodes } of records) {
+        if (type === "attributes") note(target);
+        else for (const added of addedNodes) for (const node of [added, ...(added.querySelectorAll?.("[data-side]") ?? [])]) if (node.dataset?.side) note(node);
+      }
+    }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-side"] });
+    document.addEventListener("animationstart", ({ target }) => target.dataset.side && window.seen.push([target.dataset.side, "시작"]));
+  });
+  const openAndRead = async (act, side) => {
+    await act();
+    await expect.poll(() => page.evaluate(() => window.seen.some(([, what]) => what === "시작"))).toBe(true);
+    await page.waitForTimeout(100);
+    const seen = await page.evaluate(() => window.seen.splice(0));
+    expect(seen.filter(([, what]) => what === "시작")).toEqual([[side, "시작"]]);
+    const before = seen.filter(([at]) => at !== side);
+    expect(before.length).toBeGreaterThan(0);
+    expect(before.filter(([, count]) => count !== 0)).toEqual([]);
+  };
+  for (const [name, slot] of [["아래 메뉴", "menu"], ["아래 과일", "select-panel"], ["아래 팝오버", "popover"]]) {
+    await openAndRead(() => page.locator(`button:is([aria-label="${name}"], :text-is("${name}"))`).click(), "top");
+    await page.keyboard.press("Escape");
+    await ui(page, slot).waitFor({ state: "detached" });
+    await page.evaluate(() => window.seen.splice(0));
+  }
+  await openAndRead(() => button(page, "위 끝").hover(), "bottom");
+});
+
 /** 닫히는 신호를 준 바로 다음 화면에서 패널을 읽는다. */
 const closeAndRead = (page, act) =>
   page.evaluate(async (code) => {
@@ -359,7 +392,7 @@ describe("닫히는 움직임", () => {
     await page.keyboard.press("Enter");
     await expect.poll(() => page.evaluate(() => document.activeElement.textContent)).toBe("감");
     await page.waitForTimeout(500);
-    expect(await panel.evaluate((node) => [node.inert, node.hasAttribute("data-closing"), node.getAttribute("role"), node.getAttribute("aria-hidden")])).toEqual([false, false, "listbox", null]);
+    expect(await panel.evaluate((node) => [node.inert, node.hasAttribute("data-closing"), node.hasAttribute("data-placing"), node.getAttribute("role"), node.getAttribute("aria-hidden")])).toEqual([false, false, false, "listbox", null]);
     await page.keyboard.press("Escape");
     await page.evaluate(() => document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "사", bubbles: true })));
     // 닫히는 동안 글자로 찾은 옵션을 비우지 않는다.

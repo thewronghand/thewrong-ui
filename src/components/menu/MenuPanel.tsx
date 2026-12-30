@@ -26,7 +26,7 @@ import { Check, ChevronRight } from "@/components/_shared/icons";
 import { useEffect, useRef, useState, type CSSProperties, type HTMLProps, type ReactNode, type RefCallback } from "react";
 
 import { useEarlyArrowFocus } from "@/components/_shared/use-early-arrow-focus";
-import { sideOf } from "@/components/_shared/side";
+import { sideOf, useUntilPlaced } from "@/components/_shared/side";
 import { slot } from "@/components/_shared/slot";
 import { Splash } from "@/components/_shared/splash";
 import { useGlide } from "@/components/_shared/use-glide";
@@ -116,6 +116,7 @@ export function MenuPanel({
   label,
   isTrapLayer = false,
 }: MenuPanelProps) {
+  const untilPlaced = useUntilPlaced(context);
   const tree = useFloatingTree();
   // 항목을 고르면 여는 쪽이 포커스를 먼저 돌려준다. 패널이 뒤늦게 또 돌려주면 고른 동작이 연 모달에서 포커스를 빼앗는다.
   const [hasChosen, setHasChosen] = useState(false);
@@ -272,6 +273,7 @@ export function MenuPanel({
       >
         <div
           {...slot("menu", { side: sideOf(context.placement) })}
+          {...untilPlaced}
           ref={setPanel}
           style={{ ...floatingStyles, transformOrigin: getOrigin(context.placement) }}
           {...getFloatingProps()}

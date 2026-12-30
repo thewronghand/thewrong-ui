@@ -3,7 +3,9 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type 
 
 import { slot } from "@/components/_shared/slot";
 import { Splash } from "@/components/_shared/splash";
-import { useThemedMotion, type ThemedMotion } from "@/components/_shared/themed-motion";
+import { fadeStyle, useThemedMotion, type ThemedMotion } from "@/components/_shared/themed-motion";
+import { usePresence } from "@/components/_shared/use-presence";
+import { WaitForCss } from "@/components/_shared/wait-for-css";
 import { LoadingCover } from "@/components/loading-overlay/LoadingCover";
 import { ModalFocusTrapContext, useModalSubViews } from "@/components/modal/ModalFocusTrapContext";
 import { useBottomSheetDrag, useFocusTrap, useScrollLock } from "@/hooks";
@@ -72,10 +74,10 @@ export interface OverlayForm {
   headerClassName?: string;
   bodyClassName: string;
   style?: (widthPx?: number) => MotionStyle;
-  /** 닫혀 있을 때의 자리. 여기서 들어오고 여기로 나간다. */
+  /** motion이 옮기는 모양의 닫혀 있을 때 자리. 여기서 들어오고 여기로 나간다. CSS로 움직이는 모양은 `SHOWN`을 적는다. */
   hidden: TargetAndTransition;
-  /** `backdropExit`를 적지 않으면 백드롭은 나타날 때와 같은 시간에 사라진다. */
-  transitions: (motion: ThemedMotion) => Record<"backdrop" | "enter" | "exit", Transition> & { backdropExit?: Transition };
+  /** 백드롭은 CSS `animation`의 시간과 곡선이다. `backdropExit`를 적지 않으면 나타날 때와 같은 시간에 사라진다. */
+  transitions: (motion: ThemedMotion) => Record<"enter" | "exit", Transition> & { backdrop: string; backdropExit?: string };
 }
 
 export interface OverlaySurfaceProps extends OverlayProps {
@@ -86,7 +88,7 @@ export interface OverlaySurfaceProps extends OverlayProps {
 }
 
 /** 열렸을 때의 자리. 모든 모양의 값을 다 적어야, 열린 채로 모양이 바뀔 때 앞 모양의 값이 남지 않는다. */
-const SHOWN = { opacity: 1, scale: 1, x: 0, y: 0 };
+export const SHOWN = { opacity: 1, scale: 1, x: 0, y: 0 };
 
 /** 본문 안쪽 여백의 단계. */
 export const OVERLAY_PADDING = { none: "", small: "p-3", medium: "p-4", large: "p-6" };
@@ -131,6 +133,8 @@ export function OverlaySurface({
   if (loading !== undefined) hasCover.current = true;
   const { context, isTop, hasOpenSubView } = useModalSubViews(open, trapFocus, overlayId);
   const transitions = form.transitions(useThemedMotion());
+  // 닫히는 동안에도 누름을 받아, 연달아 누른 것이 뒤의 화면에 닿지 않게 한다.
+  const backdrop = usePresence(open, { isInert: false });
   const { sheetProps, handleProps } = useBottomSheetDrag({ onDismiss: close, disabled: !dismissible });
 
   // 손잡이로 끌린 거리. 여닫으며 지나는 자리는 끌린 것이 아니므로 한 번 끌기 시작한 뒤에만, 놓고 돌아갈 때까지 따라간다.
@@ -142,11 +146,9 @@ export function OverlaySurface({
     pull.set("0px");
   }, [open, pull]);
 
-  // 퇴장 모션으로 남은 패널이 브라우저의 기본 Tab 순서에 다시 들어가지 않게 한다.
   useLayoutEffect(() => {
     panelRef.current = panel;
-    if (panel) panel.inert = !open;
-  }, [panel, open]);
+  }, [panel]);
 
   useEffect(() => {
     if (!open) return;
@@ -170,94 +172,89 @@ export function OverlaySurface({
   return (
     <ModalFocusTrapContext.Provider value={context}>
       <Portal>
-        <AnimatePresence>
-          {open && (
-            <motion.div
-              key="backdrop"
-              {...form.slots.backdrop}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0, transition: transitions.backdropExit ?? transitions.backdrop }}
-              transition={transitions.backdrop}
-              onClick={() => {
-                // 자신이 top일 때만 닫힌다. ActionToast나 서브뷰가 위에 있으면 그쪽이 백드롭을 받는다.
-                if (dismissible && isTop()) close();
-              }}
-              className="fixed inset-0 z-overlay bg-bg-overlay"
-            />
-          )}
-        </AnimatePresence>
+        {backdrop.isMounted && (
+          <div
+            {...form.slots.backdrop}
+            ref={backdrop.ref}
+            onClick={() => {
+              // 자신이 top일 때만 닫힌다. ActionToast나 서브뷰가 위에 있으면 그쪽이 백드롭을 받는다.
+              if (dismissible && isTop()) close();
+            }}
+            className="ui-motion-fade fixed inset-0 z-overlay bg-bg-overlay"
+            style={fadeStyle(transitions.backdrop, transitions.backdropExit)}
+          />
+        )}
         <Splash {...form.splash} panel={panelRef} isShown={open && panel !== null} className={cn("fixed z-overlay", form.splash.className)} />
-        {/* AnimatePresence의 직접 자식이 motion.div여야 exit이 동작한다. */}
         <AnimatePresence onExitComplete={onExitComplete}>
           {open && (
-            <motion.div
-              key="panel"
-              {...form.slots.root}
-              ref={setPanel}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby={title ? titleId : undefined}
-              aria-describedby={hasOpenSubView ? undefined : describedBy}
-              tabIndex={-1}
-              initial={form.hidden}
-              animate={SHOWN}
-              // 따로 적지 않으면 끌어 내린 자리에서 닫을 때 스프링이 길어진다.
-              exit={{ ...form.hidden, transition: transitions.exit }}
-              transition={transitions.enter}
-              {...(form.handle ? sheetProps : { drag: false as const })}
-              onDragStart={() => {
-                isPulled.current = true;
-              }}
-              onUpdate={({ y }) => {
-                if (isPulled.current) pull.set(`${Math.max(0, Number(y))}px`);
-              }}
-              className={cn("fixed z-overlay flex flex-col overflow-hidden bg-bg-surface text-fg-default outline-none", form.className, className)}
-              style={{ ...form.style?.(widthPx), ...(form.handle && { "--sheet-pull": pull }) }}
-            >
-              {form.handle && (
-                <div
-                  {...handleProps}
-                  className={cn("flex shrink-0 justify-center pt-2 pb-1", handleProps.className, !dismissible && "pointer-events-none opacity-0")}
-                >
-                  <div {...form.handle} className="h-1 w-10 rounded-full bg-bg-handle" />
-                </div>
-              )}
-              {title && (
-                <div {...form.slots.header} className={cn("flex shrink-0 items-center justify-between px-4 py-3", form.headerClassName)}>
-                  <h3 {...form.slots.title} id={titleId} className="text-base font-semibold text-fg-default sm:text-lg">
-                    {title}
-                  </h3>
-                  <button
-                    {...form.slots.close}
-                    type="button"
-                    onClick={close}
-                    disabled={!dismissible}
-                    className={cn("rounded-control-medium p-1 text-fg-muted hover:text-fg-default", !dismissible && "pointer-events-none opacity-0")}
-                    aria-label={messages.close}
+            <WaitForCss key="panel" node={panel}>
+              <motion.div
+                {...form.slots.root}
+                ref={setPanel}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={title ? titleId : undefined}
+                aria-describedby={hasOpenSubView ? undefined : describedBy}
+                tabIndex={-1}
+                initial={form.hidden}
+                animate={SHOWN}
+                // 따로 적지 않으면 끌어 내린 자리에서 닫을 때 스프링이 길어진다.
+                exit={{ ...form.hidden, transition: transitions.exit }}
+                transition={transitions.enter}
+                {...(form.handle ? sheetProps : { drag: false as const })}
+                onDragStart={() => {
+                  isPulled.current = true;
+                }}
+                onUpdate={({ y }) => {
+                  if (isPulled.current) pull.set(`${Math.max(0, Number(y))}px`);
+                }}
+                className={cn("fixed z-overlay flex flex-col overflow-hidden bg-bg-surface text-fg-default outline-none", form.className, className)}
+                style={{ ...form.style?.(widthPx), ...(form.handle && { "--sheet-pull": pull }) }}
+              >
+                {form.handle && (
+                  <div
+                    {...handleProps}
+                    className={cn("flex shrink-0 justify-center pt-2 pb-1", handleProps.className, !dismissible && "pointer-events-none opacity-0")}
                   >
-                    <svg data-icon="x" className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  </button>
+                    <div {...form.handle} className="h-1 w-10 rounded-full bg-bg-handle" />
+                  </div>
+                )}
+                {title && (
+                  <div {...form.slots.header} className={cn("flex shrink-0 items-center justify-between px-4 py-3", form.headerClassName)}>
+                    <h3 {...form.slots.title} id={titleId} className="text-base font-semibold text-fg-default sm:text-lg">
+                      {title}
+                    </h3>
+                    <button
+                      {...form.slots.close}
+                      type="button"
+                      onClick={close}
+                      disabled={!dismissible}
+                      className={cn("rounded-control-medium p-1 text-fg-muted hover:text-fg-default", !dismissible && "pointer-events-none opacity-0")}
+                      aria-label={messages.close}
+                    >
+                      <svg data-icon="x" className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+                )}
+                {/* 서브뷰는 스크롤 영역이 아니라 이 상자를 기준으로 덮는다. */}
+                <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+                  {/*
+                    transform-[translateZ(0)]: 가운데 정렬한 transform 안에서 긴 내용을 자주 다시 그리면 Chrome이 본문을
+                    하얗게 비우는 버그를 막는다. Tailwind v4의 transform-gpu는 단독으로 쓰면 none이 될 수 있어 값을 직접 적는다.
+                    이 안의 position: fixed는 화면이 아니라 이 상자가 기준이다. 떠 있는 것은 Portal로 띄운다.
+                  */}
+                  <div ref={body} {...form.slots.body} className={cn("ui-scrollbar transform-[translateZ(0)] flex-1 overflow-y-auto", form.bodyClassName, bodyClassName)}>
+                    {children}
+                  </div>
+                  {/* 스크롤 영역 밖에 두어 본문이 길어도 스피너가 보이는 영역의 가운데에 놓인다. */}
+                  {hasCover.current && <LoadingCover loading={loading ?? false} message={loadingMessage} content={body} initialFocus={initialFocus} />}
+                  {subView}
                 </div>
-              )}
-              {/* 서브뷰는 스크롤 영역이 아니라 이 상자를 기준으로 덮는다. */}
-              <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
-                {/*
-                  transform-[translateZ(0)]: 가운데 정렬한 transform 안에서 긴 내용을 자주 다시 그리면 Chrome이 본문을
-                  하얗게 비우는 버그를 막는다. Tailwind v4의 transform-gpu는 단독으로 쓰면 none이 될 수 있어 값을 직접 적는다.
-                  이 안의 position: fixed는 화면이 아니라 이 상자가 기준이다. 떠 있는 것은 Portal로 띄운다.
-                */}
-                <div ref={body} {...form.slots.body} className={cn("ui-scrollbar transform-[translateZ(0)] flex-1 overflow-y-auto", form.bodyClassName, bodyClassName)}>
-                  {children}
-                </div>
-                {/* 스크롤 영역 밖에 두어 본문이 길어도 스피너가 보이는 영역의 가운데에 놓인다. */}
-                {hasCover.current && <LoadingCover loading={loading ?? false} message={loadingMessage} content={body} initialFocus={initialFocus} />}
-                {subView}
-              </div>
-              {footer && <div {...form.slots.footer} className="shrink-0">{footer}</div>}
-            </motion.div>
+                {footer && <div {...form.slots.footer} className="shrink-0">{footer}</div>}
+              </motion.div>
+            </WaitForCss>
           )}
         </AnimatePresence>
       </Portal>

@@ -1,6 +1,4 @@
-import { useThemedMotion } from "@/components/_shared/themed-motion";
 import { TriangleAlert, CircleX, Info } from "@/components/_shared/icons";
-import { motion } from "motion/react";
 import {
   useEffect,
   useId,
@@ -198,6 +196,9 @@ const TONE_ICON_CLASSES: Record<ActionToastViewProps["tone"], string> = {
   danger: "text-toast-tone-danger",
 };
 
+/** react-hot-toast는 닫은 뒤에도 요소를 1초 남긴다. 움직임을 줄여 닫는 움직임이 돌지 않으면 바로 감춘다. */
+const LEFT_CLASS = "pointer-events-none motion-reduce:opacity-0";
+
 function defaultIconForTone(
   tone: ActionToastViewProps["tone"],
   sizeClass: string,
@@ -223,7 +224,6 @@ function ActionToastView({
 }: ActionToastViewProps) {
   const messages = useMessages();
   const isMobile = useIsMobile();
-  const { isStill, seconds } = useThemedMotion();
 
   // 모바일에서 사이즈를 한 단계 다운: 텍스트/아이콘/버튼/패딩.
   const iconSizeClass = isMobile ? "h-4 w-4" : "h-4.5 w-4.5";
@@ -396,18 +396,15 @@ function ActionToastView({
       */}
       {backdrop &&
         createPortal(
-          <ThemedPortalContent><motion.div
+          <ThemedPortalContent><div
             {...slot("action-toast-backdrop", { closing: !toastInstance.visible })}
-            initial={isStill ? false : { opacity: 0 }}
-            animate={{ opacity: toastInstance.visible ? 1 : 0 }}
-            transition={{ duration: seconds(0.18) }}
             onClick={() => {
               toast.dismiss(toastInstance.id);
               setActionToastActive(false);
             }}
             className={cn(
-              "fixed inset-0 z-toast-backdrop bg-bg-toast-backdrop",
-              !toastInstance.visible && "pointer-events-none",
+              "ui-motion-fade fixed inset-0 z-toast-backdrop bg-bg-toast-backdrop",
+              !toastInstance.visible && LEFT_CLASS,
             )}
             aria-hidden
           /></ThemedPortalContent>,
@@ -417,21 +414,14 @@ function ActionToastView({
         시트 본체. 전역 Toaster position을 따르므로 fade + scale 위주.
         시트도 visible=false 동안 pointer-events-none.
       */}
-      <motion.div
+      <div
         ref={setSheet}
         {...slot("action-toast", { tone, closing: !toastInstance.visible })}
-        initial={isStill ? false : { opacity: 0, scale: 0.98 }}
-        animate={
-          toastInstance.visible
-            ? { opacity: 1, scale: 1 }
-            : { opacity: 0, scale: 0.98 }
-        }
-        transition={{ duration: seconds(0.22), ease: [0.16, 1, 0.3, 1] }}
         // `dark` 클래스를 시트 자체에 박아, 내부 Input/Textarea/Button 같은 공용 컴포넌트가
         // 호스트 페이지의 라이트/다크 모드와 무관하게 항상 다크 톤으로 렌더되도록 강제.
         className={cn(
-          "dark relative rounded-toast bg-bg-toast text-fg-toast shadow-overlay",
-          toastInstance.visible ? "" : "pointer-events-none",
+          "ui-motion-settle dark relative rounded-toast bg-bg-toast text-fg-toast shadow-overlay",
+          !toastInstance.visible && LEFT_CLASS,
           className,
         )}
         style={{ width: `min(${widthPx}px, calc(100vw - 32px))` }}
@@ -532,7 +522,7 @@ function ActionToastView({
             )}
           </>
         )}
-      </motion.div>
+      </div>
     </>
   );
 }

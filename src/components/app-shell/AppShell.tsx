@@ -82,6 +82,7 @@ export function AppShell({
   }, [isNavOpen, setIsOpen]);
 
   const { isMounted, ref: presenceRef } = usePresence(isNavOpen);
+  const backdrop = usePresence(isNavOpen, { isInert: false });
   const sheetRef = useCallback(
     (node: HTMLDivElement | null) => {
       setSheet(node);
@@ -144,29 +145,33 @@ export function AppShell({
           )}
         </div>
       </div>
-      {isMounted && (
+      {(backdrop.isMounted || isMounted) && (
         <Portal>
-          <div {...slot("app-shell-backdrop")} aria-hidden="true" onClick={() => setIsOpen(false)} data-closing={isNavOpen ? undefined : ""} className="ui-motion-fade fixed inset-0 z-overlay bg-bg-overlay" />
-          <div
-            {...slot("app-shell-navigation")}
-            ref={sheetRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label={navigationLabel}
-            tabIndex={-1}
-            onClick={(event) => {
-              if ((event.target as Element).closest("a[href]")) setIsOpen(false);
-            }}
-            className="ui-motion-slide fixed inset-y-0 left-0 z-overlay flex w-72 max-w-[85vw] flex-col bg-bg-surface text-fg-default shadow-overlay outline-none"
-          >
-            <div className="flex h-14 shrink-0 items-center justify-between border-b border-border-subtle pr-2 pl-4">
-              <span className="font-semibold">{navigationLabel}</span>
-              <IconButton aria-label={messages.close} size="small" onClick={() => setIsOpen(false)}>
-                <X />
-              </IconButton>
+          {backdrop.isMounted && (
+            <div {...slot("app-shell-backdrop")} ref={backdrop.ref} aria-hidden="true" onClick={() => setIsOpen(false)} className="ui-motion-fade fixed inset-0 z-overlay bg-bg-overlay" />
+          )}
+          {isMounted && (
+            <div
+              {...slot("app-shell-navigation")}
+              ref={sheetRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label={navigationLabel}
+              tabIndex={-1}
+              onClick={(event) => {
+                if ((event.target as Element).closest("a[href]")) setIsOpen(false);
+              }}
+              className="ui-motion-slide fixed inset-y-0 left-0 z-overlay flex w-72 max-w-[85vw] flex-col bg-bg-surface text-fg-default shadow-overlay outline-none"
+            >
+              <div className="flex h-14 shrink-0 items-center justify-between border-b border-border-subtle pr-2 pl-4">
+                <span className="font-semibold">{navigationLabel}</span>
+                <IconButton aria-label={messages.close} size="small" onClick={() => setIsOpen(false)}>
+                  <X />
+                </IconButton>
+              </div>
+              <div className="ui-scrollbar min-h-0 flex-1 overflow-y-auto p-3">{sidebar}</div>
             </div>
-            <div className="ui-scrollbar min-h-0 flex-1 overflow-y-auto p-3">{sidebar}</div>
-          </div>
+          )}
         </Portal>
       )}
     </div>

@@ -49,6 +49,10 @@ const fading = defineTheme({
   components: { "select-panel": FADE, tooltip: FADE, progress: { base: LEAVE } },
 });
 
+/** 떠 있는 것이 모두 CSS로 열리는 테마. 기본 테마의 셀렉트와 툴팁은 여는 움직임이 없다. */
+const ENTER = { base: { animation: "ui-fade-in 400ms" } };
+const entering = defineTheme({ name: "entering", components: { menu: ENTER, "select-panel": ENTER, popover: ENTER, tooltip: ENTER } });
+
 /** 소비자의 style이 남는지 본다. */
 const OWN = { "--own": "1", opacity: 0.99 } as CSSProperties;
 const FRUITS = ["사과", "바나나", "포도", "배", "감"].map((label, index) => ({ value: String(index), label }));
@@ -157,7 +161,7 @@ function Sheets() {
 }
 
 const style = document.createElement("style");
-style.textContent = buildThemeCss(moving).css + buildThemeCss(fading).css;
+style.textContent = buildThemeCss(moving).css + buildThemeCss(fading).css + buildThemeCss(entering).css;
 document.head.append(style);
 const theme = new URLSearchParams(location.search).get("theme");
 if (theme) document.documentElement.dataset.theme = theme;

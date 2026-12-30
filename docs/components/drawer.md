@@ -49,8 +49,8 @@ import { Drawer } from "@thewrong/ui/drawer";
 
 | 이름 | 조건 |
 |---|---|
-| `drawer` |  |
-| `drawer-backdrop` |  |
+| `drawer` | `closing` |
+| `drawer-backdrop` | `closing` |
 | `drawer-header` |  |
 | `drawer-title` |  |
 | `drawer-close` |  |
