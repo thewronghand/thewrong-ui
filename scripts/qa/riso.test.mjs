@@ -305,72 +305,73 @@ describe.each(["light", "dark"])("겹쳐 놓이는 것과 갈래 (%s)", (mode) =
     }
   }, { ...PARTS, reducedMotion }));
 
-  /** 커서에 반응하는 것을 빠짐없이 찾아, 그 안의 글과 아이콘마다 커서를 올려 잰다. 자리를 손으로 고르면 고르지 않은 데서 묻힌다. */
-  it.each(["reduce", "no-preference"])("커서를 올린 글과 아이콘이 점에 묻히지 않는다 (움직임: %s)", async (reducedMotion) => {
+  /**
+   * 커서에 반응하는 것을 빠짐없이 찾아, 그 안의 글과 아이콘을 모두 잰다. 자리를 손으로 고르면 고르지 않은 데서 묻힌다.
+   * 하나씩 올려 찍으면 WebKit에서 1분이 넘으므로, `:hover`를 표시로 바꿔 한꺼번에 켜고 커서 둘레의 점을 온 면에 깐다.
+   * 상태를 나타내는 색(초록, 빨강)의 글은 뜻이 있어 올려도 제 색으로 두므로, 여기에 넣지 않는다.
+   */
+  it.each(["reduce", "no-preference"])("커서를 올린 글과 아이콘이 점에 묻히지 않는다 (움직임: %s)", (reducedMotion) => withPage(async (page) => {
+    await page.evaluate(() => { for (const style of document.querySelectorAll("style")) style.textContent = style.textContent.replace(/(?<!\\|\(hover):hover/g, ":is(:hover, [data-lit])"); });
+    await page.addStyleTag({ content: `*, *::before, *::after { transition: none !important; caret-color: transparent !important }
+      [data-lit], [data-dragging] { --riso-lens: 9999px !important }
+      [data-bare] * { -webkit-text-fill-color: transparent !important } [data-bare] svg { visibility: hidden !important }` });
     const [low, seen] = [[], new Set()];
-    let reacting;
-    const check = async (page, where) => {
-      const spots = await page.evaluate((where) => {
+    const check = async (where, mark = "data-lit") => {
+      const spots = await page.evaluate(([where, mark]) => {
         const isReacting = (node) => { const { content, filter } = getComputedStyle(node, "::after"); return content !== "none" && filter.includes("feColorMatrix") && getComputedStyle(node).getPropertyValue("--riso-lens") !== "0px"; };
-        const found = new Map();
-        for (const node of document.querySelector(where).querySelectorAll("[data-ui]")) {
-          if (!isReacting(node) || node.matches(":disabled")) continue;
-          const kind = [...node.attributes].filter(({ name }) => /^data-(?!value|press$)|^aria-(selected|expanded|checked|pressed)$/.test(name)).map(({ name, value }) => `${name.replace("data-", "")}=${value}`).join(" ");
-          for (const leaf of [node, ...node.querySelectorAll("*")]) {
-            const text = [...leaf.childNodes].find((child) => child.nodeType === Node.TEXT_NODE && child.textContent.trim());
-            if (!text && leaf.localName !== "svg") continue;
-            const range = document.createRange();
-            range.selectNodeContents(text ?? leaf);
-            const { x, y, width, height } = (text ? range : leaf).getBoundingClientRect();
-            const top = document.elementFromPoint(x + width / 2, y + height / 2);
-            if (width < 4 || !leaf.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || !top || !node.contains(top)) continue;
-            const { color, fontSize } = getComputedStyle(leaf);
-            // 같은 갈래는 한 번만 잰다.
-            const key = [kind, leaf.closest("[data-ui]").dataset.ui, text ? "글" : "아이콘", color, fontSize].join(" | ");
-            if (found.has(key)) continue;
-            leaf.dataset.leaf = String(found.size);
-            found.set(key, { ui: node.dataset.ui, name: `${where} ${kind} ${text ? text.textContent.trim() : "아이콘"}`, isIcon: !text, x, y, width, height });
-          }
-        }
-        return [...found.values()];
-      }, where);
-      for (const [at, { ui, name, isIcon, x, y, width, height }] of spots.entries()) {
-        await page.mouse.move(x + width / 2, y + height / 2);
-        await page.evaluate(() => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); }));
-        const clip = { x: Math.floor(x), y: Math.floor(y), width: Math.ceil(width) + 1, height: Math.ceil(height) + 1 };
-        const take = async () => PNG.sync.read(await page.screenshot({ clip }));
-        const shot = await take();
-        const color = await page.evaluate((at) => { document.documentElement.setAttribute("data-bare", ""); return getComputedStyle(document.querySelector(`[data-leaf="${at}"]`)).color; }, at);
-        const bare = await take();
-        await page.evaluate(() => document.documentElement.removeAttribute("data-bare"));
-        const value = readWorstContrast(shot, bare, undefined, (await toBytes(page, [color]))[0]);
+        const nodes = [...document.querySelectorAll(where)].filter((node) => isReacting(node) && !node.matches(":disabled"));
+        for (const node of nodes) for (const one of [node, ...node.querySelectorAll('[data-ui="card-title"] :is(a, button)')]) one.setAttribute(mark, "");
+        return nodes.flatMap((node) => [node, ...node.querySelectorAll("*")].flatMap((leaf) => {
+          const text = [...leaf.childNodes].find((child) => child.nodeType === Node.TEXT_NODE && child.textContent.trim());
+          if (!text && leaf.localName !== "svg") return [];
+          const range = document.createRange();
+          range.selectNodeContents(text ?? leaf);
+          const { x, y, width, height } = (text ? range : leaf).getBoundingClientRect();
+          const top = document.elementFromPoint(x + width / 2, y + height / 2);
+          if (width < 4 || !leaf.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || !top || !node.contains(top)) return [];
+          const kind = [...node.attributes].filter(({ name }) => /^data-(ui|variant|appearance|color|selected|pressed|current|outside|between)$/.test(name)).map(({ value }) => value || "고름").join(" ");
+          return [{ ui: node.dataset.ui, name: `${node.closest("[data-hovered]")?.dataset.hovered ?? ""} ${kind} ${text ? text.textContent.trim() : "아이콘"}`, isIcon: !text, color: getComputedStyle(leaf).color, box: { x, y, width, height } }];
+        }));
+      }, [where, mark]);
+      // 떠 있는 것은 그 자리만 찍는다.
+      const [left, top] = ["x", "y"].map((side) => Math.max(0, Math.floor(Math.min(...spots.map(({ box }) => box[side]))) - 2));
+      const [right, bottom] = [["x", "width"], ["y", "height"]].map(([side, size]) => Math.ceil(Math.max(...spots.map(({ box }) => box[side] + box[size]))) + 2);
+      const take = async () => PNG.sync.read(await page.screenshot({ clip: { x: left, y: top, width: right - left, height: bottom - top } }));
+      const shot = await take();
+      await page.evaluate(() => document.documentElement.setAttribute("data-bare", ""));
+      const bare = await take();
+      await page.evaluate((mark) => { document.documentElement.removeAttribute("data-bare"); for (const node of document.querySelectorAll(`[${mark}]`)) node.removeAttribute(mark); }, mark);
+      const inks = await toBytes(page, spots.map(({ color }) => color));
+      for (const [at, { ui, name, isIcon, box }] of spots.entries()) {
+        const value = readWorstContrast(shot, bare, { ...box, x: box.x - left, y: box.y - top }, inks[at]);
         seen.add(ui);
         if (value < (isIcon ? 3 : 3.6)) low.push([name, Number(value.toFixed(2))]);
       }
-      await page.evaluate(() => { for (const node of document.querySelectorAll("[data-leaf]")) delete node.dataset.leaf; });
+      return spots.length;
     };
-    const checkPanels = async (page) => {
-      await check(page, '[data-hovered="달력"]');
-      for (const [name, panel] of [["기간", '[data-ui="picker-panel"]'], ["차림", '[data-ui="menu"]'], ["과일", '[role="listbox"]'], ["도시", '[role="listbox"]'], ["종류", '[role="listbox"]'], ["명령", '[data-ui="command-palette"]'], ["더하기", '[data-ui="speed-dial"]']]) {
-        await (["과일", "도시", "종류"].includes(name) ? page.getByRole("combobox", { name }) : button(page, name)).click();
-        if (name === "도시") await page.keyboard.press("ArrowDown");
-        await page.locator(panel).first().waitFor();
-        await expect.poll(() => isDone(page.locator(panel).first())).toBe(true);
-        await check(page, panel);
-        await page.keyboard.press("Escape");
-        await page.mouse.move(1090, 1690);
-        if (name !== "더하기") await page.locator(panel).first().waitFor({ state: "detached" });
-      }
-      reacting = await page.evaluate(() => [...document.querySelector('style[data-of="riso"]').textContent.matchAll(/([^{}]*)\{[^{}]*circle at var\(--pointer-x[^{}]*--riso-dye/g)].flatMap(([, selector]) => [...selector.matchAll(/data-ui="([^"]+)"/g)].map(([, name]) => name)));
-    };
-    await Promise.all([(page) => check(page, '[data-hovered="화면"]'), (page) => check(page, '[data-hovered="말풍선"]'), checkPanels].map((run) => withPage(async (page) => {
-      await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; caret-color: transparent !important } [data-bare] * { -webkit-text-fill-color: transparent !important } [data-bare] svg { visibility: hidden !important }" });
-      await run(page);
-    }, { query: `hover=1&mode=${mode}`, reducedMotion, viewport: { width: 1100, height: 1700 } })));
+    expect(await check("[data-hovered] [data-ui]")).toBeGreaterThan(150);
+    expect(await check('[data-ui="file-input"]', "data-dragging")).toBe(6);
+    for (const [name, panel] of [["기간", '[data-ui="picker-panel"]'], ["차림", '[data-ui="menu"]'], ["과일", '[role="listbox"]'], ["도시", '[role="listbox"]'], ["종류", '[role="listbox"]'], ["명령", '[data-ui="command-palette"]'], ["더하기", '[data-ui="speed-dial"]']]) {
+      await (["과일", "도시", "종류"].includes(name) ? page.getByRole("combobox", { name }) : button(page, name)).click();
+      if (name === "도시") await page.keyboard.press("ArrowDown");
+      await page.locator(panel).first().waitFor();
+      await expect.poll(() => isDone(page.locator(panel).first())).toBe(true);
+      await check(`${panel} [data-ui]`);
+      await page.keyboard.press("Escape");
+      if (name !== "더하기") await page.locator(panel).first().waitFor({ state: "detached" });
+    }
+    const reacting = await page.evaluate(() => [...document.querySelector('style[data-of="riso"]').textContent.matchAll(/([^{}]*)\{[^{}]*circle at var\(--pointer-x[^{}]*--riso-dye/g)].flatMap(([, selector]) => [...selector.matchAll(/data-ui="([^"]+)"/g)].map(([, name]) => name)));
     expect(reacting.length).toBeGreaterThan(20);
     expect(reacting.filter((name) => !seen.has(name)), "재지 못한 것").toEqual([]);
     expect(low).toEqual([]);
-  }, 60000);
+  }, { query: `hover=1&mode=${mode}`, reducedMotion, viewport: { width: 1100, height: 1800 } }), 40000);
+
+  it("좁은 줄에 늘어놓은 칩이 찌그러지지 않고 줄이 스크롤된다", () => withPage(async (page) => {
+    const [row, chips] = await part(page, "좁은 줄").evaluate((node) => [[node.scrollWidth, node.clientWidth], [...node.querySelectorAll('[data-ui="chip"]')].map((chip) => [chip.scrollWidth, chip.clientWidth])]);
+    expect(row[0]).toBeGreaterThan(row[1] + 100);
+    expect(chips.length).toBe(7);
+    for (const [needed, given] of chips) expect(needed).toBeLessThanOrEqual(given + 2);
+  }, { query: `hover=1&mode=${mode}` }));
 
   it("끈 하나 고르기에서는 고른 칸도 꺼져 보인다", () => withPage(async (page) => {
     const picked = async (name) => face(await shoot(page, part(page, name).locator('[data-ui="segmented-control-option"]').first(), -4));

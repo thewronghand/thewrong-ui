@@ -110,10 +110,9 @@ describe("떠 있는 것", () => {
     const isStill = () => slot(page, ui).evaluate((node) => node.getAnimations().every(({ playState, timeline }) => playState === "finished" || timeline !== document.timeline));
     await openFloat(page, name);
     await slot(page, ui).waitFor();
-    // 나타난 것을 알아챈 때에는 아직 첫 장면을 적지 않았을 수 있다. 다 열린 뒤에 그동안 적힌 것을 읽는다.
-    await expect.poll(() => page.evaluate(() => window.masks.length)).toBeGreaterThan(0);
+    // 나타난 것을 알아챈 때에는 아직 움직임이 시작되지 않았을 수 있다. 그동안 적힌 것에서 찾는다.
+    await expect.poll(() => page.evaluate(() => window.masks), "열리는 동안").toContain(true);
     await expect.poll(isStill).toBe(true);
-    expect(await page.evaluate(() => window.masks), "열리는 동안").toContain(true);
     await expect.poll(() => slot(page, ui).evaluate((node) => { const style = getComputedStyle(node); return [style.maskImage, style.opacity]; })).toEqual(["none", "1"]);
 
     await page.evaluate(() => { window.masks = []; });
@@ -151,24 +150,24 @@ describe("떠 있는 것", () => {
     }
   }, { query: `extend=${extend}${/명령|메뉴/.test(name) ? "&shell=1" : ""}`, viewport: { width: 700, height: 900 } }));
 
+  /** 여는 움직임을 처음부터 세워 둔다. 시작한 것을 보고 세우면 바쁜 기계에서는 그 사이에 끝난다. */
+  const holdAttach = async (page, ui) => {
+    await page.addStyleTag({ content: `[data-ui="${ui}"] { animation-play-state: paused !important }` });
+    await page.evaluate((selector) => { window.findAttach = () => document.querySelector(selector)?.getAnimations().find(({ animationName }) => animationName === "dither-attach"); }, `[data-ui="${ui}"]`);
+  };
+  const seekAttach = (page, progress) => expect.poll(() => page.evaluate((progress) => {
+    const wipe = window.findAttach();
+    if (wipe) wipe.currentTime = wipe.effect.getComputedTiming().duration * progress;
+    return Boolean(wipe);
+  }, progress)).toBe(true);
   it.each(["bottom", "top", "left", "right"])("다 켜지기 직전에 그림자까지 모두 켜져 있다: %s", (side) => withPage(async (page) => {
-    // 바쁜 기계에서는 찾는 사이에 다 켜지므로 시작할 때 세운다.
-    await page.evaluate(() => {
-      addEventListener("animationstart", ({ target, animationName }) => {
-        if (target.matches('[data-ui="popover"]') && animationName === "dither-attach") target.getAnimations().find((one) => one.animationName === animationName).pause();
-      });
-    });
+    await holdAttach(page, "popover");
     await openFloat(page, "팝오버");
     const popover = slot(page, "popover");
     await popover.waitFor();
-    await expect.poll(() => popover.evaluate((node) => node.getAnimations().some((one) => one.animationName === "dither-attach" && one.playState === "paused"))).toBe(true);
-    const box = await popover.evaluate((node, side) => {
-      node.dataset.side = side;
-      const wipe = node.getAnimations().find(({ animationName }) => animationName === "dither-attach");
-      wipe.currentTime = wipe.effect.getComputedTiming().duration * 0.99;
-      const { x, y, width, height } = node.getBoundingClientRect();
-      return { x, y, width, height };
-    }, side);
+    await popover.evaluate((node, side) => { node.dataset.side = side; }, side);
+    await seekAttach(page, 0.99);
+    const box = await popover.evaluate((node) => { const { x, y, width, height } = node.getBoundingClientRect(); return { x, y, width, height }; });
     const shot = () => shootClip(page, { ...box, width: box.width + SHADE, height: box.height + SHADE });
     const isCut = () => popover.evaluate((node) => getComputedStyle(node).maskImage !== "none");
     expect(await isCut()).toBe(true);
@@ -181,19 +180,11 @@ describe("떠 있는 것", () => {
   it.each([["메뉴", "menu", (page) => button(page, "메뉴")], ["선택칸", "select-panel", (page) => page.getByRole("combobox", { name: "과일" })]])("자리가 없어 위로 뒤집혀 열려도 버튼 쪽부터 켜지고 남는 칸이 없다: %s", (name, ui, find) => withPage(async (page) => {
     const opener = find(page);
     await opener.evaluate((node) => { Object.assign(node.style, { position: "fixed", bottom: "8px", left: "200px", zIndex: 1 }); });
-    await page.evaluate((selector) => {
-      addEventListener("animationstart", ({ target, animationName }) => {
-        if (!target.matches(selector) || animationName !== "dither-attach") return;
-        window.wipe = target.getAnimations().find((one) => one.animationName === animationName);
-        window.wipe.pause();
-      });
-    }, `[data-ui="${ui}"]`);
+    await holdAttach(page, ui);
     await opener.click();
     const panel = slot(page, ui);
     await expect.poll(() => panel.getAttribute("data-side")).toBe("top");
-    await page.waitForFunction(() => window.wipe);
-    await page.waitForTimeout(100);
-    const at = async (progress) => { await page.evaluate((progress) => { window.wipe.currentTime = window.wipe.effect.getComputedTiming().duration * progress; }, progress); return shootFace(page, panel); };
+    const at = async (progress) => { await seekAttach(page, progress); return shootFace(page, panel); };
     const [part, before, after] = [await at(0.2), await at(0.99), await at(1)];
     const half = (image, from) => { const strip = new PNG({ width: image.width, height: Math.floor(image.height / 2) }); PNG.bitblt(image, strip, 0, from, strip.width, strip.height, 0, 0); return strip; };
     const middle = Math.floor(after.height / 2);

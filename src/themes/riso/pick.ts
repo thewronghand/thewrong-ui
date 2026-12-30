@@ -51,7 +51,7 @@ ${RADIO}:theme::after { ${OVER} background: var(--riso-pink); translate: 18px 0;
 ${PICKED_RADIO} ${RADIO}:theme::before, ${PICKED_RADIO} ${RADIO}:theme::after { translate: 0 0; transition: translate ${t(460)} ${SPRING}; }
 
 /* ── 칩과 토글 버튼 ── 고르면 파랑과 분홍 판이 양옆에서 와서 겹친다. */
-${PICK}:theme { ${HOLD} overflow: hidden; border: 1.5px solid var(--riso-line); background: none; color: var(--riso-text); transition: --riso-near ${t(240)} ease-out, color ${t(120)}, border-color ${t(160)}; }
+${PICK}:theme { ${HOLD} overflow: clip; border: 1.5px solid var(--riso-line); background: none; color: var(--riso-text); transition: --riso-near ${t(240)} ease-out, color ${t(120)}, border-color ${t(160)}; }
 ${PICK}:theme::before { ${PLATE} inset: -1.5px; --riso-left: 0; ${MEETING} transition: --riso-left ${t(220)} ease-in; }
 /* 상태의 색이 있는 칩은 두 판이 모두 그 색이다. */
 ${["success", "warning", "error"].map((color) => `${ui("chip")}[data-selectable][data-color="${color}"]:not([data-disabled]):theme { ${["blue", "pink", "over"].map((name) => `--riso-${name}: var(--color-${color});`).join(" ")} --riso-on-over: var(--color-fg-on-${color}); --riso-blend: normal; }`).join("\n")}

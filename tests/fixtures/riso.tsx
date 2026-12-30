@@ -174,6 +174,7 @@ const HOVERED = (
 );
 const Hovered = () => (
   <div style={{ display: "grid", gap: 20, padding: 24, justifyItems: "start" }}>
+    <div data-part="좁은 줄" className="flex gap-2 overflow-x-auto" style={{ width: 340 }}>{["전체 보기", "가방", "신발", "모자와 장갑", "여름옷", "겨울옷", "새로 온 것"].map((label) => <Chip key={label} selected={label === "가방"} onSelectedChange={nothing}>{label}</Chip>)}</div>
     <div data-hovered="화면">{HOVERED}</div>
     <ChatMessage side="sent"><div data-hovered="말풍선">{HOVERED}</div></ChatMessage>
     <div data-hovered="달력" style={{ width: 300 }}><DatePickerBody initialValue="2026-10-15" onApply={nothing} onClose={nothing} /></div>
