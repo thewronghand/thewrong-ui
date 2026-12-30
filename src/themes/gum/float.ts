@@ -6,7 +6,7 @@ export const FLOAT = `
 [data-ui="modal"]:theme { left: round(50%, 1px); top: round(50%, 1px); transform: translate(round(-50%, 1px), round(-50%, 1px)) !important; }
 @media (prefers-reduced-motion: no-preference) {
 ${ui("menu", "select-panel", "popover", "suggestion-panel", "picker-panel", "search-box-panel")}:theme { animation: gum-up ${time(150)} ${EASE}; }
-${ui("menu", "select-panel", "popover")}[data-closing]:theme { animation: gum-down ${time(100)} ${EASE} forwards; }
+${ui("menu", "select-panel", "popover", "picker-panel")}[data-closing]:theme { animation: gum-down ${time(100)} ${EASE} forwards; }
 [data-ui="tooltip"]:theme { animation: gum-tip ${time(120)} ${EASE}; }
 [data-ui="tooltip"][data-closing]:theme { animation: gum-tip-out ${time(100)} ${EASE} forwards; }
 ${ui("modal", "command-palette")}:theme { animation: gum-dialog-open ${time(200)} ${EASE}; }

@@ -26,11 +26,15 @@ ${ui("button", "icon-button", "toggle-button", "tabs-tab", "accordion-trigger", 
 [data-ui="list"][data-divided] > [data-ui="list-item"]:last-child:theme { border-bottom-width: 0; }
 [data-ui="accordion-item"]:last-child:theme { border-bottom-width: 0; }
 
-@media (hover: hover) { [data-ui="picker-day"]:not([data-disabled]):hover:theme > [data-ui="picker-day-marker"]:not([data-selected]) { border-color: ${INK}; background: ${SURFACE}; } }
-[data-ui="picker-day"][data-current]:not([data-selected]):theme > [data-ui="picker-day-marker"] { border: 1px dashed ${INK}; }
+@media (hover: hover) { [data-ui="picker-day"]:not([data-disabled]):hover:theme > [data-ui="picker-day-marker"]:not([data-selected]) { border-color: ${INK}; background: ${SURFACE}; }
+[data-ui="picker-month"]:not([data-disabled]):hover:theme > [data-ui="picker-month-marker"]:not([data-selected]) { border-color: ${INK}; } }
+${ui("picker-day", "picker-month")}[data-current]:not([data-selected]):theme > ${ui("picker-day-marker", "picker-month-marker")} { border: 1px dashed ${INK}; }
 /* 기간의 띠. 앞뒤 달은 흐린 글자가 읽히게 옅다. */
 [data-ui="picker-day-band"]:theme { background: ${mix(PRIMARY, 32, SURFACE)}; }
 [data-outside] > [data-ui="picker-day-band"]:theme { background: ${mix(PRIMARY, 18, SURFACE)}; }
+[data-ui="picker-month"][data-between]:not([data-disabled]):theme { --color-bg-muted: ${mix(PRIMARY, 32, SURFACE)}; }
+/* 고를 수 없는 달에는 선을 두르지 않는다. */
+[data-ui="picker-month"][data-disabled]:theme > [data-ui="picker-month-marker"] { border-color: transparent; }
 
 /* 컴포넌트는 1.5px 선에 맞춰 겹친다. 1px 선끼리는 1px만 겹쳐야 칸막이의 굵기가 같다. */
 [data-ui="button-group"][data-attached][data-orientation="horizontal"]:theme > :not(:first-child) { margin-left: -1px; }
@@ -57,9 +61,7 @@ input:disabled + [data-ui="table-checkbox"]:theme > * { color: var(--color-fg-di
 
 /* 고대비에서는 투명한 선이 드러나, 고르거나 가리키지 않은 것에도 상자가 생긴다. */
 @media (forced-colors: active) {
-${ui("picker-month", "picker-navigation", "pagination-button")}:theme, [data-ui="picker-day"]:not([data-current]) > [data-ui="picker-day-marker"]:theme, [data-ui="list"]:not([data-divided]) > [data-ui="list-item"]:theme { border-width: 0; }
-[data-ui="picker-month"][data-current]:theme { border: ${LINE}; border-style: dashed; }
-[data-ui="picker-month"][data-between]:not([data-selected]):theme { border: 2px solid Highlight; }
+${ui("picker-navigation", "pagination-button")}:theme, ${ui("picker-day", "picker-month")}:not([data-current]) > ${ui("picker-day-marker", "picker-month-marker")}:theme, [data-ui="list"]:not([data-divided]) > [data-ui="list-item"]:theme { border-width: 0; }
 [data-ui="tabs-tab"]:theme { border-radius: 0; }
 }
 /* 고대비에서는 바탕과 그림자가 지워져 아무것도 남지 않으므로 기본 그림을 쓴다. */
