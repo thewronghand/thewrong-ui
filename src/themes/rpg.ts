@@ -413,5 +413,9 @@ export const rpg = defineTheme({
     "code-diff-lines": { base: PIXEL_TEXT },
   },
   // 고대비에서 비활성인 채 고른 것을 알리는 굵은 선이 2px 테두리에 겹쳐 묻히므로 안쪽으로 한 겹 더 긋는다.
-  css: `@media (forced-colors: active) { [data-ui="toggle-button"][data-pressed][data-pressed]:disabled:theme { outline-offset: -4px !important; } }`,
+  // Firefox는 고대비에서 그라데이션을 그리지 않아 날짜 라벨 뒤로 테두리가 비친다. 색으로 채운다.
+  css: `@media (forced-colors: active) {
+[data-ui="toggle-button"][data-pressed][data-pressed]:disabled:theme { outline-offset: -4px !important; }
+[data-ui="date-input-label"][data-ui]:theme { background: Canvas; }
+}`,
 });

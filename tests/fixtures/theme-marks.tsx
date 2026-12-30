@@ -76,5 +76,7 @@ createRoot(document.getElementById("root")!).render(
     {Object.entries(FOCUSED).map(([name, children]) => place(name, children))}
     {place("줄 번호", NUMBERED)}
     {Object.entries(CROSSED).map(([name, children]) => place(name, children))}
+    {/* 탭으로 페이지 밖에 나갔다가 돌아오지 못하는 엔진이 있어 뒤에 하나를 더 둔다. */}
+    <button type="button">끝</button>
   </div>,
 );

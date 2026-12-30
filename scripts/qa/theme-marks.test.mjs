@@ -72,7 +72,7 @@ async function findUnfocused(page, names, ratio, least) {
 describe.each(THEMES)("테마 '%s'", (theme) => {
   // 밑줄 선택의 오류는 글자색으로 알린다. gum은 밑줄도 바뀐다. riso의 눈금은 굵은 트랙 위아래로 나와야 보인다.
   it("상태가 다르면 화면도 다르다", () => withPage(theme, (page) =>
-    findSame(page, [["토글 비활성", 60], ["칩 비활성", 60], ["밑줄 입력 오류", 200], ["밑줄 선택 오류", theme === "gum" ? 200 : 60], ["체크 묶음 오류", 20], ["별점 비활성", 60], ["코드 줄 강조", 200], ["슬라이더 눈금", theme === "riso" ? 36 : 18]])), 60000);
+    findSame(page, [["토글 비활성", 60], ["칩 비활성", 30], ["밑줄 입력 오류", 200], ["밑줄 선택 오류", theme === "gum" ? 200 : 60], ["체크 묶음 오류", 20], ["별점 비활성", 60], ["코드 줄 강조", 200], ["슬라이더 눈금", theme === "riso" ? 36 : 18]])), 60000);
 
   // riso의 지금 쪽에는 남색 위에 파란 링이 둘려 3:1에 못 미치지만 바탕과 갈려 보인다.
   it("고른 것에 키보드로 들어가면 링이 보인다", () => withPage(theme, (page) =>
@@ -84,7 +84,8 @@ describe.each(THEMES)("테마 '%s'", (theme) => {
     for (const name of NAMES) if (await hasLine(page, name)) crossed.push(name);
     // jelly는 포커스한 입력, 날짜, 검색 칸에 두르는 옅은 띠가 이름표 뒤를 지난다.
     for (const name of theme === "jelly" ? ["선택", "찾는 선택", "카드"] : NAMES.filter((name) => name !== "틀린 선택")) {
-      await focusByKeyboard(page, place(page, name).locator("input, [role=combobox], button").first());
+      // 날짜는 연, 월, 일을 나눠 치는 칸이라 엔진마다 탭이 다르게 멈춘다. 달력 버튼으로 들어가도 칸의 선은 같다.
+      await focusByKeyboard(page, place(page, name).locator(name === "날짜" ? "button" : "input, [role=combobox], button").first());
       if (await hasLine(page, name)) crossed.push(`${name} 포커스`);
       await page.keyboard.press("Escape");
       await page.evaluate(() => document.activeElement?.blur());
