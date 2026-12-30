@@ -86,6 +86,30 @@ it.each([["filled", "button"], ["outlined", "button"], ["big", "button"], ["icon
   }
 }));
 
+it.each(["filled", "big"])("뜨는 도중에 눌러도 %s 버튼과 원래 자리의 끝 사이에 빈틈이 없다", (name) => withPage(async (page) => {
+  // 짧은 틈이라 여섯 배로 늘려 장면마다 본다.
+  await page.evaluate(() => document.documentElement.style.setProperty("--motion-scale", "6", "important"));
+  const button = inCase(page, name, "button");
+  await button.evaluate((node) => {
+    window.gaps = [];
+    const look = () => {
+      const cover = getComputedStyle(node, "::after");
+      if (node.matches(":active") && cover.content !== "none") window.gaps.push(new DOMMatrix(getComputedStyle(node).transform).m41 - parseFloat(cover.right) - 1);
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await button.hover();
+  await page.waitForTimeout(350);
+  await page.mouse.down();
+  await page.waitForTimeout(450);
+  await page.mouse.up();
+  const gaps = await page.evaluate(() => window.gaps);
+  expect(gaps.length).toBeGreaterThan(5);
+  // 장면 하나쯤 늦게 시작한 만큼은 봐준다. 어긋나면 0.7px을 넘는다.
+  expect(Math.min(...gaps)).toBeGreaterThan(-0.5);
+}));
+
 describe("손잡이는 커서가 닿은 것만 뜬다", () => {
   /** 손잡이의 계산된 모양은 읽을 수 없어 사진으로 본다. `at`은 손잡이의 가운데다. */
   async function openThumbs(page, name, selector, values) {
@@ -150,6 +174,7 @@ it("가린 번호의 눈 버튼은 칸을 덮지 않고, 칩의 고르는 버튼
 it("이어 붙인 버튼의 칸막이는 굵기가 모두 같다", () => withPage(async (page) => {
   for (const [name, isTall] of [["horizontal", false], ["vertical", true]]) {
     const { x, y, width, height } = await page.locator(`[data-case="${name}"] [data-ui="button-group"]`).boundingBox();
+    // 버튼의 폭은 정수로 둔다. Firefox는 둥근 선을 픽셀 사이에 걸친 채 그려, 겹친 두 선이 옆 픽셀까지 짙어진다.
     // 글자를 피해 가장자리 가까이를 지나는 한 줄. 검은 자리마다 이어진 픽셀을 센다.
     const shot = await shootClip(page, isTall ? { x: Math.round(x) + 8, y: Math.round(y) - 2, width: 1, height: Math.round(height) + 4 } : { x: Math.round(x) - 2, y: Math.round(y) + 8, width: Math.round(width) + 4, height: 1 });
     const line = Array.from({ length: shot.width * shot.height }, (_, index) => (contrast(pixel(shot, index), [255, 255, 255]) > 3 ? "#" : "."));

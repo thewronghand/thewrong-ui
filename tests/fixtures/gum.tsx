@@ -84,7 +84,7 @@ const Labels = () => (
     <Case name="날짜"><DateInput label="받는 날" value="2026-12-29" onValueChange={nothing} /></Case>
     <Case name="검색"><SearchBox fields={[{ type: "text", key: "word", label: "검색어 적기" }]} values={{ word: "가방" }} onSearch={nothing} /></Case>
     <Case name="지우는 칩"><Chip onSelectedChange={nothing} onRemove={nothing}>가방</Chip></Case>
-    {(["horizontal", "vertical"] as const).map((orientation) => <Case key={orientation} name={orientation}><ButtonGroup orientation={orientation} aria-label={orientation}>{["일", "주", "월"].map((name) => <Button key={name} appearance="outlined">{name}</Button>)}</ButtonGroup></Case>)}
+    {(["horizontal", "vertical"] as const).map((orientation) => <Case key={orientation} name={orientation}><ButtonGroup orientation={orientation} aria-label={orientation}>{["일", "주", "월"].map((name) => <Button key={name} appearance="outlined" style={{ width: 80 }}>{name}</Button>)}</ButtonGroup></Case>)}
     <Case name="번호"><div style={{ width: 400 }}><SegmentedCodeInput aria-label="번호" length={6} masked value="123" onValueChange={nothing} /></div></Case>
   </main>
 );

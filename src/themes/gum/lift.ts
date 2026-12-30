@@ -17,7 +17,8 @@ const HELD = `:is([data-ui="file-input"][data-dragging]:not([data-disabled]), [d
  * 버튼이 떠나온 자리. 여기까지 버튼으로 두어야 오른쪽 아래 끝에서 커서를 놓쳐 떨거나, 누르다 클릭을 잃지 않는다. 1px은 선의 두께다.
  * 버튼과 같은 시간, 같은 곡선으로 움직여 늘 원래 자리의 끝까지만 덮는다. 모자라면 짧은 클릭을 잃고, 넘치면 스크롤바가 생긴다.
  */
-const span = (inset: string) => `inset: ${inset}; @starting-style { inset: -1px; }`;
+/** 시작 값이 누른 때의 값과 같으면 CSS가 되돌아가는 전환으로 보아 이쪽만 시간을 줄인다. 뜨는 도중에 누르면 버튼보다 먼저 줄어 빈틈이 생기므로 조금 다르게 둔다. */
+const span = (inset: string) => `inset: ${inset}; @starting-style { inset: -1.01px; }`;
 const reach = (inset: string, press = "") => `content: ""; position: absolute; z-index: -1; ${transition(["inset"])} ${press} ${span(inset)}`;
 /** 칩은 안쪽 버튼이 눌리므로 버튼의 넓이를 칩에서 잰다. */
 const back = (state: string) => `${ALONE}${state}:theme::after, ${CHIP}${state}:theme > button[aria-pressed]::after`;
