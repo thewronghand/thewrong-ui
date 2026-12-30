@@ -298,8 +298,8 @@ describe("값", () => {
     await button(page, "메뉴").click();
     await expect.poll(() => ui(page, "menu").getAttribute("data-side")).toBe("bottom");
     await page.keyboard.press("Escape");
-    for (const [name, slot] of [["아래 메뉴", "menu"], ["아래 과일", "select-panel"], ["아래 팝오버", "popover"]]) {
-      await page.locator(`button:is([aria-label="${name}"], :text-is("${name}"))`).click();
+    for (const [name, slot, show] of LOWS) {
+      await show(page);
       await expect.poll(() => ui(page, slot).getAttribute("data-side"), name).toBe("top");
       if (slot !== "popover") await page.keyboard.press("Escape");
     }
@@ -312,6 +312,17 @@ describe("값", () => {
     await popover.waitFor({ state: "detached" });
   });
 });
+
+/** 화면의 아래 끝에 있어 위로 뒤집혀 열리는 것들. 이름, 패널, 여는 동작. */
+const LOWS = [
+  ["아래 메뉴", "menu"],
+  ["아래 과일", "select-panel"],
+  ["아래 날짜", "picker-panel"],
+  ["아래 도시", "suggestion-panel", (page) => page.getByRole("combobox", { name: "아래 도시" }).press("ArrowDown")],
+  ["아래 종류", "search-box-panel", (page) => page.locator('[data-ui="search-box-field"]').click()],
+  // 닫히는 것까지 보는 테스트가 있어 마지막에 연다.
+  ["아래 팝오버", "popover"],
+].map(([name, slot, show = (page) => page.locator(`button:is([aria-label="${name}"], :text-is("${name}"))`).click()]) => [name, slot, show]);
 
 it("여는 움직임은 뒤집혀 놓일 쪽이 정해진 뒤에 한 번만 시작한다", async () => {
   const page = await open({ theme: "entering" });
@@ -337,8 +348,8 @@ it("여는 움직임은 뒤집혀 놓일 쪽이 정해진 뒤에 한 번만 시�
     expect(before.length).toBeGreaterThan(0);
     expect(before.filter(([, count]) => count !== 0)).toEqual([]);
   };
-  for (const [name, slot] of [["아래 메뉴", "menu"], ["아래 과일", "select-panel"], ["아래 팝오버", "popover"]]) {
-    await openAndRead(() => page.locator(`button:is([aria-label="${name}"], :text-is("${name}"))`).click(), "top");
+  for (const [, slot, show] of LOWS) {
+    await openAndRead(() => show(page), "top");
     await page.keyboard.press("Escape");
     await ui(page, slot).waitFor({ state: "detached" });
     await page.evaluate(() => window.seen.splice(0));

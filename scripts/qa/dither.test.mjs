@@ -176,7 +176,7 @@ describe("떠 있는 것", () => {
     expect(countChanged(before, await shot(), isSeen)).toBe(0);
   }));
 
-  it.each([["메뉴", "menu", (page) => button(page, "메뉴")], ["선택칸", "select-panel", (page) => page.getByRole("combobox", { name: "과일" })]])("자리가 없어 위로 뒤집혀 열려도 버튼 쪽부터 켜지고 남는 칸이 없다: %s", (name, ui, find) => withPage(async (page) => {
+  it.each([["메뉴", "menu", (page) => button(page, "메뉴")], ["선택칸", "select-panel", (page) => page.getByRole("combobox", { name: "과일" })], ["날짜 창", "picker-panel", (page) => button(page, "날짜")]])("자리가 없어 위로 뒤집혀 열려도 버튼 쪽부터 켜지고 남는 칸이 없다: %s", (name, ui, find) => withPage(async (page) => {
     const opener = find(page);
     await opener.evaluate((node) => { Object.assign(node.style, { position: "fixed", bottom: "8px", left: "200px", zIndex: 1 }); });
     await holdAnimation(page, `[data-ui="${ui}"]`, ["dither-attach"]);
@@ -251,7 +251,7 @@ describe("떠 있는 것", () => {
     "기간의 띠": [async (page) => {
       await button(page, "기간").click();
       for (const day of ["14", "18"]) await slot(page, "picker-day").getByText(day, { exact: true }).first().click();
-    }, '[data-ui="picker-day"]:not(:has([data-selected])) > span[aria-hidden]:not([data-ui])'],
+    }, '[data-ui="picker-day"]:not(:has([data-selected])) > [data-ui="picker-day-band"]'],
   };
   const fadingQuery = (name) => (/물음표|명령|스피드/.test(name) ? "shell=1" : /차트|맨 아래|로딩/.test(name) ? "long=1" : "");
   it.each(["스피드 다이얼", "차트 도움말", "맨 아래로"])("%s: 다 켜지기 직전에 그림자까지 모두 켜져 있다", (name) => withPage(async (page) => {
@@ -282,7 +282,7 @@ describe("떠 있는 것", () => {
     const [show, selector] = FADING[name];
     await page.waitForTimeout(900);
     // 첫 장면은 맞고 다음 장면부터 통째로 보인 적이 있다. 느리게 돌려 몇 장면 흐르게 두고 찍는다.
-    await holdAnimation(page, selector, ["dither-fade", "dither-arrive", "dither-spread"], { at: 0.35, speed: 0.02 });
+    await holdAnimation(page, selector, ["dither-fade", "dither-spread"], { at: 0.35, speed: 0.02 });
     await show(page);
     await page.waitForFunction(() => window.held);
     const target = page.locator(selector).first();
@@ -346,29 +346,20 @@ it("쓰는 동안 새로 들어온 태그와 메시지만 제자리에서 칸으
   expect(await page.locator('[data-ui="tag-input"] > [data-ui="chip"]').last().evaluate((node) => getComputedStyle(node).maskImage)).toBe("none");
 }));
 
-it("상자가 그려진 뒤 언제 들어와도 한 번 다 보인 것은 다시 잘리지 않는다", () => withPage(async (page) => {
-  const seen = await page.evaluate(async () => {
-    const box = document.createElement("div");
-    box.dataset.ui = "tag-input";
-    const add = (name) => { const chip = document.createElement("span"); chip.dataset.ui = "chip"; chip.textContent = name; box.append(chip); };
-    document.querySelector("[data-ready]").append(box);
-    const start = performance.now();
-    const waiting = [0, 350, 450, 550, 650, 900];
-    const frames = Object.fromEntries(waiting.map((at) => [at, []]));
-    const late = {};
-    while (performance.now() - start < 1600) {
-      while (performance.now() - start >= waiting[0]) { late[waiting[0]] = performance.now() - start - waiting[0]; add(waiting.shift()); }
-      await new Promise(requestAnimationFrame);
-      for (const chip of box.children) {
-        const { maskImage, maskSize } = getComputedStyle(chip);
-        frames[chip.textContent].push(maskImage !== "none" && !maskSize.endsWith("100% 100%") && !maskSize.endsWith("calc(100%) 100%"));
-      }
-    }
-    // 장면이 밀려 늦게 들어온 것은 경계를 넘었을 수 있어 뺀다.
-    return Object.entries(frames).filter(([at]) => late[at] < 50 || Number(at) > 700).map(([at, cuts]) => [Number(at), cuts.some(Boolean), cuts.some((isCut, index) => isCut && cuts[index - 1] === false)]);
-  });
-  expect(seen.length).toBeGreaterThan(1);
-  expect(seen).toEqual(seen.map(([at]) => [at, at > 700, false]));
+it("그려지자마자 더한 태그도 켜지고, 다 켜진 태그는 숨겼다 다시 보여도 켜지지 않는다", () => withPage(async (page) => {
+  const box = slot(page, "tag-input");
+  const chips = box.locator('[data-ui="chip"]');
+  await page.evaluate(() => { window.faded = []; addEventListener("animationstart", ({ target, animationName }) => { if (animationName === "dither-fade" && target.dataset.ui === "chip") window.faded.push(target.textContent); }); });
+  for (const name of ["협재", "애월"]) {
+    await page.getByRole("textbox", { name: "태그" }).fill(name);
+    await page.keyboard.press("Enter");
+  }
+  await expect.poll(() => page.evaluate(() => window.faded)).toEqual(["협재", "애월"]);
+  await expect.poll(() => box.locator("[data-new]").count()).toBe(0);
+  await box.evaluate(async (node) => { node.style.display = "none"; await new Promise(requestAnimationFrame); node.style.display = ""; });
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => window.faded)).toEqual(["협재", "애월"]);
+  expect(await chips.evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).maskImage))).toEqual(["none", "none", "none"]);
 }));
 
 it("한꺼번에 온 메시지도, 잇달아 온 메시지도 모두 칸으로 켜지고 도중에 끊기지 않는다", () => withPage(async (page) => {

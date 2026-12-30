@@ -9,6 +9,9 @@
 - 완성된 테마 `riso`. 파랑과 분홍 잉크로 찍은 리소그래프 인쇄물 모양이다. 커서 둘레에 망점이 돋고, 누르면 그 자리에서 번져 두 잉크가 겹친 보라가 된다. 고르는 것과 알림, 말풍선에서는 두 색이 따로 와서 겹치고, 떠 있는 창에는 망점 그림자가 진다. 움직임 줄이기를 켜면 끝난 모양만 보인다. 망점은 Chrome, Edge, Firefox와 27.3부터의 Safari에서 보이고, 그보다 낮은 Safari에서는 점 없이 같은 색과 모양이다. 글꼴은 `pretendard`를 설치하고 `@thewrong/ui/themes/riso-fonts.css`로 불러온다.
 - 커서를 따르는 테마를 만들 수 있다. 테마가 `--motion-track`과 `--track-pointer`를 켠 요소에는 커서의 자리가 `--pointer-x`와 `--pointer-y`로, 누른 자리가 `--press-x`와 `--press-y`로 적히고, 누를 때마다 `press` 상태가 `a`와 `b`로 번갈아 바뀐다. 켜지 않은 테마에서는 아무것도 적지 않는다.
 - 이름표 `collapsible`, `collapsible-content`, `speed-dial-label`. `collapsible`에 `expanded` 상태가 있다. `ChatMessageList`에 새로 도착한 `chat-message`에는 도착하는 움직임이 끝날 때까지 `new` 상태가 붙는다.
+- 쓰는 동안 `TagInput`에 더한 `chip`과 `FileInput`에 고른 `file-input-item`에도 `new` 상태가 붙는다. 처음부터 있던 것에는 붙지 않는다.
+- 이름표 `stepper-connector`(단계를 잇는 선)와 `picker-day-band`(기간의 띠). 테마가 자식의 순서로 찾지 않아도 된다.
+- `picker-panel`, `suggestion-panel`, `search-box-panel`이 `Menu`처럼 실제로 뜬 쪽을 `side`로 알린다.
 
 ### 바뀐 것
 
@@ -17,6 +20,10 @@
 
 ### 고친 것
 
+- 자리가 없어 위나 옆으로 열리는 날짜 창과 `SearchBox`의 선택 목록, 위로 열리는 추천 목록이 `jelly`와 `dither`에서 늘 위에서부터 열리던 것을 고쳤다. 이제 연 칸에 붙은 쪽에서 열린다. 추천 목록은 다른 테마에서도 같다.
+- `FileInput`에 처음 고른 파일만 나타나는 움직임 없이 뜨던 것을 고쳤다. 둘째 파일부터와 같다.
+- `jelly`와 `dither`에서 화면이 뜨고 0.7초 안에 더한 태그, 파일, 메시지가 움직임 없이 뜨던 것을 고쳤다.
+- `riso`의 `Tooltip`과 `InfoTooltip`이 닫힐 때 바로 사라지던 것을 고쳤다. 토스트처럼 두 판이 짧게 갈라지며 사라진다.
 - 자리가 없어 반대쪽으로 뒤집혀 열리는 `Menu`, `Select`, `Popover`, `Tooltip`이 처음 쪽의 움직임으로 시작하던 것을 고쳤다. 쪽마다 다른 움직임을 넣은 테마에서 끝에 튀어 보일 수 있었다.
 - 고대비 모드에서 `<html class="ui-scrollbar">`로 켠 페이지 전체의 스크롤 막대가 보이지 않던 것을 고쳤다. 모든 테마가 같다.
 - `paper` 테마의 다크에서 보낸 말풍선, 툴팁, 토스트 안에 넣은 글이 거의 보이지 않던 것을 고쳤다. 밝은 쪽지에 분필색 글이 놓이던 것이 까닭이라, 셋 다 다크에서는 어두운 바탕에 밝은 글자다. 말풍선과 토스트는 노란 분필을 옅게 문지른 자리이고, 툴팁은 짙은 초록에 분홍 분필로 줄을 둘렀다. 라이트의 모양은 그대로다.

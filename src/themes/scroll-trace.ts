@@ -78,6 +78,14 @@ export function scrollTrace(theme: string, { axes, mostChildren, lag }: Options)
       ...["scroll", "trail", "page"].flatMap((name) => each((axis) => `${name}-${axis}`)).map((name) => [name, false] as const),
     ].map(([name, inherits]) => `@property --${theme}-${name} { syntax: "<number>"; inherits: ${inherits}; initial-value: 0; }`).join("\n"),
     keyframes: namesOf([...HANDED, "page"]).map((name) => `@keyframes ${name} { to { --${name}: 1; } }`).join("\n"),
+    /** 페이지 전체의 막대가 멈춘 모양. `scrollbar-color`가 있으면 브라우저가 막대를 직접 그리므로 끄고 다시 적는다. 다른 모양으로 그리는 테마는 쓰지 않는다. */
+    page: `
+  ${body} { scrollbar-color: auto; }
+  ${body}::-webkit-scrollbar { width: var(--scrollbar-size); height: var(--scrollbar-size); }
+  ${body}::-webkit-scrollbar-track { background: var(--scrollbar-track, transparent); }
+  ${body}::-webkit-scrollbar-corner { background: transparent; }
+  ${body}::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb, var(--color-icon-secondary)); }
+  ${body}::-webkit-scrollbar-thumb:horizontal { min-width: 24px; }`,
     /** 테마가 고른 브라우저(`@supports`) 안에 적는다. */
     rules: `
   /* 앱의 요소에 거는 전환과 애니메이션은 가장 낮은 레이어(Tailwind의 \`theme\`)에 둔다. 레이어 밖에 두면 순위가 0이어도 앱이 레이어에 적은 것을 이긴다. 앱이나 컴포넌트가 제 움직임을 적은 요소에서는 그것이 이겨 막대가 멈춰 있고, 컴포넌트의 것은 레이어 밖에서 함께 적는다. */

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type RefObject } from "react";
 
+import { markNew } from "@/components/_shared/mark-new";
 import { motionScale } from "@/components/_shared/motion-scale";
 
 const DURATION_MS = 180;
@@ -9,7 +10,7 @@ const MAX_ITEMS = 200;
 
 /**
  * 목록에 항목이 더해지면 커지며 나타나고, 빠지면 나머지가 자리를 채우며 미끄러진다.
- * 처음 그릴 때는 움직이지 않는다. `ref`는 항목들의 바로 위 요소에 붙인다.
+ * 처음 그릴 때는 움직이지 않는다. 더해진 항목에는 움직임이 끝날 때까지 `data-new`를 붙인다. `ref`는 항목들의 바로 위 요소에 붙인다.
  */
 export function useListMotion(ref: RefObject<HTMLElement | null>) {
   const positionsRef = useRef<Map<Element, { left: number; top: number }> | null>(null);
@@ -18,19 +19,25 @@ export function useListMotion(ref: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
     const container = ref.current;
     if (!container) {
-      positionsRef.current = null;
+      // 항목이 하나도 없어 목록을 그리지 않은 것이다. 처음 더한 항목도 새로 온 것이다.
+      positionsRef.current = new Map();
       return;
     }
-    const children = Array.from(container.children) as HTMLElement[];
+    // 폼에 담는 숨은 입력은 항목이 아니다.
+    const children = Array.from(container.querySelectorAll<HTMLElement>(":scope > :not([type=hidden])"));
     if (children.length > MAX_ITEMS) return;
     const previous = positionsRef.current;
     const next = new Map(children.map((child) => [child as Element, { left: child.offsetLeft, top: child.offsetTop }]));
     positionsRef.current = next;
     // 개수도 구성도 그대로면 폭이 바뀐 것이라 따라 움직이지 않는다.
     if (!previous || (previous.size === next.size && children.every((child) => previous.has(child)))) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const duration = DURATION_MS * motionScale(container);
-    if (duration === 0) return;
+    const arrived = children.filter((child) => !previous.has(child));
+    const isStill = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const duration = isStill ? 0 : DURATION_MS * motionScale(container);
+    if (duration === 0) {
+      markNew(arrived);
+      return;
+    }
 
     for (const [child, position] of next) {
       const before = previous.get(child);
@@ -43,5 +50,6 @@ export function useListMotion(ref: RefObject<HTMLElement | null>) {
         );
       }
     }
+    markNew(arrived);
   });
 }

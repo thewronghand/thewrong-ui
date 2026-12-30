@@ -241,6 +241,7 @@ export function Stepper({
             )}
             {index < steps.length - 1 && (
               <span
+                {...slot("stepper-connector", { orientation, status })}
                 className={cn(
                   "absolute bg-border-subtle",
                   orientation === "horizontal"

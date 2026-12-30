@@ -12,6 +12,7 @@ const PRESSABLE = `:is([data-ui="side-nav-item"], [data-ui="tree-view-item"], [d
 const PRESSED = `:is(${ui("side-nav-item", "tree-view-item")}:not([data-disabled]):active, [data-ui="list-item"]:has(> :is(a, button):active))`;
 const TILES = `:is(${ui("pagination-button", "picker-navigation")}:enabled, ${ui("picker-day", "picker-month")}:not([data-disabled]))`;
 const DAY = `[data-ui="picker-day"]`;
+const DAY_BAND = `[data-ui="picker-day-band"]`;
 const MONTH_CELL = `[role="gridcell"][aria-selected="true"]:has(> [data-ui="picker-month"]:theme)`;
 const BAND = tint(PRIMARY, 34, SURFACE);
 
@@ -47,13 +48,13 @@ ${ROWS}:theme { scale: calc(1 + 0.008 * var(--jelly-wobble)) calc(1 - 0.12 * var
 :is([data-ui="stepper-marker"], [data-ui="picker-day-marker"]):theme { --jelly-soft: 0.24; }
 
 /* 지나온 길은 분홍으로 잇는다. */
-[data-ui="stepper-step"][data-status="completed"]:theme > span[aria-hidden]:last-child { background: ${PRIMARY}; }
+${ui("stepper-connector")}[data-status="completed"]:theme { background: ${PRIMARY}; }
 
 /* 기간은 띠와 양 끝이 한 덩어리가 되게 같은 높이로 잇고, 줄이 바뀌는 자리에서 둥글린다. */
-${DAY}:theme > span[aria-hidden]:not([data-ui]) { background: ${BAND}; }
-[role="gridcell"]:first-child > ${DAY}:theme > span[aria-hidden]:not([data-ui]) { border-start-start-radius: 12px; border-end-start-radius: 12px; }
-[role="gridcell"]:last-child > ${DAY}:theme > span[aria-hidden]:not([data-ui]) { border-start-end-radius: 12px; border-end-end-radius: 12px; }
-${DAY}[data-outside]:theme > span[aria-hidden]:not([data-ui]) { background: ${tint(PRIMARY, 16, SURFACE)}; }
+${DAY_BAND}:theme { background: ${BAND}; }
+[role="gridcell"]:first-child ${DAY_BAND}:theme { border-start-start-radius: 12px; border-end-start-radius: 12px; }
+[role="gridcell"]:last-child ${DAY_BAND}:theme { border-start-end-radius: 12px; border-end-end-radius: 12px; }
+${DAY}[data-outside] > ${DAY_BAND}:theme { background: ${tint(PRIMARY, 16, SURFACE)}; }
 @media (hover: hover) { ${DAY}[data-between]:not([data-disabled]):hover:theme > [data-ui="picker-day-marker"] { background: ${tint(PRIMARY, 60, SURFACE)}; } }
 /* 달은 칸 사이가 떨어져 있어, 칸이 사이를 메우고 이어지지 않는 쪽만 둥글린다. */
 ${MONTH_CELL} { background: ${BAND}; border-radius: 13px; }
@@ -87,9 +88,11 @@ ${LANDINGS}:is([data-status="current"], [data-current]):theme::after { --jelly-t
 [data-ui="stepper-marker"]:theme::after { z-index: -1; ${flecks(STEP_DROPS, { travel: "var(--jelly-b)", x: "50%" })} }
 [data-ui="carousel-indicator"]:theme::after { --jelly-tint: ${LINE}; ${flecks(DOT_DROPS, { travel: "var(--jelly-b)", x: "50%" })} }
 
-/* 찾아서 여는 목록도 메뉴처럼 자라 나온다. */
+/* 찾아서 여는 목록도 메뉴처럼, 붙어 있는 쪽에서 자라 나온다. */
 ${ui("suggestion-panel")}:theme { transform-origin: 50% 0; animation: ${TIMES.popY}, ui-fade-in 90ms ease-out; }
 ${ui("search-box-panel", "picker-panel")}:theme { transform-origin: 50% 0; animation: ${TIMES.unfold}, ui-fade-in 90ms ease-out; animation-composition: add, replace; }
-${ui("suggestion-panel")}[data-closing]:theme { animation: ${LEAVING}; }
+${ui("suggestion-panel", "search-box-panel", "picker-panel")}[data-side="top"]:theme { transform-origin: 50% 100%; }
+${ui("search-box-panel", "picker-panel")}[data-side="right"]:theme { transform-origin: 0 50%; }
+${ui("search-box-panel", "picker-panel")}[data-side="left"]:theme { transform-origin: 100% 50%; }
 ${ui("command-palette")}:theme { transform-origin: 50% 0; ${alsoWatch(TIMES.popY, "ui-fade-in 90ms ease-out")} }
 ${ui("command-palette")}[data-closing]:theme { ${alsoWatch(LEAVING)} }`;

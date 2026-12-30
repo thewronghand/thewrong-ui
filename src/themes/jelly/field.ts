@@ -7,7 +7,7 @@ import { eased, SPRING, TIMES } from "./motion";
 const BOXES = `:is(${ui("input", "textarea", "autocomplete", "tag-input", "date-input", "time-input", "number-input", "search-box-field", "chat-composer")}:not([data-variant="line"]), [data-ui="segmented-code-input-cell"][data-variant="box"])`;
 const FOCUSED = ":is(:focus-within, [data-active])";
 const CELL = `[data-ui="segmented-code-input-cell"]`;
-const TAG = `[data-ui="tag-input"]:theme [data-ui="chip"]`;
+const TAG = `[data-ui="chip"]`;
 const FILE = `[data-ui="file-input"]`;
 const FILE_ROW = `[data-ui="file-input-item"]`;
 
@@ -32,25 +32,12 @@ ${BOXES}${FOCUSED}:theme { --jelly-focus: 1; }
 ${CELL}:theme { --jelly-pop: 0; --jelly-wobble: calc(sin(var(--jelly-pop) * 17) * pow(1 - var(--jelly-pop), 2)); scale: calc(1 - 0.16 * var(--jelly-wobble)) calc(1 + 0.12 * var(--jelly-wobble)); }
 ${CELL}:not(:empty):theme { --jelly-pop: 1; }`;
 
-/** 상자가 그려지고 0.7초가 지난 뒤에 더해진 것만 움직인다. 처음부터 있던 것은 이미 끝난 움직임으로 시작한다. style()을 모르는 브라우저에서는 아무것도 움직이지 않는다. */
-export function arriving(items: readonly [selector: string, animation: string][]) {
-  return `${items.map(([selector, animation]) => `${selector} { animation: ${animation}; animation-delay: -700ms; }`).join("\n")}
-@container style(--jelly-live: 1) {
-${items.map(([selector]) => `${selector} { animation-delay: 0s; }`).join("\n")}
-}`;
-}
-export const LIVE_ANIMATION = "jelly-live 1ms 700ms both";
-export const LIVE = `animation: ${LIVE_ANIMATION};`;
-
-export const FIELD_KEYFRAMES = "@keyframes jelly-live { from { --jelly-live: 0; } to { --jelly-live: 1; } }";
-
 export const FIELD_MOTION = `
 ${BOXES}:theme { transition: --jelly-focus 160ms ease-out, border-color 160ms, background-color 160ms; }
 ${BOXES}${FOCUSED}:theme { transition: --jelly-focus ${SPRING}, border-color 160ms, background-color 160ms; }
 ${CELL}:theme { transition: --jelly-pop 0s, --jelly-focus 160ms ease-out, border-color 160ms; }
 ${CELL}:not(:empty):theme { transition: --jelly-pop 700ms linear, --jelly-focus 160ms ease-out, border-color 160ms; }
 
-:is([data-ui="tag-input"]:theme, div:has(> ${FILE}:theme)) { ${LIVE} }
 /* 파일을 끌어 오면 자리가 부풀고, 놓으면 새로 생긴 줄이 부풀며 끝에서 튄다. */
 ${FILE}:theme { transition: scale ${SPRING}, border-color 160ms, background-color 160ms; }
 ${FILE}[data-dragging]:theme { scale: 1.025 1.05; }
@@ -58,4 +45,7 @@ ${FILE}:theme > svg { transition: translate ${SPRING}, scale ${SPRING}; }
 ${FILE}[data-dragging]:theme > svg { scale: 1.25; }
 ${FILE_ROW}:theme { position: relative; }
 ${FILE_ROW}:theme::after { --jelly-pop: 0; --jelly-b: calc(${eased("var(--jelly-pop)")}); ${flecks(FILE_DROPS, { travel: "var(--jelly-b)", x: "100% - 30px" })} }
-${arriving([[TAG, TIMES.puff], [`${FILE_ROW}:theme`, TIMES.row], [`${FILE_ROW}:theme::after`, "jelly-pop 640ms linear"]])}`;
+/* 새로 들어온 것은 컴포넌트가 \`new\`로 알린다. */
+${TAG}[data-new]:theme { animation: ${TIMES.puff}; }
+${FILE_ROW}[data-new]:theme { animation: ${TIMES.row}; }
+${FILE_ROW}[data-new]:theme::after { animation: jelly-pop 640ms linear; }`;

@@ -431,9 +431,10 @@ const FLOATS = [
   ["토스트", "toast", (page) => button(page, "토스트 닫기").click()],
   ["액션 토스트", "action-toast", escape],
   ["툴팁", "tooltip", (page) => page.mouse.move(1090, 1290)],
+  ["물음표 도움말", "info-tooltip-content", (page) => page.mouse.move(1090, 1290)],
 ];
 const openFloat = async (page, name, ui) => {
-  await (name === "툴팁" ? button(page, name).hover() : button(page, name).click());
+  await (name === "툴팁" ? button(page, name).hover() : name === "물음표 도움말" ? slot(page, "info-tooltip").hover() : button(page, name).click());
   await slot(page, ui).waitFor();
 };
 
@@ -478,7 +479,7 @@ describe("떠 있는 것", () => {
     expect(length, `${gone}ms 만에 지워짐`).toBeLessThanOrEqual(gone + 1);
   }, { query: `extend=${extend}` }));
 
-  it.each([["토스트"], ["액션 토스트"]])("%s: 두 판이 갈라지며 사라진다", (name) => withPage(async (page) => {
+  it.each([["토스트", 20], ["액션 토스트", 20], ["툴팁", 8], ["물음표 도움말", 8]])("%s: 두 판이 갈라지며 사라진다", (name, least) => withPage(async (page) => {
     const [, ui, close] = FLOATS.find(([one]) => one === name);
     await openFloat(page, name, ui);
     await page.waitForTimeout(700);
@@ -491,7 +492,7 @@ describe("떠 있는 것", () => {
     expect(await page.evaluate(() => window.apart)).toBeLessThan(1);
     await close(page);
     await slot(page, ui).waitFor({ state: "detached" });
-    expect(await page.evaluate(() => window.apart)).toBeGreaterThan(20);
+    expect(await page.evaluate(() => window.apart)).toBeGreaterThan(least);
   }));
 });
 

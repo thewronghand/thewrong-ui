@@ -1,7 +1,6 @@
 import { GRAY, LINE, tint } from "./colors";
-import { arriving, LIVE_ANIMATION } from "./field";
 import { edge, flecks, ui, type Fleck } from "./drops";
-import { alsoWatch, eased, FLY, PRESS, SPRING, TIMES } from "./motion";
+import { eased, FLY, PRESS, SPRING, TIMES } from "./motion";
 
 /** 펼치고 나타나고 기다리는 것과, 나머지 누르는 것: 아코디언, 대화, 라이트박스, 스피너, 스피드 다이얼, 복사, 카드. */
 
@@ -41,10 +40,7 @@ const TIP_DROPS: Fleck[] = [
   [-14, -9, 3, -13, 2.2, true],
 ];
 const BUBBLE = `[data-ui="chat-bubble"]:not([data-plain])`;
-const BUBBLES = `[data-ui="chat-message"]:theme ${BUBBLE}`;
 const LATEST = `[data-ui="chat-message"]:theme:last-child ${BUBBLE}`;
-/** 마지막이 아닌 말풍선. */
-const EARLIER = `[data-ui="chat-message"]:theme:not(:last-child) ${BUBBLE}`;
 
 /** 버튼 안의 것은 이름이 따로 없어 아이콘 이름으로 찾는다. */
 const SPINNER = `:is([data-ui="spinner"]:theme, [data-ui="button"]:theme svg[data-icon="loader"])`;
@@ -88,12 +84,9 @@ export const REVEAL_MOTION = `
 [data-ui="accordion-trigger"]:theme > svg:last-child { transition: rotate ${SPRING}; }
 
 /* 새로 도착한 말풍선만 말한 쪽 아래 모서리에서 부풀어 나온다. */
-[data-ui="chat-message-list"]:theme { ${alsoWatch(LIVE_ANIMATION)} }
 [data-ui="chat-bubble"]:theme { position: relative; isolation: isolate; transform-origin: 0 100%; }
 [data-ui="chat-bubble"][data-side="sent"]:theme { transform-origin: 100% 100%; }
-/* 움직임은 모든 말풍선에 걸어 두어야, 마지막 것을 지웠을 때 앞의 것이 다시 나오지 않는다. 위에 불러온 이전 대화는 다 나온 채로 둔다. */
-${arriving([[BUBBLES, `${TIMES.puff}, jelly-pop 680ms linear`]])}
-${EARLIER} { animation-delay: -700ms; }
+[data-ui="chat-message"][data-new]:theme ${BUBBLE} { animation: ${TIMES.puff}, jelly-pop 680ms linear; }
 /* 방울은 마지막 말풍선에만 그리고 글자 뒤로 지나간다. 보낸 말풍선의 색은 툴팁과 같다. */
 ${LATEST} { --jelly-pop: 0; }
 ${LATEST}::after { z-index: -1; --jelly-b: calc(${eased("var(--jelly-pop)")}); --jelly-tint: ${tint(LINE, 34, GRAY)}; ${flecks(BUBBLE_DROPS, { travel: "var(--jelly-b)", x: "100% - 12px", y: "10px" })} }

@@ -48,7 +48,7 @@ const NUMBERS = {
   s: 0, s2: 0, osc: 0, e1: 0, e2: 0, slosh: 1, from: 0, place: 0, w1: 0, w2: 0,
   spill: 1, right: 0, left: 0, "fall-1": 0, "fall-2": 0, "fall-3": 0,
   grip: 0, swell: 0, time: 0, on: 0, bulge: 0,
-  focus: 0, live: 0, show: 0,
+  focus: 0, show: 0,
 };
 const LENGTHS = ["la", "lb", "ra", "rb", "late"];
 export const PROPERTIES = [

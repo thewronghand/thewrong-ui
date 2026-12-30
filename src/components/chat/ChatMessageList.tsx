@@ -1,6 +1,7 @@
 import { ArrowDown } from "@/components/_shared/icons";
 import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
+import { markNew } from "@/components/_shared/mark-new";
 import { motionScale, motionSteps, runSteps } from "@/components/_shared/motion-scale";
 import { slot } from "@/components/_shared/slot";
 import { TypingDots } from "@/components/typing-dots";
@@ -99,14 +100,9 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
       const arrived: Element[] = [];
       for (let message = previous.nextElementSibling; message; message = message.nextElementSibling) {
         arrived.push(message);
-        message.setAttribute("data-new", "");
         if (!isStill) message.animate?.([{ opacity: 0, translate: "0 12px" }, { opacity: 1, translate: "0 0" }], { duration, easing: "ease-out" });
       }
-      // 떼지 않으면 숨겼다 다시 보일 때 테마의 움직임이 또 돈다. 앱이 건 끝나지 않는 움직임은 기다리지 않는다.
-      for (const message of arrived) {
-        const running = (message.getAnimations?.() ?? []).filter((animation) => Number.isFinite(animation.effect?.getComputedTiming().endTime));
-        void Promise.allSettled(running.map((animation) => animation.finished)).then(() => message.removeAttribute("data-new"));
-      }
+      markNew(arrived);
     });
 
     return (

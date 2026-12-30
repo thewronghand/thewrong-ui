@@ -46,7 +46,7 @@ import { SearchBox, parseSearchValues, parseMultiSelectValue, parseDateRangeValu
 | `search-box` |  |
 | `search-box-chip` |  |
 | `search-box-field` | `active` |
-| `search-box-panel` |  |
+| `search-box-panel` | `side:top \| right \| bottom \| left` |
 | `search-box-option` | `selected` |
 
 ## 함수와 값

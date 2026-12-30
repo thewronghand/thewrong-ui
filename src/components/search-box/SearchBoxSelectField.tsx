@@ -14,6 +14,7 @@ import { FloatingPortal } from "@/components/_shared/floating-portal";
 import { Check, ChevronDown } from "@/components/_shared/icons";
 import { useState } from "react";
 
+import { sideOf, useUntilPlaced } from "@/components/_shared/side";
 import { slot } from "@/components/_shared/slot";
 import type { SelectOption } from "@/components/select";
 import { cn } from "@/lib/utils";
@@ -71,6 +72,7 @@ export function SearchBoxSelectField({
     ],
   });
 
+  const untilPlaced = useUntilPlaced(context);
   const click = useClick(context);
   const dismiss = useDismiss(context);
   const role = useRole(context, { role: "listbox" });
@@ -132,7 +134,8 @@ export function SearchBoxSelectField({
       {isOpen && (
         <FloatingPortal>
           <div
-            {...slot("search-box-panel")}
+            {...slot("search-box-panel", { side: sideOf(context.placement) })}
+            {...untilPlaced}
             ref={refs.setFloating}
             style={floatingStyles}
             {...getFloatingProps()}

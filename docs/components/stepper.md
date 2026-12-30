@@ -56,6 +56,7 @@ import { Stepper, StepperContent, useStepper } from "@thewrong/ui/stepper";
 | `stepper` | `orientation:horizontal \| vertical` |
 | `stepper-step` | `orientation:horizontal \| vertical`, `status:completed \| current \| pending \| skipped \| skipped-pending` |
 | `stepper-marker` | `status:completed \| current \| pending \| skipped \| skipped-pending` |
+| `stepper-connector` | `orientation:horizontal \| vertical`, `status:completed \| current \| pending \| skipped \| skipped-pending` |
 
 ## 함수와 값
 

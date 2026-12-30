@@ -66,7 +66,7 @@ export const SLOTS = {
   "app-shell-backdrop": { of: "app-shell", states: ["closing"], direct: ["closing"] },
 
   autocomplete: { of: "autocomplete", values: { size: SIZES }, states: ["invalid", "disabled"] },
-  "suggestion-panel": { of: "autocomplete" },
+  "suggestion-panel": { of: "autocomplete", values: { side: SIDES } },
   "suggestion-option": { of: "autocomplete", states: ["active", "disabled"] },
 
   avatar: { of: "avatar", values: { size: SIZES, shape: ["circle", "square"] } },
@@ -148,7 +148,8 @@ export const SLOTS = {
   chip: {
     of: "chip",
     values: { color: STATUS_COLORS, size: ["mini", "small", "medium"] },
-    states: ["selectable", "selected", "disabled"],
+    states: ["selectable", "selected", "disabled", "new"],
+    direct: ["new"],
   },
   "chip-remove": { of: "chip" },
 
@@ -172,9 +173,10 @@ export const SLOTS = {
 
   "date-input": { of: "date-input", values: { size: ["mini", "small"] }, states: ["invalid", "disabled"] },
   "date-input-label": { of: "date-input" },
-  "picker-panel": { of: "date-picker" },
+  "picker-panel": { of: "date-picker", values: { side: SIDES } },
   "picker-navigation": { of: "date-picker" },
   "picker-day": { of: "date-picker", states: ["selected", "outside", "between", "current", "disabled"] },
+  "picker-day-band": { of: "date-picker" },
   "picker-day-marker": { of: "date-picker", states: ["selected"] },
   "picker-month": { of: "date-picker", states: ["selected", "current", "between", "disabled"] },
 
@@ -207,7 +209,7 @@ export const SLOTS = {
   "field-message": { of: "field" },
 
   "file-input": { of: "file-input", states: ["dragging", "invalid", "disabled"] },
-  "file-input-item": { of: "file-input" },
+  "file-input-item": { of: "file-input", states: ["new"], direct: ["new"] },
 
   grid: { of: "grid", values: { gap: GAPS } },
 
@@ -285,7 +287,7 @@ export const SLOTS = {
   "search-box": { of: "search-box" },
   "search-box-chip": { of: "search-box" },
   "search-box-field": { of: "search-box", states: ["active"] },
-  "search-box-panel": { of: "search-box" },
+  "search-box-panel": { of: "search-box", values: { side: SIDES } },
   "search-box-option": { of: "search-box", states: ["selected"] },
 
   "segmented-code-input": { of: "segmented-code-input", values: { variant: ["box", "line"] } },
@@ -352,6 +354,7 @@ export const SLOTS = {
   stepper: { of: "stepper", values: { orientation: ORIENTATIONS } },
   "stepper-step": { of: "stepper", values: { orientation: ORIENTATIONS, status: STEP_STATUSES } },
   "stepper-marker": { of: "stepper", values: { status: STEP_STATUSES } },
+  "stepper-connector": { of: "stepper", values: { orientation: ORIENTATIONS, status: STEP_STATUSES } },
 
   switch: { of: "switch", values: { size: ["small", "medium"] }, control: "sibling" },
   "switch-thumb": { of: "switch", values: { size: ["small", "medium"] }, control: "sibling" },

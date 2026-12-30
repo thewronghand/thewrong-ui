@@ -2,9 +2,11 @@ import { useState, type CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
 
 import { showActionToast } from "@/components/action-toast";
+import { Autocomplete } from "@/components/autocomplete";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { Button } from "@/components/button";
 import { ContextMenu } from "@/components/context-menu";
+import { DatePicker } from "@/components/date-picker";
 import { IconButton } from "@/components/icon-button";
 import { LevelMeter } from "@/components/level-meter";
 import { LocaleProvider, ko } from "@/components/locale-provider";
@@ -15,6 +17,7 @@ import { Radio } from "@/components/radio";
 import { RangeSlider } from "@/components/range-slider";
 import { Rating } from "@/components/rating";
 import { ResponsiveOverlay } from "@/components/responsive-overlay";
+import { SearchBox } from "@/components/search-box";
 import { SegmentedControl } from "@/components/segmented-control";
 import { MultiSelect, Select } from "@/components/select";
 import { Slider } from "@/components/slider";
@@ -52,7 +55,7 @@ const fading = defineTheme({
 
 /** 떠 있는 것이 모두 CSS로 열리는 테마. 기본 테마의 셀렉트와 툴팁은 여는 움직임이 없다. */
 const ENTER = { base: { animation: "ui-fade-in 400ms" } };
-const entering = defineTheme({ name: "entering", components: { menu: ENTER, "select-panel": ENTER, popover: ENTER, tooltip: ENTER, "action-toast": ENTER, "action-toast-backdrop": { ...ENTER, closing: { animation: "ui-fade-out 200ms" } } } });
+const entering = defineTheme({ name: "entering", components: { menu: ENTER, "select-panel": ENTER, popover: ENTER, tooltip: ENTER, "picker-panel": ENTER, "suggestion-panel": ENTER, "search-box-panel": ENTER, "action-toast": ENTER, "action-toast-backdrop": { ...ENTER, closing: { animation: "ui-fade-out 200ms" } } } });
 
 /** 소비자의 style이 남는지 본다. */
 const OWN = { "--own": "1", opacity: 0.99 } as CSSProperties;
@@ -141,6 +144,11 @@ function Edges() {
         <Popover trigger={<Button>아래 팝오버</Button>} content="내용" />
         <Menu trigger={<Button>아래 메뉴</Button>} items={[{ label: "하나" }]} />
         <Select aria-label="아래 과일" options={FRUITS} value="" />
+      </div>
+      <div style={{ position: "fixed", bottom: 0, left: 0, display: "flex", width: 480 }}>
+        <DatePicker value="2026-12-24"><Button>아래 날짜</Button></DatePicker>
+        <Autocomplete aria-label="아래 도시" options={["서울", "부산", "울산"]} />
+        <SearchBox fields={[{ key: "kind", label: "아래 종류", type: "select", options: FRUITS }]} values={{}} onSearch={() => {}} />
       </div>
     </>
   );

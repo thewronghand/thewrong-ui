@@ -184,8 +184,8 @@ describe("눌리거나 나타나는 곳마다 방울이 튄다", () => {
       await page.waitForSelector("[data-ready]");
       await page.waitForTimeout(900);
       const seen = await page.evaluate(() => window.burst);
-      expect(seen).toContain("jelly-live");
-      expect(seen.filter((name) => /tap|burst/.test(name))).toEqual([]);
+      expect(seen.length).toBeGreaterThan(0);
+      expect(seen.filter((name) => /tap|burst|puff|pop/.test(name))).toEqual([]);
       expect(await page.locator('li:last-child [data-ui="chat-bubble"]').evaluate((node) => node.getAnimations({ subtree: true }).length)).toBe(0);
     } finally { await page.close(); }
   });
@@ -222,7 +222,8 @@ it.each([
       window.places = [];
       (function watch() {
         const panel = document.querySelector(`[data-ui="${name}"]`);
-        if (panel) { const { left, top } = panel.getBoundingClientRect(); window.places.push([left, top]); }
+        // 붙은 쪽의 변은 자라는 동안에도 제자리에 있다. 위로 뒤집혀 열리면 아래 변이다.
+        if (panel) { const { left, top, bottom } = panel.getBoundingClientRect(); window.places.push([left, panel.dataset.side === "top" ? bottom : top]); }
         requestAnimationFrame(watch);
       })();
     }, slot);
@@ -230,10 +231,11 @@ it.each([
     await page.locator(`[data-ui="${slot}"]`).waitFor();
     await page.waitForTimeout(900);
     const places = await page.evaluate(() => window.places);
-    const [left, top] = places.at(-1);
+    const [left, edge] = places.at(-1);
     expect(left).toBeGreaterThan(100);
     expect(Math.min(...places.map(([x]) => x)) - left).toBeGreaterThan(-20);
-    expect(Math.min(...places.map(([, y]) => y)) - top).toBeGreaterThan(-20);
+    expect(Math.min(...places.map(([, y]) => y)) - edge).toBeGreaterThan(-20);
+    if (slot !== "info-tooltip-content") expect(Math.max(...places.map(([, y]) => Math.abs(y - edge)))).toBeLessThan(3);
   } finally { await page.close(); }
 });
 

@@ -3,7 +3,7 @@ import { defineTheme } from "@/theme";
 import { CHOOSE, CHOOSE_MOTION } from "./choose";
 import { COLORS, INK, PINK, SPEECH, SPEECH_COLORS } from "./colors";
 import { DRAG, DRAG_KEYFRAMES, DRAG_MOTION } from "./drag";
-import { FIELD, FIELD_KEYFRAMES, FIELD_MOTION } from "./field";
+import { FIELD, FIELD_MOTION } from "./field";
 import { FLOAT, FLOAT_KEYFRAMES, FLOAT_MOTION } from "./float";
 import { CURVES, KEYFRAMES, PROPERTIES, TRACE } from "./motion";
 import { PICK, PICK_MOTION } from "./pick";
@@ -50,7 +50,6 @@ ${TRACE.properties}
 ${KEYFRAMES}
 ${DRAG_KEYFRAMES}
 ${FLOAT_KEYFRAMES}
-${FIELD_KEYFRAMES}
 ${REVEAL_KEYFRAMES}
 @supports (color: oklch(from red l c h)) {
 ${SPEECH_COLORS}
