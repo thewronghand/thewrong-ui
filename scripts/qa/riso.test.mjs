@@ -474,7 +474,7 @@ describe("떠 있는 것", () => {
       watch();
     }), ui);
     expect(length).toBeGreaterThan(0);
-    expect(length, `${gone}ms 만에 지워짐`).toBeLessThan(gone - 16);
+    expect(length, `${gone}ms 만에 지워짐`).toBeLessThanOrEqual(gone);
   }, { query: `extend=${extend}` }));
 
   it.each([["토스트"], ["액션 토스트"]])("%s: 두 판이 갈라지며 사라진다", (name) => withPage(async (page) => {

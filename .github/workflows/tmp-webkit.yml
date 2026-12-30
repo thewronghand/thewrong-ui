@@ -1,0 +1,30 @@
+name: Tmp WebKit
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  esc:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [head, base]
+    env:
+      QA_BROWSER: webkit
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - if: ${{ matrix.side == 'base' }}
+        run: git checkout 467c1147 -- src tests || git checkout origin/main -- src tests
+      - run: node scripts/qa/tmp-esc.mjs warm > /dev/null; for i in 1 2 3 4 5 6; do node scripts/qa/tmp-esc.mjs $i & done; wait
+      - if: ${{ matrix.side == 'head' }}
+        run: for i in 1 2 3; do npx vitest run --project unit scripts/qa/dither.test.mjs scripts/qa/loading-overlay.test.mjs scripts/qa/theme-scroll.test.mjs scripts/qa/riso.test.mjs -t "여닫히는 동안에만|다 끝난 뒤에 지워진다|닫히는 사이에 다시|스크롤한 자리가" || true; done

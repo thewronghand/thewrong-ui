@@ -246,6 +246,8 @@ it("로딩 중에 닫았다가 닫히는 사이에 다시 열어도 끝나면 in
   const page = await open();
   const dialog = await openModal(page, "focus");
   await cover(dialog).waitFor();
+  // 바쁜 기계에서는 두 장면을 기다리는 사이에 닫는 움직임이 끝날 수 있어 늘린다.
+  await page.addStyleTag({ content: '[data-ui="modal"][data-closing] { animation-duration: 2s !important; }' });
   await page.evaluate(async () => {
     const frame = () => new Promise(requestAnimationFrame);
     document.querySelector('[role="dialog"]').setAttribute("data-first", "");
