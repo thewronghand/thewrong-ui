@@ -11,6 +11,7 @@
 - `picker-panel`, `suggestion-panel`, `search-box-panel`이 `Menu`처럼 실제로 뜬 쪽을 `side`로 알린다.
 - 테마가 `picker-panel`의 `closing`으로 날짜와 시각 창에 닫는 움직임을 넣을 수 있다. 적지 않으면 전처럼 바로 사라진다. `jelly`, `dither`, `riso`, `gum`의 창은 `Menu`처럼 닫힌다.
 - 테마가 달과 해를 넘기는 움직임을 만들 수 있다. 이름표 `picker-grid`가 넘긴 방향을 `turn`으로 알리고, 이름표 `picker-row`가 줄마다 붙는다. 예시는 문서의 "테마 만들기"에 있다.
+- 기간의 띠가 `--band-index`(기간 안의 순서)와 `--band-count`(기간의 날이나 달의 수)를 알린다. 테마가 띠를 시작부터 끝까지 한 줄로 이어서 차게 할 수 있다. 예시는 문서의 "테마 만들기"에 있다.
 - `picker-day`와 `picker-month`, 기간의 띠에 `start`와 `end` 상태가 있다. 월에도 날짜처럼 이름표 `picker-month-band`(기간의 띠)와 `picker-month-marker`(고른 표시)가 있다.
 
 ### 바뀐 것
@@ -20,6 +21,7 @@
 
 ### 고친 것
 
+- `DateRangePicker`에 끝만 있는 값을 주면 이어질 곳 없는 반 칸짜리 띠가 보이던 것을 고쳤다. `MonthRangePicker`처럼 시작과 끝이 모두 있을 때만 띠를 칠한다.
 - 자리가 없어 위나 옆으로 열리는 날짜 창과 `SearchBox`의 선택 목록, 위로 열리는 추천 목록이 `jelly`와 `dither`에서 늘 위에서부터 열리던 것을 고쳤다. 이제 연 칸에 붙은 쪽에서 열린다. 추천 목록은 다른 테마에서도 같다.
 - `FileInput`에 처음 고른 파일만 나타나는 움직임 없이 뜨던 것을 고쳤다. 앞의 파일을 지우면 뒤의 파일이 새로 온 것처럼 다시 나타나던 것도 고쳐, 이제 `TagInput`처럼 미끄러져 자리를 채운다.
 - 화면이 뜨고 0.7초 안에 더한 태그와 파일이 `jelly`와 `dither`에서, 메시지가 `jelly`에서 움직임 없이 뜨던 것을 고쳤다.
