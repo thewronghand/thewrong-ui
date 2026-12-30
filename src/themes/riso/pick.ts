@@ -89,8 +89,8 @@ ${DAY}[data-selected]:theme { background: none; }
 ${DAY}:theme::before, ${DAY}:theme::after { ${PLATE} inset: 0 -16px; ${disc("blue", "-", 18)} --riso-shift: 10px; opacity: 0; }
 ${DAY}:theme::after { ${OVER} ${disc("pink", "+", 18)} }
 ${DAY}[data-selected]:theme::before, ${DAY}[data-selected]:theme::after { --riso-shift: 0px; opacity: 1; transition: --riso-shift ${t(420)} ${SPRING}, opacity ${t(100)}; }
-${ui("picker-day")}:theme { --color-bg-muted: var(--riso-pale); }
-${ui("picker-day")}[data-selected]:theme { --color-fg-on-primary: var(--riso-on-over); }
+${any("picker-day", "picker-month")}:theme { --color-bg-muted: var(--riso-pale); }
+${any("picker-day", "picker-month")}[data-selected]:theme { --color-fg-on-primary: var(--riso-on-over); }
 
 /* ── 스위치 ── 꺼지면 작은 점, 켜지면 꽉 찬 면. 손잡이에 분홍이 한 박자 늦게 찍힌다. */
 ${SWITCH}:theme { isolation: isolate; background: none; border-radius: 99px; --riso-lens: 0.7px; transition: --riso-lens ${t(320)} ease-out; }

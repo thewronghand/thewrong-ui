@@ -63,7 +63,8 @@ export const STYLES: ThemeInput["components"] = {
   "tabs-list": { base: { backgroundImage: pair("speck") } },
   "tabs-tab": row,
   "picker-day-marker": { base: GRAZE },
-  "picker-month": { base: GRAZE },
+  "picker-month": SQUARE,
+  "picker-month-marker": { base: GRAZE },
   "picker-navigation": row,
 
   "picker-panel": SQUARE,

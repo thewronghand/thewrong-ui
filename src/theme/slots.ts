@@ -21,7 +21,7 @@ export interface SlotDefinition {
   control?: "sibling" | "inside";
   /** 테마가 새 값을 더할 수 있는 속성. 컴포넌트는 모르는 값을 기본 모양으로 그린다. */
   open?: string;
-  /** 컴포넌트가 그려진 요소에 바로 붙였다 떼는 속성과 상태. `slot()`에는 넘기지 않는다. */
+  /** 컴포넌트가 그려진 요소에 바로 붙였다 떼거나, 값이 없을 수 있어 `data-*`로 직접 적는 속성과 상태. `slot()`에는 넘기지 않는다. */
   direct?: readonly string[];
 }
 
@@ -173,12 +173,16 @@ export const SLOTS = {
 
   "date-input": { of: "date-input", values: { size: ["mini", "small"] }, states: ["invalid", "disabled"] },
   "date-input-label": { of: "date-input" },
-  "picker-panel": { of: "date-picker", values: { side: SIDES } },
+  "picker-panel": { of: "date-picker", values: { side: SIDES }, states: ["closing"], direct: ["closing"] },
   "picker-navigation": { of: "date-picker" },
-  "picker-day": { of: "date-picker", states: ["selected", "outside", "between", "current", "disabled"] },
-  "picker-day-band": { of: "date-picker" },
+  "picker-grid": { of: "date-picker", values: { turn: ["next", "previous"] }, direct: ["turn"] },
+  "picker-row": { of: "date-picker" },
+  "picker-day": { of: "date-picker", states: ["selected", "start", "end", "outside", "between", "current", "disabled"] },
+  "picker-day-band": { of: "date-picker", states: ["start", "end"] },
   "picker-day-marker": { of: "date-picker", states: ["selected"] },
-  "picker-month": { of: "date-picker", states: ["selected", "current", "between", "disabled"] },
+  "picker-month": { of: "date-picker", states: ["selected", "start", "end", "current", "between", "disabled"] },
+  "picker-month-band": { of: "date-picker", states: ["start", "end"] },
+  "picker-month-marker": { of: "date-picker", states: ["selected"] },
 
   "description-list": { of: "description-list", values: { orientation: ORIENTATIONS }, states: ["divided"] },
   "description-list-term": { of: "description-list" },

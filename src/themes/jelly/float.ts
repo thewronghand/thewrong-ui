@@ -82,6 +82,8 @@ const FROM_BELOW: Drop[] = [
 export const FLOAT_KEYFRAMES = `
 @keyframes jelly-shrink { to { scale: 0.86 0.6; opacity: 0; } }
 @keyframes jelly-shrink-x { to { scale: 0.6 0.86; opacity: 0; } }
+/* transform으로 자리를 잡는 날짜 창은 여는 쪽(jelly-unfold)처럼 자리 뒤에 더해 줄인다. */
+@keyframes jelly-fold { from { transform: scale(1); } to { transform: scale(calc(0.86 - 0.26 * var(--jelly-beside, 0)), calc(0.6 + 0.26 * var(--jelly-beside, 0))); } }
 @keyframes jelly-tip-out { to { scale: 0.3; opacity: 0; } }
 @keyframes jelly-rise { from { translate: 0 calc(9px * var(--jelly-away)); } }
 @keyframes jelly-trail { from { translate: 0 calc(8px * var(--jelly-away)); opacity: 0; } }

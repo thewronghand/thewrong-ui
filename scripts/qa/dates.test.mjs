@@ -403,6 +403,225 @@ describe("모바일 시트", () => {
     ));
 });
 
+const MOVING = { reducedMotion: "no-preference" };
+const setTheme = (page, theme) => page.evaluate((name) => { document.documentElement.dataset.theme = name; }, theme);
+/** 바쁜 기계에서도 닫히는 도중을 볼 수 있게 닫는 시간을 늘린다. */
+const slowClosing = (page) => page.addStyleTag({ content: '[data-ui="picker-panel"][data-closing] { animation-duration: 20s !important }' });
+const panel = (page) => page.locator('[data-ui="picker-panel"]');
+const endClosing = (page) => panel(page).evaluate((node) => { for (const animation of node.getAnimations()) animation.finish(); });
+const PICKERS = ["하루", "기간", "월", "월 기간", "시각"];
+
+describe("닫힘", () => {
+  it.each(PICKERS)("%s: 테마의 닫는 움직임이 끝날 때까지 남고, 그동안 눌리지 않으며 포커스는 이미 버튼에 있다", (name) =>
+    onPage(async (page) => {
+      await setTheme(page, "jelly");
+      await slowClosing(page);
+      await open(page, name);
+      const place = await panel(page).boundingBox();
+      await page.keyboard.press("Escape");
+      await expect.poll(() => focused(page)).toBe(name);
+      const read = () => panel(page).evaluate((node, { x, y, width, height }) => ({ closing: node.dataset.closing, inert: node.inert, isHit: node.contains(document.elementFromPoint(x + width / 2, y + 20)) || node.contains(document.elementFromPoint(x + width / 2, y + height / 2)) }), place);
+      expect(await read()).toEqual({ closing: "", inert: true, isHit: false });
+      await page.waitForTimeout(200);
+      expect(await read()).toEqual({ closing: "", inert: true, isHit: false });
+      await endClosing(page);
+      await panel(page).waitFor({ state: "detached" });
+      expect(await focused(page)).toBe(name);
+    }, MOVING));
+
+  it("닫는 움직임이 없는 테마에서는 바로 사라진다", () =>
+    onPage(async (page) => {
+      for (const name of PICKERS) {
+        await open(page, name);
+        const left = await page.evaluate(() => {
+          document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+          return new Promise((done) => { requestAnimationFrame(() => done(document.querySelectorAll('[data-ui="picker-panel"]').length)); });
+        });
+        expect(left, name).toBe(0);
+        await expect.poll(() => focused(page)).toBe(name);
+      }
+    }, MOVING));
+
+  // 창은 자리를 인라인 transform으로 잡는다. 닫는 움직임이 그것을 덮거나 줄이면 화면 왼쪽 위로 날아간다.
+  it.each(["jelly", "dither", "riso"])("%s: 닫히는 동안 연 버튼 쪽에 붙어 있다", (theme) =>
+    onPage(async (page) => {
+      await setTheme(page, theme);
+      await slowClosing(page);
+      await open(page, "월");
+      await panel(page).evaluate((node) => Promise.all(node.getAnimations().filter(({ timeline, effect }) => timeline === document.timeline && Number.isFinite(effect.getComputedTiming().endTime)).map(({ finished }) => finished)).then(() => undefined));
+      const before = await panel(page).boundingBox();
+      await page.keyboard.press("Escape");
+      await page.locator('[data-ui="picker-panel"][data-closing]').waitFor();
+      for (const progress of [0, 0.5, 0.95]) {
+        await panel(page).evaluate((node, at) => { for (const animation of node.getAnimations()) { animation.pause(); animation.currentTime = animation.effect.getComputedTiming().endTime * at; } }, progress);
+        const { x, y, width } = await panel(page).boundingBox();
+        expect(Math.abs(y - before.y), `${progress} 위`).toBeLessThan(2);
+        expect(Math.abs(x + width / 2 - before.x - before.width / 2), `${progress} 가운데`).toBeLessThan(2);
+      }
+    }, MOVING));
+
+  it.each([["popover", DESKTOP], ["시트", MOBILE]])("%s: 닫히는 도중에 다시 열면 내용이 새것이고 포커스가 칸에 간다", (_, viewport) =>
+    onPage(async (page) => {
+      await setTheme(page, "jelly");
+      await slowClosing(page);
+      for (const [name, start, year] of [["하루", "2026년 12월 24일 목요일", "2027년 12월"], ["월", "2026년 12월", "2027년"]]) {
+        await open(page, name);
+        await expect.poll(() => focused(page)).toBe(start);
+        await page.keyboard.press("Shift+PageDown");
+        await dialog(page).getByRole("grid", { name: year, exact: true }).waitFor();
+        const wasClosing = await button(page, name).evaluate(async (opener) => {
+          document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+          await new Promise((done) => { requestAnimationFrame(done); });
+          const isClosing = document.querySelectorAll('[role="dialog"][data-closing]').length;
+          opener.click();
+          return isClosing;
+        });
+        expect(wasClosing, name).toBe(1);
+        await expect.poll(() => focused(page), name).toBe(start);
+        expect(await page.getByRole("dialog").count()).toBe(1);
+        expect(await dialog(page).evaluate((node) => [node.dataset.closing, node.inert])).toEqual([undefined, false]);
+        await page.keyboard.press("Escape");
+        if (viewport === DESKTOP) await endClosing(page);
+        await closed(page);
+      }
+    }, { ...MOVING, viewport }));
+
+  it.each([["popover", DESKTOP], ["시트", MOBILE]])("%s: 월 피커에서 고른 칸이 닫히는 동안 고른 모습이다", (_, viewport) =>
+    onPage(async (page) => {
+      await setTheme(page, "jelly");
+      await slowClosing(page);
+      await open(page, "월");
+      const read = await button(page, "2026년 6월").evaluate(async (cell) => {
+        cell.click();
+        await new Promise((done) => { requestAnimationFrame(done); });
+        const closing = cell.closest('[role="dialog"][data-closing]');
+        return [...closing.querySelectorAll('[data-ui="picker-month"][data-selected]:has(> [data-ui="picker-month-marker"][data-selected])')].map((node) => node.ariaLabel);
+      });
+      expect(read).toEqual(["2026년 6월"]);
+      await expect.poll(() => focused(page)).toBe("월");
+      expect(await valueOf(page, "월")).toEqual({ year: 2026, month: 6 });
+    }, { ...MOVING, viewport }));
+});
+
+describe("넘긴 방향", () => {
+  /** act로 넘긴 뒤 격자마다 적힌 방향과, 앞의 것이 남은 줄, 들어오는 움직임이 돌지 않는 줄의 수를 읽는다. */
+  async function readTurn(page, act) {
+    await page.evaluate(() => { window.before = new Set(document.querySelectorAll('[data-ui="picker-row"]')); });
+    await act();
+    await page.evaluate(() => new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); }));
+    return page.evaluate(() => {
+      const rows = [...document.querySelectorAll('[data-ui="picker-row"]')];
+      return {
+        turns: [...document.querySelectorAll('[data-ui="picker-grid"]')].map((grid) => grid.dataset.turn ?? null),
+        kept: rows.filter((row) => window.before.has(row)).length,
+        still: rows.filter((row) => row.getAnimations().length === 0).length,
+      };
+    });
+  }
+  const animateRows = (page) => page.addStyleTag({ content: '[data-ui="picker-grid"][data-turn] [data-ui="picker-row"] { animation: ui-fade-in 20s }' });
+  const all = (turn, count) => ({ turns: Array(count).fill(turn), kept: 0, still: 0 });
+
+  it("달을 넘기면 두 달 모두 방향이 붙고, 겹치는 주까지 모든 줄이 새로 들어온다", () =>
+    onPage(async (page) => {
+      await animateRows(page);
+      await open(page, "기간");
+      await expect.poll(() => focused(page)).toBe("2026년 12월 24일 목요일");
+      expect(await page.locator('[data-ui="picker-grid"][data-turn]').count()).toBe(0);
+      expect(await readTurn(page, () => button(page, "다음 달").click())).toEqual(all("next", 2));
+      expect(await focused(page)).toBe("다음 달");
+      expect(await readTurn(page, () => button(page, "다음 달").click())).toEqual(all("next", 2));
+      expect(await readTurn(page, () => button(page, "이전 달").click())).toEqual(all("previous", 2));
+      await page.keyboard.press("Escape");
+      await open(page, "하루");
+      await expect.poll(() => focused(page)).toBe("2026년 12월 24일 목요일");
+      expect(await readTurn(page, () => page.keyboard.press("PageDown"))).toEqual(all("next", 1));
+      expect(await focused(page)).toBe("2027년 1월 24일 일요일");
+      // 같은 달 안에서 옮길 때는 돌던 움직임을 건드리지 않는다.
+      const moved = await readTurn(page, () => page.keyboard.press("ArrowLeft"));
+      expect([moved.turns, moved.kept]).toEqual([["next"], 6]);
+      await dialog(page).locator("[aria-expanded]").click();
+      expect(await readTurn(page, () => button(page, "2027년 3월").click())).toEqual(all("next", 1));
+      expect(await focused(page)).toBe("2027년 3월 23일 화요일");
+    }, MOVING));
+
+  it("해를 넘겨도 같다", () =>
+    onPage(async (page) => {
+      await animateRows(page);
+      await open(page, "월 기간");
+      await expect.poll(() => focused(page)).toBe("2026년 10월");
+      expect(await page.locator('[data-ui="picker-grid"][data-turn]').count()).toBe(0);
+      expect(await readTurn(page, () => button(page, "다음 해").click())).toEqual(all("next", 2));
+      expect(await readTurn(page, () => button(page, "이전 해").click())).toEqual(all("previous", 2));
+      await page.keyboard.press("Escape");
+      await open(page, "월");
+      await expect.poll(() => focused(page)).toBe("2026년 12월");
+      expect(await readTurn(page, () => page.keyboard.press("ArrowRight"))).toEqual(all("next", 1));
+      expect(await focused(page)).toBe("2027년 1월");
+    }, MOVING));
+
+  it("앞뒤 달의 날을 눌러 넘어가면 방향이 없고 누른 칸이 그대로 남아 고른 것이 된다", () =>
+    onPage(async (page) => {
+      await open(page, "하루");
+      await button(page, "다음 달").click();
+      expect(await page.locator('[data-ui="picker-grid"]').getAttribute("data-turn")).toBe("next");
+      const cell = await button(page, "2026년 12월 31일 목요일").elementHandle();
+      await cell.click();
+      await dialog(page).getByRole("grid", { name: "2026년 12월" }).waitFor();
+      expect(await cell.evaluate((node) => [node.isConnected, node.dataset.selected, node === document.activeElement])).toEqual([true, "", true]);
+      expect(await page.locator('[data-ui="picker-grid"]').getAttribute("data-turn")).toBe(null);
+    }));
+
+  it("월 고르기를 열었다 그냥 닫거나 같은 달을 고르면 방향이 없다", () =>
+    onPage(async (page) => {
+      const turn = () => page.locator('[data-ui="picker-grid"]').getAttribute("data-turn");
+      await open(page, "하루");
+      for (const key of ["Escape", "Enter"]) {
+        await button(page, "다음 달").click();
+        expect(await turn()).toBe("next");
+        await dialog(page).locator("[aria-expanded]").click();
+        await expect.poll(() => focused(page)).toMatch(/^2027년 \d월$/);
+        expect(await turn()).toBe(null);
+        await page.keyboard.press(key);
+        await expect.poll(() => focused(page)).toMatch(/24일/);
+        expect(await turn(), key).toBe(null);
+      }
+    }));
+});
+
+describe("기간의 시작과 끝", () => {
+  /** 시작이나 끝이 붙은 칸과 띠. */
+  const readEnds = (page) => dialog(page).locator('[data-ui="picker-grid"]').evaluateAll((grids) =>
+    grids.flatMap((grid) => [...grid.querySelectorAll("[data-start], [data-end]")]).map((node) => `${node.dataset.ui} ${node.textContent || node.parentElement.textContent}${"start" in node.dataset ? " start" : ""}${"end" in node.dataset ? " end" : ""}`));
+
+  it("두 끝이 모두 정해졌을 때만 칸과 띠에 붙는다", () =>
+    onPage(async (page) => {
+      await open(page, "기간");
+      expect(await readEnds(page)).toEqual(["picker-day 24 start", "picker-day-band 24 start", "picker-day 26 end", "picker-day-band 26 end"]);
+      await button(page, "2026년 12월 15일 화요일").click();
+      expect(await readEnds(page)).toEqual([]);
+      await button(page, "2026년 12월 15일 화요일").click();
+      expect(await readEnds(page)).toEqual(["picker-day 15 start end"]);
+      await page.keyboard.press("Escape");
+      await open(page, "월 기간");
+      expect(await readEnds(page)).toEqual(["picker-month 10월 start", "picker-month-band 10월 start", "picker-month 2월 end", "picker-month-band 2월 end"]);
+      await button(page, "2026년 5월").click();
+      expect(await readEnds(page)).toEqual([]);
+      await button(page, "2026년 5월").click();
+      expect(await readEnds(page)).toEqual(["picker-month 5월 start end"]);
+    }));
+
+  it("하나만 고르는 피커에는 붙지 않는다", () =>
+    onPage(async (page) => {
+      for (const name of ["하루", "월"]) {
+        await open(page, name);
+        expect(await dialog(page).locator("[data-selected]").count(), name).toBeGreaterThan(0);
+        expect(await readEnds(page), name).toEqual([]);
+        await page.keyboard.press("Escape");
+        await closed(page);
+      }
+    }));
+});
+
 // WebKit에는 고대비 모드가 없다.
 describe.skipIf(engine === "webkit")("고대비 모드", () => {
   it.each(["light", "dark"])("모든 테마에서 고른 날짜와 달이 강조색 위에 읽힌다 (%s)", (colorScheme) =>
@@ -416,8 +635,8 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
           probe.style.cssText = "forced-color-adjust: none; background: Highlight; color: HighlightText";
           document.body.append(probe);
           const expected = getComputedStyle(probe);
-          const surface = element.querySelector('[data-ui="picker-day-marker"]') ?? element;
-          const text = element.lastElementChild ?? element;
+          const surface = element.querySelector('[data-ui$="-marker"]');
+          const text = element.lastElementChild;
           return themes.flatMap((theme) => {
             document.documentElement.dataset.theme = theme;
             const isRead = getComputedStyle(surface).backgroundColor === expected.backgroundColor && getComputedStyle(text).color === expected.color;

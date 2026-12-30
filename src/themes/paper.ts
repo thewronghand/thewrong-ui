@@ -15,6 +15,8 @@ const SHEET: Pair = ["#fbfaf4", "#2a4439"];
 const RED: Pair = ["#cf2e24", "#ff9d92"];
 /** 볼펜과 스탬프 잉크. 다크에서는 노란 분필이다. */
 const PEN: Pair = ["#23429b", "#f3dc7c"];
+/** 회색 칸의 바탕. */
+const MUTED: Pair = ["#e2dece", "#41625a"];
 /** 형광펜. 다크에서는 노란 분필을 뉘어 옅게 칠한다. */
 const MARKER: Pair = ["#ffe95c", "#5d6a3c"];
 /** 다크에서 노란 분필을 옅게 문지른 바탕. 빨강을 비롯한 상태 색 글자가 놓이므로 이보다 밝히면 대비가 모자란다. */
@@ -243,7 +245,7 @@ export const paper = defineTheme({
     "--color-bg-page": ["#e9e6da", "#1d332a"],
     "--color-bg-surface": SHEET,
     "--color-bg-subtle": ["#f0ede2", "#35534a"],
-    "--color-bg-muted": ["#e2dece", "#41625a"],
+    "--color-bg-muted": MUTED,
     "--color-bg-table-header": ["#ebe8dc", "#35534a"],
     "--color-bg-table-row-plain": SHEET,
     "--color-bg-table-row-even": SHEET,
@@ -390,7 +392,8 @@ export const paper = defineTheme({
     "list-item": { selected: PICKED },
     "picker-day": { base: { "--color-bg-muted": MARKER }, selected: { "--color-fg-on-primary": INK } },
     "picker-day-marker": { selected: { ...CIRCLED, animation: "ui-pencil 200ms ease-out" } },
-    "picker-month": { between: { backgroundColor: MARKER, color: INK }, selected: { ...CIRCLED, color: INK } },
+    "picker-month": { between: { "--color-bg-muted": MARKER, color: INK }, "between disabled": { "--color-bg-muted": MUTED }, selected: { color: INK } },
+    "picker-month-marker": { selected: CIRCLED },
     "pagination-button": { current: { ...CIRCLED, borderColor: "transparent", color: INK } },
     "tabs-list": { base: { borderColor: INK } },
     "tabs-tab": {
@@ -426,4 +429,6 @@ export const paper = defineTheme({
     "speed-dial-trigger": { base: { boxShadow: `${sealEdge("primary")}, 0 6px 14px #00000040` } },
     "stepper-marker": { base: { borderRadius: "50%" } },
   },
+  // 고를 수 없는 달에는 동그라미를 치지 않는다. 표시에는 막힌 상태가 없어 칸에서 읽는다.
+  css: `[data-ui="picker-month"][data-disabled]:theme > [data-ui="picker-month-marker"][data-selected] { background: var(--color-primary); }`,
 });

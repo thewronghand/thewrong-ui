@@ -4,11 +4,11 @@ import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 import { useMessages } from "@/locale/context";
 import { clampMonth, compareMonths, isMonthDisabled, moveMonth, toMonthValue, type MonthLimits, type MonthValue } from "./month-value";
-import { CELL_FOCUS, PanelHeader, useCellFocus } from "./picker-parts";
+import { PanelHeader, useCellFocus, type Turn } from "./picker-parts";
 
 const ROWS = [0, 1, 2].map((row) => [1, 2, 3, 4].map((column) => row * 4 + column));
 
-interface MonthGridProps extends MonthLimits {
+export interface MonthGridProps extends MonthLimits {
   /** 나란히 보일 해의 수. */
   yearCount?: 1 | 2;
   from: MonthValue | null;
@@ -33,6 +33,7 @@ export function MonthGrid({ yearCount = 1, from, to = null, min, max, onSelect, 
     const last = max ? max.year - yearCount + 1 : focused.year;
     return Math.max(Math.min(focused.year, last), min?.year ?? -Infinity);
   });
+  const [turn, setTurn] = useState<Turn>();
   const { gridProps, focusCell } = useCellFocus();
 
   useLayoutEffect(() => {
@@ -40,16 +41,21 @@ export function MonthGrid({ yearCount = 1, from, to = null, min, max, onSelect, 
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 나타날 때 한 번만 옮긴다.
   }, []);
 
+  const showYear = (next: number) => {
+    if (next === firstYear) return;
+    setFirstYear(next);
+    setTurn(next > firstYear ? "next" : "previous");
+  };
   const focusMonth = (next: MonthValue) => {
     setFocused(next);
-    if (next.year < firstYear) setFirstYear(next.year);
-    if (next.year >= firstYear + yearCount) setFirstYear(next.year - yearCount + 1);
+    if (next.year < firstYear) showYear(next.year);
+    if (next.year >= firstYear + yearCount) showYear(next.year - yearCount + 1);
     focusCell();
   };
   /** 버튼으로 해를 넘긴다. 포커스할 칸이 보이는 해 안에 남게 함께 옮긴다. */
   const turnYear = (amount: number) => {
     const next = firstYear + amount;
-    setFirstYear(next);
+    showYear(next);
     if (focused.year < next || focused.year >= next + yearCount) setFocused(clampMonth({ ...focused, year: focused.year + amount }, limits));
   };
   const handleKeyDown = (event: KeyboardEvent) => {
@@ -75,46 +81,70 @@ export function MonthGrid({ yearCount = 1, from, to = null, min, max, onSelect, 
             canPrev={!min || firstYear > min.year}
             canNext={!max || firstYear + yearCount - 1 < max.year}
           />
-          {/* 해가 바뀌면 새 칸이다. 같은 칸을 돌려쓰면 다른 해의 달로 넘어갈 때 고른 표시가 새로 고른 것처럼 움직인다. */}
-          <div key={year} role="grid" aria-label={messages.yearTitle(year)} className={cn("grid gap-2", onReturn && "min-h-[268px] content-around")} onKeyDown={handleKeyDown}>
+          {/* 해가 바뀌면 새 칸이다. 같은 칸을 돌려쓰면 다른 해의 달로 넘어갈 때 고른 표시가 새로 고른 것처럼 움직이고, 테마가 줄에 적은 여는 움직임이 돌지 않는다. */}
+          <div key={year} {...slot("picker-grid")} data-turn={turn} role="grid" aria-label={messages.yearTitle(year)} className={cn("grid gap-2", onReturn && "min-h-[268px] content-around")} onKeyDown={handleKeyDown}>
             {ROWS.map((months) => (
-              <div key={months[0]} role="row" className="grid grid-cols-4 gap-2">
+              <div key={months[0]} {...slot("picker-row")} role="row" className="grid grid-cols-4 gap-2">
                 {months.map((month) => {
                   const current = { year, month };
-                  const isEdge = [from, to].some((edge) => edge && compareMonths(current, edge) === 0);
+                  const isFrom = Boolean(from && compareMonths(current, from) === 0);
+                  const isTo = Boolean(to && compareMonths(current, to) === 0);
+                  const isEdge = isFrom || isTo;
+                  const isRange = Boolean(from && to);
                   const isBetween = Boolean(from && to && compareMonths(current, from) > 0 && compareMonths(current, to) < 0);
+                  const ends = { start: isRange && isFrom, end: isRange && isTo };
+                  const hasBand = isBetween || (isRange && isFrom !== isTo);
                   const isCurrent = compareMonths(current, today) === 0;
                   const isDisabled = isMonthDisabled(current, limits);
                   const isTabStop = compareMonths(current, focused) === 0;
                   return (
                     <div key={month} role="gridcell" aria-selected={isEdge || isBetween}>
                       <button
-                        {...slot("picker-month", { selected: isEdge, current: isCurrent, between: isBetween, disabled: isDisabled })}
+                        {...slot("picker-month", { selected: isEdge, ...ends, current: isCurrent, between: isBetween, disabled: isDisabled })}
                         ref={isTabStop ? initialFocusRef : undefined}
                         type="button"
                         tabIndex={isTabStop ? 0 : -1}
                         aria-label={messages.monthName(year, month)}
                         aria-current={isCurrent ? "date" : undefined}
                         aria-disabled={isDisabled || undefined}
-                        onClick={() => {
+                        onClick={(event) => {
                           if (isDisabled) return;
-                          focusMonth(current);
+                          // Safari는 누른 버튼에 포커스를 주지 않는다. 고르면 닫으며 포커스를 돌려주는 피커가 있어, 다음 렌더로 미루지 않고 먼저 옮긴다.
+                          event.currentTarget.focus({ preventScroll: true });
+                          setFocused(current);
                           onSelect(current);
                         }}
                         className={cn(
-                          "relative h-10 w-full rounded-lg text-sm transition-colors",
-                          CELL_FOCUS,
+                          "group relative h-10 w-full rounded-lg text-sm transition-colors",
+                          "focus-visible:z-20 focus-visible:outline-hidden",
                           isDisabled ? "cursor-not-allowed text-fg-disabled opacity-40 forced-colors:text-[GrayText] forced-colors:opacity-100" : "cursor-pointer",
                           isEdge
-                            ? "bg-primary font-bold text-fg-on-primary forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none"
+                            ? "font-bold text-fg-on-primary forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none"
                             : isBetween
-                              ? "bg-bg-muted text-fg-default forced-colors:border-2 forced-colors:border-[Highlight]"
+                              ? "text-fg-default"
                               : isCurrent
-                                ? "bg-bg-muted font-semibold text-fg-default"
-                                : !isDisabled && "text-fg-default hover:bg-bg-subtle",
+                                ? "font-semibold text-fg-default"
+                                : !isDisabled && "text-fg-default",
                         )}
                       >
-                        {messages.monthShort(month)}
+                        {/* 칸이 서로 떨어져 있어 띠가 이어져 보이지 않는다. 양 끝에서는 칠하지 않고 자리만 두어, 이어 그리는 테마가 쓰게 한다. */}
+                        {hasBand && (
+                          <span
+                            {...slot("picker-month-band", ends)}
+                            aria-hidden
+                            className={cn("absolute inset-0 rounded-[inherit]", isBetween && "bg-bg-muted forced-colors:border-2 forced-colors:border-[Highlight]")}
+                          />
+                        )}
+                        <span
+                          {...slot("picker-month-marker", { selected: isEdge })}
+                          aria-hidden
+                          className={cn(
+                            // 포커스 링은 바탕을 칠하는 요소에 그린다. 버튼에 그리면 둥근 모서리에서 바탕과의 사이가 비친다.
+                            "absolute inset-0 rounded-[inherit] transition-colors group-focus-visible:ring-button group-focus-visible:ring-focus-primary",
+                            isEdge ? "bg-primary forced-colors:bg-[Highlight]" : !isBetween && (isCurrent ? "bg-bg-muted" : !isDisabled && "group-hover:bg-bg-subtle"),
+                          )}
+                        />
+                        <span className="relative">{messages.monthShort(month)}</span>
                       </button>
                     </div>
                   );

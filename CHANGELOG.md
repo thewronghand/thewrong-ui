@@ -8,10 +8,14 @@
 - 이름표 `stepper-connector`(단계를 잇는 선)와 `picker-day-band`(기간의 띠). 테마가 자식의 순서로 찾지 않아도 된다.
 - 쓰는 동안 `TagInput`에 더한 `chip`과 `FileInput`에 고른 `file-input-item`에도 `new` 상태가 붙는다. 처음부터 있던 것에는 붙지 않는다.
 - `picker-panel`, `suggestion-panel`, `search-box-panel`이 `Menu`처럼 실제로 뜬 쪽을 `side`로 알린다.
+- 테마가 `picker-panel`의 `closing`으로 날짜와 시각 창에 닫는 움직임을 넣을 수 있다. 적지 않으면 전처럼 바로 사라진다. `jelly`, `dither`, `riso`의 창은 `Menu`처럼 닫힌다.
+- 테마가 달과 해를 넘기는 움직임을 만들 수 있다. 이름표 `picker-grid`가 넘긴 방향을 `turn`으로 알리고, 이름표 `picker-row`가 줄마다 붙는다. 예시는 문서의 "테마 만들기"에 있다.
+- `picker-day`와 `picker-month`, 기간의 띠에 `start`와 `end` 상태가 있다. 월에도 날짜처럼 이름표 `picker-month-band`(기간의 띠)와 `picker-month-marker`(고른 표시)가 있다.
 
 ### 바뀐 것
 
 - `useConfirm`과 `ConfirmDialog`의 폭이 440px에서 400px(`size="small"`)로 줄었다.
+- 월 칸의 고른 색과 기간의 색을 칸이 아니라 그 안의 `picker-month-marker`와 `picker-month-band`가 칠한다. 기본 모양은 같다. 칸의 배경을 바꾼 테마는 아래 "앱에서 바꿀 것"을 본다.
 
 ### 고친 것
 
@@ -19,6 +23,18 @@
 - `FileInput`에 처음 고른 파일만 나타나는 움직임 없이 뜨던 것을 고쳤다. 앞의 파일을 지우면 뒤의 파일이 새로 온 것처럼 다시 나타나던 것도 고쳐, 이제 `TagInput`처럼 미끄러져 자리를 채운다.
 - 화면이 뜨고 0.7초 안에 더한 태그와 파일이 `jelly`와 `dither`에서, 메시지가 `jelly`에서 움직임 없이 뜨던 것을 고쳤다.
 - `riso`의 `Tooltip`과 `InfoTooltip`이 닫힐 때 바로 사라지던 것을 고쳤다. 토스트처럼 두 판이 짧게 갈라지며 사라진다.
+
+### 앱에서 바꿀 것
+
+`picker-month`의 `selected`나 `between`에 배경을 적은 테마에 해당한다. 그대로 두면 새 표시와 띠가 그 위를 덮는다. 고른 달은 `picker-month-marker`에, 기간은 `picker-month-band`에 적는다. 글자색과 굵기는 `picker-month`에 그대로 둔다.
+
+```ts
+// 전
+"picker-month": { selected: { backgroundColor: "#0f766e" }, between: { backgroundColor: "#ccfbf1" } }
+// 후
+"picker-month-marker": { selected: { backgroundColor: "#0f766e" } },
+"picker-month-band": { base: { backgroundColor: "#ccfbf1" } }
+```
 
 ## 0.22.0
 

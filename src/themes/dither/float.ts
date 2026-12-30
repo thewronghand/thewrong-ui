@@ -64,7 +64,7 @@ ${sides("top")}, ${ui("bottom-sheet")}:theme { --dither-wipe: ${image("up")}; --
 ${sides("right")} { --dither-wipe: ${image("right")}; }
 ${sides("left")} { --dither-wipe: ${image("left")}; --dither-at: var(--dither-full) 0; }
 :is(${sides("right")}, ${sides("left")}, ${ui("drawer")}:theme) { --dither-z1: var(--dither-s1) var(--dither-full); --dither-z2: var(--dither-s2) var(--dither-full); --dither-z3: var(--dither-s3) var(--dither-full); }
-${ui("menu")}[data-closing]:theme { animation: dither-unwipe 200ms linear forwards; }
+${any("menu", "picker-panel")}[data-closing]:theme { animation: dither-unwipe 200ms linear forwards; }
 ${any("select-panel", "popover")}[data-closing]:theme { ${alsoWatch("dither-unwipe 200ms linear forwards")} }
 /* 드로어와 시트는 붙은 쪽이 먼저 차되, 줄 맞춰 흐르지 않게 넓은 띠에서 뭉텅이로 켜진다. */
 ${ui("drawer")}:theme { --dither-wipe: ${image("drift-left")}; --dither-at: 100% 0; --dither-reach: calc(100% + ${cells(56)}); opacity: 1 !important; transform: none !important; animation: dither-drift 640ms linear ${LAG} backwards; }

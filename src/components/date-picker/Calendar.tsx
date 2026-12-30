@@ -7,7 +7,7 @@ import { useMessages } from "@/locale/context";
 import { formatDate, getInitialDay, getWeeks, moveDay, type DateRules } from "./calendar-date";
 import { MonthGrid } from "./MonthGrid";
 import { compareMonths, toMonthValue, type MonthValue } from "./month-value";
-import { CELL_FOCUS, PanelHeader, useCellFocus } from "./picker-parts";
+import { CELL_FOCUS, PanelHeader, useCellFocus, type Turn } from "./picker-parts";
 
 interface CalendarProps {
   /** 나란히 보일 달의 수. */
@@ -42,33 +42,45 @@ export function Calendar({ monthCount = 1, from, to = null, rules, onSelect, ini
   const [firstMonth, setFirstMonth] = useState(() => getFirstMonth(focused, monthCount, rules));
   /** 월을 고르는 중인 자리. */
   const [monthPanel, setMonthPanel] = useState<number | null>(null);
+  const [turn, setTurn] = useState<{ to: Turn; count: number }>({ to: undefined, count: 0 });
   const { gridProps, focusCell } = useCellFocus();
 
   const { min, max } = rules;
   const lastMonth = addMonths(firstMonth, monthCount - 1);
 
-  const focusDay = (day: Date) => {
+  /**
+   * 처음에 올 달을 정한다. 달을 넘기면(`isTurn`) 격자를 새로 만들어, 앞뒤 달에 겹치는 주까지 모든 줄이 새로 들어온다.
+   * 월을 고르다 그냥 돌아온 것은 넘긴 것이 아니다.
+   */
+  const showMonth = (month: Date, isTurn = true) => {
+    const amount = differenceInCalendarMonths(month, firstMonth);
+    setFirstMonth(month);
+    if (amount !== 0 && isTurn) setTurn({ to: amount > 0 ? "next" : "previous", count: turn.count + 1 });
+    else if (amount !== 0 || monthPanel !== null) setTurn({ to: undefined, count: turn.count });
+  };
+  const focusDay = (day: Date, isTurn?: boolean) => {
     setFocused(day);
+    if (isBefore(day, firstMonth)) showMonth(startOfMonth(day), isTurn);
+    else showMonth(differenceInCalendarMonths(day, lastMonth) > 0 ? addMonths(startOfMonth(day), 1 - monthCount) : firstMonth, isTurn);
     setMonthPanel(null); // 월을 고르던 달에 가려진 날로 옮길 수도 있다.
-    if (isBefore(day, firstMonth)) setFirstMonth(startOfMonth(day));
-    else if (differenceInCalendarMonths(day, lastMonth) > 0) setFirstMonth(addMonths(startOfMonth(day), 1 - monthCount));
     focusCell();
   };
   /** 버튼으로 달을 넘긴다. 포커스할 칸이 보이는 달 안에 남게 함께 옮긴다. */
   const turnMonth = (amount: number) => {
     const next = addMonths(firstMonth, amount);
-    setFirstMonth(next);
+    showMonth(next);
     const offset = differenceInCalendarMonths(focused, next);
     if (offset < 0 || offset >= monthCount) setFocused(rules.clamp(addMonths(focused, amount)));
   };
   const selectMonth = (picked: MonthValue, index: number) => {
     const day = addMonths(focused, compareMonths(picked, toMonthValue(focused)));
-    setFirstMonth(addMonths(startOfMonth(day), -index));
+    showMonth(addMonths(startOfMonth(day), -index));
     setFocused(rules.clamp(day));
     setMonthPanel(null);
     focusCell();
   };
   const closeMonths = () => {
+    showMonth(firstMonth);
     setMonthPanel(null);
     focusCell();
   };
@@ -119,7 +131,7 @@ export function Calendar({ monthCount = 1, from, to = null, rules, onSelect, ini
                   canNext={!max || differenceInCalendarMonths(max, lastMonth) > 0}
                 />
                 {/* 여섯 주를 기준으로 높이를 잡아 달을 넘겨도 버튼이 움직이지 않는다. */}
-                <div role="grid" aria-label={messages.monthName(month.getFullYear(), month.getMonth() + 1)} className="min-h-[268px]" onKeyDown={handleKeyDown}>
+                <div key={turn.count} {...slot("picker-grid")} data-turn={turn.to} role="grid" aria-label={messages.monthName(month.getFullYear(), month.getMonth() + 1)} className="min-h-[268px]" onKeyDown={handleKeyDown}>
                   <div role="row" className="mb-2 grid grid-cols-7">
                     {messages.weekdays.map((name, weekday) => (
                       <div key={weekday} role="columnheader" aria-label={messages.weekdayNames[weekday]} className="py-1 text-center text-xs font-medium text-fg-subtle">
@@ -129,7 +141,7 @@ export function Calendar({ monthCount = 1, from, to = null, rules, onSelect, ini
                   </div>
                   <div role="rowgroup" className="grid gap-y-1">
                     {getWeeks(month).map((week) => (
-                      <div key={formatDate(week[0])} role="row" className="grid grid-cols-7">
+                      <div key={formatDate(week[0])} {...slot("picker-row")} role="row" className="grid grid-cols-7">
                         {week.map((day) => (
                           <DayCell
                             key={formatDate(day)}
@@ -141,7 +153,8 @@ export function Calendar({ monthCount = 1, from, to = null, rules, onSelect, ini
                             rules={rules}
                             initialFocusRef={initialFocusRef}
                             onPress={() => {
-                              if (!rules.isOutOfRange(day)) focusDay(day);
+                              // 앞뒤 달의 날을 눌러도 격자를 새로 만들지 않는다. 새로 만들면 고른 칸의 전환이 돌지 않는다.
+                              if (!rules.isOutOfRange(day)) focusDay(day, false);
                               if (!rules.isDisabled(day)) onSelect(day);
                             }}
                           />
@@ -174,6 +187,8 @@ function DayCell({ day, from, to, rules, isOutside, isFocused, initialFocusRef, 
   const isTo = Boolean(to && isSameDay(day, to));
   const isEdge = isFrom || isTo;
   const isBetween = Boolean(from && to && isAfter(day, from) && isBefore(day, to));
+  const isRange = Boolean(from && to);
+  const ends = { start: isRange && isFrom, end: isRange && isTo };
   const hasBand = isBetween || Boolean(isEdge && to && !(isFrom && isTo));
   const isDisabled = rules.isDisabled(day);
   // 두 달을 나란히 보이면 같은 날이 양쪽에 나온다. 그 달의 칸에만 멈춘다.
@@ -181,7 +196,7 @@ function DayCell({ day, from, to, rules, isOutside, isFocused, initialFocusRef, 
   return (
     <div role="gridcell" aria-selected={isEdge || isBetween}>
       <button
-        {...slot("picker-day", { selected: isEdge, outside: isOutside, between: isBetween, current: isToday(day), disabled: isDisabled })}
+        {...slot("picker-day", { selected: isEdge, ...ends, outside: isOutside, between: isBetween, current: isToday(day), disabled: isDisabled })}
         ref={isTabStop ? initialFocusRef : undefined}
         type="button"
         tabIndex={isTabStop ? 0 : -1}
@@ -197,7 +212,7 @@ function DayCell({ day, from, to, rules, isOutside, isFocused, initialFocusRef, 
       >
         {/* 기간의 띠가 칸 사이에서 끊기지 않게 양 끝에서는 반쪽만 칠한다. 앞뒤 달은 흐린 글자가 읽히게 띠도 옅게 칠한다. */}
         {hasBand && (
-          <span {...slot("picker-day-band")} aria-hidden className={cn("absolute inset-y-0 forced-colors:border-y-2 forced-colors:border-[Highlight]", isOutside ? "bg-bg-subtle" : "bg-bg-muted", isFrom ? "left-1/2" : "left-0", isTo ? "right-1/2" : "right-0")} />
+          <span {...slot("picker-day-band", ends)} aria-hidden className={cn("absolute inset-y-0 forced-colors:border-y-2 forced-colors:border-[Highlight]", isOutside ? "bg-bg-subtle" : "bg-bg-muted", isFrom ? "left-1/2" : "left-0", isTo ? "right-1/2" : "right-0")} />
         )}
         <span
           {...slot("picker-day-marker", { selected: isEdge })}

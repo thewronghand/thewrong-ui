@@ -241,9 +241,11 @@ defineTheme({
 | | `data-press` | 누를 때마다 `a`와 `b`가 번갈아 붙는다. `components`에는 적을 수 없어 `css`에 `[data-ui="button"][data-press="a"]:theme`처럼 적는다. 둘에 이름만 다른 애니메이션을 걸면 짧게 눌러도 끝까지 다시 돈다 |
 | `split-pane-handle` | `--split-pane-size` | 칸의 지금 크기(px) |
 | `menu` `select-panel` `popover` `tooltip` `picker-panel` `suggestion-panel` `search-box-panel` | `side` | 실제로 뜬 쪽(`top` `right` `bottom` `left`). 여는 `animation`은 이 쪽이 정해진 뒤에 시작한다 |
-| `menu` `select-panel` `popover` `tooltip` | `closing` | 닫히는 동안. 여기에 `animation`을 적으면 끝날 때까지 남고, 적지 않은 `select-panel`과 `tooltip`은 바로 사라진다 |
+| `menu` `select-panel` `popover` `tooltip` `picker-panel` | `closing` | 닫히는 동안. 여기에 `animation`을 적으면 끝날 때까지 남고, 적지 않은 `select-panel`, `tooltip`, `picker-panel`은 바로 사라진다 |
 | `modal` `drawer` `bottom-sheet` `modal-sub-view` `command-palette` `app-shell-navigation` `action-toast`와 각각의 백드롭 | `closing` | 닫히는 동안. 여기에 `animation`을 적으면 끝날 때까지 남는다. `base`에만 적으면 원래의 닫는 움직임까지 덮어 바로 사라진다. `drawer`, `bottom-sheet`, `modal-sub-view`, `modal-sub-view-backdrop`은 컴포넌트의 움직임도 함께 돌아 그것이 끝날 때까지 남으므로, 더 짧은 `animation`에는 `forwards`를 함께 적는다. 적지 않으면 사라졌다가 다시 보인다. `action-toast`는 닫은 지 1초가 되면 움직임이 남아 있어도 사라진다 |
 | `toast` | `closing` | 닫히는 동안. 움직임의 길이와 상관없이 닫은 지 1초 뒤에 지워진다. `animation`은 1초 안에 끝내고 `forwards`를 함께 적는다 |
+| `picker-grid` | `turn` | 달이나 해를 넘겨 새로 그린 격자에만 붙는다. 다음 달이나 해로 넘겼으면 `next`, 이전으로 넘겼으면 `previous`. 창을 열 때와 앞뒤 달의 날을 눌러 넘어갈 때는 없다. 넘길 때마다 `picker-row`가 모두 새로 들어온다 |
+| `picker-day` `picker-month`와 각각의 `-band` | `start` `end` | 시작과 끝이 모두 정해진 기간의 두 끝. 하루나 한 달짜리면 칸에 둘 다 붙고 띠는 없다 |
 | `chat-message` `chip` `file-input-item` | `new` | 쓰는 동안 새로 들어온 것. 여기에 유한한 `animation`을 적으면 끝날 때까지 붙어 있다. 처음 그릴 때부터 있던 것에는 붙지 않는다. `chip`은 `TagInput` 안에서만 붙는다. 태그나 파일이 수백 개면 붙지 않는다 |
 | `select-panel` `popover` `tooltip` | `--opener-x` `--opener-y` | 패널 안에서 잰, 연 버튼의 가운데(px). `transform-origin`에 쓰면 버튼에서 자라난다 |
 | `bottom-sheet` | `--sheet-pull` | 손잡이로 끌어 내린 거리(px). 놓으면 돌아가는 동안 줄어 0이 된다 |
@@ -275,6 +277,29 @@ defineTheme({
   },
 });
 ```
+
+달을 넘기면 넘긴 쪽에서 줄이 밀려 들어오고, 기간의 띠가 왼쪽 칸부터 차례로 차게 하려면 이렇게 적는다.
+
+```js
+defineTheme({
+  name: "acme",
+  components: {
+    "picker-row": { base: { animation: "row-in 200ms ease-out" } },
+    "picker-day-band": { base: { transformOrigin: "left", animation: "band-in 80ms linear calc(var(--column) * 80ms) backwards" } },
+  },
+  css: `
+    [data-ui="picker-grid"][data-turn="next"]:theme { --from: 24px; }
+    [data-ui="picker-grid"][data-turn="previous"]:theme { --from: -24px; }
+    ${[1, 2, 3, 4, 5, 6, 7].map((day) => `[data-ui="picker-row"]:theme > :nth-child(${day}) { --column: ${day - 1}; }`).join("\n")}
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes row-in { from { opacity: 0; translate: var(--from, 0) 0; } }
+      @keyframes band-in { from { scale: 0 1; } }
+    }
+  `,
+});
+```
+
+날짜 창(`picker-panel`)은 `transform`으로 자리를 잡는다. 창의 `animation`에는 `opacity`와 `translate`를 쓴다. `transform`을 적으면 자리를 잃고, `scale`을 적으면 옮긴 거리까지 줄어 다른 곳에서 날아온다. 크기를 바꾸려면 `transform: scale()`에 `animationComposition: "add"`를 함께 적는다.
 
 ### 커서를 따르는 움직임
 

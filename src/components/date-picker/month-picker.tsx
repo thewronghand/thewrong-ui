@@ -1,5 +1,7 @@
+import { useState } from "react";
+
 import { useMessages } from "@/locale/context";
-import { MonthGrid } from "./MonthGrid";
+import { MonthGrid, type MonthGridProps } from "./MonthGrid";
 import type { MonthLimits, MonthValue } from "./month-value";
 import { Picker, type PickerProps } from "./Picker";
 
@@ -18,7 +20,7 @@ export function MonthPicker({ value, onValueChange, min, max, ...props }: MonthP
       {...props}
       title={messages.chooseMonth}
       content={({ apply, initialFocusRef }) => (
-        <MonthGrid
+        <MonthPickerBody
           from={value ?? null}
           min={min}
           max={max}
@@ -26,6 +28,21 @@ export function MonthPicker({ value, onValueChange, min, max, ...props }: MonthP
           onSelect={(month) => apply(() => onValueChange?.(month))}
         />
       )}
+    />
+  );
+}
+
+/** 고르면 바로 닫히고 새 `from`은 오지 않는다. 닫히는 동안 고른 칸이 보이도록 고른 달을 들고 있는다. */
+function MonthPickerBody({ from, onSelect, ...props }: Pick<MonthGridProps, "from" | "min" | "max" | "initialFocusRef" | "onSelect">) {
+  const [picked, setPicked] = useState<MonthValue | null>(null);
+  return (
+    <MonthGrid
+      {...props}
+      from={picked ?? from}
+      onSelect={(month) => {
+        setPicked(month);
+        onSelect(month);
+      }}
     />
   );
 }

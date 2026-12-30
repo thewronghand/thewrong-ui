@@ -11,11 +11,12 @@ import {
   useMergeRefs,
   useRole,
 } from "@floating-ui/react";
-import { cloneElement, useContext, useRef, useState, version, type HTMLProps, type ReactElement, type ReactNode, type Ref, type RefObject } from "react";
+import { cloneElement, Fragment, useContext, useRef, useState, version, type HTMLProps, type ReactElement, type ReactNode, type Ref, type RefObject } from "react";
 
 import { FloatingPortal } from "@/components/_shared/floating-portal";
 import { sideOf, useUntilPlaced } from "@/components/_shared/side";
 import { slot } from "@/components/_shared/slot";
+import { useLastOpenContent, usePresence } from "@/components/_shared/use-presence";
 import { useReturnFocus } from "@/components/_shared/use-return-focus";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { defaultModalFocusTrapContext, ModalFocusTrapContext } from "@/components/modal/ModalFocusTrapContext";
@@ -51,7 +52,7 @@ interface PickerSurfaceProps extends PickerProps {
   title: string;
   /** false면 popover를 열어도 포커스를 버튼에 둔다. @default true */
   movesFocus?: boolean;
-  /** 열 때마다 새로 만드는 내용. */
+  /** 열 때마다 새로 만드는 내용. 닫히는 동안에는 다시 그리지 않으므로, 그때 바뀔 것은 내용 안의 state로 둔다. */
   content: (panel: PickerPanel) => ReactNode;
 }
 
@@ -75,6 +76,11 @@ export function Picker({ children, disabled = false, disableMobileSheet, title, 
   // 열어 둔 채 막히면 닫는다. 다시 풀려도 저절로 열리지 않는다.
   if (isRequested && isDisabled) setIsRequested(false);
   const isOpen = isRequested && !isDisabled;
+  const [openCount, setOpenCount] = useState(0);
+  const handleOpenChange = (next: boolean) => {
+    if (next && !isRequested) setOpenCount((count) => count + 1);
+    setIsRequested(next);
+  };
   const initialFocusRef = useRef<HTMLButtonElement | null>(null);
 
   const isMobile = useIsMobile();
@@ -83,7 +89,7 @@ export function Picker({ children, disabled = false, disableMobileSheet, title, 
 
   const { refs, floatingStyles, context } = useFloating({
     open: isOpen,
-    onOpenChange: setIsRequested,
+    onOpenChange: handleOpenChange,
     placement: "bottom-start",
     whileElementsMounted: autoUpdate,
     middleware: PLACEMENT,
@@ -95,6 +101,9 @@ export function Picker({ children, disabled = false, disableMobileSheet, title, 
     useRole(context, { role: "dialog" }),
   ]);
   const triggerRef = useMergeRefs([refs.setReference, getRef(trigger)]);
+  const presence = usePresence(isOpen);
+  const setPanel = useMergeRefs([refs.setFloating, presence.ref]);
+  const keepContent = useLastOpenContent(isOpen);
 
   const untilPlaced = useUntilPlaced(context);
   const returnFocus = useReturnFocus(context);
@@ -104,7 +113,8 @@ export function Picker({ children, disabled = false, disableMobileSheet, title, 
     report();
     close();
   };
-  const panel = isOpen && content({ close, apply, isMobile, initialFocusRef });
+  // 닫히는 도중에 다시 열어도 내용은 새것이다.
+  const panel = keepContent(() => <Fragment key={openCount}>{content({ close, apply, isMobile, initialFocusRef })}</Fragment>);
   return (
     <>
       {cloneElement(trigger, {
@@ -115,17 +125,24 @@ export function Picker({ children, disabled = false, disableMobileSheet, title, 
         ref: triggerRef,
       })}
       {isSheet ? (
-        <BottomSheet open={isOpen} onOpenChange={setIsRequested} title={title} initialFocus={initialFocusRef} padding="medium">
+        <BottomSheet open={isOpen} onOpenChange={handleOpenChange} title={title} initialFocus={initialFocusRef} padding="medium">
           {panel}
         </BottomSheet>
       ) : (
-        isOpen && (
+        presence.isMounted && (
           <FloatingPortal>
-            <FloatingFocusManager context={context} modal={false} initialFocus={movesFocus ? initialFocusRef : -1} returnFocus={returnFocus.target}>
+            <FloatingFocusManager
+              context={context}
+              // 닫히는 애니메이션을 기다리지 않고 포커스를 바로 돌려준다.
+              disabled={!isOpen}
+              modal={false}
+              initialFocus={movesFocus ? initialFocusRef : -1}
+              returnFocus={returnFocus.target}
+            >
               <div
                 {...slot("picker-panel", { side: sideOf(context.placement) })}
                 {...untilPlaced}
-                ref={refs.setFloating}
+                ref={setPanel}
                 style={floatingStyles}
                 {...getFloatingProps()}
                 aria-label={title}
