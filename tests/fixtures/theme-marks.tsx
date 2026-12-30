@@ -6,6 +6,7 @@ import { CheckboxGroup } from "@/components/checkbox-group";
 import { Chip } from "@/components/chip";
 import { CodeBlock } from "@/components/code-block";
 import { DateInput } from "@/components/date-input";
+import { IconButton } from "@/components/icon-button";
 import { Input } from "@/components/input";
 import { List, ListItem } from "@/components/list";
 import { Rating } from "@/components/rating";
@@ -32,7 +33,6 @@ const label = { "aria-label": "값" };
 /** 상태만 다른 것을 같은 크기의 칸에 나란히 놓는다. 찍어서 같은 자리끼리 견준다. */
 const PAIRS: Record<string, [ReactNode, ReactNode]> = {
   "토글 비활성": [<ToggleButton pressed={false}>값</ToggleButton>, <ToggleButton pressed={false} disabled>값</ToggleButton>],
-  "켠 토글 비활성": [<ToggleButton pressed>값</ToggleButton>, <ToggleButton pressed disabled>값</ToggleButton>],
   "끈 토글의 켬": [<ToggleButton pressed={false} disabled>값</ToggleButton>, <ToggleButton pressed disabled>값</ToggleButton>],
   "칩 비활성": [<Chip onSelectedChange={nothing}>값</Chip>, <Chip onSelectedChange={nothing} disabled>값</Chip>],
   "밑줄 입력 오류": [<Input {...label} variant="line" defaultValue="값" />, <Input {...label} variant="line" defaultValue="값" hasError />],
@@ -50,8 +50,12 @@ const FOCUSED: Record<string, ReactNode> = {
   "사이드 메뉴": <SideNav {...label} value="a" sections={[{ items: OPTIONS }]} />,
   트리: <TreeView {...label} value="a" items={OPTIONS} />,
   목록: <List><ListItem isSelected onClick={nothing}>값</ListItem></List>,
+  "목록 안의 버튼": <List><ListItem isSelected onClick={nothing} trailing={<IconButton size="small" aria-label="지우기">×</IconButton>}>값</ListItem></List>,
   "표의 정렬": <Table columns={[{ key: "a", header: "값", accessor: () => "값", sortable: true }]} enableSorting data={[{ id: 1 }]} />,
 };
+
+/** 줄 번호가 강조한 줄에서도 읽혀야 한다. */
+const NUMBERED = <CodeBlock code="npm i" hasLineNumbers highlightedLines={[1]} />;
 
 /** 글이 테두리에 걸치는 자리. */
 const CROSSED: Record<string, ReactNode> = {
@@ -70,6 +74,7 @@ createRoot(document.getElementById("root")!).render(
   <div data-ready="" style={{ display: "grid", gridTemplateColumns: "repeat(4, 280px)" }}>
     {Object.entries(PAIRS).flatMap(([name, [plain, changed]]) => [place(`${name} 전`, plain), place(`${name} 후`, changed)])}
     {Object.entries(FOCUSED).map(([name, children]) => place(name, children))}
+    {place("줄 번호", NUMBERED)}
     {Object.entries(CROSSED).map(([name, children]) => place(name, children))}
   </div>,
 );

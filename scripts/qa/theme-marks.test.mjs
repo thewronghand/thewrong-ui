@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { engine, startFixtureBrowser } from "./fixture-browser.mjs";
-import { contrast, countChanged, focusByKeyboard, pixel, shootClip } from "./painted.mjs";
+import { contrast, countChanged, focusByKeyboard, pixel, shootClip, toBytes } from "./painted.mjs";
 
 const THEMES = ["terminal", "rpg", "jelly", "dither", "riso", "gum"];
 const MODES = ["light", "dark"];
@@ -61,7 +61,7 @@ async function findUnfocused(page, names, ratio, least) {
   const hidden = [];
   for (const name of names) {
     const before = await shootPlace(page, name);
-    await focusByKeyboard(page, place(page, name).locator('[role="tab"], [role="treeitem"], [role="combobox"], input, button:enabled').first());
+    await focusByKeyboard(page, place(page, name).locator('[role="tab"], [role="treeitem"], [role="combobox"], input, button:enabled')[name === "목록 안의 버튼" ? "last" : "first"]());
     const count = countChanged(before, await shootPlace(page, name), (one, other) => contrast(one, other) >= ratio);
     if (count < least) hidden.push(`${name} ${count}`);
     await page.evaluate(() => document.activeElement.blur());
@@ -76,7 +76,7 @@ describe.each(THEMES)("테마 '%s'", (theme) => {
 
   // riso의 지금 쪽에는 남색 위에 파란 링이 둘려 3:1에 못 미치지만 바탕과 갈려 보인다.
   it("고른 것에 키보드로 들어가면 링이 보인다", () => withPage(theme, (page) =>
-    findUnfocused(page, ["탭", "사이드 메뉴", "트리", "목록", "표의 정렬", ...(theme === "riso" ? [] : ["쪽 번호"])], 3, 60)), 60000);
+    findUnfocused(page, ["탭", "사이드 메뉴", "트리", "목록", "목록 안의 버튼", "표의 정렬", ...(theme === "riso" ? [] : ["쪽 번호"])], 3, 60)), 60000);
 
   it("테두리가 이름표와 제목을 지나가지 않는다", () => withPage(theme, async (page) => {
     await clearText(page);
@@ -100,6 +100,16 @@ describe.each(THEMES)("테마 '%s'", (theme) => {
     return found;
   }, { forcedColors: "active" }), 60000);
 });
+
+it("dither의 강조한 코드 줄에서 줄 번호가 읽힌다", () => withPage("dither", async (page) => {
+  const line = place(page, "줄 번호").locator('[data-ui="code-block-line"]');
+  // 글자가 가늘어 가장자리만 찍히므로 칠하는 색으로 잰다.
+  const [ink] = await toBytes(page, [await line.locator("span").first().evaluate((node) => getComputedStyle(node).color)]);
+  const { x, y, width, height } = await line.boundingBox();
+  const face = pixel(await shootClip(page, { x: Math.round(x + width / 2), y: Math.round(y + height / 2), width: 1, height: 1 }), 0);
+  const ratio = contrast(ink, face);
+  return ratio < 4.5 ? [`${ratio.toFixed(2)}`] : [];
+}), 60000);
 
 it("rpg의 라벨이 선에 끼는 칸은 포커스하면 선의 색이 바뀐다", () => withPage("rpg", (page) => findUnfocused(page, ["입력", "선택", "찾는 선택"], 1.5, 300)), 60000);
 
