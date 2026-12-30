@@ -20,7 +20,8 @@ const BASELINE_PATH = join(ROOT, "scripts/token-baseline.json");
 const RATCHET = ["dark", "palette"];
 const ZERO = ["primitive", "undefined"];
 // 현재 검사 대상에는 런타임에서만 주입되는 변수 참조가 없다.
-const RUNTIME_VARIABLE_ALLOWLIST = new Set();
+/** 기본 CSS가 정하지 않는 변수. `--picker-month-cover`는 테마가 월 칸에 배경을 적었을 때 `defineTheme`이 정한다. */
+const RUNTIME_VARIABLE_ALLOWLIST = new Set(["--picker-month-cover"]);
 
 function listFiles(dir, filter) {
   const out = [];

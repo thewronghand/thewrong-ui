@@ -132,7 +132,7 @@ export function MonthGrid({ yearCount = 1, from, to = null, min, max, onSelect, 
                           <span
                             {...slot("picker-month-band", ends)}
                             aria-hidden
-                            className={cn("absolute inset-0 rounded-[inherit]", isBetween && "bg-bg-muted forced-colors:border-2 forced-colors:border-[Highlight]")}
+                            className={cn("absolute inset-0 rounded-[inherit]", isBetween && "bg-[color:var(--picker-month-cover,var(--color-bg-muted))] forced-colors:border-2 forced-colors:border-[Highlight]")}
                           />
                         )}
                         {/* 기간의 가운데는 띠가 칠한다. 이번 달이라도 표시가 그 위를 덮지 않게 `current`를 알리지 않는다. */}
@@ -142,7 +142,7 @@ export function MonthGrid({ yearCount = 1, from, to = null, min, max, onSelect, 
                           className={cn(
                             // 포커스 링은 바탕을 칠하는 요소에 그린다. 버튼에 그리면 둥근 모서리에서 바탕과의 사이가 비친다.
                             "absolute inset-0 rounded-[inherit] transition-colors group-focus-visible:ring-button group-focus-visible:ring-focus-primary",
-                            isEdge ? "bg-primary forced-colors:bg-[Highlight]" : !isBetween && (isCurrent ? "bg-bg-muted" : !isDisabled && "group-hover:bg-bg-subtle"),
+                            isEdge ? "bg-[color:var(--picker-month-cover,var(--color-primary))] forced-colors:bg-[Highlight]" : !isBetween && (isCurrent ? "bg-[color:var(--picker-month-cover,var(--color-bg-muted))]" : !isDisabled && "group-hover:bg-[color:var(--picker-month-cover,var(--color-bg-subtle))]"),
                           )}
                         />
                         <span className="relative">{messages.monthShort(month)}</span>

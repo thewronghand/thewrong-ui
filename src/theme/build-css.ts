@@ -93,9 +93,19 @@ function slotSelector(slot: SlotName, conditions: string, state: string | undefi
 
 type Declaration = [property: string, value: ThemeValue];
 
+/**
+ * 월 칸은 안쪽의 표시와 띠가 칠한다. 테마가 칸에 배경을 적으면 그것이 보이도록 같은 규칙에서 안쪽을 비운다.
+ * 배경색을 변수로 옮겨 적지 않는 까닭은, 그 색이 읽는 토큰을 덮으면 색이 사라지기 때문이다.
+ */
+function withCover(slot: SlotName, declarations: Declaration[]): Declaration[] {
+  const hasBackground = declarations.some(([property, value]) => property.startsWith("background") || (property === "boxShadow" && String(value).includes("inset")));
+  return slot === "picker-month" && hasBackground ? [...declarations, ["--picker-month-cover", "transparent"]] : declarations;
+}
+
 function componentRules(components: ComponentStyles, scopes: ThemeScopes["rules"], variants?: VariantStyles): string[] {
   const rules: string[] = [];
-  const emit = (slot: SlotName, conditions: string, state: string | undefined, declarations: Declaration[]) => {
+  const emit = (slot: SlotName, conditions: string, state: string | undefined, written: Declaration[]) => {
+    const declarations = state?.startsWith("::") ? written : withCover(slot, written);
     for (const mode of MODES) {
       const own = mode === "light" ? declarations : declarations.filter(([, value]) => typeof value !== "string");
       if (own.length === 0) continue;

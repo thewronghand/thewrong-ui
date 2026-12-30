@@ -599,7 +599,7 @@ describe("월 칸의 배경을 바꾼 앱의 테마", () => {
     ["app-all", ...all],
     ["app-image", ...all],
     ["app-current", [[THIS_MONTH, CURRENT]], [], CURRENT],
-    ["app-hover", [], [[PLAIN, HOVER], [FROM, HOVER], [INSIDE, HOVER], [THIS_MONTH, HOVER]], null],
+    ["app-token", [[FROM, SELECTED]], [[PLAIN, HOVER]], HOVER],
     ["app-base", [[PLAIN, BASE], [FROM, SELECTED], [INSIDE, BASE], [THIS_MONTH, BASE]], [], BASE],
   ])("%s: 적은 색이 화면에 보인다", (theme, still, hovered, alone) =>
     onPage(async (page) => {
@@ -616,7 +616,6 @@ describe("월 칸의 배경을 바꾼 앱의 테마", () => {
         await button(page, name).hover();
         await expect.poll(() => readColor(name), `${name} 가리킴`).toEqual(color);
       }
-      if (!alone) return;
       // 기간을 앞으로 옮겨 이번 달을 비운다.
       await button(page, "2026년 5월").click();
       await expect.poll(() => readColor(THIS_MONTH), "기간 밖의 이번 달").toEqual(alone);

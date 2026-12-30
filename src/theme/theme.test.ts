@@ -119,6 +119,25 @@ describe("테마 CSS", () => {
     expect(rules[4]).toMatch(/^\[data-ui="button"\]\[data-variant="primary"\]\[data-size="large"\]/);
   });
 
+  it("월 칸에 배경을 적은 규칙에서만 안쪽의 표시와 띠를 비운다", () => {
+    const { css: output } = buildThemeCss(
+      defineTheme({
+        name: "butter",
+        components: {
+          "picker-month": {
+            base: { color: "#111111", ":hover": { backgroundColor: ["#ffffff", "#000000"] } },
+            selected: { backgroundImage: "none" },
+            current: { boxShadow: "inset 0 0 0 1px red" },
+            between: { boxShadow: "0 1px 2px red", "::before": { backgroundColor: "#ffffff" } },
+          },
+          "picker-day": { base: { backgroundColor: "#ffffff" } },
+        },
+      }),
+    );
+    const emptied = output.split("\n").filter((line) => line.includes("--picker-month-cover: transparent;"));
+    expect(emptied.map((line) => /\[data-ui="picker-month"\]((?:\[data-\w+\]|:hover)?)/.exec(line)?.[1])).toEqual([":hover", "[data-selected]", "[data-current]"]);
+  });
+
   it("입력 요소가 따로 있는 자리는 그 요소의 상태를 읽는다", () => {
     const output = css({
       components: {

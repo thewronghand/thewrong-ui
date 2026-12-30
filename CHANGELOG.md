@@ -16,7 +16,7 @@
 ### 바뀐 것
 
 - `useConfirm`과 `ConfirmDialog`의 폭이 440px에서 400px(`size="small"`)로 줄었다.
-- 월 칸의 고른 색과 기간의 색을 칸이 아니라 그 안의 `picker-month-marker`와 `picker-month-band`가 칠한다. 기본 모양은 같다. 칸의 배경을 바꾼 테마는 아래 "앱에서 바꿀 것"을 본다.
+- 월 칸의 고른 색과 기간의 색을 칸이 아니라 그 안의 `picker-month-marker`와 `picker-month-band`가 칠한다. 기본 모양은 같다. 칸에 배경을 적은 테마의 색도 그대로다. 예외는 아래 "앱에서 바꿀 것"에 있다.
 
 ### 고친 것
 
@@ -27,25 +27,12 @@
 
 ### 앱에서 바꿀 것
 
-`picker-month`에 배경을 적은 테마에 해당한다. 이제 그 위를 새 표시와 띠가 덮는다. 적은 것은 그대로 두고, 배경을 적은 자리마다 표시와 띠가 칠하는 변수 셋을 함께 적는다. `base`, `:hover`, `selected`, `disabled` 등 어느 자리든 같다.
+`picker-month`에 배경을 적은 테마에 해당한다. `components`에 적은 것은 `defineTheme`이 표시와 띠를 비워 전과 같은 색으로 보인다. 아래만 바꾼다.
 
-```ts
-// 전
-"picker-month": {
-  base: { ":hover": { backgroundColor: "#fb7185" } },
-  selected: { backgroundColor: "#0f766e" },
-}
-// 후
-const cover = (color: string) => ({ "--color-bg-subtle": color, "--color-bg-muted": color, "--color-primary": color });
-
-"picker-month": {
-  base: { ":hover": { backgroundColor: "#fb7185", ...cover("#fb7185") } },
-  selected: { backgroundColor: "#0f766e", ...cover("#0f766e") },
-}
-```
-
-- 불투명한 색은 같은 색을 적는다. 고르거나 기간에 든 채 막힌 달만 전과 다르다. `disabled`에 배경을 적지 않았으면 전에는 기본 테마의 색이었고, 이제 날짜처럼 적은 색이 흐리게 보인다.
-- 반투명한 색, 배경 그림, 안쪽 그림자는 `cover("transparent")`를 적는다. 그림이나 그림자만 적고 배경색은 기본 테마의 것을 쓰던 자리에는 배경색도 적는다. 고르거나 기간에 든 채 막힌 달은 바탕이 비므로, 보여야 하면 `disabled`에 배경을 적는다.
+- 테마를 CSS 파일로 만들어 두었으면 다시 만든다.
+- `css`에 직접 적은 배경에는 같은 규칙에 `--picker-month-cover: transparent`를 함께 적는다.
+- 배경색 없이 배경 그림이나 안쪽 그림자만 적은 자리에는 배경색도 적는다. 이제 그 뒤에 기본 테마의 색이 깔리지 않는다.
+- 내장 테마를 이어받아 월 칸의 배경을 바꿨으면 화면을 확인한다. 원본이 표시나 띠에 칠한 색에 가려지면 `picker-month-marker`나 `picker-month-band`에 적는다.
 
 ## 0.22.0
 
