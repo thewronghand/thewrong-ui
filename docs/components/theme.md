@@ -12,7 +12,7 @@ import { buildThemeCss, buildVariantTypes, describeContrastProblem, createPalett
 
 ## 언제 어떻게 쓰나
 
-완성된 테마를 그대로 쓰려면 CSS만 불러온다. `carrot`, `harbor`, `ink`, `terminal`, `rpg`, `paper`, `jelly`, `dither`, `riso`가 있다.
+완성된 테마를 그대로 쓰려면 CSS만 불러온다. `carrot`, `harbor`, `ink`, `terminal`, `rpg`, `paper`, `jelly`, `dither`, `riso`, `gum`이 있다.
 
 ```ts
 import "@thewrong/ui/styles.css";
@@ -63,6 +63,13 @@ import "@thewrong/ui/themes/dither.css";
 ```ts
 import "@thewrong/ui/themes/riso-fonts.css"; // npm i pretendard
 import "@thewrong/ui/themes/riso.css";
+```
+
+`gum`은 종이색 바탕에 1px 검은 선과 분홍을 쓴 네오브루탈리즘 모양이다. 평소에는 납작하고, 누를 것에 커서를 올리면 왼쪽 위로 4px 떠오르며 그림자가 생긴다. 고른 것은 분홍이다. 영문은 Schibsted Grotesk, 한글은 Wanted Sans로 보이게 만들었다. 두 글꼴을 설치하고 글꼴 CSS를 함께 불러온다. 생략하면 기기의 고딕 글꼴로 보인다.
+
+```ts
+import "@thewrong/ui/themes/gum-fonts.css"; // npm i @fontsource-variable/schibsted-grotesk wanted-sans
+import "@thewrong/ui/themes/gum.css";
 ```
 
 `carrot`의 주황 위 흰 글자는 대비가 2.9:1로 WCAG AA 기준(4.5:1)보다 낮다. 기기에서 높은 대비를 고르면 5:1을 넘는 짙은 주황으로 바뀐다. 항상 기준을 지켜야 하면 `extends: carrot`으로 이어받아 `accent`를 `#c24100`으로 적는다.
@@ -368,6 +375,10 @@ defineTheme({
 ### `riso`에서 커서를 올린 카드의 상태 글자
 
 누르는 `Card`, 줄, `FileInput`에 커서를 올리면 글과 아이콘이 점 위에서 읽히는 색으로 바뀐다. `StatusText`, `Stat`의 변화량, `Alert`의 아이콘처럼 상태의 색을 가진 것은 색이 곧 뜻이라 그대로 두므로, 점과 겹치는 동안 덜 보인다. 올린 채로도 꼭 읽혀야 하면 색 면이 있는 `Badge`를 쓴다.
+
+### `gum`에 남는 색
+
+`gum`을 이어받아 `accent`를 바꾸면 고른 것, 채움, 모달의 그림자가 따라 바뀐다. 검은 선과 그림자, 큰 주 버튼 뒤에 펼쳐지는 노랑과 빨강, 스피너의 노랑과 청록, 아바타와 빈 화면 아이콘의 노랑은 그대로 남는다. 강조색이 짙으면 글이나 다른 컴포넌트를 담는 고른 면(목록의 고른 줄, 보낸 말풍선 등)은 검은 글이 읽히도록 밝혀서 쓴다.
 
 ### 튀는 방울
 
