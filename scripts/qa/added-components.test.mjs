@@ -610,6 +610,13 @@ describe("움직임", () => {
     await expect.poll(() => page.locator('[data-ui="file-input-item"]').count()).toBe(2);
     expect(await page.evaluate(() => window.kept.every((node) => node.isConnected))).toBe(true);
     await takeMarked([]);
+    // 숨겼던 목록을 다시 보일 때도 마찬가지다.
+    const fold = page.getByRole("button", { name: "파일 목록 접기" });
+    await fold.click();
+    await expect.poll(() => page.locator('[data-ui="file-input-item"]').count()).toBe(0);
+    await fold.click();
+    await expect.poll(() => page.locator('[data-ui="file-input-item"]').count()).toBe(2);
+    await takeMarked([]);
     // 너무 많아 재지 않던 목록이 줄어들 때도 마찬가지다.
     await files.setInputFiles(Array.from({ length: 199 }, (_, index) => png(`${index}.png`)));
     await expect.poll(() => page.locator('[data-ui="file-input-item"]').count()).toBe(201);

@@ -76,7 +76,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
     const [files, setFiles] = useControllable(value, defaultValue, onValueChange);
     const [isDragging, setIsDragging] = useState(false);
     const listRef = useRef<HTMLUListElement>(null);
-    useListMotion(listRef);
+    useListMotion(listRef, hasFileList);
     const inputRef = useRef<HTMLInputElement | null>(null);
     const { helpId, controlProps } = useFieldControl({
       ...props,

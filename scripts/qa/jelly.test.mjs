@@ -245,6 +245,19 @@ it.each([
     expect(Math.max(...edges.map((edge) => Math.abs(edge - edges.at(-1))))).toBeLessThan(slot === "info-tooltip-content" ? 20 : 3);
     // 시작할 때는 작다. 다 자란 채로 나타나면 위의 것은 저절로 맞는다.
     expect(places[0].bottom - places[0].top).toBeLessThan((places.at(-1).bottom - places.at(-1).top) * 0.95);
+    if (side !== "bottom" || slot === "suggestion-panel") return;
+    // 다 열린 뒤에 자리가 없어져 옆으로 옮겨도 다시 열리지 않는다.
+    await page.evaluate((name) => {
+      window.places = [];
+      window.restarted = [];
+      addEventListener("animationstart", ({ target, animationName }) => { if (target.dataset.ui === name) window.restarted.push(animationName); });
+    }, slot);
+    await page.setViewportSize({ width: 1000, height: 110 });
+    await expect.poll(() => page.evaluate(() => window.side)).toMatch(/left|right/);
+    await page.waitForTimeout(700);
+    expect(await page.evaluate(() => window.restarted)).toEqual([]);
+    const widths = await page.evaluate(() => window.places.map(({ left, right }) => right - left));
+    expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(2);
   } finally { await page.close(); }
 });
 

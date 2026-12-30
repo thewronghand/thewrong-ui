@@ -11,8 +11,9 @@ const MAX_ITEMS = 200;
 /**
  * 목록에 항목이 더해지면 커지며 나타나고, 빠지면 나머지가 자리를 채우며 미끄러진다.
  * 처음 그릴 때는 움직이지 않는다. 더해진 항목에 이름표가 있으면 움직임이 끝날 때까지 `data-new`를 붙인다. `ref`는 항목들의 바로 위 요소에 붙인다.
+ * 항목이 있어도 목록을 숨길 수 있으면 `isShown`으로 알린다. 다시 보일 때 있던 것을 새로 온 것으로 보지 않는다.
  */
-export function useListMotion(ref: RefObject<HTMLElement | null>) {
+export function useListMotion(ref: RefObject<HTMLElement | null>, isShown = true) {
   const positionsRef = useRef<Map<Element, { left: number; top: number } | null> | null>(null);
 
   // 항목이 바뀌었는지는 호출부가 알려 주지 않으므로 그릴 때마다 견준다.
@@ -20,7 +21,7 @@ export function useListMotion(ref: RefObject<HTMLElement | null>) {
     const container = ref.current;
     if (!container) {
       // 항목이 하나도 없어 목록을 그리지 않은 것이다. 처음 더한 항목도 새로 온 것이다.
-      positionsRef.current = new Map();
+      positionsRef.current = isShown ? new Map() : null;
       return;
     }
     const children = Array.from(container.children) as HTMLElement[];
