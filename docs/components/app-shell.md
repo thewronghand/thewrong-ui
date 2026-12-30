@@ -54,5 +54,5 @@ import { AppShell } from "@thewrong/ui/app-shell";
 | `app-shell-sidebar` |  |
 | `app-shell-main` |  |
 | `app-shell-footer` |  |
-| `app-shell-navigation` |  |
-| `app-shell-backdrop` |  |
+| `app-shell-navigation` | `closing` |
+| `app-shell-backdrop` | `closing` |

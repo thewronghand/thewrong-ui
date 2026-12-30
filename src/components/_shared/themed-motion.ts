@@ -1,5 +1,5 @@
 import { useReducedMotion, type Transition } from "motion/react";
-import { useContext, useMemo, useSyncExternalStore } from "react";
+import { useContext, useMemo, useSyncExternalStore, type CSSProperties } from "react";
 
 import { motionScale, motionSteps, STEP_MS } from "@/components/_shared/motion-scale";
 import { ThemeScopeContext } from "@/lib/theme-scope";
@@ -15,10 +15,15 @@ export interface ThemedMotion {
   spring: (damping: number, stiffness: number) => Transition;
   /** 자리를 옮기는 움직임. 끊는 테마에서는 `smooth` 대신 `--motion-steps`번에 나눠 옮긴다. */
   move: (smooth: Transition) => Transition;
+  /** `move`와 같은 박자를 CSS `animation`의 시간과 곡선으로 적은 것. 옮기는 것과 함께 옅어지는 막에 쓴다. */
+  cssMove: (seconds: number, ease?: string) => string;
 }
 
 /** 누르자마자 첫 칸을 옮긴다. motion 11에는 없는 모양이라 직접 만든다. */
 const jump = (steps: number) => (progress: number) => Math.min(1, Math.floor(progress * steps + 1) / steps);
+
+/** `ui-motion-fade`가 나타나고 사라지는 시간과 곡선. */
+export const fadeStyle = (enter: string, exit = enter) => ({ "--fade-in": enter, "--fade-out": exit }) as CSSProperties;
 
 const subscribe = () => () => {};
 
@@ -47,6 +52,8 @@ export function useThemedMotion(): ThemedMotion {
         if (steps > 0) return { type: "tween", duration: (steps * STEP_MS) / 1000, ease: jump(steps) };
         return isStill ? still : smooth;
       },
+      cssMove: (value, ease = "ease-in-out") =>
+        steps > 0 ? `${steps * STEP_MS}ms steps(${steps}, start)` : `${isStill ? 0 : value * scale * 1000}ms ${ease}`,
     };
   }, [isReduced, values]);
 }

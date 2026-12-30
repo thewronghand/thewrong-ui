@@ -23,15 +23,15 @@ export const BOTTOM_SHEET_FORM: OverlayForm = {
     "-bottom-8 left-0 right-0 mx-auto max-h-[88vh] w-full max-w-[640px] rounded-t-sheet pb-[calc(2rem+env(safe-area-inset-bottom))] shadow-overlay",
   bodyClassName: "overflow-x-hidden",
   hidden: { y: "100%" },
-  transitions: ({ move, seconds, spring }) => {
+  transitions: ({ move, cssMove, seconds, spring }) => {
     // 끌어 내린 자리에서도 여기서부터 이어서 내려간다. 이보다 짧거나 끝에서 빨라지면 놓자마자 사라진 것처럼 보인다.
-    const exit = move({ duration: seconds(0.4), ease: [0.4, 0.1, 0.6, 0.9] });
+    const ease = [0.4, 0.1, 0.6, 0.9] as const;
     return {
-      backdrop: move({ duration: seconds(0.2) }),
+      backdrop: cssMove(0.2),
       // damping 38은 임계감쇠(2*sqrt(320) ≈ 35.8)보다 커서 목표를 지나쳐 들리지 않는다.
       enter: move(spring(38, 320)),
-      exit,
-      backdropExit: exit,
+      exit: move({ duration: seconds(0.4), ease }),
+      backdropExit: cssMove(0.4, `cubic-bezier(${ease.join(", ")})`),
     };
   },
 };

@@ -125,9 +125,8 @@ describe.each(["dither", "riso"])("%s", (theme) => {
     it("스크롤한 자리가 안에 넣은 다른 테마로 물려지지 않는다", () => withBox(async (page) => {
       await page.evaluate(() => document.querySelector("#box > div").insertAdjacentHTML("beforebegin", '<div data-theme="paper" id="other"><p>글</p></div>'));
       await scroll(page);
-      await page.waitForTimeout(100);
       const read = (name) => page.evaluate(([id, of]) => ["first-y", "next-y", "scroll-y"].map((key) => getComputedStyle(document.querySelector(id)).getPropertyValue(`--${of}-${key}`)), [name, theme]);
-      expect(Number((await read("#box"))[0])).toBeGreaterThan(0.1);
+      await expect.poll(async () => Number((await read("#box"))[0])).toBeGreaterThan(0.1);
       expect(await read("#other")).toEqual(["0", "0", "0"]);
     }));
 

@@ -14,7 +14,7 @@ import {
 import { type FocusEvent, type MouseEvent, type PointerEvent, type ReactNode, type TouchEvent, useId, useLayoutEffect, useState } from "react";
 
 import { FloatingPortal } from "@/components/_shared/floating-portal";
-import { openerPosition, sideOf } from "@/components/_shared/side";
+import { openerPosition, sideOf, useUntilPlaced } from "@/components/_shared/side";
 import { slot } from "@/components/_shared/slot";
 import { useLastOpenContent, usePresence } from "@/components/_shared/use-presence";
 import { cn } from "@/lib/utils";
@@ -215,6 +215,7 @@ export function Tooltip({
 
   const presence = usePresence(isShown);
   const setFloating = useMergeRefs([refs.setFloating, presence.ref]);
+  const untilPlaced = useUntilPlaced(context);
   // 내용이 비어서 닫힐 때도 닫히는 동안에는 있던 내용을 보인다.
   const shownContent = useLastOpenContent(isShown)(() => content);
 
@@ -259,6 +260,7 @@ export function Tooltip({
         <FloatingPortal>
           <div
             {...slot("tooltip", { side: sideOf(context.placement) })}
+            {...untilPlaced}
             ref={setFloating}
             style={floatingStyles}
             {...(isShown ? { ...getFloatingProps(), id: tooltipId, role: "tooltip" } : { "aria-hidden": true })}

@@ -197,16 +197,16 @@ base `Modal`로 직접 내려가서 footer/bodyPadded prop을 자유롭게 쓸 �
 
 | 이름 | 조건 |
 |---|---|
-| `modal` |  |
-| `modal-backdrop` |  |
+| `modal` | `closing` |
+| `modal-backdrop` | `closing` |
 | `modal-header` |  |
 | `modal-title` |  |
 | `modal-close` |  |
 | `modal-body` |  |
 | `modal-footer` |  |
-| `modal-sub-view` | `variant:full \| drawer` |
+| `modal-sub-view` | `variant:full \| drawer`, `closing` |
 | `modal-sub-view-header` |  |
-| `modal-sub-view-backdrop` |  |
+| `modal-sub-view-backdrop` | `closing` |
 
 ## 타입
 

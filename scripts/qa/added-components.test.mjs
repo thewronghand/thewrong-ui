@@ -209,6 +209,22 @@ describe("CommandPalette", () => {
       await press(page, "Escape");
       await expect.poll(() => page.getByRole("dialog").count()).toBe(0);
     }));
+
+  it("배경이 더 늦게 사라지는 테마에서 곧바로 다시 열어도 검색어가 비어 있다", () =>
+    withPage("palette", async (page) => {
+      await page.addStyleTag({ content: '[data-ui="command-palette-backdrop"][data-closing] { animation: ui-fade-out 5s forwards !important; }' });
+      const opener = page.getByRole("button", { name: "검색 열기" });
+      await opener.click();
+      await waitForInput(page);
+      await page.keyboard.type("sett");
+      await press(page, "Escape");
+      await expect.poll(() => page.getByRole("dialog").count()).toBe(0);
+      expect(await page.locator('[data-ui="command-palette-backdrop"]').count()).toBe(1);
+      await press(page, "Control+k");
+      await waitForInput(page);
+      expect(await page.getByRole("combobox").inputValue()).toBe("");
+      expect(await page.getByRole("option").count()).toBe(3);
+    }));
 });
 
 describe("입력", () => {
@@ -299,11 +315,12 @@ describe("입력", () => {
       await page.mouse.move(at(25), y);
       await page.mouse.down();
       expect(await value()).toBe("25,60");
+      // 끄는 동안의 값은 다음 장면에야 그려질 수 있다.
       await page.mouse.move(at(90), y, { steps: 5 });
-      expect(await value()).toBe("60,60");
+      await expect.poll(value).toBe("60,60");
       await page.mouse.move(at(40), y, { steps: 5 });
       await page.mouse.up();
-      expect(await value()).toBe("40,60");
+      await expect.poll(value).toBe("40,60");
       await expectLog("확정 40,60");
       await page.getByRole("slider", { name: "최댓값" }).focus();
       await press(page, "ArrowRight");
