@@ -36,7 +36,7 @@ export const gray = (value: string) => `hsl(0 0% calc(${value} * 100%))`;
 export const PLATE = 'content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;';
 export const OVER = "mix-blend-mode: var(--riso-blend);";
 /** 점 위에 놓이는 글과 아이콘. 점은 섞지 않아야 분홍 그대로이고, 이 색은 그 분홍 위에서 읽힌다. */
-export const ON_DOTS = `${["fg-subtle", "fg-muted", "fg-default", "primary-fg", "icon-primary", "icon-secondary", "icon-tertiary"].map((name) => `--color-${name}: var(--riso-on-pink);`).join(" ")} color: var(--riso-on-pink);`;
+export const ON_DOTS = `${["fg-subtle", "fg-muted", "fg-default", "fg-accent", "primary-fg", "icon-primary", "icon-secondary", "icon-tertiary"].map((name) => `--color-${name}: var(--riso-on-pink);`).join(" ")} color: var(--riso-on-pink);`;
 /** 판의 기준이 된다. `position`을 적으면 앱이 클래스로 준 `absolute`를 덮는다. 섞기가 뒤의 글까지 번지지 않게 함께 가둔다. */
 export const HOLD = "perspective: 1000px; isolation: isolate;";
 /** 물려주지 않는 값을 가상 요소가 받는다. */
