@@ -33,7 +33,7 @@ const ZOOM_SCALE = 2;
 const SWIPE_DISTANCE = 60;
 
 const CONTROL_CLASS =
-  "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-circle bg-bg-toast text-fg-toast outline-none hover:opacity-80 focus-visible:ring-button focus-visible:ring-fg-toast disabled:cursor-default disabled:opacity-30 [&_svg]:size-5";
+  "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-circle bg-bg-toast text-fg-toast outline-none enabled:hover:opacity-80 focus-visible:ring-button focus-visible:ring-fg-toast disabled:cursor-not-allowed disabled:opacity-30 [&_svg]:size-5";
 
 interface LightboxContentProps extends LightboxProps {
   presenceRef: (node: HTMLElement | null) => void;

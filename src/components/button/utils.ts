@@ -21,7 +21,7 @@ export const getButtonColorClasses = (
       outlined:
         "bg-bg-surface text-fg-default border-border-default hover:bg-bg-subtle active:bg-bg-muted disabled:text-fg-disabled disabled:border-border-subtle disabled:bg-transparent data-pending:text-fg-disabled data-pending:border-border-subtle data-pending:bg-transparent",
       transparent:
-        "border-transparent bg-transparent text-fg-default hover:bg-bg-subtle active:bg-bg-muted disabled:text-fg-disabled data-pending:text-fg-disabled",
+        "border-transparent bg-transparent text-fg-default hover:bg-bg-subtle active:bg-bg-muted disabled:bg-transparent disabled:text-fg-disabled data-pending:text-fg-disabled",
     },
     secondary: {
       link: "border-transparent bg-transparent text-fg-muted hover:text-fg-default active:text-fg-default disabled:text-fg-disabled aria-disabled:text-fg-disabled data-pending:text-fg-disabled",
@@ -30,7 +30,7 @@ export const getButtonColorClasses = (
       outlined:
         "bg-bg-surface text-fg-muted border-border-subtle hover:bg-bg-subtle active:bg-bg-muted disabled:text-fg-disabled disabled:border-border-faint disabled:bg-transparent data-pending:text-fg-disabled data-pending:border-border-faint data-pending:bg-transparent",
       transparent:
-        "border-transparent bg-transparent text-fg-muted hover:bg-bg-subtle active:bg-bg-muted disabled:text-fg-disabled data-pending:text-fg-disabled",
+        "border-transparent bg-transparent text-fg-muted hover:bg-bg-subtle active:bg-bg-muted disabled:bg-transparent disabled:text-fg-disabled data-pending:text-fg-disabled",
     },
     tertiary: {
       link: "border-transparent bg-transparent text-fg-subtle hover:text-fg-default active:text-fg-default disabled:text-fg-disabled aria-disabled:text-fg-disabled data-pending:text-fg-disabled",
@@ -39,7 +39,7 @@ export const getButtonColorClasses = (
       outlined:
         "bg-bg-surface text-fg-subtle border-border-subtle hover:bg-bg-page active:bg-bg-subtle disabled:text-fg-disabled disabled:border-border-faint disabled:bg-transparent data-pending:text-fg-disabled data-pending:border-border-faint data-pending:bg-transparent",
       transparent:
-        "border-transparent bg-transparent text-fg-subtle hover:bg-bg-page active:bg-bg-subtle disabled:text-fg-disabled data-pending:text-fg-disabled",
+        "border-transparent bg-transparent text-fg-subtle hover:bg-bg-page active:bg-bg-subtle disabled:bg-transparent disabled:text-fg-disabled data-pending:text-fg-disabled",
     },
     danger: {
       link: "border-transparent bg-transparent text-error-fg disabled:text-fg-disabled aria-disabled:text-fg-disabled data-pending:text-fg-disabled",
@@ -48,7 +48,7 @@ export const getButtonColorClasses = (
       outlined:
         "bg-bg-surface text-error-fg border-border-danger hover:bg-error-subtle active:bg-error-muted disabled:text-error-border disabled:border-error-border disabled:bg-transparent data-pending:text-error-border data-pending:border-error-border data-pending:bg-transparent",
       transparent:
-        "border-transparent bg-transparent text-error-fg hover:bg-error-subtle active:bg-error-muted disabled:text-error-border data-pending:text-error-border",
+        "border-transparent bg-transparent text-error-fg hover:bg-error-subtle active:bg-error-muted disabled:bg-transparent disabled:text-error-border data-pending:text-error-border",
     },
   };
   return (map[variant] ?? map.primary)[appearance];
@@ -84,7 +84,7 @@ export const getButtonBaseClasses = (
     : appearance === "filled" && !LESS_PROMINENT.includes(variant)
       ? "focus-visible:ring-offset-2 focus-visible:ring-offset-bg-surface"
       : "focus-visible:ring-inset";
-  return `items-center justify-center ${appearance === "link" ? "" : "font-control-action "}border-button transition-colors duration-button ease-button outline-none focus-visible:ring-button ${focusPosition} disabled:cursor-not-allowed disabled:pointer-events-none data-pending:pointer-events-none`;
+  return `items-center justify-center ${appearance === "link" ? "" : "font-control-action "}border-button transition-colors duration-button ease-button outline-none focus-visible:ring-button ${focusPosition} disabled:cursor-not-allowed data-pending:pointer-events-none`;
 };
 
 export const getButtonFocusRing = (

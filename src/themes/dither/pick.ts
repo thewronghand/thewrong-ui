@@ -8,7 +8,7 @@ const CHIP = `${ui("chip")}:where([data-selectable])`;
 const FILLS = `:is(${BOX}, ${ui("radio")}, ${ui("toggle-button")}, ${CHIP})`;
 const ON = `:is(:checked ~ :is(${BOX}, ${ui("radio")}), ${ui("checkbox-group-box")}[data-indeterminate], ${ui("toggle-button")}[data-pressed], ${ui("chip")}[data-selected])`;
 /** 이미 켠 것은 ON이 이기도록 특이도가 낮다. */
-const PRESSED = `:is(:where(:enabled:active) ~ :is(${BOX}, ${ui("radio")}), ${ui("toggle-button")}:where(:active), ${ui("chip")}:where(:has(> button[aria-pressed]:enabled:active)))`;
+const PRESSED = `:is(:where(:enabled:active) ~ :is(${BOX}, ${ui("radio")}), ${ui("toggle-button")}:where(:enabled:active), ${ui("chip")}:where(:has(> button[aria-pressed]:enabled:active)))`;
 const TRACKS = any("switch", "switch-thumb");
 const GLIDERS = any("tabs-list", "segmented-control");
 const RANGE = ui("range-slider");
@@ -42,14 +42,15 @@ ${FILLS}:theme::after { background: var(--dither-tone); mask: ${fillUp("var(--di
 :enabled:not(:checked) ~ ${BOX}:not([data-invalid], [data-indeterminate]):theme { border-color: var(--color-icon-secondary); }
 ${PRESSED}:theme { --dither-lead: 0.45; }
 ${ON}:theme { --dither-lead: 1; --dither-fill: 1; }
-:is(:enabled:hover ~ ${BOX}:not([data-invalid]), ${ui("toggle-button")}:hover, ${CHIP}:not([data-disabled]):hover):theme { border-color: var(--color-primary-indicator); }
+:is(:enabled:hover ~ ${BOX}:not([data-invalid]), ${ui("toggle-button")}:enabled:hover, ${CHIP}:not([data-disabled]):hover):theme { border-color: var(--color-primary-indicator); }
 /* 켠 칩과 토글은 올리면 면이 조금 짙어진다. 포커스의 줄은 채움 위에 그려지도록 바깥선으로 긋는다. */
-:is(${ui("toggle-button")}[data-pressed]:hover, ${ui("chip")}[data-selected]:not([data-disabled]):hover):theme::after { background: color-mix(in oklab, currentColor 10%, var(--dither-tone)); }
+:is(${ui("toggle-button")}[data-pressed]:enabled:hover, ${ui("chip")}[data-selected]:not([data-disabled]):hover):theme::after { background: color-mix(in oklab, currentColor 10%, var(--dither-tone)); }
 :is(${ui("toggle-button")}:focus-visible, ${ui("chip")}:has(> button:focus-visible)):theme { outline: 2px solid var(--color-focus-primary); outline-offset: -2px; }
 ${ui("checkbox")}[data-variant="lineTransparent"]:theme { --dither-tone: var(--color-bg-surface); }
 ${ui("checkbox")}:is([data-color="secondary"], [data-color="neutral"]):not([data-variant="lineTransparent"]):theme { --dither-tone: var(--color-neutral-fill); --dither-ahead: color-mix(in srgb, var(--color-neutral-fill) 58%, transparent); }
 ${["success", "warning", "error", "info"].map((color) => `${ui("chip")}[data-color="${color}"]:theme { --dither-tone: var(--color-${color}-subtle); --dither-ahead: color-mix(in srgb, var(--color-${color}) 14%, transparent); }`).join("\n")}
 :disabled ~ ${ui("checkbox-group-box")}:theme { --dither-tone: var(--color-border-default); }
+${ui("toggle-button")}:disabled:theme { --dither-tone: var(--color-bg-disabled); }
 ${BOX}:theme > svg { scale: 1; opacity: 1; transition: none; clip-path: inset(0 round(down, calc(100% * (1 - var(--dither-fill))), 1px) 0 0); }
 
 /* 라디오: 넓은 칸은 온 면에서 칸이 하나씩 켜지고, 네모 점은 네 칸이 엇갈려 켜진다. */
