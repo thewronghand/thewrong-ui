@@ -25,7 +25,9 @@ export const getTableVariantClasses = (
   const variantMap: Record<TableVariant, string> = {
     default: "",
     bordered: "border border-border-default",
-    striped: "",
+    // 다른 모양에도 옅은 줄무늬가 있다. striped는 그 색만 진하게 바꿔 줄마다 또렷이 갈린다.
+    striped:
+      "[--color-bg-table-row-odd:color-mix(in_srgb,var(--color-bg-muted)_50%,var(--color-bg-table-row-even))] [--color-bg-table-row-hover:var(--color-bg-muted)]",
   };
 
   return variantMap[variant];

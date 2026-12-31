@@ -48,12 +48,15 @@ export const getFieldVariantClasses = (
   // 레거시 variant — 기존 로직 유지
   const variantMap: Record<FormFieldVariant, string> = {
     box: "",
-    line: "border-b-2 border-border-subtle px-0 py-2 focus:border-primary-indicator focus:ring-0",
-    big: "border-2 border-border-subtle rounded px-5 py-4 text-lg focus:border-primary-indicator focus:ring-control focus:ring-primary-indicator focus:ring-offset-0 h-[52px]",
-    hero: "border-2 border-border-subtle rounded px-6 py-5 text-xl font-semibold focus:border-primary-indicator focus:ring-control focus:ring-primary-indicator focus:ring-offset-0 h-[64px]",
+    line: "border-b-2 border-border-subtle px-0 py-2 focus-within:border-primary-indicator focus-within:ring-0",
+    big: "border-2 border-border-subtle rounded px-5 py-4 text-lg focus-within:border-primary-indicator focus-within:ring-control focus-within:ring-primary-indicator focus-within:ring-offset-0 h-[52px]",
+    hero: "border-2 border-border-subtle rounded px-6 py-5 text-xl font-semibold focus-within:border-primary-indicator focus-within:ring-control focus-within:ring-primary-indicator focus-within:ring-offset-0 h-[64px]",
   };
   return variantMap[variant];
 };
+
+/** 읽기 전용인 상자의 배경. 오류의 테두리와 함께 쓸 수 있다. 비활성이 이긴다. */
+export const getReadOnlyFieldClass = (readOnly: boolean | undefined, disabled: boolean | undefined): string => (readOnly && !disabled ? "bg-bg-subtle" : "");
 
 /**
  * Trailing 영역(아이콘/clear/라벨) 색상 — 상태에 따라.

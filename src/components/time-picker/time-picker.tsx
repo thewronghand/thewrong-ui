@@ -1,6 +1,7 @@
 import { Check, Clock } from "@/components/_shared/icons";
 import { useRef, useState, type KeyboardEvent, type RefObject } from "react";
 
+import { getReadOnlyFieldClass } from "@/components/_shared/field-classes";
 import { slot } from "@/components/_shared/slot";
 import { useFieldControl } from "@/components/_shared/field-context";
 import { Picker, type PickerProps } from "@/components/date-picker/Picker";
@@ -55,7 +56,7 @@ export interface TimeInputProps {
   size?: "small" | "medium";
   /** 추가로 연결할 설명 요소의 id. `FieldMessage`는 자동으로 연결된다. */
   "aria-describedby"?: string;
-  /** 오류 상태를 보조기술에 알린다. */
+  /** 오류 상태. 테두리를 오류 색으로 바꾸고 보조기술에 알린다. */
   "aria-invalid"?: boolean;
   /** react-hook-form이 첫 오류 칸을 찾을 때 쓰는 표시. */
   "data-rhf-invalid"?: boolean;
@@ -241,16 +242,18 @@ export function TimeInput({
     "aria-describedby": ariaDescribedBy,
     "aria-invalid": ariaInvalid || undefined,
   });
+  const isInvalid = dataRHFInvalid || Boolean(controlProps["aria-invalid"]);
   return (
     <div
-      {...slot("time-input", { size, disabled })}
+      {...slot("time-input", { size, invalid: isInvalid, disabled })}
       className={cn(
         "flex min-w-0 w-full items-center border border-border-subtle bg-bg-surface transition-colors focus-within:border-border-primary",
         size === "small"
           ? "h-control-small rounded-control-small px-control-pad-small text-control-small"
           : "h-control-medium rounded-control-medium px-control-pad-medium font-control-field",
+        isInvalid && "border-border-danger focus-within:border-border-danger",
         disabled && "bg-bg-disabled text-fg-disabled",
-        !disabled && readOnly && "bg-bg-subtle",
+        getReadOnlyFieldClass(readOnly, disabled),
         className,
       )}
     >
@@ -271,7 +274,7 @@ export function TimeInput({
           if (formatted !== null && isValidTimeDraft(formatted, precision))
             onValueChange?.(formatted);
         }}
-        className="w-0 min-w-0 flex-1 self-stretch bg-transparent text-fg-default outline-hidden placeholder:text-fg-subtle disabled:cursor-not-allowed disabled:text-fg-disabled"
+        className="w-0 min-w-0 flex-1 self-stretch bg-transparent text-fg-default outline-hidden placeholder:text-fg-subtle disabled:cursor-not-allowed disabled:text-fg-disabled disabled:placeholder:text-fg-disabled"
       />
       <TimePicker
         value={value}

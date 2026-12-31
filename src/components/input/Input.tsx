@@ -14,6 +14,7 @@ import {
   getFieldHelpClasses,
   getFieldLabelClasses,
   getFieldTrailingIconColor,
+  getReadOnlyFieldClass,
   getFieldVariantClasses,
 } from "@/components/_shared/field-classes";
 import { useFieldControl } from "@/components/_shared/field-context";
@@ -127,6 +128,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       filled || isFocused,
     );
 
+    const readOnlyClass = getReadOnlyFieldClass(restProps.readOnly, disabled);
+
     const isBox = variant === "box";
     // 플로팅 라벨(노치)은 box variant 전용 — 다른 variant는 labelMode를 무시하고 labelOption대로 그린다.
     const isFloating = labelMode === "floating" && isBox && Boolean(label);
@@ -174,22 +177,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     const fieldSlot = slot("input", { variant, size: inputSize, invalid: hasError, disabled, floating: isFloating });
     const inputControl = (
       <input
-        {...(isBox ? {} : fieldSlot)}
         {...(restProps as Omit<typeof restProps, "ref">)}
         {...controlProps}
         size={nativeSize}
         ref={setMergedInputRef(ref, restRef)}
-        className={
-          isBox
-            ? inputClasses
-            : cn(
-                inputClasses,
-                variantClasses,
-                hasError && "border-border-danger focus:border-border-danger focus:ring-control focus:ring-focus-danger",
-                disabled && "opacity-50",
-                className,
-              )
-        }
+        className={inputClasses}
         value={displayValue}
         onChange={handleChange}
         onCompositionStart={(e) => {
@@ -263,6 +255,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         {...fieldSlot}
         className={cn(
           variantClasses,
+          readOnlyClass,
           "group/floating relative flex min-w-0 items-center border-transparent focus-within:border-transparent focus-within:outline-hidden",
           slotGap,
           className,
@@ -328,12 +321,18 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       </div>
     ) : (
       <div
-        {...(isBox ? fieldSlot : {})}
-        className={
-          isBox
-            ? cn(variantClasses, "flex items-center", slotGap, className)
-            : "relative flex items-center text-sm"
-        }
+        {...fieldSlot}
+        className={cn(
+          !isBox && "bg-bg-surface text-sm transition-all duration-control ease-out",
+          variantClasses,
+          !isBox && "py-0 focus-within:outline-hidden",
+          !isBox && hasError && "border-border-danger focus-within:border-border-danger focus-within:ring-control focus-within:ring-focus-danger",
+          !isBox && disabled && "border-border-subtle bg-bg-disabled",
+          readOnlyClass,
+          "flex items-center",
+          slotGap,
+          className,
+        )}
       >
         {prefixElement}
         {inputControl}

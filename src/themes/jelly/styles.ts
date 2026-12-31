@@ -127,7 +127,7 @@ export const STYLES: ThemeInput["components"] = {
 
   input: {
     ...field(),
-    "variant:line": { borderRadius: "0", backgroundColor: "transparent" },
+    "variant:line": { borderRadius: "0", "--color-bg-surface": "transparent" },
     "variant:big": { borderRadius: "17px" },
     "variant:hero": { borderRadius: "19px" },
   },

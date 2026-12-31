@@ -133,12 +133,14 @@ const LABEL = { base: { color: TITLE } };
 const CHECKBOX = { base: { ...box(DIM), borderRadius: "0", backgroundColor: "var(--color-bg-page)", color: CURSOR, "--color-fg-on-primary": CURSOR, ":checked": { ...recolor(LINE), backgroundColor: "var(--color-bg-page)" } } };
 const FIELD_BOX: StyleRule = { ...box(DIM), backgroundColor: "var(--color-bg-page)", ":focus-within": recolor(TITLE) };
 const INVALID = recolor("#e5484d");
-const FIELD = { base: FIELD_BOX, invalid: INVALID };
+/** 읽기 전용이 되는 칸. 바탕을 직접 적으면 읽기 전용의 바탕까지 덮으므로 컴포넌트가 쓰는 색을 바꾼다. 읽기 전용은 창과 같은 바탕이 된다. */
+const OPEN_FIELD: StyleRule = { ...box(DIM), "--color-bg-surface": "var(--color-bg-page)", "--color-bg-subtle": WINDOW, ":focus-within": recolor(TITLE) };
+const FIELD = { base: OPEN_FIELD, invalid: INVALID };
 /** 밑줄만 있는 `line`에는 상자를 두르지 않는다. 라벨이 윗선에 끼는 칸은 컴포넌트가 직접 선을 그린다. */
 const FIELD_VARIANTS = Object.fromEntries((["box", "big", "hero"] as const).flatMap((variant) => [
-  [`variant:${variant}`, FIELD_BOX],
+  [`variant:${variant}`, OPEN_FIELD],
   [`variant:${variant} invalid`, INVALID],
-  [`variant:${variant} floating`, { borderImageSource: "none", "--color-border-primary": TITLE, backgroundColor: "var(--color-bg-surface)", ":focus-within": { borderImageSource: "none" } }],
+  [`variant:${variant} floating`, { borderImageSource: "none", "--color-border-primary": TITLE, "--color-bg-surface": WINDOW, "--color-bg-subtle": "var(--color-bg-page)", ":focus-within": { borderImageSource: "none" } }],
 ]));
 /** 게이지. 채운 칸 위아래에 밝고 어두운 줄을 넣는다. */
 const GAUGE = `linear-gradient(#ffffff73 0 ${DOT}px, transparent 0 calc(100% - ${DOT}px), #00000040 0)`;
@@ -311,14 +313,13 @@ export const rpg = defineTheme({
     },
     // 라벨은 윗선보다 6px 위에서 시작한다. 선부터 아래만 칸의 색으로 칠한다.
     "date-input-label": { base: { background: "linear-gradient(transparent 6px, var(--color-bg-page) 0)" } },
-    // 바탕을 직접 적으면 읽기 전용의 바탕까지 덮는다. 컴포넌트가 쓰는 색을 바꿔, 읽기 전용은 창과 같은 바탕이 된다.
-    "time-input": { base: { ...box(DIM), "--color-bg-surface": "var(--color-bg-page)", "--color-bg-subtle": WINDOW, ":focus-within": recolor(TITLE) } },
+    "time-input": FIELD,
     // 라벨이 창과 같은 바탕색으로 윗선을 가린다.
     "search-box-field": { base: { ...FIELD_BOX, backgroundColor: "var(--color-bg-surface)" } },
     "chat-composer": { base: FIELD_BOX },
     "file-input": { base: { backgroundColor: "var(--color-bg-page)" } },
     "segmented-code-input-cell": { "variant:box": { ...box(DIM), backgroundColor: "var(--color-bg-page)" }, "variant:box active": recolor(TITLE), "variant:box invalid": INVALID },
-    "number-input": { base: { ...box(DIM), ":focus-within": recolor(TITLE) }, invalid: INVALID },
+    "number-input": FIELD,
     "field-label": LABEL,
     "input-label": LABEL,
     "select-label": LABEL,
@@ -355,7 +356,8 @@ export const rpg = defineTheme({
     "select-option": { base: ROW, active: PICKED },
     "suggestion-option": { base: ROW, active: PICKED },
     "command-palette-item": { base: ROW, active: PICKED },
-    "side-nav-item": { base: ROW, current: PICKED },
+    // 창 위에서는 비활성의 바탕이 거의 보이지 않는다. 멈춘 회색 ▶로 지금 자리를 알린다.
+    "side-nav-item": { base: ROW, current: PICKED, "current disabled": { ...pointing(DIM), animation: "none" } },
     "tree-view-item": { base: ROW, selected: PICKED },
     // 아랫선이 있는 자리는 왼쪽에 투명한 테두리를 두면 선의 끝이 비스듬히 깎인다.
     "list-item": { interactive: { paddingLeft: "10px" }, selected: PICKED },

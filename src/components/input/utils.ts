@@ -1,4 +1,5 @@
 import { CONTROL_TEXT_CLASS } from "@/components/_shared/form-size-tokens";
+import { cn } from "@/lib/utils";
 
 import type { InputSize, InputVariant } from "./types";
 
@@ -16,9 +17,11 @@ export const getInputClasses = (
   const base = `w-full bg-transparent ${fontSize} focus:outline-hidden disabled:cursor-not-allowed`;
 
   if (variant !== "box") {
-    return [
-      "w-full bg-bg-surface text-sm text-fg-default placeholder:text-fg-subtle transition-all duration-control ease-out focus:outline-hidden disabled:bg-bg-disabled disabled:text-fg-disabled disabled:cursor-not-allowed disabled:border-border-subtle",
-    ].join(" ");
+    // 상자의 높이가 정해진 big과 hero는 꽉 채우고, line은 이 여백이 높이가 된다. 그래야 글자 위아래를 눌러도 포커스가 간다.
+    return cn(
+      "w-full min-w-0 self-stretch bg-transparent text-fg-default placeholder:text-fg-subtle focus:outline-hidden disabled:cursor-not-allowed disabled:text-fg-disabled disabled:placeholder:text-fg-disabled",
+      variant === "line" && "py-2",
+    );
   }
 
   if (disabled) {

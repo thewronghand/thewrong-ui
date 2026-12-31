@@ -22,7 +22,6 @@
     "src/components/segmented-code-input/SegmentedCodeInput.tsx": {"Function 'SegmentedCodeInput'": [17]},
     "src/components/select/MultiSelect.tsx": {"Function 'MultiSelect'": [25]},
     "src/components/select/Select.tsx": {"Function 'Select'": [25]},
-    "src/components/side-nav/SideNav.tsx": {"Function 'NavRow'": [17]},
     "src/components/split-pane/SplitPane.tsx": {"Function 'SplitPane'": [24]},
     "src/components/status-text/StatusText.tsx": {"Arrow function": [20]},
     "src/components/stepper/Stepper.tsx": {"Arrow function": [26]},

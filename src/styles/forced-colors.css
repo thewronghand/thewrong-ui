@@ -207,6 +207,7 @@
     [data-ui="select"]:not([data-floating]),
     [data-ui="textarea"],
     [data-ui="date-input"],
+    [data-ui="time-input"],
     [data-ui="segmented-code-input-cell"]
   )[data-invalid]:not([data-disabled], [data-variant="line"]),
   [data-ui="file-input"][data-invalid]:not([data-disabled]),

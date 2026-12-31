@@ -1,6 +1,7 @@
 import { Minus, Plus } from "@/components/_shared/icons";
 import { forwardRef, useEffect, useRef, useState } from "react";
 
+import { getReadOnlyFieldClass } from "@/components/_shared/field-classes";
 import { slot } from "@/components/_shared/slot";
 import { SLOT_ICON_SIZE_CLASS, type FormFieldSize } from "@/components/_shared/form-size-tokens";
 import { DecimalInput, type DecimalInputProps } from "@/components/input";
@@ -177,6 +178,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
           RADIUS_CLASS[size],
           props.hasError ? "border-border-danger focus-within:ring-control focus-within:ring-focus-danger" : "border-border-subtle focus-within:border-border-primary",
           disabled && "bg-bg-disabled",
+          getReadOnlyFieldClass(readOnly, disabled),
           className,
         )}
       >

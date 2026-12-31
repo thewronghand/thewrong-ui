@@ -232,11 +232,6 @@
       "count": 1
     }
   },
-  "src/components/side-nav/SideNav.tsx": {
-    "local/no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/components/slider/Slider.tsx": {
     "local/no-nested-ternary": {
       "count": 1
