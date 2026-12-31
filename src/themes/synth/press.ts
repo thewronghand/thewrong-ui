@@ -11,6 +11,7 @@ const BARE = `${BUTTONS}[data-appearance="transparent"]`;
 const CHOICE = `:is(${ui("toggle-button")}, ${ui("chip")}[data-selectable])`;
 const NIGHT = `:is(${OUTLINED}, ${FILLED}:is([data-variant="secondary"], [data-variant="tertiary"]), ${CHOICE}, ${ui("speed-dial-action")})`;
 const LIT = ":is([data-pressed], [data-selected])";
+const STATUSES = ["success", "warning", "error", "info"] as const;
 const WINDOW = `:is(${SUNNY}, ${NIGHT})`;
 const ACTION = ui("speed-dial-action");
 const DIAL_DELAY = "var(--motion-delay, 0ms) * var(--synth-pace)";
@@ -23,9 +24,10 @@ ${NIGHT}${ON}:theme { ${see("dusk")} border: 1.5px solid var(--color-border-defa
 ${OUTLINED}${ON}:theme { ${see("dusk-open")} }
 ${OUTLINED}[data-variant="primary"]${ON}:theme { border-color: ${CORAL}; color: var(--color-primary-fg); }
 ${NIGHT}:is(${BUTTONS}[data-variant="tertiary"])${ON}:theme { border-color: var(--color-border-subtle); color: var(--color-fg-muted); }
-${FILLED}[data-variant="tertiary"]${ON}:theme { border-color: transparent; }
 ${NIGHT}${LIT}${ON}:theme { --synth-rest: 102px; border-color: var(--synth-edge); }
-${["success", "warning", "error", "info"].map((color) => `${ui("chip")}[data-selectable][data-color="${color}"]${ON}:theme { border-color: var(--color-${color}-border); }`).join("\n")}
+/* 종류가 있는 칩은 테두리로 가르고, 고르면 바탕에도 그 색을 깐다. 땅거미는 누를 때만 그 위로 지나간다. */
+${STATUSES.map((color) => `${NIGHT}[data-color="${color}"]${ON}:theme { border-color: var(--color-${color}-border); }`).join("\n")}
+${STATUSES.map((color) => `${NIGHT}${LIT}[data-color="${color}"]${ON}:theme { --synth-rest: -6px; ${see("dusk-open")} background-color: color-mix(in oklab, var(--color-${color}) 28%, var(--color-bg-surface)); border-color: var(--color-${color}); }`).join("\n")}
 @media (hover: hover) {
   ${SUNNY}${ON}:hover:theme { --synth-rest: 57px; }
   ${NIGHT}${ON}:not(${LIT}):hover:theme { --synth-rest: 66px; border-color: var(--color-focus-primary); color: var(--color-fg-default); }

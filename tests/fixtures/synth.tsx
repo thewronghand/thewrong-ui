@@ -1,5 +1,5 @@
 import { Heart } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { createElement, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { showActionToast } from "@/components/action-toast";
@@ -12,6 +12,7 @@ import { BarChart, LineChart, PieChart } from "@/components/chart";
 import { Checkbox } from "@/components/checkbox";
 import { CheckboxGroup } from "@/components/checkbox-group";
 import { Chip } from "@/components/chip";
+import { DateInput } from "@/components/date-input";
 import { DatePickerBody, MonthPicker } from "@/components/date-picker";
 import { Drawer } from "@/components/drawer";
 import { IconButton } from "@/components/icon-button";
@@ -38,6 +39,7 @@ import { Text } from "@/components/text";
 import { Textarea } from "@/components/textarea";
 import { ThemeScope } from "@/components/theme-scope";
 import { toast, ToastProvider } from "@/components/toast";
+import { TimeInput } from "@/components/time-picker";
 import { ToggleButton } from "@/components/toggle-button";
 import { Tooltip } from "@/components/tooltip";
 import { TypingDots } from "@/components/typing-dots";
@@ -88,6 +90,8 @@ const Kinds = () => (
   <div className="p-6">
     <div className="flex">{COLORS.map((color) => kind("칩", color, <Chip color={color}>가방</Chip>))}</div>
     <div className="flex">{STATES.map((color) => kind("고르는 칩", color, <Chip color={color} onSelectedChange={nothing}>가방</Chip>))}</div>
+    <div className="flex">{STATES.map((color) => kind("고른 칩", color, <Chip color={color} selected onSelectedChange={nothing}>가방</Chip>))}</div>
+    {[["날짜 칸", DateInput, "2026-12-17"], ["시각 칸", TimeInput, "14:30"]].map(([name, Field, value]) => <div key={name as string} className="flex">{[["평소", {}], ["읽기 전용", { readOnly: true }], ["비활성", { disabled: true }]].map(([of, state]) => kind(name as string, of as string, createElement(Field as typeof DateInput, { "aria-label": `${name as string} ${of as string}`, value: value as string, onValueChange: nothing, ...(state as object) })))}</div>)}
     <div className="flex">{(["fill", "weak"] as const).flatMap((variant) => COLORS.map((color) => kind("배지", `${variant} ${color}`, <Badge color={color} variant={variant}>가방</Badge>)))}</div>
     {(["filled", "outlined", "transparent"] as const).map((appearance) => <div key={appearance} className="flex">{VARIANTS.map((variant) => kind(`버튼 ${appearance}`, variant, <Button appearance={appearance} variant={variant}>가방</Button>))}</div>)}
     {(["filled", "outlined"] as const).map((appearance) => <div key={appearance} className="flex">{[["평소", {}], ["비활성", { disabled: true }]].map(([name, state]) => kind(`상태 ${appearance}`, name as string, <Button appearance={appearance} variant="secondary" {...(state as object)}>가방</Button>))}</div>)}

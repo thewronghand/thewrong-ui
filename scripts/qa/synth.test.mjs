@@ -91,6 +91,26 @@ describe.each(MODES)("갈래와 상태 (%s)", (mode) => {
     }
   }, { query: `kinds=1&mode=${mode}`, ...STILL }));
 
+  it("고른 칩의 글이 읽히고, 올려도 종류가 갈린다", () => withPage(async (page) => {
+    const borders = [];
+    for (const of of ["neutral", "success", "warning", "error", "info"]) {
+      const chip = page.locator(`[data-kind="고른 칩"][data-of="${of}"] [data-ui="chip"]`);
+      await chip.hover();
+      const shot = await shootFace(page, chip);
+      expect(readWorstContrast(shot, await shootWithoutText(page, () => shootFace(page, chip))), of).toBeGreaterThan(4.4);
+      borders.push(await read(chip, "border-top-color"));
+    }
+    expect(new Set(borders).size).toBe(5);
+  }, { query: `kinds=1&mode=${mode}`, ...STILL }));
+
+  it("읽기 전용인 날짜와 시각 칸은 쓰는 칸과 바탕이 다르다", () => withPage(async (page) => {
+    for (const [name, field] of [["날짜 칸", "date-input"], ["시각 칸", "time-input"]]) {
+      const faces = [];
+      for (const of of ["평소", "읽기 전용", "비활성"]) faces.push(await read(page.locator(`[data-kind="${name}"][data-of="${of}"] [data-ui="${field}"]`), "background-color"));
+      expect(new Set(faces).size, name).toBe(3);
+    }
+  }, { query: `kinds=1&mode=${mode}`, ...STILL }));
+
   it("켜진 채 비활성인 표 체크와 스위치에는 해가 없고 회색 바탕이 깔린다", () => withPage(async (page) => {
     for (const [name, part] of [["표 체크", "table-checkbox"], ["스위치", "switch"]]) {
       const look = await page.locator(`[data-kind="${name}"][data-of="켜진 채 비활성"] [data-ui="${part}"]`).evaluate((node) => {
