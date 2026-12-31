@@ -14,6 +14,11 @@ ${FIELDS}:theme { --akira-n: 0; image-rendering: pixelated; background: ${image(
 ${WRITING}:theme { --akira-n: 1; --tw-ring-shadow: 0 0 #0000; }
 ${WRITING}:not(${FLOATING}):theme { outline: 2px solid ${INK}; outline-offset: -1px; }
 ${FLOATING}:is(:focus-within, [data-open]):not([data-disabled]):theme > fieldset { border-width: 3px; }
+/* 읽기만 하는 칸. */
+${ui("date-input", "time-input")}:not([data-disabled]):has([readonly]):theme { background: var(--color-bg-muted); }
+${ui("file-input")}:not([data-disabled]):is([data-dragging], :focus-within):theme { background-color: var(--color-bg-muted); }
+@media (hover: hover) { ${ui("file-input")}:not([data-disabled]):hover:theme { background-color: var(--color-bg-muted); } }
+${ui("file-input")}[data-dragging]:theme { border-style: solid; box-shadow: inset 0 0 0 4px ${INK}; }
 ${FIELDS}[data-invalid]:theme { background: ${stripes(4)} 0 100% / 100% 7px no-repeat border-box, ${GROUND}; }
 ${ui("segmented-code-input-cell", "file-input")}[data-invalid]:theme { image-rendering: pixelated; background: ${stripes(4)} 0 100% / 100% 7px no-repeat border-box, ${GROUND}; }
 ${ui("input", "select")}[data-variant="line"][data-invalid]:theme { image-rendering: pixelated; background: ${stripes(4)} 0 100% / 100% 5px no-repeat border-box; }

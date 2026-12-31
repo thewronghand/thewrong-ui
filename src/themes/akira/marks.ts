@@ -6,10 +6,33 @@ const ALERT = ui("alert");
 const BADGE = ui("badge");
 const CHIP = ui("chip");
 const DOT = ui("status-dot-mark");
+const MARKER = ui("timeline-marker");
+const CARD = `${ui("card")}[data-interactive]`;
 const METER = ui("level-meter-segment");
 const CHART = ui("chart-bar", "chart-slice", "chart-swatch");
+const LINE_SWATCH = `${ui("chart-swatch")}[data-shape="line"]`;
 const RAIL = `${ui("stepper-connector")}[data-orientation="horizontal"]`;
 const color = (...names: string[]) => `:is(${names.map((name) => `[data-color="${name}"]`).join(", ")})`;
+/** 선 차트의 줄. 색 이름마다 그린 길이와 비운 길이를 번갈아 적는다. */
+const DASHES: [names: string[], lengths: number[]][] = [
+  [["2", "error"], [10, 6]],
+  [["3", "warning"], [3, 5]],
+  [["4", "info"], [14, 5, 3, 5]],
+  [["5"], [3, 4, 3, 10]],
+  [["6"], [12, 4, 3, 4, 3, 4]],
+];
+/** 범례에서 같은 줄을 배경으로 그린다. */
+function dashed(lengths: number[]) {
+  let at = 0;
+  const stops = lengths.map((length, index) => `${index % 2 === 0 ? INK : "transparent"} ${at}px ${(at += length)}px`);
+  return `repeating-linear-gradient(90deg, ${stops.join(", ")})`;
+}
+/** 점과 시간순 표식. 중립은 작게 찬 점, 주 색은 마름모다. */
+const spots = (mark: string) => `
+${mark}${color("success", "primary")}:theme { background: ${INK}; }
+${mark}${color("primary")}:theme { border-radius: 0; box-shadow: none; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); scale: 1.3; }
+${mark}${color("neutral")}:theme { background: ${INK}; scale: .6; }
+${mark}${color("warning")}:theme { background: linear-gradient(0deg, ${INK} 50%, ${GROUND} 0); }`;
 /** 줄무늬가 끝에 붙지 않게 안쪽에만 그린다. */
 const INSET = "background-origin: content-box; background-clip: content-box;";
 
@@ -39,19 +62,40 @@ ${BADGE}${color("warning")}:theme { background-image: linear-gradient(transparen
 ${BADGE}[data-variant="weak"]${color("success")}:theme { padding-inline-start: 18px; background-image: ${flat(INK)}; background-origin: border-box; background-size: 12px 100%; background-repeat: no-repeat; }
 ${BADGE}:theme:dir(rtl) { background-position-x: 100%; }
 /* 칩은 글 앞의 작은 네모로 가른다. */
-${CHIP}${color("success", "error", "warning", "info")}:theme::before { content: ""; flex: none; width: 9px; height: 9px; box-shadow: inset 0 0 0 1.5px currentColor; }
+${CHIP}${color("success", "error", "warning", "info")}:theme::before { content: ""; flex: none; width: 10px; height: 10px; box-shadow: inset 0 0 0 1px currentColor; }
 ${CHIP}${color("success")}:theme::before { background: currentColor; }
 ${CHIP}${color("error")}:theme::before { background: ${stripes(2, "currentColor", "transparent")}; }
 ${CHIP}${color("warning")}:theme::before { background: linear-gradient(transparent 50%, currentColor 0); }
 ${CHIP}${color("primary")}:not([data-selectable], [data-disabled]):theme { background: ${INK}; color: ${GROUND}; }
 
 ${DOT}:theme { box-shadow: inset 0 0 0 2px ${INK}; background: ${GROUND}; border-radius: 50%; }
-${DOT}${color("success", "primary")}:theme { background: ${INK}; }
-${DOT}${color("warning")}:theme { background: linear-gradient(0deg, ${INK} 50%, ${GROUND} 0); }
+${spots(DOT)}
 ${DOT}${color("error")}:theme { border-radius: 0; box-shadow: none; background: ${INK}; scale: 1.25; clip-path: polygon(20% 0, 50% 30%, 80% 0, 100% 20%, 70% 50%, 100% 80%, 80% 100%, 50% 70%, 20% 100%, 0 80%, 30% 50%, 0 20%); }
 
+/* 시간순 표식은 네모다. 아이콘을 담은 것은 무늬를 둘레에만 둘러 아이콘이 읽힌다. */
+${MARKER}:theme { box-shadow: inset 0 0 0 2px ${INK}; background: ${GROUND}; }
+${spots(`${MARKER}:not([data-icon])`)}
+${MARKER}:not([data-icon])${color("error")}:theme { background: ${stripes(2)}; }
+${MARKER}[data-icon]:theme { border: 0; }
+${MARKER}[data-icon]${color("neutral")}:theme { box-shadow: inset 0 0 0 1px ${INK}; }
+${MARKER}[data-icon]${color("success", "primary")}:theme { background: ${INK}; color: ${GROUND}; }
+${MARKER}[data-icon]${color("primary")}:theme { box-shadow: inset 0 0 0 2px ${INK}, inset 0 0 0 3px ${GROUND}; }
+${MARKER}[data-icon]${color("error")}:theme { background: ${flat(GROUND)} center / 16px 16px no-repeat, ${stripes(2)}; }
+${MARKER}[data-icon]${color("warning")}:theme { background: ${flat(GROUND)} center / 16px 16px no-repeat, ${ruled(2, 2)}; }
+
+/* 상태를 알리는 글도 앞의 작은 네모로 가른다. */
+${ui("text")}${color("success", "warning", "error")}:theme::before { content: ""; display: inline-block; width: .6em; height: .6em; margin-inline-end: .4em; box-shadow: inset 0 0 0 1.5px currentColor; }
+${ui("text")}${color("success")}:theme::before { background: currentColor; }
+${ui("text")}${color("error")}:theme::before { background: ${stripes(2, "currentColor", "transparent")}; }
+${ui("text")}${color("warning")}:theme::before { background: linear-gradient(transparent 50%, currentColor 0); }
+
+@media (hover: hover) {
+  ${CARD}:hover:theme { background-color: var(--color-bg-muted); }
+  ${CARD}[data-variant="filled"]:hover:theme { background-color: var(--akira-a); box-shadow: inset 0 0 0 4px var(--akira-b); }
+}
+
 /* 위험한 메뉴는 앞에 빗금을 찬다. */
-${ui("menu-item")}[data-danger]:theme { position: relative; }
+${ui("menu-item")}[data-danger]:theme { position: relative; padding-inline-start: 16px; }
 ${ui("menu-item")}[data-danger]:theme::before { content: ""; position: absolute; inset-block: 3px; inset-inline-start: 3px; width: 6px; background: ${stripes(3, "currentColor", "transparent")}; }
 
 ${METER}[data-tone="warning"][data-lit]:theme { background: ${ruled(2, 3)}; }
@@ -59,13 +103,17 @@ ${METER}[data-tone="danger"][data-lit]:theme { background: ${stripes(3)}; }
 
 ${CHART}:theme { background: ${INK}; }
 ${ui("chart-bar", "chart-swatch")}:theme { box-shadow: inset 0 0 0 2px ${INK}; }
+/* 작은 칸에서도 무늬가 읽히게 키운다. */
+${ui("chart-swatch")}[data-shape="square"]:theme { width: 16px; height: 16px; }
 ${CHART}${color("2", "error")}:theme { background: ${stripes(4)}; }
 ${CHART}${color("3", "warning")}:theme { box-sizing: border-box; padding-block: 2px; background: ${ruled(2, 4)}; ${INSET} }
-${CHART}${color("4", "info")}:theme { background: ${GROUND}; }
+${CHART}${color("4", "info")}:theme { background: radial-gradient(circle, ${INK} 1.3px, ${GROUND} 1.8px) 0 0 / 7px 7px; }
 ${CHART}${color("5")}:theme { background: repeating-linear-gradient(90deg, ${INK} 0 2px, ${GROUND} 2px 6px); }
 ${CHART}${color("6")}:theme { background: repeating-conic-gradient(${INK} 0 25%, ${GROUND} 0 50%) 0 0 / 8px 8px; }
-${ui("chart-line")}${color("2")}:theme { stroke-dasharray: 10 6; }
-${ui("chart-line")}${color("3")}:theme { stroke-dasharray: 3 5; }
+${ui("chart-line")}:theme { stroke-linecap: butt; }
+${LINE_SWATCH}:theme { width: 34px; box-shadow: none; }
+${DASHES.map(([names, lengths]) => `${ui("chart-line")}${color(...names)}:theme { stroke-dasharray: ${lengths.join(" ")}; }
+${LINE_SWATCH}${color(...names)}:theme { padding: 0; background: ${dashed(lengths)}; }`).join("\n")}
 
 /* 지난 단계는 굵은 목으로 이어 한 덩어리가 된다. */
 ${RAIL}:theme { top: 9px; height: 10px; left: calc(50% + 12px); right: calc(-50% + 12px); background: ${flat(INK)} center / 100% 2px no-repeat; }

@@ -28,13 +28,18 @@ const isInk = ([red, green, blue]) => red > 140 && green < 90 && blue < 140;
 it("색이 하나뿐이어도 갈래마다 다르게 보인다", () => withPage(async (page) => {
   // 고른 칩의 neutral과 배지의 neutral, primary, secondary는 상태가 아니라 견주지 않는다.
   const CASES = { 칩: ["neutral", "primary", "success", "warning", "error", "info"], "고른 칩": ["neutral", "success", "warning", "error", "info"], 배지: ["weak neutral", "weak success", "weak warning", "weak error", "weak info", "fill success", "fill warning", "fill error", "fill info"], 카드: ["outlined", "elevated", "filled"] };
+  for (const kind of ["상태 점", "시간순", "시간순 아이콘"]) CASES[kind] = ["neutral", "primary", "success", "warning", "error", "info"];
+  for (const kind of ["선", "원"]) CASES[kind] = ["1", "2", "3", "4", "5", "6"];
+  Object.assign(CASES, { 링크: ["primary", "secondary", "danger"], 글: ["default", "success", "warning", "error"], "아이콘 버튼": ["primary", "secondary", "tertiary", "danger"] });
   for (const appearance of ["filled", "outlined", "transparent"]) CASES[`버튼 ${appearance}`] = ["primary", "secondary", "tertiary", "danger"];
   const same = [];
   for (const [kind, names] of Object.entries(CASES)) {
     const looks = [];
     for (const name of names) {
-      const { x, y } = await page.locator(`[data-kind="${kind}"][data-of="${name}"]`).boundingBox();
-      looks.push([name, await shootClip(page, { x, y, width: 90, height: 60 })]);
+      const target = page.locator(`[data-kind="${kind}"][data-of="${name}"]`);
+      await target.scrollIntoViewIfNeeded();
+      const { x, y } = await target.boundingBox();
+      looks.push([name, await shootClip(page, { x: Math.round(x), y: Math.round(y), width: kind === "선" ? 180 : 90, height: 60 })]);
     }
     looks.forEach(([name, look], index) => looks.slice(0, index).forEach(([other, before]) => { if (countChanged(look, before, isApart) < 12) same.push(`${kind} ${other}/${name}`); }));
   }
@@ -91,6 +96,17 @@ it("움직임을 줄이면 도는 것이 없다", () => withPage(async (page) =>
   expect(names).toEqual([]);
 }, STILL));
 
+it.each(["light", "dark"])("강조색을 바꿔 이어받아도 토큰은 두 색뿐이다 (%s)", (mode) => withPage(async (page) => {
+  const read = (names) => page.evaluate((list) => list.map((name) => {
+    const probe = Object.assign(document.createElement("i"), { style: `color: var(--color-${name})` });
+    document.body.append(probe);
+    return `${name} ${getComputedStyle(probe).color}`;
+  }), names);
+  const [ink, ground] = (await read(["primary-fg", "bg-surface"])).map((item) => item.replace(/^\S+ /, ""));
+  const [inked, grounded] = [["info", "info-fg", "info-border", "fg-accent", "primary", "chart-1", "chart-4"], ["info-subtle", "primary-subtle", "fg-on-primary"]];
+  expect(await read([...inked, ...grounded])).toEqual([...inked.map((name) => `${name} ${ink}`), ...grounded.map((name) => `${name} ${ground}`)]);
+}, { query: `?accent=%23c2410c${mode === "dark" ? "&dark" : ""}`, ...STILL }));
+
 it("강조색을 바꿔 이어받으면 잉크가 모두 따라 바뀐다", () => withPage(async (page) => {
   const shot = await shootClip(page, { x: 0, y: 0, width: 1200, height: 1000 });
   const pink = Array.from({ length: shot.width * shot.height }, (_, index) => pixel(shot, index)).filter(isInk);
@@ -110,6 +126,38 @@ it("고른 것에 키보드로 들어가면 바깥이나 안쪽에 선이 한 �
   }
   expect(hidden).toEqual([]);
 }, STILL));
+
+it.each(["", "&dark"])("지우는 버튼의 포커스, 누르는 카드의 호버, 읽기 전용 칸이 평소와 다르다 %s", (dark) => withPage(async (page) => {
+  const around = async (target) => {
+    await target.scrollIntoViewIfNeeded();
+    const { x, y, width, height } = await target.boundingBox();
+    return { x: Math.round(x) - 6, y: Math.round(y) - 6, width: Math.round(width) + 12, height: Math.round(height) + 12 };
+  };
+  await page.addStyleTag({ content: "* { transition: none !important }" });
+  const button = inCase(page, "지우는 버튼", "button");
+  const clip = await around(button);
+  const plain = await shootClip(page, clip);
+  await focusByKeyboard(page, button);
+  expect(countChanged(plain, await shootClip(page, clip), isApart)).toBeGreaterThan(300);
+
+  const card = page.locator('[data-ui="card"]').first();
+  const place = await around(card);
+  const before = await shootClip(page, place);
+  await card.hover();
+  expect(countChanged(before, await shootClip(page, place), (one, other) => one.some((value, channel) => Math.abs(value - other[channel]) >= 5))).toBeGreaterThan(5000);
+
+  const [open, locked] = await Promise.all(["전", "후"].map((when) => inCase(page, `읽기 전용 ${when}`, '[data-ui="date-input"]').evaluate((node) => getComputedStyle(node).backgroundColor)));
+  expect(locked).not.toBe(open);
+}, { query: `?more${dark}`, ...STILL }));
+
+it("오른쪽에서 왼쪽으로 쓰는 화면에서 달의 띠는 시작한 달의 왼쪽 절반에만 있다", () => withPage(async (page) => {
+  await inCase(page, "달", "button").click();
+  const band = page.locator('[data-ui="picker-month-band"][data-start]').first();
+  await band.waitFor();
+  const [cell, box] = await Promise.all([band.locator(".."), band].map((target) => target.boundingBox()));
+  expect(box.x).toBeLessThan(cell.x);
+  expect(box.x + box.width).toBeCloseTo(cell.x + cell.width / 2, 0);
+}, { query: "?more&dir=rtl", ...STILL }));
 
 // Playwright의 WebKit은 forced-colors를 흉내 내지 못한다.
 it.skipIf(engine === "webkit")("고대비에서는 글자를 투명하게 두지 않는다", () => withPage(async (page) => {

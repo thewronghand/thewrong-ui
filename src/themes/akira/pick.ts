@@ -19,10 +19,10 @@ const high = (one: string, other: string) => `max(var(--${one}), var(--${other})
 /** 채움의 끝에서 시작하는 꼬리빛. 배경의 자리는 남는 폭의 비율이라 그림의 폭만큼 더한다. */
 const trailing = (value: string) => `${image("tail")} calc(${value} * 100% + ${value} * (${TAIL} - 14px) + 7px) 0 / ${TAIL} ${ROW} repeat-y border-box`;
 const leading = (value: string) => `${image("back")} calc(${value} * 100% + ${value} * (${TAIL} - 14px) + 7px - ${TAIL}) 0 / ${TAIL} ${ROW} repeat-y border-box`;
-const TRACK = `border: 2px solid ${INK}; image-rendering: pixelated; background: linear-gradient(90deg, ${INK} ${at("var(--akira-near)")}, transparent 0 ${at("var(--akira-far)")}, ${GROUND} 0) border-box, ${trailing("var(--akira-near)")}, ${GROUND};`;
+const TRACK = `box-sizing: border-box; border: 2px solid ${INK}; image-rendering: pixelated; background: linear-gradient(90deg, ${INK} ${at("var(--akira-near)")}, transparent 0 ${at("var(--akira-far)")}, ${GROUND} 0) border-box, ${trailing("var(--akira-near)")}, ${GROUND};`;
 /** 오른쪽에서 왼쪽으로 쓰는 화면. */
 const TRACK_RTL = `background: linear-gradient(90deg, ${GROUND} ${at("(1 - var(--akira-far))")}, transparent 0 ${at("(1 - var(--akira-near))")}, ${INK} 0) border-box, ${leading("(1 - var(--akira-near))")}, ${GROUND};`;
-const TRACK_OFF = `border: 2px solid ${FAINT}; background: linear-gradient(90deg, ${FAINT} var(--slider-fill), ${GROUND} 0) border-box;`;
+const TRACK_OFF = `box-sizing: border-box; border: 2px solid ${FAINT}; background: linear-gradient(90deg, ${FAINT} var(--slider-fill), ${GROUND} 0) border-box;`;
 const RANGE_START = `calc(7px + (100% - 14px) * ${high("range-start", "akira-late-start")})`;
 const RANGE_END = `calc(7px + (100% - 14px) * (1 - ${low("range-end", "akira-late-end")}))`;
 /** 엔진마다 모르는 가상 요소가 섞이면 규칙이 통째로 버려져 따로 적는다. */

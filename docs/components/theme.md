@@ -401,7 +401,7 @@ defineTheme({
 
 ### `akira`에 남는 색
 
-`akira`를 이어받아 `accent`를 바꾸면 잉크가 모두 따라 바뀐다. 꼬리빛과 노이즈는 그림이라 분홍으로 남고, 끈 것의 점선과 옅은 선도 분홍을 섞은 색으로 남는다. 옅은 색은 `tokens`의 `--color-fg-disabled`, `--color-border-subtle` 등으로 바꿀 수 있다. 바탕은 `--color-bg-surface`를 따른다.
+`akira`를 이어받아 `accent`를 바꾸면 잉크가 모두 따라 바뀐다. 꼬리빛은 그림이라 분홍으로 남고, 끈 것의 점선과 옅은 선도 분홍을 섞은 색으로 남는다. 옅은 색은 `tokens`의 `--color-fg-disabled`, `--color-border-subtle` 등으로 바꿀 수 있다. `--color-info`, `--color-chart-1`, `--color-fg-accent`처럼 강조색에서 만들어지는 토큰은 직접 적어도 잉크나 바탕의 색을 따른다. 바탕은 `--color-bg-surface`를 따른다.
 
 ### 튀는 방울
 

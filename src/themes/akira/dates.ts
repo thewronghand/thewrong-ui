@@ -14,14 +14,14 @@ ${MARKERS}[data-selected]:theme { --akira-n: 1; }
 ${CELLS}:theme { --track-pointer: 1; }
 @media (hover: hover) { ${CELLS}:hover:not([data-selected], [data-disabled]):theme > ${MARKERS} { --akira-h: 1; } }
 ${CELLS}[data-current]:not([data-selected]):theme { text-decoration: underline 2px; text-underline-offset: 4px; }
-/* 앞뒤 달의 날. 끈 날보다는 짙다. */
-${CELLS}[data-outside]:not([data-selected], [data-disabled]):theme { --color-fg-subtle: color-mix(in srgb, ${INK} 78%, ${GROUND}); }
+/* 앞뒤 달의 날은 작게 적는다. 옅게 하면 기간의 띠 위에서 읽히지 않는다. */
+${CELLS}[data-outside]:not([data-selected], [data-disabled]):theme { --color-fg-subtle: ${INK}; font-size: 11px; }
 ${BANDS}:theme { --akira-n: 1; image-rendering: pixelated;
   background: ${image("small")} ${passing(N, NUB)} 0 / ${NUB} ${ROW} repeat-y, ${EDGE} 0 0 / 100% 2px no-repeat, ${EDGE} 0 100% / 100% 2px no-repeat, ${solid(N, NUB, "var(--color-bg-muted)")}, ${GROUND}; }
 /* 달의 칸은 서로 떨어져 있어 띠를 사이까지 넓혀 잇는다. */
 ${ui("picker-month-band")}:theme { inset-inline: -4px; }
-${ui("picker-month-band")}[data-start]:theme { left: 50%; }
-${ui("picker-month-band")}[data-end]:theme { right: 50%; }`;
+${ui("picker-month-band")}[data-start]:theme { inset-inline-start: 50%; }
+${ui("picker-month-band")}[data-end]:theme { inset-inline-end: 50%; }`;
 
 export const DATES_MOTION = `
 ${MARKERS}:theme { transition: --akira-n ${t(300)} ${OUT}, ${SHINE_EASE}; }

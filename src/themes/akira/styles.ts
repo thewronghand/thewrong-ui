@@ -56,7 +56,7 @@ export const STYLES: ThemeInput["components"] = {
   "radio-indicator": { base: { ...line(), width: "20px", height: "20px", backgroundColor: GROUND } },
   "editable-text": { empty: { color: FAINT } },
   "code-block-line": { highlighted: { backgroundColor: "var(--color-bg-muted)", boxShadow: `inset 5px 0 0 ${INK}` } },
-  "radio-dot": { base: { width: "10px", height: "10px", backgroundColor: INK } },
+  "radio-dot": { base: { width: "10px", height: "10px", scale: "1", backgroundColor: INK } },
   switch: { base: { ...line(), backgroundColor: GROUND, ":checked": { backgroundColor: INK } } },
   "switch-thumb": { base: { backgroundColor: INK, boxShadow: "none", ":checked": { backgroundColor: GROUND } } },
   "segmented-control": { base: { ...line(), backgroundColor: GROUND, boxShadow: "none", gap: "0" } },

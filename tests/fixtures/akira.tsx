@@ -7,6 +7,7 @@ import { Button } from "@/components/button";
 import { ButtonGroup } from "@/components/button-group";
 import { Card } from "@/components/card";
 import { ChatMessage, ChatMessageList } from "@/components/chat";
+import { LineChart, PieChart } from "@/components/chart";
 import { Checkbox } from "@/components/checkbox";
 import { Chip } from "@/components/chip";
 import { DateInput } from "@/components/date-input";
@@ -25,10 +26,13 @@ import { MultiSelect, Select } from "@/components/select";
 import { SideNav } from "@/components/side-nav";
 import { Slider } from "@/components/slider";
 import { SpeedDial } from "@/components/speed-dial";
+import { StatusDot } from "@/components/status-dot";
 import { Switch } from "@/components/switch";
 import { Pagination } from "@/components/table";
 import { TableCheckbox } from "@/components/table-checkbox";
 import { Tabs } from "@/components/tabs";
+import { Text } from "@/components/text";
+import { Timeline } from "@/components/timeline";
 import { toast, ToastProvider } from "@/components/toast";
 import { ToggleButton } from "@/components/toggle-button";
 import "@/styles/index.css";
@@ -57,6 +61,8 @@ function Case({ name, children }: { name: string; children: ReactNode }) {
 }
 
 const COLORS = ["neutral", "primary", "success", "warning", "error", "info"] as const;
+const CHART_COLORS = [1, 2, 3, 4, 5, 6] as const;
+const LEVEL = ["a", "b"].map((name) => ({ name, value: 5 }));
 const VARIANTS = ["primary", "secondary", "tertiary", "danger"] as const;
 const kind = (name: string, of: string, content: ReactNode) => <div key={of} data-kind={name} data-of={of} style={{ padding: 10 }}>{content}</div>;
 /** 갈래마다 다르게 보여야 하는 것. `?kinds`이면 이것만 그린다. */
@@ -67,6 +73,13 @@ const Kinds = () => (
     <div className="flex">{(["fill", "weak"] as const).flatMap((variant) => COLORS.map((color) => kind("배지", `${variant} ${color}`, <Badge color={color} variant={variant}>가방</Badge>)))}</div>
     {(["filled", "outlined", "transparent"] as const).map((appearance) => <div key={appearance} className="flex">{VARIANTS.map((variant) => kind(`버튼 ${appearance}`, variant, <Button appearance={appearance} variant={variant}>가방</Button>))}</div>)}
     <div className="flex">{VARIANTS.map((variant) => kind("아이콘 버튼", variant, <IconButton aria-label={variant} variant={variant}>+</IconButton>))}</div>
+    <div className="flex">{(["primary", "secondary", "danger"] as const).map((variant) => kind("링크", variant, <Button appearance="link" variant={variant}>가방</Button>))}</div>
+    <div className="flex">{(["default", "success", "warning", "error"] as const).map((color) => kind("글", color, <Text color={color}>가방</Text>))}</div>
+    <div className="flex">{COLORS.map((color) => kind("상태 점", color, <StatusDot color={color} size="medium">가방</StatusDot>))}</div>
+    <div className="flex">{COLORS.map((color) => kind("시간순", color, <Timeline items={[{ title: "가방", color }]} />))}</div>
+    <div className="flex">{COLORS.map((color) => kind("시간순 아이콘", color, <Timeline items={[{ title: "가방", color, icon: <i>+</i> }]} />))}</div>
+    <div className="flex">{CHART_COLORS.map((color) => kind("선", `${color}`, <LineChart aria-label="선" height={60} style={{ width: 160 }} data={LEVEL} category="name" series={[{ key: "value", label: "값", color }]} />))}</div>
+    <div className="flex">{CHART_COLORS.map((color) => kind("원", `${color}`, <PieChart aria-label="원" diameter={90} data={[{ label: "값", value: 1, color }]} />))}</div>
     <div className="flex">{(["outlined", "elevated", "filled"] as const).map((variant) => kind("카드", variant, <Card variant={variant} style={{ width: 160 }}>가방</Card>))}</div>
     <div className="flex">{(["primary", "secondary"] as const).flatMap((color) => ([["네모", Checkbox.Line], ["선", Checkbox.LineTransparent]] as const).map(([name, Box]) => kind("체크", `${name} ${color}`, <Box baseColor={color} checked onCheckedChange={nothing} aria-label={color} />)))}</div>
   </main>
@@ -104,6 +117,9 @@ const More = () => (
       <Case name="목록"><List><ListItem onClick={nothing}>누르는 줄</ListItem></List></Case>
       <Case name="달"><MonthRangePicker value={{ from: monthFromNow(-3), to: monthFromNow(-1) }} onValueChange={nothing}><Button>달 고르기</Button></MonthRangePicker></Case>
       <Case name="날"><DateRangePicker value={{ from: "2026-12-24", to: "2027-01-02" }} onValueChange={nothing}><Button>날 고르기</Button></DateRangePicker></Case>
+      <Case name="지우는 버튼"><Button appearance="outlined" variant="danger">지우기</Button></Case>
+      <Case name="읽기 전용 전"><DateInput aria-label="날" value="2026-12-29" onValueChange={nothing} /></Case>
+      <Case name="읽기 전용 후"><DateInput aria-label="날" value="2026-12-29" readOnly /></Case>
       <Case name="토스트"><Button onClick={() => { for (const id of ["하나", "둘", "셋"]) toast(id, { id, duration: Infinity }); }}>알리기</Button></Case>
     </main>
   </ToastProvider>

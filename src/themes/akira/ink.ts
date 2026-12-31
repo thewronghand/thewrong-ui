@@ -74,7 +74,12 @@ const turned = (ink: "a" | "b", ground: "a" | "b") => {
   --slider-thumb-background: ${one}; --slider-thumb-border: ${other}; --slider-track-filled: ${one}; --slider-track-rest: ${other}; --scrollbar-thumb: ${one}; ${point(ink, ground)}`;
 };
 
+/** 이어받은 테마가 강조색을 바꾸면 라이브러리가 이 토큰들을 여러 색으로 다시 만든다. 두 색을 지키려고 CSS에서 한 번 더 잉크와 바탕을 가리킨다. `:not(#akira)`는 토큰을 적은 규칙보다 앞서게 한다. */
+const REMADE = new Set(["primary", "primary-hover", "primary-active", "fg-on-primary", "primary-indicator", "primary-subtle", "primary-border", "border-primary", "focus-primary", "fg-accent", "chart-1", "chart-2", "chart-3", "chart-4", "chart-5", "chart-6", "info", "fg-on-info", "info-subtle", "info-border", "info-fg"]);
+const kept = [[INKED, INK], [GROUNDED, GROUND]] as const;
+
 export const INKS = `
+${ROOTS}:not(#akira) { ${kept.flatMap(([names, value]) => names.filter((name) => REMADE.has(name)).map((name) => `--color-${name}: ${value};`)).join(" ")} --color-toast-tone-info: ${GROUND}; }
 ${ROOTS} { --akira-a: ${INK}; --akira-b: ${GROUND}; ${painted("light")} ${point("a", "b")}
   ${Object.entries(MASKS).map(([name, data]) => `--akira-${name}: url("data:image/png;base64,${data}");`).join(" ")} ${Object.entries(GLOBES).map(([name, svg]) => `--akira-globe-${name}: ${svgUrl(svg)};`).join(" ")} }
 ${ROOTS}${IN_DARK} { ${painted("dark")} }

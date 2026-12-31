@@ -10,6 +10,9 @@ const DANGER = `${BUTTONS}[data-appearance="filled"][data-variant="danger"]`;
 const WARNED = `${BUTTONS}[data-appearance="outlined"][data-variant="danger"]`;
 const PRESSABLE = `:is(${HOLLOW}, ${FULL})`;
 const CLEAR = `${BUTTONS}[data-appearance="transparent"]`;
+const ICON = `${ui("icon-button")}[data-appearance="transparent"]`;
+const BELOW = "50% calc(100% - 2px)";
+const UNDERLINED = `${ui("button")}:is([data-appearance="transparent"], [data-appearance="link"])`;
 const CHIP = `${ui("chip")}[data-selectable]`;
 const CRUMB = `${ui("breadcrumbs-item")}:not([data-current])`;
 const SMALL = `:is(${ui("button", "icon-button", "toggle-button")}:is([data-size="small"], [data-size="mini"]), ${ui("chip", "picker-navigation", "segmented-control-option")})`;
@@ -51,10 +54,15 @@ ${FULL}${ON}:theme { ${pressed("ground", "ink")} }
 ${SMALL}:theme { --akira-sink: 4px; }
 ${PRESSABLE}${ON}:active:theme { translate: 0 1px; }
 
-${CLEAR}${ON}:theme { border-color: transparent; background: none; color: ${INK}; text-decoration: underline 2px; text-underline-offset: 5px; }
-${CLEAR}[data-variant="secondary"]${ON}:theme { text-decoration-thickness: 1px; }
-${CLEAR}[data-variant="tertiary"]${ON}:theme { text-decoration-style: dotted; }
-${CLEAR}[data-variant="danger"]${ON}:theme { text-decoration-style: wavy; text-decoration-thickness: 1.5px; }
+${CLEAR}${ON}:theme { border-color: transparent; background: none; color: ${INK}; }
+/* 종류는 밑줄로 가른다. 글자가 없는 아이콘 버튼은 아이콘 밑의 짧은 줄로 가른다. */
+${UNDERLINED}${ON}:theme { text-decoration: underline 2px; text-underline-offset: 5px; }
+${UNDERLINED}[data-variant="secondary"]${ON}:theme { text-decoration-thickness: 1px; }
+${UNDERLINED}[data-variant="tertiary"]${ON}:theme { text-decoration-style: dotted; }
+${UNDERLINED}[data-variant="danger"]${ON}:theme { text-decoration-style: wavy; text-decoration-thickness: 1.5px; }
+${ICON}[data-variant="primary"]${ON}:theme { background: ${flat(INK)} ${BELOW} / 15px 2px no-repeat; }
+${ICON}[data-variant="tertiary"]${ON}:theme { background: repeating-linear-gradient(90deg, ${INK} 0 3px, transparent 3px 6px) ${BELOW} / 15px 3px no-repeat; }
+${ICON}[data-variant="danger"]${ON}:theme { background: ${stripes(2, INK, "transparent")} ${BELOW} / 18px 4px no-repeat; }
 ${CLEAR}${ON}:is(:hover, :active):theme { background: ${INK}; color: ${GROUND}; text-decoration: none; }
 ${CLEAR}${ON}:active:theme { translate: 0 1px; }
 ${CRUMB}:theme { text-decoration: underline 1px; text-underline-offset: 4px; }
@@ -71,6 +79,7 @@ ${ui("icon-button")}[data-appearance="filled"][data-variant="danger"]${ON}:theme
 ${DANGER}${ON}:active:theme { box-shadow: inset 0 0 0 2px ${INK}, inset 0 0 0 4px ${GROUND}; }
 ${WARNED}${ON}:theme { position: relative; border-color: transparent; }
 ${WARNED}${ON}:theme::after { content: ""; position: absolute; inset: -2px; padding: 4px; border-radius: inherit; pointer-events: none; background: ${stripes(4)}; mask: ${flat("#000")} content-box exclude, ${flat("#000")}; }
+${WARNED}:focus-visible:theme { --tw-ring-shadow: 0 0 #0000; outline: 2px solid ${INK}; outline-offset: 3px; }
 
 ${CHIP}${ON}:theme { ${filled(glow("ink"))} --track-pointer: 1; --akira-h: 0; }
 ${CHIP}[data-selected]${ON}:theme { ${filled(glow("ground"))} --akira-n: 1; color: ${GROUND}; }

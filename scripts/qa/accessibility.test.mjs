@@ -47,8 +47,8 @@ it("모든 테마에서 오류, 끌어다 놓는 중, 호버, 읽기 전용, 모
     await page.waitForSelector("[data-ready]");
     await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important }" });
     const at = (slot, state) => `[data-case="${slot}"] [data-state="${state}"] [data-ui="${slot}"]`;
-    /** 평소와 칠이 같은 테마를 모은다. */
-    const findSame = (slot, state, properties = ["color", "backgroundColor", "backgroundImage", "borderTopColor"]) =>
+    /** 평소와 칠이 같은 테마를 모은다. akira의 호버는 바닥에 까는 그림의 폭이라 `backgroundSize`도 본다. */
+    const findSame = (slot, state, properties = ["color", "backgroundColor", "backgroundImage", "backgroundSize", "borderTopColor"]) =>
       page.evaluate(([themes, plain, changed, properties, name]) => {
         const paint = (selector) => { const style = getComputedStyle(document.querySelector(selector)); return properties.map((property) => style[property]).join(); };
         return themes.flatMap((theme) => ["light", "dark"].flatMap((mode) => {
