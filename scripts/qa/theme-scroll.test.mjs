@@ -52,7 +52,7 @@ describe.each(["dither", "riso", "synth"])("%s", (theme) => {
   describe.skipIf(engine === "firefox")("스크롤 막대", () => {
     it("스크롤하는 동안에만 끝이 흩어지고 멈추면 다시 찬다", () => withBox((page) => moves(page)));
 
-    it.each(["chat-message-list", "command-palette", "app-shell-navigation", "accordion-content", "popover", "select-panel"])("여는 움직임이나 다른 연출이 있는 %s 안에서도 같다", (name) => withBox(async (page) => {
+    it.each(["chat-message-list", "command-palette", "app-shell-navigation", "accordion-content", "popover", "select-panel", "tabs-panel"])("여는 움직임이나 다른 연출이 있는 %s 안에서도 같다", (name) => withBox(async (page) => {
       await page.evaluate((ui) => {
         const holder = document.querySelector("#holder");
         if (ui === "accordion-content") holder.outerHTML = `<div data-ui="accordion-item" data-expanded><div><div><div data-ui="accordion-content">${holder.innerHTML}</div></div></div></div>`;
@@ -61,6 +61,12 @@ describe.each(["dither", "riso", "synth"])("%s", (theme) => {
         if (ui === "command-palette") holder.className = "ui-motion-drop";
         if (ui === "app-shell-navigation") holder.className = "ui-motion-slide";
       }, name);
+      await page.waitForTimeout(900);
+      await moves(page);
+    }));
+
+    it("탭에 넣은 내용의 맨 바깥이 스크롤 영역을 담고 있어도 같다", () => withBox(async (page) => {
+      await page.evaluate(() => { const holder = document.querySelector("#holder"); holder.outerHTML = `<div data-ui="tabs-panel">${holder.outerHTML}</div>`; });
       await page.waitForTimeout(900);
       await moves(page);
     }));
