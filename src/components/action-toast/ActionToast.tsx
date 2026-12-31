@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -78,6 +79,8 @@ interface ShowActionToastArgs {
  */
 let isActive = false;
 let activeGeneration = 0;
+/** 닫혀 있다가 열릴 때만 는다. 열린 채 덮어쓰면 그대로다. */
+let openCount = 0;
 
 /**
  * 사용자 결정이 필요한 액션 토스트. 기본적으로 자동 닫힘이 없으며, `duration`을 지정하면 해당 시간이 지난 뒤 닫힌다.
@@ -101,12 +104,15 @@ export function showActionToast({
   className,
 }: ShowActionToastArgs): string {
   const generation = ++activeGeneration;
+  if (!isActive) openCount += 1;
+  const openId = openCount;
   setActionToastActive(true);
   return toast.custom(
     (t: Toast) => (
       <ActionToastView
         toastInstance={t}
         generation={generation}
+        openId={openId}
         message={message}
         actions={actions}
         tone={tone}
@@ -143,6 +149,7 @@ const SIZES: Record<"mobile" | "desktop", SheetSize> = {
 interface ActionToastViewProps extends Pick<ShowActionToastArgs, "message" | "actions" | "icon" | "input" | "widthPx" | "className"> {
   toastInstance: Toast;
   generation: number;
+  openId: number;
   tone: ActionToastTone;
   backdrop: boolean;
 }
@@ -150,6 +157,7 @@ interface ActionToastViewProps extends Pick<ShowActionToastArgs, "message" | "ac
 function ActionToastView({
   toastInstance: { visible: isVisible },
   generation,
+  openId,
   message,
   actions,
   tone,
@@ -224,10 +232,11 @@ function ActionToastView({
   }, [generation, isStacked]);
 
   // 같은 ACTION_TOAST_ID로 덮어쓰면 react-hot-toast가 동일 React 트리를 재사용해
-  // useState 초기값이 갱신되지 않는다. defaultValue가 바뀌거나 input 자체가 추가/제거될 때 동기화.
-  useEffect(() => {
+  // useState 초기값이 갱신되지 않는다. 닫혔다가 다시 열리거나, defaultValue가 바뀌거나, input 자체가 추가/제거될 때 동기화.
+  // 그 밖에 열린 채 덮어쓰면 입력하던 값을 지킨다.
+  useLayoutEffect(() => {
     setInputValue(input?.defaultValue ?? "");
-  }, [input?.defaultValue, input?.type]);
+  }, [openId, input?.defaultValue, input?.type]);
 
   const runAction = (action: ActionToastButton) => {
     if (action.closeOnClick ?? true) {
