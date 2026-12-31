@@ -269,6 +269,21 @@ function PreselectedSelects() {
   );
 }
 
+// 비활성이어도 트리거 안에 넣은 요소는 포커스를 받을 수 있다. 그 자리에서 누른 키가 값을 지우지 않는지 확인용.
+function DisabledClearSelects() {
+  const [single, setSingle] = useState("cherry");
+  const [multi, setMulti] = useState(["apple", "cherry"]);
+  const [disabled, setDisabled] = useState(true);
+  return (
+    <>
+      <Select variant="box" clearable disabled={disabled} options={FRUITS} value={single} onValueChange={setSingle} badge={<span tabIndex={0}>단일 배지</span>} aria-label="비활성 단일" />
+      <MultiSelect variant="box" clearable disabled={disabled} options={FRUITS} value={multi} onValueChange={setMulti} badge={<span tabIndex={0}>다중 배지</span>} aria-label="비활성 다중" />
+      <button type="button" onClick={() => setDisabled(false)}>활성으로 바꾸기</button>
+      <output data-testid="disabled-clear">{[single, ...multi].join(",")}</output>
+    </>
+  );
+}
+
 // 패널이 열린 동안 옵션이 바뀌는 Select. 버튼은 테스트가 포커스를 옮기지 않고 누른다.
 const pagedOptions = (pages: number): SelectOption[] => Array.from({ length: pages * 20 }, (_, index) => ({ value: String(index), label: `${index}번` }));
 function ChangingSelects() {
@@ -336,6 +351,7 @@ function App() {
         <ShrinkSelect />
       </section>
       <section aria-label="고른 값"><PreselectedSelects /></section>
+      <section aria-label="비활성 지우기"><DisabledClearSelects /></section>
       <section aria-label="바뀌는 목록"><ChangingSelects /></section>
       <section aria-label="플로팅 라벨">
         <FloatingLabelSelects />

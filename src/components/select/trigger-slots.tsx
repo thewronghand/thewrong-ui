@@ -11,7 +11,7 @@ import { LoadingDots } from "./loading-dots";
 import type { SelectCommonProps } from "./types";
 import type { SelectFieldState } from "./use-select-field";
 
-/** 값을 지우는 X. 지울 수 있을 때만 있다. */
+/** 값을 지우는 X. */
 export interface ClearAction {
   /** 보조기술이 읽는 이름. */
   label: string;
@@ -62,13 +62,14 @@ export interface TriggerSlotsProps extends Pick<SelectCommonProps, "suffix" | "t
   field: SelectFieldState;
   isOpen: boolean;
   isLoading?: boolean;
+  /** 지울 값이 없으면 비운다. 비활성은 여기서 막는다. */
   clear: ClearAction | undefined;
   isInsideButton: boolean;
 }
 
 /** 트리거의 오른쪽 칸들. 놓는 차례는 suffix, trailingIcon, 로딩, 지우기, badge, 화살표다. */
 export function TriggerSlots({ field, isOpen, suffix, trailingIcon, badge, isLoading, clear, isInsideButton }: TriggerSlotsProps) {
-  const { size, iconColor, fontSize } = field;
+  const { size, iconColor, fontSize, disabled } = field;
   return (
     <>
       {suffix && <span className={cn("shrink-0 whitespace-nowrap", fontSize, iconColor)}>{suffix}</span>}
@@ -76,7 +77,7 @@ export function TriggerSlots({ field, isOpen, suffix, trailingIcon, badge, isLoa
         <span className={cn("flex shrink-0 items-center", iconColor, SLOT_CHILD_ICON_CLASS[size])}>{trailingIcon}</span>
       )}
       {isLoading && <LoadingDots className={cn("shrink-0 text-fg-subtle", SLOT_ICON_SIZE_CLASS[size])} />}
-      {clear && <ClearButton action={clear} field={field} isInsideButton={isInsideButton} />}
+      {clear && !disabled && <ClearButton action={clear} field={field} isInsideButton={isInsideButton} />}
       {badge && (
         <span className={cn("flex shrink-0 items-center", SLOT_CHILD_ICON_CLASS[size], SLOT_BADGE_TEXT_CLASS[size])}>
           {badge}

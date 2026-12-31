@@ -22,6 +22,9 @@ export const areAllSelected = (selectable: string[], values: ReadonlySet<string>
 
 /** 보이는 옵션을 모두 고르거나, 이미 모두 골랐으면 모두 뺀 값. 보이지 않는 옵션에서 고른 값은 그대로 둔다. */
 export function toggleAll(options: SelectOption[], value: string[], selectable: string[]): string[] {
-  if (areAllSelected(selectable, new Set(value))) return value.filter((item) => !selectable.includes(item));
+  if (areAllSelected(selectable, new Set(value))) {
+    const removed = new Set(selectable);
+    return value.filter((item) => !removed.has(item));
+  }
   return inOptionOrder(options, new Set([...value, ...selectable]));
 }

@@ -260,7 +260,7 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
     start.restart();
   };
   // X가 보일 때만 닫힌 트리거에서도 키보드로 지울 수 있다.
-  const clearAction = clearable && !disabled && selectedOption ? { label: messages.clearSelection, onClear: clear } : undefined;
+  const clearAction = clearable && selectedOption ? { label: messages.clearSelection, onClear: clear } : undefined;
 
   // ArrowUp/Down은 floating-ui useListNavigation(virtual)이 처리하므로 여기선 Enter / Backspace / Delete만. IME 조합 중은 무시.
   const handleSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {

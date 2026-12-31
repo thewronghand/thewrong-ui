@@ -14,7 +14,7 @@ interface ButtonTriggerProps extends Omit<TriggerSlotsProps, "isInsideButton" | 
   textRef: Ref<HTMLSpanElement>;
   triggerRef: Ref<HTMLButtonElement>;
   getReferenceProps: ReturnType<typeof useInteractions>["getReferenceProps"];
-  /** 닫힌 트리거에서 Backspace나 Delete를 눌렀을 때 부른다. 지울 수 없으면 비운다. */
+  /** 닫힌 트리거에서 Backspace나 Delete를 눌렀을 때 부른다. 지울 값이 없으면 비운다. 비활성은 여기서 막는다. */
   onClearByKey: (() => void) | undefined;
   "data-testid"?: string;
 }
@@ -34,7 +34,7 @@ export function ButtonTrigger({
   const { trigger, disabled } = field;
   // X는 버튼 안의 span이라 포커스를 받지 못한다. 키보드로는 이것으로 지운다.
   const handleKeyDown = (event: KeyboardEvent) => {
-    if (!onClearByKey || slots.isOpen) return;
+    if (!onClearByKey || disabled || slots.isOpen) return;
     if (event.key !== "Backspace" && event.key !== "Delete") return;
     event.preventDefault();
     onClearByKey();
