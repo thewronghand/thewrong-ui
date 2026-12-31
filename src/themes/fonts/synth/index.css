@@ -1,0 +1,2 @@
+/* 굵기가 하나뿐인 글꼴이다. 범위를 다 적어 브라우저가 흉내 낸 굵은 글씨로 뭉개지 않게 한다. */
+@font-face { font-family: "Synth Display"; font-weight: 100 900; font-display: swap; src: url(./display.woff2) format("woff2"); }

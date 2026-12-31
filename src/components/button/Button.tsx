@@ -1,40 +1,89 @@
-import { forwardRef, useEffect, useRef, useState } from "react";
+import { type ForwardedRef, forwardRef, type ReactNode } from "react";
 
 import { slot } from "@/components/_shared/slot";
 import { cn } from "@/lib/utils";
 
+import { ButtonContent } from "./ButtonContent";
 import type { ButtonBaseProps, ButtonCommonProps, ButtonLinkProps } from "./types";
-import {
-  getButtonBaseClasses,
-  getButtonColorClasses,
-  getButtonDisplayClasses,
-  getButtonFocusRing,
-  getButtonSizeClasses,
-} from "./utils";
+import { type ClickGuard, useClickGuard } from "./use-click-guard";
+import { getButtonLookClasses } from "./utils";
 
-const Spinner = () => (
-  <svg
-    data-icon="loader"
-    className="animate-button-spinner size-button-spinner-small"
-    xmlns="http://www.w3.org/2000/svg"
-    fill="none"
-    viewBox="0 0 24 24"
-  >
-    <circle
-      className="opacity-button-spinner-track"
-      cx="12"
-      cy="12"
-      r="10"
-      stroke="currentColor"
-      strokeWidth="4"
-    />
-    <path
-      className="opacity-button-spinner-head"
-      fill="currentColor"
-      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-    />
-  </svg>
-);
+/** 버튼과 링크가 똑같이 쓰는 것. */
+interface ElementLook {
+  slotAttributes: ReturnType<typeof slot>;
+  /** 상태를 더하기 전의 모양. */
+  lookClasses: string;
+  /** 호출부의 클래스. 맨 뒤에 합쳐 앞의 것을 이긴다. */
+  className: string;
+  isInline: boolean;
+  disabled: boolean;
+  loading: boolean;
+  guard: ClickGuard;
+  content: ReactNode;
+}
+
+const LOADING_CLASS = "opacity-70 cursor-wait";
+
+interface AnchorElementProps {
+  look: ElementLook;
+  elementRef: ForwardedRef<HTMLAnchorElement>;
+  linkProps: Omit<ButtonLinkProps, keyof ButtonCommonProps | "as">;
+}
+
+/** 링크로 그린다. `<a>`에는 네이티브 disabled가 없어 모양과 포커스까지 직접 막는다. */
+function AnchorElement({ look, elementRef, linkProps }: AnchorElementProps) {
+  const { disabled, loading, guard } = look;
+  return (
+    <a
+      {...look.slotAttributes}
+      ref={elementRef}
+      className={cn(
+        look.lookClasses,
+        loading && LOADING_CLASS,
+        guard.isBlocked && "pointer-events-none",
+        guard.isBlocked && !loading && !look.isInline && "opacity-button-disabled",
+        look.className,
+      )}
+      {...linkProps}
+      aria-disabled={guard.isBlocked}
+      aria-busy={loading ? true : linkProps["aria-busy"]}
+      // 로딩 중에는 포커스를 유지해야 하므로 비활성일 때만 탭 순서에서 뺀다.
+      tabIndex={disabled ? -1 : linkProps.tabIndex}
+      onClick={guard.guardClick(linkProps.onClick, (event) => event.preventDefault())}
+    >
+      {look.content}
+    </a>
+  );
+}
+
+interface ButtonElementProps {
+  look: ElementLook;
+  elementRef: ForwardedRef<HTMLButtonElement>;
+  buttonProps: Omit<ButtonBaseProps, keyof ButtonCommonProps>;
+}
+
+function ButtonElement({ look, elementRef, buttonProps: { type = "button", ...buttonProps } }: ButtonElementProps) {
+  const { loading, guard } = look;
+  return (
+    <button
+      {...look.slotAttributes}
+      {...buttonProps}
+      ref={elementRef}
+      type={type}
+      className={cn(look.lookClasses, loading && LOADING_CLASS, look.className)}
+      disabled={look.disabled}
+      aria-disabled={guard.isPending ? true : buttonProps["aria-disabled"]}
+      aria-busy={loading ? true : buttonProps["aria-busy"]}
+      onClick={guard.guardClick(buttonProps.onClick, (event) => {
+        // 네이티브 disabled 버튼처럼 폼 제출과 부모의 onClick도 일어나지 않게 한다.
+        event.preventDefault();
+        event.stopPropagation();
+      })}
+    >
+      {look.content}
+    </button>
+  );
+}
 
 /**
  * 기본 버튼. `variant`(primary/secondary/tertiary/danger) × `appearance`(filled/outlined/transparent)
@@ -82,121 +131,40 @@ export const Button = forwardRef<
     ...restProps
   } = props;
 
-  const [isThrottled, setIsThrottled] = useState(false);
-  const throttleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const startThrottle = () => {
-    if (!clickThrottleMs) return;
-    setIsThrottled(true);
-    if (throttleTimerRef.current) clearTimeout(throttleTimerRef.current);
-    throttleTimerRef.current = setTimeout(() => {
-      setIsThrottled(false);
-      throttleTimerRef.current = null;
-    }, clickThrottleMs);
-  };
-
-  useEffect(
-    () => () => {
-      if (throttleTimerRef.current) clearTimeout(throttleTimerRef.current);
-    },
-    [],
-  );
-
-  const isLink = "as" in props && props.as === "a";
   const disabled = "disabled" in props ? Boolean(props.disabled) : false;
-  // 로딩·연타 방지로 잠시 막힌 상태. 네이티브 disabled로 만들면 포커스가 body로 빠지므로 aria로만 막는다.
-  const isPending = loading || isThrottled;
-  const isDisabled = disabled || isPending;
+  const guard = useClickGuard({ disabled, loading, throttleMs: clickThrottleMs });
+  const { isPending, isBlocked } = guard;
+  const isInline = appearance === "link";
 
-  const slotAttributes = { variant, appearance, size, pending: isPending && !disabled };
-  const classes = cn(
-    getButtonBaseClasses(appearance, variant),
-    appearance === "link" && color === "inherit"
-      ? "border-transparent bg-transparent text-inherit"
-      : getButtonColorClasses(variant, appearance),
-    appearance === "link"
-      ? "h-auto min-w-0 border-0 p-0 align-baseline text-start underline hover:decoration-2 hover:underline-offset-2 active:decoration-[3px] active:underline-offset-4 text-[length:inherit] leading-[inherit] font-[inherit]"
-      : getButtonSizeClasses(size),
-    appearance === "link" ? "inline" : getButtonDisplayClasses(display),
-    getButtonFocusRing(variant, appearance),
-    appearance === "link" && isDisabled && "no-underline",
-    loading && "opacity-70 cursor-wait",
-    isLink && isDisabled && "pointer-events-none",
-    isLink && isDisabled && !loading && appearance !== "link" && "opacity-button-disabled",
+  const look: ElementLook = {
+    slotAttributes: slot("button", { variant, appearance, size, pending: isPending && !disabled }),
+    lookClasses: getButtonLookClasses({ variant, appearance, color, size, display, isBlocked }),
     className,
-  );
-
-  if (isLink) {
-    const linkProps = restProps as Omit<
-      ButtonLinkProps,
-      keyof ButtonCommonProps | "as"
-    >;
-    const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-      if (isDisabled) {
-        e.preventDefault();
-        return;
-      }
-      startThrottle();
-      linkProps.onClick?.(e);
-    };
-    return (
-      <a
-        {...slot("button", slotAttributes)}
-        ref={ref as React.ForwardedRef<HTMLAnchorElement>}
-        className={classes}
-        {...linkProps}
-        aria-disabled={isDisabled}
-        aria-busy={loading ? true : linkProps["aria-busy"]}
-        // 로딩 중에는 포커스를 유지해야 하므로 비활성일 때만 탭 순서에서 뺀다.
-        tabIndex={disabled ? -1 : linkProps.tabIndex}
-        onClick={handleLinkClick}
-      >
-        {appearance === "link" && (loading || leadingIcon) ? (
-          <span className="inline-flex align-middle">{loading ? <Spinner /> : leadingIcon}</span>
-        ) : loading ? <Spinner /> : leadingIcon}
+    isInline,
+    disabled,
+    loading,
+    guard,
+    content: (
+      <ButtonContent isInline={isInline} loading={loading} leadingIcon={leadingIcon} trailingIcon={trailingIcon}>
         {children}
-        {!loading && (appearance === "link" && trailingIcon ? (
-          <span className="inline-flex align-middle">{trailingIcon}</span>
-        ) : trailingIcon)}
-      </a>
-    );
-  }
-
-  const { type = "button", ...buttonProps } = restProps as Omit<
-    ButtonBaseProps,
-    keyof ButtonCommonProps
-  >;
-  const handleButtonClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (isDisabled) {
-      // 네이티브 disabled 버튼처럼 폼 제출과 부모의 onClick도 일어나지 않게 한다.
-      e.preventDefault();
-      e.stopPropagation();
-      return;
-    }
-    startThrottle();
-    buttonProps.onClick?.(e);
+      </ButtonContent>
+    ),
   };
 
+  if ("as" in props && props.as === "a")
+    return (
+      <AnchorElement
+        look={look}
+        elementRef={ref as ForwardedRef<HTMLAnchorElement>}
+        linkProps={restProps as AnchorElementProps["linkProps"]}
+      />
+    );
   return (
-    <button
-      {...slot("button", slotAttributes)}
-      {...buttonProps}
-      ref={ref as React.ForwardedRef<HTMLButtonElement>}
-      type={type}
-      className={classes}
-      disabled={disabled}
-      aria-disabled={isPending ? true : buttonProps["aria-disabled"]}
-      aria-busy={loading ? true : buttonProps["aria-busy"]}
-      onClick={handleButtonClick}
-    >
-      {appearance === "link" && (loading || leadingIcon) ? (
-        <span className="inline-flex align-middle">{loading ? <Spinner /> : leadingIcon}</span>
-      ) : loading ? <Spinner /> : leadingIcon}
-      {children}
-      {!loading && (appearance === "link" && trailingIcon ? (
-        <span className="inline-flex align-middle">{trailingIcon}</span>
-      ) : trailingIcon)}
-    </button>
+    <ButtonElement
+      look={look}
+      elementRef={ref as ForwardedRef<HTMLButtonElement>}
+      buttonProps={restProps as ButtonElementProps["buttonProps"]}
+    />
   );
 });
 

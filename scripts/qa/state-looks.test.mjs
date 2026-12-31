@@ -5,7 +5,7 @@ import { engine } from "./browser.mjs";
 import { startFixtureBrowser } from "./fixture-browser.mjs";
 import { contrast, countChanged, isSeen, luminance, pixel, shootClip, toBytes } from "./painted.mjs";
 
-const THEMES = ["", "carrot", "harbor", "ink", "terminal", "rpg", "paper", "jelly", "dither", "riso", "gum"];
+const THEMES = ["", "carrot", "harbor", "ink", "terminal", "rpg", "paper", "jelly", "dither", "riso", "gum", "synth"];
 const VIEWPORT = { width: 1000, height: 1400 };
 
 let fixture;
@@ -92,6 +92,23 @@ it.each(["gum", "rpg"])("테마 '%s'에서 Select의 big과 hero는 뒤가 비�
   const faces = await page.locator('[data-select]:is([data-select="big"], [data-select="hero"]) [data-ui="select"]').evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).backgroundColor));
   expect(faces.length).toBe(2);
   for (const face of await toBytes(page, faces)) expect(face).toBeDefined();
+}), 30000);
+
+it("synth의 읽기 전용은 포커스가 가도 쓰는 칸과 바탕이 다르다", () => withPage(async (page) => {
+  for (const isDark of [false, true]) {
+    await wear(page, "synth", isDark);
+    const pairs = await page.locator('[data-pair$="읽기 전용"]').all();
+    expect(pairs.length).toBeGreaterThanOrEqual(8);
+    for (const pair of pairs) {
+      const faces = [];
+      for (const field of [pair.locator("> :first-child"), pair.locator("> :last-child")]) {
+        await field.locator("input, textarea").first().focus();
+        faces.push(await field.locator("[data-ui]").first().evaluate((node) => getComputedStyle(node).backgroundColor));
+      }
+      const [open, locked] = await toBytes(page, faces);
+      expect(Math.max(...open.map((value, channel) => Math.abs(value - locked[channel]))), `${await pair.getAttribute("data-pair")} ${isDark ? "dark" : "light"}`).toBeGreaterThan(8);
+    }
+  }
 }), 30000);
 
 it("rpg의 날짜 입력도 읽기 전용이면 바탕이 바뀐다", () => withPage(async (page) => {
