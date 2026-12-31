@@ -222,6 +222,16 @@ describe("누름", () => {
     await target.click();
     expect([first, await running()].sort()).toEqual(["resol-tap-a", "resol-tap-b"]);
   }));
+  it("꺼진 버튼은 눌러도 점 무늬를 얹지 않는다", () => withPage(async (page) => {
+    const target = button(page, "끈 버튼");
+    const { x, y, width, height } = await target.boundingBox();
+    await page.mouse.move(x + width / 2, y + height / 2);
+    await page.mouse.down();
+    expect(await read(target, "content", "::after")).toBe("none");
+    expect(await target.getAttribute("data-press")).toBeNull();
+    await page.mouse.up();
+  }));
+
   it("움직임을 줄이면 흩어지지 않는다", () => withPage(async (page) => {
     const target = button(page, "저장하기");
     await target.hover();

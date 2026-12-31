@@ -22,8 +22,9 @@ ${OUTLINED}${ON}[data-variant="primary"]:theme { border-color: var(--resol-solid
 ${OUTLINED}${ON}[data-variant="tertiary"]:theme { border-color: var(--color-border-subtle); }
 ${ui("button", "icon-button")}:is([data-appearance="filled"], [data-appearance="outlined"])${OFF}:theme { border-color: transparent; background: var(--color-bg-disabled); color: var(--color-fg-disabled); }
 
-${TAPPED}:theme { position: relative; --track-pointer: 1; }
-${TAPPED}[data-press]:theme::after { ${TINT} }
+${TAPPED}:theme { position: relative; }
+${TAPPED}${ON}:theme { --track-pointer: 1; }
+${TAPPED}${ON}[data-press]:theme::after { ${TINT} }
 ${["a", "b"].map((name) => `${TAPPED}${ON}[data-press="${name}"]:theme { animation: resol-tap-${name} ${t(250)} step-end; }
 ${TAPPED}${ON}[data-press="${name}"]:theme::after { animation: resol-tap-tint-${name} ${t(250)} step-end; }`).join("\n")}
 
