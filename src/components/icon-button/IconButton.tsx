@@ -66,7 +66,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
       ref={ref}
       type={type}
       aria-disabled={loading || props["aria-disabled"]}
-      aria-busy={loading || undefined}
+      aria-busy={loading ? true : props["aria-busy"]}
       onClick={(event) => {
         if (loading) {
           // Button처럼 폼 제출도, 부모의 onClick도 일어나지 않게 한다.
