@@ -19,6 +19,10 @@
 
 - 시각 창(`TimePicker`, `TimeInput`)의 시·분·초 칸에 값이 있으면 화살표 자리에 X가 보인다. 누르면 그 칸을 비운다.
 - `useConfirm`과 `ConfirmDialog`의 폭이 440px에서 400px(`size="small"`)로 줄었다.
+- `Input`과 `PasswordInput`의 `line`, `big`, `hero`에서 아이콘, 지우기 버튼, 앞뒤에 붙는 글이 테두리 안으로 들어온다. 전에는 상자 밖 오른쪽에 떠 있었다. `className`과 테마의 `input` 모양은 `<input>`이 아니라 그것을 감싼 상자에 걸린다. `className`에 적은 글자색, 글자 크기, 정렬, 여백은 전처럼 글에도 듣는다.
+- 비활성인 `Input`의 `line`, `big`, `hero`는 전체를 흐리게 하지 않고 `box`처럼 회색 바탕을 깐다.
+- 읽기 전용인 `Input`, `PasswordInput`, `DecimalInput`, `NumberInput`, `Textarea`, `Autocomplete`, `TagInput`에 `TimeInput`처럼 옅은 바탕이 깔린다. 전에는 고칠 수 있는 칸과 똑같아 보였다. 고대비 모드에서는 `DateInput`과 `TimeInput`까지 테두리가 점선이 된다.
+- 표의 `variant="striped"`는 줄무늬가 기본보다 진하다. 전에는 기본과 똑같았다. 고대비 모드에서는 두 줄마다 굵은 선이 그어진다. 기본 표의 옅은 줄무늬는 그대로다.
 - 월 칸의 고른 색과 기간의 색을 칸이 아니라 그 안의 `picker-month-marker`와 `picker-month-band`가 칠한다. 기본 모양은 같다. 칸을 직접 꾸민 테마의 모양도 대부분 그대로다. 예외는 아래 "앱에서 바꿀 것"에 있다.
 
 ### 고친 것
@@ -41,6 +45,10 @@
 - `Select`와 `MultiSelect`의 X를 마우스로 누르면 포커스가 사라지던 것을 고쳤다. 이제 있던 자리에 남는다.
 - 비활성인 `Button`, `IconButton`, `ToggleButton`, `TimeInput`, `TreeView`와 `Toolbar` 메뉴의 항목, `Lightbox`의 화살표, 좁은 화면의 `SearchBox` 검색 버튼과 입력칸의 여백에 금지 커서가 나오지 않던 것을 고쳤다. `as="a"`인 `Button`은 그대로다. 비활성인 버튼은 이제 `pointer-events: none`이 아니라서, 누르는 영역 안에 두어도 눌림이 바깥으로 새지 않는다.
 - `useClickOutside`가 `mousedown`과 `touchstart` 대신 `pointerdown`을 듣는다. 비활성인 버튼을 눌러도 실행되고, 터치 한 번에 두 번 실행되던 것이 한 번이 된다. 핸들러가 받는 이벤트는 `PointerEvent`다.
+- 비활성인 `Radio.Item`이 고른 것인지, 비활성인 `SideNav` 항목이 현재 항목인지 보이지 않던 것을 고쳤다. `riso`에서 비활성인 현재 항목과 `TreeView`의 고른 항목이 쓸 수 있는 것과 똑같아 보이던 것도 고쳤다.
+- `TimeInput`의 `aria-invalid`와 `data-rhf-invalid`가 화면에 드러나지 않던 것을 고쳤다. `DateInput`처럼 테두리가 오류 색이 된다. 테마는 이름표 `time-input`의 `invalid`로 꾸민다.
+- `rpg`에서 읽기 전용인 `DateInput`이 고칠 수 있는 칸과 똑같아 보이던 것을 고쳤다.
+- `gum`에서 `Input`의 `big`과 `hero`에 오류가 보이지 않던 것을 고쳤다.
 - 켜진 채 비활성인 `ToggleButton`이 대부분의 테마에서 쓸 수 있는 것과 똑같아 보이던 것을 고쳤다.
 
 ### 앱에서 바꿀 것
@@ -64,6 +72,12 @@
   - 앱의 CSS: `[data-ui="picker-month"] { --picker-month-inner: transparent; --picker-month-cell: initial; }`
 - `paper`, `dither`, `riso`는 표시에 제 모양을 칠한다. 이 테마를 이어받아 칸을 꾸몄으면, `selected`와 `current`에 적은 것은 속성 그대로 `picker-month-marker`로, `between`에 적은 것은 `picker-month-band`의 `base`로 옮긴다. `css`에 적은 것도 되돌리는 규칙 대신 이렇게 옮긴다. `dither`와 `riso`에서는 `between`에 적은 배경이 전에는 보이지 않았으므로, 옮기지 말고 지우면 전과 같다. 글자색은 칸에 그대로 둔다. 전과 똑같지는 않으므로 화면을 확인한다. 기간 안의 이번 달은 `current`가 아니라 띠의 색으로 보인다.
 - `jelly`를 이어받아 `picker-month`에 테두리나 배경을 적었으면 화면을 확인한다. 테두리와 기간 띠 사이에 틈이 보이고, 고를 수 없는데 고른 달의 색과 진하기가 조금 다르다.
+
+**`Input`과 `PasswordInput`**에서 `variant`가 `line`, `big`, `hero`이고 아래에 해당하는 앱만 바꾼다.
+
+- `className`에 `focus:`나 `disabled:`, `placeholder:`를 적었으면 `focus-within:`, `has-disabled:`, `[&_input]:placeholder:`로 바꾼다. `className`이 `<input>`이 아니라 감싼 상자에 걸린다.
+- CSS에서 `input[data-ui="input"]`로 찾았으면 `[data-ui="input"]`이나 `[data-ui="input"] input`으로 바꾼다.
+- 테마의 `input`에 `:focus`나 `:disabled`를 적었으면 `:focus-within`과 `disabled` 상태로 바꾼다.
 
 ## 0.22.0
 

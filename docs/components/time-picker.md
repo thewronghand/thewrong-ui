@@ -33,7 +33,7 @@ import { TimeInput, TimePicker } from "@thewrong/ui/time-picker";
 | `disableMobileSheet` | `boolean` |  | 모바일에서도 시트 대신 popover를 쓴다. Modal·Drawer 안에서는 자동으로 적용된다. |
 | `size` | `"small" \| "medium"` | `"medium"` | 높이. |
 | `aria-describedby` | `string` |  | 추가로 연결할 설명 요소의 id. `FieldMessage`는 자동으로 연결된다. |
-| `aria-invalid` | `boolean` |  | 오류 상태를 보조기술에 알린다. |
+| `aria-invalid` | `boolean` |  | 오류 상태. 테두리를 오류 색으로 바꾸고 보조기술에 알린다. |
 | `data-rhf-invalid` | `boolean` |  | react-hook-form이 첫 오류 칸을 찾을 때 쓰는 표시. |
 
 ## TimePicker
@@ -53,4 +53,4 @@ import { TimeInput, TimePicker } from "@thewrong/ui/time-picker";
 
 | 이름 | 조건 |
 |---|---|
-| `time-input` | `size:small \| medium`, `disabled` |
+| `time-input` | `size:small \| medium`, `invalid`, `disabled` |

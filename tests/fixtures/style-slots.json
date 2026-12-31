@@ -776,6 +776,7 @@
   "theme-scope",
   "time-input",
   "time-input disabled",
+  "time-input invalid",
   "time-input size:medium",
   "time-input size:small",
   "timeline",

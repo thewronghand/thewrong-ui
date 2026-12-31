@@ -5,16 +5,7 @@ import { SLOT_GAP_CLASS } from "@/components/_shared/form-size-tokens";
 import { cn } from "@/lib/utils";
 
 import { TriggerSlots, type TriggerSlotsProps } from "./trigger-slots";
-import type { SelectVariant } from "./types";
 import { getComboboxProps, type OptionListState } from "./use-option-list";
-
-/** box가 아닌 variant는 안쪽 input이 포커스를 받아도 상자의 `focus:`가 걸리지 않아 따로 그린다. */
-const FOCUS_CLASS: Record<SelectVariant, string> = {
-  box: "",
-  line: "focus-within:border-primary-indicator",
-  big: "focus-within:border-primary-indicator focus-within:ring-control focus-within:ring-primary-indicator",
-  hero: "focus-within:border-primary-indicator focus-within:ring-control focus-within:ring-primary-indicator",
-};
 
 interface SearchTriggerProps extends Omit<TriggerSlotsProps, "isInsideButton"> {
   list: OptionListState;
@@ -75,7 +66,6 @@ export function SearchTrigger({
         trigger.surfaceClass,
         "flex w-full min-w-0 items-center",
         SLOT_GAP_CLASS[field.size],
-        FOCUS_CLASS[field.variant],
         disabled ? "cursor-not-allowed" : "cursor-text",
         trigger.className,
       )}

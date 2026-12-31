@@ -50,7 +50,7 @@ ${ui("checkbox")}[data-variant="lineTransparent"]:theme { --dither-tone: var(--c
 ${ui("checkbox")}:is([data-color="secondary"], [data-color="neutral"]):not([data-variant="lineTransparent"]):theme { --dither-tone: var(--color-neutral-fill); --dither-ahead: color-mix(in srgb, var(--color-neutral-fill) 58%, transparent); }
 ${["success", "warning", "error", "info"].map((color) => `${ui("chip")}[data-color="${color}"]:theme { --dither-tone: var(--color-${color}-subtle); --dither-ahead: color-mix(in srgb, var(--color-${color}) 14%, transparent); }`).join("\n")}
 :disabled ~ ${ui("checkbox-group-box")}:theme { --dither-tone: var(--color-border-default); }
-${ui("toggle-button")}:disabled:theme { --dither-tone: var(--color-bg-disabled); }
+:is(:disabled ~ ${ui("radio")}, ${ui("toggle-button")}:disabled):theme { --dither-tone: var(--color-bg-disabled); --dither-ahead: var(--color-bg-disabled); }
 ${BOX}:theme > svg { scale: 1; opacity: 1; transition: none; clip-path: inset(0 round(down, calc(100% * (1 - var(--dither-fill))), 1px) 0 0); }
 
 /* 라디오: 넓은 칸은 온 면에서 칸이 하나씩 켜지고, 네모 점은 네 칸이 엇갈려 켜진다. */
