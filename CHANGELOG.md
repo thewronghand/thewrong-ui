@@ -31,6 +31,8 @@
 - 자리가 없어 위나 옆으로 열리는 날짜 창과 `SearchBox`의 선택 목록, 위로 열리는 추천 목록이 `jelly`와 `dither`에서 늘 위에서부터 열리던 것을 고쳤다. 이제 연 칸에 붙은 쪽에서 열린다. 추천 목록은 다른 테마에서도 같다.
 - `FileInput`에 처음 고른 파일만 나타나는 움직임 없이 뜨던 것을 고쳤다. 앞의 파일을 지우면 뒤의 파일이 새로 온 것처럼 다시 나타나던 것도 고쳐, 이제 `TagInput`처럼 미끄러져 자리를 채운다.
 - 화면이 뜨고 0.7초 안에 더한 태그와 파일이 `jelly`와 `dither`에서, 메시지가 `jelly`에서 움직임 없이 뜨던 것을 고쳤다.
+- `Tooltip`으로 감싼 `Menu`와 `Select`를 ESC로 닫으면 툴팁이 남아 다음 ESC를 가져가던 것을 고쳤다. `Menu`에서는 가끔, `Select`에서는 늘 그랬다. 이제 감싼 `Menu`, `Select`, `DatePicker`, `Modal`을 닫고 돌아온 포커스로는 툴팁이 뜨지 않는다. 다시 Tab으로 오거나 마우스를 올리면 뜬다.
+- `Tooltip`으로 감싼 `Popover`를 ESC로 닫으면 떠 있던 툴팁이 남아 다음 ESC를 가져가던 것을 고쳤다. 이제 함께 닫힌다.
 - `riso`의 `Tooltip`과 `InfoTooltip`이 닫힐 때 바로 사라지던 것을 고쳤다. 토스트처럼 두 판이 짧게 갈라지며 사라진다.
 - `jelly`의 `DateInput`과 `SearchBox`, 라벨이 윗선에 끼는 `Select`에서 테두리가 라벨을 가로지르던 것을 고쳤다.
 - `riso`에서 비활성인 `ToggleButton`과 고르는 `Chip`이 쓸 수 있는 것과 똑같아 보이던 것을 고쳤다. `TagInput`의 태그처럼 지우는 `Chip`도 같다. 외곽선 `Button`과 `IconButton`, `FileInput`과 함께 비활성이면 입력칸처럼 회색 바탕이 깔린다.

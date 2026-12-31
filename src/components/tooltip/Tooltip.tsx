@@ -11,13 +11,15 @@ import {
   useInteractions,
   useMergeRefs,
 } from "@floating-ui/react";
-import { type FocusEvent, type MouseEvent, type PointerEvent, type ReactNode, type TouchEvent, useId, useLayoutEffect, useState } from "react";
+import { type FocusEvent, type MouseEvent, type PointerEvent, type ReactNode, type TouchEvent, useEffect, useId, useLayoutEffect, useState } from "react";
 
 import { FloatingPortal } from "@/components/_shared/floating-portal";
 import { openerPosition, sideOf, useUntilPlaced } from "@/components/_shared/side";
 import { slot } from "@/components/_shared/slot";
 import { useLastOpenContent, usePresence } from "@/components/_shared/use-presence";
 import { cn } from "@/lib/utils";
+
+import { useFocusFromPage } from "./use-focus-from-page";
 
 const SHOWN = ":not([hidden], [hidden] *)";
 const FOCUSABLE = ":is(a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]:not([contenteditable='false'])):not([tabindex='-1'], [type='hidden'], :disabled)" + SHOWN;
@@ -161,6 +163,20 @@ export function Tooltip({
     if (!hasContent) setIsOpen(false);
   }, [hasContent]);
 
+  // 감싼 팝오버가 ESC를 가져가면 useDismiss에는 오지 않는다. 툴팁도 함께 닫아 다음 ESC를 가져가지 않게 한다.
+  const { onOpenChange } = context;
+  useEffect(() => {
+    const owner = refs.domReference.current?.ownerDocument;
+    if (!isShown || !owner) return;
+    const close = (event: KeyboardEvent) => {
+      // onOpenChange로 닫아야 곧 열려던 hover의 타이머도 멈춘다.
+      // 툴팁만 떠 있으면 useDismiss가 닫으면서 ESC를 멈춰야 하므로, 이 ESC가 다 돌고 난 뒤에 닫는다.
+      if (event.key === "Escape" && !event.isComposing) setTimeout(() => onOpenChange(false, event, "escape-key"));
+    };
+    owner.addEventListener("keydown", close, { capture: true });
+    return () => owner.removeEventListener("keydown", close, { capture: true });
+  }, [isShown, refs, onOpenChange]);
+
   // 꺼졌는지는 children이 정하므로 DOM에서 읽는다. <fieldset disabled>처럼 바깥에서 꺼지는 것은 다시 그릴 때 읽는다.
   useLayoutEffect(() => {
     const wrapper = refs.domReference.current;
@@ -206,9 +222,19 @@ export function Tooltip({
     };
   }, [isShown, isOff, focused, tooltipId, refs]);
 
+  const isFromPage = useFocusFromPage();
+  const focusFromPage = {
+    reference: {
+      ...focus.reference,
+      onFocus: (event: FocusEvent) => {
+        if (isFromPage(event)) focus.reference?.onFocus?.(event);
+      },
+    },
+  };
+
   const { getReferenceProps, getFloatingProps } = useInteractions([
     hover,
-    focus,
+    focusFromPage,
     click,
     dismiss,
   ]);
