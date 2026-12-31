@@ -154,7 +154,7 @@ describe("소개 사이트 비교", () => {
     for (const cleanup of cleanups) await cleanup();
   });
 
-  // 테마 여럿을 찍는 두 테스트는 GitHub의 느린 기계에서 70~90초 걸린다.
+  // 사이트 전체를 찍는 아래 세 테스트는 GitHub의 기계에 따라 시간이 배로 달라진다. 차례대로 90초, 80초, 180초까지 걸린 적이 있어 그 두 배를 준다.
   it("고친 것이 든 칸과 카드, 열린 모양만 고친 테마에서 나온다", { timeout: 180000 }, async () => {
     const result = await compareSites(browser, sites, { only: { themes: ["default", "rpg"], modes: ["light"], open: ["menu", "select", "popover"] } });
     const names = (place) => [...new Set(result.changes.filter((change) => change.place === place).map(({ name }) => name))];
@@ -175,13 +175,13 @@ describe("소개 사이트 비교", () => {
     expect(readPng(badge.after).height).toBeGreaterThan(readPng(badge.before).height);
   });
 
-  it("한 칸의 크기가 바뀌어도 그것이 없는 칸은 나오지 않는다", { timeout: 90000 }, async () => {
+  it("한 칸의 크기가 바뀌어도 그것이 없는 칸은 나오지 않는다", { timeout: 180000 }, async () => {
     const { changes } = await compareSites(browser, { before: sites.before, after: sites.resized }, { only: { themes: ["default"], modes: ["light"], open: [] } });
     const edited = await readUnitsWith('[data-ui="badge"], [data-ui="textarea"], [data-ui="icon-button"], [data-cell="context-menu"]');
     expect(changes.map(({ name }) => name).sort()).toEqual(edited.map(({ name }) => name).sort());
   });
 
-  it("여는 곳의 크기나 자리만 바뀌면 열린 모양은 나오지 않는다", { timeout: 180000 }, async () => {
+  it("여는 곳의 크기나 자리만 바뀌면 열린 모양은 나오지 않는다", { timeout: 360000 }, async () => {
     const result = await compareSites(browser, { before: sites.before, after: sites.resized }, { only: { themes: ["carrot", "harbor", "terminal"], modes: ["light"], open: ["menu", "context-menu"] } });
     expect(result.changes.map(({ name }) => name)).toEqual(expect.arrayContaining(["menu", "context-menu"]));
     expect(result.changes.filter(({ place }) => place === "열린 모양").map(({ name }) => name)).toEqual([]);
