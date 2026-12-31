@@ -136,6 +136,14 @@ export function applyColumnState<T>(
   });
 }
 
+/** 좁은 화면에서 `hideOnMobile`인 그룹과 컬럼을 뺀다. 컬럼이 모두 빠진 그룹도 뺀다. */
+export function dropMobileHidden<T>(slots: ColumnSlot<T>[]): ColumnSlot<T>[] {
+  return slots
+    .filter((slot) => !slot.hideOnMobile)
+    .map((slot) => ({ ...slot, leafColumns: slot.leafColumns.filter((column) => !column.hideOnMobile) }))
+    .filter((slot) => slot.leafColumns.length > 0);
+}
+
 /**
  * 접힌 그룹은 첫 컬럼 하나만 남긴다. `collapsible`이고 컬럼이 둘 이상인 그룹만 접을 수 있다.
  * 순서와 숨김을 적용한 뒤에 부른다. 저장된 컬럼 상태는 바꾸지 않는다.

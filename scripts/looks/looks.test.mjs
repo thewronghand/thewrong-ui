@@ -250,11 +250,11 @@ describe("소개 사이트 비교", () => {
   });
 
   it("모든 상태는 고친 컴포넌트의 장과 그것을 연 칸만 나오고, 고친 것이 없으면 아무것도 나오지 않는다", { timeout: 240000 }, async () => {
-    const only = { themes: ["default", "rpg"], modes: ["light"], open: [], tabs: ["overlays", "utilities"], openStates: ["menu--default", "drawer--default", "tooltip--default"] };
+    const only = { themes: ["default", "rpg"], modes: ["light"], home: false, open: [], tabs: ["overlays", "utilities"], openStates: ["menu--default", "drawer--default", "tooltip--default"] };
     const readStates = async (after) => {
       const { changes, unopened, missing } = await compareSites(browser, { before: sites.before, after }, { only, hasStates: true });
       expect({ unopened, missing }).toEqual({ unopened: [], missing: [] });
-      return changes.filter(({ place }) => !["전체 목록", "카드"].includes(place)).map(({ place, name, look }) => `${place} ${name} ${look.theme}`);
+      return changes.map(({ place, name, look }) => `${place} ${name} ${look.theme}`);
     };
     expect(await readStates(sites.before)).toEqual([]);
     // 메뉴의 안쪽 여백은 rpg에서만 고쳤고, 닫힌 메뉴는 그대로다.

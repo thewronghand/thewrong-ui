@@ -50,8 +50,15 @@
 - `rpg`에서 읽기 전용인 `DateInput`이 고칠 수 있는 칸과 똑같아 보이던 것을 고쳤다.
 - `gum`에서 `Input`의 `big`과 `hero`에 오류가 보이지 않던 것을 고쳤다.
 - 켜진 채 비활성인 `ToggleButton`이 대부분의 테마에서 쓸 수 있는 것과 똑같아 보이던 것을 고쳤다.
+- `Table`에 `width`를 적지 않은 컬럼이 있으면 표가 컬럼 폭의 합과 다르게 그려지고, 너비를 처음 끄는 순간 표가 줄던 것을 고쳤다. 이제 처음부터 제목의 폭에 맞춘다. `AccordionTable`의 컬럼 폭도 같다.
+- 768px보다 좁은 화면에서 `hideOnMobile` 컬럼을 숨기면 뒤 컬럼이 앞 컬럼의 폭을 쓰던 것을 고쳤다. 모든 표가 같다. `columnGroups`의 `hideOnMobile`은 제목만 숨기고 컬럼은 남기던 것도 고쳤다.
+- `AccordionTable`이 `isFetching`을 무시하던 것을 고쳤다. 다른 표처럼 기존 행을 흐리게 덮는다.
+- 모든 표에서 `size`를 바꿔도 셀의 크기가 같던 것을 고쳤다. `medium`은 전과 같고, `small`은 여백이 줄고, `large`는 글자가 14px로 커지고 여백이 는다.
+- `useMediaQuery`와 `useIsMobile`을 쓰는 화면을 서버에서 그리면, 좁은 화면에서 이어받을 때 서버의 화면과 어긋난다고 React가 경고하던 것을 고쳤다.
 
 ### 앱에서 바꿀 것
+
+**표에 `size="small"`이나 `size="large"`를 준 앱**은 행의 높이와 글자가 달라진다. 전과 같은 모양을 지키려면 `size`를 지운다.
 
 **`useClickOutside`**에서 아래에 해당하는 앱만 바꾼다.
 

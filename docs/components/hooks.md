@@ -40,7 +40,7 @@ useClickOutside(ref, () => {
 
 미디어 쿼리 매칭 여부를 추적하는 훅.
 
-SSR 안전: window가 없으면 false 반환.
+서버와 `matchMedia`가 없는 테스트 환경에서는 false다.
 
 ```ts
 useMediaQuery(query: string): boolean

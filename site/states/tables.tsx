@@ -107,9 +107,9 @@ export const tables: Sheet[] = [
   sheet<ComponentProps<typeof AccordionTable<Stock>>>({
     name: "AccordionTable",
     isTopAligned: true,
-    states: { "~rows": PICKED_ROWS, "~expanded": { closed: {}, expanded: { expandable: { renderRow: (row) => `${row.left} left on the shelf`, expandedIds: new Set(["Bag"]), onToggle: idle, getRowId: (row) => row.name } } } },
+    states: { "~rows": PICKED_ROWS, "~expanded": { closed: {}, expanded: { expandable: { renderRow: (row) => `${row.left} left on the shelf`, expandedIds: new Set(["Bag"]), onToggle: idle, getRowId: (row) => row.name } } }, isFetching: OFF_ON },
     alone: { ...TABLE_ALONE, variant: VARIANTS, showTotalCount: ON_OFF, enablePageJump: ON_OFF, fillEmptyRows: ON_OFF },
-    skipped: { ...TABLE_SKIPS, ...PAGE_SKIPS, isFetching: "타입만 받고 그리지 않는다. 바깥 요소까지 넘어가 React가 경고한다" },
+    skipped: { ...TABLE_SKIPS, ...PAGE_SKIPS },
     width: 480,
     draw: (props) => (
       <div style={{ ...inBox, height: 230 }}>

@@ -8,6 +8,7 @@ import { useMessages } from "@/locale/context";
 
 import { FetchingOverlay } from "./components/FetchingOverlay";
 import { TableStatus } from "./components/TableStatus";
+import { useShownColumns } from "./hooks/useShownColumns";
 import { useStickyColumns } from "./hooks/useStickyColumns";
 import { useTableDragSelection } from "./hooks/useTableDragSelection";
 import { computeRowSpans } from "./row-span-utils";
@@ -73,7 +74,7 @@ export interface MergedTableProps<T> extends Omit<ComponentPropsWithoutRef<"div"
   stickyHeader?: boolean;
   /** 표 모양. @default "default" */
   variant?: TableVariant;
-  /** 셀 크기. @default "medium" */
+  /** 셀의 글자와 여백. `small`은 `medium`에서 여백만 줄이고, `large`는 글자(14px)와 여백을 키운다. @default "medium" */
   size?: TableSize;
   /** 테스트용 id. */
   "data-testid"?: string;
@@ -127,9 +128,9 @@ export const MergedTable = forwardRef<HTMLDivElement, MergedTableProps<unknown>>
   const [hoveredGroupStart, setHoveredGroupStart] = useState<number | null>(null);
 
   const rowSpans = useMemo(() => computeRowSpans(data, groupKey), [data, groupKey]);
-  const visibleColumns = columns.filter((column) => !column.hidden);
+  const visibleColumns = useShownColumns(columns);
   // 숨긴 컬럼이 있어도 같은 컬럼 뒤에 남도록 원래 순서로 센다.
-  const selectionIndex = columns.slice(0, Math.max(0, selectionColumnAfter)).filter((column) => !column.hidden).length;
+  const selectionIndex = columns.slice(0, Math.max(0, selectionColumnAfter)).filter((column) => visibleColumns.includes(column)).length;
   const columnsBefore = enableRowSelection ? visibleColumns.slice(0, selectionIndex) : [];
   const columnsAfter = enableRowSelection ? visibleColumns.slice(selectionIndex) : visibleColumns;
 
