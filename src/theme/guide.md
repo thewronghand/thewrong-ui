@@ -303,10 +303,9 @@ defineTheme({
     [data-ui="picker-grid"][data-picked]:theme [data-ui="picker-day-band"] {
       --step: calc(480ms / var(--band-count));
       transform-origin: left;
-      animation: band-in var(--step) linear calc((var(--band-index) - 0.5) * var(--step)) backwards;
+      animation: band-in var(--step) linear max(0s, (var(--band-index) - 0.5) * var(--step)) backwards;
     }
     [data-ui="picker-grid"][data-picked]:theme [data-ui="picker-day-band"]:is([data-start], [data-end]) { animation-duration: calc(var(--step) / 2); }
-    [data-ui="picker-grid"][data-picked]:theme [data-ui="picker-day-band"][data-start] { animation-delay: 0s; }
     @media (prefers-reduced-motion: no-preference) {
       @keyframes row-in { from { opacity: 0; translate: var(--from, 0) 0; } }
       @keyframes band-in { from { scale: 0 1; } }

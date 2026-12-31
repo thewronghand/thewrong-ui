@@ -47,7 +47,7 @@ export function Calendar({ monthCount = 1, from, to = null, rules, onSelect, ini
 
   const { min, max } = rules;
   const lastMonth = addMonths(firstMonth, monthCount - 1);
-  const shown: [Date, Date] = [startOfWeek(firstMonth), endOfWeek(endOfMonth(lastMonth))];
+  const shown: [number, number] = from ? [differenceInCalendarDays(startOfWeek(firstMonth), from), differenceInCalendarDays(endOfWeek(endOfMonth(lastMonth)), from)] : [0, 0];
 
   /**
    * 처음에 올 달을 정한다. 달을 넘기면(`isTurn`) 격자를 새로 만들어, 앞뒤 달에 겹치는 주까지 모든 줄이 새로 들어온다.
@@ -79,6 +79,11 @@ export function Calendar({ monthCount = 1, from, to = null, rules, onSelect, ini
     setFocused(rules.clamp(day));
     setMonthPanel(null);
     focusCell();
+  };
+  /** 월을 고르던 다른 달은 날짜로 돌아오며 격자를 새로 만든다. 방금 넘겼거나 고른 것으로 알리지 않는다. */
+  const openMonths = (index: number) => {
+    setMonthPanel(index);
+    setTurn({ to: undefined, count: turn.count, isPicked: false });
   };
   const closeMonths = () => {
     showMonth(firstMonth);
@@ -125,7 +130,7 @@ export function Calendar({ monthCount = 1, from, to = null, rules, onSelect, ini
                   previousLabel={messages.previousMonth}
                   nextLabel={messages.nextMonth}
                   label={messages.monthTitle(month.getFullYear(), month.getMonth() + 1)}
-                  toggle={{ isOpen: false, name: messages.chooseMonthInCalendar, onToggle: () => setMonthPanel(index) }}
+                  toggle={{ isOpen: false, name: messages.chooseMonthInCalendar, onToggle: () => openMonths(index) }}
                   onPrev={index === 0 ? () => turnMonth(-1) : undefined}
                   onNext={index === monthCount - 1 ? () => turnMonth(1) : undefined}
                   canPrev={!min || differenceInCalendarMonths(firstMonth, min) > 0}
@@ -179,8 +184,8 @@ export function Calendar({ monthCount = 1, from, to = null, rules, onSelect, ini
 interface DayCellProps extends Pick<CalendarProps, "from" | "rules" | "initialFocusRef"> {
   day: Date;
   to: Date | null;
-  /** 화면에 보이는 첫날과 마지막 날. */
-  shown: [Date, Date];
+  /** 화면에 보이는 첫날과 마지막 날. 기간의 시작을 0으로 센다. */
+  shown: [number, number];
   /** 앞뒤 달의 날. */
   isOutside: boolean;
   isFocused: boolean;
@@ -195,8 +200,7 @@ function DayCell({ day, from, to, shown, rules, isOutside, isFocused, initialFoc
   const isBetween = Boolean(from && to && isAfter(day, from) && isBefore(day, to));
   const isRange = Boolean(from && to);
   const ends = { start: isRange && isFrom, end: isRange && isTo };
-  const order = (date: Date) => (from ? differenceInCalendarDays(date, from) : 0);
-  const band = from && to && (isBetween || isFrom !== isTo) ? bandOrder(order(day), order(to), [order(shown[0]), order(shown[1])]) : null;
+  const band = from && to && (isBetween || isFrom !== isTo) ? bandOrder(differenceInCalendarDays(day, from), differenceInCalendarDays(to, from), shown) : null;
   const isDisabled = rules.isDisabled(day);
   // 두 달을 나란히 보이면 같은 날이 양쪽에 나온다. 그 달의 칸에만 멈춘다.
   const isTabStop = isFocused && !isOutside;

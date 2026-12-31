@@ -756,6 +756,25 @@ describe("기간의 시작과 끝", () => {
       }
     }));
 
+  it("두 달의 월 고르기를 번갈아 열어도, 날짜로 돌아온 달에 picked와 turn이 남지 않는다", () =>
+    onPage(async (page) => {
+      const title = (month) => dialog(page).getByRole("button", { name: `2026. ${month}.` });
+      for (const [first, second] of [["11", "12"], ["12", "11"]]) {
+        await open(page, "기간");
+        await button(page, "이전 달").click();
+        await button(page, "2026년 11월 5일 목요일").click();
+        await button(page, "2026년 12월 20일 일요일").click();
+        await title(first).click();
+        await title(second).click();
+        const grid = dialog(page).getByRole("grid", { name: `2026년 ${first}월`, exact: true });
+        expect(await grid.locator('[data-ui="picker-day-band"]').count(), `${first}월`).toBeGreaterThan(0);
+        expect(await grid.evaluate(({ dataset }) => [dataset.picked, dataset.turn]), `${first}월`).toEqual([undefined, undefined]);
+        await page.keyboard.press("Escape");
+        await page.keyboard.press("Escape");
+        await closed(page);
+      }
+    }));
+
   it("고를 수 없는 날을 누르면 picked가 붙지 않는다", () =>
     onPage(async (page) => {
       await open(page, "제한");
