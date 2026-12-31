@@ -57,9 +57,9 @@ const FOCUS_RING_CLASS: Record<ButtonRole, string> = {
   danger: "focus-visible:ring-focus-danger",
 };
 
-/** 상자 모양과 글자 모양이 모두 까는 것. */
+/** 상자 모양과 글자 모양이 모두 까는 것. `data-hit-test`는 새는 클릭을 가리는 순간에만 붙어 막음을 걷는다(`button/use-click-leak.ts`). */
 export const BUTTON_BASE_CLASS =
-  "items-center justify-center border-button transition-colors duration-button ease-button outline-none focus-visible:ring-button disabled:cursor-not-allowed data-pending:pointer-events-none";
+  "items-center justify-center border-button transition-colors duration-button ease-button outline-none focus-visible:ring-button disabled:cursor-not-allowed data-pending:not-data-hit-test:pointer-events-none";
 
 /** 크기와 배치를 뺀 상자 모양(색, 테두리, 포커스 링). */
 export const getButtonBoxClasses = (variant: ButtonLookVariant, appearance: ButtonBoxAppearance): string => {
