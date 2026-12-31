@@ -178,7 +178,7 @@ async function readStates(browser, sites, only) {
 
 /**
  * 두 소개 사이트에서 모양이 다른 곳을 찾는다. `sites`는 앞뒤 사이트의 주소다. `hasStates`면 All states 페이지도 비교한다.
- * `only`로 테마(`themes`), 라이트와 다크(`modes`), 열어 볼 것(`open`), All states의 탭(`tabs`)과 거기서 열어 볼 칸(`openStates`)을 좁힐 수 있다.
+ * `only`로 테마(`themes`), 라이트와 다크(`modes`), 열어 볼 것(`open`), All states의 탭(`tabs`)과 거기서 열어 볼 칸(`openStates`)을 좁힐 수 있다. `home`이 `false`면 전체 목록과 카드는 비교하지 않는다.
  */
 export async function compareSites(browser, sites, { only = {}, concurrency = 4, hasStates = false } = {}) {
   const [themesBefore, themesAfter] = await Promise.all([readThemes(browser, sites.before), readThemes(browser, sites.after)]);
@@ -194,7 +194,7 @@ export async function compareSites(browser, sites, { only = {}, concurrency = 4,
 
   // 하나를 비교할 때 앞뒤를 함께 찍으므로 절반씩 돌린다.
   const size = Math.max(1, Math.floor(concurrency / 2));
-  const homes = await mapPool(looks, size, (look) => compareHome(browser, sites, look));
+  const homes = await mapPool(only.home === false ? [] : looks, size, (look) => compareHome(browser, sites, look));
   const sheets = await mapPool(states.tabs, size, (tab) => compareStates(browser, sites, looks, tab));
   const opens = [
     ...(await mapPool(openable, size, (item) => compareOpen(browser, sites, looks, item))),
