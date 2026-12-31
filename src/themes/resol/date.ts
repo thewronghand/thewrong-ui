@@ -9,7 +9,9 @@ export const DATE = `
 ${MARKER}:theme { --resol-tall: 36px; isolation: isolate; }
 ${MARKER}[data-selected]:theme { background: none; }
 ${MARKER}[data-selected]:theme::before { content: ""; position: absolute; z-index: -1; inset: 0; ${FILLED} animation: resol-fill ${t(300)} step-end; }
-${BAND}:theme { background: var(--color-bg-muted); animation: resol-band ${t(200)} step-end; }
+${BAND}:theme { background: var(--color-bg-muted); }
+/* 고른 뒤에만 찬다. 이미 고른 기간으로 열거나 달을 넘길 때는 차 있는 채로 보인다. */
+${ui("picker-grid")}[data-picked]:theme ${BAND} { animation: resol-band ${t(200)} step-end; }
 ${ui("picker-grid")}[data-turn]:theme { animation: resol-turn ${t(220)} step-end; }
 /* 오늘과 이번 달은 밑줄이다. */
 ${ui("picker-month-marker")}[data-current]:not([data-selected]):theme { background: linear-gradient(var(--resol-line) 0 0) 50% calc(100% - 5px) / 24px 2px no-repeat; }
