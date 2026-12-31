@@ -65,8 +65,8 @@ describe("All states", () => {
   let server;
   let browser;
   beforeAll(async () => {
-    // React의 경고는 개발용으로 띄워야 나온다.
-    server = await createServer({ configFile: resolve(root, "site/vite.config.ts"), server: { host: "127.0.0.1", port: 0 }, logLevel: "silent" });
+    // React의 경고는 개발용으로 띄워야 나온다. 설정이 다른 서버는 의존성 캐시를 지우고 새로 만들므로, 함께 도는 다른 테스트의 것과 나눈다.
+    server = await createServer({ configFile: resolve(root, "site/vite.config.ts"), cacheDir: resolve(root, "node_modules/.vite-site"), server: { host: "127.0.0.1", port: 0 }, logLevel: "silent" });
     await server.listen();
     browser = await launchBrowser();
   }, 60000);
@@ -189,17 +189,28 @@ describe("All states", () => {
       if (scrollX > 0) problems.push(`페이지가 옆으로 ${scrollX}px 밀립니다`);
       return problems;
     };
-    const visit = async (theme, width, { id }) => {
+    /** 사이트는 여는 데만 몇 초씩 걸리므로, 한 화면에서 탭을 옮겨 가며 잰다. */
+    const visit = async ([theme, width]) => {
       const page = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: "reduce" });
-      await page.goto(`${server.resolvedUrls.local[0]}?theme=${theme}#states--${id}`);
-      await page.locator("[data-state]").first().waitFor({ timeout: 60000 });
-      await page.evaluate(() => document.fonts.ready.then(() => undefined));
-      const problems = await page.evaluate(readProblems, ["input", "textarea", "date-input", "select-trigger", "search-box-field"]);
+      await page.goto(`${server.resolvedUrls.local[0]}?theme=${theme}#states--${GROUPS[0].id}`);
+      const found = [];
+      for (const { id, label, sheets } of GROUPS) {
+        await page.evaluate((hash) => { location.hash = hash; }, `#states--${id}`);
+        await page.getByRole("tab", { name: label, exact: true, selected: true }).waitFor({ timeout: 60000 });
+        await expect.poll(() => page.locator("[data-sheet]").count()).toBe(sheets.length);
+        // 폭을 재서 그리는 것이 자리를 잡고, 새로 쓰인 글꼴이 올 때까지 기다린다.
+        await page.evaluate(async () => {
+          for (let frame = 0; frame < 2; frame += 1) await new Promise(requestAnimationFrame);
+          await document.fonts.ready;
+        });
+        const problems = await page.evaluate(readProblems, ["input", "textarea", "date-input", "select-trigger", "search-box-field"]);
+        found.push(...problems.map((problem) => `${theme} ${width}px ${id} ${problem}`));
+      }
       await page.close();
-      return problems.map((problem) => `${theme} ${width}px ${id} ${problem}`);
+      return found;
     };
     // 검색 상자처럼 좁은 화면에서 접히는 것이 있어 넓은 화면도 본다.
-    for (const [theme, width] of [["default", 1440], ["default", 390], ["rpg", 390]]) expect((await Promise.all(GROUPS.map((group) => visit(theme, width, group)))).flat()).toEqual([]);
+    expect((await Promise.all([["default", 1440], ["default", 390], ["rpg", 390]].map(visit))).flat()).toEqual([]);
   });
 
   it("비활성인 피커의 여는 버튼은 눌리지 않는다", { timeout: 60000 }, async () => {
