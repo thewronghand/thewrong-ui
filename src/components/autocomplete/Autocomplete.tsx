@@ -8,7 +8,7 @@ import { CONTROL_TEXT_CLASS, SLOT_GAP_CLASS, SLOT_ICON_SIZE_CLASS, type FormFiel
 import { matchesQuery } from "@/components/_shared/text-match";
 import { useControllable } from "@/components/_shared/use-controllable";
 import { normalizeOptions, useSuggestions, type SuggestionOption } from "@/components/_shared/use-suggestions";
-import { getInputVariantClasses } from "@/components/input/utils";
+import { getFieldVariantClasses } from "@/components/_shared/field-classes";
 import { cn } from "@/lib/utils";
 import { useMessages } from "@/locale/context";
 
@@ -107,7 +107,7 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
         {...slot("autocomplete", { size, invalid: hasError, disabled })}
         ref={suggestions.setAnchor}
         className={cn(
-          getInputVariantClasses("box", hasError, disabled, size),
+          getFieldVariantClasses("box", hasError, disabled, size),
           "flex w-full min-w-0 items-center",
           SLOT_GAP_CLASS[size],
           className,
