@@ -1,4 +1,4 @@
-import { CORAL, DISC, NIGHT_INK, ON, OUT, RING, ROSE, see, SOFT, t, ui, VIOLET } from "./light";
+import { CORAL, DISC, FOCUS_RING, NIGHT_INK, ON, OUT, RING, ROSE, see, SOFT, t, ui, VIOLET, wash } from "./light";
 
 /** 고르는 것. 칸 안에서 해가 떠오르거나, 고른 자리로 해와 네온 선이 옮겨 간다. */
 
@@ -16,6 +16,8 @@ const TRAIL = "linear-gradient(90deg, #6b2c9f 5px, #b52f95 0 7px, #6b2c9f 0 9px,
 const SLATTED = "linear-gradient(#fff 50%, #0000 0 56%, #fff 0 70%, #0000 0 78%, #fff 0 88%, #0000 0 96%, #fff 0)";
 const ROWS = `:is(${ui("menu-item", "select-option", "suggestion-option", "command-palette-item", "side-nav-item", "tree-view-item", "search-box-option")})`;
 const HERE = ":is([data-active], [data-current], [data-selected])";
+const PLACES = ui("menu-item", "side-nav-item", "tree-view-item");
+const row = (color: string) => `background: linear-gradient(${color} 0 0) 0 0 / 3px 100% no-repeat, var(--color-bg-muted); color: var(--color-fg-default);`;
 const FILL = 'content: ""; position: absolute; inset: 0;';
 
 export const PICK = `
@@ -25,7 +27,7 @@ ${CHECK}:theme::before { ${FILL} background: ${DISC}; translate: 0 102%; transit
 ${CHECKED}:theme { border-color: ${CORAL}; background: var(--color-bg-faint); color: ${NIGHT_INK}; }
 ${CHECKED}:theme::before { translate: 0 0; transition: translate ${t(420)} ${OUT}; }
 input:checked:is(:focus, :active) + ${CHECK}:theme { animation: ${RING}; }
-${CHECK}[data-invalid]:theme { border-color: var(--color-error-border); }
+${CHECK}[data-invalid]:theme { border-color: var(--color-border-danger); }
 ${ui("checkbox-group-box", "table-checkbox")}:theme svg { position: relative; }
 ${ui("checkbox")}:theme svg { scale: 1; }
 ${ui("checkbox")}:theme path { stroke-width: 3; stroke-dasharray: 23; stroke-dashoffset: 23; transition: stroke-dashoffset ${t(120)}; }
@@ -38,9 +40,9 @@ ${ui("radio-dot")}:theme { width: 14px; height: 14px; border-radius: 50%; backgr
 input:checked + ${ui("radio")} ${ui("radio-dot")}:theme { translate: 0 0; transition: translate ${t(420)} ${OUT}; }
 
 /* ── 스위치 ── 꺼지면 빈 네온관이고, 켜지면 흰 해가 지나간 자리를 노을 살이 채운다. 해까지 노을색이면 바탕에 묻힌다. */
-${SWITCH}:theme { overflow: hidden; background: var(--color-bg-faint); box-shadow: inset 0 0 0 1.5px var(--color-border-default); transition: box-shadow ${t(200)}; }
+${SWITCH}:theme { overflow: hidden; background: var(--color-bg-faint); box-shadow: inset 0 0 0 1.5px var(--color-border-default), ${FOCUS_RING}; transition: box-shadow ${t(200)}; }
 ${SWITCH}:theme::before { ${FILL} background: ${TRAIL}; clip-path: inset(0 100% 0 0); transition: clip-path ${t(380)} ${OUT}; }
-input:checked ~ ${SWITCH}:theme { box-shadow: none; }
+input:checked ~ ${SWITCH}:theme { box-shadow: ${FOCUS_RING}; }
 input:checked ~ ${SWITCH}:theme::before { clip-path: inset(0); }
 ${THUMB}:theme { overflow: hidden; background: transparent; box-shadow: inset 0 0 0 3px var(--color-icon-secondary); transition: translate ${t(380)} ${OUT}, transform ${t(380)} ${OUT}, box-shadow ${t(160)}; }
 ${THUMB}:theme::before { ${FILL} border-radius: inherit; background: ${SLATTED}; translate: 0 104%; transition: translate ${t(200)} ease-in; }
@@ -68,9 +70,10 @@ ${TABS}:theme::after { --synth-apart: calc(4px - clamp(0px, var(--synth-left) / 
   background: linear-gradient(to top, ${CORAL} 3px, #0000 0 calc(3px + var(--synth-apart) * .75), ${ROSE} 0 calc(3px + var(--synth-apart) * 1.35), #0000 0 calc(3px + var(--synth-apart) * 2.2), ${VIOLET} 0 calc(3px + var(--synth-apart) * 2.6), #0000 0); }
 ${ui("tabs-tab")}:enabled:theme { color: var(--color-fg-muted); }
 ${ui("tabs-tab")}[data-selected]:enabled:theme { color: var(--color-fg-default); }
+@media (hover: hover) { ${ui("tabs-tab")}:enabled:hover:theme { color: var(--color-fg-default); background: linear-gradient(${wash(9)} 0 0) 0 0 / 100% calc(100% - 16px) no-repeat; } }
 ${TABS}:has([data-selected]:disabled):theme::after { background: linear-gradient(to top, var(--color-border-default) 3px, #0000 0); }
 
-/* ── 줄 ── */
-${ROWS}${ON}${HERE}:theme, ${ui("menu-item", "side-nav-item", "tree-view-item")}${ON}:focus-visible:theme { background: var(--color-bg-muted); color: var(--color-fg-default); box-shadow: inset 3px 0 0 var(--color-primary-indicator); }
-@media (hover: hover) { ${ui("menu-item", "side-nav-item", "tree-view-item")}${ON}:hover:theme { background: var(--color-bg-muted); color: var(--color-fg-default); box-shadow: inset 3px 0 0 var(--color-primary-indicator); } }
-${ui("menu-item")}[data-danger]${ON}:is(:hover, :focus-visible, [data-active]):theme { color: var(--color-fg-danger); box-shadow: inset 3px 0 0 var(--color-error-border); }`;
+/* ── 줄 ── 왼쪽 끝에 노을 선을 세운다. 포커스 링은 그 위에 그대로 켜진다. */
+${ROWS}${ON}${HERE}:theme, ${PLACES}${ON}:focus-visible:theme { ${row("var(--color-primary-indicator)")} }
+@media (hover: hover) { ${PLACES}${ON}:hover:theme { ${row("var(--color-primary-indicator)")} } }
+${ui("menu-item")}[data-danger]${ON}:is(:hover, :focus-visible, [data-active]):theme { ${row("var(--color-border-danger)")} color: var(--color-fg-danger); }`;

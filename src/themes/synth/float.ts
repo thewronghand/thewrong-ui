@@ -1,11 +1,10 @@
-import { blinds, CORAL, DISC, OUT, RING, ROSE, SOFT, t, ui, veil, VIOLET } from "./light";
+import { blinds, CORAL, DISC, NIGHT_INK, OUT, RING, ROSE, SOFT, t, TOAST, ui, veil, VIOLET } from "./light";
 import { alsoWatch } from "./scroll";
 
 /** 떠서 열리는 것. 가로살이 굵어지며 드러나고, 둘레의 네온은 번지지 않고 선으로 돈다. */
 
 const SMALL = ui("info-tooltip-content", "menu", "select-panel", "popover", "picker-panel", "suggestion-panel", "search-box-panel");
 const BIG = ui("modal", "command-palette");
-const TOAST = ui("toast", "action-toast");
 /** 안쪽의 것이 스크롤하는 창. 여닫는 움직임과 스크롤한 자리를 재는 것을 함께 적는다. */
 const HOLDERS = ui("select-panel", "popover");
 const BACKDROPS = ui("modal-backdrop", "drawer-backdrop", "bottom-sheet-backdrop", "command-palette-backdrop", "app-shell-backdrop", "lightbox-backdrop", "action-toast-backdrop");
@@ -34,7 +33,8 @@ ${HOLDERS}[data-closing]:theme { ${alsoWatch(closes(160))} }
 ${BIG}:theme { overflow: visible; ${alsoWatch(opens(480, SOFT))} }
 ${BIG}[data-closing]:theme { ${alsoWatch(closes(220))} }
 ${TOAST}:theme { animation: ${opens(380)}; }
-${TOAST}[data-closing]:theme { animation: ${closes(200)}; }
+/* 다 닫힌 토스트는 지워지기 전에도 뒤의 것을 가리지 않는다. */
+${TOAST}[data-closing]:theme { pointer-events: none; animation: ${closes(200)}; }
 ${ui("tooltip")}:theme { ${veil()} animation: ${opens(200)}; }
 ${ui("tooltip")}[data-closing]:theme { animation: ${closes(120)}; }
 
@@ -45,7 +45,8 @@ ${ui("bottom-sheet", "drawer")}[data-closing]:theme { ${alsoWatch(`synth-leave $
 
 /* 도움말의 표시는 작은 해이고, 가리키면 둘레의 선이 퍼진다. */
 ${ui("info-tooltip")}:theme { background: ${DISC}; }
-@media (hover: hover) { ${ui("info-tooltip")}:hover:theme { animation: ${RING}; } }
+${ui("info-tooltip")}:theme > [aria-hidden] { color: ${NIGHT_INK}; }
+@media (hover: hover) { ${ui("info-tooltip")}:hover:theme { outline: 1.5px solid ${CORAL}; outline-offset: 2px; animation: ${RING}; } }
 ${ui("info-tooltip")}:focus-visible:theme { animation: ${RING}; }
 ${ui("info-tooltip-content")}:theme > div { background: var(--synth-edge); }
 ${ui("tabs-panel")}:theme > * { ${veil()} animation: ${opens(360)}; }

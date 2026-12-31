@@ -1,5 +1,5 @@
 import { LOOP, RIPPLE } from "./images";
-import { ROSE, see, SPIN_FRAMES, SOFT, t, ui, veil } from "./light";
+import { ROSE, see, SENT, SPIN_FRAMES, SOFT, t, TOAST, ui, veil } from "./light";
 import { SUNNY } from "./press";
 
 /** 기다리는 것. 살이 흘러내리는 해, 지평선에서 떴다 지는 해, 천천히 지나가는 살. */
@@ -7,7 +7,7 @@ import { SUNNY } from "./press";
 const SPINNER = ui("spinner");
 const DOTS = ui("typing-dots");
 /** 색으로 채운 면 위의 점은 글자색을 따른다. */
-const ON_COLOR = `:is(${ui("chat-bubble")}[data-side="sent"], ${SUNNY}, ${ui("toast", "action-toast", "tooltip")}) ${DOTS}`;
+const ON_COLOR = `:is(${SENT}, ${SUNNY}, ${TOAST}, ${ui("tooltip")}) ${DOTS}`;
 const COVER = ui("loading-overlay");
 const MESSAGE = ui("loading-overlay-indicator");
 const thin = (share: number) => `color-mix(in srgb, var(--color-bg-surface) ${share}%, transparent)`;

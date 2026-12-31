@@ -1,0 +1,147 @@
+import { Heart } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { createRoot } from "react-dom/client";
+
+import { showActionToast } from "@/components/action-toast";
+import { Badge } from "@/components/badge";
+import { BottomSheet } from "@/components/bottom-sheet";
+import { Button } from "@/components/button";
+import { Card } from "@/components/card";
+import { ChatMessage } from "@/components/chat";
+import { Checkbox } from "@/components/checkbox";
+import { CheckboxGroup } from "@/components/checkbox-group";
+import { Chip } from "@/components/chip";
+import { DatePickerBody } from "@/components/date-picker";
+import { Drawer } from "@/components/drawer";
+import { IconButton } from "@/components/icon-button";
+import { Input } from "@/components/input";
+import { LoadingSpinner } from "@/components/loading-spinner";
+import { Menu } from "@/components/menu";
+import { Modal } from "@/components/modal";
+import { NumberInput } from "@/components/number-input";
+import { Popover } from "@/components/popover";
+import { Progress } from "@/components/progress";
+import { Radio } from "@/components/radio";
+import { RangeSlider } from "@/components/range-slider";
+import { SegmentedControl } from "@/components/segmented-control";
+import { Select } from "@/components/select";
+import { Slider } from "@/components/slider";
+import { SpeedDial } from "@/components/speed-dial";
+import { SplitPane } from "@/components/split-pane";
+import { Stepper } from "@/components/stepper";
+import { Switch } from "@/components/switch";
+import { TableCheckbox } from "@/components/table-checkbox";
+import { Tabs } from "@/components/tabs";
+import { Textarea } from "@/components/textarea";
+import { ThemeScope } from "@/components/theme-scope";
+import { toast, ToastProvider } from "@/components/toast";
+import { ToggleButton } from "@/components/toggle-button";
+import { Tooltip } from "@/components/tooltip";
+import { TypingDots } from "@/components/typing-dots";
+import "@/styles/index.css";
+import { buildThemeCss, defineTheme } from "@/theme";
+import { paper, synth } from "@/themes";
+
+import { BARE, BUTTONS, LARGE, MARKS, nothing, PAIR, part, SMALL, VARIANTS } from "./theme-parts";
+
+const params = new URLSearchParams(location.search);
+const accent = params.get("accent");
+for (const theme of [accent ? defineTheme({ name: "synth", extends: synth, accent }) : synth, paper]) {
+  const style = document.createElement("style");
+  style.dataset.of = theme.name;
+  style.textContent = buildThemeCss(theme).css;
+  document.head.append(style);
+}
+document.documentElement.dataset.theme = "synth";
+document.documentElement.classList.toggle("dark", params.get("mode") === "dark");
+
+function Opener({ name, children }: { name: string; children: (overlay: { open: boolean; onOpenChange: (open: boolean) => void }) => ReactNode }) {
+  const [isOpen, setIsOpen] = useState(false);
+  return <><Button onClick={() => setIsOpen(true)}>{name}</Button>{children({ open: isOpen, onOpenChange: setIsOpen })}</>;
+}
+
+function Picks() {
+  const [size, setSize] = useState("a");
+  const [count, setCount] = useState(2);
+  const [volume, setVolume] = useState(20);
+  return (
+    <div className="flex flex-wrap items-start gap-4" style={{ width: 700 }}>
+      <Checkbox.Line aria-label="체크박스" />
+      <Radio.Group><Radio.Item name="when" value="a" defaultChecked>바로</Radio.Item><Radio.Item name="when" value="b">나중에</Radio.Item></Radio.Group>
+      <Switch aria-label="스위치" />
+      <SegmentedControl aria-label="크기" options={PAIR} value={size} onValueChange={setSize} />
+      <div style={{ width: 200 }}><Tabs aria-label="탭" defaultValue="a" items={PAIR.map((item) => ({ ...item, content: item.label }))} /></div>
+      <NumberInput aria-label="개수" value={count} onValueChange={(next) => setCount(next ?? 0)} className="w-40" />
+      <Slider aria-label="소리" className="w-40" value={volume} onValueChange={setVolume} />
+    </div>
+  );
+}
+
+const COLORS = ["neutral", "primary", "success", "warning", "error", "info"] as const;
+const STATES = ["neutral", "success", "warning", "error", "info"] as const;
+const kind = (name: string, of: string, content: ReactNode) => <div key={`${name} ${of}`} data-kind={name} data-of={of} style={{ padding: 10 }}>{content}</div>;
+/** 갈래와 상태마다 다르게 보여야 하는 것. `?kinds=1`이면 이것만 그린다. */
+const Kinds = () => (
+  <div className="p-6">
+    <div className="flex">{COLORS.map((color) => kind("칩", color, <Chip color={color}>가방</Chip>))}</div>
+    <div className="flex">{STATES.map((color) => kind("고르는 칩", color, <Chip color={color} onSelectedChange={nothing}>가방</Chip>))}</div>
+    <div className="flex">{(["fill", "weak"] as const).flatMap((variant) => COLORS.map((color) => kind("배지", `${variant} ${color}`, <Badge color={color} variant={variant}>가방</Badge>)))}</div>
+    {(["filled", "outlined", "transparent"] as const).map((appearance) => <div key={appearance} className="flex">{VARIANTS.map((variant) => kind(`버튼 ${appearance}`, variant, <Button appearance={appearance} variant={variant}>가방</Button>))}</div>)}
+    {(["filled", "outlined"] as const).map((appearance) => <div key={appearance} className="flex">{[["평소", {}], ["비활성", { disabled: true }]].map(([name, state]) => kind(`상태 ${appearance}`, name as string, <Button appearance={appearance} variant="secondary" {...(state as object)}>가방</Button>))}</div>)}
+    <div className="flex">{[["끔", {}], ["켬", { selected: true }], ["비활성", { disabled: true }], ["켜진 채 비활성", { selected: true, disabled: true }]].map(([name, state]) => kind("칩 상태", name as string, <Chip onSelectedChange={nothing} {...(state as object)}>가방</Chip>))}</div>
+    {(["filled", "outlined"] as const).map((appearance) => <div key={appearance} className="flex">{VARIANTS.map((variant) => kind(`아이콘 버튼 ${appearance}`, variant, <IconButton aria-label={variant} appearance={appearance} variant={variant}><Heart /></IconButton>))}</div>)}
+    <div className="flex">{(["outlined", "elevated", "filled"] as const).map((variant) => kind("카드", variant, <Card variant={variant} style={{ width: 160 }}>가방</Card>))}</div>
+    <div className="flex">{[["끔", {}], ["켬", { checked: true }], ["일부", { indeterminate: true }], ["꺼진 채 비활성", { disabled: true }], ["켜진 채 비활성", { checked: true, disabled: true }]].map(([name, state]) => kind("표 체크", name as string, <TableCheckbox checked={false} {...(state as object)} ariaLabel={name as string} />))}</div>
+    <div className="flex">{[["끔", {}], ["켬", { defaultChecked: true }], ["꺼진 채 비활성", { disabled: true }], ["켜진 채 비활성", { defaultChecked: true, disabled: true }]].map(([name, state]) => kind("스위치", name as string, <Switch aria-label={name as string} {...(state as object)} />))}</div>
+    <div className="flex">{[["끔", {}], ["켬", { defaultPressed: true }], ["비활성", { disabled: true }], ["켜진 채 비활성", { defaultPressed: true, disabled: true }]].map(([name, state]) => kind("토글", name as string, <ToggleButton {...(state as object)}>굵게</ToggleButton>))}</div>
+    <div className="flex">{(["하나", "둘", "셋"]).map((label, index) => kind("고르기", label, <CheckboxGroup label="가방" options={PAIR} value={["a", "b"].slice(0, index)} onValueChange={nothing} />))}</div>
+  </div>
+);
+
+/** 여러 스크롤 영역. `?long=1`로 더한다. */
+const Long = () => (
+  <div style={{ width: 600 }}>
+    <Textarea aria-label="소개" defaultValue={"줄\n".repeat(60)} />
+    <div style={{ height: 160 }}><SplitPane panel={<div style={{ height: 2000 }} />} defaultPanelSize={200}><div style={{ height: 2000 }} /></SplitPane></div>
+  </div>
+);
+
+const body = <><p>본문</p><Button>안쪽</Button>{params.has("tall") && <div style={{ height: 3000 }} />}</>;
+const App = () => (
+  <div className="flex flex-wrap items-start gap-5 p-6">
+    <Button style={{ width: 320 }}>저장하기</Button>
+    <Button variant="secondary">미루기</Button>
+    <Button disabled>끈 버튼</Button>
+    <Opener name="모달">{(overlay) => <Modal {...overlay} title="모달">{body}</Modal>}</Opener>
+    <Opener name="드로어">{(overlay) => <Drawer {...overlay} title="드로어" widthPx={300}>{body}</Drawer>}</Opener>
+    <Opener name="시트">{(overlay) => <BottomSheet {...overlay} title="시트">{body}</BottomSheet>}</Opener>
+    <Menu trigger={<Button>메뉴</Button>} items={["복사", "붙이기", "지우기"].map((label) => ({ label, isDanger: label === "지우기", onSelect: nothing }))} />
+    <Popover trigger={<Button>팝오버</Button>} content={params.has("tall") ? <div className="ui-scrollbar" style={{ height: 200, overflow: "auto" }}>{body}</div> : body} />
+    <Select aria-label="과일" options={PAIR} value="b" onValueChange={nothing} />
+    <Select aria-label="오류" options={PAIR} value="" hasError onValueChange={nothing} />
+    <Button onClick={() => toast.success(<span>저장했어요</span>, { id: "toast", duration: Infinity })}>토스트</Button>
+    <Button onClick={() => showActionToast({ message: "옮길까요?", actions: [{ label: "그대로", onClick: nothing }, { label: "옮기기", onClick: nothing }] })}>액션 토스트</Button>
+    <Tooltip content="도움말"><Button>툴팁</Button></Tooltip>
+    <Picks />
+    <Input aria-label="이름" className="w-60" />
+    <div data-part="값 막대" style={{ width: 240 }}><Progress aria-label="받는 중" value={50} /></div>
+    <div data-part="기다리는 막대" style={{ width: 240 }}><Progress aria-label="찾는 중" /></div>
+    <div data-part="범위" style={{ width: 240 }}><RangeSlider aria-label="범위" value={[30, 70]} onValueChange={nothing} /></div>
+    <LoadingSpinner message="" />
+    <TypingDots label="쓰는 중" />
+    <div style={{ width: 400 }}><Stepper currentStep={1} steps={["하나", "둘", "셋"].map((label) => ({ id: label, label }))} /></div>
+    <div style={{ width: 300 }}><DatePickerBody initialValue="2026-10-15" onApply={nothing} onClose={nothing} /></div>
+    <div data-part="말풍선" style={{ width: 640 }}><ChatMessage side="sent">{BARE}</ChatMessage></div>
+    <SpeedDial aria-label="더하기" actions={[{ label: "사진", icon: <Heart />, onSelect: nothing }]} />
+    <ThemeScope theme="paper">
+      <div data-part="다른 테마" className="bg-bg-surface" style={{ padding: 16 }}>{BUTTONS}{SMALL}{MARKS}{LARGE}<Input aria-label="종이 이름" />{part("보낸 말", <ChatMessage side="sent">안쪽</ChatMessage>)}</div>
+    </ThemeScope>
+  </div>
+);
+createRoot(document.getElementById("root")!).render(
+  <div data-ready="" className="bg-bg-page text-fg-default" style={{ minHeight: "100vh" }}>
+    {params.has("long") && <Long />}
+    {params.has("kinds") ? <Kinds /> : <App />}
+    <ToastProvider />
+  </div>,
+);

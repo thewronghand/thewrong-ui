@@ -1,4 +1,5 @@
 import { IN_DARK } from "@/theme/scope";
+import { GROUND_INSIDE } from "@/themes/ground";
 
 import { across, glow, halo, LOOP, ramp, ripple, sky, sun, wave } from "./images";
 
@@ -24,6 +25,11 @@ export const SERIES_HEIGHT = 104;
 export const SPIN_FRAMES = 20;
 const RISE_FRAMES = 12;
 
+export const ui = (...names: string[]) => (names.length === 1 ? `[data-ui="${names[0]}"]` : `:is(${names.map((name) => `[data-ui="${name}"]`).join(", ")})`);
+/** 색으로 채운 면. */
+export const SENT = `${ui("chat-bubble")}[data-side="sent"]`;
+export const TOAST = ui("toast", "action-toast");
+
 const inks: Record<Mode, Record<string, string>> = {
   light: { near: "#e8603c", mid: "#d8337a", far: "#8a4fc4", edge: "#d77fb0", warn: "#d98a00", halo: halo("#ff7a9f", "#c79be0", 24), "halo-small": halo("#dba3c9", "#d9bfe6", 12), "veil-near": glow("#ff8fa8", 96, 0.34, 1.6), "veil-far": glow("#c79be0", 240, 0.5, 1.4) },
   dark: { near: "#ff7a59", mid: "#ff4f8b", far: "#9a4fe0", edge: "#a03a9c", warn: "#ffd75e", halo: halo("#ff4f8b", "#7a35c9", 24), "halo-small": halo("#8a2fa0", "#5a2b96", 12), "veil-near": glow("#a72f92", 96, 0.34, 1.6), "veil-far": glow("#3a2a86", 240, 0.5, 1.4) },
@@ -40,6 +46,10 @@ const values = (mode: Mode) =>
   }).map(([name, value]) => `--synth-${name}: ${value};`).join(" ");
 
 const HOMES = ":theme:where(:root, [data-theme], .light, .dark)";
+/** 화면의 모드와 반대로 밝거나 어두운 면. 안에 놓은 것은 면에 맞는 쪽의 그림을 쓴다. */
+const BRIGHT = [`${SENT}:theme`, `${ui("tooltip")}:theme${IN_DARK}`];
+const DIM = [`${TOAST}:theme`, `${ui("tooltip")}:theme:not(${IN_DARK})`];
+const inside = (faces: readonly string[]) => faces.map((face) => `${face} ${GROUND_INSIDE}`).join(", ");
 export const LIGHT = `
 :theme:where(:root, [data-theme]) {
   --synth-sky: ${sky(SUNSET)}; --synth-wave: ${wave()}; --synth-ripple: ${ripple()};
@@ -48,7 +58,8 @@ export const LIGHT = `
   --synth-rise: ${sun({ size: 22, frames: RISE_FRAMES, bars: 4, look: (frame) => ({ move: 0.55, from: 0.12 + 0.88 * (frame / (RISE_FRAMES - 1)) }) })};
 }
 ${HOMES} { --synth-pace: var(--motion-scale); ${values("light")} }
-${HOMES}${IN_DARK} { ${values("dark")} }
+${HOMES}${IN_DARK}, ${inside(DIM)} { ${values("dark")} }
+${inside(BRIGHT)} { ${values("light")} }
 @media (prefers-reduced-motion: reduce) { ${HOMES} { --synth-pace: 0; } }`;
 
 /** 전환과 애니메이션으로 움직이는 값. 등록해야 사이 값을 그린다. 자주 바뀌므로 안쪽 요소가 읽는 것만 물려준다. */
@@ -64,12 +75,14 @@ export const PROPERTIES = [
   '@property --synth-moving { syntax: "*"; inherits: false; }',
 ].join("\n");
 
-export const ui = (...names: string[]) => (names.length === 1 ? `[data-ui="${names[0]}"]` : `:is(${names.map((name) => `[data-ui="${name}"]`).join(", ")})`);
 /** 테마의 빠르기를 따르는 시간. 움직임을 줄이면 0이 된다. */
 export const t = (ms: number) => `calc(${ms}ms * var(--synth-pace))`;
 export const OUT = "cubic-bezier(.2,.8,.3,1)";
 export const SOFT = "cubic-bezier(.45,.05,.3,1)";
 export const ON = ':not(:disabled, [aria-disabled="true"], [data-pending], [data-disabled], [data-loading])';
+
+/** 누를 수 없는 것. */
+export const OFF = ':is(:disabled, [data-disabled])';
 
 /** 네온 선의 색. 가까운 쪽부터 주황, 분홍, 보라다. */
 export const [CORAL, ROSE, VIOLET] = ["near", "mid", "far"].map((name) => `var(--synth-${name})`) as [string, string, string];
@@ -93,11 +106,17 @@ export const blinds = ({ way = "to bottom", count = 14, step = 9 }: Blinds = {})
 /** 여닫는 동안에만 거는 마스크. 늘 걸어 두면 Safari가 창 둘레의 네온 선까지 지운다. */
 export const veil = (options?: Blinds) => `mask: var(--synth-moving) ${blinds(options)} no-clip;`;
 
+/** 컴포넌트가 켜는 포커스 링. 그림자를 새로 적는 자리에 함께 적어 링을 지우지 않는다. */
+export const FOCUS_RING = "var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000)";
+/** 어느 바탕에서든 보이는 옅은 면. */
+export const wash = (share: number, color = "var(--color-fg-default)") => `color-mix(in srgb, ${color} ${share}%, transparent)`;
+
 /** 누른 뒤에 한 번 퍼지고 꺼지는 네온 선. */
 export const RING = `synth-ring ${t(460)} ${OUT}`;
 
+/** 닫힌 토스트는 지워지기까지 1초쯤 남으므로 끝에서 완전히 숨긴다. */
 export const LIGHT_KEYFRAMES = `
 @keyframes synth-open { from { --synth-open: 0; } from, 99.9% { --synth-moving: ; } to { --synth-open: 1; } }
-@keyframes synth-close { from { --synth-open: 1; } from, to { --synth-moving: ; } to { --synth-open: 0; } }
+@keyframes synth-close { from { --synth-open: 1; } from, to { --synth-moving: ; } 95% { opacity: 1; } to { --synth-open: 0; opacity: 0; } }
 @keyframes synth-ring { from { outline: 2px solid ${CORAL}; outline-offset: -1px; } 55% { outline: 2px solid ${ROSE}; } to { outline: 1px solid #0000; outline-offset: 7px; } }
 @keyframes synth-rise { from { translate: 0 102%; } }`;

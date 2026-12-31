@@ -1,4 +1,4 @@
-import { blinds, CORAL, NIGHT_INK, OUT, ROSE, ACROSS_FILL, see, t, ui, VIOLET } from "./light";
+import { blinds, CORAL, NIGHT_INK, OUT, ROSE, ACROSS_FILL, see, t, ui, VIOLET, wash } from "./light";
 import { WAVE } from "./images";
 
 /** 쓰는 칸과 값을 끄는 막대. 막대는 가로로 누운 노을이고, 오른쪽으로 갈수록 해가 온전해진다. */
@@ -30,10 +30,11 @@ const lines = (color: string) => `repeating-linear-gradient(to top, ${color} 0 v
 
 export const FIELDS = `
 ${FIELD}:theme { background: var(--color-bg-faint); border: 1.5px solid var(--color-border-default); box-shadow: none; transition: background-color ${t(200)}, border-color ${t(160)}; }
+${ui("time-input")}:has(> input:read-only:enabled):theme { background: var(--color-bg-muted); }
 ${FIELD}[data-disabled]:theme { background: var(--color-bg-disabled); border-color: var(--color-border-subtle); }
-${FIELD}[data-invalid]:theme { border-color: var(--color-error-border); }
+${FIELD}[data-invalid]:theme { border-color: var(--color-border-danger); }
 ${FIELD}${WRITING}:theme { background: var(--color-bg-subtle); border-color: var(--color-focus-primary); --tw-ring-shadow: 0 0 #0000; outline: 1px solid var(--color-focus-primary); outline-offset: 0; }
-${FIELD}[data-invalid]${WRITING}:theme { border-color: var(--color-focus-danger); outline-color: var(--color-focus-danger); }
+${FIELD}[data-invalid]${WRITING}:theme { border-color: var(--color-focus-danger); outline: 2px solid var(--color-focus-danger); }
 ${FLOATING}${WRITING}:not([data-invalid]):theme > fieldset { border-color: var(--color-focus-primary); }
 ${ui("number-input", "date-input", "time-input", "tag-input", "autocomplete")} ${FIELD}:theme { border: 0; outline: 0; background: none; }
 
@@ -41,6 +42,8 @@ ${ui("number-input", "date-input", "time-input", "tag-input", "autocomplete")} $
 ${STEP}:theme { position: relative; isolation: isolate; transition: color ${t(200)}; }
 ${STEP}${PLUS}:theme::before { content: ""; position: absolute; z-index: -1; inset: 0; --synth-open: 0; ${see("sky", "18px")} mask: ${blinds({ way: "to top", count: 5, step: 8 })}; transition: --synth-open ${t(460)} ${OUT}; }
 ${STEP}${MINUS}:theme::before { background: linear-gradient(#5b2a9c 34%, #7a2f9c 0 52%, #5b2a9c 0 58%, #a72f92 0); mask-image: ${blinds({ count: 5, step: 8 })}; }
+@media (hover: hover) { ${ui("date-input", "time-input")} button:enabled:hover:theme { background: ${wash(10)}; } }
+@media (hover: hover) { ${STEP}:enabled:hover:theme { background: ${wash(10)}; } }
 ${STEP}:enabled:active:theme { color: ${NIGHT_INK}; background: none; transition-duration: ${t(60)}; }
 ${STEP}:enabled${MINUS}:active:theme { color: #fff; }
 ${STEP}:enabled:active:theme::before { --synth-open: 1; transition-duration: ${t(110)}; }
@@ -63,10 +66,10 @@ ${onTrack(`${SLIDER}:disabled`, "background: linear-gradient(90deg, var(--color-
 ${RANGE}[data-disabled]:theme::before { background: linear-gradient(90deg, var(--color-bg-disabled) ${place("var(--synth-low)")}, var(--color-border-default) 0 ${place("var(--synth-high)")}, var(--color-bg-disabled) 0); }
 ${onGrip(OFF, `background: var(--color-fg-disabled); ${rings(2, "#0000", 0)}`)}
 
-/* ── 진행률 ── 노을이 값만큼 드러난다. 값을 모를 때는 노을은 그대로 있고 세로살의 굵기만 물결친다. */
+/* ── 진행률 ── 노을이 값만큼 드러나고, 앞 끝에 주황 선이 선다. 값을 모를 때는 노을은 그대로 있고 세로살의 굵기만 물결친다. */
 ${PROGRESS}:theme { position: relative; height: 12px; overflow: hidden; background: var(--color-bg-muted); }
 ${PROGRESS}[data-size="small"]:theme { height: 6px; }
-${PROGRESS}:not([data-indeterminate]) > ${ui("progress-bar")}:theme { width: 100% !important; border-radius: inherit; background: ${ACROSS_FILL}; --synth-late: var(--progress-value); clip-path: inset(0 calc(100% - var(--synth-late) * 100%) 0 0); transition: --synth-late ${t(700)} ${OUT}; }
+${PROGRESS}:not([data-indeterminate]) > ${ui("progress-bar")}:theme { width: 100% !important; border-radius: inherit; background: linear-gradient(90deg, #0000 calc(var(--synth-late) * 100% - 3px), ${CORAL} 0), ${ACROSS_FILL}; --synth-late: var(--progress-value); clip-path: inset(0 calc(100% - var(--synth-late) * 100%) 0 0); transition: --synth-late ${t(700)} ${OUT}; }
 ${PROGRESS}[data-indeterminate] > ${ui("progress-bar")}:theme { opacity: 0; }
 ${PROGRESS}[data-indeterminate]:theme::after { content: ""; position: absolute; inset: 0; background: ${ACROSS_FILL}; mask: var(--synth-wave) 0 0 / ${WAVE.width}px ${WAVE.frames * 100}% repeat-x; animation: synth-wave ${t(2300)} steps(${WAVE.frames}, jump-none) infinite; }
 
@@ -74,7 +77,7 @@ ${PROGRESS}[data-indeterminate]:theme::after { content: ""; position: absolute; 
 ${ui("level-meter")}:theme { height: 20px; gap: 3px; }
 ${METER}:theme { --synth-on: color-mix(in oklch, #ffab3d calc(100% * var(--segment-index) / (var(--segment-count) * .75)), ${VIOLET}); border-radius: 0; --synth-thick: 1px; background: ${lines("var(--color-border-default)")}; transition: --synth-thick ${t(260)} ${OUT}; }
 ${METER}[data-tone="warning"]:theme { --synth-on: var(--synth-warn); }
-${METER}[data-tone="danger"]:theme { --synth-on: var(--color-error-border); }
+${METER}[data-tone="danger"]:theme { --synth-on: var(--color-border-danger); }
 ${METER}[data-lit]:theme { --synth-thick: 4px; background: ${lines("var(--synth-on)")}; transition: --synth-thick ${t(90)}; animation: synth-flash ${t(320)} ease-out; }`;
 
 export const FIELD_KEYFRAMES = `

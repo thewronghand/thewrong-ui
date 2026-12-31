@@ -1,5 +1,5 @@
 import { LOOP } from "./images";
-import { CORAL, NIGHT_INK, ON, OUT, see, SOFT, t, ui, VIOLET } from "./light";
+import { CORAL, NIGHT_INK, OFF, ON, OUT, see, SOFT, t, ui, VIOLET, wash } from "./light";
 
 /** 누르는 것. 버튼은 하늘을 보는 창이고, 올리면 시간이 조금 흐르고 누르면 하루가 지나간다. */
 
@@ -7,6 +7,7 @@ const BUTTONS = ui("button", "icon-button");
 const FILLED = `${BUTTONS}[data-appearance="filled"]`;
 const OUTLINED = `${BUTTONS}[data-appearance="outlined"]:not([data-variant="danger"])`;
 export const SUNNY = `:is(${FILLED}[data-variant="primary"], ${ui("speed-dial-trigger")})`;
+const BARE = `${BUTTONS}[data-appearance="transparent"]`;
 const CHOICE = `:is(${ui("toggle-button")}, ${ui("chip")}[data-selectable])`;
 const NIGHT = `:is(${OUTLINED}, ${FILLED}:is([data-variant="secondary"], [data-variant="tertiary"]), ${CHOICE}, ${ui("speed-dial-action")})`;
 const LIT = ":is([data-pressed], [data-selected])";
@@ -32,6 +33,17 @@ ${["success", "warning", "error", "info"].map((color) => `${ui("chip")}[data-sel
 }
 ${WINDOW}${ON}:active:theme { translate: 0 1px; }
 ${["a", "b"].map((name) => `${WINDOW}${ON}[data-press="${name}"]:theme { animation: synth-day-${name} ${t(640)} ${OUT}; }`).join("\n")}
+
+/* 비활성은 글자와 선만 흐리면 잘 드러나지 않아 회색 바탕을 깐다. 고른 것은 선을 남겨 가른다. */
+${BUTTONS}[data-appearance="outlined"]${OFF}:theme, ${CHOICE}${OFF}:theme { border-color: var(--color-border-subtle); background: var(--color-bg-disabled); color: var(--color-fg-disabled); }
+${CHOICE}${LIT}${OFF}:theme { border-color: var(--color-fg-disabled); }
+${ui("chip", "file-input")}${OFF}:theme { background: var(--color-bg-disabled); }
+
+/* 바탕이 없는 버튼은 놓인 면의 색과 상관없이 보이게 글자색을 옅게 깐다. */
+@media (hover: hover) { ${BARE}${ON}:hover:theme { background: ${wash(8, "currentColor")}; } }
+${BARE}${ON}:active:theme { background: ${wash(18, "currentColor")}; }
+${BARE}:not([data-variant="danger"])${ON}:is(:hover, :active):theme { color: var(--color-fg-default); }
+${BARE}[data-variant="danger"]${ON}:active:theme { background: ${wash(12, "currentColor")}; }
 
 /* 펼친 단추 뒤에서 주황과 보라 고리가 오른쪽 아래로 빠져나오며 깜빡이다 켜진다. */
 ${ui("speed-dial")}:theme [role="menuitem"] { isolation: isolate; }
