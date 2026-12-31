@@ -64,6 +64,18 @@ describe("버튼", () => {
   }, STILL));
 });
 
+it.each(MODES)("하늘이 어디까지 넘어가도 버튼의 글이 읽힌다 (%s)", (mode) => withPage(async (page) => {
+  for (const name of ["저장하기", "미루기"]) {
+    await button(page, name).hover();
+    const [text, ...sky] = await button(page, name).evaluate((node) => {
+      const { color, backgroundImage } = getComputedStyle(node);
+      return [color, ...new Set(backgroundImage.match(/rgb\([^)]+\)/g))].map((value) => value.match(/[\d.]+/g).map(Number));
+    });
+    expect(sky.length, name).toBeGreaterThan(3);
+    for (const color of sky) expect(contrast(text, color), `${name} ${color}`).toBeGreaterThanOrEqual(4.5);
+  }
+}, { query: `mode=${mode}`, ...STILL }));
+
 describe.each(MODES)("갈래와 상태 (%s)", (mode) => {
   it("저마다 다르게 보인다", () => withPage(async (page) => {
     const kinds = await page.locator("[data-kind]").evaluateAll((nodes) => nodes.map((node) => [node.dataset.kind, node.dataset.of]));
