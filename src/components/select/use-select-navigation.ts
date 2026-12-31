@@ -47,10 +47,13 @@ export function useSelectNavigation(
   useLayoutEffect(() => {
     itemsRef.current.length = options.length;
   });
+  const selectedIndex = start.decide({ options, value, disabledIndices });
   const listNav = useListNavigation(context, {
+    // 빈 목록으로 열면 floating-ui는 다음 장면까지 옵션을 기다렸다가 첫 옵션을 짚는다. 그 사이에 옵션이 오면 고른 옵션을 덮으므로, 올 때까지 끈다.
+    enabled: !start.isWaiting(),
     listRef: itemsRef,
     activeIndex,
-    selectedIndex: start.decide({ options, value, disabledIndices }),
+    selectedIndex,
     onNavigate: setActiveIndex,
     disabledIndices,
     virtual: searchable, // 검색 input이 포커스 보유, 옵션은 가상 활성화로만

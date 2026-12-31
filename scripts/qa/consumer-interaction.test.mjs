@@ -1804,6 +1804,25 @@ describe("Select 키보드로 열 때 시작 위치", () => {
     } finally { await page.close(); }
   });
 
+  it("빈 목록으로 연 뒤 다음 장면이 그려지기 전에 옵션이 와도 고른 항목에서 시작한다", async () => {
+    const { page, text } = await openSection("늦게 오는 검색", "바뀌는 목록");
+    try {
+      await page.evaluate(async () => {
+        // React의 동기 갱신은 마이크로태스크에서 끝난다. 여기서는 프레임 콜백이 끼어들지 않는다.
+        const flush = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
+        document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
+        await flush();
+        [...document.querySelectorAll("button")].find((button) => button.textContent === "옵션 도착").click();
+        await flush();
+      });
+      await page.waitForTimeout(200);
+      expect(await activeLabel(page, "늦게 오는 검색")).toBe("cherry");
+      await page.keyboard.press("Enter");
+      await page.getByRole("listbox").waitFor({ state: "detached" });
+      expect(await text("late-value")).toBe("cherry");
+    } finally { await page.close(); }
+  });
+
   it("화면이 낮아 패널이 줄어도 목록의 처음과 끝까지 스크롤된다", async () => {
     const { page, trigger } = await openSection("고른 긴 목록");
     try {
