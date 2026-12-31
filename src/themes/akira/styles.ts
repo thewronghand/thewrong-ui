@@ -17,7 +17,7 @@ const PANEL = { base: { ...line(), backgroundColor: GROUND } } as const;
 const FIELD: StyleRule = { ...line(), backgroundColor: GROUND, boxShadow: "none" };
 const FIELD_OFF: StyleRule = { border: `2px dashed ${FAINT}`, backgroundColor: "transparent" };
 const field = { base: FIELD, disabled: FIELD_OFF } as const;
-const boxed = { "variant:box": FIELD, "variant:big": FIELD, "variant:box disabled": FIELD_OFF, "variant:big disabled": FIELD_OFF } as const;
+const boxed = { "variant:box": FIELD, "variant:big": FIELD, "variant:hero": FIELD, "variant:box disabled": FIELD_OFF, "variant:big disabled": FIELD_OFF, "variant:hero disabled": FIELD_OFF } as const;
 const BOX: StyleRule = { ...line(), backgroundColor: GROUND, color: GROUND, ":checked": { backgroundColor: INK }, ":disabled": { border: `2px dashed ${FAINT}` } };
 const check = { base: BOX } as const;
 const BUTTON = {
@@ -112,7 +112,7 @@ export const STYLES: ThemeInput["components"] = {
 };
 
 const BUTTONS = ui("button", "icon-button");
-const TEXT_FIELDS = `:is(${ui("input", "select")}:is([data-variant="box"], [data-variant="big"]), ${ui("search-box-field", "autocomplete", "date-input", "time-input")})`;
+const TEXT_FIELDS = `:is(${ui("input", "select")}:is([data-variant="box"], [data-variant="big"], [data-variant="hero"]), ${ui("search-box-field", "autocomplete", "date-input", "time-input")})`;
 export const FLOATING = "[data-ui][data-floating-label][data-floated]";
 const INSET = "8px";
 /**
