@@ -92,7 +92,7 @@ import { DateRangePicker, DatePicker, DatePickerBody, MonthPicker } from "@thewr
 |---|---|
 | `picker-panel` | `side:top \| right \| bottom \| left`, `closing` |
 | `picker-navigation` |  |
-| `picker-grid` | `turn:next \| previous` |
+| `picker-grid` | `turn:next \| previous`, `picked` |
 | `picker-row` |  |
 | `picker-day` | `selected`, `start`, `end`, `outside`, `between`, `current`, `disabled` |
 | `picker-day-band` | `start`, `end` |

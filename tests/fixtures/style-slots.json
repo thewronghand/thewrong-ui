@@ -470,6 +470,7 @@
   "picker-day-marker",
   "picker-day-marker selected",
   "picker-grid",
+  "picker-grid picked",
   "picker-grid turn:next",
   "picker-grid turn:previous",
   "picker-month",
