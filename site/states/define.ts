@@ -29,6 +29,8 @@ interface Common {
   /** 칸의 폭(px). 부모의 폭을 채우는 것에 준다. */
   width?: number;
   opens?: Opening;
+  /** 칸의 위를 맞춘다. 적지 않으면 아래를 맞춘다. 입력칸은 라벨이 있고 없음에 따라 높이가 달라 아래를 맞춰야 칸끼리 나란하고, 표나 탭은 위를 맞춰야 한다. */
+  isTopAligned?: boolean;
 }
 
 /** 컴포넌트 한 장. 상태와 모양의 축만 적으면 조합은 `expandSheet`가 곱한다. */
@@ -68,11 +70,19 @@ export interface Cell {
   section: string;
   /** 기본과 다른 것. 다 기본이면 `default`다. */
   caption: string;
+  /** 줄의 이름에 없는, 이 칸만의 것. */
+  chips: string[];
   props: AnyProps;
   isOpenable: boolean;
 }
 export interface Row {
   key: string;
+  /** 상위 분류. 앞 줄과 같으면 비운다. */
+  group?: string;
+  /** 하위 분류. */
+  label?: string;
+  /** 앞 줄과 다른 묶음의 시작이다. */
+  isStart?: boolean;
   cells: Cell[];
 }
 
@@ -81,6 +91,8 @@ interface Choice {
   /** 기본값이면 없다. */
   address?: string;
   caption?: string;
+  /** 값의 이름. 끈 것이나 아무것도 더하지 않은 기본값이면 없다. */
+  name?: string;
   props: AnyProps;
 }
 
@@ -94,14 +106,14 @@ export const isValueList = (values: AnyAxes[string]): values is readonly unknown
 /** 축 하나의 값을 props와 이름으로 바꾼다. */
 function readChoices(axis: string, values: AnyAxes[string], isAlone: boolean): Choice[] {
   if (!isValueList(values))
-    return Object.entries(values).map(([name, props], index) => (index === 0 ? { axis, props } : { axis, props, address: `${slugify(axis.slice(1))}=${slugify(name)}`, caption: name }));
+    return Object.entries(values).map(([name, props], index) => (index === 0 ? { axis, props } : { axis, props, address: `${slugify(axis.slice(1))}=${slugify(name)}`, caption: name, name }));
   return values.map((value, index) => {
     const props = { [axis]: value };
-    if (index === 0) return { axis, props };
-    if (value === true) return { axis, props, address: axis, caption: axis };
+    if (value === true && index > 0) return { axis, props, address: axis, caption: axis, name: axis };
     // 홀로 놓은 것과 숫자는 값만 적으면 무엇의 값인지 알 수 없다.
-    const isNamed = isAlone || typeof value !== "string";
-    return { axis, props, address: `${axis}=${String(value)}`, caption: isNamed ? `${axis} ${String(value)}` : value };
+    const caption = isAlone || typeof value !== "string" ? `${axis} ${String(value)}` : value;
+    if (index === 0) return { axis, props, name: typeof value === "boolean" || value === undefined ? undefined : caption };
+    return { axis, props, address: `${axis}=${String(value)}`, caption, name: caption };
   });
 }
 
@@ -117,31 +129,83 @@ function canOpen(opens: Opening | undefined, changed: readonly Choice[]): boolea
   return opens.axes === undefined || (others.length === 0 && opens.axes.includes(first.axis));
 }
 
-function toCell(target: Sheet, choices: Choice[]): Cell {
+const readNames = (choices: readonly Choice[]) => choices.flatMap(({ name }) => name ?? []);
+
+/** `own`은 줄의 이름이 말해 주지 않는 이 칸만의 것이다. */
+function toCell(target: Sheet, choices: Choice[], own: readonly Choice[]): Cell {
   const changed = choices.filter(({ address }) => address !== undefined);
+  const names = readNames(own);
   return {
     section: [getSlug(target), ...(changed.length > 0 ? changed.map(({ address }) => address) : ["default"])].join("--"),
     caption: changed.map(({ caption }) => caption).join(" · ") || "default",
+    chips: names.length > 0 ? names : ["default"],
     props: Object.assign({}, ...choices.map(({ props }) => props)),
     isOpenable: canOpen(target.opens, changed),
   };
 }
 
-/** 한 장의 모든 칸. 모양마다 한 줄에 상태를 모두 놓고, 홀로 바꾸는 축은 한 줄씩 뒤에 붙인다. */
-export function expandSheet(target: Sheet): Row[] {
-  const states = Object.entries(target.states);
-  const looks = Object.entries(target.looks);
+/** 칸에 폭이 있으면 이 폭(px)을 넘지 않을 만큼만 옆으로 놓는다. */
+const ROW_WIDTH = 1000;
+const countFitting = (target: Sheet, most: number) => (target.width === undefined ? most : Math.max(1, Math.min(most, Math.floor(ROW_WIDTH / target.width))));
+
+type AxisEntry = [string, AnyAxes[string]];
+const countValues = (values: AnyAxes[string]) => (isValueList(values) ? values : Object.keys(values)).length;
+
+/** 옆으로 놓을 축과 아래로 놓을 축. 상태가 여럿이면 뒤의 것은 아래로 내려 열이 늘 같은 상태를 뜻하게 한다. */
+function splitAxes(target: Sheet): { across: AxisEntry[]; down: AxisEntry[] } {
+  const [states, looks] = [Object.entries(target.states), Object.entries(target.looks)];
   // 상태가 없으면 줄마다 한 칸뿐이므로 마지막 모양을 옆으로 놓는다.
-  const across = states.length > 0 ? states : looks.slice(-1);
-  const down = states.length > 0 ? looks : looks.slice(0, -1);
+  if (states.length === 0) return { across: looks.slice(-1), down: looks.slice(0, -1) };
+  const most = countFitting(target, 6);
+  let [taken, columns] = [0, 1];
+  for (const [, values] of states) {
+    columns *= countValues(values);
+    if (taken > 0 && columns > most) break;
+    taken += 1;
+  }
+  return { across: states.slice(0, taken), down: [...looks, ...states.slice(taken)] };
+}
+
+/** 칸이 많은 줄은 나눠 놓는다. 이름은 첫 줄에만 적는다. */
+function wrapRow(target: Sheet, { key, group, label, isStart, cells }: Row): Row[] {
+  const size = countFitting(target, 8);
+  return Array.from({ length: Math.ceil(cells.length / size) }, (_, line) => ({
+    key: `${key} ${line}`,
+    ...(line === 0 ? { group, label, isStart } : {}),
+    cells: cells.slice(line * size, (line + 1) * size),
+  }));
+}
+
+/** 한 장의 모든 칸. 첫 모양이 상위 분류, 나머지 모양이 하위 분류이고, 줄마다 상태를 모두 놓는다. 홀로 바꾸는 축은 한 줄씩 뒤에 붙인다. */
+export function expandSheet(target: Sheet): Row[] {
+  const { across, down } = splitAxes(target);
+  const stateNames = Object.keys(target.states);
   // 평소, 켜짐, 비활성, 켜진 채 비활성 순이 되게 앞의 상태가 먼저 바뀐다.
   const columns = multiply(Object.fromEntries([...across].reverse())).map((choices) => choices.reverse());
-  const rows = multiply(Object.fromEntries(down)).map((look) => ({ key: look.map(({ address }) => address ?? "").join("--"), cells: columns.map((state) => toCell(target, [...look, ...state])) }));
-  const defaults = [...states, ...looks].flatMap(([axis, values]) => readChoices(axis, values, false).slice(0, 1));
-  const alone = Object.entries(target.alone).map(([axis, values]) => ({
-    key: `alone ${axis}`,
-    // 기본값은 맨 앞의 칸에 이미 있다.
-    cells: readChoices(axis, values, true).slice(1).map((choice) => toCell(target, [...defaults, choice])),
-  }));
-  return [...rows, ...alone];
+  // 주소는 모양, 상태의 차례다. 아래로 내린 상태는 옆으로 놓은 상태 뒤에 온다.
+  const order = (choices: Choice[]) => [...choices.filter(({ axis }) => !stateNames.includes(axis)), ...stateNames.flatMap((name) => choices.filter(({ axis }) => axis === name))];
+  let last: string | undefined;
+  const rows = multiply(Object.fromEntries(down)).map((choices) => {
+    const [first, ...rest] = choices;
+    const isGrouped = first !== undefined && rest.length > 0;
+    const group = isGrouped ? (first.name ?? "default") : undefined;
+    const label = readNames(isGrouped ? rest : choices).join(" · ") || (choices.length > 0 ? "default" : undefined);
+    const row: Row = { key: choices.map(({ address }) => address ?? "").join("--"), group: group === last ? undefined : group, label, isStart: group !== last, cells: columns.map((column) => toCell(target, order([...choices, ...column]), column)) };
+    last = group;
+    return row;
+  });
+  const defaults = [...Object.entries(target.states), ...Object.entries(target.looks)].flatMap(([axis, values]) => readChoices(axis, values, false).slice(0, 1));
+  const isGrouped = last !== undefined;
+  const alone = Object.entries(target.alone).map(([axis, values], index) => {
+    const label = axis.replace("~", "");
+    return {
+      key: `alone ${axis}`,
+      // 상위 분류가 있는 장에서 하위 분류로 놓으면 마지막 분류의 것으로 읽힌다.
+      ...(isGrouped ? { group: label } : { label }),
+      isStart: isGrouped && index === 0,
+      // 기본값은 맨 앞의 칸에 이미 있다. 축의 이름은 줄에 적혀 있으므로 값만 적는다.
+      cells: readChoices(axis, values, true).slice(1).map((choice) => ({ ...toCell(target, [...defaults, choice], []), chips: [choice.name === label ? "true" : (choice.name?.replace(new RegExp(`^${label} (?=.)`), "") ?? "default")] })),
+    };
+  });
+  return [...rows, ...alone].flatMap((row) => wrapRow(target, row));
 }

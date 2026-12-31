@@ -38,6 +38,7 @@ const card: ComponentProps<typeof Card> = { title: "Weekly report", description:
 export const layout: Sheet[] = [
   sheet<ComponentProps<typeof Card>>({
     name: "Card",
+    isTopAligned: true,
     states: { "~click": { still: {}, clickable: { onClick: idle } }, isSelected: OFF_ON },
     looks: { variant: ["outlined", "elevated", "filled"] },
     alone: {
@@ -50,6 +51,7 @@ export const layout: Sheet[] = [
   }),
   sheet<ComponentProps<typeof Accordion>>({
     name: "Accordion",
+    isTopAligned: true,
     states: { "~open": { closed: { value: [] }, open: { value: ["bag"] } }, "~option": { usual: {}, disabled: { items: PAIR.map(({ value, label }) => ({ value, title: label, content: "In stock", disabled: true })) } } },
     alone: { "~icon": { none: {}, icon: { items: PAIR.map(({ value, label }) => ({ value, title: label, content: "In stock", icon: PLUS })) } } },
     skipped: { mode: REASON.behavior, headingLevel: REASON.tag },
@@ -58,11 +60,12 @@ export const layout: Sheet[] = [
   }),
   sheet<ComponentProps<typeof Collapsible>>({
     name: "Collapsible",
+    isTopAligned: true,
     looks: { open: OFF_ON },
     skipped: { unmountWhenClosed: "접힌 모양은 같다", fade: "여닫는 움직임만 바꾼다" },
     draw: ({ open = false, ...props }) => <Collapsible open={open} {...props}><Text size="small">Now you see it</Text></Collapsible>,
   }),
-  sheet<ComponentProps<typeof AnimatedHeight>>({ name: "AnimatedHeight", draw: (props) => <AnimatedHeight {...props}><Text size="small">Two</Text><Text size="small">lines</Text></AnimatedHeight> }),
+  sheet<ComponentProps<typeof AnimatedHeight>>({ name: "AnimatedHeight", isTopAligned: true, draw: (props) => <AnimatedHeight {...props}><Text size="small">Two</Text><Text size="small">lines</Text></AnimatedHeight> }),
   sheet<ComponentProps<typeof Divider>>({
     name: "Divider",
     looks: { orientation: ["horizontal", "vertical"] },
@@ -72,6 +75,7 @@ export const layout: Sheet[] = [
   }),
   sheet<ComponentProps<typeof ErrorBoundary>>({
     name: "ErrorBoundary",
+    isTopAligned: true,
     looks: { "~message": { usual: {}, "own message": { message: "Could not read the price.", retryLabel: "Read again" } } },
     opens: { by: "click", isInside: true },
     width: 260,
@@ -79,12 +83,14 @@ export const layout: Sheet[] = [
   }),
   sheet<ComponentProps<typeof Grid>>({
     name: "Grid",
+    isTopAligned: true,
     alone: { columns: [1, 2, 3, 4, 5, 6], gap: GAPS, "~fit": { none: {}, "min item width": { minItemWidth: 50 } } },
     width: 180,
     draw: (props) => <Grid columns={props.gap ? 3 : 1} {...props}>{boxes(6)}</Grid>,
   }),
   sheet<ComponentProps<typeof Stack>>({
     name: "Stack",
+    isTopAligned: true,
     looks: { direction: ["column", "row", "responsive"], align: [undefined, "start", "center", "end", "stretch", "baseline"] },
     alone: {
       gap: GAPS,
@@ -97,6 +103,7 @@ export const layout: Sheet[] = [
   }),
   sheet<ComponentProps<typeof SplitPane>>({
     name: "SplitPane",
+    isTopAligned: true,
     looks: { orientation: ["horizontal", "vertical"], panelSide: ["start", "end"] },
     width: 220,
     draw: (props) => <div style={{ height: 130 }}><SplitPane panelSize={70} minPanelSize={40} minMainSize={40} panel={<Text size="small">Panel</Text>} {...props}><Text size="small">Main</Text></SplitPane></div>,
@@ -108,6 +115,7 @@ export const layout: Sheet[] = [
   }),
   sheet<ComponentProps<typeof AppShell>>({
     name: "AppShell",
+    isTopAligned: true,
     looks: { "~parts": { all: {}, "no footer": { footer: undefined }, "no side menu": { sidebar: undefined } } },
     alone: { open: OFF_ON },
     skipped: { defaultOpen: "open과 모양이 같다" },
@@ -118,16 +126,18 @@ export const layout: Sheet[] = [
       return <Stack gap="small">{open === undefined ? shell() : <Opener label="Open the side menu (narrow screens)">{shell}</Opener>}</Stack>;
     },
   }),
-  sheet<ComponentProps<typeof TablePageLayout>>({ name: "TablePageLayout", width: 380, draw: () => <Frame height={190} scale={0.5}><TablePageLayout><PageHeader title="Orders" /><TableCard><Text>47 orders</Text></TableCard></TablePageLayout></Frame> }),
+  sheet<ComponentProps<typeof TablePageLayout>>({ name: "TablePageLayout", isTopAligned: true, width: 380, draw: () => <Frame height={190} scale={0.5}><TablePageLayout><PageHeader title="Orders" /><TableCard><Text>47 orders</Text></TableCard></TablePageLayout></Frame> }),
   sheet<ComponentProps<typeof PageHeader>>({
     name: "PageHeader",
+    isTopAligned: true,
     looks: { "~actions": { none: {}, actions: { children: <Button size="small">Add order</Button> } } },
     width: 300,
     draw: (props) => <PageHeader title="Orders" {...props} />,
   }),
-  sheet<ComponentProps<typeof TableCard>>({ name: "TableCard", width: 260, draw: () => <TableCard><Text>47 orders</Text></TableCard> }),
+  sheet<ComponentProps<typeof TableCard>>({ name: "TableCard", isTopAligned: true, width: 260, draw: () => <TableCard><Text>47 orders</Text></TableCard> }),
   sheet<ComponentProps<typeof Toolbar>>({
     name: "Toolbar",
+    isTopAligned: true,
     ...IN_TOOLBAR,
     draw: () => <Toolbar><Toolbar.Title>Orders</Toolbar.Title><Toolbar.Summary totalElements={47} /><Toolbar.Left><Button size="small" variant="tertiary">Filter</Button></Toolbar.Left><Toolbar.Right><Button size="small">Add order</Button></Toolbar.Right></Toolbar>,
   }),

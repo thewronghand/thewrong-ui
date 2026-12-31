@@ -53,12 +53,13 @@ function collectLabels() {
 }
 
 /** 사라질 때까지 두면 닫히는 것. 닫는 버튼이 없다. */
-const isToast = (name) => name.startsWith("toast-provider");
+const isTimed = (name) => /^(toast-provider|copyable-text)/.test(name);
 /** 눌러서 바뀐 채로 남는 것. 닫을 것이 없다. */
 const isKept = (name) => name.startsWith("error-boundary");
 /** 일부러 오류를 내 보는 칸이라 React가 그 오류를 콘솔에 적는다. */
 const isIntended = (text) => text.includes("Could not read the price.");
 
+/** 이름표와 주소는 브라우저마다 다르지 않으므로 Chromium에서만 돌린다. 그래서 `test:browser:shared`에 없다. */
 describe("All states", () => {
   let server;
   let browser;
@@ -81,7 +82,7 @@ describe("All states", () => {
     await page.mouse.move(0, 0);
     await page.keyboard.press("Escape");
     await page.evaluate(() => document.activeElement?.blur());
-    if (isKept(name) || (await waitForParts(page, before, true, isToast(name) ? 15000 : 1500))) return [];
+    if (isKept(name) || (await waitForParts(page, before, true, isTimed(name) ? 15000 : 1500))) return [];
     const done = page.getByRole("button", { name: /^(Done|Cancel|Keep)$/ }).last();
     if ((await done.count()) > 0) await done.click();
     return (await waitForParts(page, before, true, 5000)) ? [] : [`${name}: 닫히지 않습니다`];
@@ -154,6 +155,47 @@ describe("All states", () => {
     await page.goBack();
     await page.goBack();
     await expect.poll(readPlace).toEqual(place);
+    await page.close();
+  });
+
+  it("모든 탭에서 한 줄의 칸은 나란하고 이름표가 겹치지 않으며, 좁은 화면에서도 페이지가 옆으로 밀리지 않는다", { timeout: 90000 }, async () => {
+    const readProblems = () => {
+      const problems = [];
+      for (const row of document.querySelectorAll(".states-row")) {
+        const side = row.closest("[data-top-aligned]") ? "top" : "bottom";
+        const cells = [...row.querySelectorAll(":scope > [data-state]")];
+        const [first] = cells;
+        const start = first.firstElementChild.getBoundingClientRect()[side];
+        cells.forEach((cell, index) => {
+          const name = cell.dataset.state;
+          const tags = [...cell.querySelectorAll(":scope > a > span")].map((tag) => tag.getBoundingClientRect());
+          if (Math.abs(cell.firstElementChild.getBoundingClientRect()[side] - start) > 1) problems.push(`${name}: 줄에서 어긋납니다`);
+          const next = cells[index + 1]?.getBoundingClientRect().left ?? Infinity;
+          if (tags.some(({ right }) => right > next)) problems.push(`${name}: 이름표가 옆 칸과 겹칩니다`);
+        });
+      }
+      scrollTo({ left: 500, top: 0, behavior: "instant" });
+      if (scrollX > 0) problems.push(`페이지가 옆으로 ${scrollX}px 밀립니다`);
+      return problems;
+    };
+    const visit = async (theme, { id }) => {
+      const page = await browser.newPage({ viewport: { width: 390, height: 800 }, reducedMotion: "reduce" });
+      await page.goto(`${server.resolvedUrls.local[0]}?theme=${theme}#states--${id}`);
+      await page.locator("[data-state]").first().waitFor({ timeout: 60000 });
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      const problems = await page.evaluate(readProblems);
+      await page.close();
+      return problems.map((problem) => `${theme} ${id} ${problem}`);
+    };
+    for (const theme of ["default", "rpg"]) expect((await Promise.all(GROUPS.map((group) => visit(theme, group)))).flat()).toEqual([]);
+  });
+
+  it("비활성인 피커의 여는 버튼은 눌리지 않는다", { timeout: 60000 }, async () => {
+    const page = await browser.newPage();
+    await page.goto(`${server.resolvedUrls.local[0]}#states--dates`);
+    await page.locator("[data-state]").first().waitFor({ timeout: 60000 });
+    const disabled = await page.locator('[data-state$="-picker--disabled"] button').evaluateAll((buttons) => buttons.map((button) => [button.closest("[data-state]").dataset.state, button.disabled]));
+    expect(disabled.sort()).toEqual(["date", "date-range", "month", "month-range", "time"].map((name) => [`${name}-picker--disabled`, true]));
     await page.close();
   });
 

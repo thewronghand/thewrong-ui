@@ -104,6 +104,7 @@ export const fields: Sheet[] = [
   }),
   sheet<ComponentProps<typeof TagInput>>({
     name: "TagInput",
+    isTopAligned: true,
     states: { "~value": { filled: { value: ["Bag", "Mug"] }, empty: { value: [] } }, hasError: OFF_ON, readOnly: OFF_ON, disabled: OFF_ON },
     alone: { size: SIZES, "~options": { none: {}, options: { options: OPTIONS } } },
     skipped: NOT_CHECKBOX,

@@ -46,12 +46,14 @@ export const data: Sheet[] = [
   }),
   sheet<ComponentProps<typeof List>>({
     name: "List",
+    isTopAligned: true,
     looks: { size: ["medium", "small"], isDivided: OFF_ON },
     width: 170,
     draw: (props) => <List {...props}><ListItem description="In stock">Bag</ListItem><ListItem>Mug</ListItem></List>,
   }),
   sheet<ComponentProps<typeof ListItem>>({
     name: "ListItem",
+    isTopAligned: true,
     states: { "~click": { still: {}, clickable: { onClick: idle } }, isSelected: OFF_ON, disabled: OFF_ON },
     alone: { "~content": { text: {}, full: { description: "In stock", leading: PLUS, trailing: "$48" } } },
     width: 130,
@@ -59,6 +61,7 @@ export const data: Sheet[] = [
   }),
   sheet<ComponentProps<typeof TreeView>>({
     name: "TreeView",
+    isTopAligned: true,
     states: {
       "~expanded": { closed: { expanded: [] }, expanded: { expanded: ["photos"] } },
       "~selected": { none: { value: "" }, parent: { value: "photos" }, child: { value: "bag" } },
@@ -94,6 +97,7 @@ export const data: Sheet[] = [
   }),
   sheet<ComponentProps<typeof ChatMessage>>({
     name: "ChatMessage",
+    isTopAligned: true,
     looks: { side: ["received", "sent", "system"], isContinued: OFF_ON, isPlain: OFF_ON },
     alone: { "~content": { text: {}, full: { author: "Maya", avatar: PLUS, time: "09:20", status: "Read" } } },
     width: 210,
@@ -101,6 +105,7 @@ export const data: Sheet[] = [
   }),
   sheet<ComponentProps<typeof ChatMessageList> & { isScrolledUp?: boolean }>({
     name: "ChatMessageList",
+    isTopAligned: true,
     looks: { isTyping: OFF_ON },
     alone: { "~place": { bottom: {}, "scrolled up": { isScrolledUp: true } } },
     width: 230,
@@ -119,6 +124,7 @@ export const data: Sheet[] = [
   }),
   sheet<ComponentProps<typeof BarChart<Day>>>({
     name: "BarChart",
+    isTopAligned: true,
     opens: { by: "hover", on: '[data-ui="chart-bar"]', isInside: true, axes: [] },
     looks: { orientation: ["vertical", "horizontal"], isStacked: OFF_ON },
     alone: { "~values": { none: {}, "values shown": { hasValues: true, series: SERIES.slice(0, 1) } }, "~data": { some: {}, "below zero": { data: BELOW_ZERO, series: SERIES.slice(0, 1) }, empty: { data: [] } } },
@@ -127,6 +133,7 @@ export const data: Sheet[] = [
   }),
   sheet<ComponentProps<typeof LineChart<Day>>>({
     name: "LineChart",
+    isTopAligned: true,
     opens: { by: "hover", on: '[data-ui="chart-lines"]', isInside: true, axes: [] },
     looks: { hasArea: OFF_ON },
     alone: { "~data": { some: {}, "below zero": { data: BELOW_ZERO, series: SERIES.slice(0, 1) }, empty: { data: [] } } },
@@ -135,6 +142,7 @@ export const data: Sheet[] = [
   }),
   sheet<ComponentProps<typeof PieChart>>({
     name: "PieChart",
+    isTopAligned: true,
     opens: { by: "hover", on: '[data-ui="chart-legend"] > li', isInside: true, axes: [] },
     looks: { variant: ["pie", "donut"] },
     alone: { "~center": { none: {}, center: { variant: "donut", center: "47" } }, "~data": { some: {}, empty: { data: [] } } },

@@ -21,6 +21,7 @@ const NAV = PAIR.map((item) => ({ ...item, icon: <Icon name="folder" /> }));
 export const navigation: Sheet[] = [
   sheet<ComponentProps<typeof Tabs>>({
     name: "Tabs",
+    isTopAligned: true,
     looks: { "~selected": { first: { value: "bag" }, last: { value: "mug" } }, "~option": { usual: {}, disabled: { items: OPTIONS.map((item) => ({ ...item, content: item.label })) } } },
     skipped: { keepMounted: REASON.behavior, activation: REASON.behavior },
     width: 220,
@@ -33,6 +34,7 @@ export const navigation: Sheet[] = [
   }),
   sheet<ComponentProps<typeof SideNav>>({
     name: "SideNav",
+    isTopAligned: true,
     states: {
       "~current": { none: { value: "" }, current: { value: "bag" } },
       "~option": { usual: {}, disabled: { sections: [{ items: NAV.map((item) => ({ ...item, disabled: true })) }] }, badge: { sections: [{ items: NAV.map((item) => ({ ...item, badge: "3" })) }] } },
@@ -43,6 +45,7 @@ export const navigation: Sheet[] = [
   }),
   sheet<ComponentProps<typeof Stepper>>({
     name: "Stepper",
+    isTopAligned: true,
     looks: { orientation: ["horizontal", "vertical"], "~press": { still: {}, pressable: { allowNonLinear: true, onStepChange: idle } } },
     alone: { "~step": { middle: {}, first: { currentStep: 0 }, last: { currentStep: 5 } }, "~text": { none: {}, described: { orientation: "vertical", steps: STEPS.map((step) => ({ ...step, description: "Two minutes" })) } } },
     skipped: { stepContentTransition: "내용이 바뀔 때의 움직임만 정한다" },

@@ -56,6 +56,7 @@ export const display: Sheet[] = [
   }),
   sheet<ComponentProps<typeof Alert>>({
     name: "Alert",
+    isTopAligned: true,
     looks: { "~content": { short: {}, full: { title: "Low stock", actions: <Button size="mini">Order more</Button>, onClose: idle } }, color: ["info", "success", "warning", "error", "neutral"] },
     width: 200,
     draw: (props) => <Alert {...props}>Two bags left.</Alert>,
@@ -129,11 +130,12 @@ export const display: Sheet[] = [
   sheet<ComponentProps<typeof Spinner>>({ name: "Spinner", looks: { size: SPINNER }, draw: (props) => <Spinner {...props} /> }),
   sheet<ComponentProps<typeof LoadingOverlay>>({
     name: "LoadingOverlay",
+    isTopAligned: true,
     looks: { loading: OFF_ON },
     width: 180,
     draw: ({ loading = false, ...props }) => <LoadingOverlay loading={loading} {...props}><Card>12 tasks done</Card></LoadingOverlay>,
   }),
-  sheet<ComponentProps<typeof Skeleton>>({ name: "Skeleton", width: 130, draw: () => <Skeleton style={{ height: 20 }} /> }),
+  sheet<ComponentProps<typeof Skeleton>>({ name: "Skeleton", isTopAligned: true, width: 130, draw: () => <Skeleton style={{ height: 20 }} /> }),
   sheet<ComponentProps<typeof Progress>>({
     name: "Progress",
     looks: { size: ["medium", "small"], "~value": { some: { value: 40 }, none: { value: 0 }, all: { value: 100 }, unknown: { value: undefined } } },
@@ -148,12 +150,14 @@ export const display: Sheet[] = [
   }),
   sheet<ComponentProps<typeof EmptyState>>({
     name: "EmptyState",
+    isTopAligned: true,
     looks: { size: ["medium", "small"], "~content": { title: {}, full: { description: "New orders show up here.", icon: <Icon name="inbox" />, actions: <Button size="small">Add order</Button> } } },
     width: 230,
     draw: (props) => <EmptyState title="No orders yet" {...props} />,
   }),
   sheet<ComponentProps<typeof DescriptionList>>({
     name: "DescriptionList",
+    isTopAligned: true,
     looks: { orientation: ["horizontal", "vertical"], isDivided: OFF_ON },
     alone: { columns: [1, 2, 3] },
     width: 300,
@@ -161,12 +165,14 @@ export const display: Sheet[] = [
   }),
   sheet<ComponentProps<typeof Timeline>>({
     name: "Timeline",
+    isTopAligned: true,
     looks: { "~icon": { dot: {}, icon: { items: COLORS.map((color) => ({ title: color, color, icon: PLUS })) } } },
     width: 180,
     draw: (props) => <Timeline items={COLORS.map((color, index) => ({ title: color, color, time: index === 0 ? "09:20" : undefined, description: index === 0 ? "By courier" : undefined }))} {...props} />,
   }),
   sheet<ComponentProps<typeof CodeBlock>>({
     name: "CodeBlock",
+    isTopAligned: true,
     looks: { hasLineNumbers: OFF_ON, "~lines": { usual: {}, highlighted: { highlightedLines: [2] } } },
     alone: { hasCopyButton: ON_OFF, isWrapped: OFF_ON, "~frame": { none: {}, title: { title: "cart.ts" }, "max height": { maxHeight: 60 } } },
     width: 240,
@@ -174,6 +180,7 @@ export const display: Sheet[] = [
   }),
   sheet<ComponentProps<typeof CodeDiff>>({
     name: "CodeDiff",
+    isTopAligned: true,
     looks: { view: ["unified", "split"], hasWordHighlight: ON_OFF },
     alone: { "~change": { some: {}, none: { after: CODE } }, "~title": { none: {}, title: { title: "cart.ts" } } },
     width: 380,
@@ -181,6 +188,7 @@ export const display: Sheet[] = [
   }),
   sheet<ComponentProps<typeof Carousel>>({
     name: "Carousel",
+    isTopAligned: true,
     looks: { "~slide": { first: { value: 0 }, middle: { value: 1 }, last: { value: 4 } } },
     alone: { slidesPerView: [1, 2, 3, 4], hasIndicators: ON_OFF },
     width: 260,

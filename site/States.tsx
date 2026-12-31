@@ -6,23 +6,28 @@ import { expandSheet, getSlug, type Cell, type Sheet } from "./states/define";
 import { findPlace, getEntry, GROUPS, type Group } from "./states/index";
 
 /** 칸 하나. `data-opens`는 열 수 있는 칸이고, 테스트와 사진 비교가 이것을 보고 연다. */
-function StateCell({ target, cell: { section, caption, props, isOpenable } }: { target: Sheet; cell: Cell }) {
+function StateCell({ target, cell: { section, caption, chips, props, isOpenable } }: { target: Sheet; cell: Cell }) {
   const opens = isOpenable ? target.opens : undefined;
   return (
-    <div data-state={section} data-opens={opens?.by} data-opens-on={opens?.on} data-opens-inside={opens?.isInside ? "" : undefined} style={{ width: target.width }}>
-      <div>{target.draw(props, section)}</div>
-      <a href={`#states--${section}`} className="text-xs text-fg-muted hover:text-primary-fg hover:underline">{caption}</a>
+    <div data-state={section} data-opens={opens?.by} data-opens-on={opens?.on} data-opens-inside={opens?.isInside ? "" : undefined}>
+      <div style={{ width: target.width }}>{target.draw(props, section)}</div>
+      <a href={`#states--${section}`} aria-label={caption} title={caption}>{chips.map((chip) => <span key={chip}>{chip}</span>)}</a>
     </div>
   );
 }
 
 function StateSheet({ target }: { target: Sheet }) {
+  const rows = expandSheet(target);
+  const isGrouped = rows.some(({ group }) => group !== undefined);
+  const columns = Math.max(...rows.map(({ cells }) => cells.length));
   return (
     <section data-sheet={getSlug(target)} aria-label={target.name}>
       <a href={`#${getEntry(target).name}`} className="w-fit text-sm font-semibold hover:text-primary-fg hover:underline">{target.name}</a>
-      <div>
-        {expandSheet(target).map(({ key, cells }) => (
-          <div key={key} className="states-row">
+      <div style={{ gridTemplateColumns: `repeat(${columns + (isGrouped ? 2 : 1)}, max-content)` }} data-top-aligned={target.isTopAligned ? "" : undefined}>
+        {rows.map(({ key, group, label, isStart, cells }) => (
+          <div key={key} className="states-row" data-group-start={isStart ? "" : undefined}>
+            {isGrouped && <strong>{group}</strong>}
+            <span>{label}</span>
             {cells.map((cell) => <StateCell key={cell.section} target={target} cell={cell} />)}
           </div>
         ))}
@@ -64,7 +69,7 @@ export function States({ section }: { section: string }) {
     <div className="mx-auto flex max-w-[1900px] flex-col gap-5 p-4 md:p-6">
       <div className="flex max-w-3xl flex-col gap-2 pt-4">
         <Heading level={1}>All states</Heading>
-        <Text color="muted">Every component in every state, side by side. Two cells that look alike but say different things are a bug. Press the buttons that say Open to see the states inside, and press the small print under a cell to get a link to it.</Text>
+        <Text color="muted">Every component in every state, side by side. Two cells that look alike but say different things are a bug. Press the buttons that say Open to see the states inside, and press the tags under a cell to get a link to it.</Text>
       </div>
       <div className="states-tabs" data-state-tabs={GROUPS.map(({ id }) => id).join(" ")}>
         <Tabs

@@ -20,7 +20,7 @@ import type { ComponentProps } from "react";
 import toast from "react-hot-toast";
 
 import { OFF_ON, ON_OFF, sheet, type Sheet } from "./define";
-import { idle, Opener, PLUS, REASON, trigger } from "./parts";
+import { idle, LASTING, Opener, PLUS, REASON, trigger } from "./parts";
 
 const PADDINGS = ["none", "small", "medium", "large"] as const;
 const MODAL_SIZES = [undefined, "small", "medium", "large", "xlarge"] as const;
@@ -50,11 +50,10 @@ const PHOTOS = [{ src: photo("#0f766e"), alt: "Green", caption: "First photo" },
 
 /** 토스트는 컴포넌트가 아니라 함수로 띄우므로 종류를 직접 적는다. */
 const TOASTS = {
-  success: () => toast.success("Saved"),
-  error: () => toast.error("Could not save"),
-  // 그냥 두면 사라지지 않는다.
-  loading: () => toast.loading("Saving", { duration: 4000 }),
-  blank: () => toast("A new version is out"),
+  success: () => toast.success("Saved", { duration: LASTING }),
+  error: () => toast.error("Could not save", { duration: LASTING }),
+  loading: () => toast.loading("Saving", { duration: LASTING }),
+  blank: () => toast("A new version is out", { duration: LASTING }),
 };
 type ToastProps = ComponentProps<typeof ToastProvider> & { type?: keyof typeof TOASTS };
 type ActionToastProps = Partial<Parameters<typeof showActionToast>[0]>;
@@ -213,7 +212,8 @@ export const overlays: Sheet[] = [
     name: "SpeedDial",
     skipped: { open: REASON.open, defaultOpen: REASON.open, isFixed: "화면 구석에 붙이면 칸을 벗어난다" },
     opens: { by: "click", isInside: true },
-    draw: (props) => <SpeedDial isFixed={false} aria-label="Create" icon={PLUS} actions={[{ label: "Document", icon: <Icon name="file-text" />, onSelect: idle }, { label: "Photo", icon: <Icon name="image" />, disabled: true, onSelect: idle }]} {...props} />,
+    // 칸 안에서 위로 펼쳐지고 이름은 왼쪽에 뜬다. 자리를 비워 두지 않으면 스크롤되는 장의 가장자리에서 잘린다.
+    draw: (props) => <div style={{ padding: "130px 0 0 100px" }}><SpeedDial isFixed={false} aria-label="Create" icon={PLUS} actions={[{ label: "Document", icon: <Icon name="file-text" />, onSelect: idle }, { label: "Photo", icon: <Icon name="image" />, disabled: true, onSelect: idle }]} {...props} /></div>,
   }),
   sheet<ToastProps>({
     name: "ToastProvider",

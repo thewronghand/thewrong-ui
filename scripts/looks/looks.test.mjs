@@ -5,7 +5,7 @@ import { build } from "vite";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { launchBrowser } from "../qa/browser.mjs";
-import { captureOpen, launchCamera, openUnits, splitSheets, UNITS } from "./capture.mjs";
+import { captureOpen, launchCamera, openUnits, readThemes, splitSheets, UNITS } from "./capture.mjs";
 import { compareSites, pairUnits } from "./compare.mjs";
 import { copy, isAlike, isSame, isSlight, readPng, trim, writePng } from "./pixels.mjs";
 import { describeLooks, hasNews, writeReport, writeSummary } from "./report.mjs";
@@ -259,6 +259,15 @@ describe("소개 사이트 비교", () => {
     // 메뉴의 안쪽 여백은 rpg에서만 고쳤고, 닫힌 메뉴는 그대로다.
     expect(await readStates(sites.after)).toEqual(["상태별 열린 모양 menu--default rpg"]);
     expect(await readStates(sites.stated)).toEqual(["모든 상태 ModalActions default", "모든 상태 ModalActions rpg"]);
+  });
+
+  it("잠깐만 보이는 것을 열어도 마지막 테마까지 열린 채로 찍는다", { timeout: 120000 }, async () => {
+    // 같은 모양을 처음과 맨 뒤에 찍어, 그사이 스무 번 넘게 모양을 바꿔도 닫히지 않는지 본다.
+    const look = { theme: "default", mode: "light" };
+    const themes = await readThemes(browser, sites.before);
+    const looks = [look, ...themes.flatMap((theme) => ["light", "dark"].map((mode) => ({ theme, mode }))), look];
+    const shoot = async ([name, tab]) => [name, (await captureOpen(browser, sites.before, looks, name, tab)).shots];
+    for (const [name, shots] of await Promise.all([["copyable-text--iconOnly", "forms"], ["toast-provider--default", "overlays"]].map(shoot))) expect(shots.at(-1).equals(shots[0]), name).toBe(true);
   });
 
   it("All states가 없던 때의 사이트와는 비교하지 않는다고 알린다", { timeout: 90000 }, async () => {

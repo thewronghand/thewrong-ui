@@ -17,7 +17,7 @@ import { UnstyledButton } from "@thewrong/ui/unstyled-button";
 import type { ComponentProps } from "react";
 
 import { OFF_ON, sheet, type Definition, type Sheet } from "./define";
-import { idle, OPTIONS, PAIR, PLUS, REASON } from "./parts";
+import { idle, LASTING, OPTIONS, PAIR, PLUS, REASON } from "./parts";
 
 const VARIANTS = ["primary", "secondary", "tertiary", "danger"] as const;
 const SIZES = ["medium", "mini", "small", "large"] as const;
@@ -85,13 +85,14 @@ export const buttons: Sheet[] = [
     name: "CopyableText",
     looks: { iconOnly: OFF_ON },
     opens: { by: "click", isInside: true },
-    draw: (props) => <CopyableText value="ORD-1204" {...props} />,
+    draw: (props) => <CopyableText value="ORD-1204" feedbackDurationMs={LASTING} {...props} />,
   }),
   checkbox("Checkbox.Circle", Checkbox.Circle),
   checkbox("Checkbox.Line", Checkbox.Line),
   checkbox("Checkbox.LineTransparent", Checkbox.LineTransparent),
   sheet<ComponentProps<typeof CheckboxGroup>>({
     name: "CheckboxGroup",
+    isTopAligned: true,
     states: { ...PICKED, disabled: OFF_ON, hasError: OFF_ON },
     alone: {
       orientation: ["vertical", "horizontal"],
@@ -110,6 +111,7 @@ export const buttons: Sheet[] = [
   }),
   sheet<ComponentProps<typeof Radio.Group>>({
     name: "Radio.Group",
+    isTopAligned: true,
     looks: { equalizeLabelWidth: OFF_ON },
     draw: (props, id) => (
       <Radio.Group aria-label="Sort by" {...props}>
@@ -155,6 +157,7 @@ export const buttons: Sheet[] = [
   }),
   sheet<ComponentProps<typeof TransferList>>({
     name: "TransferList",
+    isTopAligned: true,
     states: { "~chosen": { some: { value: ["mug"] }, none: { value: [] }, all: { value: OPTIONS.map(({ value }) => value) } }, disabled: OFF_ON },
     alone: { searchable: OFF_ON },
     width: 400,

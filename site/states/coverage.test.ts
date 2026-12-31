@@ -91,6 +91,29 @@ describe("조합", () => {
     expect(row?.cells.map(({ caption, section }) => [caption, section])).toEqual([["default", "toggle--default"], ["one item", "toggle--pick=one-item"], ["disabled", "toggle--disabled"], ["one item · disabled", "toggle--pick=one-item--disabled"]]);
   });
 
+  it("첫 모양은 상위 분류, 나머지는 하위 분류로 줄에 한 번만 적고, 칸에는 상태만 적는다", () => {
+    const button = sheet<{ color?: "primary" | "danger"; look?: "filled" | "link"; loading?: boolean; size?: "small" | "large" }>({
+      name: "Button",
+      states: { loading: [false, true] },
+      looks: { color: ["primary", "danger"], look: ["filled", "link"] },
+      alone: { size: ["small", "large"] },
+      draw,
+    });
+    const chips = [["default"], ["loading"]];
+    expect(expandSheet(button).map(({ group, label, isStart, cells }) => [group, label, isStart, cells.map((cell) => cell.chips)])).toEqual([
+      ["primary", "filled", true, chips],
+      [undefined, "link", false, chips],
+      ["danger", "filled", true, chips],
+      [undefined, "link", false, chips],
+      ["size", undefined, true, [["large"]]],
+    ]);
+  });
+
+  it("칸이 많거나 넓으면 줄을 나누고 이름은 첫 줄에만 적는다", () => {
+    const wide = { ...full, width: 500, states: { "~pick": { a: {}, b: {}, c: {} } }, looks: { size: ["small", "large"] }, alone: {} };
+    expect(expandSheet(wide).map(({ label, cells }) => [label, cells.length])).toEqual([["small", 2], [undefined, 1], ["large", 2], [undefined, 1]]);
+  });
+
   it("alone 축은 정한 칸만 연다", () => {
     const cells = expandSheet({ ...full, opens: { by: "click", axes: ["size"] } }).flatMap((row) => row.cells);
     expect(cells.filter(({ isOpenable }) => isOpenable).map(({ section }) => section)).toEqual(["toggle--default", "toggle--size=large"]);

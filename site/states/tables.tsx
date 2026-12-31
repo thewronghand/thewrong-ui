@@ -46,6 +46,7 @@ const PRESET = { columns: COLUMNS, columnOrder: ["name", "left"], hiddenColumns:
 export const tables: Sheet[] = [
   sheet<ComponentProps<typeof Table<Stock>>>({
     name: "Table",
+    isTopAligned: true,
     states: { "~rows": PICKED_ROWS, isFetching: OFF_ON },
     looks: { variant: VARIANTS },
     alone: {
@@ -60,6 +61,7 @@ export const tables: Sheet[] = [
   }),
   sheet<ComponentProps<typeof MiniTable<Stock>>>({
     name: "MiniTable",
+    isTopAligned: true,
     states: { "~rows": PLAIN_ROWS, isFetching: OFF_ON },
     looks: { variant: VARIANTS },
     alone: { size: SIZES, ...LOADING, fillEmptyRows: ON_OFF, "~click": TABLE_ALONE["~click"], "~footer": { none: {}, footer: { footerSlot: "Total 15" } } },
@@ -68,6 +70,7 @@ export const tables: Sheet[] = [
   }),
   sheet<ComponentProps<typeof PaginatedTable<Stock>>>({
     name: "PaginatedTable",
+    isTopAligned: true,
     states: { "~rows": PICKED_ROWS, isFetching: OFF_ON },
     alone: { ...TABLE_ALONE, variant: VARIANTS, showTotalCount: ON_OFF, enablePageJump: ON_OFF, fillEmptyRows: ON_OFF, showHeaderFilters: OFF_ON },
     skipped: { ...TABLE_SKIPS, ...PAGE_SKIPS, virtualized: VIRTUALIZED },
@@ -76,6 +79,7 @@ export const tables: Sheet[] = [
   }),
   sheet<ComponentProps<typeof PaginatedMiniTable<Stock>>>({
     name: "PaginatedMiniTable",
+    isTopAligned: true,
     states: { "~rows": PLAIN_ROWS, isFetching: OFF_ON },
     alone: { variant: VARIANTS, size: SIZES, ...LOADING, showTotalCount: OFF_ON, enablePageJump: OFF_ON, fillEmptyRows: ON_OFF },
     skipped: PAGE_SKIPS,
@@ -84,14 +88,16 @@ export const tables: Sheet[] = [
   }),
   sheet<ComponentProps<typeof InfiniteTable<Stock>>>({
     name: "InfiniteTable",
+    isTopAligned: true,
     states: { "~rows": PICKED_ROWS, isFetching: OFF_ON },
-    alone: { ...TABLE_ALONE, variant: VARIANTS, isFetchingNextPage: OFF_ON, fillEmptyRows: ON_OFF, showHeaderFilters: OFF_ON },
+    alone: { ...TABLE_ALONE, variant: VARIANTS, isFetchingNextPage: OFF_ON, "~more": { plain: {}, "load more failed": ERROR }, fillEmptyRows: ON_OFF, showHeaderFilters: OFF_ON },
     skipped: { ...TABLE_SKIPS, hasNextPage: "더 부를지만 정한다", virtualized: VIRTUALIZED },
     width: 270,
-    draw: (props) => <InfiniteTable<Stock> {...base} height={190} hasNextPage={Boolean(props.isFetchingNextPage)} isFetchingNextPage={false} onLoadMore={idle} {...props} />,
+    draw: (props) => <InfiniteTable<Stock> {...base} height={190} hasNextPage={Boolean(props.isFetchingNextPage ?? props.errorMessage)} isFetchingNextPage={false} onLoadMore={idle} {...props} />,
   }),
   sheet<ComponentProps<typeof MergedTable<Stock>>>({
     name: "MergedTable",
+    isTopAligned: true,
     states: { "~rows": PICKED_ROWS, isFetching: OFF_ON },
     alone: { variant: VARIANTS, size: SIZES, ...LOADING, "~click": TABLE_ALONE["~click"] },
     skipped: { stickyHeader: TABLE_SKIPS.stickyHeader },
@@ -100,6 +106,7 @@ export const tables: Sheet[] = [
   }),
   sheet<ComponentProps<typeof AccordionTable<Stock>>>({
     name: "AccordionTable",
+    isTopAligned: true,
     states: { "~rows": PICKED_ROWS, "~expanded": { closed: {}, expanded: { expandable: { renderRow: (row) => `${row.left} left on the shelf`, expandedIds: new Set(["Bag"]), onToggle: idle, getRowId: (row) => row.name } } } },
     alone: { ...TABLE_ALONE, variant: VARIANTS, showTotalCount: ON_OFF, enablePageJump: ON_OFF, fillEmptyRows: ON_OFF },
     skipped: { ...TABLE_SKIPS, ...PAGE_SKIPS, isFetching: "타입만 받고 그리지 않는다. 바깥 요소까지 넘어가 React가 경고한다" },
@@ -126,6 +133,7 @@ export const tables: Sheet[] = [
   }),
   sheet<ComponentProps<typeof ColumnSettingsTable<Stock>>>({
     name: "ColumnSettingsTable",
+    isTopAligned: true,
     width: 460,
     draw: () => <ColumnSettingsTable<Stock> {...PRESET} num="1" onOrderChange={idle} onHiddenChange={idle} onSetColumnWidth={idle} onSave={idle} onReset={idle} />,
   }),

@@ -20,8 +20,6 @@ const GAP = 96;
 const SHEET_WIDTH = 2400;
 /** 브라우저가 한 장으로 찍을 수 있는 높이(그림의 픽셀). */
 const MAX_SHEET_HEIGHT = 16384;
-/** 모든 상태의 장 하나의 폭(px). 둘씩 나란히 들어간다. */
-const STATES_WIDTH = (SHEET_WIDTH - MARGIN * 2 - GAP) / 2;
 /** 여는 것을 찍는 화면의 크기(px). */
 const OPEN_VIEWPORT = { width: 800, height: 640 };
 export const UNITS = ".board > [data-cell], .wall > *";
@@ -55,10 +53,11 @@ const HOME_LAYOUT = `
 const STATES_LAYOUT = `
   html { scrollbar-gutter: auto !important; }
   header, main > * > :not(.states-tabs), .states-tabs > * > [role="tablist"] { display: none !important; }
-  .states { width: ${STATES_WIDTH}px; }
   /* 모양을 바꾸면 색이 서서히 바뀐다. 다 끝난 뒤에 찍어도 물려받은 색은 그때부터 또 바뀌기 시작해 찍을 때마다 조금씩 다르다. */
   *, ::before, ::after { transition: none !important; }
-  .states > section { border: 0 !important; padding: 0 !important; width: 100%; }
+  /* 화면보다 넓은 장도 밀지 않고 다 보이게, 저마다 내용만큼의 폭을 준다. */
+  .states > section { border: 0 !important; padding: 0 !important; width: max-content; }
+  .states > section > div { overflow: visible !important; }
 `;
 /** 찍을 것을 치워 두는 자리. 크기가 그대로라 다시 재거나 그리지 않는다. */
 const AWAY = "-99999px";
@@ -355,6 +354,8 @@ const fromStates = (tab) => ({
 });
 
 const OPEN_LAYOUT = `
+  /* 나타나는 움직임을 도중에 끝내면, 다 끝난 뒤에도 투명도가 끝나기 전 그대로 찍히는 일이 있다. */
+  *, ::before, ::after { animation-duration: 0s !important; animation-delay: 0s !important; }
   [data-cell-hidden] main { opacity: 0; }
   [data-looks-pinned] { inset: 40px auto auto 40px !important; transform: none !important; }
   [data-looks-pinned], [data-looks-pinned] * { pointer-events: none !important; }

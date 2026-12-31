@@ -4,6 +4,8 @@ import { useState, type ReactNode } from "react";
 
 /** 눌러도 상태가 바뀌지 않게 하는 빈 처리. */
 export const idle = () => {};
+/** 저절로 사라지는 것이 보이는 시간(ms). 사진 비교가 연 채로 모든 테마를 찍는 동안 남아 있어야 한다. */
+export const LASTING = 5000;
 
 export const PAIR = [{ value: "bag", label: "Bag" }, { value: "mug", label: "Mug" }];
 /** 고른 것, 비활성, 보통이 함께 보이는 목록. */
