@@ -5,6 +5,7 @@ import { Accordion } from "@/components/accordion";
 import { Alert } from "@/components/alert";
 import { Autocomplete } from "@/components/autocomplete";
 import { Badge } from "@/components/badge";
+import { BottomSheet } from "@/components/bottom-sheet";
 import { Button } from "@/components/button";
 import { ButtonGroup } from "@/components/button-group";
 import { Card } from "@/components/card";
@@ -14,6 +15,7 @@ import { Checkbox } from "@/components/checkbox";
 import { Chip } from "@/components/chip";
 import { DateInput } from "@/components/date-input";
 import { DateRangePicker } from "@/components/date-picker";
+import { Drawer } from "@/components/drawer";
 import { EditableText } from "@/components/editable-text";
 import { IconButton } from "@/components/icon-button";
 import { Input } from "@/components/input";
@@ -33,6 +35,7 @@ import { SideNav } from "@/components/side-nav";
 import { SegmentedControl } from "@/components/segmented-control";
 import { Slider } from "@/components/slider";
 import { SpeedDial } from "@/components/speed-dial";
+import { SplitPane } from "@/components/split-pane";
 import { Stat } from "@/components/stat";
 import { StatusDot } from "@/components/status-dot";
 import { StatusText } from "@/components/status-text";
@@ -42,6 +45,7 @@ import { TableCheckbox } from "@/components/table-checkbox";
 import { Tabs } from "@/components/tabs";
 import { Heading, Text } from "@/components/text";
 import { Timeline } from "@/components/timeline";
+import { Textarea } from "@/components/textarea";
 import { ThemeScope } from "@/components/theme-scope";
 import { toast, ToastProvider } from "@/components/toast";
 import { ToggleButton } from "@/components/toggle-button";
@@ -206,6 +210,22 @@ const Lists = () => (
   </main>
 );
 
+/** 내용이 긴 창(`?tall`)과 여러 스크롤 영역(`?long`). `theme-scroll.test.mjs`가 연다. */
+function Opener({ name, children }: { name: string; children: (overlay: { open: boolean; onOpenChange: (open: boolean) => void }) => ReactNode }) {
+  const [isOpen, setIsOpen] = useState(false);
+  return <><Button onClick={() => setIsOpen(true)}>{name}</Button>{children({ open: isOpen, onOpenChange: setIsOpen })}</>;
+}
+const tall = <><p>본문</p><Button>안쪽</Button><div style={{ height: 3000 }} /></>;
+const Scrolls = () => (
+  <main data-ready="" className="p-6">
+    {query.has("long") && <div style={{ width: 600 }}><Textarea aria-label="소개" defaultValue={"줄\n".repeat(60)} /><div style={{ height: 160 }}><SplitPane panel={<div style={{ height: 2000 }} />} defaultPanelSize={200}><div style={{ height: 2000 }} /></SplitPane></div></div>}
+    <Opener name="모달">{(overlay) => <Modal {...overlay} title="모달">{tall}</Modal>}</Opener>
+    <Opener name="드로어">{(overlay) => <Drawer {...overlay} title="드로어" widthPx={300}>{tall}</Drawer>}</Opener>
+    <Opener name="시트">{(overlay) => <BottomSheet {...overlay} title="시트">{tall}</BottomSheet>}</Opener>
+    <Popover trigger={<Button>팝오버</Button>} content={<div className="ui-scrollbar" style={{ height: 200, overflow: "auto" }}>{tall}</div>} />
+  </main>
+);
+
 /** 화면의 일부에만 켠 테마. `?scope`이면 이것만 그린다. */
 const Scoped = () => {
   const picked = <><SegmentedControl aria-label="보기" value="a" onValueChange={nothing} options={PAIR} /><Tabs aria-label="탭" defaultValue="a" items={PAIR.map((item) => ({ ...item, content: null }))} /></>;
@@ -309,4 +329,4 @@ function App() {
     </main>
   );
 }
-createRoot(document.getElementById("root")!).render(query.has("scope") ? <Scoped /> : query.has("own") ? <Own /> : query.has("inside") ? <Inside /> : query.has("lists") ? <Lists /> : query.has("twins") ? <Twins /> : query.has("kinds") ? <Kinds /> : query.has("more") ? <More /> : query.has("labels") ? <Labels /> : <App />);
+createRoot(document.getElementById("root")!).render(query.has("tall") || query.has("long") ? <Scrolls /> : query.has("scope") ? <Scoped /> : query.has("own") ? <Own /> : query.has("inside") ? <Inside /> : query.has("lists") ? <Lists /> : query.has("twins") ? <Twins /> : query.has("kinds") ? <Kinds /> : query.has("more") ? <More /> : query.has("labels") ? <Labels /> : <App />);

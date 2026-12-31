@@ -11,8 +11,8 @@ beforeAll(async () => {
 afterAll(() => fixture?.close());
 
 const ROWS = (count) => "<p style='height: 40px; margin: 0'>줄</p>".repeat(count);
-/** 두 테마의 막대는 모양만 다르고 스크롤한 자리를 재는 방식이 같다. */
-describe.each(["dither", "riso", "synth"])("%s", (theme) => {
+/** 테마마다 막대는 모양만 다르고 스크롤한 자리를 재는 방식이 같다. */
+describe.each(["dither", "riso", "synth", "akira"])("%s", (theme) => {
   /** 테마를 입힌 화면에 세로로 넘치는 상자 하나를 더한다. `rows`를 적으면 줄을 상자에 바로 넣는다. */
   async function withBox(run, { rows, query = "", ...options } = {}) {
     const page = await fixture.browser.newPage({ viewport: { width: 1200, height: 1100 }, ...options });
@@ -102,6 +102,20 @@ describe.each(["dither", "riso", "synth"])("%s", (theme) => {
       }, ui);
       expect(isFound, "넘치는 자리").toBe(true);
       await moves(page, "[data-long]");
+    }, { query: "tall=1" }));
+
+    it.each([["모달", "modal"], ["팝오버", "popover"]])("스크롤해 둔 %s 창을 닫는 동안 멈춘 막대가 풀리지 않는다", (name, ui) => withBox(async (page) => {
+      await page.getByRole("button", { name, exact: true }).click();
+      await page.waitForTimeout(1300);
+      await page.evaluate((one) => {
+        const panel = document.querySelector(`[data-ui="${one}"]`);
+        [panel, ...panel.querySelectorAll(".ui-scrollbar")].find((node) => node.matches(".ui-scrollbar") && node.scrollHeight > node.clientHeight + 900).setAttribute("data-long", "");
+      }, ui);
+      await moves(page, "[data-long]");
+      await page.addStyleTag({ content: `[data-ui="${ui}"][data-closing] { animation-duration: 5s !important; }` });
+      await page.keyboard.press("Escape");
+      await page.locator(`[data-ui="${ui}"][data-closing]`).waitFor();
+      for (let frame = 0; frame < 6; frame += 1) { expect(await lag(page, "[data-long]")).toBe(0); await page.waitForTimeout(16); }
     }, { query: "tall=1" }));
 
     it("여러 줄 입력칸과 `SplitPane`의 두 칸도 같고, 곁 칸의 폭은 그대로 매끄럽게 바뀐다", () => withBox(async (page) => {

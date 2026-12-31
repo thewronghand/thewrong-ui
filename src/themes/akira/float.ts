@@ -7,8 +7,8 @@ const PANELS = ui("menu", "select-panel", "popover", "picker-panel", "suggestion
 const DIALOGS = ui("modal", "command-palette");
 const TOASTS = ui("toast", "action-toast");
 const SCRIMS = ui("modal-backdrop", "drawer-backdrop", "bottom-sheet-backdrop", "command-palette-backdrop", "app-shell-backdrop", "lightbox-backdrop");
-/** 안의 스크롤 막대까지 움직이는 창. */
-const watching = (names: string[], ms: number) => `${ui(...names)}:not([data-closing]):theme { ${TRACE.alsoWatch(enter(ms))} }`;
+/** 안의 스크롤 막대까지 움직이는 창. 닫는 동안에도 재야 멈춰 있던 막대가 풀리지 않는다. */
+const watching = (selector: string, animation: string) => `${selector}:theme { ${TRACE.alsoWatch(animation)} }`;
 
 export const FLOAT = `
 ${SCRIMS}:theme { image-rendering: pixelated; background: ${image("veil", "ground")} 0 0 / 96px 96px, color-mix(in srgb, ${GROUND} 55%, transparent); }`;
@@ -26,4 +26,9 @@ ${ui("drawer")}:theme { ${wiped("left")} animation: ${enter(520)}; }
 ${ui("bottom-sheet")}:theme { ${wiped("up")} animation: ${enter(520)}; }
 ${ui("tabs-panel")}:theme > * { ${wiped()} animation: ${enter(420)}; }`;
 /** 스크롤 막대를 그리는 브라우저에서만. */
-export const FLOAT_WATCH = [watching(["modal", "command-palette", "popover", "select-panel", "picker-panel"], 300), watching(["drawer", "bottom-sheet"], 520)].join("\n");
+export const FLOAT_WATCH = [
+  watching(ui("modal", "command-palette", "popover", "select-panel"), enter(300)),
+  watching(ui("drawer", "bottom-sheet"), enter(520)),
+  watching(`${ui("popover", "select-panel")}[data-closing]`, leave(150)),
+  watching(`${DIALOGS}[data-closing]`, leave(200)),
+].join("\n");
