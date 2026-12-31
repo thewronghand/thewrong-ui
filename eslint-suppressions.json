@@ -266,9 +266,6 @@
   "src/components/slider/Slider.tsx": {
     "local/no-nested-ternary": {
       "count": 1
-    },
-    "local/one-statement-per-line": {
-      "count": 1
     }
   },
   "src/components/status-text/StatusText.tsx": {
@@ -412,7 +409,7 @@
   },
   "src/lib/column-preset-storage.ts": {
     "local/no-silent-catch": {
-      "count": 3
+      "count": 4
     }
   },
   "src/locale/en.ts": {
@@ -480,7 +477,7 @@
   },
   "src/themes/jelly/motion.ts": {
     "local/one-statement-per-line": {
-      "count": 4
+      "count": 5
     }
   },
   "src/themes/paper.ts": {

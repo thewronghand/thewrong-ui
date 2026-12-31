@@ -28,8 +28,14 @@ const RULES = [
   {
     name: "to-themes",
     comment: "공용 코드가 완성된 테마를 가져옵니다. 테마를 쓰지 않는 앱에도 테마가 딸려 갑니다. 토큰이나 이름표의 상태로 알리고, 모양은 테마가 정하게 하세요.",
-    from: { path: "^src/(components|hooks|lib|locale|theme)/", pathNot: DEMO },
+    from: { path: "^src/", pathNot: [DEMO, "^src/themes/"] },
     to: { path: "^src/themes/" },
+  },
+  {
+    name: "out-of-src",
+    comment: "배포되는 코드가 src 밖의 파일을 가져옵니다. 소개 사이트나 도구가 패키지에 딸려 갑니다. 함께 쓰는 것을 src로 옮기세요.",
+    from: { path: "^src/", pathNot: DEMO },
+    to: { path: "^(?!src/)", pathNot: "node_modules/", couldNotResolve: false, dependencyTypesNot: ["core"] },
   },
   {
     name: "base-to-component",
@@ -46,9 +52,9 @@ const RULES = [
   {
     name: "into-internals",
     comment: "다른 컴포넌트의 내부 파일을 바로 가져옵니다. 그쪽을 고치면 이쪽이 깨집니다. 그 컴포넌트의 index.ts에서 가져오거나, 함께 쓰는 것이면 _shared로 옮기세요.",
-    // _shared는 위의 규칙이 본다.
-    from: { path: "^src/components/([^/]+)/", pathNot: [DEMO, "^src/components/_shared/"] },
-    to: { path: "^src/components/[^/]+/", pathNot: ["^src/components/($1|_shared)/", String.raw`^src/components/[^/]+/index\.ts$`] },
+    // 바탕이 되는 폴더와 _shared는 위의 두 규칙이 본다. $1은 제 폴더다.
+    from: { path: "^src/(components/[^/]+|[^/]+)", pathNot: [DEMO, "^src/(hooks|lib|locale|theme|components/_shared)/"] },
+    to: { path: "^src/components/[^/]+/", pathNot: ["^src/$1/", "^src/components/_shared/", String.raw`^src/components/[^/]+/index\.ts$`] },
   },
 ];
 
@@ -85,7 +91,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
   const results = compare(found, JSON.parse(readFileSync(join(ROOT, BASELINE), "utf8")));
   const print = (title, lines) => { if (lines.length > 0) console.error([`\n✗ ${title}`, ...lines.map((line) => `  ${line}`)].join("\n")); };
 
-  print("찾지 못한 파일을 가져옵니다.", unresolved);
+  print("찾지 못한 파일을 가져옵니다. 의존을 따라갈 수 없어 규칙을 어겨도 드러나지 않습니다. 경로의 오타나 tsconfig.json의 paths를 고치세요.", unresolved);
   for (const { name, comment, added, gone } of results) {
     print(`[${name}] ${comment}`, added);
     print(`[${name}] 이제 없는 것입니다. ${BASELINE}에서 지우세요.`, gone);

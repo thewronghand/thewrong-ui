@@ -53,6 +53,22 @@ it("바탕이 되는 폴더와 _shared가 위를 가져오면 잡는다", async 
   });
 });
 
+it("새 폴더와 테마에서 컴포넌트의 내부 파일을 가져오거나, src 밖을 가져와도 잡는다", async () => {
+  const { found } = await check({
+    ...BUTTON,
+    "src/themes/a.ts": 'import { a } from "@/components/button/utils"; export const b = a;',
+    "src/new/a.ts": 'import { a } from "@/components/button/utils"; import { b } from "@/themes/a"; import { readFileSync } from "node:fs"; export const c = [a, b, readFileSync];',
+    "src/index.ts": 'export * from "./components/button";',
+    "site/route.ts": "export const r = 1;",
+    "src/lib/a.ts": 'import { r } from "../../site/route"; export const b = r;',
+  });
+  expect(found).toEqual({
+    "to-themes": ["src/new/a.ts -> src/themes/a.ts"],
+    "out-of-src": ["src/lib/a.ts -> site/route.ts"],
+    "into-internals": expect.arrayContaining(["src/new/a.ts -> src/components/button/utils.ts", "src/themes/a.ts -> src/components/button/utils.ts"]),
+  });
+});
+
 it("실행할 때 도는 고리는 잡고, 타입만 도는 고리는 넘긴다", async () => {
   const b = 'import { a } from "./a"; export const b = () => a;';
   const running = await check({ "src/lib/a.ts": 'import { b } from "./b"; export const a = () => b;', "src/lib/b.ts": b });
@@ -66,7 +82,7 @@ it("풀지 못한 별칭을 알린다", async () => {
 });
 
 it("새로 생긴 것과 이제 없는 것을 나눈다", () => {
-  const found = { cycle: [], "to-themes": [], "base-to-component": ["a -> b", "c -> d"], "shared-to-component": [], "into-internals": [] };
+  const found = { cycle: [], "to-themes": [], "out-of-src": [], "base-to-component": ["a -> b", "c -> d"], "shared-to-component": [], "into-internals": [] };
   const result = compare(found, { "base-to-component": ["a -> b", "e -> f"] }).find(({ name }) => name === "base-to-component");
   expect(result).toMatchObject({ added: ["c -> d"], gone: ["e -> f"] });
 });

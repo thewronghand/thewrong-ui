@@ -1,4 +1,3 @@
-import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { ESLint, RuleTester } from "eslint";
 import tseslint from "typescript-eslint";
@@ -62,33 +61,52 @@ run("no-silent-catch", {
   valid: [
     "try { a(); } catch (error) { throw new Error('b', { cause: error }); }",
     "try { a(); } catch { toast.error('실패'); }",
-    "try { a(); } catch (error) { return { error }; }",
+    "function f() { try { a(); } catch (error) { return { error }; } }",
+    "function f() { try { a(); } catch { return { ok: false }; } }",
+    "function f() { try { a(); } catch (error) { return error as Error; } }",
     "try { a(); } catch (error) { console.error(error); throw error; }",
+    "try { a(); } catch (error) { if (b) throw error; }",
+    "try { a(); } catch (error) { if (b) console.error(error); else report(error); }",
     "try { a(); } catch { /* 저장소가 막혀도 화면은 그린다. */ }",
-    "try { a(); } catch {\n // 저장소가 막혀도 화면은 그린다.\n return false; }",
+    "function f() { try { a(); } catch {\n // 저장소가 막혀도 화면은 그린다.\n return false; } }",
     "a().catch((error) => report(error));",
     "a().catch(report);",
-    "a().catch(() => { /* 취소한 것이다. */ });",
+    "a()\n .then(() => 1)\n .catch(() => { /* 취소한 것이다. */ });",
     "a().then(() => undefined);",
-  ].map((code) => (code.includes("return") ? `function f() { ${code} }` : code)),
+    "a().then(b, (error) => report(error));",
+  ],
   invalid: [
     "try { a(); } catch {}",
     "try { a(); } catch (error) { console.error(error); }",
+    "try { a(); } catch (error) { void error; }",
+    "try { a(); } catch (error) { if (b) console.error('c', error); else console.error(error); }",
+    "try { a(); } catch (error) { if (b) { console.error(error); } }",
     "function f() { try { a(); } catch { return false; } }",
     "function f() { try { a(); } catch { return []; } }",
+    "function f() { try { a(); } catch { return [] as string[]; } }",
+    "function f() { try { a(); } catch { return {} satisfies B; } }",
     "function f() { try { a(); } catch { return fallback; } }",
     "for (const b of c) { try { a(); } catch { continue; } }",
-    // 검사를 끄는 주석은 까닭이 아니다.
+    // 다른 규칙을 끄는 주석은 까닭이 아니다.
     "try { a(); } catch { /* eslint-disable-line no-empty */ }",
     "a().catch(() => {});",
     "a().catch(() => undefined);",
+    "a().catch(() => [] as string[]);",
     "a().catch((error) => console.log(error));",
     "a().catch(function () { return null; });",
+    "a().then(b, () => {});",
+    // 콜백 밖의 주석은 까닭이 아니다.
+    "a()\n // 저장한 뒤에 알린다\n .then(() => 1)\n .catch(() => {});",
+    "a(b /* 주소 */).catch(() => {});",
   ].map((code) => ({ code, errors: [{ messageId: "silent" }] })),
 });
 
+run("one-statement-per-line", {
+  valid: ["a();\nb();", "const f = () => { a(); };", "if (a) b();", "function f() { return 1; }", "switch (a) { case 1: b(); }"],
+  invalid: ["a(); b();", "const f = () => { a(); b(); };", "if (a) {\n b();\n} c();", "switch (a) { case 1: b(); break; }"].map((code) => ({ code, errors: [{ messageId: "crowded" }] })),
+});
+
 run("no-nested-ternary", { valid: ["a ? b : c;"], invalid: [{ code: "a ? b : c ? d : e;", errors: [{ message: /표\(`Record`\)/ }] }] });
-run("one-statement-per-line", { valid: ["a();\nb();"], invalid: [{ code: "a(); b();", errors: [{ message: /문장이 2개/ }] }] });
 run("no-non-null-assertion", { valid: ["a?.b;"], invalid: [{ code: "a!;", errors: [{ message: /우겼습니다/ }] }] });
 
 describe("저장소의 설정", () => {
@@ -104,12 +122,6 @@ describe("저장소의 설정", () => {
   it("스토리, 테스트, 예제에는 걸리지 않는다", async () => {
     for (const path of ["src/components/new/New.stories.tsx", "src/components/new/New.test.ts", "src/components/new/examples/basic.tsx"])
       expect((await lint(bad, path)).filter((id) => id.startsWith("local/")), path).toEqual([]);
-  });
-
-  it("적어 둔 파일이 모두 있다", () => {
-    const { complexity, lines } = JSON.parse(readFileSync(new URL("limits.json", import.meta.url), "utf8"));
-    const paths = [...Object.keys(complexity), ...Object.keys(lines)];
-    expect(paths.filter((path) => !existsSync(resolve(import.meta.dirname, "../..", path)))).toEqual([]);
   });
 });
 

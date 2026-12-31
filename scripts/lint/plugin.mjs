@@ -7,6 +7,8 @@
  * 전부터 있던 위반은 두 곳에 적혀 있다. 둘 다 줄이기만 한다.
  * - `limits.json`: 이미 복잡한 함수와 긴 파일의 지금 값. 더 커져도, 줄었는데 적힌 값을 낮추지 않아도 실패한다.
  * - `eslint-suppressions.json`: 나머지 규칙의 파일별 개수. 고친 뒤 `npm run lint -- --prune-suppressions`로 줄인다.
+ *
+ * ESLint가 알려 주지 않는 것(지운 파일의 기록, 이 규칙을 끄는 주석)은 `check-records.mjs`가 본다.
  */
 import { relative, sep } from "node:path";
 import { builtinRules } from "eslint/use-at-your-own-risk";
@@ -28,7 +30,7 @@ const functionComplexity = {
     type: "suggestion",
     schema: [{ type: "object", properties: { max: { type: "integer" }, known: { type: "object" } }, required: ["max", "known"], additionalProperties: false }],
     messages: {
-      tooComplex: "{{name}}의 복잡도가 한도보다 큽니다({{complexity}}, 한도 {{max}}). 갈래가 많으면 한 곳을 고칠 때 다른 갈래가 깨진 것을 알기 어렵습니다. 한 가지 일을 하는 함수나 훅, 작은 컴포넌트로 나누세요.",
+      tooComplex: "{{name}}의 복잡도가 한도보다 큽니다({{complexity}}, 한도 {{max}}). 갈래가 많으면 한 곳을 고칠 때 다른 갈래가 깨진 것을 알기 어렵습니다. `if`와 삼항뿐 아니라 `&&`, `??`, `?.`, 매개변수의 기본값도 갈래로 셉니다. 한 가지 일을 하는 함수나 훅, 작은 컴포넌트로 나누세요.",
       grew: `{{name}}의 복잡도가 늘었습니다({{known}} → {{complexity}}). 이미 복잡한 함수는 더 복잡하게 만들지 않습니다. 새로 더한 갈래를 함수나 훅으로 빼세요. ${LIMITS}의 값을 올리지 않습니다.`,
       shrank: `{{name}}의 복잡도가 줄었습니다({{known}} → {{complexity}}). 다시 늘지 않게 ${LIMITS}에 적힌 값을 낮추세요.`,
       gone: `${LIMITS}에 적힌 {{name}}({{known}}) 함수가 이 파일에 없거나, 복잡도가 한도({{max}}) 안으로 줄었습니다. 그 항목을 지우세요.`,
@@ -110,20 +112,26 @@ const noDoubleAssertion = {
 };
 
 const isLog = (node) => node?.type === "CallExpression" && node.callee.type === "MemberExpression" && node.callee.object.name === "console";
+const TYPE_ONLY = ["TSAsExpression", "TSTypeAssertion", "TSSatisfiesExpression", "TSNonNullExpression"];
 
-/** 오류를 쓰지 않는 고정된 값. `return false`, `return []`, `return fallback`. */
+/** 오류를 쓰지 않는 고정된 값. `return false`, `return [] as string[]`, `return fallback`. 내용이 든 객체는 실패를 알리는 값(`{ ok: false }`)일 수 있어 넘긴다. */
 function isFixedValue(node, errorName) {
   if (!node || node.type === "Literal") return true;
+  if (TYPE_ONLY.includes(node.type)) return isFixedValue(node.expression, errorName);
+  if (node.type === "UnaryExpression") return node.operator === "void" || isFixedValue(node.argument, errorName);
   if (node.type === "Identifier") return node.name !== errorName;
-  if (node.type === "UnaryExpression") return isFixedValue(node.argument, errorName);
   if (node.type === "TemplateLiteral") return node.expressions.length === 0;
   if (node.type === "ArrayExpression") return node.elements.length === 0;
   return node.type === "ObjectExpression" && node.properties.length === 0;
 }
 
+/** 오류를 버리거나 로그만 남기는 문장. 갈라지면 모든 갈래가 그래야 한다. */
 function isQuiet(statement, errorName) {
+  if (!statement) return true;
+  if (statement.type === "BlockStatement") return statement.body.every((inner) => isQuiet(inner, errorName));
+  if (statement.type === "IfStatement") return isQuiet(statement.consequent, errorName) && isQuiet(statement.alternate, errorName);
   if (statement.type === "ReturnStatement") return isFixedValue(statement.argument, errorName) || isLog(statement.argument);
-  if (statement.type === "ExpressionStatement") return isLog(statement.expression);
+  if (statement.type === "ExpressionStatement") return isLog(statement.expression) || isFixedValue(statement.expression);
   return ["EmptyStatement", "ContinueStatement", "BreakStatement"].includes(statement.type);
 }
 
@@ -136,23 +144,34 @@ const noSilentCatch = {
     },
   },
   create(context) {
-    const { sourceCode } = context;
-    const hasReason = (comments) => comments.some(({ value }) => !/^\s*(eslint|@ts-)/.test(value) && value.trim() !== "");
+    const hasReason = (node) => context.sourceCode.getCommentsInside(node).some(({ value }) => !/^\s*(eslint|@ts-)/.test(value) && value.trim() !== "");
+    const check = (node, param, body) => {
+      const name = param?.name;
+      const quiet = body.type === "BlockStatement" ? isQuiet(body, name) : isFixedValue(body, name) || isLog(body);
+      if (quiet && !hasReason(node)) context.report({ node, messageId: "silent" });
+    };
     return {
-      CatchClause(node) {
-        if (node.body.body.every((statement) => isQuiet(statement, node.param?.name)) && !hasReason(sourceCode.getCommentsInside(node)))
-          context.report({ node, messageId: "silent" });
-      },
-      "CallExpression[callee.property.name='catch'][arguments.length=1]"(node) {
-        const [handler] = node.arguments;
-        if (handler.type !== "ArrowFunctionExpression" && handler.type !== "FunctionExpression") return;
-        const { body, params } = handler;
-        const quiet = body.type === "BlockStatement"
-          ? body.body.every((statement) => isQuiet(statement, params[0]?.name))
-          : isFixedValue(body, params[0]?.name) || isLog(body);
-        if (quiet && !hasReason(sourceCode.getCommentsInside(node))) context.report({ node: handler, messageId: "silent" });
+      CatchClause: (node) => check(node, node.param, node.body),
+      "CallExpression[callee.type='MemberExpression']"({ callee, arguments: args }) {
+        const handler = callee.property.name === "catch" ? args[0] : callee.property.name === "then" ? args[1] : undefined;
+        if (handler?.type === "ArrowFunctionExpression" || handler?.type === "FunctionExpression") check(handler, handler.params[0], handler.body);
       },
     };
+  },
+};
+
+const oneStatementPerLine = {
+  meta: {
+    type: "suggestion",
+    schema: [],
+    messages: { crowded: "한 줄에 문장을 여러 개 적었습니다. 뒤의 문장을 놓치기 쉽습니다. 한 줄에 하나씩 적으세요." },
+  },
+  create(context) {
+    // ESLint의 max-statements-per-line은 `const f = () => { a(); };`도 두 문장으로 세어 쓰지 않는다.
+    const check = (statements) => statements.forEach((statement, index) => {
+      if (index > 0 && statements[index - 1].loc.end.line === statement.loc.start.line) context.report({ node: statement, messageId: "crowded" });
+    });
+    return { Program: ({ body }) => check(body), BlockStatement: ({ body }) => check(body), SwitchCase: ({ consequent }) => check(consequent) };
   },
 };
 
@@ -165,9 +184,7 @@ export default {
     "no-nested-ternary": reword(builtinRules.get("no-nested-ternary"), {
       noNestedTernary: "삼항 연산자를 겹쳐 썼습니다. 어느 조건이 어느 값과 짝인지 눈으로 좇아야 합니다. 이름을 이름으로 바꾸는 것이면 표(`Record`)로, 조건이 섞였으면 일찍 반환하는 함수로, JSX 안이면 변수나 작은 컴포넌트로 빼세요.",
     }),
-    "one-statement-per-line": reword(builtinRules.get("max-statements-per-line"), {
-      exceed: "한 줄에 문장이 {{numberOfStatementsOnThisLine}}개 있습니다. 뒤의 문장을 놓치기 쉽습니다. 한 줄에 하나씩 적으세요.",
-    }),
+    "one-statement-per-line": oneStatementPerLine,
     "no-non-null-assertion": reword(tseslint.plugin.rules["no-non-null-assertion"], {
       noNonNull: "`!`로 값이 있다고 우겼습니다. 없을 때 엉뚱한 곳에서 오류가 납니다. 없을 때를 먼저 처리하거나 `?.`, `??`를 쓰세요. 늘 있는 값이면 타입이 그것을 알게 하세요.",
     }),
