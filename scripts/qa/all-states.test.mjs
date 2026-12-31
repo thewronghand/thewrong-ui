@@ -162,6 +162,8 @@ describe("All states", () => {
     await page.goto(`${server.resolvedUrls.local[0]}#states--mini-table`);
     const cell = page.locator('[data-state="mini-table--isFetching"]');
     await cell.waitFor({ timeout: 60000 });
+    // 가림막은 누르는 것을 받지 않아 `elementFromPoint`로는 보이지 않는다. 받게 해 놓고 찾는다.
+    await page.addStyleTag({ content: '[data-state="mini-table--isFetching"] * { pointer-events: auto !important; }' });
     const isHeaderOnTop = await cell.evaluate((element) => {
       const { top, left, width } = element.getBoundingClientRect();
       scrollBy({ top, behavior: "instant" });
