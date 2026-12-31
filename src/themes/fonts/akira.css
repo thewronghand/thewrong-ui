@@ -1,0 +1,4 @@
+/* 제목과 버튼의 영문과 숫자는 폭을 넓힌 Archivo, 그 옆의 한글은 폭을 맞춘 Akira Wide, 본문과 드문 한글은 Pretendard. 보이는 글자가 든 조각만 받는다. 필요한 패키지: @fontsource-variable/archivo, pretendard */
+@import "./akira/index.css";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";

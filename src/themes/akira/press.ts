@@ -1,0 +1,104 @@
+import { FAINT, flat, glow, GROUND, image, INK, layers, ON, OUT, passing, ROW, shine, SHINE_EASE, solid, stripes, t, TAIL, ui, type Layer } from "./parts";
+
+/** 누르는 것. 누른 자리에서 꼬리빛이 양쪽으로 갈라져 나가고, 올리면 바닥에 얕은 꼬리빛이 커서를 따라온다. */
+
+const SOFT = ':is([data-variant="secondary"], [data-variant="tertiary"])';
+const BUTTONS = ui("button", "icon-button");
+const HOLLOW = `:is(${BUTTONS}[data-appearance="outlined"], ${BUTTONS}[data-appearance="filled"]${SOFT}, ${ui("toggle-button", "speed-dial-action", "picker-navigation")})`;
+const FULL = `:is(${BUTTONS}[data-appearance="filled"][data-variant="primary"], ${ui("speed-dial-trigger")}, ${ui("toggle-button")}[data-pressed])`;
+const DANGER = `${BUTTONS}[data-appearance="filled"][data-variant="danger"]`;
+const WARNED = `${BUTTONS}[data-appearance="outlined"][data-variant="danger"]`;
+const PRESSABLE = `:is(${HOLLOW}, ${FULL})`;
+const CLEAR = `${BUTTONS}[data-appearance="transparent"]`;
+const CHIP = `${ui("chip")}[data-selectable]`;
+const CRUMB = `${ui("breadcrumbs-item")}:not([data-current])`;
+const SMALL = `:is(${ui("button", "icon-button", "toggle-button")}:is([data-size="small"], [data-size="mini"]), ${ui("chip", "picker-navigation", "segmented-control-option")})`;
+export const ROWS = ui("menu-item", "select-option", "suggestion-option", "command-palette-item", "side-nav-item", "tree-view-item", "search-box-option");
+export const PICKED = ":is([data-active], [data-current], [data-selected])";
+/** 커서나 키보드로 짚는 줄. 셀렉트와 자동완성은 컴포넌트가 `active`로 알린다. */
+const TOUCHED = `${ui("menu-item", "side-nav-item", "tree-view-item", "search-box-option")}${ON}:is(:hover, :focus-visible)`;
+
+const N = "var(--akira-n)";
+const PLACE = `(var(--press-x, 50%) - ${TAIL} / 2)`;
+const [RIGHTWARD, LEFTWARD] = [`calc(${N} * (100% + ${TAIL}) + (1 - ${N}) * ${PLACE}) 0`, `calc((1 - ${N}) * ${PLACE} - ${N} * ${TAIL}) 0`];
+/** n이 1이면 꼬리빛이 모두 밖에 있다. 글자와 면을 같은 그림으로 잘라 어긋나지 않는다. */
+function pressed(light: "ink" | "ground", rest: "ink" | "ground") {
+  const tails = (color: "ink" | "ground", clip?: "text"): Layer[] =>
+    [["back", RIGHTWARD], ["tail", LEFTWARD]].map(([name = "", position = ""]) => ({ image: image(name, color), size: `${TAIL} ${ROW}`, position, repeat: "repeat-y", clip }));
+  return `--track-pointer: 1; --akira-n: 1; --akira-h: 0; -webkit-text-fill-color: transparent; color: ${light === "ink" ? INK : GROUND}; background-color: ${rest === "ink" ? INK : GROUND};
+  ${layers([...tails(rest, "text"), { image: flat(light === "ink" ? INK : GROUND), size: "100% 100%", position: "0 0", clip: "text" }, ...tails(light), ...glow(light)])} transition: ${SHINE_EASE};`;
+}
+/** 왼쪽에서 차오르며, 지나간 곳만 글자가 뒤집힌다. */
+export function filled(under: Layer[] = [], ground = GROUND) {
+  const [head, body] = [`${passing(N, TAIL)} 0`, (color: string) => solid(N, TAIL, color)];
+  const face = { size: "100% 100%", position: "0 0" };
+  return `--akira-n: 0; -webkit-text-fill-color: transparent; background-color: ${ground};
+  ${layers([
+    { image: image("tail", "ground"), size: `${TAIL} ${ROW}`, position: head, repeat: "repeat-y", clip: "text" },
+    { ...face, image: body(GROUND), clip: "text" },
+    { ...face, image: flat(INK), clip: "text" },
+    ...under,
+    { image: image("tail"), size: `${TAIL} ${ROW}`, position: head, repeat: "repeat-y" },
+    { ...face, image: body(INK) },
+  ])}`;
+}
+
+export const PRESS = `
+${HOLLOW}${ON}:theme { ${pressed("ink", "ground")} }
+${FULL}${ON}:theme { ${pressed("ground", "ink")} }
+@media (hover: hover) { :is(${PRESSABLE}, ${DANGER}, ${CHIP})${ON}:hover:theme { --akira-h: 1; } }
+/* 작은 것에서는 글자에 닿지 않게 더 낮게 깔린다. */
+${SMALL}:theme { --akira-sink: 4px; }
+${PRESSABLE}${ON}:active:theme { translate: 0 1px; }
+
+${CLEAR}${ON}:theme { border-color: transparent; background: none; color: ${INK}; text-decoration: underline 2px; text-underline-offset: 5px; }
+${CLEAR}[data-variant="secondary"]${ON}:theme { text-decoration-thickness: 1px; }
+${CLEAR}[data-variant="tertiary"]${ON}:theme { text-decoration-style: dotted; }
+${CLEAR}[data-variant="danger"]${ON}:theme { text-decoration-style: wavy; text-decoration-thickness: 1.5px; }
+${CLEAR}${ON}:is(:hover, :active):theme { background: ${INK}; color: ${GROUND}; text-decoration: none; }
+${CLEAR}${ON}:active:theme { translate: 0 1px; }
+${CRUMB}:theme { text-decoration: underline 1px; text-underline-offset: 4px; }
+@media (hover: hover) {
+  ${CRUMB}:hover:theme { background: ${INK}; color: ${GROUND}; }
+  ${ui("info-tooltip")}:hover:theme { --color-fg-on-primary: ${INK}; background: ${GROUND}; box-shadow: 0 0 0 2px ${INK}; }
+  ${ui("accordion-trigger")}${ON}:hover:theme { text-decoration: underline 2px; text-underline-offset: 4px; }
+}
+
+/* 위험한 버튼은 양 끝에 빗금을 찬다. 누르면 빗금이 흐른다. */
+${DANGER}${ON}:theme { --track-pointer: 1; --akira-h: 0; image-rendering: pixelated; transition: ${SHINE_EASE}; padding-inline: 30px; color: ${GROUND};
+  background: ${shine("ground")}, linear-gradient(90deg, transparent 16px, ${INK} 0 calc(100% - 16px), transparent 0) border-box, ${stripes()} var(--akira-belt) 0 / calc(100% + 60px) 100% border-box; }
+${ui("icon-button")}[data-appearance="filled"][data-variant="danger"]${ON}:theme { padding-inline: 0; background: ${shine("ground")}, ${flat(INK)} center / 62% 62% no-repeat, ${stripes()} border-box; }
+${DANGER}${ON}:active:theme { box-shadow: inset 0 0 0 2px ${INK}, inset 0 0 0 4px ${GROUND}; }
+${WARNED}${ON}:theme { position: relative; border-color: transparent; }
+${WARNED}${ON}:theme::after { content: ""; position: absolute; inset: -2px; padding: 4px; border-radius: inherit; pointer-events: none; background: ${stripes(4)}; mask: ${flat("#000")} content-box exclude, ${flat("#000")}; }
+
+${CHIP}${ON}:theme { ${filled(glow("ink"))} --track-pointer: 1; --akira-h: 0; }
+${CHIP}[data-selected]${ON}:theme { ${filled(glow("ground"))} --akira-n: 1; color: ${GROUND}; }
+
+/* 짚은 줄은 바로 차고, 떠난 줄은 왼쪽으로 빨려 나간다. */
+${ROWS}${ON}:theme { ${filled([], "transparent")} color: ${INK}; }
+:is(${ROWS}${ON}${PICKED}, ${TOUCHED}):theme { --akira-n: 1; color: ${GROUND}; }
+:is(${ROWS}${ON}${PICKED}, ${TOUCHED}):theme * { color: inherit; }
+
+/* 잉크로 찬 것의 초점은 바깥에 한 겹을 두르고, 이어 붙은 줄은 안쪽에 바탕색으로 두른다. */
+:is(${CHIP}:has(> button:first-child:focus-visible), ${ui("toggle-button")}[data-pressed]:focus-visible, ${ui("card")}:has(${ui("card-title")} :focus-visible)):theme { outline: 2px solid ${INK}; outline-offset: 2px; }
+${ui("card")}[data-selected]:has(${ui("card-title")} :focus-visible):theme { outline-offset: 5px; }
+:is(${CHIP} > button:first-child, ${ui("toggle-button")}[data-pressed]):focus-visible:theme, ${ui("card-title")}:theme :focus-visible::after { --tw-ring-shadow: 0 0 #0000; }
+:is(:focus-visible > ${ui("tree-view-item")}[data-selected], ${ui("side-nav-item")}:focus-visible, ${ui("tabs-tab")}[data-selected]:focus-visible, ${ui("pagination-button")}[data-current]:focus-visible):theme { --tw-ring-shadow: 0 0 #0000; outline: 2px solid ${GROUND}; outline-offset: -5px; }
+
+/* 글자를 투명하게 두고 배경으로 그리는 것 안에서, 제 바탕이 있는 것은 제 글자색으로 그린다. */
+:is(${PRESSABLE}, ${CHIP}, ${ROWS}):theme ${ui("kbd-key", "badge", "avatar")} { -webkit-text-fill-color: currentColor; }
+:is(${PRESSABLE}, ${ROWS})${ON}:theme ${ui("kbd-key")} { background: ${GROUND}; color: ${INK}; border-color: ${INK}; }
+${ROWS}${PICKED}:theme ${ui("avatar")} { background: ${GROUND}; color: ${INK}; }
+:is(${PRESSABLE}, ${CLEAR}, ${DANGER}):is([data-pending], [data-loading]):theme { color: ${FAINT}; }`;
+
+export const PRESS_MOTION = `
+${CHIP}${ON}:theme { transition: --akira-n ${t(320)} ${OUT}, ${SHINE_EASE}; }
+${CHIP}[data-selected]${ON}:theme { transition: --akira-n ${t(420)} ${OUT}, ${SHINE_EASE}; }
+${ROWS}${ON}:theme { transition: --akira-n ${t(300)} ${OUT}; }
+:is(${ROWS}${ON}${PICKED}, ${TOUCHED}):theme { transition: --akira-n 0s; }
+${["a", "b"].map((turn) => `${PRESSABLE}${ON}[data-press="${turn}"]:theme { animation: akira-press-${turn} ${t(620)} cubic-bezier(.25, .6, .4, 1); }
+${DANGER}${ON}[data-press="${turn}"]:theme { animation: akira-belt-${turn} ${t(620)} ${OUT}; }`).join("\n")}`;
+
+/** 같은 버튼을 이어 눌러도 다시 돌게 이름을 둘씩 둔다. 띠는 빗금 네 줄만큼 흘러 처음과 이어진다. */
+export const PRESS_KEYFRAMES = ["a", "b"].map((turn) => `@keyframes akira-press-${turn} { from { --akira-n: 0; } to { --akira-n: 1; } } @keyframes akira-belt-${turn} { to { --akira-belt: 56.568px; } }`).join("\n");

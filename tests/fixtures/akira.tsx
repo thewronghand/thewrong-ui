@@ -1,0 +1,161 @@
+import { useState, type ReactNode } from "react";
+import { createRoot } from "react-dom/client";
+
+import { Alert } from "@/components/alert";
+import { Badge } from "@/components/badge";
+import { Button } from "@/components/button";
+import { ButtonGroup } from "@/components/button-group";
+import { Card } from "@/components/card";
+import { ChatMessage, ChatMessageList } from "@/components/chat";
+import { Checkbox } from "@/components/checkbox";
+import { Chip } from "@/components/chip";
+import { DateInput } from "@/components/date-input";
+import { DateRangePicker } from "@/components/date-picker";
+import { IconButton } from "@/components/icon-button";
+import { Input } from "@/components/input";
+import { List, ListItem } from "@/components/list";
+import { LoadingSpinner } from "@/components/loading-spinner";
+import { Modal } from "@/components/modal";
+import { MonthRangePicker } from "@/components/month-range-picker";
+import { Popover } from "@/components/popover";
+import { RangeSlider } from "@/components/range-slider";
+import { SearchBox } from "@/components/search-box";
+import { SegmentedCodeInput } from "@/components/segmented-code-input";
+import { MultiSelect, Select } from "@/components/select";
+import { SideNav } from "@/components/side-nav";
+import { Slider } from "@/components/slider";
+import { SpeedDial } from "@/components/speed-dial";
+import { Switch } from "@/components/switch";
+import { Pagination } from "@/components/table";
+import { TableCheckbox } from "@/components/table-checkbox";
+import { Tabs } from "@/components/tabs";
+import { toast, ToastProvider } from "@/components/toast";
+import { ToggleButton } from "@/components/toggle-button";
+import "@/styles/index.css";
+import { buildThemeCss, defineTheme } from "@/theme";
+import { akira } from "@/themes";
+
+const query = new URLSearchParams(location.search);
+const accent = query.get("accent");
+const theme = accent ? defineTheme({ name: "akira-accent", extends: akira, accent }) : akira;
+const style = document.createElement("style");
+style.textContent = buildThemeCss(theme).css;
+document.head.append(style);
+document.documentElement.dataset.theme = theme.name;
+document.documentElement.dir = query.get("dir") ?? "ltr";
+document.documentElement.classList.toggle("dark", query.has("dark"));
+
+const PAIR = [{ value: "a", label: "하나" }, { value: "b", label: "둘" }];
+const nothing = () => {};
+
+/** 누른 횟수를 적어 두어, 떠 있는 버튼의 끝을 눌러도 클릭이 되는지 본다. */
+const count = (name: string) => () => {
+  document.documentElement.dataset[name] = String(Number(document.documentElement.dataset[name] ?? 0) + 1);
+};
+function Case({ name, children }: { name: string; children: ReactNode }) {
+  return <div data-case={name} className="p-5">{children}</div>;
+}
+
+const COLORS = ["neutral", "primary", "success", "warning", "error", "info"] as const;
+const VARIANTS = ["primary", "secondary", "tertiary", "danger"] as const;
+const kind = (name: string, of: string, content: ReactNode) => <div key={of} data-kind={name} data-of={of} style={{ padding: 10 }}>{content}</div>;
+/** 갈래마다 다르게 보여야 하는 것. `?kinds`이면 이것만 그린다. */
+const Kinds = () => (
+  <main data-ready="" className="p-6">
+    <div className="flex">{COLORS.map((color) => kind("칩", color, <Chip color={color}>가방</Chip>))}</div>
+    <div className="flex">{(["neutral", "success", "warning", "error", "info"] as const).map((color) => kind("고른 칩", color, <Chip color={color} selected onSelectedChange={nothing}>가방</Chip>))}</div>
+    <div className="flex">{(["fill", "weak"] as const).flatMap((variant) => COLORS.map((color) => kind("배지", `${variant} ${color}`, <Badge color={color} variant={variant}>가방</Badge>)))}</div>
+    {(["filled", "outlined", "transparent"] as const).map((appearance) => <div key={appearance} className="flex">{VARIANTS.map((variant) => kind(`버튼 ${appearance}`, variant, <Button appearance={appearance} variant={variant}>가방</Button>))}</div>)}
+    <div className="flex">{VARIANTS.map((variant) => kind("아이콘 버튼", variant, <IconButton aria-label={variant} variant={variant}>+</IconButton>))}</div>
+    <div className="flex">{(["outlined", "elevated", "filled"] as const).map((variant) => kind("카드", variant, <Card variant={variant} style={{ width: 160 }}>가방</Card>))}</div>
+    <div className="flex">{(["primary", "secondary"] as const).flatMap((color) => ([["네모", Checkbox.Line], ["선", Checkbox.LineTransparent]] as const).map(([name, Box]) => kind("체크", `${name} ${color}`, <Box baseColor={color} checked onCheckedChange={nothing} aria-label={color} />)))}</div>
+  </main>
+);
+
+const NOW = new Date();
+const monthFromNow = (count: number) => { const at = new Date(NOW.getFullYear(), NOW.getMonth() + count); return { year: at.getFullYear(), month: at.getMonth() + 1 }; };
+/** 라벨이 선에 끼는 칸, 가린 번호 칸, 이어 붙인 버튼. `?labels`이면 이것만 그린다. */
+const Labels = () => (
+  <main data-ready="" className="grid grid-cols-2 items-start gap-6 p-6" style={{ width: 700 }}>
+    <Case name="입력"><Input label="받는 사람" labelMode="floating" defaultValue="가방" /></Case>
+    <Case name="틀린 입력"><Input label="받는 사람" labelMode="floating" defaultValue="가방" hasError /></Case>
+    <Case name="하나 고르기"><Select label="종류 고르기" labelMode="floating" options={PAIR} value="a" onValueChange={nothing} /></Case>
+    <Case name="여럿 고르기"><MultiSelect label="종류 고르기" labelMode="floating" options={PAIR} value={["a"]} onValueChange={nothing} /></Case>
+    <Case name="날짜"><DateInput label="받는 날" value="2026-12-29" onValueChange={nothing} /></Case>
+    <Case name="검색"><SearchBox fields={[{ type: "text", key: "word", label: "검색어 적기" }]} values={{ word: "가방" }} onSearch={nothing} /></Case>
+    <Case name="지우는 칩"><Chip onSelectedChange={nothing} onRemove={nothing}>가방</Chip></Case>
+    {(["horizontal", "vertical"] as const).map((orientation) => <Case key={orientation} name={orientation}><ButtonGroup orientation={orientation} aria-label={orientation}>{["일", "주", "월"].map((name) => <Button key={name} appearance="outlined" style={{ width: 80 }}>{name}</Button>)}</ButtonGroup></Case>)}
+    <Case name="번호"><div style={{ width: 400 }}><SegmentedCodeInput aria-label="번호" length={6} masked value="123" onValueChange={nothing} /></div></Case>
+  </main>
+);
+
+/** 끈 것, 고대비, 토스트. `?more`이면 이것만 그린다. */
+const More = () => (
+  <ToastProvider>
+    <main data-ready="" className="flex flex-wrap items-start gap-6 p-6">
+      {([["빈 칸", {}], ["고름", { checked: true }], ["일부", { indeterminate: true }]] as const).map(([name, state]) => <Case key={name} name={name}><TableCheckbox checked={false} {...state} disabled ariaLabel={name} /></Case>)}
+      <Case name="눈금"><div style={{ width: 240 }}><Slider aria-label="눈금" defaultValue={20} snapPoints={[50]} /></div></Case>
+      <Case name="범위"><div style={{ width: 240 }}><RangeSlider aria-label="범위" value={[20, 70]} onValueChange={nothing} /></div></Case>
+      <Case name="끈 입력"><Input label="이름" labelMode="floating" defaultValue="가방" disabled /></Case>
+      <Case name="끈 선택"><Select label="종류" labelMode="floating" options={PAIR} value="a" disabled onValueChange={nothing} /></Case>
+      <Case name="끈 스위치"><Switch disabled aria-label="끔" /><Switch disabled defaultChecked aria-label="켬" /></Case>
+      <Card padding="large" title="큰 카드" onClick={nothing} style={{ width: 200 }}>본문</Card>
+      <Case name="쪽"><Pagination currentPage={1} totalPages={3} onPageChange={nothing} /></Case>
+      <Case name="목록"><List><ListItem onClick={nothing}>누르는 줄</ListItem></List></Case>
+      <Case name="달"><MonthRangePicker value={{ from: monthFromNow(-3), to: monthFromNow(-1) }} onValueChange={nothing}><Button>달 고르기</Button></MonthRangePicker></Case>
+      <Case name="날"><DateRangePicker value={{ from: "2026-12-24", to: "2027-01-02" }} onValueChange={nothing}><Button>날 고르기</Button></DateRangePicker></Case>
+      <Case name="토스트"><Button onClick={() => { for (const id of ["하나", "둘", "셋"]) toast(id, { id, duration: Infinity }); }}>알리기</Button></Case>
+    </main>
+  </ToastProvider>
+);
+
+function App() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [messages, setMessages] = useState(12);
+  const [range, setRange] = useState<[number, number]>([20, 70]);
+  return (
+    <main data-ready="" className="flex flex-wrap items-start gap-4 p-6">
+      <Case name="filled"><Button onClick={count("filled")}>저장</Button></Case>
+      <Case name="outlined"><Button appearance="outlined" onClick={count("outlined")}>취소</Button></Case>
+      <Case name="big"><Button size="large" onClick={count("big")}>내놓기 시작</Button></Case>
+      <Case name="icon"><IconButton aria-label="고치기" appearance="outlined" onClick={count("icon")}>+</IconButton></Case>
+      <Case name="chip"><Chip onSelectedChange={count("chip")}>가방</Chip></Case>
+      <Case name="toggle"><ToggleButton onPressedChange={count("toggle")}>굵게</ToggleButton></Case>
+      <Case name="chat">
+        <div style={{ width: 260, height: 200, display: "flex" }}>
+          <ChatMessageList>{Array.from({ length: messages }, (_, id) => <ChatMessage key={id} side={id % 2 ? "sent" : "received"}>안녕하세요</ChatMessage>)}</ChatMessageList>
+        </div>
+      </Case>
+      <Case name="say"><Button onClick={() => setMessages(messages + 1)}>말하기</Button></Case>
+      <Case name="dial"><div style={{ height: 180, display: "flex", alignItems: "flex-end" }}><SpeedDial aria-label="새로 만들기" isFixed={false} actions={[{ label: "글", icon: "글", onSelect: nothing }]} /></div></Case>
+      <Case name="slider"><div style={{ width: 240 }}><Slider aria-label="크기" defaultValue={5} max={10} /></div></Case>
+      <Case name="range"><div style={{ width: 240 }}><RangeSlider aria-label="값" value={range} onValueChange={setRange} /></div></Case>
+      <Case name="spinner"><LoadingSpinner /></Case>
+      <Case name="modal"><Button onClick={() => setIsOpen(true)}>열기</Button></Case>
+      <Modal open={isOpen} onClose={() => setIsOpen(false)} title="마른 붓">내용</Modal>
+      <Case name="popover"><Popover trigger={<Button>받을 돈</Button>} content="내용" /></Case>
+      <Case name="input"><Input aria-label="이름" defaultValue="가방" /></Case>
+      <Case name="line"><Input aria-label="밑줄" variant="line" defaultValue="가방" /></Case>
+      <Case name="alert"><Alert title="알림"><DateInput aria-label="날" value="2026-12-29" onValueChange={nothing} /></Alert></Case>
+      <Case name="select"><Select aria-label="종류" options={PAIR} value="a" onValueChange={nothing} /></Case>
+      <section data-chosen="" className="flex w-80 flex-col gap-3">
+        <Checkbox.Line checked onCheckedChange={nothing} aria-label="체크" />
+        <Switch defaultChecked aria-label="켜기" />
+        <Tabs defaultValue="a" items={PAIR.map((item) => ({ ...item, content: null }))} />
+        <SideNav aria-label="메뉴" value="a" sections={[{ items: PAIR.map((item) => ({ ...item, href: "#" })) }]} />
+        <List><ListItem isSelected onClick={nothing}>고른 줄</ListItem><ListItem>다른 줄</ListItem></List>
+        <Chip selected onSelectedChange={nothing}>고른 칩</Chip>
+        <ToggleButton defaultPressed>눌린 것</ToggleButton>
+        <Button variant="tertiary">바로 사기</Button>
+        <ul><ChatMessage side="sent">보낸 말</ChatMessage></ul>
+      </section>
+      <section data-off="">
+        <List><ListItem disabled onClick={nothing}>끈 줄</ListItem></List>
+        <SideNav aria-label="끈 메뉴" sections={[{ items: [{ value: "a", label: "하나", disabled: true }] }]} />
+        <Button appearance="transparent" loading>지우는 중</Button>
+        <TableCheckbox checked={false} indeterminate disabled ariaLabel="일부만 고른 것" />
+      </section>
+    </main>
+  );
+}
+createRoot(document.getElementById("root")!).render(query.has("kinds") ? <Kinds /> : query.has("more") ? <More /> : query.has("labels") ? <Labels /> : <App />);

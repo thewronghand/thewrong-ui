@@ -12,7 +12,7 @@ import { buildThemeCss, buildVariantTypes, describeContrastProblem, createPalett
 
 ## 언제 어떻게 쓰나
 
-완성된 테마를 그대로 쓰려면 CSS만 불러온다. `carrot`, `harbor`, `ink`, `terminal`, `rpg`, `paper`, `jelly`, `dither`, `riso`, `gum`이 있다.
+완성된 테마를 그대로 쓰려면 CSS만 불러온다. `carrot`, `harbor`, `ink`, `terminal`, `rpg`, `paper`, `jelly`, `dither`, `riso`, `gum`, `akira`가 있다.
 
 ```ts
 import "@thewrong/ui/styles.css";
@@ -70,6 +70,13 @@ import "@thewrong/ui/themes/riso.css";
 ```ts
 import "@thewrong/ui/themes/gum-fonts.css"; // npm i @fontsource-variable/schibsted-grotesk wanted-sans
 import "@thewrong/ui/themes/gum.css";
+```
+
+`akira`는 바탕과 잉크, 두 색만 쓴다. 다크는 검정에 분홍, 라이트는 흰 종이에 짙은 분홍이다. 누르고 고르고 채우고 여닫는 움직임은 모두 길이가 다른 가로줄(꼬리빛)을 앞세우고, 불러오는 동안에는 노이즈가 제자리에서 지지직거린다. 상태는 색이 아니라 채운 정도로 가른다. 성공은 꽉 채우고, 오류는 빗금, 주의는 가로줄, 안내는 빈칸이며, 끈 것은 점선이다. 영문은 넓은 Archivo, 한글 제목은 함께 든 넓은 고딕, 본문은 Pretendard로 보이게 만들었다. 두 글꼴을 설치하고 글꼴 CSS를 함께 불러온다. 생략하면 기기의 고딕 글꼴로 보인다.
+
+```ts
+import "@thewrong/ui/themes/akira-fonts.css"; // npm i @fontsource-variable/archivo pretendard
+import "@thewrong/ui/themes/akira.css";
 ```
 
 `carrot`의 주황 위 흰 글자는 대비가 2.9:1로 WCAG AA 기준(4.5:1)보다 낮다. 기기에서 높은 대비를 고르면 5:1을 넘는 짙은 주황으로 바뀐다. 항상 기준을 지켜야 하면 `extends: carrot`으로 이어받아 `accent`를 `#c24100`으로 적는다.
@@ -387,6 +394,14 @@ defineTheme({
 ### `gum`에 남는 색
 
 `gum`을 이어받아 `accent`를 바꾸면 고른 것, 채움, 모달의 그림자가 따라 바뀐다. 검은 선과 그림자, 큰 주 버튼 뒤에 펼쳐지는 노랑과 빨강, 스피너의 노랑과 청록, 아바타와 빈 화면 아이콘의 노랑은 그대로 남는다. 강조색이 짙으면 글이나 다른 컴포넌트를 담는 고른 면(목록의 고른 줄, 보낸 말풍선 등)은 검은 글이 읽히도록 밝혀서 쓴다.
+
+### `akira`의 스크롤 막대
+
+`.ui-scrollbar`를 붙인 곳은 스크롤하면 지나온 쪽 끝이 꼬리빛으로 풀렸다가 따라붙는다. 자식이 60개를 넘는 곳과, 스크롤을 CSS 애니메이션으로 잇지 못하는 브라우저에서는 움직이지 않는 네모다. 앱의 CSS가 이기는 조건은 위의 `dither`와 같다.
+
+### `akira`에 남는 색
+
+`akira`를 이어받아 `accent`를 바꾸면 잉크가 모두 따라 바뀐다. 꼬리빛과 노이즈는 그림이라 분홍으로 남고, 끈 것의 점선과 옅은 선도 분홍을 섞은 색으로 남는다. 옅은 색은 `tokens`의 `--color-fg-disabled`, `--color-border-subtle` 등으로 바꿀 수 있다. 바탕은 `--color-bg-surface`를 따른다.
 
 ### 튀는 방울
 

@@ -1,5 +1,6 @@
 import "./style.css";
 import "@/themes/fonts/dither.css";
+import "@/themes/fonts/akira.css";
 import "@/themes/fonts/gum.css";
 import "@/themes/fonts/jelly.css";
 import "@/themes/fonts/paper.css";

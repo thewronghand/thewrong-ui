@@ -4,6 +4,7 @@
 
 ### 새로 생긴 것
 
+- 완성된 테마 `akira`. 바탕에 잉크 한 색만 쓴다(다크는 검정에 분홍, 라이트는 흰 종이에 짙은 분홍). 버튼, 고르는 것, 슬라이더, 창과 메뉴는 길이가 다른 가로줄을 앞세워 차고 열린다. 스켈레톤과 로딩 덮개에는 노이즈가 지지직거리고, 스피너는 도는 구체다. 상태는 색 대신 채운 정도(꽉 참, 빗금, 가로줄, 빈칸, 점선)로 가른다. 움직임 줄이기를 켜면 멈춘 무늬만 남는다. 글꼴은 `@fontsource-variable/archivo`와 `pretendard`를 설치하고 `@thewrong/ui/themes/akira-fonts.css`로 불러온다.
 - 완성된 테마 `gum`. 종이색 바탕에 1px 검은 선과 분홍을 쓴 네오브루탈리즘 모양이다. 버튼과 칩, 슬라이더의 손잡이는 올리면 그림자를 남기고 떠오르고, 누르면 바닥에 붙는다. 창과 메뉴도 같은 식으로 떠오르며 열린다. 모달과 안쪽 여백이 큰 카드는 왼쪽 아래만 각진 모서리다. 버튼과 입력칸의 높이가 다른 테마보다 크다(보통 48px). 움직임 줄이기를 켜면 뜨지 않고 색으로 알린다. 글꼴은 `@fontsource-variable/schibsted-grotesk`와 `wanted-sans`를 설치하고 `@thewrong/ui/themes/gum-fonts.css`로 불러온다.
 - `Modal`, `StandardModal`, `ResponsiveOverlay`에 `size`가 있다. `small` 400px, `medium` 480px, `large` 640px, `xlarge` 960px이고, 지정하지 않으면 전처럼 내용의 폭에 맞춘다. `widthPx`를 함께 주면 `widthPx`를 따른다. 내용으로 크기를 고르고 배치하는 기준은 문서의 "화면 구성"에 있다.
 - 이름표 `stepper-connector`(단계를 잇는 선)와 `picker-day-band`(기간의 띠). 테마가 자식의 순서로 찾지 않아도 된다.
