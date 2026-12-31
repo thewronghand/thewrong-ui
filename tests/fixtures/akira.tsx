@@ -245,6 +245,7 @@ const Holders = () => (
       ]} />
       <div data-case="좁은 덮개" style={{ width: 120 }}><LoadingOverlay loading><div style={{ height: 160 }}>내용</div></LoadingOverlay></div>
       <div data-case="낮은 덮개"><LoadingOverlay loading><div style={{ height: 60 }}>내용</div></LoadingOverlay></div>
+      <div data-case="긴 덮개"><LoadingOverlay loading><div style={{ height: 2500 }}>내용</div></LoadingOverlay></div>
       <p>아랫줄</p>
     </main>
   </ToastProvider>

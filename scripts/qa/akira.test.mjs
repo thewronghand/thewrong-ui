@@ -388,37 +388,40 @@ it.skipIf(engine === "firefox")("글자는 움직이는 동안에만 배경으�
   }
 }));
 
-it("움직임을 줄이면 전환이 하나도 없고, 꼬리빛이 커서를 따라가지 않는다", () => withPage(async (page) => {
-  /** 천천히 바뀌는 부품과 가상 요소. 면만 먼저 뒤집히고 글자색이 늦게 따라오면 그동안 글자가 묻힌다. */
-  const listSlow = () => page.evaluate(() => [...new Set([...document.querySelectorAll("[data-ui]")].flatMap((node) => ["", "::before", "::after"].map((part) => {
-    const { transitionProperty, transitionDuration } = getComputedStyle(node, part || undefined);
-    return transitionProperty !== "none" && transitionDuration.split(", ").some((time) => parseFloat(time) > 0) ? `${node.dataset.ui}${part} ${transitionProperty}` : "";
-  }).filter(Boolean)))]);
-  const expectStopped = async (target, name) => {
-    await target.hover();
-    expect(await page.evaluate(() => document.getAnimations().map(({ transitionProperty }) => transitionProperty).filter(Boolean)), name).toEqual([]);
-  };
-  for (const query of ["?own", "?lists", "?more", "?kinds", ""]) {
-    await page.goto(`${fixture.base}tests/fixtures/akira.html${query}`);
-    await page.waitForSelector("[data-ready]");
-    expect(await listSlow(), query).toEqual([]);
-  }
-  for (const [name, selector] of [["filled", "button"], ["outlined", "button"], ["icon", "button"], ["toggle", "button"], ["chip", '[data-ui="chip"]']]) await expectStopped(inCase(page, name, selector), name);
-  await expectStopped(page.locator('[data-chosen] [data-ui="side-nav-item"]').nth(1), "줄");
-  expect(await page.locator('[style*="--pointer-x"]').count()).toBe(0);
+/** 천천히 바뀌는 부품과 가상 요소. 면만 먼저 뒤집히고 글자색이 늦게 따라오면 그동안 글자가 묻힌다. */
+const listSlow = (page) => page.evaluate(() => [...new Set([...document.querySelectorAll("[data-ui]")].flatMap((node) => ["", "::before", "::after"].map((part) => {
+  const { transitionProperty, transitionDuration } = getComputedStyle(node, part || undefined);
+  return transitionProperty !== "none" && transitionDuration.split(", ").some((time) => parseFloat(time) > 0) ? `${node.dataset.ui}${part} ${transitionProperty}` : "";
+}).filter(Boolean)))]);
 
-  await page.goto(`${fixture.base}tests/fixtures/akira.html?more`);
-  for (const name of ["달", "날"]) {
+const expectStopped = async (page, target, name) => {
+  await target.hover();
+  expect(await page.evaluate(() => document.getAnimations().map(({ transitionProperty }) => transitionProperty).filter(Boolean)), name).toEqual([]);
+};
+
+describe("움직임을 줄이면", () => {
+  it.each(["?own", "?lists", "?more", "?kinds", ""])("전환이 하나도 없다 (갈래 '%s')", (query) => withPage(async (page) => {
+    expect(await listSlow(page)).toEqual([]);
+  }, { query, ...STILL }));
+
+  it("가리켜도 전환이 없고, 꼬리빛이 커서를 따라가지 않는다", () => withPage(async (page) => {
+    for (const [name, selector] of [["filled", "button"], ["outlined", "button"], ["icon", "button"], ["toggle", "button"], ["chip", '[data-ui="chip"]']]) await expectStopped(page, inCase(page, name, selector), name);
+    await expectStopped(page, page.locator('[data-chosen] [data-ui="side-nav-item"]').nth(1), "줄");
+    expect(await page.locator('[style*="--pointer-x"]').count()).toBe(0);
+  }, STILL));
+
+  it.each(["달", "날"])("열린 창에도 전환이 없다 (%s)", (name) => withPage(async (page) => {
     await inCase(page, name, "button").click();
     await page.locator('[data-ui="picker-grid"]').first().waitFor();
-    expect(await listSlow(), name).toEqual([]);
-    await page.keyboard.press("Escape");
-  }
-  await page.goto(`${fixture.base}tests/fixtures/akira.html?lists`);
-  await inCase(page, "하나", "button").click();
-  await expectStopped(page.locator('[data-ui="select-option"]').nth(1), "열린 목록");
-  expect(await listSlow(), "열린 목록").toEqual([]);
-}, STILL));
+    expect(await listSlow(page)).toEqual([]);
+  }, { query: "?more", ...STILL }));
+
+  it("열린 목록에도 전환이 없다", () => withPage(async (page) => {
+    await inCase(page, "하나", "button").click();
+    await expectStopped(page, page.locator('[data-ui="select-option"]').nth(1), "열린 목록");
+    expect(await listSlow(page)).toEqual([]);
+  }, { query: "?lists", ...STILL }));
+});
 
 describe.each([["움직임을 줄이면", STILL], ["움직이면", {}]])("%s 화면의 일부에만 켠 테마에서도", (_, options) => {
   it.each(["라이트", "다크"])("고른 칸과 탭이 잉크로 찬다 (%s)", (mode) => withPage(async (page) => {
@@ -482,6 +485,19 @@ it.each(["낮은 덮개", "좁은 덮개"])("%s의 문구를 비우는 면이 �
   });
   // 문구가 덮개보다 크면 문구만큼만 비운다.
   for (const [side, left] of Object.entries(spare)) expect(left, side).toBeGreaterThanOrEqual(-1);
+}, { query: "?holders", ...STILL }));
+
+it("긴 덮개를 끝까지 내려도 덮개 밑의 클릭을 막지 않는다", () => withPage(async (page) => {
+  const overlay = page.locator('[data-case="긴 덮개"]');
+  await overlay.locator('[data-ui="loading-overlay-indicator"]').waitFor();
+  // 문구가 화면을 따라오다 덮개의 끝에 걸리는 자리까지 내린다.
+  const end = await overlay.evaluate((node) => {
+    document.body.style.paddingBottom = "2000px";
+    window.scrollBy(0, node.getBoundingClientRect().bottom - 50);
+    const { left, width, bottom } = node.getBoundingClientRect();
+    return { bottom: Math.round(bottom), hit: node.contains(document.elementFromPoint(left + width / 2, bottom + 10)) };
+  });
+  expect(end).toEqual({ bottom: 50, hit: false });
 }, { query: "?holders", ...STILL }));
 
 // Playwright의 WebKit은 forced-colors를 흉내 내지 못한다.
