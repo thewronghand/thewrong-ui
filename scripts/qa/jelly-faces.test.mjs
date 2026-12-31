@@ -127,15 +127,16 @@ describe.each(["light", "dark"])("글을 담는 면 (%s)", (mode) => {
       const target = name === "누르는 카드" ? bubble.locator(`[data-part="${name}"] [data-ui="card"]`) : bubble.getByRole("button", { name });
       const plain = await shoot(page, target, 0);
       const area = plain.width * plain.height;
-      expect(await readContrast(page, target), name).toBeGreaterThan(4.5);
+      expect(contrastIn(plain), name).toBeGreaterThan(4.5);
       await target.hover();
       const hovered = await shoot(page, target, 0);
       expect(countChanged(plain, hovered, isSeen), `${name} 호버`).toBeGreaterThan(area / 2);
-      expect(await readContrast(page, target), `${name} 호버한 글`).toBeGreaterThan(4.5);
+      expect(contrastIn(hovered), `${name} 호버한 글`).toBeGreaterThan(4.5);
       if (name === "누르는 카드") continue;
       await page.mouse.down();
-      expect(countChanged(hovered, await shoot(page, target, 0), isSeen), `${name} 누름`).toBeGreaterThan(area / 2);
-      expect(await readContrast(page, target), `${name} 누른 글`).toBeGreaterThan(4.5);
+      const pressed = await shoot(page, target, 0);
+      expect(countChanged(hovered, pressed, isSeen), `${name} 누름`).toBeGreaterThan(area / 2);
+      expect(contrastIn(pressed), `${name} 누른 글`).toBeGreaterThan(4.5);
       await page.mouse.up();
       await page.mouse.move(1990, 2690);
     }

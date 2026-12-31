@@ -304,9 +304,10 @@ describe("떠 있는 것", () => {
       const [first, second] = [page.getByRole(role).nth(0), page.getByRole(role).nth(2)];
       await expect.poll(() => first.evaluate((node) => node.parentElement.getAnimations({ subtree: true }).filter(({ timeline }) => timeline === document.timeline).length)).toBe(0);
       await first.hover();
-      expect(await read(first), `${role} 짚은 줄`).toBe("1");
+      // 바쁜 기계에서는 커서가 온 것을 아직 그리지 않았을 수 있다. 흩어지며 켜지지 않았는지는 아래의 횟수로 본다.
+      await expect.poll(() => read(first), `${role} 짚은 줄`).toBe("1");
       await second.hover();
-      expect(await read(second), `${role} 옮겨 간 줄`).toBe("1");
+      await expect.poll(() => read(second), `${role} 옮겨 간 줄`).toBe("1");
       await expect.poll(() => scattered(first), `${role} 떠난 줄`).toBeGreaterThan(0);
       expect([await scattered(first), await scattered(second)], `${role} 짚을 때는 흩어지지 않는다`).toEqual([1, 0]);
       await page.keyboard.press("Escape");

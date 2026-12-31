@@ -478,6 +478,8 @@ describe("TruncatedText", () => {
 
   it("tabIndex를 준 글만 Tab이 멈추고 포커스하면 열린다", async () => {
     const page = await open("texts");
+    // 글이 잘렸는지는 처음 그린 뒤에 잰다. 그 전에 온 포커스로는 툴팁이 열리지 않는다.
+    await page.evaluate(() => new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); }));
     await page.keyboard.press("Tab");
     expect(await group(page, "Tab이 멈추는 글").evaluate((element) => element.contains(document.activeElement))).toBe(true);
     await tooltip(page).waitFor();

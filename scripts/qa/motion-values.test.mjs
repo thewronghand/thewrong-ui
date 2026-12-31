@@ -35,6 +35,20 @@ const glide = (list, picked) =>
       isGliding: element.hasAttribute("data-gliding"),
     };
   }, picked);
+/** 표시(`::after`)가 `property`로 미끄러지기 시작한 횟수를 센다. 도는 애니메이션을 찾으면 바쁜 기계에서는 재기 전에 끝나 있다. */
+async function countGlides(list, property) {
+  await list.evaluate((element, name) => {
+    window.glides = 0;
+    element.addEventListener("transitionrun", ({ target, propertyName, pseudoElement }) => { if (target === element && pseudoElement === "::after" && propertyName === name) window.glides += 1; });
+  }, property);
+  /** 지난번에 물은 뒤로 센 것. 시작을 알리는 이벤트는 다음 장면에 온다. */
+  return () => list.evaluate(async () => {
+    await new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); });
+    const count = window.glides;
+    window.glides = 0;
+    return count;
+  });
+}
 async function expectGlide(list, picked, expected) {
   await expect.poll(async () => { const { at, real, isGliding } = await glide(list, picked); return isGliding && at.join() === real?.join(); }).toBe(true);
   expect(await glide(list, picked)).toMatchObject({ on: "1", isGliding: true, ...expected });
@@ -142,38 +156,40 @@ describe("고른 칸의 자리", () => {
   it("접혀 있던 탭을 펼치면 표시가 0에서 날아오지 않고 그 자리에 나타난다", async () => {
     const page = await open({ theme: "moving" });
     const list = page.locator('[role="tablist"]');
-    const markAt = () => list.evaluate((element) => [getComputedStyle(element, "::after").left, element.style.getPropertyValue("--glide-start"), element.getAnimations({ subtree: true }).filter((animation) => animation.transitionProperty === "left").length]);
-    const [left, start, moves] = await markAt();
+    const markAt = () => list.evaluate((element) => [getComputedStyle(element, "::after").left, element.style.getPropertyValue("--glide-start")]);
+    const glides = await countGlides(list, "left");
+    const [left, start] = await markAt();
     expect(left).toBe(start);
-    expect(moves).toBe(0);
     await button(page, "탭 접기").click();
     await expect.poll(() => variable(list, "--glide-on")).toBe("0");
     await button(page, "탭 접기").click();
     await expect.poll(() => variable(list, "--glide-on")).toBe("1");
-    expect(await markAt()).toEqual([start, start, 0]);
+    expect(await markAt()).toEqual([start, start]);
+    expect(await glides()).toBe(0);
     // 보이는 채로 옮기면 미끄러진다.
     await page.getByRole("tab", { name: "탭 c" }).click();
-    expect((await markAt())[2]).toBe(1);
+    expect(await glides()).toBe(1);
   });
 
   it("메뉴는 짚은 항목을 적고, 짚은 것이 없다가 짚으면 그 자리에서 나타난다", async () => {
     const page = await open({ theme: "moving" });
-    const moves = (list) => list.evaluate((element) => element.getAnimations({ subtree: true }).filter((animation) => animation.transitionProperty === "top").length);
     await button(page, "메뉴").click();
     const menu = page.getByRole("menu").first();
     const active = '[role="menuitem"][tabindex="0"]';
     await page.getByRole("menuitem", { name: "복사" }).hover();
     await expectGlide(menu, active, {});
+    const glides = await countGlides(menu, "top");
     await page.getByRole("menuitem", { name: "지우기" }).hover();
     await expectGlide(menu, active, { direction: "1" });
-    expect(await moves(menu)).toBe(1);
+    expect(await glides()).toBe(1);
     await page.getByRole("menuitem", { name: "붙이기" }).hover();
     await expectGlide(menu, active, { direction: "-1" });
     await page.mouse.move(5, 995);
     await expect.poll(() => variable(menu, "--glide-on")).toBe("0");
+    await glides();
     await page.getByRole("menuitem", { name: "복사" }).hover();
     await expectGlide(menu, active, {});
-    expect(await moves(menu)).toBe(0);
+    expect(await glides()).toBe(0);
 
     await page.getByRole("menuitem", { name: "더 보기" }).hover();
     const child = page.getByRole("menu", { name: "더 보기" });

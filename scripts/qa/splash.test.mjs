@@ -17,7 +17,9 @@ function record() {
       for (const node of addedNodes) {
         const box = node instanceof Element && (node.matches('[data-ui="splash"]') ? node : node.querySelector('[data-ui="splash"]'));
         if (!box) continue;
-        const entry = { node: box, of: box.dataset.of, side: box.dataset.side };
+        // 사이에 포커스를 가두는 요소가 끼어 있을 수 있다.
+        const panel = box.parentElement.querySelector(`:scope > [data-ui="splash"] ~ [data-ui="${box.dataset.of}"]`);
+        const entry = { node: box, of: box.dataset.of, side: box.dataset.side, panel: [panel.offsetWidth, panel.offsetHeight] };
         window.splashes.push(entry);
         /** 떠 있는 패널은 방울이 그려진 뒤에도 자리를 고쳐 잡으므로 사라질 때까지 적는다. */
         const follow = () => {
@@ -63,10 +65,14 @@ const settled = (locator) =>
     const { x, y, width, height } = node.getBoundingClientRect();
     return [x, y, width, height].map(Math.round);
   });
-/** 마지막 방울이 멈춘 패널과 같은 자리에 그려졌는지 본다. 크기는 패널이 막 떴을 때 재므로 글꼴이 늦게 오면 2px쯤 다를 수 있다. */
+/**
+ * 마지막 방울이 패널과 같은 자리에 그려졌는지 본다. 자리는 멈춘 패널과 견준다.
+ * 크기는 방울이 그려지던 때의 패널과 견준다. 셀렉트의 목록은 트리거를 따라가므로, 눌렸던 트리거가 되튀는 동안 몇 px 넓다가 줄어든다.
+ */
 async function expectOnPanel(page, panel) {
-  const expected = await settled(panel);
-  const { rect } = (await splashes(page)).at(-1);
+  const [x, y] = await settled(panel);
+  const { rect, panel: size } = (await splashes(page)).at(-1);
+  const expected = [x, y, ...size];
   rect.forEach((value, index) => expect(Math.abs(value - expected[index]), `${rect} / ${expected}`).toBeLessThanOrEqual(3));
 }
 
