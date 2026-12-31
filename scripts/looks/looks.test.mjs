@@ -5,9 +5,9 @@ import { build } from "vite";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { launchBrowser } from "../qa/browser.mjs";
-import { captureOpen, launchCamera, openUnits, UNITS } from "./capture.mjs";
+import { captureOpen, launchCamera, openUnits, splitSheets, UNITS } from "./capture.mjs";
 import { compareSites, pairUnits } from "./compare.mjs";
-import { copy, isSame, readPng, trim, writePng } from "./pixels.mjs";
+import { copy, isAlike, isSame, isSlight, readPng, trim, writePng } from "./pixels.mjs";
 import { describeLooks, hasNews, writeReport, writeSummary } from "./report.mjs";
 import { serveSite } from "./serve.mjs";
 
@@ -26,6 +26,19 @@ describe("그림 비교", () => {
     expect(isSame(a, moved)).toBe(true);
     expect(isSame(a, taller)).toBe(false);
   });
+
+  it("찍을 때마다 다른 가장자리의 몇 픽셀은 눈으로 같다고 보고, 넓게 조금 다르거나 뚜렷하게 다르면 다르다고 본다", () => {
+    const usual = paint(20, 20, []);
+    const shade = (count, amount) => {
+      const image = paint(20, 20, []);
+      for (let index = 0; index < count; index++) image.data[index * 4] -= amount;
+      return image;
+    };
+    expect([shade(400, 2), shade(8, 16)].map((image) => isAlike(usual, image))).toEqual([true, true]);
+    expect([shade(9, 3), shade(1, 17), paint(20, 21, [])].map((image) => isAlike(usual, image))).toEqual([false, false, false]);
+    // 다시 찍어 볼 만큼 조금 다른 것.
+    expect([shade(9, 3), shade(1, 17), paint(20, 21, [])].map((image) => isSlight(usual, image))).toEqual([true, true, false]);
+  });
 });
 
 describe("칸 짝짓기", () => {
@@ -43,6 +56,15 @@ describe("칸 짝짓기", () => {
   it("이름이 바뀐 컴포넌트는 다른 컴포넌트와 짝짓지 않는다", () => {
     const cell = (name) => ({ place: "전체 목록", name });
     expect(names(pairUnits([cell("old")], [cell("new")]))).toEqual([[undefined, "new"], ["old", undefined]]);
+  });
+});
+
+describe("장 나누기", () => {
+  it("한 장의 높이를 넘으면 나누고, 넘는 것 하나는 혼자 둔다", () => {
+    const sheet = (height) => ({ width: 1140, height });
+    // 둘씩 나란히 놓으므로 7000 넷은 한 장에 들어간다.
+    expect(splitSheets([7000, 7000, 7000, 7000, 7000].map(sheet))).toEqual([[0, 1, 2, 3], [4]]);
+    expect(splitSheets([20000, 100].map(sheet))).toEqual([[0], [1]]);
   });
 });
 
@@ -69,6 +91,20 @@ describe("알림", () => {
     expect(hasNews({ ...empty, changes: [change(looks[0])] })).toBe(true);
   });
 
+  it("한쪽에 없는 페이지는 실패가 아니라 비교하지 않았다고 알린다", () => {
+    const missing = { ...empty, missing: [{ name: "모든 상태", side: "main" }] };
+    expect(hasNews(missing)).toBe(true);
+    expect(writeSummary(missing)).toContain("- 모든 상태: main에 없어 비교하지 않음");
+  });
+
+  it("모든 상태의 그림은 줄이지 않는다", () => {
+    const wide = writePng(paint(1200, 40, []));
+    const draw = (place) => writeReport({ ...empty, changes: [{ place, name: "Button", look: looks[0], before: wide, after: wide }] });
+    expect(draw("모든 상태")).toContain("width:1200px;height:40px");
+    // 전체 목록은 2배로 찍어 좁힌다.
+    expect(draw("전체 목록")).toMatch(/width:4[34]\d(\.\d+)?px/);
+  });
+
   it("카드의 글이 표나 HTML을 깨뜨리지 않는다", () => {
     const result = { ...empty, changes: [change(looks[0], "a | <b>")] };
     expect(writeSummary(result)).toContain("| 전체 목록 | a &#124; &#60;b&#62; | 바뀜 | default 라이트 |");
@@ -83,9 +119,9 @@ describe("소개 사이트 비교", () => {
   let browser;
 
   /** 소개 사이트를 빌드해 연다. css는 컴포넌트를 고친 것을 흉내 낸다. */
-  async function openSite(name, css) {
+  async function openSite(name, css, replaceMain = (code) => code) {
     const outDir = join(folder, name);
-    const edit = { name: "edit", enforce: "pre", transform: (code, id) => (id.endsWith("/site/style.css") ? `${code}\n${css}` : undefined) };
+    const edit = { name: "edit", enforce: "pre", transform: (code, id) => (id.endsWith("/site/style.css") ? `${code}\n${css}` : id.endsWith("/site/main.tsx") ? replaceMain(code) : undefined) };
     await build({ configFile: join(root, "site/vite.config.ts"), build: { outDir }, plugins: [edit], logLevel: "silent" });
     const site = await serveSite(outDir);
     cleanups.unshift(site.close);
@@ -104,6 +140,8 @@ describe("소개 사이트 비교", () => {
     sites.before = await openSite("before", "");
     sites.resized = await openSite("resized", '[data-ui="badge"] { padding-block: 6px !important; } [data-ui="textarea"] { min-height: 120px !important; } [data-ui="icon-button"] { height: 36.5px !important; width: 32px !important; } [data-cell="context-menu"] > :first-child { margin-bottom: 60px !important; } [data-ui="picker-panel"] { min-width: 790px !important; }');
     sites.after = await openSite("after", '[data-ui="badge"] { padding-block: 5px !important; } [data-ui="alert"] { box-shadow: 0 8px 40px red !important; } .wall > :last-child { min-height: 400px; } [data-theme="rpg"] [data-ui="menu"] { padding: 20px !important; } [data-cell="popover"] button { pointer-events: none; } [data-ui="picker-panel"] button[aria-label*="ext"] { background: red !important; }');
+    sites.stated = await openSite("stated", '[data-state="modal-actions--actions=disabled"] button { letter-spacing: 1px !important; }');
+    sites.without = await openSite("without", "", (code) => code.replace('page === "states"', "false"));
     // GitHub의 리눅스처럼 글자 가장자리에 색을 넣는 설정에서도 바뀌지 않은 글자는 똑같이 찍혀야 한다.
     const fonts = join(folder, "fonts.conf");
     writeFileSync(fonts, '<fontconfig><include ignore_missing="yes">/etc/fonts/fonts.conf</include><match target="font"><edit name="rgba" mode="assign"><const>rgb</const></edit></match><match target="pattern"><edit name="rgba" mode="assign"><const>rgb</const></edit></match></fontconfig>');
@@ -208,6 +246,25 @@ describe("소개 사이트 비교", () => {
       colors.push(headers[0].backgroundColor);
     }
     expect(colors[0]).not.toBe(colors[1]);
+  });
+
+  it("모든 상태는 고친 컴포넌트의 장과 그것을 연 칸만 나오고, 고친 것이 없으면 아무것도 나오지 않는다", { timeout: 120000 }, async () => {
+    const only = { themes: ["default", "rpg"], modes: ["light"], open: [], tabs: ["overlays", "utilities"], openStates: ["menu--default", "drawer--default", "tooltip--default"] };
+    const readStates = async (after) => {
+      const { changes, unopened, missing } = await compareSites(browser, { before: sites.before, after }, { only, hasStates: true });
+      expect({ unopened, missing }).toEqual({ unopened: [], missing: [] });
+      return changes.filter(({ place }) => !["전체 목록", "카드"].includes(place)).map(({ place, name, look }) => `${place} ${name} ${look.theme}`);
+    };
+    expect(await readStates(sites.before)).toEqual([]);
+    // 메뉴의 안쪽 여백은 rpg에서만 고쳤고, 닫힌 메뉴는 그대로다.
+    expect(await readStates(sites.after)).toEqual(["상태별 열린 모양 menu--default rpg"]);
+    expect(await readStates(sites.stated)).toEqual(["모든 상태 ModalActions default", "모든 상태 ModalActions rpg"]);
+  });
+
+  it("All states가 없던 때의 사이트와는 비교하지 않는다고 알린다", { timeout: 90000 }, async () => {
+    const { changes, missing } = await compareSites(browser, { before: sites.without, after: sites.before }, { only: { themes: ["rpg"], modes: ["dark"], open: [] }, hasStates: true });
+    expect(changes).toEqual([]);
+    expect(missing).toEqual([{ name: "모든 상태", side: "main" }]);
   });
 
   it("없는 테마를 고르면 쓸 수 있는 이름을 알려 주며 멈춘다", async () => {

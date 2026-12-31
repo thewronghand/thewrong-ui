@@ -130,3 +130,53 @@ body {
     line-height: 40px;
   }
 }
+
+/* 모든 상태: 컴포넌트마다 한 장이고, 한 줄에 같은 모양의 상태를 붙여 놓아 똑같아 보이는 칸이 눈에 띄게 한다. */
+/* 탭이 화면보다 넓으면 옆으로 민다. 줄을 넘기면 고른 자리로 미끄러지는 밑줄이 다른 줄에 놓인다. 칸 안의 탭은 그대로 둔다. */
+.states-tabs > * > [role="tablist"] {
+  overflow: auto hidden;
+  /* 밑줄은 1px 내려와 있어 자리를 주지 않으면 잘린다. */
+  padding-bottom: 1px;
+  scrollbar-width: none;
+}
+.states > section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  /* 머리글에 가리지 않는 자리. */
+  scroll-margin-top: 72px;
+  padding-block: 16px 20px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+/* 짧은 줄은 옆으로 이어 놓는다. 한 줄의 칸은 흩어지지 않는다. */
+.states > section > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 40px;
+}
+.states-row {
+  display: flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 16px;
+}
+.states-row > [data-state] {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 72px;
+  max-width: 100%;
+}
+.states-row > [data-state] > div {
+  min-width: 0;
+}
+/* 이름이 길어도 칸이 넓어지지 않고 아래로 접힌다. */
+.states-row > [data-state] > a {
+  contain: inline-size;
+}
+[data-state][data-shown] {
+  outline: 2px dashed var(--color-primary);
+  outline-offset: 6px;
+}

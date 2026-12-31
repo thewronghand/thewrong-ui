@@ -1,0 +1,159 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { createServer } from "vite";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { findLabelProblems } from "../../site/states/coverage.ts";
+import { GROUPS } from "../../site/states/index.ts";
+import { openCell, readParts } from "../looks/open-cell.mjs";
+import { launchBrowser } from "./browser.mjs";
+
+/** All states에서 볼 수 없는 이름표와 까닭. `* closing`은 그 상태 모두다. */
+const EXCEPTIONS = {
+  "* closing": "닫히는 동안에만 있다",
+  "* gliding": "고른 자리로 미끄러지는 동안에만 있다",
+  "* dragging": "끄는 동안에만 있다",
+  "* side:": "뜬 것이 놓일 자리에 따라 정해진다",
+  "chat-message new": "더한 말이 떠오르는 동안에만 있고, 처음 그린 것에는 붙지 않는다",
+  "chip new": "더한 칩이 나타나는 동안에만 있고, 처음 그린 것에는 붙지 않는다",
+  "file-input-item new": "더한 파일이 나타나는 동안에만 있고, 처음 그린 것에는 붙지 않는다",
+  "app-shell-backdrop": "768px보다 좁은 화면에서만 뜬다",
+  "app-shell-navigation": "768px보다 좁은 화면에서만 뜬다",
+  "icon-button appearance:link": "글자가 없는 버튼이라 IconButton의 타입이 link를 막는다",
+  "picker-grid turn:previous": "이전 달로 넘긴 뒤에만 있다. 넘어오는 방향만 next와 다르다",
+};
+
+const root = resolve(import.meta.dirname, "../..");
+const recorded = JSON.parse(readFileSync(resolve(root, "tests/fixtures/style-slots.json"), "utf8"));
+
+/** 화면에 나온 이름표를 `window.labels`에 모은다. 잠깐 나왔다 사라지는 것도 놓치지 않게 지켜본다. */
+function collectLabels() {
+  window.labels = new Set();
+  const read = (element) => {
+    const name = element.getAttribute("data-ui");
+    if (name === null) return;
+    window.labels.add(name);
+    for (const { name: key, value } of element.attributes) {
+      if (!key.startsWith("data-") || key === "data-ui") continue;
+      const state = key.slice("data-".length);
+      window.labels.add(value === "" || value === "true" ? `${name} ${state}` : `${name} ${state}:${value}`);
+    }
+  };
+  const readAll = (node) => {
+    if (!(node instanceof Element)) return;
+    read(node);
+    node.querySelectorAll("[data-ui]").forEach(read);
+  };
+  new MutationObserver((records) => {
+    for (const { type, target, addedNodes } of records) {
+      if (type === "attributes") read(target);
+      else addedNodes.forEach(readAll);
+    }
+  }).observe(document, { subtree: true, childList: true, attributes: true });
+}
+
+/** 사라질 때까지 두면 닫히는 것. 닫는 버튼이 없다. */
+const isToast = (name) => name.startsWith("toast-provider");
+/** 눌러서 바뀐 채로 남는 것. 닫을 것이 없다. */
+const isKept = (name) => name.startsWith("error-boundary");
+/** 일부러 오류를 내 보는 칸이라 React가 그 오류를 콘솔에 적는다. */
+const isIntended = (text) => text.includes("Could not read the price.");
+
+describe("All states", () => {
+  let server;
+  let browser;
+  beforeAll(async () => {
+    // React의 경고는 개발용으로 띄워야 나온다.
+    server = await createServer({ configFile: resolve(root, "site/vite.config.ts"), server: { host: "127.0.0.1", port: 0 }, logLevel: "silent" });
+    await server.listen();
+    browser = await launchBrowser();
+  }, 60000);
+  afterAll(async () => {
+    await browser?.close();
+    await server?.close();
+  });
+
+  const waitForParts = (page, before, isSame, timeout) =>
+    page.waitForFunction(([parts, wanted]) => (window.readParts() === parts) === wanted, [before, isSame], { timeout }).then(() => true, () => false);
+
+  /** ESC로 닫고, 그것을 막은 창이면 안의 버튼으로 닫는다. */
+  async function closeCell(page, name, before) {
+    await page.mouse.move(0, 0);
+    await page.keyboard.press("Escape");
+    await page.evaluate(() => document.activeElement?.blur());
+    if (isKept(name) || (await waitForParts(page, before, true, isToast(name) ? 15000 : 1500))) return [];
+    const done = page.getByRole("button", { name: /^(Done|Cancel|Keep)$/ }).last();
+    if ((await done.count()) > 0) await done.click();
+    return (await waitForParts(page, before, true, 5000)) ? [] : [`${name}: 닫히지 않습니다`];
+  }
+
+  /** 열 수 있는 칸을 하나씩 열고 닫아, 열리지 않거나 닫히지 않는 칸을 돌려준다. */
+  async function openCells(page) {
+    const stuck = [];
+    for (const cell of await page.locator("[data-opens]").all()) {
+      const name = await cell.getAttribute("data-state");
+      const before = await page.evaluate(readParts);
+      await openCell(cell);
+      if (!(await waitForParts(page, before, false, 5000))) stuck.push(`${name}: 열리지 않습니다`);
+      // 목록은 짚은 항목에도 이름표가 있다.
+      else await page.keyboard.press("ArrowDown");
+      stuck.push(...(await closeCell(page, name, before)));
+    }
+    return stuck;
+  }
+
+  it("모든 이름표가 나오고, 여는 칸은 모두 열리고 닫히며, 경고가 없다", { timeout: 600000 }, async () => {
+    const seen = new Set();
+    const problems = [];
+    const stuck = [];
+    const visit = async ({ id }) => {
+      const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+      page.on("console", (message) => ["error", "warning"].includes(message.type()) && !isIntended(message.text()) && problems.push(`${id}: ${message.text()}`));
+      page.on("pageerror", (error) => problems.push(`${id}: ${error.message}`));
+      await page.addInitScript(collectLabels);
+      await page.addInitScript(`window.readParts = ${readParts}`);
+      // 젤리는 창이 뜰 때 방울이 튀는(`splash`) 하나뿐인 테마다.
+      await page.goto(`${server.resolvedUrls.local[0]}?theme=jelly#states--${id}`);
+      await page.locator("[data-state]").first().waitFor({ timeout: 60000 });
+      await page.waitForTimeout(500);
+      expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+      stuck.push(...(await openCells(page)));
+      for (const label of await page.evaluate(() => [...window.labels])) seen.add(label);
+      await page.close();
+    };
+    await Promise.all(GROUPS.map(visit));
+    expect(stuck).toEqual([]);
+    expect(problems).toEqual([]);
+    expect(findLabelProblems(recorded, seen, EXCEPTIONS).join("\n")).toBe("");
+  });
+
+  it("칸의 주소로 들어가면 그 칸을 보여 주고, 탭과 뒤로 가기가 주소를 따른다", { timeout: 60000 }, async () => {
+    const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
+    const readPlace = () =>
+      page.evaluate(() => {
+        const shown = document.querySelector("[data-shown]");
+        const box = shown?.getBoundingClientRect();
+        return {
+          hash: location.hash,
+          tab: document.querySelector('[role="tab"][aria-selected="true"]').textContent,
+          shown: shown?.getAttribute("data-state") ?? null,
+          isVisible: box ? box.top >= 0 && box.bottom <= innerHeight : null,
+          isOverflowing: document.documentElement.scrollWidth > innerWidth,
+        };
+      });
+    const cell = "toggle-button--pressed--disabled";
+    const place = { hash: `#states--${cell}`, tab: "Forms", shown: cell, isVisible: true, isOverflowing: false };
+    await page.goto(`${server.resolvedUrls.local[0]}#states--${cell}`);
+    await page.locator("[data-shown]").waitFor({ timeout: 60000 });
+    await expect.poll(readPlace).toEqual(place);
+
+    await page.locator('[data-state="toggle-button--default"] > a').click();
+    await expect.poll(readPlace).toEqual({ ...place, hash: "#states--toggle-button--default", shown: "toggle-button--default" });
+    await page.getByRole("tab", { name: "Dates", exact: true }).click();
+    await expect.poll(readPlace).toEqual({ hash: "#states--dates", tab: "Dates", shown: null, isVisible: null, isOverflowing: false });
+    await page.goBack();
+    await page.goBack();
+    await expect.poll(readPlace).toEqual(place);
+    await page.close();
+  });
+});

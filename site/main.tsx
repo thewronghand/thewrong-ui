@@ -25,6 +25,7 @@ import { isEmptyDraft, LookProvider, LOUD_THEMES, MY_THEME, THEME_NAMES, useLook
 import { useRoute } from "./route";
 
 const Home = lazy(() => import("./Home").then((module) => ({ default: module.Home })));
+const States = lazy(() => import("./States").then((module) => ({ default: module.States })));
 const Editor = lazy(() => import("./Editor").then((module) => ({ default: module.Editor })));
 const ComponentPage = lazy(() => import("./Doc").then((module) => ({ default: module.ComponentPage })));
 const TopicPage = lazy(() => import("./Doc").then((module) => ({ default: module.TopicPage })));
@@ -33,7 +34,7 @@ const go = (page: string) => () => {
   location.hash = page;
 };
 const COMMANDS = [
-  { label: "Pages", items: [{ value: "home", label: "All components", onSelect: go("") }, { value: "editor", label: "Style editor", onSelect: go("editor") }] },
+  { label: "Pages", items: [{ value: "home", label: "All components", onSelect: go("") }, { value: "states", label: "All states", keywords: ["variants", "disabled"], onSelect: go("states") }, { value: "editor", label: "Style editor", onSelect: go("editor") }] },
   { label: "Docs", items: topics.map(({ name, title, summary }) => ({ value: name, label: title, keywords: [summary], onSelect: go(name) })) },
   { label: "Components", items: entries.map(({ name, title, summary, exports }) => ({ value: name, label: title, keywords: [...exports, summary], onSelect: go(name) })) },
 ];
@@ -53,6 +54,7 @@ function Header() {
       <ThemeScope theme="ink" className="site-header flex h-14 items-center gap-2 border-b border-border-subtle bg-bg-surface md:gap-4">
         <a href="#" className="flex items-center gap-2 font-semibold whitespace-nowrap"><Logo className="size-8" />thewrong-ui</a>
         <nav aria-label="Site" className="hidden items-center gap-4 text-sm text-fg-muted md:flex">
+          <a href="#states" className="hover:text-fg-default">States</a>
           <a href="#editor" className="hover:text-fg-default">Editor</a>
           <a href="#theming" className="hover:text-fg-default">Docs</a>
           <a href="./storybook/" className="hover:text-fg-default">Storybook</a>
@@ -72,18 +74,22 @@ function Header() {
   );
 }
 
+/** 문서가 아닌 페이지의 이름. */
+const PAGES: Record<string, string> = { states: "All states", editor: "Style editor" };
+
 function Page() {
   // 다음 화면을 받는 동안 빈 화면 대신 지금 화면을 그대로 둔다.
   const { page, section } = useDeferredValue(useRoute());
   const entry = entries.find(({ name }) => name === page);
   const topic = topics.find(({ name }) => name === page);
-  const title = entry?.title ?? topic?.title ?? (page === "editor" ? "Style editor" : undefined);
+  const title = entry?.title ?? topic?.title ?? PAGES[page];
   useEffect(() => {
     document.title = title === undefined ? "thewrong-ui" : `${title} · thewrong-ui`;
     if (page === "" || page === "editor") scrollTo(0, 0);
   }, [page, title]);
   if (entry) return <ComponentPage entry={entry} section={section} />;
   if (topic) return <TopicPage name={topic.name} file={topic.file} section={section} />;
+  if (page === "states") return <States section={section} />;
   if (page === "editor") return <Editor section={section} />;
   if (page === "") return <Home />;
   return (
