@@ -91,7 +91,8 @@ ${UNDERLINED}[data-variant="secondary"]${ON}:theme { text-decoration-thickness: 
 ${UNDERLINED}[data-variant="tertiary"]${ON}:theme { text-decoration-style: dotted; }
 /* Safari는 물결 밑줄을 곧은 줄처럼 그려 빗금을 배경으로 긋는다. */
 ${UNDERLINED}[data-variant="danger"]${ON}:not(:hover, :active):theme { text-decoration: none; background: ${stripes(2, INK, "transparent")} 0 calc(50% + .85em) / 100% 4px no-repeat content-box; }
-${UNDERLINED}[data-appearance="link"][data-variant="danger"]${ON}:not(:hover, :active):theme { padding-bottom: 3px; background-position: 0 100%; background-origin: border-box; background-clip: border-box; box-decoration-break: clone; }
+${UNDERLINED}[data-appearance="link"][data-variant="danger"]${ON}:theme { padding-bottom: 3px; margin-bottom: -3px; }
+${UNDERLINED}[data-appearance="link"][data-variant="danger"]${ON}:not(:hover, :active):theme { background-position: 0 100%; background-origin: border-box; background-clip: border-box; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 ${ICON}[data-variant="primary"]${ON}:theme { background: ${flat(INK)} ${BELOW} / 15px 2px no-repeat; }
 ${ICON}[data-variant="tertiary"]${ON}:theme { background: repeating-linear-gradient(90deg, ${INK} 0 3px, transparent 3px 6px) ${BELOW} / 15px 3px no-repeat; }
 ${ICON}[data-variant="danger"]${ON}:theme { background: ${stripes(2, INK, "transparent")} ${BELOW} / 18px 4px no-repeat; }

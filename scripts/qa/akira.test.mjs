@@ -190,16 +190,34 @@ it.each(["", "&dark"])("잉크로 찬 줄과 버튼 안의 배지와 점, 겹친
   }
   expect(lost).toEqual([]);
 
-  const inner = inCase(page, "겹친 카드", '[data-ui="card"] [data-ui="card"]');
-  const clip = await inner.boundingBox();
-  const before = await shootClip(page, clip);
-  await inner.hover();
-  expect(countChanged(before, await shootClip(page, clip), isApart)).toBeGreaterThan(300);
-  expect(contrast(...(await readPair(inner)))).toBeGreaterThan(4.5);
+  // 바깥 카드는 안쪽 카드를 비켜 왼쪽 위를 가리킨다.
+  for (const card of [inCase(page, "카드 하나", '[data-ui="card"]'), inCase(page, "누르는 바깥 카드", '[data-ui="card"]').first(), inCase(page, "겹친 카드", '[data-ui="card"] [data-ui="card"]')]) {
+    const clip = await card.boundingBox();
+    const before = await shootClip(page, clip);
+    await card.hover({ position: { x: 12, y: 12 } });
+    expect(countChanged(before, await shootClip(page, clip), isApart)).toBeGreaterThan(300);
+    expect(contrast(...(await readPair(card)))).toBeGreaterThan(4.5);
+  }
 
   const dot = page.locator(':checked ~ [data-ui="radio"] [data-ui="radio-dot"]').first();
   expect((await dot.boundingBox()).width).toBeCloseTo(10, 0);
 }, { query: `?inside${dark}`, ...STILL }), 60000);
+
+it("위험한 링크를 가리켜도 크기와 아랫줄의 자리가 그대로다", () => withPage(async (page) => {
+  const link = inCase(page, "위험한 링크", '[data-ui="button"]');
+  const read = async () => [(await link.boundingBox()).height, (await inCase(page, "위험한 링크", "p").boundingBox()).y];
+  const before = await read();
+  const { x, y } = await link.boundingBox();
+  await link.hover();
+  expect(await read()).toEqual(before);
+  // 아랫줄과 겹치지 않는 가장 아래. 가리킴이 켜졌다 꺼지기를 되풀이하지 않는다.
+  await page.mouse.move(x + 10, before[1] - 1);
+  for (let count = 0; count < 5; count += 1) {
+    await page.mouse.move(x + 10 + count, before[1] - 1);
+    expect(await link.evaluate((node) => node.matches(":hover"))).toBe(true);
+  }
+  expect(before[1] - y).toBeGreaterThan(10);
+}, { query: "?inside", ...STILL }));
 
 // Playwright의 WebKit은 forced-colors를 흉내 내지 못한다.
 it.skipIf(engine === "webkit")("고대비에서는 글자를 투명하게 두지 않는다", () => withPage(async (page) => {

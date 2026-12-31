@@ -91,7 +91,7 @@ ${WORDS}${color("error")}:theme::before { background: ${stripes(2, "currentColor
 ${WORDS}${color("warning")}:theme::before { background: linear-gradient(transparent 50%, currentColor 0); }
 
 @media (hover: hover) {
-  ${CARD}:hover:theme { background-color: var(--color-bg-muted); }
+  ${CARD}:not([data-variant="filled"]):hover:theme { background-color: var(--color-bg-muted); }
   ${CARD}[data-variant="filled"]:hover:theme { box-shadow: inset 0 0 0 4px currentColor; }
 }
 

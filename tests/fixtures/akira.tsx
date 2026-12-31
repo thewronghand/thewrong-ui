@@ -125,6 +125,9 @@ const Inside = () => {
       {each("카드 안의 고른 줄 안의 버튼", (color) => <Card variant="filled"><List><ListItem isSelected><Button>{mark(color)}{badge(color)}</Button></ListItem></List></Card>)}
       {each("주 버튼 안의 채운 배지", (color) => <Button><Badge color={color}>{mark(color)}{badge(color)}</Badge></Button>)}
       <Case name="겹친 카드"><Card variant="filled"><Card variant="filled" title="안쪽" onClick={nothing}>본문</Card></Card></Case>
+      <Case name="카드 하나"><Card variant="filled" title="하나" onClick={nothing}>본문</Card></Case>
+      <Case name="누르는 바깥 카드"><Card variant="filled" title="바깥" onClick={nothing}>본문<Card variant="filled">안쪽</Card></Card></Case>
+      <Case name="위험한 링크"><Button appearance="link" variant="danger">가방 지우기</Button><p>아랫줄</p></Case>
       <Case name="라디오"><Radio.Group aria-label="라디오">{PAIR.map(({ value, label }) => <Radio.Item key={value} name="r" value={value} checked={value === "a"} onChange={nothing}>{label}</Radio.Item>)}</Radio.Group></Case>
     </main>
   );
