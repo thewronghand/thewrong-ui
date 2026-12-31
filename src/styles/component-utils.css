@@ -73,7 +73,8 @@
   --table-cell-font-weight: var(--font-weight-table-emphasis);
 }
 
-/* 표의 `size`가 정하는 칸의 글자와 여백. 칸이 물려받아 쓴다. medium의 12px보다 작은 글자는 읽기 어려워 small은 여백만 줄인다. */
+/* 표의 `size`가 정하는 칸의 글자와 여백. 칸이 물려받아 쓴다. medium의 12px보다 작은 글자는 읽기 어려워 small은 여백만 줄인다.
+   위의 table-size-*와 --table-cell-*를 쓰면 기본 모양(12px, 2px)이 달라져 따로 둔다. */
 .ui-table-small {
   --table-size-font: var(--text-xs);
   --table-size-pad-x: 0.5rem;

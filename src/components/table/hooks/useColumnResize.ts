@@ -15,7 +15,7 @@ export interface UseColumnResizeOptions {
   /**
    * 컬럼 정의 배열
    */
-  columns: Array<{ key: string; header?: string | ReactNode }>;
+  columns: Array<{ key: string; header?: string | ReactNode; width?: number | string }>;
   /**
    * 기본 컬럼 너비
    * @default 150
@@ -66,9 +66,9 @@ export interface UseColumnResizeReturn {
    */
   getColumnWidth: (key: string, defaultWidth?: number | string) => string;
   /**
-   * 측정용 ref
+   * 제목의 폭을 재는 요소의 ref. 잴 컬럼이 없으면 undefined다.
    */
-  measureRef: (element: HTMLDivElement | null) => void;
+  measureRef: ((element: HTMLDivElement | null) => void) | undefined;
 }
 
 export function getResizeStartWidth(
@@ -177,6 +177,8 @@ export function useColumnResize({
   } | null>(null);
   // 상태로 둬서, 잴 요소가 생기면 화면에 나오기 전에 다시 그린다. ref로 두면 다음에 그릴 때까지 어림값이 남는다.
   const [measureElement, setMeasureElement] = useState<HTMLDivElement | null>(null);
+  // 잴 것이 없는 표까지 처음에 두 번 그리지 않게, 폭을 모르는 컬럼이 있을 때만 요소를 받는다.
+  const hasUnknownWidth = columns.some((column) => !column.width && !columnWidths[column.key]);
 
   /**
    * ReactNode에서 텍스트 추출 (재귀적으로 모든 텍스트 수집)
@@ -355,6 +357,6 @@ export function useColumnResize({
     columnWidths,
     handleMouseDown,
     getColumnWidth,
-    measureRef: setMeasureElement,
+    measureRef: hasUnknownWidth ? setMeasureElement : undefined,
   };
 }

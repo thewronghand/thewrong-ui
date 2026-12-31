@@ -13,13 +13,17 @@ afterAll(() => fixture?.close());
 const NARROW = 700;
 const WIDE = 1000;
 
-/** 장면 하나를 새 페이지에서 연다. React의 경고는 오류로 본다. */
-async function withScene(scene, { width = WIDE, ...options }, run) {
+/** React 18은 화면이 맞아도 `renderToString`에서 이 경고를 낸다. React 19에는 없다. */
+const SERVER_EFFECT = "useLayoutEffect does nothing on the server";
+
+/** 장면 하나를 새 페이지에서 연다. React의 경고는 오류로 본다. `before`는 페이지의 코드보다 먼저 돈다. */
+async function withScene(scene, { width = WIDE, before, ...options }, run) {
   const page = await fixture.browser.newPage({ viewport: { width, height: 800 } });
   const errors = [];
-  page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
+  page.on("console", (message) => message.type() === "error" && !message.text().includes(SERVER_EFFECT) && errors.push(message.text()));
   page.on("pageerror", (error) => errors.push(error.message));
   try {
+    if (before) await page.addInitScript(before);
     const query = new URLSearchParams({ scene, ...options });
     await page.goto(`${fixture.base}tests/fixtures/table-columns.html?${query}`);
     await page.locator("#root > *").first().waitFor();
@@ -81,6 +85,13 @@ describe("좁은 화면에서 hideOnMobile 컬럼을 숨긴다", () => {
       await expect.poll(() => readHeaders(page)).toEqual({ 번호: 200, 팀: 240, 가격: 180 });
     }));
 });
+
+it.each(["Table", "AccordionTable", "MiniTable", "MergedTable"])("%s: matchMedia가 없는 테스트 환경에서도 모든 컬럼을 그린다", (scene) =>
+  withScene(scene, { width: NARROW, before: () => { delete window.matchMedia; delete Window.prototype.matchMedia; } }, async (page) => {
+    expect(await page.evaluate(() => typeof window.matchMedia)).toBe("undefined");
+    // 칸의 CSS는 그대로라 이름은 보이지 않지만 문서에는 있다.
+    expect(await page.locator("col[data-col-key=name], thead th:has-text('이름')").count()).toBeGreaterThan(0);
+  }));
 
 describe("폭을 적지 않은 컬럼", () => {
   const colSum = (page) => page.locator("col").evaluateAll((cols) => cols.reduce((sum, col) => sum + parseFloat(col.style.width), 0));
