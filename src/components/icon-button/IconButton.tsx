@@ -1,13 +1,9 @@
 import { Loader2 } from "@/components/_shared/icons";
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
+import { getButtonBoxClasses } from "@/components/_shared/button-look";
 import { slot } from "@/components/_shared/slot";
 import type { ButtonAppearance, ButtonSize } from "@/components/button";
-import {
-  getButtonBaseClasses,
-  getButtonColorClasses,
-  getButtonFocusRing,
-} from "@/components/button/utils";
 import { cn } from "@/lib/utils";
 import type { CustomVariant } from "@/theme";
 
@@ -80,9 +76,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
       }}
       className={cn(
         "inline-flex shrink-0 cursor-pointer",
-        getButtonBaseClasses(appearance, variant),
-        getButtonColorClasses(variant, appearance),
-        getButtonFocusRing(variant, appearance),
+        getButtonBoxClasses(variant, appearance),
         SIZE_CLASS[size],
         shape === "circle" && "rounded-circle",
         loading && "cursor-wait opacity-70",

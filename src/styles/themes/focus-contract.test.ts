@@ -46,7 +46,7 @@ describe("포커스 링 소스 계약", () => {
     const entries = runtimeSources(resolve(process.cwd(), "src"));
     expect(entries.map((entry) => entry.path)).toContain("src/styles/component-utils.css");
     expect(
-      entries.find((entry) => entry.path === "src/components/button/utils.ts")
+      entries.find((entry) => entry.path === "src/components/_shared/button-look.ts")
         ?.source,
     ).toContain("focus-visible:ring-focus-primary");
     expect(forbiddenFocusColors(entries)).toEqual([]);

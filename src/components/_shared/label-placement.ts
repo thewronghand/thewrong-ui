@@ -1,7 +1,7 @@
-import type { SelectCommonProps } from "./types";
+import type { FormFieldVariant } from "./field-classes";
 
 /**
- * 라벨이 놓인 자리. 한 번에 한 곳에만 있다.
+ * Input·Select·MultiSelect의 라벨이 놓인 자리. 한 번에 한 곳에만 있다.
  *
  * - `none`: 화면에 없다.
  * - `above`: 필드 위에 한 줄로 있다.
@@ -10,13 +10,19 @@ import type { SelectCommonProps } from "./types";
  */
 export type LabelPlacement = "none" | "above" | "resting" | "notch";
 
-export const isFloatingPlacement = (placement: LabelPlacement): boolean =>
+export type FloatingPlacement = Extract<LabelPlacement, "resting" | "notch">;
+
+export const isFloatingPlacement = (placement: LabelPlacement): placement is FloatingPlacement =>
   placement === "resting" || placement === "notch";
 
-interface PlaceLabelOptions extends Pick<SelectCommonProps, "variant" | "label" | "labelMode" | "labelOption"> {
-  /** 고른 값이 있는지. */
+interface PlaceLabelOptions {
+  variant: FormFieldVariant;
+  label: string | undefined;
+  labelMode?: "floating";
+  labelOption: "appear" | "sustain";
+  /** 값이 있는지. */
   filled: boolean;
-  /** 트리거에 포커스가 있거나 패널이 열려 있는지. */
+  /** 쓰는 중인지. 컨트롤에 포커스가 있거나 패널이 열려 있다. */
   isEngaged: boolean;
 }
 
