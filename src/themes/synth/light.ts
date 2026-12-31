@@ -18,15 +18,15 @@ const DUSK = { light: ["#ffe6ee", "#ffc9da", "#ffb09e", "#ffc9da", "#ffe6ee"], d
 const RAISED = { light: "#fdf1f6", dark: "#262056" };
 const ACROSS = { light: ["#b98be0", "#e06bb4", "#ff4f8b", "#ff7a59", "#ffab3d", "#ffc53d"], dark: ["#5b2a9c", "#b52f95", "#ff4f8b", "#ff7a59", "#ffab3d", "#ffd75e"] };
 const STILL = { light: ["#efd5e1", "#efd5e1", "#e4bfd2", "#efd5e1"], dark: ["#2a2360", "#2a2360", "#3c3080", "#2a2360"] };
-/** 차트의 계열 여섯. 보낸 말풍선은 주황이라 그 위에서 갈리는 색을 따로 둔다. */
-export const CHART = [
-  { light: "#e0366f", dark: "#ff7a59", sent: "#1d0b38" },
-  { light: "#0a8aa6", dark: "#4fe3f2", sent: "#fff3d6" },
-  { light: "#7a3fc0", dark: "#a98bff", sent: "#7a1f8f" },
-  { light: "#b36a00", dark: "#ffd75e", sent: "#ffe066" },
-  { light: "#0a5c32", dark: "#4fe0a4", sent: "#0b5a3c" },
-  { light: "#701a66", dark: "#e06bd0", sent: "#0b5fa5" },
-] as const;
+/**
+ * 차트가 쓰는 색 토큰과 그림. 도움말은 차트가 아니라 문서의 끝에 그려져 면에서 다시 정한 색을 물려받지 못한다.
+ * 그래서 색으로 채운 면 안의 차트는 화면의 색을 그대로 쓰고, 제 바탕을 깐다(`ground.ts`).
+ */
+const CHART_TOKENS = ["bg-surface", "bg-muted", "fg-default", "fg-muted", "border-subtle", "icon-secondary", "focus-primary", "success-fg", "warning-fg", "error-fg", "info-fg"].map((name) => `--color-${name}`);
+const CHART_VALUES = [...CHART_TOKENS, "--synth-across", "--synth-up", "--synth-top"];
+const kept = (name: string) => name.replace("--", "--synth-page-");
+const KEEP_PAGE = CHART_VALUES.map((name) => `${kept(name)}: var(${name});`).join(" ");
+export const USE_PAGE = CHART_VALUES.map((name) => `${name}: var(${kept(name)});`).join(" ");
 export const SPIN_FRAMES = 20;
 const RISE_FRAMES = 12;
 
@@ -47,6 +47,7 @@ const values = (mode: Mode) =>
     "dusk-open": sky(["#0000", "#0000", ...DUSK[mode], "#0000"]),
     across: across(ACROSS[mode]),
     up: ramp([...ACROSS[mode]].reverse(), 192),
+    top: ACROSS[mode][5],
     still: sky(STILL[mode]),
   }).map(([name, value]) => `--synth-${name}: ${value};`).join(" ");
 
@@ -62,7 +63,7 @@ export const LIGHT = `
   --synth-spin-large: ${sun({ size: 72, frames: SPIN_FRAMES, bars: 5, look: (frame) => ({ move: frame / SPIN_FRAMES, from: 0.34 }) })};
   --synth-rise: ${sun({ size: 22, frames: RISE_FRAMES, bars: 4, look: (frame) => ({ move: 0.55, from: 0.12 + 0.88 * (frame / (RISE_FRAMES - 1)) }) })};
 }
-${HOMES} { --synth-pace: var(--motion-scale); ${values("light")} }
+${HOMES} { --synth-pace: var(--motion-scale); ${values("light")} ${KEEP_PAGE} }
 ${HOMES}${IN_DARK}, ${inside(DIM)} { ${values("dark")} }
 ${inside(BRIGHT)} { ${values("light")} }
 @media (prefers-reduced-motion: reduce) { ${HOMES} { --synth-pace: 0; } }`;

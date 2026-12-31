@@ -1,7 +1,7 @@
 import { createGround, GROUND_INSIDE, mix, type GroundToken } from "@/themes/ground";
 import { IN_DARK } from "@/theme/scope";
 
-import { CHART, SENT, TOAST, ui } from "./light";
+import { SENT, TOAST, ui, USE_PAGE } from "./light";
 
 /**
  * 색으로 채운 면(보낸 말풍선, 토스트, 툴팁) 안에 놓은 것이 읽히게 색 토큰을 그 면에서 다시 만든다. 그림은 `light.ts`가 면의 밝기에 맞춰 바꾼다.
@@ -19,8 +19,6 @@ const OWN: GroundToken[] = [
   [mix("var(--color-error)", 40, beyond(28)), "error-muted"],
 ];
 const face = (where: string, color: string, text: string, away: string) => `${where} { --synth-face: ${color}; --synth-ink: ${text}; --synth-away: ${away}; }`;
-/** 면의 밝기에 맞는 차트의 색. */
-const chart = (where: string, face: keyof (typeof CHART)[number]) => `${where} ${GROUND_INSIDE} { ${CHART.map((colors, index) => `--color-chart-${index + 1}: ${colors[face]};`).join(" ")} }`;
 const FACES = `:is(${SENT}, ${TOAST}, ${ui("tooltip")})`;
 
 export const GROUND = `
@@ -33,8 +31,7 @@ ${tokens(OWN)}
   --slider-track-rest: var(--color-bg-muted);
   --synth-star: ${TEXT};
 }
-${chart(`:is(${TOAST}, ${ui("tooltip")}):theme`, "dark")}
-${chart(`${ui("tooltip")}:theme${IN_DARK}`, "light")}
-${chart(`${SENT}:theme`, "sent")}
+/* 차트는 화면의 색을 쓰는 판 위에 놓는다. */
+${FACES} ${ui("chart")}:theme { ${USE_PAGE} padding: 10px; border-radius: 8px; background: var(--color-bg-surface); color: var(--color-fg-muted); }
 /* 글이 모두 한 색이라, 색만 바뀌던 것은 밑줄로 알린다. */
 @media (hover: hover) { ${FACES} ${ui("breadcrumbs-item", "accordion-trigger")}:is(a, button):hover:theme { text-decoration: underline; text-underline-offset: 3px; } }`;
