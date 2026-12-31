@@ -39,21 +39,27 @@ const nothing = () => {};
 const expandable = { renderRow: (row: Row) => `${row.name}의 상세`, expandedIds: new Set([1]), onToggle: nothing, getRowId: (row: Row) => row.id };
 const paged = { currentPage: 1, totalPages: 3, onPageChange: nothing };
 
+const filled = () => ({ fillEmptyRows: true, height: 400, loading: query.has("loading") });
+
 const SCENES: Record<string, () => ReactNode> = {
   Table: () => <Table {...common} />,
-  AccordionTable: () => <AccordionTable {...common} {...paged} expandable={expandable} />,
+  AccordionTable: () => <AccordionTable {...common} {...paged} expandable={expandable} loading={query.has("loading")} />,
   "선택과 펼침": () => <AccordionTable {...common} {...paged} expandable={expandable} enableRowSelection enableSelectAll selectedRows={[]} onRowSelect={nothing} />,
   MiniTable: () => <MiniTable {...common} />,
   MergedTable: () => <MergedTable data={DATA} columns={COLUMNS} size={size} mergeColumns={["team"]} groupKey={(row) => row.team} />,
   그룹: () => <Table {...common} columnGroups={GROUPS} />,
   "선택 자리": () => <MergedTable data={DATA} columns={COLUMNS} mergeColumns={[]} groupKey={(row) => row.team} enableRowSelection selectionColumnAfter={2} />,
   "폭 없음": () => <Table {...common} columns={NO_WIDTH} loading={query.has("loading")} />,
+  "빈 행 Table": () => <Table {...common} {...filled()} />,
+  "빈 행 AccordionTable": () => <AccordionTable {...common} {...paged} {...filled()} />,
+  "빈 행 MiniTable": () => <MiniTable {...common} {...filled()} />,
   "다시 불러옴": () => <AccordionTable {...common} {...paged} isFetching={query.has("fetching")} />,
 };
 
+const renderScene = () => SCENES[query.get("scene") ?? "Table"]();
 const app = (
   <LocaleProvider messages={ko}>
-    <div style={{ width: 400 }}>{SCENES[query.get("scene") ?? "Table"]()}</div>
+    <div style={{ width: 400 }}>{renderScene()}</div>
   </LocaleProvider>
 );
 const root = document.getElementById("root")!;
@@ -68,7 +74,7 @@ if (query.has("server")) {
   Object.assign(window, {
     finishLoading: () => {
       query.delete("loading");
-      client.render(<LocaleProvider messages={ko}><div style={{ width: 400 }}>{SCENES["폭 없음"]()}</div></LocaleProvider>);
+      client.render(<LocaleProvider messages={ko}><div style={{ width: 400 }}>{renderScene()}</div></LocaleProvider>);
     },
   });
 }

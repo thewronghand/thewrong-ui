@@ -174,6 +174,7 @@ export default defineConfig({
       test: {
         name: 'unit',
         environment: 'node',
+        globalSetup: ['./scripts/qa/fixture-browser.mjs'],
         // 브라우저를 여는 테스트는 CPU가 적은 CI에서 기본 5초를 넘길 수 있다.
         testTimeout: 20000,
         // WebKit은 여러 파일이 함께 돌 때 브라우저를 닫는 데도 기본 10초를 넘긴다.
