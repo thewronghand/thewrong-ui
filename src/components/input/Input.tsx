@@ -27,7 +27,7 @@ import { useMessages } from "@/locale/context";
 
 import type { InputProps } from "./types";
 import { useInputFormat } from "./use-input-format";
-import { getInputClasses } from "./utils";
+import { getInputClasses, getLegacyBoxClasses } from "./utils";
 
 /**
  * Input 컴포넌트
@@ -323,11 +323,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       <div
         {...fieldSlot}
         className={cn(
-          !isBox && "bg-bg-surface text-sm transition-all duration-control ease-out",
           variantClasses,
-          !isBox && "py-0 focus-within:outline-hidden",
-          !isBox && hasError && "border-border-danger focus-within:border-border-danger focus-within:ring-control focus-within:ring-focus-danger",
-          !isBox && disabled && "border-border-subtle bg-bg-disabled",
+          !isBox && getLegacyBoxClasses(variant, hasError, disabled),
           readOnlyClass,
           "flex items-center",
           slotGap,

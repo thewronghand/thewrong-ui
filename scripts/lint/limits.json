@@ -15,7 +15,7 @@
     "src/components/date-input/DateInput.tsx": {"Arrow function": [23]},
     "src/components/date-picker/Calendar.tsx": {"Function 'DayCell'": [36]},
     "src/components/date-picker/MonthGrid.tsx": {"Arrow function": [35]},
-    "src/components/input/Input.tsx": {"Arrow function": [53]},
+    "src/components/input/Input.tsx": {"Arrow function": [48]},
     "src/components/input/decimal-validation.ts": {"Function 'hasReachableCompletion'": [19], "Function 'validateDecimalDraft'": [18]},
     "src/components/input/use-input-format.ts": {"Arrow function": [19]},
     "src/components/list/List.tsx": {"Arrow function": [24]},

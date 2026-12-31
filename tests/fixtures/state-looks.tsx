@@ -2,9 +2,11 @@ import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { Autocomplete } from "@/components/autocomplete";
+import { DateInput } from "@/components/date-input";
 import { Input, PasswordInput } from "@/components/input";
 import { NumberInput } from "@/components/number-input";
 import { Radio } from "@/components/radio";
+import { Select } from "@/components/select";
 import { SideNav } from "@/components/side-nav";
 import { MiniTable } from "@/components/table";
 import { TagInput } from "@/components/tag-input";
@@ -36,6 +38,7 @@ const PAIRS: Record<string, [ReactNode, ReactNode]> = {
   "사이드 메뉴 현재 항목의 비활성": [nav("a", false), nav("a", true)],
   "시각 입력의 오류": [<TimeInput {...label} precision="minute" value="14:30" onValueChange={nothing} />, <TimeInput {...label} precision="minute" value="14:30" onValueChange={nothing} aria-invalid />],
   "시각 입력의 읽기 전용": [<TimeInput {...label} precision="minute" value="14:30" onValueChange={nothing} />, <TimeInput {...label} precision="minute" value="14:30" onValueChange={nothing} readOnly />],
+  "날짜 입력의 읽기 전용": [<DateInput {...label} value="2026-01-02" onValueChange={nothing} />, <DateInput {...label} value="2026-01-02" onValueChange={nothing} readOnly />],
   ...Object.fromEntries(VARIANTS.flatMap((variant): [string, [ReactNode, ReactNode]][] => [
     [`입력 ${variant}의 읽기 전용`, [<Input {...label} variant={variant} defaultValue="값" />, <Input {...label} variant={variant} defaultValue="값" readOnly />]],
     [`입력 ${variant}의 오류`, [<Input {...label} variant={variant} defaultValue="값" />, <Input {...label} variant={variant} defaultValue="값" hasError />]],
@@ -57,6 +60,8 @@ createRoot(document.querySelector("#root") as HTMLElement).render(
       </div>
     ))}
     {VARIANTS.map((variant) => <div key={variant} data-password={variant} style={{ width: 200 }}><PasswordInput {...label} variant={variant} defaultValue="값" /></div>)}
+    {VARIANTS.map((variant) => <div key={variant} data-select={variant} style={{ width: 200 }}><Select {...label} variant={variant} options={[]} value="" onValueChange={nothing} /></div>)}
+    {VARIANTS.slice(1).map((variant) => <div key={variant} data-styled={variant} style={{ width: 200 }}><Input {...label} variant={variant} className="py-3 text-center text-error-fg uppercase" defaultValue="a" /></div>)}
     <span data-ready />
   </div>,
 );

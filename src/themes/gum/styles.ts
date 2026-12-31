@@ -53,10 +53,15 @@ const BUSY = { "appearance:filled pending": OFF, "appearance:outlined pending": 
 const FOCUSED: StyleRule = { borderColor: INK, boxShadow: "inset 0 0 0 1px var(--gum-ring, transparent)", outline: "3px solid var(--color-border-primary)", outlineOffset: "0" };
 /** 바탕은 적지 않는다. 읽기 전용이면 컴포넌트가 바탕을 바꾸는데, 적으면 그 표시가 덮인다. */
 const FIELD: StyleRule = { ...line(), boxShadow: "none", ":focus-within": FOCUSED };
+/** 읽기 전용이 없는 칸. Select의 `big`과 `hero`처럼 컴포넌트가 바탕을 깔지 않는 것도 있다. */
+const FILLED_FIELD: StyleRule = { ...FIELD, backgroundColor: SURFACE };
 const FIELD_OFF: StyleRule = { borderColor: HALF, backgroundColor: "var(--color-bg-disabled)" };
 /** 밑줄만 있는 칸은 밑줄이 굵어진다. */
 const THICK: StyleRule = { outline: "none", boxShadow: `0 1px 0 0 ${INK}, 0 4px 0 0 var(--color-border-primary)` };
-const UNDERLINED: StyleRule = { borderWidth: "0 0 1px", borderColor: INK, "--color-bg-surface": "transparent", ":focus-within": THICK, ":focus-visible": THICK };
+const UNDERLINED: StyleRule = { borderWidth: "0 0 1px", borderColor: INK, backgroundColor: "transparent", ":focus-within": THICK, ":focus-visible": THICK };
+/** 읽기 전용이면 컴포넌트가 바탕을 바꾸는 칸. */
+const { backgroundColor: _, ...LINE_ONLY } = UNDERLINED;
+const OPEN_UNDERLINED: StyleRule = { ...LINE_ONLY, "--color-bg-surface": "transparent" };
 /** 포커스해도 밑줄은 오류의 색으로 남는다. */
 const THICK_INVALID: StyleRule = { boxShadow: "0 1px 0 0 var(--color-error-fg), 0 4px 0 0 var(--color-border-primary)" };
 const UNDERLINED_INVALID: StyleRule = { borderColor: "var(--color-error-fg)", ":focus-within": THICK_INVALID, ":focus-visible": THICK_INVALID };
@@ -128,16 +133,16 @@ export const STYLES: ThemeInput["components"] = {
   "card-title": HEADING,
   "stat-value": { base: { fontWeight: "500", fontVariantNumeric: "normal", letterSpacing: "-0.03em" } },
 
-  input: { "variant:box": FIELD, "variant:big": FIELD, "variant:hero": FIELD, "variant:line": UNDERLINED, "variant:line invalid": UNDERLINED_INVALID, "variant:box disabled": FIELD_OFF, "variant:big disabled": FIELD_OFF, "variant:hero disabled": FIELD_OFF, "variant:box invalid": FIELD_INVALID, "variant:big invalid": FIELD_INVALID, "variant:hero invalid": FIELD_INVALID, "variant:box floating": FLOATING, "size:mini floating": FLOATING_MINI },
-  select: { "variant:box": FIELD, "variant:big": FIELD, "variant:hero": FIELD, "variant:line": UNDERLINED, "variant:line invalid": UNDERLINED_INVALID, "variant:box open": FOCUSED, "variant:box disabled": FIELD_OFF, "variant:box invalid": { borderColor: "var(--color-error-fg)" }, "variant:box floating": FLOATING, "size:mini floating": FLOATING_MINI },
+  input: { "variant:box": FIELD, "variant:big": FIELD, "variant:hero": FIELD, "variant:line": OPEN_UNDERLINED, "variant:line invalid": UNDERLINED_INVALID, "variant:box disabled": FIELD_OFF, "variant:big disabled": FIELD_OFF, "variant:hero disabled": FIELD_OFF, "variant:box invalid": FIELD_INVALID, "variant:big invalid": FIELD_INVALID, "variant:hero invalid": FIELD_INVALID, "variant:box floating": FLOATING, "size:mini floating": FLOATING_MINI },
+  select: { "variant:box": FILLED_FIELD, "variant:big": FILLED_FIELD, "variant:hero": FILLED_FIELD, "variant:line": UNDERLINED, "variant:line invalid": UNDERLINED_INVALID, "variant:box open": FOCUSED, "variant:box disabled": FIELD_OFF, "variant:box invalid": { borderColor: "var(--color-error-fg)" }, "variant:box floating": FLOATING, "size:mini floating": FLOATING_MINI },
   textarea: field,
   autocomplete: field,
   "tag-input": field,
   "date-input": field,
   "number-input": field,
   "time-input": field,
-  "chat-composer": { base: { ...FIELD, borderRadius: "4px" }, disabled: FIELD_OFF },
-  "search-box-field": { base: FIELD, active: FOCUSED },
+  "chat-composer": { base: { ...FILLED_FIELD, borderRadius: "4px" }, disabled: FIELD_OFF },
+  "search-box-field": { base: FILLED_FIELD, active: FOCUSED },
   "number-input-button": { base: { borderColor: INK, backgroundColor: "transparent", color: FG, ":hover": { backgroundColor: PRIMARY, color: ON_PRIMARY }, ":active": { backgroundColor: YELLOW, color: EDGE }, ":disabled": { color: "var(--color-fg-disabled)" } } },
   "file-input": {
     base: { borderWidth: "1px", borderStyle: "dashed", borderColor: INK, borderRadius: "4px", backgroundColor: SURFACE, boxShadow: flat(), ":hover": { borderStyle: "solid", backgroundColor: "var(--color-bg-subtle)" } },

@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
 
+import { engine } from "./browser.mjs";
 import { startFixtureBrowser } from "./fixture-browser.mjs";
-import { countChanged, isSeen, shootClip } from "./painted.mjs";
+import { countChanged, isSeen, shootClip, toBytes } from "./painted.mjs";
 
 const THEMES = ["", "carrot", "harbor", "ink", "terminal", "rpg", "paper", "jelly", "dither", "riso", "gum"];
 
@@ -20,24 +21,63 @@ async function withPage(run) {
   } finally { await page.close(); }
 }
 
-it.each(THEMES)("테마 '%s'에서 상태가 다른 둘은 눈으로 갈린다", (theme) => withPage(async (page) => {
+async function wear(page, theme, isDark) {
+  await page.evaluate(([name, dark]) => { document.documentElement.dataset.theme = name; document.documentElement.classList.toggle("dark", dark); }, [theme, isDark]);
+}
+/** 둘을 같은 크기로 찍어 거의 같게 보이는 짝의 이름을 준다. */
+async function findSame(page, isWanted = () => true) {
+  const pairs = await page.locator("[data-pair]").evaluateAll((nodes) => nodes.map((node) => ({
+    name: node.dataset.pair,
+    clips: [...node.children].map((child) => { const { x, y, width, height } = child.getBoundingClientRect(); return { x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height) }; }),
+  })));
+  expect(pairs.length).toBe(25);
   const same = [];
-  for (const isDark of [false, true]) {
-    await page.evaluate(([name, dark]) => { document.documentElement.dataset.theme = name; document.documentElement.classList.toggle("dark", dark); }, [theme, isDark]);
-    const pairs = await page.locator("[data-pair]").evaluateAll((nodes) => nodes.map((node) => ({
-      name: node.dataset.pair,
-      clips: [...node.children].map((child) => { const { x, y, width, height } = child.getBoundingClientRect(); return { x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height) }; }),
-    })));
-    expect(pairs.length).toBe(24);
-    for (const { name, clips } of pairs) {
-      expect([name, clips[1].height]).toEqual([name, clips[0].height]);
-      const [one, other] = [await shootClip(page, clips[0]), await shootClip(page, clips[1])];
-      // 글자 하나가 달라진 정도로는 넘지 못하고, 테두리 한 줄이나 라디오의 점은 넘는 수.
-      if (countChanged(one, other, isSeen) < 60) same.push(`${isDark ? "dark" : "light"} ${name}`);
-    }
+  for (const { name, clips: [one, other] } of pairs.filter(({ name }) => isWanted(name))) {
+    // 글자 하나가 달라진 정도로는 넘지 못하고, 테두리 한 줄이나 라디오의 점은 넘는 수.
+    if (countChanged(await shootClip(page, one), await shootClip(page, { ...other, height: one.height }), isSeen) < 60) same.push(name);
   }
-  expect(same).toEqual([]);
+  return same;
+}
+
+it.each(THEMES)("테마 '%s'에서 상태가 다른 둘은 눈으로 갈린다", (theme) => withPage(async (page) => {
+  for (const isDark of [false, true]) {
+    await wear(page, theme, isDark);
+    const uneven = await page.locator("[data-pair]").evaluateAll((nodes) => nodes.filter(({ children: [one, other] }) => Math.round(one.offsetHeight) !== Math.round(other.offsetHeight)).map((node) => node.dataset.pair));
+    expect(uneven).toEqual([]);
+    expect(await findSame(page), isDark ? "dark" : "light").toEqual([]);
+  }
 }), 60000);
+
+it.skipIf(engine === "webkit").each(THEMES)("고대비 모드의 테마 '%s'에서도 바탕색으로만 알리던 읽기 전용과 줄무늬가 갈린다", (theme) => withPage(async (page) => {
+  await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
+  await wear(page, theme, false);
+  expect(await findSame(page, (name) => /읽기 전용|줄무늬/.test(name))).toEqual([]);
+}), 60000);
+
+it.each(["gum", "rpg"])("테마 '%s'에서 Select의 big과 hero는 뒤가 비치지 않는다", (theme) => withPage(async (page) => {
+  await wear(page, theme, false);
+  const faces = await page.locator('[data-select]:is([data-select="big"], [data-select="hero"]) [data-ui="select"]').evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).backgroundColor));
+  expect(faces.length).toBe(2);
+  for (const face of await toBytes(page, faces)) expect(face).toBeDefined();
+}), 30000);
+
+it("rpg의 날짜 입력도 읽기 전용이면 바탕이 바뀐다", () => withPage(async (page) => {
+  await wear(page, "rpg", false);
+  const faces = await page.locator('[data-ui="date-input"]').evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).backgroundColor));
+  expect(new Set(faces).size).toBe(2);
+}), 30000);
+
+it.each(["line", "big", "hero"])("Input %s의 className에 적은 글자색과 정렬, 여백은 글에도 듣는다", (variant) => withPage(async (page) => {
+  const field = page.locator(`[data-styled="${variant}"] [data-ui="input"]`);
+  const { height, color, textAlign, textTransform } = await field.locator("input").evaluate((node) => {
+    const { color, textAlign, textTransform } = getComputedStyle(node);
+    return { height: node.closest("[data-ui]").offsetHeight, color, textAlign, textTransform };
+  });
+  const wanted = await page.evaluate(() => { const probe = document.body.appendChild(document.createElement("i")); probe.style.color = "var(--color-error-fg)"; return getComputedStyle(probe).color; });
+  expect({ color, textAlign, textTransform }).toEqual({ color: wanted, textAlign: "center", textTransform: "uppercase" });
+  // 여백 12px씩, 글 20px, 밑줄 2px.
+  if (variant === "line") expect(height).toBe(46);
+}), 30000);
 
 it.each(["box", "line", "big", "hero"])("비밀번호 입력 %s의 눈 버튼은 상자 안에 있고, big과 hero와 line은 글자 위의 여백을 눌러도 글을 쓸 수 있다", (variant) => withPage(async (page) => {
   const field = page.locator(`[data-password="${variant}"] [data-ui="input"]`);

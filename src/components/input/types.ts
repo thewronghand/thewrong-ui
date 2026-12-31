@@ -85,13 +85,12 @@ export interface InputCommonProps {
    * - **box variant 전용** — line/big/hero는 테두리 모양이 달라 무시하고 `labelOption`대로 그린다.
    * - 떠오른 라벨은 노치가 위 테두리에 걸치므로 필드 위로 약 7px(라벨 줄 상자 기준) 나온다. `overflow-hidden` 부모 안에
    *   두면 잘리므로 필드 위에 그만큼 여백(예: 부모 `pt-2`)을 둔다.
-   * - readOnly 분기는 없다 — box variant에 readOnly 전용 스타일이 없어서 `readOnly` input도 일반 필드와 같은 규칙
-   *   (포커스·값이면 떠오름, 같은 라벨 색)으로 그린다.
+   * - `readOnly`면 바탕만 옅게 바뀐다. 라벨은 일반 필드와 같은 규칙(포커스·값이면 떠오름, 같은 라벨 색)으로 그린다.
    */
   labelMode?: InputLabelMode;
   /**
    * 플로팅 라벨이 떠올랐을 때 비활성 필드라면 라벨 뒤를 필드색(`bg-bg-disabled`)으로 채워 탭처럼 보이게 한다.
-   * 비활성일 때만 채운다 — readOnly 분기는 없다(box variant에 readOnly 스타일이 없어서).
+   * 비활성일 때만 채운다. `readOnly`일 때는 채우지 않는다.
    * @default false
    */
   floatingLabelFilled?: boolean;

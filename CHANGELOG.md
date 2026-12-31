@@ -17,10 +17,10 @@
 ### 바뀐 것
 
 - `useConfirm`과 `ConfirmDialog`의 폭이 440px에서 400px(`size="small"`)로 줄었다.
-- `Input`과 `PasswordInput`의 `line`, `big`, `hero`에서 아이콘, 지우기 버튼, 앞뒤에 붙는 글이 테두리 안으로 들어온다. 전에는 상자 밖 오른쪽에 떠 있었다. `className`과 테마의 `input` 모양은 `<input>`이 아니라 그것을 감싼 상자에 걸린다. 크기와 색, 여백은 전과 같은 자리에 보인다.
+- `Input`과 `PasswordInput`의 `line`, `big`, `hero`에서 아이콘, 지우기 버튼, 앞뒤에 붙는 글이 테두리 안으로 들어온다. 전에는 상자 밖 오른쪽에 떠 있었다. `className`과 테마의 `input` 모양은 `<input>`이 아니라 그것을 감싼 상자에 걸린다. `className`에 적은 글자색, 글자 크기, 정렬, 여백은 전처럼 글에도 듣는다.
 - 비활성인 `Input`의 `line`, `big`, `hero`는 전체를 흐리게 하지 않고 `box`처럼 회색 바탕을 깐다.
-- 읽기 전용인 `Input`, `PasswordInput`, `DecimalInput`, `NumberInput`, `Textarea`, `Autocomplete`, `TagInput`에 `TimeInput`처럼 옅은 바탕이 깔린다. 전에는 고칠 수 있는 칸과 똑같아 보였다.
-- 표의 `variant="striped"`는 줄무늬가 기본보다 진하다. 전에는 기본과 똑같았다. 기본 표의 옅은 줄무늬는 그대로다.
+- 읽기 전용인 `Input`, `PasswordInput`, `DecimalInput`, `NumberInput`, `Textarea`, `Autocomplete`, `TagInput`에 `TimeInput`처럼 옅은 바탕이 깔린다. 전에는 고칠 수 있는 칸과 똑같아 보였다. 고대비 모드에서는 `DateInput`과 `TimeInput`까지 테두리가 점선이 된다.
+- 표의 `variant="striped"`는 줄무늬가 기본보다 진하다. 전에는 기본과 똑같았다. 고대비 모드에서는 두 줄마다 굵은 선이 그어진다. 기본 표의 옅은 줄무늬는 그대로다.
 - 월 칸의 고른 색과 기간의 색을 칸이 아니라 그 안의 `picker-month-marker`와 `picker-month-band`가 칠한다. 기본 모양은 같다. 칸을 직접 꾸민 테마의 모양도 대부분 그대로다. 예외는 아래 "앱에서 바꿀 것"에 있다.
 
 ### 고친 것
@@ -44,6 +44,7 @@
 - `useClickOutside`가 `mousedown`과 `touchstart` 대신 `pointerdown`을 듣는다. 비활성인 버튼을 눌러도 실행되고, 터치 한 번에 두 번 실행되던 것이 한 번이 된다. 핸들러가 받는 이벤트는 `PointerEvent`다.
 - 비활성인 `Radio.Item`이 고른 것인지, 비활성인 `SideNav` 항목이 현재 항목인지 보이지 않던 것을 고쳤다. `riso`에서 비활성인 현재 항목과 `TreeView`의 고른 항목이 쓸 수 있는 것과 똑같아 보이던 것도 고쳤다.
 - `TimeInput`의 `aria-invalid`와 `data-rhf-invalid`가 화면에 드러나지 않던 것을 고쳤다. `DateInput`처럼 테두리가 오류 색이 된다. 테마는 이름표 `time-input`의 `invalid`로 꾸민다.
+- `rpg`에서 읽기 전용인 `DateInput`이 고칠 수 있는 칸과 똑같아 보이던 것을 고쳤다.
 - `gum`에서 `Input`의 `big`과 `hero`에 오류가 보이지 않던 것을 고쳤다.
 - 켜진 채 비활성인 `ToggleButton`이 대부분의 테마에서 쓸 수 있는 것과 똑같아 보이던 것을 고쳤다.
 

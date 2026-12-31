@@ -45,7 +45,7 @@ export const getFieldVariantClasses = (
     ].join(" ");
   }
 
-  // 레거시 variant — 기존 로직 유지
+  // 레거시 variant. 배경은 정하지 않는다. Input은 스스로 깔고, Select와 MultiSelect는 테마가 깔지 않으면 뒤가 비친다.
   const variantMap: Record<FormFieldVariant, string> = {
     box: "",
     line: "border-b-2 border-border-subtle px-0 py-2 focus-within:border-primary-indicator focus-within:ring-0",
