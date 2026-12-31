@@ -66,6 +66,7 @@ export const buttons: Sheet[] = [
   }),
   sheet<ComponentProps<typeof ButtonGroup>>({
     name: "ButtonGroup",
+    isTopAligned: true,
     looks: { orientation: ["horizontal", "vertical"], isAttached: [true, false] },
     draw: (props) => (
       <ButtonGroup aria-label="View" {...props}>

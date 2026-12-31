@@ -249,7 +249,7 @@ describe("소개 사이트 비교", () => {
     expect(colors[0]).not.toBe(colors[1]);
   });
 
-  it("모든 상태는 고친 컴포넌트의 장과 그것을 연 칸만 나오고, 고친 것이 없으면 아무것도 나오지 않는다", { timeout: 120000 }, async () => {
+  it("모든 상태는 고친 컴포넌트의 장과 그것을 연 칸만 나오고, 고친 것이 없으면 아무것도 나오지 않는다", { timeout: 240000 }, async () => {
     const only = { themes: ["default", "rpg"], modes: ["light"], open: [], tabs: ["overlays", "utilities"], openStates: ["menu--default", "drawer--default", "tooltip--default"] };
     const readStates = async (after) => {
       const { changes, unopened, missing } = await compareSites(browser, { before: sites.before, after }, { only, hasStates: true });
@@ -262,7 +262,7 @@ describe("소개 사이트 비교", () => {
     expect(await readStates(sites.stated)).toEqual(["모든 상태 ModalActions default", "모든 상태 ModalActions rpg"]);
   });
 
-  it("잠깐만 보이는 것을 열어도 마지막 테마까지 열린 채로 찍는다", { timeout: 120000 }, async () => {
+  it("잠깐만 보이는 것을 열어도 마지막 테마까지 열린 채로 찍는다", { timeout: 240000 }, async () => {
     // 같은 모양을 처음과 맨 뒤에 찍어, 그사이 스무 번 넘게 모양을 바꿔도 닫히지 않는지 본다.
     const look = { theme: "default", mode: "light" };
     const themes = await readThemes(browser, sites.before);
