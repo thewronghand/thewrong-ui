@@ -270,12 +270,12 @@ export const Select = forwardRef<SelectTriggerRef, SelectProps>(function Select(
       if (activeOption && !activeOption.disabled) pick(String(activeOption.value));
       return;
     }
-    // 고른 값이 있으면 Backspace/Delete로 통째 지운다(chip 삭제 의도).
+    // 지울 수 있으면 Backspace/Delete로 통째 지운다(chip 삭제 의도).
     // 닫힌 상태에선 readOnly라 native 편집은 막혀있고, 열린 상태에서는 검색어가 비어있을 때만 지운다.
     const isErasing = event.key === "Backspace" || event.key === "Delete";
-    if (isErasing && selectedOption && (!isOpen || search.query === "")) {
+    if (isErasing && clearAction && !disabled && (!isOpen || search.query === "")) {
       event.preventDefault();
-      clear();
+      clearAction.onClear();
     }
   };
 

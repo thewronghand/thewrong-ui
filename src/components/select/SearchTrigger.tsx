@@ -85,7 +85,7 @@ export function SearchTrigger({
         type="text"
         role="combobox"
         {...field.controlProps}
-        // 닫힌 상태에선 고른 라벨만 보여주는 "chip"이라 native 편집을 막고 Backspace/Delete로 통째 지운다.
+        // 닫힌 상태에선 고른 라벨만 보여주는 "chip"이라 native 편집을 막고 clearable이면 Backspace/Delete로 통째 지운다.
         // 열린 상태에선 자유롭게 검색한다.
         readOnly={!isOpen}
         disabled={disabled}

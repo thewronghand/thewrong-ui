@@ -357,6 +357,20 @@ describe("DateInput", () => {
 });
 
 describe("TimePicker", () => {
+  it("목록이 닫힌 칸에서 Backspace와 Delete로 고른 시각을 지운다", () =>
+    onPage(async (page) => {
+      await open(page, "시각");
+      const hour = dialog(page).getByRole("combobox").first();
+      for (const key of ["Backspace", "Delete"]) {
+        await hour.click();
+        await page.getByRole("option", { name: "09", exact: true }).click();
+        await expect.poll(() => page.getByRole("option").count()).toBe(0);
+        expect(await hour.inputValue()).toBe("09");
+        await hour.press(key);
+        await expect.poll(() => hour.inputValue()).toBe("");
+      }
+    }));
+
   it("펼친 목록에서 ESC를 누르면 목록만 닫고, 한 번 더 누르면 피커를 닫는다", () =>
     onPage(async (page) => {
       await open(page, "시각");
