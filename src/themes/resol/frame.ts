@@ -1,9 +1,12 @@
 import { t, ui } from "./grain";
+import { FACES } from "./light";
 
 /**
  * 네 귀퉁이에 손잡이가 달린 틀. 화면에 하나뿐이라 커서나 초점이 옮겨 가면 그 요소로 날아간다. 자리는 CSS 앵커로 잡는다.
  *
  * - 나는 틀은 `body::after`, 모달의 틀은 `html::after`다. 앵커는 문서에서 앞에 있어야 잡히므로 모달보다 앞인 `body::before`에는 그릴 수 없다. 테마가 페이지 전체에 걸렸을 때만 있다.
+ * - 틀의 선은 요소가 두르는 제 선과 같은 자리에 겹친다. 커서와 초점이 다른 요소에 있으면 틀은 커서를 따르고, 초점은 제 선으로 남는다.
+ * - 글자색으로 채운 면(보낸 말풍선, 토스트) 안에서는 틀의 색이 묻히므로 날지 않고, 요소가 그 면에 맞춘 제 선을 두른다.
  * - 화면의 일부만 감싼 `ThemeScope`와 앵커를 모르는 브라우저에서는 요소가 제 선을 두르고, 초점은 라이브러리의 링이 알린다.
  */
 
@@ -13,11 +16,15 @@ const EDGES = ["0 3px / 100% 1.5px", "0 calc(100% - 3px) / 100% 1.5px", "3px 0 /
 /** 상자는 손잡이의 바깥 끝까지다. */
 const FRAME = `content: ""; pointer-events: none; box-sizing: border-box; background: ${[...HANDLES, ...EDGES].join(", ")};`;
 
-/** 앵커에서 `gap`만큼 떨어진 자리. `x`와 `y`는 앵커 안쪽으로 접힌 비율이다. */
-const around = (gap: string, x = "0", y = "0") =>
-  `left: calc(anchor(left) - ${gap} + ${x} * anchor-size(width)); top: calc(anchor(top) - ${gap} + ${y} * anchor-size(height)); width: calc((1 - 2 * ${x}) * anchor-size(width) + 2 * ${gap}); height: calc((1 - 2 * ${y}) * anchor-size(height) + 2 * ${gap});`;
-/** 앵커가 없으면(다른 테마의 모달) 크기가 0이라 보이지 않는다. */
-const FOLDED = around("3px", "var(--resol-edge-x)", "var(--resol-edge-y)").replace(/anchor\((left|top)\)/g, "anchor($1, 0px)").replace(/anchor-size\((\w+)\)/g, "anchor-size($1, -9999px)");
+/** 앵커에서 `gap`만큼 떨어진 자리. */
+const around = (gap: string) => `left: calc(anchor(left) - ${gap}); top: calc(anchor(top) - ${gap}); width: calc(anchor-size(width) + 2 * ${gap}); height: calc(anchor-size(height) + 2 * ${gap});`;
+/** 앵커 안쪽으로 접힌 자리. 앵커가 없으면 크기가 0이라 보이지 않는다. */
+const FOLDED = (() => {
+  const [x, y] = ["var(--resol-edge-x)", "var(--resol-edge-y)"], [width, height] = ["anchor-size(width, -9999px)", "anchor-size(height, -9999px)"];
+  return `left: calc(anchor(left, 0px) - 3px + ${x} * ${width}); top: calc(anchor(top, 0px) - 3px + ${y} * ${height}); width: calc((1 - 2 * ${x}) * ${width} + 6px); height: calc((1 - 2 * ${y}) * ${height} + 6px);`;
+})();
+/** 나는 틀의 선과 겹치는 제 선. 누르는 동안에는 함께 좁아진다. */
+const OWN = "outline-offset: 2.5px;";
 const SIDES = ["left", "top", "width", "height"];
 const FLIGHT = `${t(210)} cubic-bezier(.3,.8,.3,1)`;
 const SHOWN = `opacity: 1; ${around("var(--resol-gap)")} transition: ${SIDES.map((side) => `${side} ${FLIGHT}`).join(", ")}, opacity ${t(60)};`;
@@ -38,8 +45,8 @@ const FOCUSED = [
  */
 const HOTS = `:is([data-ui="button"], [data-ui="icon-button"], [data-ui="toggle-button"], [data-ui="picker-navigation"], [data-ui="speed-dial-trigger"], [data-ui="speed-dial-action"], [data-ui="card"][data-interactive])`;
 const HOT = `${HOTS}:not(:disabled, [aria-disabled="true"], [data-pending], [data-loading], [data-appearance="link"], :disabled > *):hover`;
-/** 테마가 페이지 전체에 걸린 곳의 안쪽. */
-const WHOLE = ":where(body:theme *)";
+/** 나는 틀이 잡는 곳. 테마가 페이지 전체에 걸린 곳의 안쪽이고, 채운 면의 안쪽은 뺀다. */
+const WHOLE = `:where(body:theme *):where(:not(${FACES} *))`;
 const TOASTER = ".ui-toaster:theme > div";
 
 export const FRAMES = `
@@ -50,7 +57,7 @@ ${CARD_FOCUS}:theme { outline: 2px solid var(--resol-line); outline-offset: 3px;
   ${HOT}:active:theme { outline-offset: 0; }
 }
 @supports (anchor-name: --a) and (transition-behavior: allow-discrete) and (place-self: center) {
-  ${FOCUSED.map((one) => `${one}${WHOLE}:theme`).join(", ")} { anchor-name: --resol-focus; --tw-ring-shadow: 0 0 #0000 !important; --tw-ring-offset-shadow: 0 0 #0000 !important; outline-color: #0000 !important; }
+  ${FOCUSED.map((one) => `${one}${WHOLE}:theme`).join(", ")} { anchor-name: --resol-focus; --tw-ring-shadow: 0 0 #0000 !important; --tw-ring-offset-shadow: 0 0 #0000 !important; outline: 1.5px solid var(--resol-line) !important; ${OWN} }
   /*
    * 평소에는 감춰 둔 채 자리가 auto다. auto에서는 전환이 일어나지 않아 날지 않고 제자리에서 나타난다. 떠난 뒤에는 있던 자리를 잠깐 붙잡는다.
    * display: none으로 감추면 안 된다. 브라우저가 없는 가상 요소를 화면이 바뀔 때마다 다시 찾느라 :has()로 페이지 전체를 훑는다.
@@ -60,16 +67,22 @@ ${CARD_FOCUS}:theme { outline: 2px solid var(--resol-line); outline-offset: 3px;
   html:has(:focus-visible) > body:theme::after { ${SHOWN} }
   /* 터치에서는 누른 버튼이 :hover로 남으므로 초점만 본다. */
   @media (hover: hover) {
-    ${HOT}${WHOLE}:theme { anchor-name: --resol-hot; outline-color: #0000; }
+    ${HOT}${WHOLE}:theme { anchor-name: --resol-hot; ${OWN} }
+    ${HOT}:active${WHOLE}:theme { outline-offset: -1.5px; }
     html:has(${HOTS}:hover) > body:theme::after { position-anchor: --resol-hot; ${SHOWN} }
     html:has(${HOTS}:active) > body:theme::after { --resol-gap: 3px; }
   }
 
-  /* 모달을 찾는 :has() 안에 :theme을 적으면, 테마를 쓰지 않는 화면에서도 요소가 하나 바뀔 때마다 페이지 전체를 훑는다. */
-  /* 모달은 옮겨 놓은 값(transform)이 앵커에 닿지 않아, 같은 가운데를 자리로 잡는다. */
-  ${ui("modal")}:theme { transform: none !important; inset: 0; place-self: center; anchor-name: --resol-modal; }
-  html:theme:has(${ui("modal")})::after { ${FRAME} position: fixed; z-index: 9998; position-anchor: --resol-modal; ${FOLDED} opacity: 0; animation: resol-edge ${t(330)} linear; }
-  html:theme:has(${ui("modal")}[data-closing])::after { animation: resol-edge-out ${t(240)} cubic-bezier(.5,0,.8,.5) forwards; }
+  /*
+   * 모달은 옮겨 놓은 값(transform)이 앵커에 닿지 않아, 같은 가운데를 자리로 잡는다.
+   * 앵커는 모달이 여닫히는 동안에만 있는 ::before다. 모달과 함께 접히고 펴지므로, 모달이 겹쳐 있어도 지금 여닫는 것에만 틀이 생긴다.
+   */
+  ${ui("modal")}:theme { transform: none !important; inset: 0; place-self: center; }
+  ${ui("modal")}:theme::before { content: ""; position: absolute; pointer-events: none; animation: resol-edge-box ${t(330)} linear; }
+  ${ui("modal")}[data-closing]:theme::before { animation: resol-edge-box-out ${t(240)} cubic-bezier(.5,0,.8,.5) forwards; }
+  html:theme::after { ${FRAME} position: fixed; z-index: 9998; position-anchor: --resol-modal; left: calc(anchor(left, 0px) - 3px); top: calc(anchor(top, 0px) - 3px); width: calc(anchor-size(width, -9999px) + 6px); height: calc(anchor-size(height, -9999px) + 6px); }
+  /* 다 펴진 틀을 옅게 지운다. 모달을 찾는 :has() 안에 :theme을 적으면, 테마를 쓰지 않는 화면에서도 요소가 하나 바뀔 때마다 페이지 전체를 훑는다. */
+  html:theme:has(${ui("modal")})::after { animation: resol-edge-fade ${t(330)} linear; }
   ${TOASTER} { anchor-scope: --resol-toast; }
   .ui-toast:theme { anchor-name: --resol-toast; }
   ${TOASTER}:has(.ui-toast)::after { ${FRAME} position: absolute; position-anchor: --resol-toast; ${FOLDED} opacity: 0; animation: resol-edge ${t(330)} linear; }
@@ -79,4 +92,7 @@ ${CARD_FOCUS}:theme { outline: 2px solid var(--resol-line); outline-offset: 3px;
 /** 창이 드러나는 만큼(resol-wide)과 같은 비율로 펼쳐진다. */
 export const FRAME_KEYFRAMES = `
 @keyframes resol-edge { from { --resol-edge-x: .38; --resol-edge-y: .3; opacity: 1; animation-timing-function: cubic-bezier(.2,.7,.3,1); } 57.6% { --resol-edge-x: 0; --resol-edge-y: 0; opacity: 1; } 76% { opacity: 1; } to { --resol-edge-x: 0; --resol-edge-y: 0; opacity: 0; } }
+@keyframes resol-edge-box { from { inset: 30% 38%; anchor-name: --resol-modal; animation-timing-function: cubic-bezier(.2,.7,.3,1); } 57.6%, 97% { inset: 0; anchor-name: --resol-modal; } to { inset: 0; anchor-name: none; } }
+@keyframes resol-edge-fade { from, 76% { opacity: 1; } to { opacity: 0; } }
+@keyframes resol-edge-box-out { from { inset: 0; anchor-name: --resol-modal; } 99% { inset: 34% 42%; anchor-name: --resol-modal; } to { inset: 34% 42%; anchor-name: none; } }
 @keyframes resol-edge-out { from { --resol-edge-x: 0; --resol-edge-y: 0; opacity: 1; } 99% { --resol-edge-x: .42; --resol-edge-y: .34; opacity: 1; } to { --resol-edge-x: .42; --resol-edge-y: .34; opacity: 0; } }`;

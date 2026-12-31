@@ -18,7 +18,7 @@ const over = (edge: number) => `clamp(0, (l - ${edge}) * 1000, 1)`;
 const AWAY = `oklch(from ${FACE} calc(.65 - .65 * ${over(0.35)} + ${over(0.62)} - .5 * ${over(0.85)}) 0 0)`;
 const { toward, beyond, tokens } = createGround({ face: FACE, text: TEXT, away: "var(--resol-away)" });
 const OWN: GroundToken[] = [
-  [TEXT, "primary", "primary-indicator", "fg-toast", "fg-toast-hover"],
+  [TEXT, "primary", "primary-indicator", "fg-toast", "fg-toast-hover", "toast-tone-success", "toast-tone-danger", "toast-tone-warning", "toast-tone-info"],
   [toward(88), "primary-hover", "primary-active", "fg-toast-muted"],
   [toward(55), "icon-disabled"],
   [FACE, "fg-on-primary", "bg-tooltip", "bg-toast"],

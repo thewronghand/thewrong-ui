@@ -2,8 +2,10 @@ import { Heart } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
+import { showActionToast } from "@/components/action-toast";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { Button } from "@/components/button";
+import { Carousel } from "@/components/carousel";
 import { ChatMessage } from "@/components/chat";
 import { BarChart } from "@/components/chart";
 import { Checkbox } from "@/components/checkbox";
@@ -40,6 +42,7 @@ for (const theme of [accent ? defineTheme({ name: "resol", extends: resol, accen
   style.textContent = buildThemeCss(theme).css;
   document.head.append(style);
 }
+if (params.has("rtl")) document.documentElement.dir = "rtl";
 const mode = params.get("mode") === "dark" ? "dark" : "light";
 /** `?part=1`이면 화면 전체가 아니라 일부에만 테마를 입힌다. */
 if (!params.has("part")) {
@@ -83,6 +86,20 @@ const Long = () => (
   </div>
 );
 
+/** 모달 위에 여는 모달. */
+const Nested = () => <Opener name="겹친 모달">{(overlay) => <Modal {...overlay} title="바깥" widthPx={500}><Opener name="하나 더">{(inner) => <Modal {...inner} title="안" widthPx={340}>안쪽</Modal>}</Opener></Modal>}</Opener>;
+const TONES = ["info", "warning", "danger"] as const;
+const askWith = (tone: (typeof TONES)[number]) => showActionToast({ message: "지울까요?", tone, backdrop: false, actions: [{ label: "답하기", onClick: nothing }] });
+/** `?more=1`로 더한다. */
+const More = () => <>
+  <Nested />
+  <Button onClick={() => toast("알림", { id: "toast", duration: Infinity })}>새 알림</Button>
+  <Button onClick={() => toast.error("알림", { id: "toast", duration: Infinity })}>실패</Button>
+  {TONES.map((tone) => <Button key={tone} onClick={() => askWith(tone)}>{`${tone} 물음`}</Button>)}
+  <div data-part="채운 면" style={{ width: 640 }}><ChatMessage side="sent"><div className="flex items-center gap-6 p-3"><Button variant="secondary">답하기</Button><Checkbox.Line aria-label="면 안의 체크" /><Switch aria-label="면 안의 스위치" /></div></ChatMessage></div>
+  <div style={{ width: 320 }}><Carousel aria-label="사진">{["하나", "둘", "셋"].map((name) => <div key={name} data-slide={name} className="bg-bg-muted" style={{ height: 120 }}>{name}</div>)}</Carousel></div>
+</>;
+
 const CHART = <BarChart aria-label="차트" height={150} category="day" data={[{ day: "월", a: 6, b: 5 }, { day: "화", a: 6, b: 5 }]} series={[{ key: "a", label: "a" }, { key: "b", label: "b" }]} />;
 const body = <><p>본문</p><Button>안쪽</Button>{params.has("tall") && <div style={{ height: 3000 }} />}</>;
 const App = () => (
@@ -99,6 +116,7 @@ const App = () => (
     <Select aria-label="오류" options={PAIR} value="" hasError onValueChange={nothing} />
     <Button onClick={() => toast.success(<span>저장했어요</span>, { id: "toast", duration: Infinity })}>토스트</Button>
     <Values />
+    {params.has("more") && <More />}
     <Input aria-label="이름" className="w-60" />
     <Input aria-label="잠긴 이름" readOnly defaultValue="값" className="w-60" />
     <div data-part="기다리는 막대" style={{ width: 240 }}><Progress aria-label="찾는 중" /></div>

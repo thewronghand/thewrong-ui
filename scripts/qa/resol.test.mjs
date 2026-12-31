@@ -53,8 +53,8 @@ it.each(MODES)("안에 넣은 다른 테마에는 아무것도 새지 않는다 
 }, { query: `mode=${mode}` }));
 
 describe("틀", () => {
-  it("올린 버튼에서 옆 버튼으로 날아가고, 떠나면 사라진다", () => withPage(async (page) => {
-    if (!(await page.evaluate(HAS_FRAME))) return;
+  it("올린 버튼에서 옆 버튼으로 날아가고, 떠나면 사라진다", ({ skip }) => withPage(async (page) => {
+    if (!(await page.evaluate(HAS_FRAME))) skip("CSS 앵커를 모르는 브라우저");
     expect(await frame(page)).toBeNull();
     const [one, other] = [button(page, "저장하기"), button(page, "미루기")];
     await one.hover();
@@ -72,15 +72,16 @@ describe("틀", () => {
     }));
     await other.hover();
     const seen = await trip;
-    expect(seen.some(([x]) => x > from[0] + 5 && x < to[0] - 5), "사이를 지난다").toBe(true);
+    // 앵커가 옮겨 갈 때 자리를 전환하는 것은 Chromium뿐이다. 다른 브라우저에서는 곧바로 옮겨 앉는다.
+    if (engine === "chromium") expect(seen.some(([x]) => x > from[0] + 5 && x < to[0] - 5), "사이를 지난다").toBe(true);
     for (const [, y] of seen) expect(Math.abs(y - from[1]), "위아래로 벗어나지 않는다").toBeLessThan(1);
     await expectFrame(page, other);
     await page.mouse.move(2, 2);
     await expect.poll(() => frame(page)).toBeNull();
   }));
 
-  it("키보드 초점을 따라가고, 꺼진 버튼에는 나오지 않는다", () => withPage(async (page) => {
-    if (!(await page.evaluate(HAS_FRAME))) return;
+  it("키보드 초점을 따라가고, 꺼진 버튼에는 나오지 않는다", ({ skip }) => withPage(async (page) => {
+    if (!(await page.evaluate(HAS_FRAME))) skip("CSS 앵커를 모르는 브라우저");
     await focusByKeyboard(page, button(page, "미루기"));
     await expectFrame(page, button(page, "미루기"));
     const field = page.getByRole("textbox", { name: "이름", exact: true });
@@ -92,8 +93,8 @@ describe("틀", () => {
     expect(await frame(page)).toBeNull();
   }));
 
-  it("모달과 함께 펼쳐지고 함께 사라진다", () => withPage(async (page) => {
-    if (!(await page.evaluate(HAS_FRAME))) return;
+  it("모달과 함께 펼쳐지고 함께 사라진다", ({ skip }) => withPage(async (page) => {
+    if (!(await page.evaluate(HAS_FRAME))) skip("CSS 앵커를 모르는 브라우저");
     const measure = () => page.evaluate(() => new Promise((resolve) => {
       const gaps = [];
       const start = performance.now();
@@ -102,8 +103,9 @@ describe("틀", () => {
         const [style, line] = [modal && getComputedStyle(modal), getComputedStyle(document.documentElement, "::after")];
         const [, side = 0] = (style?.clipPath.match(/[\d.]+(?=%)/g) ?? []).map(Number);
         const shown = modal && Number(style.opacity) > 0 ? modal.getBoundingClientRect().width * (1 - side / 50) : 0;
-        if (shown > 0 && Number(line.opacity) === 1) gaps.push(Math.abs(shown - (Number.parseFloat(line.width) - 6)));
-        if (shown === 0 && Number(line.opacity) > 0 && line.width !== "auto") gaps.push(999);
+        const isDrawn = Number(line.opacity) > 0 && Number.parseFloat(line.width) > 0;
+        if (shown > 0 && isDrawn && Number(line.opacity) === 1) gaps.push(Math.abs(shown - (Number.parseFloat(line.width) - 6)));
+        if (shown === 0 && isDrawn) gaps.push(999);
         if (performance.now() - start > 700) resolve(gaps); else requestAnimationFrame(look);
       };
       requestAnimationFrame(look);
@@ -120,6 +122,32 @@ describe("틀", () => {
     expect(Math.max(...closed), "닫을 때").toBeLessThan(6);
   }));
 
+  it("겹친 모달을 닫아도 남은 모달에는 다시 펼쳐지지 않는다", ({ skip }) => withPage(async (page) => {
+    if (!(await page.evaluate(HAS_FRAME))) skip("CSS 앵커를 모르는 브라우저");
+    await button(page, "겹친 모달").click();
+    await page.waitForTimeout(700);
+    await button(page, "하나 더").click();
+    await expect.poll(() => frame(page, "html"), { interval: 10 }).not.toBeNull();
+    await page.waitForTimeout(700);
+    expect(await frame(page, "html")).toBeNull();
+    const watching = page.evaluate(() => new Promise((resolve) => {
+      const seen = { both: 0, alone: 0 };
+      const start = performance.now();
+      const look = () => {
+        const { opacity, width } = getComputedStyle(document.documentElement, "::after");
+        const isShown = Number(opacity) > 0.05 && Number.parseFloat(width) > 0;
+        if (isShown) seen[document.querySelectorAll('[data-ui="modal"]').length === 2 ? "both" : "alone"] += 1;
+        if (performance.now() - start > 1200) resolve(seen); else requestAnimationFrame(look);
+      };
+      look();
+    }));
+    await page.keyboard.press("Escape");
+    const seen = await watching;
+    expect(await slot(page, "modal").count()).toBe(1);
+    expect(seen.both, "닫히는 동안").toBeGreaterThan(0);
+    expect(seen.alone, "닫힌 뒤").toBe(0);
+  }, { query: "more=1" }));
+
   it("화면의 일부에만 입히면 날지 않고 제 테두리와 링이 알린다", () => withPage(async (page) => {
     const target = button(page, "저장하기");
     const rest = await shoot(page, target);
@@ -134,11 +162,12 @@ describe("틀", () => {
     expect(countChanged(rest, await shoot(page, target), isSeen), "초점").toBeGreaterThan(200);
   }, { query: "part=1" }));
 
-  it("터치로 누른 뒤에는 남지 않는다", () => withPage(async (page) => {
+  /** Firefox에서는 Playwright가 손가락만 있는 기기를 흉내 내지 못한다. */
+  it.skipIf(engine === "firefox")("터치로 누른 뒤에는 남지 않는다", () => withPage(async (page) => {
     await button(page, "저장하기").tap();
     await page.waitForTimeout(500);
     expect(await frame(page)).toBeNull();
-  }, engine === "firefox" ? {} : { hasTouch: true, isMobile: true, viewport: { width: 390, height: 900 } }));
+  }, { hasTouch: true, isMobile: true, viewport: { width: 390, height: 900 } }));
 });
 
 describe("누름", () => {
@@ -161,6 +190,65 @@ describe("누름", () => {
     expect(await target.evaluate((node) => node.getAnimations().filter(({ animationName }) => animationName?.startsWith("resol-")).length)).toBe(0);
     await page.mouse.up();
   }, STILL));
+});
+
+const TABBED = [["버튼", 'button:text-is("미루기")'], ["입력칸", '[data-ui="input"]:has(> input[aria-label="이름"])', 'input[aria-label="이름"]'], ["스위치", '[data-ui="switch"]', 'input[aria-label="스위치"]']];
+const IN_FACE = [["버튼", '[data-part="채운 면"] [data-ui="button"]'], ["체크박스", '[data-part="채운 면"] [data-ui="checkbox"]', 'input[aria-label="면 안의 체크"]'], ["스위치", '[data-part="채운 면"] [data-ui="switch"]', 'input[aria-label="면 안의 스위치"]']];
+/** `act`를 한 뒤에 요소의 둘레에 대비가 3:1을 넘게 바뀐 픽셀이 한 줄은 있는지 본다. */
+async function expectMarked(page, target, act, message) {
+  await target.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500);
+  const before = await shoot(page, target, 8);
+  await act();
+  await page.waitForTimeout(500);
+  const after = await shoot(page, target, 8);
+  expect(countChanged(before, after, (one, other) => contrast(one, other) > 3), message).toBeGreaterThan(after.width);
+}
+describe.each(MODES)("틀이 닿지 않는 곳 (%s)", (mode) => {
+  it.each(TABBED)("다른 버튼에 커서를 둔 채 %s에 키보드로 들어가도 보인다", (_, face, control = face) => withPage(async (page) => {
+    await button(page, "저장하기").hover();
+    await expectMarked(page, page.locator(face).first(), () => focusByKeyboard(page, page.locator(control).first()));
+  }, { query: `mode=${mode}` }));
+
+  it.each(IN_FACE)("보낸 말풍선 안의 %s에 키보드로 들어가면 보인다", (_, face, control = face) => withPage(async (page) => {
+    await expectMarked(page, page.locator(face).first(), () => focusByKeyboard(page, page.locator(control).first()));
+  }, { query: `more=1&mode=${mode}` }));
+
+  it("보낸 말풍선과 토스트 안의 버튼은 올려도 보인다", () => withPage(async (page) => {
+    const inBubble = page.locator(IN_FACE[0][1]);
+    await expectMarked(page, inBubble, () => inBubble.hover(), "말풍선");
+    await button(page, "info 물음").click();
+    const inToast = slot(page, "action-toast").getByRole("button", { name: "답하기" });
+    await page.mouse.move(2, 2);
+    await expectMarked(page, inToast, () => inToast.hover(), "토스트, 올림");
+    await page.mouse.move(2, 2);
+    await expectMarked(page, inToast, () => focusByKeyboard(page, inToast), "토스트, 초점");
+  }, { query: `more=1&mode=${mode}` }));
+
+  it.each([["토스트", "toast"], ["새 알림", "toast"], ["실패", "toast"], ["info 물음", "action-toast"], ["warning 물음", "action-toast"], ["danger 물음", "action-toast"]])("%s의 아이콘이 면에서 보인다", (name, ui) => withPage(async (page) => {
+    await button(page, name).click();
+    await page.waitForTimeout(900);
+    const [ink, face] = await toBytes(page, await slot(page, ui).evaluate((node) => [getComputedStyle(node.querySelector("svg")).color, getComputedStyle(node).backgroundColor]));
+    expect(contrast(ink, face)).toBeGreaterThan(4.5);
+  }, { query: `more=1&mode=${mode}` }));
+});
+
+describe.each([["왼쪽에서 오른쪽", ""], ["오른쪽에서 왼쪽", "&rtl=1"]])("%s 화면", (_, query) => {
+  it("넘기는 장은 어느 장에 멈춰도 또렷하다", () => withPage(async (page) => {
+    await slot(page, "carousel").scrollIntoViewIfNeeded();
+    for (const name of ["하나", "둘", "셋", "둘", "하나"]) {
+      const at = page.locator(`[data-slide="${name}"]`);
+      await at.evaluate((node) => node.scrollIntoView({ behavior: "instant", block: "nearest", inline: "center" }));
+      await page.waitForTimeout(300);
+      expect(await at.evaluate((node) => [node.parentElement, node].flatMap((one) => { const { maskImage, filter } = getComputedStyle(one); return [maskImage, filter]; })), name).toEqual(["none", "none", "none", "none"]);
+    }
+  }, { query: `more=1${query}` }));
+
+  it("드로어는 화면 안쪽 끝에 선이 있다", () => withPage(async (page) => {
+    await button(page, "드로어").click();
+    await slot(page, "drawer").waitFor();
+    expect([await read(slot(page, "drawer"), "border-left-width"), await read(slot(page, "drawer"), "border-right-width")]).toEqual([expect.stringMatching(/^[1-9]/), "0px"]);
+  }, { query }));
 });
 
 /** 멈춰 있을 때 막대의 가로줄에 칠해진 색. */

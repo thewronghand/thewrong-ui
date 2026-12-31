@@ -1,5 +1,4 @@
 import { blur, dots, FILLED, holes, hue, pick, scenes, t, TINT, ui } from "./grain";
-import { TOAST } from "./light";
 
 /** 보여 주는 것. 차트, 단계, 넘겨 보는 장과 사진, 떠오르는 단추. */
 
@@ -52,15 +51,15 @@ ${DIAL} [data-closing] :is(${ACTION}, ${LABEL}):theme { animation: resol-fold ${
 ${DIAL} [data-closing] ${ACTION}:theme > * { animation: resol-fold-soft ${t(130)} step-end forwards; }
 ${DIAL} [data-closing] ${ACTION}:theme::after { animation: resol-fold-tint ${t(130)} step-end forwards; }
 
-/* ── 넘겨 보는 장 ── 화면에 들어온 만큼을 따라간다. 버튼으로 넘기든 손으로 밀든 나가는 장은 굵어지고 들어오는 장은 또렷해진다. */
+/* ── 넘겨 보는 장 ── 화면에 들어온 만큼을 따라간다. 버튼으로 넘기든 손으로 밀든 나가는 장은 굵어지고 들어오는 장은 또렷해진다. 오른쪽에서 왼쪽 화면에서는 Chromium이 장의 자리를 거꾸로 재어 멈춘 장이 뭉개지므로 표시 막대만 움직인다. */
 ${MARK}:theme { position: relative; }
 ${MARK}[data-current]:theme { background: var(--resol-track); }
 ${MARK}[data-current]:theme::before { content: ""; position: absolute; inset: 0; background: var(--resol-solid); animation: resol-lamp ${t(320)} step-end; }
 @supports (animation-timeline: view(inline)) {
-  ${SLIDE}:theme { position: relative; isolation: isolate; animation: resol-slide-in step-end both, resol-slide-out step-end forwards; }
-  ${SLIDE}:theme > * { animation: resol-slide-in-soft step-end both, resol-slide-out-soft step-end forwards; }
-  ${SLIDE}:theme::after { ${TINT} animation: resol-slide-in-tint step-end both, resol-slide-out-tint step-end forwards; }
-  ${SLIDE}:theme, ${SLIDE}:theme > *, ${SLIDE}:theme::after { animation-timeline: view(inline); animation-range: entry 0% entry 100%, exit 0% exit 100%; }
+  ${SLIDE}:dir(ltr):theme { position: relative; isolation: isolate; animation: resol-slide-in step-end both, resol-slide-out step-end forwards; }
+  ${SLIDE}:dir(ltr):theme > * { animation: resol-slide-in-soft step-end both, resol-slide-out-soft step-end forwards; }
+  ${SLIDE}:dir(ltr):theme::after { ${TINT} animation: resol-slide-in-tint step-end both, resol-slide-out-tint step-end forwards; }
+  ${SLIDE}:dir(ltr):theme, ${SLIDE}:dir(ltr):theme > *, ${SLIDE}:dir(ltr):theme::after { animation-timeline: view(inline); animation-range: entry 0% entry 100%, exit 0% exit 100%; }
 }
 
 /* ── 사진 ── 바탕은 두 모드 모두 어둡다. 틀의 색을 바꾸려면 :has()로 페이지를 훑어야 해, 단추는 제 흰 선을 쓴다. */
@@ -72,9 +71,7 @@ ${ui("lightbox-backdrop")}:theme { opacity: 1; }
 ${CONTROL}:theme { background: #37373b; }
 ${CONTROL}:focus-visible:theme { ${WHITE} --tw-ring-shadow: 0 0 #0000; }
 @media (hover: hover) { ${CONTROL}:enabled:hover:theme { opacity: 1; ${WHITE} } }
-
-/* 토스트는 채운 면이라 아이콘까지 글자색이다. */
-${TOAST}:theme { --color-toast-tone-success: var(--color-fg-toast); --color-toast-tone-danger: var(--color-fg-toast); }`;
+`;
 
 export const SHOW_KEYFRAMES = `
 @keyframes resol-draw { ${scenes(DRAWN, 88, (cell) => `${pick(cell)} ${holes(cell)}`, "filter: none; mask: none;")} }

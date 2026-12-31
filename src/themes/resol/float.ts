@@ -56,7 +56,7 @@ ${SHEETS}[data-closing]:theme { ${alsoWatch(`resol-coarse ${t(260)} step-end for
 ${content(SHEETS, `resol-clear-soft ${t(320)} step-end`)}
 ${SHEETS}:theme::after { animation: resol-clear-tint ${t(320)} step-end; }
 ${leaves(SHEETS, 260)}
-${ui("drawer")}:theme { border-inline-start: 1.5px solid var(--resol-line); }
+${ui("drawer")}:theme { border-left: 1.5px solid var(--resol-line); }
 ${ui("bottom-sheet")}:theme { border-top: 1.5px solid var(--resol-line); }
 ${ui("bottom-sheet-handle")}:theme { background: var(--resol-line); }
 

@@ -48,30 +48,28 @@ it("모든 테마에서 오류, 끌어다 놓는 중, 호버, 읽기 전용, 모
     await page.waitForSelector("[data-ready]");
     await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important }" });
     const at = (slot, state) => `[data-case="${slot}"] [data-state="${state}"] [data-ui="${slot}"]`;
-    /** 평소와 칠이 같은 테마를 모은다. */
-    const findSame = (slot, state, properties = ["color", "backgroundColor", "backgroundImage", "borderTopColor"]) =>
-      page.evaluate(([themes, plain, changed, properties, name]) => {
-        const paint = (selector) => { const style = getComputedStyle(document.querySelector(selector)); return properties.map((property) => style[property]).join(); };
+    /** 평소와 칠이 같은 테마를 모은다. 테마를 바꾸면 화면 전체를 다시 계산해 느리므로, 볼 것을 모두 넘겨 한 번에 돈다. */
+    const findSame = (cases) =>
+      page.evaluate(([themes, pairs]) => {
+        const paint = (selector, properties) => { const style = getComputedStyle(document.querySelector(selector)); return properties.map((property) => style[property]).join(); };
         return themes.flatMap((theme) => ["light", "dark"].flatMap((mode) => {
           document.documentElement.dataset.theme = theme;
           document.documentElement.classList.toggle("dark", mode === "dark");
-          return paint(plain) === paint(changed) ? [`${theme} ${mode} ${name}`] : [];
+          return pairs.flatMap(({ plain, changed, properties, name }) => (paint(plain, properties) === paint(changed, properties) ? [`${theme} ${mode} ${name}`] : []));
         }));
-      }, [THEMES, at(slot, "평소"), at(slot, state), properties, `${slot} ${state}`]);
+      }, [THEMES, cases.map(([slot, state, properties = ["color", "backgroundColor", "backgroundImage", "borderTopColor"]]) => ({ plain: at(slot, "평소"), changed: at(slot, state), properties, name: `${slot} ${state}` }))]);
 
     await page.locator(at("file-input", "끌기")).dispatchEvent("dragenter");
     await page.waitForSelector(`${at("file-input", "끌기")}[data-dragging]`);
     const found = [];
     for (const slot of ["file-input", "chip"]) {
       await page.locator(at(slot, "호버")).hover();
-      found.push(...await findSame(slot, "호버"));
+      found.push(...await findSame([[slot, "호버"]]));
     }
-    for (const [slot, state] of [["file-input", "오류"], ["file-input", "끌기"], ["segmented-code-input-cell", "오류"], ["segmented-code-input-cell", "비활성"], ["progress-bar", "모름"], ["time-input", "읽기 전용"]])
-      found.push(...await findSame(slot, state));
+    found.push(...await findSame([["file-input", "오류"], ["file-input", "끌기"], ["segmented-code-input-cell", "오류"], ["segmented-code-input-cell", "비활성"], ["progress-bar", "모름"], ["time-input", "읽기 전용"]]));
     // 테두리를 먹선으로 바꾼 paper의 보조 버튼은 비활성에서 테두리도 흐려져야 한다.
-    found.push(...(await findSame("button", "비활성", ["borderTopColor"])).filter((name) => name.startsWith("paper")));
     // 고른 채 비활성인 토글 버튼은 다른 테마에서 모두 활성과 같다. 컴포넌트의 문제라 여기서는 paper만 본다.
-    found.push(...(await findSame("toggle-button", "비활성")).filter((name) => name.startsWith("paper")));
+    found.push(...(await findSame([["button", "비활성", ["borderTopColor"]], ["toggle-button", "비활성"]])).filter((name) => name.startsWith("paper")));
     // 알고 남긴 것. 고치면 여기서 지운다.
     expect(found).toEqual(["rpg light file-input 호버", "rpg dark file-input 호버"]);
   } finally { await page.close(); }
