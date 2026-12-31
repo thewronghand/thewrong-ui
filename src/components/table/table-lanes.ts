@@ -53,7 +53,7 @@ export interface LaneStyles {
   getSticky: (key: string) => CSSProperties | undefined;
 }
 
-/** 컬럼이 놓이는 자리를 만든다. 모든 표가 이것으로 만든다. */
+/** 컬럼이 놓이는 자리를 만든다. 자리 목록으로 그리는 표는 모두 이것을 쓴다. */
 export function toDataLane(column: TableColumn<unknown>, { getWidth, getSticky }: LaneStyles): DataLane {
   return {
     kind: "data",
