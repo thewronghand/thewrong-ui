@@ -1817,6 +1817,11 @@ describe("Select 키보드로 열 때 시작 위치", () => {
       });
       await page.waitForTimeout(200);
       expect(await activeLabel(page, "늦게 오는 검색")).toBe("cherry");
+      // 다음 화살표도 고른 항목에서 이어진다.
+      await page.keyboard.press("ArrowUp");
+      await expectActive(page, "늦게 오는 검색", "banana");
+      await page.keyboard.press("ArrowDown");
+      await expectActive(page, "늦게 오는 검색", "cherry");
       await page.keyboard.press("Enter");
       await page.getByRole("listbox").waitFor({ state: "detached" });
       expect(await text("late-value")).toBe("cherry");
