@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, type RefObject } from "react";
 
-import { FOCUS_BLOCKED, focusOrHold, getTabbableElements } from "@/hooks/useFocusTrap";
+import { FOCUS_BLOCKED, focusOrHold } from "@/hooks/focus-trap/focus-element";
+import { getTabbableElements } from "@/hooks/focus-trap/tabbable";
 
 export interface CoverFocusOptions {
   isCovered: boolean;
