@@ -70,7 +70,7 @@ export function contrastIn(shot) {
 const isApart = (one, other, least) => one.some((value, channel) => Math.abs(value - other[channel]) >= least);
 /** 글자만 숨긴다. 숨기기 전과 견주면 어느 픽셀이 글자이고 그 밑에 무엇이 칠해져 있는지 안다. */
 export async function shootWithoutText(page, take) {
-  await page.addStyleTag({ content: "[data-bare] * { -webkit-text-fill-color: transparent !important; text-decoration-color: transparent !important }" });
+  await page.addStyleTag({ content: "[data-bare] * { transition: none !important; -webkit-text-fill-color: transparent !important; text-decoration-color: transparent !important }" });
   await page.evaluate(() => document.documentElement.setAttribute("data-bare", ""));
   const bare = await take();
   await page.evaluate(() => document.documentElement.removeAttribute("data-bare"));

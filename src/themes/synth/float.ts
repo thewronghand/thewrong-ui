@@ -43,6 +43,8 @@ ${ui("tooltip")}[data-closing]:theme { animation: ${closes(120)}; }
 ${ui("bottom-sheet")}:theme { border: 0 solid; border-radius: 0; border-image: ${lead("to bottom")} ${REACH} 0 0 0 / ${REACH}px 0 0 0 / ${REACH}px 0 0 0; ${edge(`0 -${REACH}px / 100% ${REACH}px`, "to bottom")} ${alsoWatch(`synth-lead ${t(820)} ${OUT}`)} }
 ${ui("drawer")}:theme { border: 0 solid; border-image: ${lead("to right")} 0 0 0 ${REACH} / 0 0 0 ${REACH}px / 0 0 0 ${REACH}px; ${edge(`-${REACH}px 0 / ${REACH}px 100%`, "to right")} ${alsoWatch(`synth-lead ${t(820)} ${OUT}`)} }
 ${ui("bottom-sheet", "drawer")}[data-closing]:theme { ${alsoWatch(`synth-leave ${t(380)} linear forwards`)} }
+/* WebKit은 마스크를 건 요소의 바깥을 그리지 않아 움직이는 동안 선이 사라진다. 거기서는 살을 빼고 선을 남긴다. */
+@supports (-webkit-hyphens: none) and (not (-moz-appearance: none)) { ${ui("bottom-sheet", "drawer")}:theme { mask: none; } }
 
 /* 도움말의 표시는 작은 해이고, 가리키면 둘레의 선이 퍼진다. */
 ${ui("info-tooltip")}:theme { background: ${DISC}; }
