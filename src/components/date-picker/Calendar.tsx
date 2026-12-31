@@ -7,7 +7,8 @@ import { useMessages } from "@/locale/context";
 import { formatDate, getInitialDay, getWeeks, moveDay, type DateRules } from "./calendar-date";
 import { MonthGrid } from "./MonthGrid";
 import { compareMonths, toMonthValue, type MonthValue } from "./month-value";
-import { bandOrder, CELL_FOCUS, PanelHeader, useCellFocus, type Turn } from "./picker-parts";
+import { CELL_FOCUS, PanelHeader, useCellFocus, type Turn } from "./picker-parts";
+import { placeInRange, type RangePlace, type ShownCells } from "./range-place";
 
 interface CalendarProps {
   /** 나란히 보일 달의 수. */
@@ -47,7 +48,7 @@ export function Calendar({ monthCount = 1, from, to = null, rules, onSelect, ini
 
   const { min, max } = rules;
   const lastMonth = addMonths(firstMonth, monthCount - 1);
-  const shown: [number, number] = from ? [differenceInCalendarDays(startOfWeek(firstMonth), from), differenceInCalendarDays(endOfWeek(endOfMonth(lastMonth)), from)] : [0, 0];
+  const shown: ShownCells = from ? [differenceInCalendarDays(startOfWeek(firstMonth), from), differenceInCalendarDays(endOfWeek(endOfMonth(lastMonth)), from)] : [0, 0];
 
   /**
    * 처음에 올 달을 정한다. 달을 넘기면(`isTurn`) 격자를 새로 만들어, 앞뒤 달에 겹치는 주까지 모든 줄이 새로 들어온다.
@@ -154,9 +155,7 @@ export function Calendar({ monthCount = 1, from, to = null, rules, onSelect, ini
                             day={day}
                             isOutside={!isSameMonth(day, month)}
                             isFocused={isSameDay(day, focused)}
-                            from={from}
-                            to={to}
-                            shown={shown}
+                            place={placeInRange(from && differenceInCalendarDays(day, from), to && differenceInCalendarDays(day, to), shown)}
                             rules={rules}
                             initialFocusRef={initialFocusRef}
                             onPress={() => {
@@ -181,26 +180,35 @@ export function Calendar({ monthCount = 1, from, to = null, rules, onSelect, ini
   );
 }
 
-interface DayCellProps extends Pick<CalendarProps, "from" | "rules" | "initialFocusRef"> {
+type DayTone = "edge" | "outside" | "today" | "plain";
+
+/** 칸의 모양. 앞의 것이 이긴다. */
+function getDayTone({ isEdge }: RangePlace, isOutside: boolean, day: Date): DayTone {
+  if (isEdge) return "edge";
+  if (isOutside) return "outside";
+  return isToday(day) ? "today" : "plain";
+}
+
+const DAY_TEXT: Record<DayTone, string> = {
+  edge: "font-bold text-fg-on-primary forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none",
+  outside: "text-fg-subtle",
+  today: "font-bold text-primary-fg",
+  plain: "text-fg-default",
+};
+
+interface DayCellProps extends Pick<CalendarProps, "rules" | "initialFocusRef"> {
   day: Date;
-  to: Date | null;
-  /** 화면에 보이는 첫날과 마지막 날. 기간의 시작을 0으로 센다. */
-  shown: [number, number];
+  place: RangePlace;
   /** 앞뒤 달의 날. */
   isOutside: boolean;
   isFocused: boolean;
   onPress: () => void;
 }
 
-function DayCell({ day, from, to, shown, rules, isOutside, isFocused, initialFocusRef, onPress }: DayCellProps) {
+function DayCell({ day, place, rules, isOutside, isFocused, initialFocusRef, onPress }: DayCellProps) {
   const messages = useMessages();
-  const isFrom = Boolean(from && isSameDay(day, from));
-  const isTo = Boolean(to && isSameDay(day, to));
-  const isEdge = isFrom || isTo;
-  const isBetween = Boolean(from && to && isAfter(day, from) && isBefore(day, to));
-  const isRange = Boolean(from && to);
-  const ends = { start: isRange && isFrom, end: isRange && isTo };
-  const band = from && to && (isBetween || isFrom !== isTo) ? bandOrder(differenceInCalendarDays(day, from), differenceInCalendarDays(to, from), shown) : null;
+  const { isEdge, isBetween, ends, band } = place;
+  const tone = getDayTone(place, isOutside, day);
   const isDisabled = rules.isDisabled(day);
   // 두 달을 나란히 보이면 같은 날이 양쪽에 나온다. 그 달의 칸에만 멈춘다.
   const isTabStop = isFocused && !isOutside;
@@ -223,28 +231,22 @@ function DayCell({ day, from, to, shown, rules, isOutside, isFocused, initialFoc
       >
         {/* 기간의 띠가 칸 사이에서 끊기지 않게 양 끝에서는 반쪽만 칠한다. 앞뒤 달은 흐린 글자가 읽히게 띠도 옅게 칠한다. */}
         {band && (
-          <span {...slot("picker-day-band", ends)} style={band} aria-hidden className={cn("absolute inset-y-0 forced-colors:border-y-2 forced-colors:border-[Highlight]", isOutside ? "bg-bg-subtle" : "bg-bg-muted", isFrom ? "left-1/2" : "left-0", isTo ? "right-1/2" : "right-0")} />
+          <span {...slot("picker-day-band", ends)} style={band} aria-hidden className={cn("absolute inset-y-0 forced-colors:border-y-2 forced-colors:border-[Highlight]", isOutside ? "bg-bg-subtle" : "bg-bg-muted", ends.start ? "left-1/2" : "left-0", ends.end ? "right-1/2" : "right-0")} />
         )}
         <span
           {...slot("picker-day-marker", { selected: isEdge })}
           aria-hidden
           className={cn(
             "absolute left-1/2 top-1/2 h-9 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full",
-            isEdge
-              ? "bg-primary forced-colors:bg-[Highlight] forced-colors:forced-color-adjust-none"
-              : !isDisabled && cn("transition-colors duration-control", band && isOutside ? "group-hover:bg-bg-surface" : "group-hover:bg-bg-subtle"),
+            isEdge && "bg-primary forced-colors:bg-[Highlight] forced-colors:forced-color-adjust-none",
+            !isEdge && !isDisabled && ["transition-colors duration-control", band && isOutside ? "group-hover:bg-bg-surface" : "group-hover:bg-bg-subtle"],
           )}
         />
         <span
           className={cn(
             "relative z-10",
-            isEdge
-              ? "font-bold text-fg-on-primary forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none"
-              : isOutside
-                ? "text-fg-subtle"
-                : isToday(day)
-                  ? cn("font-bold", band ? "text-fg-default" : "text-primary-fg") // 띠 위에서는 강조색의 대비가 모자란다.
-                  : "text-fg-default",
+            DAY_TEXT[tone],
+            tone === "today" && band && "text-fg-default", // 띠 위에서는 강조색의 대비가 모자란다.
             isDisabled && "opacity-40 forced-colors:text-[GrayText] forced-colors:opacity-100",
             // 범위 밖은 이어진 날 전체라 흐리게만 두고, 사이사이 빠진 날은 줄을 긋는다.
             isDisabled && !rules.isOutOfRange(day) && "line-through",

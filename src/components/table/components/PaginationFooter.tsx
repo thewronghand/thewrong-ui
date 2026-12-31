@@ -71,6 +71,19 @@ export function PaginationFooter({
     }
   };
 
+  // 아래에서 두 곳에 그리고 폭에 맞는 한쪽만 보인다.
+  const pageJump = enablePageJump && totalPages > 1 && (
+    <>
+      <PageJumpInput
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={onPageChange}
+        data-testid={testId ? `${testId}-page-jump` : undefined}
+      />
+      {enableKeyboardPagination && <KeyboardNavButton onKeyDown={handlePaginationKeyDown} />}
+    </>
+  );
+
   return (
     <nav
       {...slot("table-footer")}
@@ -103,19 +116,7 @@ export function PaginationFooter({
           </div>
         )}
         <div className="contents @min-[640px]/pagebar:hidden">
-          {enablePageJump && totalPages > 1 && (
-            <>
-              <PageJumpInput
-                currentPage={currentPage}
-                totalPages={totalPages}
-                onPageChange={onPageChange}
-                data-testid={testId ? `${testId}-page-jump` : undefined}
-              />
-              {enableKeyboardPagination && (
-                <KeyboardNavButton onKeyDown={handlePaginationKeyDown} />
-              )}
-            </>
-          )}
+          {pageJump}
         </div>
       </div>
       {/*
@@ -124,19 +125,7 @@ export function PaginationFooter({
       */}
       <div className="flex max-w-full items-center gap-3 @min-[640px]/pagebar:flex-auto @min-[640px]/pagebar:justify-end @max-[639px]/pagebar:w-full @max-[639px]/pagebar:justify-center">
         <div className="hidden shrink-0 items-center gap-3 whitespace-nowrap @min-[640px]/pagebar:flex">
-          {enablePageJump && totalPages > 1 && (
-            <>
-              <PageJumpInput
-                currentPage={currentPage}
-                totalPages={totalPages}
-                onPageChange={onPageChange}
-                data-testid={testId ? `${testId}-page-jump` : undefined}
-              />
-              {enableKeyboardPagination && (
-                <KeyboardNavButton onKeyDown={handlePaginationKeyDown} />
-              )}
-            </>
-          )}
+          {pageJump}
         </div>
         <Pagination
           currentPage={currentPage}

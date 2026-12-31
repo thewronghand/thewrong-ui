@@ -45,6 +45,23 @@ export interface UseTableSortReturn {
   sortedData: <T>(data: T[], getValue: (row: T, key: string) => unknown) => T[];
 }
 
+/** 숫자와 날짜는 수치로 비교하고, 비교할 수 없는 NaN은 값이 없는 것으로 본다. */
+function toComparable(value: unknown): unknown {
+  const comparable = value instanceof Date ? value.getTime() : value;
+  return comparable == null || Number.isNaN(comparable) ? undefined : comparable;
+}
+
+/** 두 값의 순서. `sign`이 -1이면 내림차순이다. 값이 없는 행은 방향과 상관없이 뒤에 둔다. */
+function compareValues(a: unknown, b: unknown, sign: 1 | -1): number {
+  const [x, y] = [toComparable(a), toComparable(b)];
+  if (x === undefined || y === undefined) return Number(x === undefined) - Number(y === undefined);
+  if (typeof x === "number" && typeof y === "number") {
+    if (x === y) return 0;
+    return x < y ? -sign : sign;
+  }
+  return String(a).localeCompare(String(b), "ko", { numeric: true }) * sign;
+}
+
 /**
  * 테이블 정렬 훅
  * sort를 전달하면 null을 포함해 외부 상태를 사용하며 onSort로 변경을 요청한다.
@@ -88,33 +105,8 @@ export function useTableSort({
         return data;
       }
 
-      const sorted = [...data].sort((a, b) => {
-        const aValue = getValue(a, sort.key);
-        const bValue = getValue(b, sort.key);
-
-        // 숫자와 날짜는 수치로 비교하고 NaN은 값이 없는 것으로 취급한다.
-        const aNumber = aValue instanceof Date ? aValue.getTime() : aValue;
-        const bNumber = bValue instanceof Date ? bValue.getTime() : bValue;
-        const aMissing = aNumber == null || (typeof aNumber === "number" && Number.isNaN(aNumber));
-        const bMissing = bNumber == null || (typeof bNumber === "number" && Number.isNaN(bNumber));
-        if (aMissing && bMissing) return 0;
-        if (aMissing) return 1;
-        if (bMissing) return -1;
-
-        if (typeof aNumber === "number" && typeof bNumber === "number") {
-          const comparison = aNumber < bNumber ? -1 : aNumber > bNumber ? 1 : 0;
-          return sort.direction === "asc" ? comparison : -comparison;
-        }
-
-        // 문자열 비교
-        const aStr = String(aValue);
-        const bStr = String(bValue);
-        const comparison = aStr.localeCompare(bStr, "ko", { numeric: true });
-
-        return sort.direction === "asc" ? comparison : -comparison;
-      });
-
-      return sorted;
+      const sign = sort.direction === "asc" ? 1 : -1;
+      return [...data].sort((a, b) => compareValues(getValue(a, sort.key), getValue(b, sort.key), sign));
     },
     [sort, serverSide]
   );

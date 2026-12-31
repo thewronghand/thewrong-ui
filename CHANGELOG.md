@@ -45,7 +45,9 @@
 - 검색하는 `Select`가 `clearable`을 켜지 않아도 Backspace와 Delete로 비워지던 것을 고쳤다. 이제 X처럼 `clearable`일 때만 지운다.
 - `Select`와 `MultiSelect`의 X를 마우스로 누르면 포커스가 사라지던 것을 고쳤다. 이제 있던 자리에 남는다.
 - 비활성인 `Button`, `IconButton`, `ToggleButton`, `TimeInput`, `TreeView`와 `Toolbar` 메뉴의 항목, `Lightbox`의 화살표, 좁은 화면의 `SearchBox` 검색 버튼과 입력칸의 여백에 금지 커서가 나오지 않던 것을 고쳤다. `as="a"`인 `Button`은 그대로다. 비활성인 버튼은 이제 `pointer-events: none`이 아니라서, 누르는 영역 안에 두어도 눌림이 바깥으로 새지 않는다.
-- 로딩 중이거나 비활성이거나 `clickThrottleMs`로 막힌 `as="a"`인 `Button`과 로딩 중인 `IconButton`에서 Enter를 누르면, 버튼은 눌리지 않아도 바깥의 `onClick`이 불리던 것을 고쳤다. 로딩 중인 `IconButton`은 마우스로 눌러도 그랬다.
+- 로딩 중이거나 `clickThrottleMs`로 막힌 `Button`, 비활성인 `as="a"`인 `Button`, 로딩 중인 `IconButton`을 마우스나 Enter로 누르면, 버튼은 눌리지 않아도 바깥의 `onClick`이 불리던 것을 고쳤다.
+- `as="a"`인 `Button`이 `<a>`에 `as`와 `disabled` 속성을 남기던 것을 고쳤다.
+- `IconButton`이 앱이 준 `aria-busy`를 버리던 것을 고쳤다. 로딩 중에는 늘 `true`다.
 - `useClickOutside`가 `mousedown`과 `touchstart` 대신 `pointerdown`을 듣는다. 비활성인 버튼을 눌러도 실행되고, 터치 한 번에 두 번 실행되던 것이 한 번이 된다. 핸들러가 받는 이벤트는 `PointerEvent`다.
 - 비활성인 `Radio.Item`이 고른 것인지, 비활성인 `SideNav` 항목이 현재 항목인지 보이지 않던 것을 고쳤다. `riso`에서 비활성인 현재 항목과 `TreeView`의 고른 항목이 쓸 수 있는 것과 똑같아 보이던 것도 고쳤다.
 - `TimeInput`의 `aria-invalid`와 `data-rhf-invalid`가 화면에 드러나지 않던 것을 고쳤다. `DateInput`처럼 테두리가 오류 색이 된다. 테마는 이름표 `time-input`의 `invalid`로 꾸민다.
@@ -55,12 +57,16 @@
 - `Table`에 `width`를 적지 않은 컬럼이 있으면 표가 컬럼 폭의 합과 다르게 그려지고, 너비를 처음 끄는 순간 표가 줄던 것을 고쳤다. 이제 처음부터 제목의 폭에 맞춘다. `AccordionTable`의 컬럼 폭도 같다.
 - 768px보다 좁은 화면에서 `hideOnMobile` 컬럼을 숨기면 뒤 컬럼이 앞 컬럼의 폭을 쓰던 것을 고쳤다. 모든 표가 같다. `columnGroups`의 `hideOnMobile`은 제목만 숨기고 컬럼은 남기던 것도 고쳤다.
 - `AccordionTable`이 `isFetching`을 무시하던 것을 고쳤다. 다른 표처럼 기존 행을 흐리게 덮는다.
+- `AccordionTable`이 `loading`으로 시작하면 펼친 내용이 스크롤 영역이 아니라 표 전체의 폭으로 그려지던 것을 고쳤다. `data`를 준 채 `loading`으로 시작하면 `AccordionTable`과 `MiniTable`의 `fillEmptyRows`가 빈 행을 채우지 않던 것도 고쳤다.
+- `showActionToast`의 입력칸에 글을 치다 닫고 곧바로 다시 열면 `defaultValue` 대신 치던 글이 남던 것을 고쳤다. 열린 채 내용만 바꾸면 전처럼 치던 글을 지킨다.
 - 모든 표에서 `size`를 바꿔도 셀의 크기가 같던 것을 고쳤다. `medium`은 전과 같고, `small`은 여백이 줄고, `large`는 글자가 14px로 커지고 여백이 는다.
 - `useMediaQuery`와 `useIsMobile`을 쓰는 화면을 서버에서 그리면, 좁은 화면에서 이어받을 때 서버의 화면과 어긋난다고 React가 경고하던 것을 고쳤다.
 
 ### 앱에서 바꿀 것
 
 **표에 `size="small"`이나 `size="large"`를 준 앱**은 행의 높이와 글자가 달라진다. 전과 같은 모양을 지키려면 `size`를 지운다.
+
+**`showActionToast`의 `input`**에 친 값을 버튼의 `onClick`에서 검사하고 같은 토스트를 다시 여는 앱에 해당한다. 이제 다시 열면 치던 글이 아니라 `defaultValue`로 시작한다. 치던 글을 지키려면 그 버튼에 `closeOnClick: false`를 주거나, `onClick`이 받은 값을 `defaultValue`로 넘긴다.
 
 **`useClickOutside`**에서 아래에 해당하는 앱만 바꾼다.
 

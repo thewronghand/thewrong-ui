@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { ButtonContent } from "./ButtonContent";
 import type { ButtonBaseProps, ButtonCommonProps, ButtonLinkProps } from "./types";
 import { type ClickGuard, useClickGuard } from "./use-click-guard";
+import { useClickLeak } from "./use-click-leak";
 import { getButtonLookClasses } from "./utils";
 
 /** 버튼과 링크가 똑같이 쓰는 것. */
@@ -27,20 +28,22 @@ const LOADING_CLASS = "opacity-70 cursor-wait";
 interface AnchorElementProps {
   look: ElementLook;
   elementRef: ForwardedRef<HTMLAnchorElement>;
-  linkProps: Omit<ButtonLinkProps, keyof ButtonCommonProps | "as">;
+  linkProps: Omit<ButtonLinkProps, keyof ButtonCommonProps> & { disabled?: boolean };
 }
 
 /** 링크로 그린다. `<a>`에는 네이티브 disabled가 없어 모양과 포커스까지 직접 막는다. */
-function AnchorElement({ look, elementRef, linkProps }: AnchorElementProps) {
+function AnchorElement({ look, elementRef, linkProps: { as: _as, disabled: _disabled, ...linkProps } }: AnchorElementProps) {
   const { disabled, loading, guard } = look;
+  const ref = useClickLeak(guard.isBlocked, elementRef);
   return (
     <a
       {...look.slotAttributes}
-      ref={elementRef}
+      ref={ref}
       className={cn(
         look.lookClasses,
         loading && LOADING_CLASS,
-        guard.isBlocked && "pointer-events-none",
+        // 로딩과 연타 막기는 버튼과 같은 data-pending 클래스가 막는다.
+        disabled && "pointer-events-none data-hit-test:[pointer-events:inherit]",
         guard.isBlocked && !loading && !look.isInline && "opacity-button-disabled",
         look.className,
       )}
@@ -64,11 +67,13 @@ interface ButtonElementProps {
 
 function ButtonElement({ look, elementRef, buttonProps: { type = "button", ...buttonProps } }: ButtonElementProps) {
   const { loading, guard } = look;
+  // 네이티브 disabled는 클릭을 스스로 삼킨다.
+  const ref = useClickLeak(guard.isPending && !look.disabled, elementRef);
   return (
     <button
       {...look.slotAttributes}
       {...buttonProps}
-      ref={elementRef}
+      ref={ref}
       type={type}
       className={cn(look.lookClasses, loading && LOADING_CLASS, look.className)}
       disabled={look.disabled}

@@ -129,7 +129,7 @@ export const MiniTable = forwardRef<HTMLDivElement, MiniTableProps<unknown>>(
       tbodyRef,
       excludeRowsSelector: "tr:not([data-empty-row])",
       remainingMode: "sum-real-rows",
-      deps: [data, visibleColumns],
+      deps: [data, visibleColumns, loading],
     });
 
     const getRowClasses = (_row: unknown, index: number) => {
