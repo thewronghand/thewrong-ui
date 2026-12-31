@@ -40,6 +40,13 @@ export interface SideNavProps extends Omit<ComponentPropsWithoutRef<"nav">, "chi
 const ROW_CLASS =
   "flex w-full min-w-0 items-center gap-2.5 rounded-control-medium px-2.5 py-2 text-left text-sm outline-none transition-colors focus-visible:ring-button focus-visible:ring-inset focus-visible:ring-focus-primary";
 
+function getToneClass(isCurrent: boolean, isDisabled: boolean | undefined): string {
+  // 비활성이어도 지금 어디에 있는지는 남긴다.
+  if (isDisabled) return cn("cursor-not-allowed text-fg-disabled", isCurrent && "bg-bg-disabled font-medium");
+  if (isCurrent) return "cursor-pointer bg-primary-subtle font-medium text-primary-fg";
+  return "cursor-pointer text-fg-muted hover:bg-bg-subtle hover:text-fg-default";
+}
+
 export function containsValue(item: SideNavItem, value: string | undefined): boolean {
   return value !== undefined && (item.children?.some((child) => child.value === value || containsValue(child, value)) ?? false);
 }
@@ -71,11 +78,7 @@ function NavRow({ item, depth, value, onValueChange, renderLink }: NavRowProps) 
   );
   const className = cn(
     ROW_CLASS,
-    item.disabled
-      ? "cursor-not-allowed text-fg-disabled"
-      : isCurrent
-        ? "cursor-pointer bg-primary-subtle font-medium text-primary-fg"
-        : "cursor-pointer text-fg-muted hover:bg-bg-subtle hover:text-fg-default",
+    getToneClass(isCurrent, item.disabled),
     // 아이콘 폭만큼 들여써 하위 글자가 상위 글자와 맞는다.
     depth === 1 && "pl-9.5",
     depth >= 2 && "pl-13",

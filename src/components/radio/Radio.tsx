@@ -219,6 +219,8 @@ export const RadioItem = forwardRef<HTMLInputElement, RadioItemProps>(
             "peer-disabled:border-border-subtle peer-disabled:bg-bg-disabled peer-disabled:text-fg-disabled",
             "peer-disabled:[&_[data-radio-indicator]]:border-border-default peer-disabled:[&_[data-radio-indicator]]:bg-bg-radio-disabled-indicator",
             "peer-disabled:[&_[data-radio-dot]]:bg-icon-disabled peer-disabled:[&_[data-radio-leading]]:text-icon-disabled",
+            // 고른 채 비활성이면 테두리와 점을 진하게 해 무엇을 골랐는지 남긴다.
+            "peer-disabled:peer-checked:border-fg-disabled peer-disabled:peer-checked:[&_[data-radio-indicator]]:border-fg-disabled peer-disabled:peer-checked:[&_[data-radio-indicator]]:bg-bg-surface peer-disabled:peer-checked:[&_[data-radio-dot]]:bg-fg-disabled",
             "peer-checked:[&_[data-radio-dot]]:scale-50 peer-checked:[&_[data-radio-indicator]]:border-primary-indicator",
           )}
         >

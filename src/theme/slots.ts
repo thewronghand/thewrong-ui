@@ -401,7 +401,7 @@ export const SLOTS = {
 
   "theme-scope": { of: "theme-scope" },
 
-  "time-input": { of: "time-picker", values: { size: ["small", "medium"] }, states: ["disabled"] },
+  "time-input": { of: "time-picker", values: { size: ["small", "medium"] }, states: ["invalid", "disabled"] },
 
   timeline: { of: "timeline" },
   "timeline-item": { of: "timeline" },

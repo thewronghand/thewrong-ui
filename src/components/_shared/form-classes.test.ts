@@ -40,7 +40,9 @@ describe("폼 필드 className 덮어쓰기", () => {
     const markup = renderToStaticMarkup(
       createElement(Input, { variant: "line", className: "h-10 bg-primary" }),
     );
-    const classes = classesFor(markup, "input");
+    const wrapper = markup.match(/<div[^>]* class="([^"]*h-10[^"]*)"/);
+    expect(wrapper).not.toBeNull();
+    const classes = wrapper![1].split(" ");
     expect(classes).toEqual(expect.arrayContaining(["h-10", "bg-primary"]));
     expect(classes).not.toContain("bg-bg-surface");
   });

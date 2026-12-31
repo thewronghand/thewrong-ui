@@ -68,8 +68,8 @@
   /* ── 선 ── */
   /* 테마가 그림으로 그린 테두리는 색이 바뀌지 않아 바탕에 묻힌다. 그림을 빼면 시스템 색의 선이 드러난다. */
   [data-ui] { border-image-source: none !important; }
-  /* 바깥 상자가 테두리를 그리는 칸이다. 테마가 안쪽에 덧그린 선은 투명한 색이 시스템 색으로 바뀌어 드러난다. */
-  [data-ui="number-input"] [data-ui="input"]::before { content: none !important; }
+  /* 테마가 테두리 위에 덧그린 실선은 읽기 전용의 점선과 오류의 겹줄을 메우고, 숫자 칸 안쪽의 투명한 선은 시스템 색으로 드러난다. */
+  :is([data-ui="autocomplete"], [data-ui="tag-input"], [data-ui="number-input"], [data-ui="input"], [data-ui="select"], [data-ui="textarea"], [data-ui="date-input"], [data-ui="time-input"])::before { content: none !important; }
   /* 테마가 그림으로 칠한 바탕은 지워지지 않아 시스템 색의 글자를 가린다. */
   :is([data-ui="menu-item"], [data-ui="list-item"], [data-ui="picker-month"], [data-ui="picker-month-marker"], [data-ui="picker-day-marker"]) { background-image: none !important; }
   /* 테마가 화살표를 놓으려고 투명한 테두리로 비운 자리가 굵은 막대로 드러나지 않게 한다. */
@@ -198,6 +198,24 @@
     --slider-mark: GrayText !important;
   }
 
+  /* ── 읽기 전용. 바탕색으로만 알리므로 점선으로 바꾼다. 오류와 비활성이 이긴다. ── */
+  :is(
+    [data-ui="autocomplete"],
+    [data-ui="tag-input"],
+    [data-ui="number-input"],
+    [data-ui="input"]:not([data-floating], [data-ui="number-input"] *),
+    [data-ui="textarea"],
+    [data-ui="date-input"],
+    [data-ui="time-input"]
+  ):not([data-disabled], [data-invalid], [data-variant="line"]):has(input[readonly], textarea[readonly]),
+  [data-ui="input"][data-floating]:not([data-disabled], [data-invalid]):has(input[readonly]) > fieldset {
+    border: 2px dashed !important;
+  }
+  [data-ui="input"][data-variant="line"]:not([data-disabled], [data-invalid]):has(input[readonly]) { border-bottom: 2px dashed !important; }
+
+  /* ── 표의 줄무늬. 두 줄마다 굵은 선으로 묶는다. ── */
+  [data-ui="table"][data-variant="striped"] .bg-bg-table-row-odd > * { border-bottom: 3px solid CanvasText !important; }
+
   /* ── 오류. 시스템 색에는 오류의 색이 없어 테두리를 겹줄로 바꾼다. 포커스 윤곽선과 함께 보인다. 비활성인 칸은 고칠 수 없으므로 비활성으로만 보인다. ── */
   :is(
     [data-ui="autocomplete"],
@@ -207,6 +225,7 @@
     [data-ui="select"]:not([data-floating]),
     [data-ui="textarea"],
     [data-ui="date-input"],
+    [data-ui="time-input"],
     [data-ui="segmented-code-input-cell"]
   )[data-invalid]:not([data-disabled], [data-variant="line"]),
   [data-ui="file-input"][data-invalid]:not([data-disabled]),

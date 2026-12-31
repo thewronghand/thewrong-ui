@@ -324,8 +324,8 @@ describe.each(["light", "dark"])("상태 구분 (%s)", (mode) => {
       const names = Object.keys(faces);
       const same = names.flatMap((name, index) => names.slice(index + 1).filter((other) => Math.hypot(...faces[name].map((value, channel) => value - faces[other][channel])) < 4).map((other) => `${name} = ${other}`));
       expect(same).toEqual([]);
-      // 표만 화면에서 도려낸 듯 어둡던 것을 막는다.
-      for (const name of ["홀수", "짝수"]) expect(contrast(faces[name], surface), name).toBeLessThan(1.15);
+      // 표만 화면에서 도려낸 듯 어둡던 것을 막는다. 둘레보다 밝은 줄무늬는 그렇게 보이지 않으므로 조금 더 진해도 된다.
+      for (const name of ["홀수", "짝수"]) expect(contrast(faces[name], surface), name).toBeLessThan(faces[name][0] > surface[0] ? 1.25 : 1.15);
       for (const name of names) expect(contrast(await cell(2).evaluate(readPaint, "color"), faces[name]), name).toBeGreaterThan(4.5);
     } finally { await page.close(); }
   });

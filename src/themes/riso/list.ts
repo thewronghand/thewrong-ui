@@ -39,6 +39,7 @@ ${ui("icon-button")}[data-variant="danger"]:theme { --riso-blend: var(--riso-ble
 ${NAV}:theme { border-radius: 0; }
 ${NAV}:theme::before { ${PLATE} z-index: 1; right: auto; width: 4px; --riso-left: 0; background: ${ink("pink")} 0 0 / 100% calc(100% * var(--riso-left)) no-repeat, ${ink("blue")} 0 100% / 100% calc(100% * var(--riso-left)) no-repeat; background-blend-mode: var(--riso-blend), normal; transition: --riso-left ${t(160)} ease-in; }
 ${HERE}:theme { background: var(--riso-pale); color: var(--riso-text); }
+${HERE}[data-disabled]:theme { background: var(--color-bg-disabled); color: var(--color-fg-disabled); }
 ${HERE}:theme::before { --riso-left: 1; transition: --riso-left ${t(420)} cubic-bezier(.2,.8,.3,1); }
 /* 고른 달, 지금 쪽, 지금 장은 칩처럼 양옆에서 와서 겹친다. */
 ${SET}:theme { border-radius: 0; --riso-left: 0; ${MEETING} }
@@ -67,6 +68,8 @@ ${any("table-header", "table-header-cell")}:theme { background: var(--color-bg-p
 /* 표의 테두리는 칸 사이에 하나로 합쳐져 고정한 칸을 따라오지 않으므로, 머리글 밑의 선은 칸 안에 그린다. */
 ${ui("table-header-cell")}:theme { border-bottom: 0; box-shadow: inset 0 -1.5px var(--riso-blue); color: var(--color-primary-fg); font-weight: 700; }
 ${ui("table")}:theme { --color-bg-table-row-odd: var(--color-bg-page); --color-bg-table-row-even: var(--color-bg-page); --color-bg-table-row-plain: var(--color-bg-page); --color-bg-table-row-hover: color-mix(in srgb, var(--riso-pale) 60%, var(--color-bg-page)); --color-bg-table-row-selected: var(--riso-pale); --color-bg-table-row-selected-hover: color-mix(in srgb, var(--riso-pink) 14%, var(--riso-pale)); }
+/* 이 테마의 표는 줄무늬가 없지만, striped를 고른 표에는 깐다. */
+${ui("table")}[data-variant="striped"]:theme { --color-bg-table-row-odd: color-mix(in srgb, var(--riso-pale) 35%, var(--color-bg-page)); }
 ${METER}:theme { border-radius: 0; background: var(--riso-line); opacity: 0.45; }
 ${METER}[data-lit]:theme { background: var(--riso-blue); opacity: 1; }
 ${METER}[data-lit][data-tone="warning"]:theme { background: var(--riso-over); }

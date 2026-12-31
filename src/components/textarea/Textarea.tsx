@@ -1,5 +1,6 @@
 import { forwardRef, useState } from "react";
 
+import { getReadOnlyFieldClass } from "@/components/_shared/field-classes";
 import { slot } from "@/components/_shared/slot";
 import { useFieldControl } from "@/components/_shared/field-context";
 import { CONTROL_TEXT_CLASS } from "@/components/_shared/form-size-tokens";
@@ -166,7 +167,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
             {label}
           </label>
         )}
-        <div {...slot("textarea", { size: textareaSize, invalid: hasError, disabled })} className={wrapperClasses}>
+        <div {...slot("textarea", { size: textareaSize, invalid: hasError, disabled })} className={cn(wrapperClasses, getReadOnlyFieldClass(rest.readOnly, disabled))}>
           <textarea
             {...rest}
             {...controlProps}
