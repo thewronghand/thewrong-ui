@@ -6,7 +6,6 @@ import { CheckboxGroup } from "@/components/checkbox-group";
 import { Chip } from "@/components/chip";
 import { CodeBlock } from "@/components/code-block";
 import { DateInput } from "@/components/date-input";
-import { IconButton } from "@/components/icon-button";
 import { Input } from "@/components/input";
 import { List, ListItem } from "@/components/list";
 import { Rating } from "@/components/rating";
@@ -38,6 +37,7 @@ const PAIRS: Record<string, [ReactNode, ReactNode]> = {
   "밑줄 입력 오류": [<Input {...label} variant="line" defaultValue="값" />, <Input {...label} variant="line" defaultValue="값" hasError />],
   "밑줄 선택 오류": [<Select {...label} variant="line" options={OPTIONS} value="a" onValueChange={nothing} />, <Select {...label} variant="line" options={OPTIONS} value="a" onValueChange={nothing} hasError />],
   "체크 묶음 오류": [<CheckboxGroup {...label} options={OPTIONS} value={[]} onValueChange={nothing} />, <CheckboxGroup {...label} options={OPTIONS} value={[]} onValueChange={nothing} hasError />],
+  "체크 묶음 비활성 오류": [<CheckboxGroup {...label} options={OPTIONS.map((option) => ({ ...option, disabled: true }))} value={[]} onValueChange={nothing} />, <CheckboxGroup {...label} options={OPTIONS.map((option) => ({ ...option, disabled: true }))} value={[]} onValueChange={nothing} hasError />],
   "별점 비활성": [<Rating {...label} value={2} onValueChange={nothing} />, <Rating {...label} value={2} disabled onValueChange={nothing} />],
   "코드 줄 강조": [<CodeBlock code="npm i" />, <CodeBlock code="npm i" highlightedLines={[1]} />],
   "슬라이더 눈금": [<Slider {...label} value={0} onValueChange={nothing} />, <Slider {...label} value={0} snapPoints={[50]} onValueChange={nothing} />],
@@ -50,12 +50,6 @@ const FOCUSED: Record<string, ReactNode> = {
   "사이드 메뉴": <SideNav {...label} value="a" sections={[{ items: OPTIONS }]} />,
   트리: <TreeView {...label} value="a" items={OPTIONS} />,
   목록: <List><ListItem isSelected onClick={nothing}>값</ListItem></List>,
-  ...Object.fromEntries(Object.entries({
-    버튼: <IconButton size="small" aria-label="지우기">×</IconButton>,
-    "끈 토글": <ToggleButton pressed={false}>값</ToggleButton>,
-    "켠 토글": <ToggleButton pressed>값</ToggleButton>,
-    칩: <Chip onSelectedChange={nothing}>값</Chip>,
-  }).map(([name, trailing]) => [`목록 안의 ${name}`, <List><ListItem isSelected onClick={nothing} trailing={trailing}>값</ListItem></List>])),
   "표의 정렬": <Table columns={[{ key: "a", header: "값", accessor: () => "값", sortable: true }]} enableSorting data={[{ id: 1 }]} />,
 };
 

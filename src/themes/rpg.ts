@@ -288,7 +288,7 @@ export const rpg = defineTheme({
     "card-title": LABEL,
 
     checkbox: CHECKBOX,
-    "checkbox-group-box": { ...CHECKBOX, invalid: INVALID },
+    "checkbox-group-box": { ...CHECKBOX, invalid: { ...INVALID, ":disabled": recolor(DIM) } },
     "table-checkbox": CHECKBOX,
     radio: { base: { ...box(DIM), ":checked": recolor(TITLE), ":disabled": recolor(DIM) } },
     "radio-indicator": { base: { ...bordered(both((mode) => sprite(ROUND, { "#": DIM[mode] })), 1, 2), borderRadius: "0", ":checked": { borderImageSource: both((mode) => sprite(ROUND, { "#": LINE[mode] })) }, ":disabled": { borderImageSource: both((mode) => sprite(ROUND, { "#": DIM[mode] })) } } },

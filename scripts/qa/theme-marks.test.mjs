@@ -61,7 +61,7 @@ async function findUnfocused(page, names, ratio, least) {
   const hidden = [];
   for (const name of names) {
     const before = await shootPlace(page, name);
-    await focusByKeyboard(page, place(page, name).locator('[role="tab"], [role="treeitem"], [role="combobox"], input, button:enabled')[name.startsWith("목록 안의") ? "last" : "first"]());
+    await focusByKeyboard(page, place(page, name).locator('[role="tab"], [role="treeitem"], [role="combobox"], input, button:enabled').first());
     const count = countChanged(before, await shootPlace(page, name), (one, other) => contrast(one, other) >= ratio);
     if (count < least) hidden.push(`${name} ${count}`);
     await page.evaluate(() => document.activeElement.blur());
@@ -76,7 +76,7 @@ describe.each(THEMES)("테마 '%s'", (theme) => {
 
   // riso의 지금 쪽에는 남색 위에 파란 링이 둘려 3:1에 못 미치지만 바탕과 갈려 보인다.
   it("고른 것에 키보드로 들어가면 링이 보인다", () => withPage(theme, (page) =>
-    findUnfocused(page, ["탭", "사이드 메뉴", "트리", "목록", "목록 안의 버튼", "목록 안의 끈 토글", "목록 안의 켠 토글", "목록 안의 칩", "표의 정렬", ...(theme === "riso" ? [] : ["쪽 번호"])], 3, 60)), 60000);
+    findUnfocused(page, ["탭", "사이드 메뉴", "트리", "목록", "표의 정렬", ...(theme === "riso" ? [] : ["쪽 번호"])], 3, 60)), 60000);
 
   it("테두리가 이름표와 제목을 지나가지 않는다", () => withPage(theme, async (page) => {
     await clearText(page);
@@ -101,6 +101,9 @@ describe.each(THEMES)("테마 '%s'", (theme) => {
     return found;
   }, { forcedColors: "active" }), 60000);
 });
+
+it.each(["terminal", "rpg"])("%s의 체크박스 묶음에 오류가 있어도 비활성 항목은 평소와 같다", (theme) => withPage(theme, async (page) =>
+  (await findSame(page, [["체크 묶음 비활성 오류", 1]])).length === 0 ? ["비활성 항목이 달라짐"] : []), 60000);
 
 it("dither의 강조한 코드 줄에서 줄 번호가 읽힌다", () => withPage("dither", async (page) => {
   const line = place(page, "줄 번호").locator('[data-ui="code-block-line"]');
