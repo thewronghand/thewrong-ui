@@ -72,7 +72,7 @@
     "test:browser": "npm run test:browser:shared && npm run test:browser:overlays",
     "test:browser:shared": "vitest run --project unit scripts/qa/accessibility scripts/qa/added-components scripts/qa/charts scripts/qa/component-contract scripts/qa/consumer-interaction scripts/qa/dates scripts/qa/disabled scripts/qa/dither scripts/qa/gum scripts/qa/jelly scripts/qa/loading-overlay scripts/qa/locale-and-typing scripts/qa/motion-values scripts/qa/panes-and-prompts scripts/qa/riso scripts/qa/shared-parts scripts/qa/splash scripts/qa/state-looks scripts/qa/theme-fit scripts/qa/theme-marks scripts/qa/theme-scope scripts/qa/theme-scroll scripts/qa/tooltip-toast",
     "test:browser:overlays": "vitest run --project unit scripts/qa/overlays",
-    "test:react-18": "npm install --no-save --no-package-lock --prefix node_modules/.react-18 react@18 react-dom@18 && QA_REACT_MODULES=node_modules/.react-18/node_modules vitest run --project unit scripts/qa/component-contract scripts/qa/consumer-interaction scripts/qa/shared-parts scripts/qa/theme-fit",
+    "test:react-18": "npm install --no-save --no-package-lock --prefix node_modules/.react-18 react@18 react-dom@18 && QA_REACT_MODULES=node_modules/.react-18/node_modules vitest run --project unit scripts/qa/component-contract scripts/qa/consumer-interaction scripts/qa/shared-parts scripts/qa/table-columns scripts/qa/theme-fit",
     "check": "npm run check:static && npm run test:unit",
     "check:static": "npm run typecheck && npm run lint && npm run check:lint-records && npm run check:imports && npm run check:tokens && npm run check:components && npm run check:docs",
     "looks": "node scripts/looks/run.mjs",

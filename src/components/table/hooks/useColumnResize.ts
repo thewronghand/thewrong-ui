@@ -68,7 +68,7 @@ export interface UseColumnResizeReturn {
   /**
    * 측정용 ref
    */
-  measureRef: React.RefObject<HTMLDivElement | null>;
+  measureRef: (element: HTMLDivElement | null) => void;
 }
 
 export function getResizeStartWidth(
@@ -175,7 +175,8 @@ export function useColumnResize({
     startX: number;
     startWidth: number;
   } | null>(null);
-  const measureRef = useRef<HTMLDivElement | null>(null);
+  // 상태로 둬서, 잴 요소가 생기면 화면에 나오기 전에 다시 그린다. ref로 두면 다음에 그릴 때까지 어림값이 남는다.
+  const [measureElement, setMeasureElement] = useState<HTMLDivElement | null>(null);
 
   /**
    * ReactNode에서 텍스트 추출 (재귀적으로 모든 텍스트 수집)
@@ -206,24 +207,24 @@ export function useColumnResize({
    */
   const calculateHeaderWidth = useCallback(
     (key: string): number => {
-      if (!measureRef.current) return defaultWidth;
+      if (!measureElement) return defaultWidth;
 
       const column = columns.find((col) => col.key === key);
       const header = column?.header;
       const headerText =
         typeof header === "string" ? header : extractTextFromNode(header);
 
-      measureRef.current.textContent = headerText || key;
-      measureRef.current.style.fontSize = "14px";
-      measureRef.current.style.fontWeight = "600";
-      measureRef.current.style.padding = "0 24px"; // 헤더 패딩 (px-6)
+      measureElement.textContent = headerText || key;
+      measureElement.style.fontSize = "14px";
+      measureElement.style.fontWeight = "600";
+      measureElement.style.padding = "0 24px"; // 헤더 패딩 (px-6)
 
-      const headerWidth = measureRef.current.offsetWidth;
+      const headerWidth = measureElement.offsetWidth;
 
       // 여유 공간 추가 (리사이즈 핸들 공간 포함, 약 20px)
       return Math.max(minWidth, headerWidth + 20);
     },
-    [columns, extractTextFromNode, defaultWidth, minWidth]
+    [columns, extractTextFromNode, defaultWidth, minWidth, measureElement]
   );
 
   /**
@@ -354,6 +355,6 @@ export function useColumnResize({
     columnWidths,
     handleMouseDown,
     getColumnWidth,
-    measureRef,
+    measureRef: setMeasureElement,
   };
 }

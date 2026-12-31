@@ -26,6 +26,7 @@ import { cn } from "@/lib/utils";
 import { useMessages } from "@/locale/context";
 
 import { ColumnResizeHandle } from "./components/ColumnResizeHandle";
+import { FetchingOverlay } from "./components/FetchingOverlay";
 import { PaginationFooter } from "./components/PaginationFooter";
 import { SortableHeaderCell } from "./components/SortableHeaderCell";
 import { TableStatus } from "./components/TableStatus";
@@ -34,6 +35,7 @@ import { useDisplaySort } from "./hooks/useDisplaySort";
 import { useFillEmptyRows } from "./hooks/useFillEmptyRows";
 import { useHeaderReorder } from "./hooks/useHeaderReorder";
 import { useRowSelection } from "./hooks/useRowSelection";
+import { useShownColumns } from "./hooks/useShownColumns";
 import { useStickyColumns } from "./hooks/useStickyColumns";
 import type { PaginatedTableProps, TableColumn } from "./types";
 import {
@@ -116,6 +118,7 @@ export const AccordionTable = forwardRef<
     columns,
     rowHeight,
     loading = false,
+    isFetching,
     emptyMessage,
     errorMessage,
     onRetry,
@@ -187,23 +190,20 @@ export const AccordionTable = forwardRef<
     (key) => columns.find((column) => column.key === key)?.excludeFromPreset === true,
   );
 
+  const shownColumns = useShownColumns(columns);
   const visibleColumns = useMemo(() => {
-    if (!columnState) {
-      return columns.filter((col) => !col.hidden);
-    }
+    if (!columnState) return shownColumns;
 
-    const columnMap = new Map(columns.map((col) => [col.key, col]));
+    const columnMap = new Map(shownColumns.map((col) => [col.key, col]));
     const hiddenSet = new Set(columnState.hiddenColumns);
 
     const ordered = columnState.columnOrder
       .map((key: string) => columnMap.get(key))
       .filter((col): col is TableColumn<unknown> => Boolean(col))
-      .filter(
-        (col: TableColumn<unknown>) => !col.hidden && !hiddenSet.has(col.key),
-      );
+      .filter((col) => !hiddenSet.has(col.key));
 
     return ordered;
-  }, [columns, columnState]);
+  }, [shownColumns, columnState]);
 
   const {
     handleMouseDown: handleResizeMouseDown,
@@ -340,370 +340,374 @@ export const AccordionTable = forwardRef<
       />
 
       <div className="flex flex-1 flex-col min-h-0">
-        <div
-          ref={scrollContainerRef}
-          className="ui-scrollbar overflow-auto flex-1 bg-bg-page"
-        >
-          {displayData.length === 0 ? (
-            <TableStatus emptyMessage={emptyMessage ?? messages.noData} errorMessage={errorMessage} onRetry={onRetry} />
-          ) : (
-            <DndContext
-              sensors={dragSensors}
-              collisionDetection={closestCenter}
-              onDragEnd={handleHeaderDragEnd}
-            >
-              <table
-                {...slot("table", { variant, size })}
-                ref={tableRef}
-                className={cn(baseClasses, variantClasses, sizeClasses)}
-                style={{ tableLayout: "fixed", minWidth: "100%", width: "100%" }}
+        {/* 덮개가 아래의 페이지 이동까지 가리지 않게 스크롤 영역과 함께 묶는다. */}
+        <div className="relative flex flex-1 flex-col min-h-0">
+          <FetchingOverlay isFetching={Boolean(isFetching)} />
+          <div
+            ref={scrollContainerRef}
+            className="ui-scrollbar overflow-auto flex-1 bg-bg-page"
+          >
+            {displayData.length === 0 ? (
+              <TableStatus emptyMessage={emptyMessage ?? messages.noData} errorMessage={errorMessage} onRetry={onRetry} />
+            ) : (
+              <DndContext
+                sensors={dragSensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleHeaderDragEnd}
               >
-                <colgroup>
-                  {enableRowSelection && enableSelectAll && (
-                    <col style={{ width: "48px" }} />
-                  )}
-                  {expandableEnabled && (
-                    <col style={{ width: `${TOGGLE_COL_WIDTH}px` }} />
-                  )}
-                  {visibleColumns.map((column) => (
-                    <col
-                      key={column.key}
-                      data-col-key={column.key}
-                      style={{
-                        width: getColumnWidth(column.key, column.width),
-                      }}
-                    />
-                  ))}
-                  <col style={{ width: "100%" }} />
-                </colgroup>
-                <thead
-                  {...slot("table-header")}
-                  ref={theadRef}
-                  className={getTableHeaderClasses()}
-                  style={{
-                    position: stickyHeader ? "sticky" : "relative",
-                    top: stickyHeader ? 0 : undefined,
-                    zIndex: stickyHeader ? 20 : undefined,
-                  }}
+                <table
+                  {...slot("table", { variant, size })}
+                  ref={tableRef}
+                  className={cn(baseClasses, variantClasses, sizeClasses)}
+                  style={{ tableLayout: "fixed", minWidth: "100%", width: "100%" }}
                 >
-                  <tr>
+                  <colgroup>
                     {enableRowSelection && enableSelectAll && (
-                      <th
-                        {...slot("table-header-cell")}
-                        className={cn(
-                          getTableHeaderCellClasses(),
-                          getColumnAlignClasses("center"),
-                          "border-r-0 w-12",
-                        )}
-                      >
-                        <Checkbox.Circle
-                          id="accordion-table-select-all"
-                          size={20}
-                          checked={isAllSelected}
-                          onCheckedChange={toggleAll}
-                        />
-                      </th>
+                      <col style={{ width: "48px" }} />
                     )}
                     {expandableEnabled && (
+                      <col style={{ width: `${TOGGLE_COL_WIDTH}px` }} />
+                    )}
+                    {visibleColumns.map((column) => (
+                      <col
+                        key={column.key}
+                        data-col-key={column.key}
+                        style={{
+                          width: getColumnWidth(column.key, column.width),
+                        }}
+                      />
+                    ))}
+                    <col style={{ width: "100%" }} />
+                  </colgroup>
+                  <thead
+                    {...slot("table-header")}
+                    ref={theadRef}
+                    className={getTableHeaderClasses()}
+                    style={{
+                      position: stickyHeader ? "sticky" : "relative",
+                      top: stickyHeader ? 0 : undefined,
+                      zIndex: stickyHeader ? 20 : undefined,
+                    }}
+                  >
+                    <tr>
+                      {enableRowSelection && enableSelectAll && (
+                        <th
+                          {...slot("table-header-cell")}
+                          className={cn(
+                            getTableHeaderCellClasses(),
+                            getColumnAlignClasses("center"),
+                            "border-r-0 w-12",
+                          )}
+                        >
+                          <Checkbox.Circle
+                            id="accordion-table-select-all"
+                            size={20}
+                            checked={isAllSelected}
+                            onCheckedChange={toggleAll}
+                          />
+                        </th>
+                      )}
+                      {expandableEnabled && (
+                        <th
+                          {...slot("table-header-cell")}
+                          aria-hidden="true"
+                          className={cn(getTableHeaderCellClasses(), "border-r-0")}
+                          style={{ width: `${TOGGLE_COL_WIDTH}px` }}
+                        />
+                      )}
+                      <SortableContext
+                        items={visibleColumns.map((c) => c.key)}
+                        strategy={horizontalListSortingStrategy}
+                      >
+                        {visibleColumns.map((column) => {
+                          const dragDisabled =
+                            !columnStateEnabled || column.excludeFromPreset === true;
+                          return (
+                            <SortableHeaderCell
+                              key={column.key}
+                              id={column.key}
+                              disabled={dragDisabled}
+                              as="th"
+                              aria-sort={sortState(column)}
+                              hasSortButton={canSort(column)}
+                              stickyKey={column.sticky ? column.key : undefined}
+                              className={cn(
+                                getTableHeaderCellClasses(),
+                                getColumnAlignClasses("center"),
+                                "relative",
+                                column.sticky && getStickyHeaderCellClasses(),
+                                column.hideOnMobile && "hidden md:table-cell",
+                              )}
+                              style={{
+                                ...stickyStyle(column.key),
+                                width: getColumnWidth(column.key, column.width),
+                                minWidth: column.minWidth || 50,
+                              }}
+                            >
+                              <div className="flex items-center justify-center w-full pr-1 select-none">
+                                {renderSortHeader(column)}
+                              </div>
+                              {/* 시스템 컬럼은 위치 고정 + 프리셋 셀렉터 비노출 — 리사이즈도 막아 일관성 유지. */}
+                              {column.excludeFromPreset !== true && (
+                                <ColumnResizeHandle
+                                  className="w-4 hover:bg-primary-indicator/30 active:bg-primary-indicator/50"
+                                  onResizeStart={(event) => handleResizeMouseDown(column.key, event)}
+                                />
+                              )}
+                            </SortableHeaderCell>
+                          );
+                        })}
+                      </SortableContext>
                       <th
                         {...slot("table-header-cell")}
                         aria-hidden="true"
-                        className={cn(getTableHeaderCellClasses(), "border-r-0")}
-                        style={{ width: `${TOGGLE_COL_WIDTH}px` }}
+                        className="bg-bg-table-header border-b border-l border-border-table-header"
                       />
-                    )}
-                    <SortableContext
-                      items={visibleColumns.map((c) => c.key)}
-                      strategy={horizontalListSortingStrategy}
-                    >
-                      {visibleColumns.map((column) => {
-                        const dragDisabled =
-                          !columnStateEnabled || column.excludeFromPreset === true;
-                        return (
-                          <SortableHeaderCell
-                            key={column.key}
-                            id={column.key}
-                            disabled={dragDisabled}
-                            as="th"
-                            aria-sort={sortState(column)}
-                            hasSortButton={canSort(column)}
-                            stickyKey={column.sticky ? column.key : undefined}
-                            className={cn(
-                              getTableHeaderCellClasses(),
-                              getColumnAlignClasses("center"),
-                              "relative",
-                              column.sticky && getStickyHeaderCellClasses(),
-                              column.hideOnMobile && "hidden md:table-cell",
-                            )}
-                            style={{
-                              ...stickyStyle(column.key),
-                              width: getColumnWidth(column.key, column.width),
-                              minWidth: column.minWidth || 50,
-                            }}
-                          >
-                            <div className="flex items-center justify-center w-full pr-1 select-none">
-                              {renderSortHeader(column)}
-                            </div>
-                            {/* 시스템 컬럼은 위치 고정 + 프리셋 셀렉터 비노출 — 리사이즈도 막아 일관성 유지. */}
-                            {column.excludeFromPreset !== true && (
-                              <ColumnResizeHandle
-                                className="w-4 hover:bg-primary-indicator/30 active:bg-primary-indicator/50"
-                                onResizeStart={(event) => handleResizeMouseDown(column.key, event)}
-                              />
-                            )}
-                          </SortableHeaderCell>
-                        );
-                      })}
-                    </SortableContext>
-                    <th
-                      {...slot("table-header-cell")}
-                      aria-hidden="true"
-                      className="bg-bg-table-header border-b border-l border-border-table-header"
-                    />
-                  </tr>
-                </thead>
-                <tbody ref={tbodyRef}>
-                  {displayData.map((row, index) => {
-                    const isSelected = isRowSelected(row);
-                    const rowId = expandable
-                      ? expandable.getRowId(row)
-                      : undefined;
-                    const isExpanded = expandable
-                      ? expandable.expandedIds.has(rowId as ExpandedRowId)
-                      : false;
+                    </tr>
+                  </thead>
+                  <tbody ref={tbodyRef}>
+                    {displayData.map((row, index) => {
+                      const isSelected = isRowSelected(row);
+                      const rowId = expandable
+                        ? expandable.getRowId(row)
+                        : undefined;
+                      const isExpanded = expandable
+                        ? expandable.expandedIds.has(rowId as ExpandedRowId)
+                        : false;
 
-                    return (
-                      <Fragment key={index}>
-                        <tr
-                          {...slot("table-row", { selected: isSelected, interactive: Boolean(onRowClick) || expandableEnabled, empty: false })}
-                          className={getRowClasses(row, index)}
-                          onClick={(e) => {
-                            // 셀 안의 인터랙티브 자식(button/a/input/select/textarea/label) 클릭은
-                            // 자기 핸들러만 발화하고 행 토글은 유발하지 않게 가드. 컬럼별 stopPropagation
-                            // 누락에 대비한 컴포넌트 레벨 안전망.
-                            // 단, currentTarget(tr 자기 자신)에 `role="button"`이 있어 그 자체가
-                            // 인터랙티브로 잡히는 경우는 제외. 자식 안에서만 검사.
-                            const target = e.target as HTMLElement;
-                            if (target !== e.currentTarget) {
-                              const interactive = target.closest(
-                                "button, a, input, select, textarea, label",
-                              );
-                              if (interactive && e.currentTarget.contains(interactive)) {
-                                return;
-                              }
-                            }
-                            onRowClick?.(row, index);
-                            if (expandableEnabled) handleRowToggle(row);
-                          }}
-                          onKeyDown={(e) => handleRowKeyDown(e, row)}
-                          tabIndex={expandableEnabled ? 0 : undefined}
-                          role={expandableEnabled ? "button" : undefined}
-                          aria-expanded={
-                            expandableEnabled ? isExpanded : undefined
-                          }
-                          style={
-                            rowHeight ? { height: `${rowHeight}px` } : undefined
-                          }
-                        >
-                          {enableRowSelection && enableSelectAll && (
-                            <td
-                              {...slot("table-cell")}
-                              className={cn(
-                                getTableCellClasses(),
-                                getColumnAlignClasses("center"),
-                                "border-r-0 w-12",
-                              )}
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <Checkbox.Circle
-                                size={20}
-                                checked={isSelected}
-                                onCheckedChange={(checked) =>
-                                  onRowSelect?.(row, checked)
+                      return (
+                        <Fragment key={index}>
+                          <tr
+                            {...slot("table-row", { selected: isSelected, interactive: Boolean(onRowClick) || expandableEnabled, empty: false })}
+                            className={getRowClasses(row, index)}
+                            onClick={(e) => {
+                              // 셀 안의 인터랙티브 자식(button/a/input/select/textarea/label) 클릭은
+                              // 자기 핸들러만 발화하고 행 토글은 유발하지 않게 가드. 컬럼별 stopPropagation
+                              // 누락에 대비한 컴포넌트 레벨 안전망.
+                              // 단, currentTarget(tr 자기 자신)에 `role="button"`이 있어 그 자체가
+                              // 인터랙티브로 잡히는 경우는 제외. 자식 안에서만 검사.
+                              const target = e.target as HTMLElement;
+                              if (target !== e.currentTarget) {
+                                const interactive = target.closest(
+                                  "button, a, input, select, textarea, label",
+                                );
+                                if (interactive && e.currentTarget.contains(interactive)) {
+                                  return;
                                 }
-                              />
-                            </td>
-                          )}
-                          {expandableEnabled && (
-                            <td
-                              {...slot("table-cell")}
-                              className={cn(
-                                getTableCellClasses(),
-                                getColumnAlignClasses("center"),
-                                "border-r-0",
-                              )}
-                              style={{ width: `${TOGGLE_COL_WIDTH}px` }}
-                            >
-                              <ChevronRight
-                                aria-hidden="true"
-                                className={cn(
-                                  "mx-auto h-4 w-4 text-fg-muted hover:text-fg-default transition-transform duration-control",
-                                  isExpanded && "rotate-90",
-                                )}
-                              />
-                            </td>
-                          )}
-                          {visibleColumns.map((column, colIndex) => {
-                            const isLastColumn =
-                              colIndex === visibleColumns.length - 1 &&
-                              !enableRowSelection;
-
-                            return (
+                              }
+                              onRowClick?.(row, index);
+                              if (expandableEnabled) handleRowToggle(row);
+                            }}
+                            onKeyDown={(e) => handleRowKeyDown(e, row)}
+                            tabIndex={expandableEnabled ? 0 : undefined}
+                            role={expandableEnabled ? "button" : undefined}
+                            aria-expanded={
+                              expandableEnabled ? isExpanded : undefined
+                            }
+                            style={
+                              rowHeight ? { height: `${rowHeight}px` } : undefined
+                            }
+                          >
+                            {enableRowSelection && enableSelectAll && (
                               <td
-                                key={column.key}
                                 {...slot("table-cell")}
                                 className={cn(
                                   getTableCellClasses(),
-                                  getColumnAlignClasses(column.align),
-                                  isLastColumn && "border-r-0",
-                                  column.sticky && getStickyCellClasses(),
-                                  column.hideOnMobile && "hidden md:table-cell",
+                                  getColumnAlignClasses("center"),
+                                  "border-r-0 w-12",
                                 )}
-                                style={{
-                                  ...stickyStyle(column.key),
-                                  ...getCellStyle(column, getColumnWidth(column.key, column.width), rowHeight),
-                                }}
+                                onClick={(e) => e.stopPropagation()}
                               >
-                                {getCellContent(column, row)}
+                                <Checkbox.Circle
+                                  size={20}
+                                  checked={isSelected}
+                                  onCheckedChange={(checked) =>
+                                    onRowSelect?.(row, checked)
+                                  }
+                                />
                               </td>
-                            );
-                          })}
-                          <td
-                            {...slot("table-cell")}
-                            aria-hidden="true"
-                            className="border-b border-l border-border-table-cell bg-transparent"
-                          />
-                        </tr>
-                        {expandableEnabled && (
-                          <tr
-                            data-expanded-row
-                            className="bg-bg-surface"
-                          >
-                            {/*
-                              펼침 패널이 가로스크롤에 따라오려면 sticky가 overflow:hidden 안에
-                              갇히면 안 된다. td 안에 width를 viewport(= scrollContainer.clientWidth)
-                              로 고정한 sticky 래퍼를 두고, 그 안에서 grid 0fr↔1fr 트릭으로 펼침을
-                              표현. Collapsible 컴포넌트는 inner overflow:hidden 때문에 sticky가
-                              먹지 않아 우회.
-                            */}
-                            <td
-                              colSpan={expandedColSpan}
-                              className="p-0 border-b border-border-table-cell text-fg-default"
-                            >
-                              <div
-                                className={
-                                  stickyDetail ? "sticky left-0" : undefined
-                                }
-                                style={
-                                  stickyDetail && scrollContainerWidth > 0
-                                    ? { width: `${scrollContainerWidth}px` }
-                                    : undefined
-                                }
+                            )}
+                            {expandableEnabled && (
+                              <td
+                                {...slot("table-cell")}
+                                className={cn(
+                                  getTableCellClasses(),
+                                  getColumnAlignClasses("center"),
+                                  "border-r-0",
+                                )}
+                                style={{ width: `${TOGGLE_COL_WIDTH}px` }}
                               >
-                                <div
-                                  className="grid transition-[grid-template-rows,opacity] duration-control ease-out"
+                                <ChevronRight
+                                  aria-hidden="true"
+                                  className={cn(
+                                    "mx-auto h-4 w-4 text-fg-muted hover:text-fg-default transition-transform duration-control",
+                                    isExpanded && "rotate-90",
+                                  )}
+                                />
+                              </td>
+                            )}
+                            {visibleColumns.map((column, colIndex) => {
+                              const isLastColumn =
+                                colIndex === visibleColumns.length - 1 &&
+                                !enableRowSelection;
+
+                              return (
+                                <td
+                                  key={column.key}
+                                  {...slot("table-cell")}
+                                  className={cn(
+                                    getTableCellClasses(),
+                                    getColumnAlignClasses(column.align),
+                                    isLastColumn && "border-r-0",
+                                    column.sticky && getStickyCellClasses(),
+                                    column.hideOnMobile && "hidden md:table-cell",
+                                  )}
                                   style={{
-                                    gridTemplateRows: isExpanded ? "1fr" : "0fr",
-                                    opacity: isExpanded ? 1 : 0,
+                                    ...stickyStyle(column.key),
+                                    ...getCellStyle(column, getColumnWidth(column.key, column.width), rowHeight),
                                   }}
-                                  aria-hidden={!isExpanded}
-                                  {...inertProps(!isExpanded)}
                                 >
-                                  <div className="overflow-hidden">
-                                    {expandable!.renderRow(row)}
-                                  </div>
-                                </div>
-                              </div>
-                            </td>
-                          </tr>
-                        )}
-                      </Fragment>
-                    );
-                  })}
-                  {fillEmptyRows &&
-                    Array.from({ length: emptyRowCount }).map((_, i) => {
-                      const stripeIndex = displayData.length + i;
-                      const fillerHeight =
-                        rowHeight ?? measuredRowHeight ?? undefined;
-                      return (
-                        <tr
-                          key={`empty-${i}`}
-                          {...slot("table-row", { selected: false, interactive: false, empty: true })}
-                          data-empty-row
-                          aria-hidden="true"
-                          className={getStripedRowClasses(stripeIndex)}
-                          style={
-                            fillerHeight
-                              ? { height: `${fillerHeight}px` }
-                              : undefined
-                          }
-                        >
-                          {enableRowSelection && enableSelectAll && (
+                                  {getCellContent(column, row)}
+                                </td>
+                              );
+                            })}
                             <td
                               {...slot("table-cell")}
-                              className={cn(getTableCellClasses(), "border-r-0 w-12")}
+                              aria-hidden="true"
+                              className="border-b border-l border-border-table-cell bg-transparent"
+                            />
+                          </tr>
+                          {expandableEnabled && (
+                            <tr
+                              data-expanded-row
+                              className="bg-bg-surface"
+                            >
+                              {/*
+                                펼침 패널이 가로스크롤에 따라오려면 sticky가 overflow:hidden 안에
+                                갇히면 안 된다. td 안에 width를 viewport(= scrollContainer.clientWidth)
+                                로 고정한 sticky 래퍼를 두고, 그 안에서 grid 0fr↔1fr 트릭으로 펼침을
+                                표현. Collapsible 컴포넌트는 inner overflow:hidden 때문에 sticky가
+                                먹지 않아 우회.
+                              */}
+                              <td
+                                colSpan={expandedColSpan}
+                                className="p-0 border-b border-border-table-cell text-fg-default"
+                              >
+                                <div
+                                  className={
+                                    stickyDetail ? "sticky left-0" : undefined
+                                  }
+                                  style={
+                                    stickyDetail && scrollContainerWidth > 0
+                                      ? { width: `${scrollContainerWidth}px` }
+                                      : undefined
+                                  }
+                                >
+                                  <div
+                                    className="grid transition-[grid-template-rows,opacity] duration-control ease-out"
+                                    style={{
+                                      gridTemplateRows: isExpanded ? "1fr" : "0fr",
+                                      opacity: isExpanded ? 1 : 0,
+                                    }}
+                                    aria-hidden={!isExpanded}
+                                    {...inertProps(!isExpanded)}
+                                  >
+                                    <div className="overflow-hidden">
+                                      {expandable!.renderRow(row)}
+                                    </div>
+                                  </div>
+                                </div>
+                              </td>
+                            </tr>
+                          )}
+                        </Fragment>
+                      );
+                    })}
+                    {fillEmptyRows &&
+                      Array.from({ length: emptyRowCount }).map((_, i) => {
+                        const stripeIndex = displayData.length + i;
+                        const fillerHeight =
+                          rowHeight ?? measuredRowHeight ?? undefined;
+                        return (
+                          <tr
+                            key={`empty-${i}`}
+                            {...slot("table-row", { selected: false, interactive: false, empty: true })}
+                            data-empty-row
+                            aria-hidden="true"
+                            className={getStripedRowClasses(stripeIndex)}
+                            style={
+                              fillerHeight
+                                ? { height: `${fillerHeight}px` }
+                                : undefined
+                            }
+                          >
+                            {enableRowSelection && enableSelectAll && (
+                              <td
+                                {...slot("table-cell")}
+                                className={cn(getTableCellClasses(), "border-r-0 w-12")}
+                                style={
+                                  fillerHeight
+                                    ? { height: `${fillerHeight}px` }
+                                    : undefined
+                                }
+                              />
+                            )}
+                            {expandableEnabled && (
+                              <td
+                                {...slot("table-cell")}
+                                className={cn(getTableCellClasses(), "border-r-0")}
+                                style={{
+                                  width: `${TOGGLE_COL_WIDTH}px`,
+                                  ...(fillerHeight
+                                    ? { height: `${fillerHeight}px` }
+                                    : {}),
+                                }}
+                              />
+                            )}
+                            {visibleColumns.map((column, colIndex) => {
+                              const isLastColumn =
+                                colIndex === visibleColumns.length - 1 &&
+                                !enableRowSelection;
+                              return (
+                                <td
+                                  key={column.key}
+                                  {...slot("table-cell")}
+                                  className={cn(
+                                    getTableCellClasses(),
+                                    isLastColumn && "border-r-0",
+                                    column.hideOnMobile && "hidden md:table-cell",
+                                  )}
+                                  style={{
+                                    width: getColumnWidth(
+                                      column.key,
+                                      column.width,
+                                    ),
+                                    minWidth: column.minWidth || 50,
+                                    ...(fillerHeight
+                                      ? { height: `${fillerHeight}px` }
+                                      : {}),
+                                  }}
+                                />
+                              );
+                            })}
+                            <td
+                              {...slot("table-cell")}
+                              aria-hidden="true"
+                              className="border-b border-l border-border-table-cell bg-transparent"
                               style={
                                 fillerHeight
                                   ? { height: `${fillerHeight}px` }
                                   : undefined
                               }
                             />
-                          )}
-                          {expandableEnabled && (
-                            <td
-                              {...slot("table-cell")}
-                              className={cn(getTableCellClasses(), "border-r-0")}
-                              style={{
-                                width: `${TOGGLE_COL_WIDTH}px`,
-                                ...(fillerHeight
-                                  ? { height: `${fillerHeight}px` }
-                                  : {}),
-                              }}
-                            />
-                          )}
-                          {visibleColumns.map((column, colIndex) => {
-                            const isLastColumn =
-                              colIndex === visibleColumns.length - 1 &&
-                              !enableRowSelection;
-                            return (
-                              <td
-                                key={column.key}
-                                {...slot("table-cell")}
-                                className={cn(
-                                  getTableCellClasses(),
-                                  isLastColumn && "border-r-0",
-                                  column.hideOnMobile && "hidden md:table-cell",
-                                )}
-                                style={{
-                                  width: getColumnWidth(
-                                    column.key,
-                                    column.width,
-                                  ),
-                                  minWidth: column.minWidth || 50,
-                                  ...(fillerHeight
-                                    ? { height: `${fillerHeight}px` }
-                                    : {}),
-                                }}
-                              />
-                            );
-                          })}
-                          <td
-                            {...slot("table-cell")}
-                            aria-hidden="true"
-                            className="border-b border-l border-border-table-cell bg-transparent"
-                            style={
-                              fillerHeight
-                                ? { height: `${fillerHeight}px` }
-                                : undefined
-                            }
-                          />
-                        </tr>
-                      );
-                    })}
-                </tbody>
-              </table>
-            </DndContext>
-          )}
+                          </tr>
+                        );
+                      })}
+                  </tbody>
+                </table>
+              </DndContext>
+            )}
+          </div>
         </div>
 
         {showFooter && (

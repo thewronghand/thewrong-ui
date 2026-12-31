@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
 /**
  * 미디어 쿼리 매칭 여부를 추적하는 훅.
@@ -9,20 +9,16 @@ import { useEffect, useState } from "react";
  * const isMobile = useMediaQuery("(max-width: 639px)");
  */
 export function useMediaQuery(query: string): boolean {
-  const [matches, setMatches] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
-    return window.matchMedia(query).matches;
-  });
-
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const update = (e: MediaQueryListEvent) => setMatches(e.matches);
-    setMatches(mq.matches);
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, [query]);
-
-  return matches;
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const mq = window.matchMedia(query);
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    },
+    [query],
+  );
+  // 서버가 그린 화면을 이어받는 첫 렌더에서는 서버와 같은 false를 쓰고, 곧바로 실제 값으로 다시 그린다.
+  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => false);
 }
 
 /**
