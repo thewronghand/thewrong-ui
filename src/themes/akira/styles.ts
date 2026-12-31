@@ -132,9 +132,9 @@ ${TEXT_FIELDS}:not(${FLOATING}, ${ui("search-box-field")}):theme { padding-inlin
 ${BUTTONS}${STOPPED}:theme { color: ${FAINT}; opacity: 1; }
 /* 링크로 그린 버튼은 \`:disabled\`가 없어 끈 모양을 따로 적는다. */
 ${BUTTONS}:is([data-appearance="filled"], [data-appearance="outlined"])${STOPPED}:theme { border: 2px dashed ${FAINT}; background: none; }
-/* 버튼의 무게는 선의 굵기로 가른다. */
-${BUTTONS}[data-appearance="outlined"][data-variant="primary"]:not(${STOPPED}):theme { border-width: 3px; }
-${BUTTONS}[data-variant="tertiary"]:not(${STOPPED}, [data-appearance="transparent"]):theme { border-width: 1px; }
+/* 버튼의 무게는 선의 굵기로 가른다. 꺼져도 굵기를 지켜 폭이 바뀌지 않는다. */
+${BUTTONS}[data-appearance="outlined"][data-variant="primary"]:theme { border-width: 3px; }
+${BUTTONS}[data-variant="tertiary"]:not([data-appearance="transparent"], [data-appearance="link"]):theme { border-width: 1px; }
 /* 이름표가 테두리에 끼는 칸은 안쪽의 fieldset이 선을 그린다. 이름표가 둥근 모서리에 걸치지 않게 글과 함께 안으로 들인다. */
 ${FLOATING}:theme { border: 1px solid transparent; }
 ${FLOATING}:theme > fieldset { border: 2px solid ${INK}; }

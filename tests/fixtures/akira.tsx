@@ -43,6 +43,7 @@ import { Timeline } from "@/components/timeline";
 import { toast, ToastProvider } from "@/components/toast";
 import { ToggleButton } from "@/components/toggle-button";
 import { Toolbar } from "@/components/toolbar";
+import { TreeView } from "@/components/tree-view";
 import "@/styles/index.css";
 import { buildThemeCss, defineTheme } from "@/theme";
 import { akira } from "@/themes";
@@ -153,12 +154,14 @@ const search = (value: boolean) => <SearchBox fields={[{ type: "text", key: "wor
 const preset = (activePreset: 1 | 2) => <ColumnPresetSelector columns={[{ key: "name", header: "이름" }]} columnOrder={[]} hiddenColumns={[]} columnWidths={{}} isDirty={false} activePreset={activePreset} hasPreset={() => true} onApplyPreset={nothing} onSaveActivePreset={() => true} onResetActivePreset={nothing} onColumnOrderChange={nothing} onHiddenColumnsChange={nothing} onSetColumnWidth={nothing} />;
 const segments = (disabled: boolean, off?: string) => <SegmentedControl aria-label="보기" value="a" onValueChange={nothing} disabled={disabled} options={PAIR.map((option) => ({ ...option, disabled: option.value === off }))} />;
 const stoppedRow = (isSelected: boolean) => <List><ListItem onClick={nothing} disabled isSelected={isSelected}>가방</ListItem></List>;
+const stoppedBranch = (value: string) => <TreeView aria-label="트리" value={value} onValueChange={nothing} items={[{ value: "a", label: "가방", disabled: true, children: [{ value: "c", label: "안쪽" }] }]} />;
 const TWINS: Record<string, [ReactNode, ReactNode]> = {
   "표의 열 프리셋": [preset(1), preset(2)],
   "나눠진 고르기의 비활성": [segments(false), segments(true)],
   "고르지 않은 칸의 비활성": [segments(false), segments(false, "b")],
   "고른 칸의 비활성": [segments(false), segments(false, "a")],
-  "채운 카드의 고름": [<Card key="off" variant="filled">가방</Card>, <Card key="on" variant="filled" isSelected>가방</Card>],
+  "채운 카드의 고름": [<div key="off" className="p-2"><Card variant="filled">가방</Card></div>, <div key="on" className="p-2"><Card variant="filled" isSelected>가방</Card></div>],
+  "끈 트리 줄의 고름": [stoppedBranch("b"), stoppedBranch("a")],
   "끈 줄의 고름": [stoppedRow(false), stoppedRow(true)],
   "끈 슬라이더의 눈금": [<Slider aria-label="음량" defaultValue={40} min={0} max={100} disabled />, <Slider aria-label="음량" defaultValue={40} min={0} max={100} snapPoints={[0, 25, 50, 75, 100]} disabled />],
   "끈 아코디언": [accordion(false), accordion(true)],
@@ -167,9 +170,21 @@ const TWINS: Record<string, [ReactNode, ReactNode]> = {
   "진행률의 크기": [<Progress key="m" value={50} aria-label="진행" />, <Progress key="s" value={50} size="small" aria-label="진행" />],
   ...Object.fromEntries((["box", "line", "big", "hero"] as const).map((variant) => [`오류인 ${variant}의 읽기 전용`, [<Input key="on" aria-label="글" variant={variant} defaultValue="값" hasError />, <Input key="off" aria-label="글" variant={variant} defaultValue="값" hasError readOnly />]])),
 };
+const pickedCard = (isSelected: boolean) => <Card variant="filled" title="가방" onClick={nothing} isSelected={isSelected} />;
+/** 가리킨 채로도 고름이나 위험이 갈려야 하는 것. */
+const HOVERED: Record<string, (isSelected: boolean) => ReactNode> = {
+  "채운 카드": pickedCard,
+  "겹친 채운 카드": (isSelected) => <Card variant="filled">{pickedCard(isSelected)}</Card>,
+  "위험한 글 버튼": (isDanger) => <Button appearance="transparent" variant={isDanger ? "danger" : "primary"} display="block">가방</Button>,
+  "위험한 링크": (isDanger) => <Button appearance="link" variant={isDanger ? "danger" : "primary"} display="block">가방</Button>,
+  "위험한 아이콘 버튼": (isDanger) => <div className="flex justify-center"><IconButton aria-label="가방" variant={isDanger ? "danger" : "primary"}>+</IconButton></div>,
+  "지금 줄": (isSelected) => <SideNav aria-label="메뉴" value={isSelected ? "a" : "b"} sections={[{ items: [{ value: "a", label: "가방" }] }]} />,
+  "트리의 줄": (isSelected) => <TreeView aria-label="트리" value={isSelected ? "a" : "b"} onValueChange={nothing} items={[{ value: "a", label: "가방" }]} />,
+};
 const Twins = () => (
   <main data-ready="" className="flex flex-col gap-3 p-4">
     {Object.entries(TWINS).map(([name, pair]) => <div key={name} data-twins={name} className="flex gap-6">{pair.map((node, index) => <div key={index} style={{ width: 320 }}>{node}</div>)}</div>)}
+    {Object.entries(HOVERED).map(([name, draw]) => <div key={name} data-hovered={name} className="flex gap-6">{[false, true].map((isSelected) => <div key={`${isSelected}`} style={{ width: 320, padding: 8 }}>{draw(isSelected)}</div>)}</div>)}
     <div data-plain=""><ChatMessage isPlain>긴 답변</ChatMessage></div>
     <div data-confirm="" className="flex justify-end gap-2" style={{ width: 320 }}><Button appearance="outlined" onClick={count("cancelled")}>취소</Button><Button variant="danger" clickThrottleMs={1000} onClick={count("removed")}>삭제</Button></div>
     {(["filled", "outlined", "transparent"] as const).map((appearance) => <div key={appearance} className="flex gap-3">{VARIANTS.map((variant) => <div key={variant} data-stopped={`${appearance} ${variant}`} className="flex gap-1"><Button appearance={appearance} variant={variant}>가방</Button><Button appearance={appearance} variant={variant} disabled>가방</Button><Button as="a" href="#" appearance={appearance} variant={variant} disabled>가방</Button></div>)}</div>)}

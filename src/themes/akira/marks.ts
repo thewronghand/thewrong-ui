@@ -37,6 +37,7 @@ ${mark}${color("success", "primary")}:theme { background: ${INK}; }
 ${mark}${color("primary")}:theme { border-radius: 0; box-shadow: none; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); scale: 1.3; }
 ${mark}${color("neutral")}:theme { background: ${INK}; scale: .6; }
 ${mark}${color("warning")}:theme { background: linear-gradient(0deg, ${INK} 50%, ${GROUND} 0); }`;
+const PICKED_CARD = `0 0 0 2px ${GROUND}, 0 0 0 5px ${INK}`;
 /** 줄무늬가 끝에 붙지 않게 안쪽에만 그린다. */
 const INSET = "background-origin: content-box; background-clip: content-box;";
 
@@ -95,11 +96,12 @@ ${WORDS}${color("success")}:theme::before { background: currentColor; }
 ${WORDS}${color("error")}:theme::before { background: ${stripes(2, "currentColor", "transparent")}; }
 ${WORDS}${color("warning")}:theme::before { background: linear-gradient(transparent 50%, currentColor 0); }
 
-/* 채운 카드는 고른 것을 알리는 바깥 선이 면과 같은 색이라 묻힌다. 안쪽에 한 줄을 더 긋는다. */
-${ui("card")}[data-variant="filled"][data-selected]:theme { box-shadow: var(--tw-ring-shadow, 0 0 #0000), inset 0 0 0 4px ${INK}, inset 0 0 0 6px currentColor; }
+/* 채운 카드는 고른 것을 알리는 바깥 선이 면과 같은 색이라 묻힌다. 한 칸 띄워 두른다. */
+${ui("card")}[data-variant="filled"][data-selected]:theme { box-shadow: ${PICKED_CARD}; }
 @media (hover: hover) {
   ${CARD}:not([data-variant="filled"]):hover:theme { background-color: var(--color-bg-muted); }
   ${CARD}[data-variant="filled"]:hover:theme { box-shadow: inset 0 0 0 4px currentColor; }
+  ${CARD}[data-variant="filled"][data-selected]:hover:theme { box-shadow: ${PICKED_CARD}, inset 0 0 0 4px currentColor; }
 }
 
 /* 위험한 메뉴는 앞에 빗금을 찬다. */

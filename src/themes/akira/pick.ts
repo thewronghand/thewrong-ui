@@ -63,7 +63,7 @@ ${ui("segmented-control-indicator")}:theme { opacity: 0; }
 ${ui("segmented-control")}:has(:checked:disabled):theme::before { display: none; }
 ${ui("segmented-control")}:has(:checked:disabled):theme::after { box-sizing: border-box; border: 2px dashed ${FAINT}; background: none; }
 ${ui("segmented-control")}:not(:has(:enabled)):theme { border: 2px dashed ${FAINT}; }
-${ui("list-item")}[data-selected][data-disabled]:theme { outline: 2px dashed ${FAINT}; outline-offset: -2px; background: none; }
+${ui("list-item", "tree-view-item")}[data-selected][data-disabled]:theme { ${["icon-primary", "icon-secondary", "icon-tertiary", "fg-default", "fg-muted", "fg-subtle"].map((name) => `--color-${name}: ${FAINT};`).join(" ")} outline: 2px dashed ${FAINT}; outline-offset: -2px; background: none; }
 ${CELLS}:theme { --akira-h: 0; --track-pointer: 1; image-rendering: pixelated; background: ${shine("ink", "dim")}; transition: ${SHINE_EASE}; }
 ${ui("tabs-tab")}[data-selected]:theme { background-color: transparent; }
 @media (hover: hover) { ${CELLS}${ON}:hover:not([data-selected], :has(:checked)):theme { --akira-h: 1; } }

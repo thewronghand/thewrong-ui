@@ -232,13 +232,35 @@ it.each(["", "&dark"])("상태만 다른 둘이 갈리고, 끈 링크 버튼이 
   for (const [on, off, link] of looks) { expect(link).toBe(off); expect(off).not.toBe(on); }
 }, { query: `?twins${dark}`, ...STILL }));
 
+it.each(["", "&dark"])("가리킨 채로도 고른 것과 위험한 것이 갈리고, 고른 카드도 가리키면 달라진다 %s", (dark) => withPage(async (page) => {
+  await page.addStyleTag({ content: "* { transition: none !important }" });
+  const same = [];
+  for (const pair of await page.locator("[data-hovered]").all()) {
+    const name = await pair.getAttribute("data-hovered");
+    const shots = [];
+    for (const index of [0, 1]) {
+      const place = pair.locator("> div").nth(index);
+      await place.scrollIntoViewIfNeeded();
+      const box = await place.boundingBox();
+      const clip = { x: Math.round(box.x), y: Math.round(box.y), width: Math.round(box.width), height: Math.round(box.height) };
+      await page.mouse.move(0, 0);
+      const rest = await shootClip(page, clip);
+      await page.mouse.move(clip.x + clip.width / 2, clip.y + clip.height / 2);
+      shots.push(await shootClip(page, clip));
+      if (name.includes("카드") && countChanged(rest, shots[index], isApart) < 100) same.push(`${name} ${index}의 호버`);
+    }
+    if (countChanged(shots[0], shots[1], isApart) < 20) same.push(name);
+  }
+  expect(same).toEqual([]);
+}, { query: `?twins${dark}`, ...STILL }));
+
 it("말풍선 없는 채팅에는 테두리가 없다", () => withPage(async (page) => {
   expect(await page.locator('[data-plain] [data-ui="chat-bubble"]').evaluate((node) => { const { borderTopWidth, backgroundColor } = getComputedStyle(node); return [borderTopWidth, backgroundColor]; })).toEqual(["0px", "rgba(0, 0, 0, 0)"]);
 }, { query: "?twins", ...STILL }));
 
-it("위험한 버튼은 꺼지거나 잠시 막혀도 폭이 그대로라, 두 번 눌러도 옆 버튼이 눌리지 않는다", () => withPage(async (page) => {
-  const [on, off] = await page.locator('[data-stopped="filled danger"] > *').evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().width));
-  expect(off).toBeCloseTo(on, 1);
+it("버튼은 꺼지거나 잠시 막혀도 폭이 그대로라, 두 번 눌러도 옆 버튼이 눌리지 않는다", () => withPage(async (page) => {
+  const widths = await page.locator("[data-stopped]").evaluateAll((nodes) => nodes.map((node) => [...node.children].map((child) => child.getBoundingClientRect().width)));
+  for (const [on, off, link] of widths) { expect(off).toBeCloseTo(on, 1); expect(link).toBeCloseTo(on, 1); }
   const button = page.locator("[data-confirm] button").last();
   await button.scrollIntoViewIfNeeded();
   const { x, y, height } = await button.boundingBox();

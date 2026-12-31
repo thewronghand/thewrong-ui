@@ -24,6 +24,8 @@ export const PICKED = ":is([data-active], [data-current], [data-selected])";
 /** 커서나 키보드로 짚는 줄. 셀렉트와 자동완성은 컴포넌트가 `active`로 알린다. */
 const TOUCHED = `${ui("menu-item", "side-nav-item", "tree-view-item", "search-box-option")}${ON}:is(:hover, :focus-visible)`;
 
+const MARKED = `:is(${ui("side-nav-item")}[data-current], ${ui("tree-view-item", "search-box-option")}[data-selected])${ON}`;
+
 /** 잉크로 찬 줄과 버튼. 글자는 스스로 바탕색으로 바꾸고, 안에 놓은 배지와 점은 두 색을 바꿔 받아 묻히지 않는다. */
 const INKED = `:is(${[
   `${ROWS}${ON}${PICKED}`, TOUCHED, `${FULL}${ON}`, `${DANGER}${ON}`, `${CHIP}[data-selected]${ON}`, `${ui("chip")}[data-color="primary"]:not([data-selectable], [data-disabled])`,
@@ -93,7 +95,9 @@ ${UNDERLINED}[data-variant="danger"]${ON}:theme { text-decoration: underline dou
 ${ICON}[data-variant="primary"]${ON}:theme { background: ${flat(INK)} ${BELOW} / 15px 2px no-repeat; }
 ${ICON}[data-variant="tertiary"]${ON}:theme { background: repeating-linear-gradient(90deg, ${INK} 0 3px, transparent 3px 6px) ${BELOW} / 15px 3px no-repeat; }
 ${ICON}[data-variant="danger"]${ON}:theme { background: ${stripes(2, INK, "transparent")} ${BELOW} / 18px 4px no-repeat; }
-:is(${CLEAR}, ${BUTTONS}[data-appearance="link"])${ON}:is(:hover, :active):theme { background: ${INK}; color: ${GROUND}; text-decoration: none; }
+:is(${CLEAR}, ${BUTTONS}[data-appearance="link"])${ON}:is(:hover, :active):theme { background: ${INK}; color: ${GROUND}; }
+${UNDERLINED}:not([data-variant="danger"])${ON}:is(:hover, :active):theme { text-decoration: none; }
+${ICON}[data-variant="danger"]${ON}:is(:hover, :active):theme { background: ${stripes(2, GROUND, INK)} ${BELOW} / 18px 4px no-repeat, ${INK}; }
 ${CLEAR}${ON}:active:theme { translate: 0 1px; }
 ${BUTTONS}[data-appearance="link"]${ON}:active:theme { box-shadow: 0 0 0 3px ${INK}; }
 ${CRUMB}:theme { text-decoration: underline 1px; text-underline-offset: 4px; }
@@ -104,10 +108,12 @@ ${CRUMB}:theme { text-decoration: underline 1px; text-underline-offset: 4px; }
 }
 
 /* 빗금의 자리는 꺼지거나 잠시 막혀도 남긴다. 폭이 바뀌면 옆 버튼이 밀려 잘못 눌린다. */
-${ui("button")}[data-appearance="filled"][data-variant="danger"]:theme { padding-inline: 30px; }
+${ui("button")}[data-appearance="filled"][data-variant="danger"]:theme { --akira-edge: 16px; padding-inline: 30px; }
+${ui("button")}[data-appearance="filled"][data-variant="danger"][data-size="medium"]:theme { --akira-edge: 13px; padding-inline: 24px; }
+${ui("button")}[data-appearance="filled"][data-variant="danger"]:is([data-size="small"], [data-size="mini"]):theme { --akira-edge: 8px; padding-inline: 17px; }
 /* 위험한 버튼은 양 끝에 빗금을 찬다. 누르면 빗금이 흐른다. */
 ${DANGER}${ON}:theme { --track-pointer: 1; --akira-h: 0; image-rendering: pixelated; transition: ${SHINE_EASE}; color: ${GROUND};
-  background: ${shine("ground")}, linear-gradient(90deg, transparent 16px, ${INK} 0 calc(100% - 16px), transparent 0) border-box, ${stripes()} var(--akira-belt) 0 / calc(100% + 60px) 100% border-box; }
+  background: ${shine("ground")}, linear-gradient(90deg, transparent var(--akira-edge), ${INK} 0 calc(100% - var(--akira-edge)), transparent 0) border-box, ${stripes()} var(--akira-belt) 0 / calc(100% + 60px) 100% border-box; }
 ${ui("icon-button")}[data-appearance="filled"][data-variant="danger"]${ON}:theme { background: ${shine("ground")}, ${flat(INK)} center / 62% 62% no-repeat, ${stripes()} border-box; }
 ${DANGER}${ON}:active:theme { box-shadow: inset 0 0 0 2px ${INK}, inset 0 0 0 4px ${GROUND}; }
 ${WARNED}${ON}:theme { position: relative; border-color: transparent; }
@@ -121,9 +127,14 @@ ${CHIP}[data-selected]${ON}:theme { --akira-n: 1; color: ${GROUND}; }
 ${ROWS}${ON}:theme { color: ${INK}; }
 :is(${ROWS}${ON}${PICKED}, ${TOUCHED}):theme { --akira-n: 1; color: ${GROUND}; }
 
+/* 짚은 줄도 꽉 차므로, 지금 줄과 고른 줄은 앞에 바탕색 줄을 하나 더 긋는다. */
+${MARKED}:theme { box-shadow: inset 3px 0 0 ${INK}, inset 6px 0 0 ${GROUND}; }
+${MARKED}:theme:dir(rtl) { box-shadow: inset -3px 0 0 ${INK}, inset -6px 0 0 ${GROUND}; }
+
 /* 잉크로 찬 것의 초점은 바깥에 한 겹을 두르고, 이어 붙은 줄은 안쪽에 바탕색으로 두른다. */
 :is(${CHIP}:has(> button:first-child:focus-visible), ${ui("toggle-button")}[data-pressed]:focus-visible, ${ui("card")}:has(${ui("card-title")} :focus-visible)):theme { outline: 2px solid ${INK}; outline-offset: 2px; }
 ${ui("card")}[data-selected]:has(${ui("card-title")} :focus-visible):theme { outline-offset: 5px; }
+${ui("card")}[data-variant="filled"][data-selected]:has(${ui("card-title")} :focus-visible):theme { outline-offset: 8px; }
 :is(${CHIP} > button:first-child, ${ui("toggle-button")}[data-pressed]):focus-visible:theme, ${ui("card-title")}:theme :focus-visible::after { --tw-ring-shadow: 0 0 #0000; }
 :is(:focus-visible > ${ui("tree-view-item")}[data-selected], ${ui("side-nav-item")}:focus-visible, ${ui("tabs-tab")}[data-selected]:focus-visible, ${ui("pagination-button")}[data-current]:focus-visible):theme { --tw-ring-shadow: 0 0 #0000; outline: 2px solid ${GROUND}; outline-offset: -5px; }
 
