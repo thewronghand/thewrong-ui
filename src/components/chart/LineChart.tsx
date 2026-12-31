@@ -4,9 +4,10 @@ import { slot } from "@/components/_shared/slot";
 import { useMessages } from "@/locale/context";
 
 import { AxisFrame } from "./AxisFrame";
+import { pointCells } from "./cells";
 import { EmptyChart } from "./EmptyChart";
 import { dottedLinePath, linePath, splitRuns, type Point } from "./geometry";
-import { niceScale, toPercent } from "./scale";
+import { countTicks, niceScale, TICK_GAP, toPercent } from "./scale";
 import { colorName, formatNumber, markStyle, presentValues, readSeries } from "./series";
 import type { AxisChartProps } from "./types";
 import { useDot, useSize } from "./use-plot";
@@ -52,15 +53,15 @@ function LineChartInner<T>(
     return <EmptyChart {...props} aria-label={label} rootRef={ref} type="line" height={height}>{emptyMessage ?? messages.noData}</EmptyChart>;
 
   const bounds = [min, max, hasArea ? 0 : undefined].filter((value) => value !== undefined);
-  const scale = niceScale([...present, ...bounds], plot.height === 0 ? 4 : Math.min(6, Math.max(2, Math.floor(plot.height / 44))));
-  const x = (index: number) => (data.length === 1 ? 50 : (index / (data.length - 1)) * 100);
+  const scale = niceScale([...present, ...bounds], countTicks(plot.height, TICK_GAP));
+  const cells = pointCells(data.length);
   const baseline = 100 - toPercent(scale, 0);
   const isDotted = dot.size > 0 && plot.width > 0;
 
   const lines = rows.map(({ key, color, values }) => ({
     key,
     color,
-    runs: splitRuns(values.map((value, index) => (value === null ? null : { x: x(index), y: 100 - toPercent(scale, value) }))),
+    runs: splitRuns(values.map((value, index) => (value === null ? null : { x: cells.center(index) * 100, y: 100 - toPercent(scale, value) }))),
   }));
   const toPixels = (points: readonly Point[]) => points.map((point) => ({ x: (point.x / 100) * plot.width, y: (point.y / 100) * plot.height }));
 
@@ -71,6 +72,7 @@ function LineChartInner<T>(
       label={label}
       type="line"
       height={height}
+      cells={cells}
       categories={data.map((row) => String(row[category] ?? ""))}
       series={rows}
       scale={scale}

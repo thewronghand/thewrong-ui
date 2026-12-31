@@ -57,6 +57,29 @@ function setNativeValue(node: HTMLInputElement, value: string): void {
   boundSetter(value);
 }
 
+interface InputSelection {
+  start: number;
+  end: number;
+  direction: "forward" | "backward" | "none" | undefined;
+}
+
+/** 선택 영역. `type="email"`처럼 선택을 알려 주지 않는 입력칸이면 null이다. */
+function readSelection(node: HTMLInputElement): InputSelection | null {
+  const { selectionStart: start, selectionEnd: end, selectionDirection } = node;
+  if (start === null || end === null) return null;
+  return { start, end, direction: selectionDirection ?? undefined };
+}
+
+/** 값을 바꾸면 커서가 끝으로 가므로 되돌린다. 값의 길이가 달라졌으면 `move`로 자리를 옮긴다. */
+function restoreSelection(
+  node: HTMLInputElement,
+  selection: InputSelection | null,
+  move = (position: number) => position,
+) {
+  if (!selection) return;
+  node.setSelectionRange(move(selection.start), move(selection.end), selection.direction);
+}
+
 /**
  * Input 포맷 훅.
  * controlled/uncontrolled 양쪽을 지원하며 format 변환을 일관되게 처리한다.
@@ -109,59 +132,43 @@ export function useInputFormat({
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (readOnly) return;
-    const typedValue = e.target.value;
-    if (format) {
-      const nativeEvent = e.nativeEvent as Event & { isComposing?: boolean };
-      if (isComposing.current || nativeEvent.isComposing) {
-        compositionChanged.current = true;
-        setCompositionValue(typedValue);
-        if (!isControlled) setUncontrolledValue(typedValue);
-        onChange?.(e);
-        return;
-      }
-      const node = e.target;
-      const { selectionStart, selectionEnd, selectionDirection } = node;
-      const nativeInputType = (e.nativeEvent as Event & { inputType?: unknown })
-        .inputType;
-      const inputType =
-        typeof nativeInputType === "string" ? nativeInputType : undefined;
-      const { display: sanitized, raw: rawForParent } = applyInputFormat(
-        typedValue,
-        format,
-        inputType,
-      );
-      if (!isControlled) setUncontrolledValue(sanitized);
-      // 네이티브 setter로 실제 DOM value를 rawForParent로 설정한 뒤
-      // 원본 이벤트를 그대로 전달 — e.target이 실제 DOM 엘리먼트이므로
-      // name, type 등 모든 프로퍼티가 보존된다 (RHF register 호환).
-      setNativeValue(node, rawForParent);
-      try {
-        onChange?.(e);
-      } finally {
-        // 호출이 끝나면 입력 직후의 DOM 값과 선택 영역을 먼저 복원한다.
-        // 일반 setter를 써 React의 값 추적도 실제 표시 값과 동기화한다.
-        node.value = typedValue;
-        if (selectionStart !== null && selectionEnd !== null) {
-          node.setSelectionRange(
-            selectionStart,
-            selectionEnd,
-            selectionDirection ?? undefined,
-          );
-        }
-        if (sanitized !== typedValue) {
-          node.value = sanitized;
-          if (selectionStart !== null && selectionEnd !== null) {
-            node.setSelectionRange(
-              getFormattedCursorPosition(typedValue, sanitized, selectionStart),
-              getFormattedCursorPosition(typedValue, sanitized, selectionEnd),
-              selectionDirection ?? undefined,
-            );
-          }
-        }
-      }
-    } else {
+    const node = e.target;
+    const typedValue = node.value;
+    if (!format) {
       if (!isControlled) setUncontrolledValue(typedValue);
       onChange?.(e);
+      return;
+    }
+    const nativeEvent = e.nativeEvent as Event & { isComposing?: boolean; inputType?: unknown };
+    if (isComposing.current || nativeEvent.isComposing) {
+      compositionChanged.current = true;
+      setCompositionValue(typedValue);
+      if (!isControlled) setUncontrolledValue(typedValue);
+      onChange?.(e);
+      return;
+    }
+    const selection = readSelection(node);
+    const inputType =
+      typeof nativeEvent.inputType === "string" ? nativeEvent.inputType : undefined;
+    const { display, raw } = applyInputFormat(typedValue, format, inputType);
+    if (!isControlled) setUncontrolledValue(display);
+    // 네이티브 setter로 실제 DOM value를 원본 값으로 설정한 뒤
+    // 원본 이벤트를 그대로 전달 — e.target이 실제 DOM 엘리먼트이므로
+    // name, type 등 모든 프로퍼티가 보존된다 (RHF register 호환).
+    setNativeValue(node, raw);
+    try {
+      onChange?.(e);
+    } finally {
+      // 호출이 끝나면 입력 직후의 DOM 값과 선택 영역을 먼저 복원한다.
+      // 일반 setter를 써 React의 값 추적도 실제 표시 값과 동기화한다.
+      node.value = typedValue;
+      restoreSelection(node, selection);
+      if (display !== typedValue) {
+        node.value = display;
+        restoreSelection(node, selection, (position) =>
+          getFormattedCursorPosition(typedValue, display, position),
+        );
+      }
     }
   };
 
@@ -187,16 +194,10 @@ export function useInputFormat({
     // React의 값 추적이 조합 중 마지막 값과 같을 수 있어 input 이벤트를 다시 감지하게 한다.
     const node = e.currentTarget;
     const typedValue = node.value;
-    const { selectionStart, selectionEnd, selectionDirection } = node;
+    const selection = readSelection(node);
     node.value = typedValue === "" ? "0" : "";
     setNativeValue(node, typedValue);
-    if (selectionStart !== null && selectionEnd !== null) {
-      node.setSelectionRange(
-        selectionStart,
-        selectionEnd,
-        selectionDirection ?? undefined,
-      );
-    }
+    restoreSelection(node, selection);
     node.dispatchEvent(
       new InputEvent("input", { bubbles: true, inputType: "insertCompositionText" }),
     );
