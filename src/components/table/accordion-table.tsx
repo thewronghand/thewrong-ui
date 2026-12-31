@@ -198,6 +198,8 @@ export const AccordionTable = forwardRef<
 
   const containerStyle = getContainerStyle(height, maxHeight);
 
+  const isTableShown = !loading && displayData.length > 0;
+
   // 펼친 행은 측정에서 제외해 평균 행 높이가 흔들리지 않게 한다.
   // 잔여 공간은 tbody 전체 높이를 빼서 펼친 행도 반영한다.
   // 펼침 토글로 인한 tbody 높이 변화는 observeTbody=true의 ResizeObserver가 잡아주므로
@@ -210,12 +212,11 @@ export const AccordionTable = forwardRef<
     excludeRowsSelector: "tr:not([data-empty-row]):not([data-expanded-row])",
     remainingMode: "tbody-height",
     observeTbody: true,
-    deps: [displayData, visibleColumns],
+    deps: [displayData, visibleColumns, isTableShown],
   });
 
   // 펼친 내용은 스크롤 영역의 폭으로 그려야 가로로 스크롤해도 제자리에 있다.
   const isDetailSticky = expandable ? (expandable.stickyDetail ?? true) : false;
-  const isTableShown = !loading && displayData.length > 0;
   const scrollAreaWidth = useClientWidth(scrollContainerRef, { enabled: isDetailSticky, isShown: isTableShown });
 
   const stickyStyle = useStickyColumns({

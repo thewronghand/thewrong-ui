@@ -39,6 +39,8 @@ const nothing = () => {};
 const expandable = { renderRow: (row: Row) => `${row.name}의 상세`, expandedIds: new Set([1]), onToggle: nothing, getRowId: (row: Row) => row.id };
 const paged = { currentPage: 1, totalPages: 3, onPageChange: nothing };
 
+const filled = () => ({ fillEmptyRows: true, height: 400, loading: query.has("loading") });
+
 const SCENES: Record<string, () => ReactNode> = {
   Table: () => <Table {...common} />,
   AccordionTable: () => <AccordionTable {...common} {...paged} expandable={expandable} loading={query.has("loading")} />,
@@ -48,6 +50,9 @@ const SCENES: Record<string, () => ReactNode> = {
   그룹: () => <Table {...common} columnGroups={GROUPS} />,
   "선택 자리": () => <MergedTable data={DATA} columns={COLUMNS} mergeColumns={[]} groupKey={(row) => row.team} enableRowSelection selectionColumnAfter={2} />,
   "폭 없음": () => <Table {...common} columns={NO_WIDTH} loading={query.has("loading")} />,
+  "빈 행 Table": () => <Table {...common} {...filled()} />,
+  "빈 행 AccordionTable": () => <AccordionTable {...common} {...paged} {...filled()} />,
+  "빈 행 MiniTable": () => <MiniTable {...common} {...filled()} />,
   "다시 불러옴": () => <AccordionTable {...common} {...paged} isFetching={query.has("fetching")} />,
 };
 

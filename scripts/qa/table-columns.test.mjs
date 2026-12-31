@@ -142,6 +142,14 @@ describe("AccordionTable의 펼친 내용", () => {
     }));
 });
 
+describe("fillEmptyRows", () => {
+  it.each(["Table", "AccordionTable", "MiniTable"])("데이터를 준 채 불러오기가 끝나도 %s의 빈 행을 채운다", (table) =>
+    withScene(`빈 행 ${table}`, { loading: "" }, async (page) => {
+      await page.evaluate(() => window.finishLoading());
+      await expect.poll(() => page.locator("tr[data-empty-row]").count()).toBeGreaterThan(3);
+    }));
+});
+
 describe("AccordionTable의 isFetching", () => {
   // 헤더 옮기기를 알리는 요소도 role="status"라 aria-live로 가른다.
   const COVER = "[role=status][aria-live=polite]";
