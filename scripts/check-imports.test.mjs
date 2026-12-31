@@ -75,9 +75,10 @@ it("사이트도 본다. 공개 경로로 가져오면 통과한다", async () =
     "site/good.ts": 'import { a } from "@/components/button"; export const b = a;',
     "site/a.ts": 'import { a } from "@/components/button/utils"; import { slot } from "@/components/_shared/slot"; import { b } from "./b"; export const c = () => [a, slot, b];',
     "src/components/_shared/slot.ts": "export const slot = 1;",
+    "site/a.test.ts": 'import { a } from "@/components/button/utils"; import { slot } from "@/components/_shared/slot"; export const c = [a, slot];',
     "site/b.ts": 'import { c } from "./a"; export const b = () => c;',
   });
-  expect(found).toEqual({ cycle: expect.arrayContaining(["site/a.ts -> site/b.ts -> site/a.ts"]), "site-to-internals": expect.arrayContaining(["site/a.ts -> src/components/button/utils.ts", "site/a.ts -> src/components/_shared/slot.ts"]) });
+  expect(found).toEqual({ cycle: expect.arrayContaining(["site/a.ts -> site/b.ts -> site/a.ts"]), "site-to-internals": expect.toSatisfy((lines) => lines.sort().join() === "site/a.ts -> src/components/_shared/slot.ts,site/a.ts -> src/components/button/utils.ts") });
 });
 
 it("실행할 때 도는 고리는 잡고, 타입만 도는 고리는 넘긴다", async () => {

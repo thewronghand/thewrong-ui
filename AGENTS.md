@@ -10,7 +10,7 @@ PR을 병합할 준비가 됐다고 알리기 전에 리뷰 루프를 돌린다.
 
 ## 코드의 모양과 의존 방향
 
-`npm run lint`와 `npm run check:imports`가 겹친 삼항, `!`, `as unknown as`, 까닭 없이 삼킨 오류, 너무 복잡한 함수, 긴 파일, 폴더 사이의 잘못된 의존을 막는다. 까닭과 고치는 법은 오류 문구에 있다.
+`npm run lint`와 `npm run check:imports`가 겹친 삼항, `!`, `as unknown as`, 비었거나 로그만 남기는 `catch`, 너무 복잡한 함수, 긴 파일, 폴더 사이의 잘못된 의존을 막는다. 까닭과 고치는 법은 오류 문구에 있다.
 
 - 전부터 있던 위반은 `eslint-suppressions.json`, `scripts/lint/limits.json`, `scripts/import-baseline.json`에 적혀 있다. 줄이기만 한다. 새 코드를 통과시키려고 더하거나 값을 올리지 않고, `eslint-disable`로 끄지도 않는다(`local/` 규칙을 끄면 검사가 실패한다). 꼭 필요하면 까닭과 함께 사용자에게 묻는다.
 - 위반을 고쳤으면 적힌 것도 지운다. 남겨 두면 검사가 실패한다. `eslint-suppressions.json`은 `npm run lint -- --prune-suppressions`로 줄이고, 나머지 둘은 오류 문구가 알려 주는 대로 직접 고친다.

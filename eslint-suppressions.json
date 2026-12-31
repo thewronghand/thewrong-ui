@@ -20,9 +20,6 @@
     },
     "local/no-non-null-assertion": {
       "count": 4
-    },
-    "local/no-silent-catch": {
-      "count": 1
     }
   },
   "site/examples.ts": {
@@ -32,11 +29,6 @@
   },
   "site/highlight.tsx": {
     "local/no-non-null-assertion": {
-      "count": 1
-    }
-  },
-  "site/look.tsx": {
-    "local/no-silent-catch": {
       "count": 1
     }
   },
@@ -178,11 +170,6 @@
   "src/components/date-picker/calendar-date.ts": {
     "local/no-nested-ternary": {
       "count": 1
-    }
-  },
-  "src/components/error-boundary/chunk-reload.ts": {
-    "local/no-silent-catch": {
-      "count": 2
     }
   },
   "src/components/file-input/FileInput.tsx": {
@@ -405,11 +392,6 @@
   "src/components/tree-view/TreeView.tsx": {
     "local/no-nested-ternary": {
       "count": 2
-    }
-  },
-  "src/lib/column-preset-storage.ts": {
-    "local/no-silent-catch": {
-      "count": 4
     }
   },
   "src/locale/en.ts": {

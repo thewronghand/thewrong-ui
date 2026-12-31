@@ -59,7 +59,7 @@ const RULES = [
   {
     name: "site-to-internals",
     comment: "소개 사이트가 컴포넌트의 내부 파일이나 _shared를 가져옵니다. 앱에서는 쓸 수 없는 것이라 사이트의 예가 거짓이 됩니다. 공개 경로(`@/components/<이름>`)에서 가져오세요.",
-    from: { path: "^site/" },
+    from: { path: "^site/", pathNot: DEMO },
     to: { path: "^src/components/", pathNot: String.raw`^src/components/[^/]+/index\.ts$` },
   },
 ];

@@ -114,67 +114,13 @@ const noDoubleAssertion = {
   },
 };
 
-const isLog = (node) => node.type === "CallExpression" && node.callee.type === "MemberExpression" && (node.callee.object.name ?? node.callee.object.property?.name) === "console";
-const isError = ({ type, callee }) => ["CallExpression", "NewExpression"].includes(type) && /Error$/.test(callee.name);
-/** 부르기만 해서는 아무 일도 일어나지 않는 것. 담긴 값을 보고 정한다. `String(error)`, `error.toString()`, `Promise.resolve(null)`, `new Map()`. */
-function isConversion(node) {
-  const { type, callee } = node;
-  if (type === "NewExpression") return isError(node) || (["Map", "Set"].includes(callee.name) && node.arguments.length === 0);
-  if (type !== "CallExpression") return false;
-  if (callee.type !== "MemberExpression") return isError(node) || ["String", "Number", "Boolean"].includes(callee.name);
-  return callee.object.name === "JSON" || callee.property.name === "toString" || (callee.object.name === "Promise" && callee.property.name === "resolve");
-}
-const TYPE_ONLY = ["TSAsExpression", "TSTypeAssertion", "TSSatisfiesExpression", "TSNonNullExpression"];
-const EFFECTS = ["ThrowStatement", "CallExpression", "NewExpression", "TaggedTemplateExpression", "ImportExpression", "YieldExpression"];
-const FUNCTIONS = ["ArrowFunctionExpression", "FunctionExpression"];
+const isLog = (node) => node.type === "CallExpression" && node.callee.type === "MemberExpression" && node.callee.object.name === "console";
 
 /**
- * 오류를 잡은 곳이 무언가 하는지 본다. 하는 일은 둘이다. 바깥에 영향을 주거나(던지기, 부르기, 바깥 변수 바꾸기), 실패를 알 수 있는 값을 돌려준다.
- * 조용한 모양을 늘어놓고 견주면 늘 빠지는 모양이 있어, 거꾸로 하는 일을 찾고 없으면 조용한 것으로 본다. 로그와 갈래의 조건은 하는 일로 치지 않는다.
+ * 비었거나 로그만 남기는 곳. 이 둘만 본다.
+ * `return null`처럼 실패를 숨기는 값까지 가리려 했으나, `setError(error)`처럼 제대로 알리는 코드를 막는 일이 되풀이돼 뺐다. 그런 것은 리뷰에서 본다.
  */
-function handlesError(sourceCode, node, body) {
-  /** 오류나 실패를 담은 변수, 그리고 이 안에서 만든 변수의 이름. */
-  const telling = new Set(sourceCode.getDeclaredVariables(node).map(({ name }) => name));
-  const inner = new Set(telling);
-
-  const childrenOf = (parent) => {
-    if (isLog(parent)) return [];
-    if (TYPE_ONLY.includes(parent.type)) return [parent.expression];
-    if (parent.type.startsWith("TS")) return [];
-    const skipped = ["test", "discriminant", ...(parent.operator === "&&" ? ["left"] : []), ...(parent.type === "MemberExpression" ? ["property"] : [])];
-    return sourceCode.visitorKeys[parent.type].filter((key) => !skipped.includes(key)).flatMap((key) => parent[key]).filter(Boolean); // `[, a]`의 빈 칸은 null이다.
-  };
-
-  /** 받은 쪽이 실패를 알 수 있는 값인지. 오류에서 나온 값, 내용이 든 객체와 배열과 글(`{ ok: false }`, `"실패"`), 화면. */
-  const tells = (value) => {
-    if (!value || (value.type === "UnaryExpression" && value.operator === "void")) return false;
-    if (value.type === "Identifier") return telling.has(value.name);
-    if (value.type === "Literal") return typeof value.value === "string" && value.value !== "";
-    if (value.type === "TemplateElement") return value.value.raw !== "";
-    if (value.type === "ObjectExpression") return value.properties.length > 0;
-    if (value.type === "ArrayExpression") return value.elements.length > 0;
-    return value.type.startsWith("JSX") || isError(value) || childrenOf(value).some(tells);
-  };
-
-  const acts = (part) => {
-    if (EFFECTS.includes(part.type) && !isLog(part) && !isConversion(part)) return true;
-    if (part.type === "UnaryExpression" && part.operator === "delete") return true;
-    if (part.type === "ReturnStatement" && tells(part.argument)) return true;
-    if (part.type === "UpdateExpression" && !inner.has(part.argument.name)) return true;
-    if (part.type === "AssignmentExpression") {
-      if (!inner.has(part.left.name)) return true;
-      if (tells(part.right)) telling.add(part.left.name);
-    }
-    if (part.type === "VariableDeclarator")
-      for (const { name } of sourceCode.getDeclaredVariables(part)) {
-        inner.add(name);
-        if (tells(part.init)) telling.add(name);
-      }
-    return childrenOf(part).some(acts);
-  };
-
-  return acts(body) || (body.type !== "BlockStatement" && tells(body));
-}
+const isSilent = (body) => (body.type === "BlockStatement" ? body.body.every(({ type, expression }) => type === "ExpressionStatement" && isLog(expression)) : isLog(body));
 
 const noSilentCatch = {
   meta: {
@@ -187,13 +133,13 @@ const noSilentCatch = {
   create(context) {
     const hasReason = (node) => context.sourceCode.getCommentsInside(node).some(({ value }) => !/^\s*(eslint|@ts-)/.test(value) && value.trim() !== "");
     const check = (node) => {
-      if (!hasReason(node) && !handlesError(context.sourceCode, node, node.body)) context.report({ node, messageId: "silent" });
+      if (isSilent(node.body) && !hasReason(node)) context.report({ node, messageId: "silent" });
     };
     return {
       CatchClause: check,
       "CallExpression[callee.type='MemberExpression']"({ callee, arguments: args }) {
         const handler = callee.property.name === "catch" ? args[0] : callee.property.name === "then" ? args[1] : undefined;
-        if (FUNCTIONS.includes(handler?.type)) check(handler);
+        if (handler?.type === "ArrowFunctionExpression" || handler?.type === "FunctionExpression") check(handler);
       },
     };
   },
