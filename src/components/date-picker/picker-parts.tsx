@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
 
 import { ChevronDown, ChevronLeft, ChevronRight } from "@/components/_shared/icons";
 import { slot } from "@/components/_shared/slot";
@@ -28,15 +28,6 @@ export function useCellFocus() {
     },
     focusCell: () => setRequest((count) => count + 1),
   };
-}
-
-/**
- * 기간의 띠가 테마에 알리는 자리. 화면에 보이는 띠만 센다. 기간 전체로 세면, 긴 기간의 뒤쪽만 보일 때 안 보이는 앞쪽을 기다리느라 늦게 찬다.
- * 넷 다 기간의 첫 칸을 0으로 센 순서다. last는 기간의 끝나는 칸, firstShown과 lastShown은 화면의 첫 칸과 마지막 칸.
- */
-export function bandOrder(index: number, last: number, [firstShown, lastShown]: [number, number]) {
-  const start = Math.max(0, firstShown);
-  return { "--band-index": index - start, "--band-count": Math.min(last, lastShown) - start + 1 } as CSSProperties;
 }
 
 /** 달이나 해를 넘긴 방향. 넘긴 적이 없으면 없다. */
