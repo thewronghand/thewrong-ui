@@ -42,6 +42,7 @@ const paged = { currentPage: 1, totalPages: 3, onPageChange: nothing };
 const SCENES: Record<string, () => ReactNode> = {
   Table: () => <Table {...common} />,
   AccordionTable: () => <AccordionTable {...common} {...paged} expandable={expandable} />,
+  "선택과 펼침": () => <AccordionTable {...common} {...paged} expandable={expandable} enableRowSelection enableSelectAll selectedRows={[]} onRowSelect={nothing} />,
   MiniTable: () => <MiniTable {...common} />,
   MergedTable: () => <MergedTable data={DATA} columns={COLUMNS} size={size} mergeColumns={["team"]} groupKey={(row) => row.team} />,
   그룹: () => <Table {...common} columnGroups={GROUPS} />,

@@ -57,6 +57,8 @@ import {
 } from "./utils";
 
 const TOGGLE_COL_WIDTH = 36;
+/** 체크박스와 화살표의 칸은 폭이 고정이라, 좌우 여백이 `size`를 따르면 큰 표에서 내용이 넘친다. */
+const CONTROL_CELL = "border-r-0 px-3";
 
 export type ExpandedRowId = string | number;
 
@@ -514,7 +516,8 @@ export const AccordionTable = forwardRef<
                                 className={cn(
                                   getTableCellClasses(),
                                   getColumnAlignClasses("center"),
-                                  "border-r-0 w-12",
+                                  CONTROL_CELL,
+                                  "w-12",
                                 )}
                                 onClick={(e) => e.stopPropagation()}
                               >
@@ -533,7 +536,7 @@ export const AccordionTable = forwardRef<
                                 className={cn(
                                   getTableCellClasses(),
                                   getColumnAlignClasses("center"),
-                                  "border-r-0",
+                                  CONTROL_CELL,
                                 )}
                                 style={{ width: `${TOGGLE_COL_WIDTH}px` }}
                               >

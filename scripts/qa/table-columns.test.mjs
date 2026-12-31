@@ -143,12 +143,11 @@ describe("AccordionTable의 isFetching", () => {
 describe("size", () => {
   const read = (page) =>
     page.evaluate(() => {
-      const look = (selector) => {
-        const cell = document.querySelector(selector);
+      const look = (cell) => {
         const { fontSize, paddingTop, paddingLeft } = getComputedStyle(cell);
         return [fontSize, paddingTop, paddingLeft].map(parseFloat);
       };
-      return { head: look("thead th"), cell: look("tbody tr:nth-child(2) td:last-child, tbody tr:first-child td:first-child") };
+      return { head: look(document.querySelector("thead th")), cell: look([...document.querySelectorAll("tbody td")].find((cell) => cell.textContent === "가")) };
     });
 
   it.each(["Table", "AccordionTable", "MiniTable", "MergedTable"])("%s: 글자와 여백이 단계마다 다르고, 적지 않으면 medium이다", async (scene) => {
@@ -161,4 +160,13 @@ describe("size", () => {
       undefined: { head: [14, 6, 24], cell: [12, 2, 12] },
     });
   });
+
+  it.each(["small", "medium", "large"])("AccordionTable의 체크박스가 %s에서 칸을 넘지 않고, 화살표도 같은 자리에 있다", (size) =>
+    withScene("선택과 펼침", { size }, async (page) => {
+      const cells = await page.locator("tbody tr:first-child td:nth-child(-n+2)").evaluateAll((all) =>
+        all.map((cell) => ({ overflow: cell.scrollWidth - cell.clientWidth, left: Math.round(cell.firstElementChild.getBoundingClientRect().left - cell.getBoundingClientRect().left) })),
+      );
+      expect(cells[0]).toEqual({ overflow: 0, left: 14 });
+      expect(cells[1].left).toBe(12);
+    }));
 });
