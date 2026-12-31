@@ -31,6 +31,7 @@ it("색이 하나뿐이어도 갈래마다 다르게 보인다", () => withPage(
   for (const kind of ["상태 점", "시간순", "시간순 아이콘"]) CASES[kind] = ["neutral", "primary", "success", "warning", "error", "info"];
   for (const kind of ["선", "원"]) CASES[kind] = ["1", "2", "3", "4", "5", "6"];
   Object.assign(CASES, { 링크: ["primary", "secondary", "danger"], 글: ["default", "success", "warning", "error"], 제목: ["default", "success", "warning", "error"], 지표: ["success", "error"], "아이콘 버튼": ["primary", "secondary", "tertiary", "danger"] });
+  for (const name of ["상태 글", "아이콘을 바꾼 상태 글", "아이콘을 숨긴 상태 글"]) CASES[name] = ["neutral", "success", "warning", "error", "info"];
   for (const appearance of ["filled", "outlined", "transparent"]) CASES[`버튼 ${appearance}`] = ["primary", "secondary", "tertiary", "danger"];
   // 위험한 글 버튼은 밑줄의 모양이 뚜렷이 달라야 한다. 엔진마다 다르게 그리는 물결 밑줄로는 모자란다.
   const least = (kind, name) => (name === "danger" && ["링크", "버튼 transparent"].includes(kind) ? 70 : 12);
@@ -215,6 +216,21 @@ it.each(["", "&dark"])("끈 글 버튼과 아이콘 버튼은 종류와 상관�
   expect(new Set(off).size).toBe(1);
   expect(off[0]).not.toBe(on);
 }, { query: `?kinds${dark}`, ...STILL }));
+
+it.each(["", "&dark"])("상태만 다른 둘이 갈리고, 끈 링크 버튼이 끈 버튼과 같은 모양이다 %s", (dark) => withPage(async (page) => {
+  await page.addStyleTag({ content: "* { transition: none !important }" });
+  const same = [];
+  for (const pair of await page.locator("[data-twins]").all()) {
+    const [one, other] = await Promise.all([0, 1].map((index) => pair.locator("> div").nth(index).boundingBox()));
+    const size = { width: Math.round(one.width), height: Math.round(one.height) };
+    const [before, after] = [await shootClip(page, { x: Math.round(one.x), y: Math.round(one.y), ...size }), await shootClip(page, { x: Math.round(other.x), y: Math.round(other.y), ...size })];
+    if (countChanged(before, after, isApart) < 30) same.push(await pair.getAttribute("data-twins"));
+  }
+  expect(same).toEqual([]);
+  const looks = await page.locator("[data-stopped]").evaluateAll((nodes) => nodes.map((node) => [...node.children].map((child) => { const { color, backgroundColor, backgroundImage, borderStyle, borderColor, borderRadius, opacity } = getComputedStyle(child); return JSON.stringify([color, backgroundColor, backgroundImage, borderStyle, borderColor, borderRadius, opacity]); })));
+  expect(looks).toHaveLength(12);
+  for (const [on, off, link] of looks) { expect(link).toBe(off); expect(off).not.toBe(on); }
+}, { query: `?twins${dark}`, ...STILL }));
 
 it("위험한 링크가 다른 링크와 높이가 같고, 가리켜도 크기와 아랫줄의 자리가 그대로다", () => withPage(async (page) => {
   const link = inCase(page, "위험한 링크", '[data-ui="button"]');

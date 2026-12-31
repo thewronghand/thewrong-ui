@@ -54,7 +54,7 @@ export const STYLES: ThemeInput["components"] = {
   "table-checkbox": { ...check, indeterminate: { backgroundColor: INK } },
   radio: { base: { borderWidth: "0", paddingInline: "0", backgroundColor: "transparent" } },
   "radio-indicator": { base: { ...line(), width: "20px", height: "20px", backgroundColor: GROUND } },
-  "editable-text": { empty: { color: FAINT } },
+  "editable-text": { empty: { textDecoration: `underline dotted 2px ${INK}`, textUnderlineOffset: "4px", ":disabled": { textDecoration: "none" } } },
   "code-block-line": { highlighted: { backgroundColor: "var(--color-bg-muted)", boxShadow: `inset 5px 0 0 ${INK}` } },
   "radio-dot": { base: { width: "10px", height: "10px", backgroundColor: INK } },
   switch: { base: { ...line(), backgroundColor: GROUND, ":checked": { backgroundColor: INK } } },
@@ -94,7 +94,7 @@ export const STYLES: ThemeInput["components"] = {
   "table-row": { selected: FILLED },
   "transfer-list-pane": { base: line() },
   "pagination-button": { base: { color: INK }, current: FILLED },
-  progress: { base: { ...line(), height: "18px", backgroundColor: GROUND } },
+  progress: { base: { ...line(), height: "18px", backgroundColor: GROUND }, "size:small": { height: "12px" } },
   "level-meter-segment": { base: { boxShadow: `inset 0 0 0 1.5px ${INK}`, backgroundColor: GROUND }, lit: { backgroundColor: INK } },
   badge: { base: { ...line("1.5px"), ...FIRM }, "variant:fill": FILLED, "variant:weak": { backgroundColor: GROUND, color: INK }, ...Object.fromEntries(HOLLOW_BADGES.map((color) => [`color:${color}`, { backgroundColor: GROUND, color: INK }])) },
   alert: { base: { ...line(), backgroundColor: GROUND, color: INK, paddingInlineStart: "34px", position: "relative", overflow: "hidden" } },
@@ -102,7 +102,7 @@ export const STYLES: ThemeInput["components"] = {
   avatar: { base: { ...FILLED, ...FIRM } },
   "stepper-marker": { base: { ...HOLLOW, ...WIDE }, "status:completed": FILLED, "status:current": { ...FILLED, boxShadow: `0 0 0 3px ${GROUND}, 0 0 0 5px ${INK}` } },
   accordion: { base: { borderTop: `2px solid ${INK}`, borderBottom: `2px solid ${INK}` } },
-  "accordion-trigger": { base: { ...FIRM, color: INK } },
+  "accordion-trigger": { base: FIRM },
   "chat-bubble": { base: HOLLOW, "side:sent": FILLED },
   skeleton: { base: { backgroundColor: "var(--color-bg-muted)" } },
   "kbd-key": { base: { ...line("1.5px"), backgroundColor: GROUND, color: INK } },
@@ -112,6 +112,8 @@ export const STYLES: ThemeInput["components"] = {
 };
 
 const BUTTONS = ui("button", "icon-button");
+/** 끈 버튼. 링크로 그리면 `aria-disabled`만 있다. */
+const STOPPED = ':is(:disabled, [aria-disabled="true"])';
 const TEXT_FIELDS = `:is(${ui("input", "select")}:is([data-variant="box"], [data-variant="big"], [data-variant="hero"]), ${ui("search-box-field", "autocomplete", "date-input", "time-input")})`;
 export const FLOATING = "[data-ui][data-floating-label][data-floated]";
 const INSET = "8px";
@@ -121,16 +123,18 @@ const INSET = "8px";
  */
 export const SHAPE = `
 :theme:where(:root, [data-theme]) { font-stretch: 125%; }
-:is(${BUTTONS}:is([data-appearance="outlined"], [data-variant="secondary"], [data-variant="tertiary"], :disabled), ${ui("toggle-button")}:not([data-pressed])):not(${ui("button-group")} *):theme,
+:is(${BUTTONS}:is([data-appearance="outlined"], [data-variant="secondary"], [data-variant="tertiary"], ${STOPPED}), ${ui("toggle-button")}:not([data-pressed])):not(${ui("button-group")} *):theme,
 ${ui("chip")}:not([data-selected]):theme, ${ui("picker-navigation", "speed-dial-action", "number-input")}:theme, ${TEXT_FIELDS}:theme, ${ui("stepper-marker")}:theme { border-radius: 999px; }
 ${TEXT_FIELDS}:not(${FLOATING}, ${ui("search-box-field")}):theme { padding-inline-start: 18px; }
 /* 컴포넌트는 고른 점을 반으로 줄인다. */
 :checked ~ ${ui("radio")} ${ui("radio-dot")}:theme { scale: 1; }
-/* 컴포넌트는 끈 위험 버튼에 \`error-border\`를 쓰는데, 여기서는 그것도 잉크라 켠 것처럼 진하다. */
-${BUTTONS}:is(:disabled, [aria-disabled="true"]):theme { color: ${FAINT}; }
+/* 컴포넌트는 끈 위험 버튼에 \`error-border\`를 쓰는데, 여기서는 그것도 잉크라 켠 것처럼 진하다. 링크에 겹치는 투명도는 묽은 잉크를 더 묽게 한다. */
+${BUTTONS}${STOPPED}:theme { color: ${FAINT}; opacity: 1; }
+/* 링크로 그린 버튼은 \`:disabled\`가 없어 끈 모양을 따로 적는다. */
+${BUTTONS}:is([data-appearance="filled"], [data-appearance="outlined"])${STOPPED}:theme { border: 2px dashed ${FAINT}; background: none; }
 /* 버튼의 무게는 선의 굵기로 가른다. */
-${BUTTONS}[data-appearance="outlined"][data-variant="primary"]:not(:disabled):theme { border-width: 3px; }
-${BUTTONS}[data-variant="tertiary"]:not(:disabled, [data-appearance="transparent"]):theme { border-width: 1px; }
+${BUTTONS}[data-appearance="outlined"][data-variant="primary"]:not(${STOPPED}):theme { border-width: 3px; }
+${BUTTONS}[data-variant="tertiary"]:not(${STOPPED}, [data-appearance="transparent"]):theme { border-width: 1px; }
 /* 이름표가 테두리에 끼는 칸은 안쪽의 fieldset이 선을 그린다. 이름표가 둥근 모서리에 걸치지 않게 글과 함께 안으로 들인다. */
 ${FLOATING}:theme { border: 1px solid transparent; }
 ${FLOATING}:theme > fieldset { border: 2px solid ${INK}; }
@@ -139,5 +143,5 @@ ${FLOATING}:theme > fieldset > legend { margin-left: calc(${INSET} - var(--spaci
 ${ui("select")}${FLOATING}:theme { padding-inline-start: ${INSET}; }
 ${ui("select")}${FLOATING}:theme > label { margin-left: ${INSET}; }
 ${["mini", "small", "medium", "large"].map((size) => `${ui("input")}${FLOATING}[data-size="${size}"]:theme { padding-inline-start: calc(var(--spacing-control-pad-${size}) + ${INSET}); }`).join("\n")}
-${ui("icon-button")}[data-appearance="filled"]:is([data-variant="primary"], [data-variant="danger"]):not(:disabled):theme,
+${ui("icon-button")}[data-appearance="filled"]:is([data-variant="primary"], [data-variant="danger"]):not(${STOPPED}):theme,
 ${ui("speed-dial-trigger", "info-tooltip", "empty-state-icon", "timeline-marker", "switch", "switch-thumb", "progress", "progress-bar", "checkbox", "picker-day-marker", "picker-day-band")}:theme { border-radius: 0; }`;

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
+import { Accordion } from "@/components/accordion";
 import { Alert } from "@/components/alert";
 import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
@@ -12,6 +13,7 @@ import { Checkbox } from "@/components/checkbox";
 import { Chip } from "@/components/chip";
 import { DateInput } from "@/components/date-input";
 import { DateRangePicker } from "@/components/date-picker";
+import { EditableText } from "@/components/editable-text";
 import { IconButton } from "@/components/icon-button";
 import { Input } from "@/components/input";
 import { List, ListItem } from "@/components/list";
@@ -20,6 +22,7 @@ import { Modal } from "@/components/modal";
 import { MonthRangePicker } from "@/components/month-range-picker";
 import { Popover } from "@/components/popover";
 import { Radio } from "@/components/radio";
+import { Progress } from "@/components/progress";
 import { RangeSlider } from "@/components/range-slider";
 import { SearchBox } from "@/components/search-box";
 import { SegmentedCodeInput } from "@/components/segmented-code-input";
@@ -29,8 +32,9 @@ import { Slider } from "@/components/slider";
 import { SpeedDial } from "@/components/speed-dial";
 import { Stat } from "@/components/stat";
 import { StatusDot } from "@/components/status-dot";
+import { StatusText } from "@/components/status-text";
 import { Switch } from "@/components/switch";
-import { Pagination } from "@/components/table";
+import { ColumnPresetSelector, Pagination } from "@/components/table";
 import { TableCheckbox } from "@/components/table-checkbox";
 import { Tabs } from "@/components/tabs";
 import { Heading, Text } from "@/components/text";
@@ -80,6 +84,7 @@ const Kinds = () => (
     <div className="flex">{(["default", "success", "warning", "error"] as const).map((color) => kind("글", color, <Text color={color}>가방</Text>))}</div>
     <div className="flex">{(["default", "success", "warning", "error"] as const).map((color) => kind("제목", color, <Heading level={4} color={color}>가방</Heading>))}</div>
     <div className="flex">{(["success", "error"] as const).map((color) => kind("지표", color, <Stat label="값" value="1" change="3" trend="up" changeColor={color} />))}</div>
+    {([["상태 글", undefined], ["아이콘을 바꾼 상태 글", <i key="own">+</i>], ["아이콘을 숨긴 상태 글", null]] as const).map(([name, icon]) => <div key={name} className="flex">{(["neutral", "success", "warning", "error", "info"] as const).map((color) => kind(name, color, <StatusText color={color} icon={icon}>가방</StatusText>))}</div>)}
     <div className="flex">{COLORS.map((color) => kind("상태 점", color, <StatusDot color={color} size="medium">가방</StatusDot>))}</div>
     <div className="flex">{COLORS.map((color) => kind("시간순", color, <Timeline items={[{ title: "가방", color }]} />))}</div>
     <div className="flex">{COLORS.map((color) => kind("시간순 아이콘", color, <Timeline items={[{ title: "가방", color, icon: <i>+</i> }]} />))}</div>
@@ -138,6 +143,26 @@ const Inside = () => {
     </main>
   );
 };
+
+/** 상태만 다른 둘. `?twins`이면 이것만 그린다. */
+const accordion = (disabled: boolean) => <Accordion items={[{ value: "a", title: "가방", content: "내용", disabled }]} />;
+const search = (value: boolean) => <SearchBox fields={[{ type: "text", key: "word", label: "이름" }]} values={{ word: "" }} onSearch={nothing} exactMatch={{ value, onChange: nothing }} />;
+const preset = (activePreset: 1 | 2) => <ColumnPresetSelector columns={[{ key: "name", header: "이름" }]} columnOrder={[]} hiddenColumns={[]} columnWidths={{}} isDirty={false} activePreset={activePreset} hasPreset={() => true} onApplyPreset={nothing} onSaveActivePreset={() => true} onResetActivePreset={nothing} onColumnOrderChange={nothing} onHiddenColumnsChange={nothing} onSetColumnWidth={nothing} />;
+const TWINS: Record<string, [ReactNode, ReactNode]> = {
+  "표의 열 프리셋": [preset(1), preset(2)],
+  "끈 슬라이더의 눈금": [<Slider aria-label="음량" defaultValue={40} min={0} max={100} disabled />, <Slider aria-label="음량" defaultValue={40} min={0} max={100} snapPoints={[0, 25, 50, 75, 100]} disabled />],
+  "끈 아코디언": [accordion(false), accordion(true)],
+  "정확히 일치": [search(true), search(false)],
+  "빈 글의 비활성": [<EditableText key="on" aria-label="글" value="" placeholder="가방 이름" onCommit={nothing} />, <EditableText key="off" aria-label="글" value="" placeholder="가방 이름" onCommit={nothing} disabled />],
+  "진행률의 크기": [<Progress key="m" value={50} aria-label="진행" />, <Progress key="s" value={50} size="small" aria-label="진행" />],
+  ...Object.fromEntries((["box", "line", "big", "hero"] as const).map((variant) => [`오류인 ${variant}의 읽기 전용`, [<Input key="on" aria-label="글" variant={variant} defaultValue="값" hasError />, <Input key="off" aria-label="글" variant={variant} defaultValue="값" hasError readOnly />]])),
+};
+const Twins = () => (
+  <main data-ready="" className="flex flex-col gap-3 p-4">
+    {Object.entries(TWINS).map(([name, pair]) => <div key={name} data-twins={name} className="flex gap-6">{pair.map((node, index) => <div key={index} style={{ width: 320 }}>{node}</div>)}</div>)}
+    {(["filled", "outlined", "transparent"] as const).map((appearance) => <div key={appearance} className="flex gap-3">{VARIANTS.map((variant) => <div key={variant} data-stopped={`${appearance} ${variant}`} className="flex gap-1"><Button appearance={appearance} variant={variant}>가방</Button><Button appearance={appearance} variant={variant} disabled>가방</Button><Button as="a" href="#" appearance={appearance} variant={variant} disabled>가방</Button></div>)}</div>)}
+  </main>
+);
 
 /** 끈 것, 고대비, 토스트. `?more`이면 이것만 그린다. */
 const More = () => (
@@ -211,4 +236,4 @@ function App() {
     </main>
   );
 }
-createRoot(document.getElementById("root")!).render(query.has("inside") ? <Inside /> : query.has("kinds") ? <Kinds /> : query.has("more") ? <More /> : query.has("labels") ? <Labels /> : <App />);
+createRoot(document.getElementById("root")!).render(query.has("inside") ? <Inside /> : query.has("twins") ? <Twins /> : query.has("kinds") ? <Kinds /> : query.has("more") ? <More /> : query.has("labels") ? <Labels /> : <App />);

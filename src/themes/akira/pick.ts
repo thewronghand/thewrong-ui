@@ -29,6 +29,12 @@ const RANGE_END = `calc(7px + (100% - 14px) * (1 - ${low("range-end", "akira-lat
 const tracks = (selector: string, rules: string) => ["-webkit-slider-runnable-track", "-moz-range-track"].map((part) => `${selector}::${part} { ${rules} }`).join("\n");
 
 export const PICK = `
+/* 검색 상자의 "정확히 일치"는 켬과 끔을 색으로만 알린다. 네모를 두르고 끄면 비운다. */
+${ui("search-box")}:theme label > input[type="checkbox"] + span { box-shadow: 0 0 0 1.5px ${INK}; }
+${ui("search-box")}:theme label > input[type="checkbox"]:not(:checked) + span > svg { visibility: hidden; }
+/* 표의 열 프리셋은 고른 것을 옅은 면으로만 알린다. 나눠진 고르기처럼 잉크로 채운다. */
+${ui("table-column-settings")} > [aria-pressed="true"]:theme { color: ${GROUND}; }
+${ui("table-column-settings")} > [aria-pressed="true"]:theme > :first-child { background: ${INK}; }
 ${CHECKS}:theme { --akira-n: 0; image-rendering: pixelated; background: ${FILLING}, ${GROUND}; }
 :is(${CHECKS}[data-indeterminate], :checked ~ ${CHECKS}):theme { --akira-n: 1; background-color: ${GROUND}; }
 ${ui("checkbox-group-box")}[data-invalid]:not([data-indeterminate], :checked ~ *):theme { background: ${stripes(3)}; }
@@ -58,6 +64,7 @@ ${ui("tabs-tab")}[data-selected]:theme { background-color: transparent; }
 ${SLIDER}:not(:disabled):theme { --akira-lag: var(--slider-value); --akira-near: ${low("slider-value", "akira-lag")}; --akira-far: ${high("slider-value", "akira-lag")}; }
 ${tracks(`${SLIDER}:not(:disabled):theme`, TRACK)}
 ${tracks(`${SLIDER}:not(:disabled):theme:dir(rtl)`, TRACK_RTL)}
+${SLIDER}:disabled:theme, ${RANGE}[data-disabled]:theme { --slider-mark: ${FAINT}; }
 ${tracks(`${SLIDER}:disabled:theme`, TRACK_OFF)}
 ${tracks(`${SLIDER}:disabled:theme:dir(rtl)`, TRACK_OFF.replace("90deg", "270deg"))}
 ${ui("slider")}:theme::-webkit-slider-thumb { margin-top: -10px; }

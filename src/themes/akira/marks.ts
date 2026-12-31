@@ -11,7 +11,9 @@ const CARD = `${ui("card")}[data-interactive]`;
 const METER = ui("level-meter-segment");
 const CHART = ui("chart-bar", "chart-slice", "chart-swatch");
 const LINE_SWATCH = `${ui("chart-swatch")}[data-shape="line"]`;
-const WORDS = ui("text", "heading", "stat-change");
+/** 기본 아이콘은 모양으로 갈린다. 아이콘을 바꾸거나 숨긴 상태 글에만 네모를 붙인다. */
+const OWN_ICON = `${ui("status-text-icon")}:has(> :is(.lucide-circle-check, .lucide-circle-x, .lucide-triangle-alert, .lucide-info))`;
+const WORDS = `:is(${ui("text", "heading", "stat-change")}, ${ui("status-text-message")}:not(${OWN_ICON} + *))`;
 const RAIL = `${ui("stepper-connector")}[data-orientation="horizontal"]`;
 const color = (...names: string[]) => `:is(${names.map((name) => `[data-color="${name}"]`).join(", ")})`;
 /** 선 차트의 줄. 색 이름마다 그린 길이와 비운 길이를 번갈아 적는다. */
@@ -85,7 +87,8 @@ ${MARKER}[data-icon]${color("error")}:theme { background: ${flat(GROUND)} center
 ${MARKER}[data-icon]${color("warning")}:theme { background: ${flat(GROUND)} center / 16px 16px no-repeat, ${ruled(2, 2)}; }
 
 /* 상태를 알리는 글과 제목, 지표의 오르내림도 앞의 작은 네모로 가른다. */
-${WORDS}${color("success", "warning", "error")}:theme::before { content: ""; display: inline-block; width: .6em; height: .6em; margin-inline-end: .4em; box-shadow: inset 0 0 0 1.5px currentColor; }
+${WORDS}${color("success", "warning", "error", "info")}:theme::before { content: ""; display: inline-block; width: .6em; height: .6em; margin-inline-end: .4em; box-shadow: inset 0 0 0 1.5px currentColor; }
+${ui("status-text-message")}:theme::before { flex: none; margin-top: .45em; }
 ${WORDS}${color("success")}:theme::before { background: currentColor; }
 ${WORDS}${color("error")}:theme::before { background: ${stripes(2, "currentColor", "transparent")}; }
 ${WORDS}${color("warning")}:theme::before { background: linear-gradient(transparent 50%, currentColor 0); }
