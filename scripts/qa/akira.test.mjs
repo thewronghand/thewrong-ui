@@ -506,8 +506,8 @@ it.each(["", "&dark"])("초까지 적는 좁은 시각 칸에서 숫자가 잘�
 
 it("떠오른 라벨의 글자가 테두리의 끊긴 자리 안에 있다", () => withPage(async (page) => {
   await page.evaluate(() => document.fonts.ready);
-  const over = await page.evaluate(() => [...document.querySelectorAll("[data-floating-label]:has(legend)")].map((field) => {
-    const [label, notch] = [field.querySelector(":scope > label"), field.querySelector("legend > span")].map((node) => node.getBoundingClientRect().width);
+  const over = await page.evaluate(() => [...document.querySelectorAll("[data-floating-label]:has(legend):has(label)")].map((field) => {
+    const [label, notch] = [field.querySelector("label"), field.querySelector("legend > span")].map((node) => node.getBoundingClientRect().width);
     return Math.round(label - notch);
   }));
   expect(over.length).toBeGreaterThan(3);
