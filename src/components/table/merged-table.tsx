@@ -12,7 +12,7 @@ import { useShownColumns } from "./hooks/useShownColumns";
 import { useStickyColumns } from "./hooks/useStickyColumns";
 import { useTableDragSelection } from "./hooks/useTableDragSelection";
 import { computeRowSpans } from "./row-span-utils";
-import { SELECTION_LANE, type DataLane, type SelectionLane, type TableLane } from "./table-lanes";
+import { SELECTION_LANE, toDataLane, type DataLane, type SelectionLane, type TableLane } from "./table-lanes";
 import type { TableColumn, TableSize, TableVariant } from "./types";
 import {
   getColumnAlignClasses,
@@ -140,14 +140,7 @@ export const MergedTable = forwardRef<HTMLDivElement, MergedTableProps<unknown>>
     enabled: hasRows && !loading,
   });
 
-  const dataLanes = visibleColumns.map((column): DataLane => ({
-    kind: "data",
-    key: `column:${column.key}`,
-    width: toCssWidth(column.width),
-    column,
-    sticky: stickyStyle(column.key),
-    visibility: column.hideOnMobile ? "hidden md:table-cell" : undefined,
-  }));
+  const dataLanes = visibleColumns.map((column) => toDataLane(column, { getWidth: (_, width) => toCssWidth(width), getSticky: stickyStyle }));
   const lanes: TableLane[] = enableRowSelection
     ? [...dataLanes.slice(0, selectionIndex), SELECTION_LANE, ...dataLanes.slice(selectionIndex)]
     : dataLanes;
