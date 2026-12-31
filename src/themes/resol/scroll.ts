@@ -15,19 +15,19 @@ type Piece = "start" | "end";
 function drawBar(axis: Axis): string {
   const isY = axis === "y", way = isY ? "vertical" : "horizontal";
   const take = ["scroll", "trail", "px", "rest", "view"].map((name) => `--resol-${name}-${axis}: inherit; --resol-${name}: var(--resol-${name}-${axis});`).join(" ");
-  /** 줄 하나. 길의 처음에서 잰 자리에 놓고, 막대에서 멀수록 작다. */
+  /** 줄 하나. 길의 처음에서 잰 자리에 놓고, 막대에서 멀수록 작다. 막대에 걸친 줄도 멈추면 사라지게 한다. */
   const row = (index: number, piece: Piece) => {
     const isStart = piece === "start";
     const at = `calc(var(--resol-base) ${isStart ? "-" : "+"} ${index * CELL}px)`;
     const far = isStart ? `(var(--resol-edge) - var(--resol-base) + ${index * CELL - CELL / 2}px)` : `(var(--resol-base) + ${index * CELL + CELL / 2}px - var(--resol-edge))`;
-    const size = `clamp(0px, 3.4px * (1 - max(0px, ${far}) / var(--resol-len)), 2.9px)`;
+    const size = `clamp(0px, min(3.4px * (1 - max(0px, ${far}) / var(--resol-len)), 10 * var(--resol-len) - 1px), 2.9px)`;
     const color = `color-mix(in srgb, var(--resol-ink-${(isStart ? 30 - index : index) % INKS}) 72%, var(--resol-off))`;
     const spot = `calc(${at} - var(--resol-start))`;
     return `radial-gradient(circle, ${color} calc(${size} - .6px), #0000 ${size}) ${isY ? `0 ${spot}` : `${spot} 0`} / ${CELL}px ${CELL}px ${isY ? "repeat-x" : "repeat-y"}`;
   };
   const rows = (piece: Piece) => Array.from({ length: ROWS }, (_, index) => row(piece === "start" ? index + 1 : index, piece)).join(", ");
   const least = isY ? "min-height" : "min-width";
-  const views = [[TRACE.boxes(), `calc(1px * max(120, (var(--resol-view) - var(--resol-px)) * ${FAR}))`], [TRACE.body, isY ? "100vh" : "100vw"]] as const;
+  const views = [[TRACE.boxes(), `calc(1px * max(1, (var(--resol-view) - var(--resol-px)) * ${FAR}))`], [TRACE.body, isY ? "100vh" : "100vw"]] as const;
   return views.map(([box, view]) => `
     ${box}::-webkit-scrollbar-track-piece:${way} { ${take} --resol-window: ${view}; --resol-more: calc(1px * (var(--resol-px) + 1 - var(--resol-rest)) * ${FAR});
       --resol-bar: max(var(--resol-window) * (var(--resol-window) / max(1px, var(--resol-window) + var(--resol-more))), clamp(24px, var(--resol-window) * .6, 72px)); --resol-way: calc(var(--resol-window) - var(--resol-bar)); --resol-gone: calc(var(--resol-way) * (var(--resol-scroll) - var(--resol-trail))); }

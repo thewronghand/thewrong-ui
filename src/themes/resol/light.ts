@@ -12,11 +12,11 @@ interface Tone { solid: string; /** 채움과 꼬리의 점 */ inks: [string, st
 const TONES: Record<Mode, Tone> = {
   dark: {
     solid: "#f1f1ef", inks: ["#ff5f52", "#3fcf7f", "#5b93ff"], soft: ["#ff8a80", "#8be3ae", "#93b6ff"], faint: ["#4f3e3d", "#3b4c42", "#3d465a"],
-    more: { on: "#1b1b1d", line: "#ffffff", quiet: "#424246", track: "#424246", well: "#19191b", off: "#4c4c50", "hue-mode": "multiply", warm: "#55262a", "warm-text": "#ffbdb8" },
+    more: { on: "#1b1b1d", line: "#ffffff", quiet: "#424246", track: "#424246", well: "#19191b", locked: "#242427", off: "#4c4c50", "hue-mode": "multiply", warm: "#55262a", "warm-text": "#ffbdb8" },
   },
   light: {
     solid: "#1d1d1f", inks: ["#00a3d4", "#d8327f", "#f0b400"], soft: ["#0089b3", "#b81f66", "#b98a00"], faint: ["#b9d3dc", "#e2bfce", "#e0d4b0"],
-    more: { on: "#ffffff", line: "#1d1d1f", quiet: "#d0d0d3", track: "#d0d0d3", well: "#ffffff", off: "#bababd", "hue-mode": "screen", warm: "#f2cfcf", "warm-text": "#8a1a20" },
+    more: { on: "#ffffff", line: "#1d1d1f", quiet: "#d0d0d3", track: "#d0d0d3", well: "#ffffff", locked: "#ebebed", off: "#bababd", "hue-mode": "screen", warm: "#f2cfcf", "warm-text": "#8a1a20" },
   },
 };
 /** 진행률에서 굵은 점부터 잔 점까지의 줄 수. */

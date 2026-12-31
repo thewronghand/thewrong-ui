@@ -207,7 +207,8 @@ describe.each(["dither", "riso", "synth", "resol"])("%s", (theme) => {
       const { traceEvents } = JSON.parse((await fixture.browser.stopTracing()).toString());
       const counts = traceEvents.filter(({ name }) => name === "UpdateLayoutTree").map(({ args }) => args.elementCount ?? 0);
       expect(counts.length).toBeGreaterThan(0);
-      expect(Math.max(...counts)).toBeLessThan(50);
+      // 라이브러리의 `[&:has(button)>svg]:hidden`이 화면의 아이콘을 모두 다시 본다. 더한 줄 1000개까지 번지지 않는지만 잰다.
+      expect(Math.max(...counts)).toBeLessThan(100);
     }));
   });
 

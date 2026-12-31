@@ -5,6 +5,8 @@ import { alsoWatch } from "./scroll";
 
 /** 연 쪽에서 펼쳐진다. 나는 틀 대신 제 테두리가 틀이다. */
 const FLOATS = ui("menu", "select-panel", "popover", "suggestion-panel", "picker-panel", "search-box-panel");
+/** 이 둘은 안쪽의 것이 스크롤한다. 나머지는 스스로 스크롤해 바깥에서 잰다. */
+const HOLDERS = ui("select-panel", "popover");
 /** 가운데에서 펼쳐진다. */
 const BIG = ui("modal", "toast");
 const TOAST = ".ui-toast";
@@ -12,9 +14,11 @@ const PALETTE = ui("command-palette", "action-toast");
 /** 가장자리에서 들어온다. 옮기는 일은 컴포넌트가 하고 해상도만 바꾼다. */
 const SHEETS = ui("drawer", "bottom-sheet");
 const OPEN = "cubic-bezier(.2,.7,.3,1)", SHUT = "cubic-bezier(.5,0,.8,.5)";
-/** 한 창이 여닫히는 동안 창, 안쪽, 색에 함께 거는 것. 안쪽의 스크롤 영역은 제 자리를 재는 애니메이션까지 이어 적는다. */
-const content = (where: string, animation: string) => `${where}:theme > :not(.ui-scrollbar) { animation: ${animation}; }
-${where}:theme > .ui-scrollbar { ${alsoWatch(animation)} }`;
+const UNROLL = [`resol-unroll ${t(140)} ${OPEN}`, `resol-near ${t(180)} step-end`];
+const ROLL = [`resol-roll ${t(120)} ${SHUT} forwards`, `resol-coarse ${t(120)} step-end forwards`];
+/** 한 창이 여닫히는 동안 창, 안쪽, 색에 함께 거는 것. 스크롤하는 것을 품은 칸은 그 자리를 재는 애니메이션까지 이어 적는다. */
+const content = (where: string, animation: string) => `${where}:theme > * { animation: ${animation}; }
+${where}:theme > :not(.ui-scrollbar):has(> .ui-scrollbar) { ${alsoWatch(animation)} }`;
 const leaves = (where: string, ms: number) => `${content(`${where}[data-closing]`, `resol-coarse-soft ${t(ms)} step-end forwards`)}
 ${where}[data-closing]:theme::after { animation: resol-coarse-tint ${t(ms)} step-end forwards; }`;
 
@@ -22,11 +26,13 @@ export const FLOAT = `
 :is(${FLOATS}, ${BIG}, ${PALETTE}, ${SHEETS}):theme::after { ${TINT} }
 :is(${FLOATS}, ${BIG}, ${PALETTE}):theme { isolation: isolate; }
 
-${FLOATS}:theme { border: 1.5px solid var(--resol-line); --resol-cut: inset(0 0 82% 0); ${alsoWatch(`resol-unroll ${t(140)} ${OPEN}`, `resol-near ${t(180)} step-end`)} }
+${FLOATS}:theme { border: 1.5px solid var(--resol-line); --resol-cut: inset(0 0 82% 0); animation: ${UNROLL.join(", ")}; }
+${HOLDERS}:theme { ${alsoWatch(...UNROLL)} }
 ${FLOATS}[data-side="top"]:theme { --resol-cut: inset(82% 0 0 0); }
 ${FLOATS}[data-side="left"]:theme { --resol-cut: inset(0 0 0 82%); }
 ${FLOATS}[data-side="right"]:theme { --resol-cut: inset(0 82% 0 0); }
-${FLOATS}[data-closing]:theme { ${alsoWatch(`resol-roll ${t(120)} ${SHUT} forwards`, `resol-coarse ${t(120)} step-end forwards`)} }
+${FLOATS}[data-closing]:theme { animation: ${ROLL.join(", ")}; }
+${HOLDERS}[data-closing]:theme { ${alsoWatch(...ROLL)} }
 ${content(FLOATS, `resol-near-soft ${t(180)} step-end`)}
 ${FLOATS}:theme::after { animation: resol-near-tint ${t(180)} step-end; }
 ${leaves(FLOATS, 120)}

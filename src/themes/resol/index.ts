@@ -12,7 +12,7 @@ import { PRESS } from "./press";
 import { SCROLL_KEYFRAMES, SCROLL_MOTION, SCROLL_PROPERTIES } from "./scroll";
 import { SHOW, SHOW_KEYFRAMES } from "./show";
 import { STYLES } from "./styles";
-import { WAIT, WAIT_KEYFRAMES } from "./wait";
+import { COVER_PROPERTIES, WAIT, WAIT_KEYFRAMES } from "./wait";
 
 const FLAT = "0 0 #0000";
 
@@ -32,8 +32,9 @@ export const resol = defineTheme({
     "--color-bg-subtle": ["#dadadc", "#39393c"],
     "--color-bg-muted": ["#dadadc", "#3b3b3f"],
     "--color-bg-faint": ["#efeff0", "#323235"],
-    "--color-bg-disabled": ["#dadadc", "#333336"],
+    "--color-bg-disabled": ["#dadadc", "#39393c"],
     "--color-bg-overlay": ["#17171966", "#0c0c0eb3"],
+    "--color-neutral-subtle": ["#dadadc", "#39393c"],
     "--color-fg-default": ["#1d1d1f", "#f4f4f4"],
     "--color-fg-muted": ["#4c4c50", "#bababe"],
     "--color-fg-subtle": ["#58585c", "#a6a6aa"],
@@ -53,7 +54,7 @@ export const resol = defineTheme({
     "--color-fg-tooltip": ["#ffffff", "#1b1b1d"],
     "--color-bg-table-header": ["#e2e2e4", "#39393c"],
     "--color-bg-table-row-even": ["#f8f8f8", "#2d2d30"],
-    "--color-bg-table-row-odd": ["#f1f1f2", "#29292b"],
+    "--color-bg-table-row-odd": ["#f1f1f2", "#27272a"],
     "--color-bg-table-row-plain": ["#f8f8f8", "#2d2d30"],
     "--color-bg-table-row-hover": ["#e6e6e8", "#38383b"],
     "--color-bg-table-row-selected": ["#d6d6d9", "#434347"],
@@ -62,11 +63,11 @@ export const resol = defineTheme({
     "--color-border-table-header": ["#c3c3c6", "#49494c"],
     "--color-border-table-row-dashed": ["#c3c3c6", "#49494c"],
     "--color-chart-1": ["#1d1d1f", "#f1f1ef"],
-    "--color-chart-2": ["#007a9c", "#5b93ff"],
+    "--color-chart-2": ["#007eb0", "#5b93ff"],
     "--color-chart-3": ["#d8327f", "#ff6f63"],
-    "--color-chart-4": ["#a07400", "#3fcf7f"],
-    "--color-chart-5": ["#5a5ad0", "#f0c24a"],
-    "--color-chart-6": ["#3d7a4a", "#d58be0"],
+    "--color-chart-4": ["#8a6400", "#f0c24a"],
+    "--color-chart-5": ["#5a5ad0", "#c070d8"],
+    "--color-chart-6": ["#38804b", "#3fcf7f"],
     "--radius-circle": "0px",
     "--radius-chip": "0px",
     "--radius-level-meter": "0px",
@@ -79,6 +80,7 @@ export const resol = defineTheme({
     "--slider-thumb-width": "14px",
     "--slider-thumb-height": "24px",
     "--slider-thumb-radius": "0",
+    "--slider-mark-height": "20px",
     "--slider-track-rest": ["#d0d0d3", "#424246"],
     "--scrollbar-size": "10px",
     "--scrollbar-radius": "0",
@@ -88,6 +90,7 @@ export const resol = defineTheme({
   components: STYLES,
   // 하나라도 모르는 브라우저와 고대비에는 위의 색과 모양만 쓴다.
   css: `${PROPERTIES}
+${COVER_PROPERTIES}
 ${SCROLL_PROPERTIES}
 @supports (translate: 0) and (mask: none) and (color: color-mix(in srgb, red, red)) {
 @media (forced-colors: none) {

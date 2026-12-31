@@ -4,8 +4,16 @@ import { holes, pick, t, ui } from "./grain";
 
 const SPINNER = ui("spinner");
 const COVER = '[data-ui="loading-overlay"]';
-/** 덮개가 덮는 내용. LoadingOverlay의 것과 대화상자의 본문이다. */
-const covered = (state = "") => `:is(.contents:has(+ [role="status"] > ${COVER}${state}) > *, [data-ui$="-body"]:has(+ [role="status"] > ${COVER}${state})):theme`;
+/** 덮개가 덮는 것. LoadingOverlay에서는 상자가 없는 `.contents`의 자식이고, 대화상자에서는 본문이다. */
+const covering = (state = "") => `:has(+ [role="status"] > ${COVER}${state})`;
+/**
+ * 덮인 내용에 거는 것. `.contents:has(…) > *`로 적으면 Chromium이 요소를 하나 넣을 때마다 화면 전체를 다시 계산하므로, 부모에 변수로 적고 자식이 그 변수만 읽는다.
+ */
+const cover = (state: string, rules: Record<string, string>) => `.contents${covering(state)}:theme { ${Object.entries(rules).map(([name, value]) => `--resol-cover-${name}: ${value};`).join(" ")} }
+[data-ui$="-body"]${covering(state)}:theme { ${Object.entries(rules).map(([name, value]) => `${name}: ${value};`).join(" ")} }`;
+const COVERED = ["filter", "mask", "animation"];
+export const COVER_PROPERTIES = COVERED.map((name) => `@property --resol-cover-${name} { syntax: "*"; inherits: false; }`).join("\n");
+const valueOf = (rule: string) => rule.replace(/^[a-z]+: |;$/g, "");
 const DOT = ".ui-typing-dot";
 const one = (cell: number) => `${pick(cell)} ${holes(cell)}`;
 
@@ -18,8 +26,10 @@ ${SPINNER}:theme > * { display: none; }
 /* 막을 깔지 않고 뒤의 내용을 점으로 뭉갠다. 움직임을 줄이면 뭉갠 채 멈춰 있다. */
 ${COVER}:theme { background: none; backdrop-filter: none; }
 ${ui("loading-overlay-indicator")}:theme { padding: 14px 20px; background: var(--color-bg-surface); }
-${covered()} { ${one(11)} animation: resol-wait ${t(1500)} step-end infinite alternate; }
-${covered("[data-closing]")} { filter: none; mask: none; animation: resol-turn ${t(260)} step-end; }
+${cover("", { filter: valueOf(pick(11)), mask: valueOf(holes(11)), animation: `resol-wait ${t(1500)} step-end infinite alternate` })}
+${cover("[data-closing]", { filter: "none", mask: "none", animation: `resol-turn ${t(260)} step-end` })}
+/* 앱의 요소에 거는 것이라 가장 낮은 레이어에 둔다. */
+@layer theme { :theme:where(.contents > *) { ${COVERED.map((name) => `--resol-cover-${name}: inherit; ${name}: var(--resol-cover-${name}, none);`).join(" ")} } }
 
 ${ui("skeleton")}:theme { opacity: 1; background: var(--resol-bone); animation: none; }
 

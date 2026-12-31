@@ -4,7 +4,7 @@ import { BARS, OFF } from "./light";
 /** 쓰는 칸과 값을 끄는 막대. 바뀐 만큼 먼저 점으로 차고 뒤따라 한 면이 된다. */
 
 /** 이름표가 테두리에 끼는 칸은 테두리를 안쪽의 fieldset이 그린다. */
-const FIELD = `:is(${ui("input", "select")}:not([data-variant="line"], [data-variant="hero"]), ${ui("textarea", "autocomplete", "tag-input", "date-input", "number-input", "search-box-field", "chat-composer")}):not([data-floating-label])`;
+const FIELD = `:is(${ui("input", "select")}:not([data-variant="line"], [data-variant="hero"]), ${ui("textarea", "autocomplete", "tag-input", "date-input", "number-input", "time-input", "search-box-field", "chat-composer")}):not([data-floating-label])`;
 const FLOATING = "[data-ui][data-floating-label]";
 const WRITING = ":is(:focus-within, :focus, [data-open])";
 const NUMBER = ui("number-input");
@@ -34,11 +34,12 @@ const RATING = ui("rating"), STAR = ui("rating-star-fill");
 export const FIELDS = `
 /* 바탕을 직접 적으면 읽기 전용의 표시를 덮으므로 바탕의 토큰을 바꾼다. */
 ${FIELD}:theme { --color-bg-surface: var(--resol-well); border: 1.5px solid var(--color-border-subtle); box-shadow: none; caret-color: var(--resol-line); }
+${ui("input", "textarea", "autocomplete", "tag-input", "date-input", "number-input", "time-input")}:not([data-disabled]):has(:where(input, textarea)[readonly]):theme { background: var(--resol-locked); }
 ${ui("select")}:not([data-disabled]):theme { background: var(--resol-well); }
 ${FIELD}[data-invalid]:theme { border-color: var(--color-border-danger); }
 ${FIELD}${WRITING}:not([data-disabled]):theme { border-color: var(--resol-line); }
 ${FIELD}[data-invalid]${WRITING}:theme { border-color: var(--color-focus-danger); outline: 1.5px solid var(--color-focus-danger) !important; outline-offset: 0; }
-${FLOATING}${WRITING}:not([data-invalid]):theme > fieldset { border-color: var(--resol-line); }
+${FLOATING}${WRITING}:not([data-invalid]):theme > fieldset { border-color: var(--resol-line); border-width: 2px; }
 ${ui("number-input", "date-input", "tag-input", "autocomplete")} ${FIELD}:theme { border: 0; }
 
 /* ── 숫자 ── 더하거나 빼면 굵은 점에서 또렷해진다. */

@@ -21,13 +21,15 @@ const SIDES = ["left", "top", "width", "height"];
 const FLIGHT = `${t(210)} cubic-bezier(.3,.8,.3,1)`;
 const SHOWN = `opacity: 1; ${around("var(--resol-gap)")} transition: ${SIDES.map((side) => `${side} ${FLIGHT}`).join(", ")}, opacity ${t(60)};`;
 
-/** 초점은 숨은 input에 가므로 눈에 보이는 짝에 씌운다. */
+const CARD_FOCUS = `${ui("card")}[data-interactive]:has(${ui("card-title")} :focus-visible)`;
+/** 초점은 숨은 input에 가므로 눈에 보이는 짝에 씌운다. 이름표가 테두리에 끼는 칸은 틀이 이름표를 가르므로 제 테두리로만 알린다. */
 const FOCUSED = [
   `${ui("button", "icon-button", "toggle-button", "tabs-tab", "picker-navigation", "picker-day", "picker-month", "drawer-close", "bottom-sheet-close", "modal-close", "accordion-trigger", "side-nav-item", "speed-dial-trigger")}:focus-visible`,
-  `${ui("input", "textarea", "select", "number-input", "date-input")}:is(:focus, :focus-within)`,
+  `${ui("input", "textarea", "select", "number-input", "time-input")}:not([data-floating-label]):is(:focus, :focus-within)`,
+  `${ui("date-input")}:not(:has(> [data-ui="date-input-label"])):focus-within`,
   `input:focus-visible + ${ui("segmented-control-option", "checkbox", "checkbox-group-box", "table-checkbox", "switch")}`,
   `input:focus-visible + ${ui("radio")} ${ui("radio-indicator")}`,
-  `${ui("card")}[data-interactive]:has(${ui("card-title")} :focus-visible)`,
+  CARD_FOCUS,
 ];
 /**
  * 한 덩어리로 적는다. `:has()`에 넣는 목록은 하나마다 페이지 전체를 훑고, 안에 `:not()`이나 `*`가 있으면 상관없는 요소가 바뀔 때마다 다시 훑는다.
@@ -40,7 +42,12 @@ const WHOLE = ":where(body:theme *)";
 const TOASTER = ".ui-toaster:theme > div";
 
 export const FRAMES = `
-@media (hover: hover) { ${HOT}:theme { outline: 1.5px solid var(--resol-line); outline-offset: 3px; } }
+/* 카드는 넘친 것을 자르므로 안쪽의 제목이 그리는 링이 보이지 않는다. */
+${CARD_FOCUS}:theme { outline: 2px solid var(--resol-line); outline-offset: 3px; }
+@media (hover: hover) {
+  ${HOT}:theme { outline: 1.5px solid var(--resol-line); outline-offset: 3px; }
+  ${HOT}:active:theme { outline-offset: 0; }
+}
 @supports (anchor-name: --a) and (transition-behavior: allow-discrete) and (place-self: center) {
   ${FOCUSED.map((one) => `${one}${WHOLE}:theme`).join(", ")} { anchor-name: --resol-focus; --tw-ring-shadow: 0 0 #0000 !important; --tw-ring-offset-shadow: 0 0 #0000 !important; outline-color: #0000 !important; }
   /*

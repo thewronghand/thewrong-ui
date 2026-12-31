@@ -83,9 +83,9 @@ export function scrollTrace(theme: string, { axes, mostChildren, lag, hasLength 
   /** 안쪽 `.ui-scrollbar`가 스크롤한 자리를 잰다. 여는 움직임이 있는 창은 그 움직임을 넘겨 함께 적는다. */
   const alsoWatch = (...animations: string[]) => watch(NEAR, animations);
 
-  /** 창의 길이는 첫 자식이 보이기 시작하는 자리에서 구한다. */
+  /** 창의 길이는 첫 자식이 보이기 시작하는 자리에서 구한다. 자식을 고르면서 부모에 `:has()`를 붙이면 요소를 하나 넣을 때마다 화면 전체를 다시 계산하므로 자식이 많은 상자도 빼지 않는다. */
   const views = [["first", "*"], ["next", `${BOXES} ~ *`], ["inner", `${BOXES} > *`]] as const;
-  const viewed = hasLength ? views.map(([place, where]) => `\n    ${boxes(where)} > :first-child { view-timeline: ${each((axis) => `--${theme}-${place}-${axis}-view ${axis}`).join(", ")}; }`).join("") : "";
+  const viewed = hasLength ? views.map(([place, where]) => `\n    ${within(`${BOXES}:is(${where})`)} > :first-child { view-timeline: ${each((axis) => `--${theme}-${place}-${axis}-view ${axis}`).join(", ")}; }`).join("") : "";
 
   return {
     alsoWatch,

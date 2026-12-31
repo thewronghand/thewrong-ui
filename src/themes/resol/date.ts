@@ -9,7 +9,7 @@ export const DATE = `
 ${MARKER}:theme { --resol-tall: 36px; isolation: isolate; }
 ${MARKER}[data-selected]:theme { background: none; }
 ${MARKER}[data-selected]:theme::before { content: ""; position: absolute; z-index: -1; inset: 0; ${FILLED} animation: resol-fill ${t(300)} step-end; }
-${BAND}:theme { background: var(--resol-quiet); animation: resol-band ${t(200)} step-end; }
+${BAND}:theme { background: var(--color-bg-muted); animation: resol-band ${t(200)} step-end; }
 ${ui("picker-grid")}[data-turn]:theme { animation: resol-turn ${t(220)} step-end; }
 /* 오늘과 이번 달은 밑줄이다. */
 ${ui("picker-month-marker")}[data-current]:not([data-selected]):theme { background: linear-gradient(var(--resol-line) 0 0) 50% calc(100% - 5px) / 24px 2px no-repeat; }

@@ -38,6 +38,7 @@ input:enabled:is(:hover, :checked) + ${RADIO}:theme { border-color: transparent;
 ${RING}:theme { position: relative; border: 1.5px solid var(--color-border-default); border-radius: 50%; background: none; }
 ${ui("radio-dot")}:theme { display: none; }
 ${RING}:theme::before { content: ""; position: absolute; inset: 0; margin: auto; width: 12px; height: 12px; opacity: 0; --resol-tall: 12px; background: var(--resol-solid); mask: radial-gradient(circle closest-side, #000 88%, #0000 96%); }
+@media (hover: hover) { input:enabled:hover + ${RADIO} ${RING}:theme, input:enabled + ${RADIO}:hover ${RING}:theme { border-color: var(--resol-line); } }
 input:checked + ${RADIO} ${RING}:theme { border-color: var(--resol-line); }
 input:checked + ${RADIO} ${RING}:theme::before { opacity: 1; animation: resol-seed ${t(420)} step-end; }
 input:disabled + ${RADIO}:theme { border-color: transparent; background: none; }
