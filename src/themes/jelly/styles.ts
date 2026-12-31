@@ -208,7 +208,7 @@ export const STYLES: ThemeInput["components"] = {
   },
   // 옅은 카드 안에서도 갈리게 카드보다 짙다.
   "code-block": { base: { borderColor: "transparent", "--color-bg-faint": ["#e2d9db", "#292325"], "--color-bg-subtle": ["#d6cbce", "#3d3437"], "--color-border-subtle": tint(FG, 10), "--color-fg-subtle": tint(FG, 78) } },
-  // 카드 위의 표가 너무 어두워지지 않는 만큼만 진하게 한다.
+  // 다크에서는 기본의 줄무늬와 갈릴 만큼 더 밝힌다.
   table: { "variant:striped": { "--color-bg-table-row-odd": ["#f5f1f1", "#332c2f"] } },
   "table-header-cell": { base: { borderRightWidth: "0" } },
   "table-cell": { base: { borderRightWidth: "0" } },
