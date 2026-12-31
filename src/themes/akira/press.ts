@@ -78,6 +78,7 @@ ${ICON}[data-variant="tertiary"]${ON}:theme { background: repeating-linear-gradi
 ${ICON}[data-variant="danger"]${ON}:theme { background: ${stripes(2, INK, "transparent")} ${BELOW} / 18px 4px no-repeat; }
 :is(${CLEAR}, ${BUTTONS}[data-appearance="link"])${ON}:is(:hover, :active):theme { background: ${INK}; color: ${GROUND}; text-decoration: none; }
 ${CLEAR}${ON}:active:theme { translate: 0 1px; }
+${BUTTONS}[data-appearance="link"]${ON}:active:theme { box-shadow: 0 0 0 3px ${INK}; }
 ${CRUMB}:theme { text-decoration: underline 1px; text-underline-offset: 4px; }
 @media (hover: hover) {
   ${CRUMB}:hover:theme { background: ${INK}; color: ${GROUND}; }
