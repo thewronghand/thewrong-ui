@@ -34,10 +34,12 @@ export function useClickGuard({ disabled, loading, throttleMs }: ClickGuardOptio
   const isBlocked = disabled || isPending;
 
   const guardClick =
-    <E extends HTMLElement>(onClick: ((event: MouseEvent<E>) => void) | undefined, onBlocked: (event: MouseEvent<E>) => void) =>
+    <E extends HTMLElement>(onClick: ((event: MouseEvent<E>) => void) | undefined) =>
     (event: MouseEvent<E>) => {
       if (isBlocked) {
-        onBlocked(event);
+        // 네이티브 disabled 버튼처럼 링크 이동과 폼 제출도, 부모의 onClick도 일어나지 않게 한다.
+        event.preventDefault();
+        event.stopPropagation();
         return;
       }
       startThrottle();

@@ -49,7 +49,7 @@ function AnchorElement({ look, elementRef, linkProps }: AnchorElementProps) {
       aria-busy={loading ? true : linkProps["aria-busy"]}
       // 로딩 중에는 포커스를 유지해야 하므로 비활성일 때만 탭 순서에서 뺀다.
       tabIndex={disabled ? -1 : linkProps.tabIndex}
-      onClick={guard.guardClick(linkProps.onClick, (event) => event.preventDefault())}
+      onClick={guard.guardClick(linkProps.onClick)}
     >
       {look.content}
     </a>
@@ -74,11 +74,7 @@ function ButtonElement({ look, elementRef, buttonProps: { type = "button", ...bu
       disabled={look.disabled}
       aria-disabled={guard.isPending ? true : buttonProps["aria-disabled"]}
       aria-busy={loading ? true : buttonProps["aria-busy"]}
-      onClick={guard.guardClick(buttonProps.onClick, (event) => {
-        // 네이티브 disabled 버튼처럼 폼 제출과 부모의 onClick도 일어나지 않게 한다.
-        event.preventDefault();
-        event.stopPropagation();
-      })}
+      onClick={guard.guardClick(buttonProps.onClick)}
     >
       {look.content}
     </button>

@@ -69,7 +69,9 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
       aria-busy={loading || undefined}
       onClick={(event) => {
         if (loading) {
+          // Button처럼 폼 제출도, 부모의 onClick도 일어나지 않게 한다.
           event.preventDefault();
+          event.stopPropagation();
           return;
         }
         onClick?.(event);

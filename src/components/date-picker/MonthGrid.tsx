@@ -34,6 +34,7 @@ export function MonthGrid({ yearCount = 1, from, to = null, min, max, onSelect, 
     return Math.max(Math.min(focused.year, last), min?.year ?? -Infinity);
   });
   const [turn, setTurn] = useState<Turn>();
+  const [isPicked, setIsPicked] = useState(false);
   const { gridProps, focusCell } = useCellFocus();
 
   useLayoutEffect(() => {
@@ -45,6 +46,7 @@ export function MonthGrid({ yearCount = 1, from, to = null, min, max, onSelect, 
     if (next === firstYear) return;
     setFirstYear(next);
     setTurn(next > firstYear ? "next" : "previous");
+    setIsPicked(false);
   };
   const focusMonth = (next: MonthValue) => {
     setFocused(next);
@@ -82,7 +84,7 @@ export function MonthGrid({ yearCount = 1, from, to = null, min, max, onSelect, 
             canNext={!max || firstYear + yearCount - 1 < max.year}
           />
           {/* 해가 바뀌면 새 칸이다. 같은 칸을 돌려쓰면 다른 해의 달로 넘어갈 때 고른 표시가 새로 고른 것처럼 움직이고, 테마가 줄에 적은 여는 움직임이 돌지 않는다. */}
-          <div key={year} {...slot("picker-grid")} data-turn={turn} role="grid" aria-label={messages.yearTitle(year)} className={cn("grid gap-2", onReturn && "min-h-[268px] content-around")} onKeyDown={handleKeyDown}>
+          <div key={year} {...slot("picker-grid", { picked: isPicked })} data-turn={turn} role="grid" aria-label={messages.yearTitle(year)} className={cn("grid gap-2", onReturn && "min-h-[268px] content-around")} onKeyDown={handleKeyDown}>
             {ROWS.map((months) => (
               <div key={months[0]} {...slot("picker-row")} role="row" className="grid grid-cols-4 gap-2">
                 {months.map((month) => {
@@ -93,7 +95,7 @@ export function MonthGrid({ yearCount = 1, from, to = null, min, max, onSelect, 
                   const isRange = Boolean(from && to);
                   const isBetween = Boolean(from && to && compareMonths(current, from) > 0 && compareMonths(current, to) < 0);
                   const ends = { start: isRange && isFrom, end: isRange && isTo };
-                  const band = from && to && (isBetween || isFrom !== isTo) ? bandOrder(compareMonths(current, from), compareMonths(to, from)) : null;
+                  const band = from && to && (isBetween || isFrom !== isTo) ? bandOrder(compareMonths(current, from), compareMonths(to, from), [compareMonths({ year: firstYear, month: 1 }, from), compareMonths({ year: firstYear + yearCount - 1, month: 12 }, from)]) : null;
                   const isCurrent = compareMonths(current, today) === 0;
                   const isDisabled = isMonthDisabled(current, limits);
                   const isTabStop = compareMonths(current, focused) === 0;
@@ -113,6 +115,7 @@ export function MonthGrid({ yearCount = 1, from, to = null, min, max, onSelect, 
                           event.currentTarget.focus({ preventScroll: true });
                           setFocused(current);
                           onSelect(current);
+                          setIsPicked(true);
                         }}
                         className={cn(
                           // 배경은 안쪽의 표시와 띠가 칠한다. 칸을 직접 꾸민 테마에서만 두 변수가 바뀌어 칸이 칠한다(`theme/build-css.ts`).

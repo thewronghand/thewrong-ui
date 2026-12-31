@@ -353,6 +353,9 @@ describe.each(MODES)("차트 (%s)", (mode) => {
         expect(await toBytes(page, await seriesOf(tooltip.locator('[data-ui="chart-swatch"]'))), `${name} ${index} 도움말`).toEqual(legend);
         const panel = await toBytes(page, [await read(tooltip, "background-color")]);
         for (const color of legend) expect(contrast(color, panel[0]), `${name} ${index} 도움말의 바탕`).toBeGreaterThan(2.4);
+        // 다음 차트로 곧바로 옮기면, 아직 닫히지 않은 이 도움말을 다음 것으로 읽는다.
+        await page.mouse.move(0, 0);
+        await tooltip.waitFor({ state: "detached" });
       }
     }
   }), 60000);

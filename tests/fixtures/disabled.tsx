@@ -75,12 +75,30 @@ function OutsideCounter() {
   return <div ref={inside} data-outside="">{count}</div>;
 }
 
+const BLOCKABLE: Record<string, ReactNode> = {
+  버튼: <Button>값</Button>,
+  링크: <Button as="a" href="#moved">값</Button>,
+  "아이콘 버튼": <IconButton {...label}>값</IconButton>,
+  "로딩 중인 버튼": <Button loading>값</Button>,
+  "로딩 중인 링크": <Button as="a" href="#moved" loading>값</Button>,
+  "로딩 중인 아이콘 버튼": <IconButton {...label} loading>값</IconButton>,
+  "비활성인 링크": <Button as="a" href="#moved" disabled>값</Button>,
+  "연타를 막는 링크": <Button as="a" href="#moved" clickThrottleMs={60000}>값</Button>,
+};
+
+/** 누를 수 있는 행 안에 버튼을 둔다. 행의 onClick이 불린 횟수를 센다. */
+function PressableRow({ name, children }: { name: string; children: ReactNode }) {
+  const [count, setCount] = useState(0);
+  return <div data-row={name} data-count={count} onClick={() => setCount((now) => now + 1)}>{children}</div>;
+}
+
 const IMAGE = { src: "data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=", alt: "그림" };
 
 /** 혼자 그려야 하는 것. `?only=`로 고른다. */
 const ALONE: Record<string, ReactNode> = {
   search: <SearchBox fields={[{ type: "text", key: "name", label: "이름" }]} values={{}} onSearch={nothing} isSubmitting />,
   lightbox: <Lightbox images={[IMAGE, IMAGE]} open onOpenChange={nothing} />,
+  rows: Object.entries(BLOCKABLE).map(([name, children]) => <PressableRow key={name} name={name}>{children}</PressableRow>),
   outside: <><OutsideCounter /><Button disabled>버튼</Button><IconButton aria-label="아이콘" disabled>값</IconButton><ToggleButton disabled>토글</ToggleButton><p data-plain="">글</p></>,
 };
 const only = new URLSearchParams(location.search).get("only");
