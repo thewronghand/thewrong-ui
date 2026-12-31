@@ -69,7 +69,7 @@ export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(
           "border-border-default outline-none hover:bg-bg-subtle focus-visible:ring-button focus-visible:ring-inset focus-visible:ring-focus-primary",
           "aria-pressed:border-primary-border aria-pressed:bg-primary-subtle aria-pressed:text-primary-fg",
           "disabled:cursor-not-allowed disabled:border-border-subtle disabled:bg-transparent disabled:text-fg-disabled",
-          "disabled:aria-pressed:border-border-default disabled:aria-pressed:bg-bg-disabled disabled:aria-pressed:text-fg-disabled",
+          "disabled:aria-pressed:border-border-subtle disabled:aria-pressed:bg-bg-disabled disabled:aria-pressed:text-fg-disabled",
           SIZE_CLASS[size],
           className,
         )}

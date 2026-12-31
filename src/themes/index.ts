@@ -321,6 +321,8 @@ export const terminal = defineTheme({
     slider: { base: { ...SLIDER, ":disabled": SLIDER_OFF } },
     "range-slider": { base: SLIDER, disabled: SLIDER_OFF },
     skeleton: { base: { borderRadius: "0", background: shade("var(--color-border-subtle)") } },
+    // 끈 것의 테두리가 진해 기본의 옅은 회색 바탕만으로는 켜졌는지 잘 보이지 않는다.
+    "toggle-button": { pressed: { ":disabled": { borderColor: "var(--color-fg-disabled)", backgroundColor: "var(--color-bg-muted)" } } },
     "loading-overlay": { base: { background: SHADED_COVER, backdropFilter: "none" } },
     "loading-overlay-indicator": {
       base: {
