@@ -11,7 +11,7 @@ const NO_LINE: StyleRule = { border: "1px solid transparent" };
 /** 움직임을 줄인 화면에서 떠오르는 대신 바뀌는 바탕(lift.ts). 글자가 읽히는 쪽으로 옮긴다. */
 const tones = (hover: string | Pair, active: string | Pair): StyleRule => ({ "--color-button-secondary-hover": hover, "--color-button-secondary-active": active });
 const PAPER_TONES = tones(mix(FG, 12, SURFACE), mix(FG, 24, SURFACE));
-const DANGER_TONES = tones(mix(FG, 9, SURFACE), mix(FG, 13, SURFACE));
+const DANGER_TONES = tones(mix(FG, 9, SURFACE), mix(FG, 12, SURFACE));
 const PINK_TONES = tones("var(--color-primary-hover)", "var(--color-primary-active)");
 const PILL = { borderRadius: "999px" };
 /** 고른 항목. 안에 담긴 글과 표시도 분홍 위에서 읽히게 한다. */
