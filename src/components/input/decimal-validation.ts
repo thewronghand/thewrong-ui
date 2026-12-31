@@ -75,6 +75,8 @@ function hasCandidateInRange(
   );
 }
 
+const negate = (bound: bigint | undefined) => (bound === undefined ? undefined : -bound);
+
 function hasReachableCompletion(
   value: string,
   decimalPlaces: number,
@@ -82,53 +84,27 @@ function hasReachableCompletion(
   max: number | undefined,
 ) {
   const { negative, integer, fraction } = decimalParts(value);
-  const fractionPart = value.includes(".") ? fraction : undefined;
-  const remaining = decimalPlaces - fraction.length;
-  const base = scaledInput(value, decimalPlaces);
-  const fractionLimit = powerOfTen(Math.max(0, remaining)) - 1n;
-  const fractionalRange = negative
-    ? { min: base - fractionLimit, max: base }
-    : { min: base, max: base + fractionLimit };
   const minBound = scaledBound(min, decimalPlaces, "min");
   const maxBound = scaledBound(max, decimalPlaces, "max");
-  if (hasCandidateInRange(fractionalRange, minBound, maxBound)) {
-    return true;
-  }
-  if (fractionPart !== undefined || integer === "0") return false;
+  // 음수는 범위를 뒤집어 크기만 견준다. 뒤에 숫자를 붙이면 크기는 늘 커진다.
+  const [nearest, farthest] = negative ? [negate(maxBound), negate(minBound)] : [minBound, maxBound];
+
+  const base = scaledInput(negative ? value.slice(1) : value, decimalPlaces);
+  const fractionLimit = powerOfTen(Math.max(0, decimalPlaces - fraction.length)) - 1n;
+  if (hasCandidateInRange({ min: base, max: base + fractionLimit }, nearest, farthest)) return true;
+  if (value.includes(".") || integer === "0") return false;
 
   // 정수 접두사는 뒤에 숫자를 붙여 만들 수 있는 구간만 검사한다.
   // 예를 들어 [50, 55]는 5로 시작할 수 있지만 6으로는 만들 수 없다.
-  if (
-    (!negative && maxBound === undefined) ||
-    (negative && minBound === undefined)
-  ) {
-    return true;
-  }
+  if (farthest === undefined) return true;
   const prefix = BigInt(integer);
   const scale = powerOfTen(decimalPlaces);
   for (let exponent = 1; exponent < 309; exponent += 1) {
     const power = powerOfTen(exponent);
-    const lowerMagnitude = prefix * power;
-    const upperMagnitude = (prefix + 1n) * power - 1n;
-    const range = negative
-      ? {
-          min: -(upperMagnitude * scale + (scale - 1n)),
-          max: -(lowerMagnitude * scale),
-        }
-      : {
-          min: lowerMagnitude * scale,
-          max: upperMagnitude * scale + (scale - 1n),
-        };
-    if (hasCandidateInRange(range, minBound, maxBound)) return true;
-    if (
-      (!negative &&
-        maxBound !== undefined &&
-        lowerMagnitude * scale > maxBound) ||
-      (negative &&
-        minBound !== undefined &&
-        -(lowerMagnitude * scale) < minBound)
-    )
-      return false;
+    const smallest = prefix * power * scale;
+    const largest = (prefix + 1n) * power * scale - 1n;
+    if (hasCandidateInRange({ min: smallest, max: largest }, nearest, farthest)) return true;
+    if (smallest > farthest) return false;
   }
   return false;
 }

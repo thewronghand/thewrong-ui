@@ -122,6 +122,11 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
         suggestions.resetActive();
       },
     });
+    // 제안이 없으면 평범한 입력칸이다.
+    const comboboxProps =
+      options.length > 0
+        ? ({ role: "combobox", "aria-autocomplete": "list", "aria-expanded": suggestions.isOpen, "aria-haspopup": "listbox" } as const)
+        : { role: undefined, "aria-autocomplete": undefined, "aria-expanded": undefined, "aria-haspopup": undefined };
     const mergedRef = useMergeRefs([ref, inputRef, suggestions.setInput]);
     const mergedBoxRef = useMergeRefs([boxRef, suggestions.setAnchor]);
 
@@ -173,10 +178,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
           ref={mergedRef}
           {...controlProps}
           type="text"
-          role={options.length > 0 ? "combobox" : undefined}
-          aria-autocomplete={options.length > 0 ? "list" : undefined}
-          aria-expanded={options.length > 0 ? suggestions.isOpen : undefined}
-          aria-haspopup={options.length > 0 ? "listbox" : undefined}
+          {...comboboxProps}
           disabled={disabled}
           readOnly={readOnly}
           placeholder={tags.length === 0 ? placeholder : undefined}

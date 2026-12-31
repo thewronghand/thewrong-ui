@@ -3,4 +3,4 @@ export {
   dismissActionToast,
   isActionToastActive,
 } from "./ActionToast";
-export type { ActionToastButton, ActionToastInput } from "./ActionToast";
+export type { ActionToastButton, ActionToastInput } from "./types";

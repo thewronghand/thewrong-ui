@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { PNG } from "pngjs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { engine, startFixtureBrowser } from "./fixture-browser.mjs";
@@ -168,16 +169,39 @@ describe("컴포넌트 예제의 접근성", () => {
   });
 });
 
+const FOCUS_TARGETS = "a[href], button, input, select, textarea, [tabindex]";
+
+/** 예제 하나만 남기고 숨긴다. 폭을 재서 그리는 컴포넌트(Pagination)는 다시 보일 때 새로 그리므로, 요소가 숨기기 전의 수(`count`)로 돌아오기를 기다린다. */
+async function showOnly(page, section, count) {
+  const id = await section.evaluate(async (element) => {
+    document.querySelector("[data-looking]")?.removeAttribute("data-looking");
+    element.setAttribute("data-looking", "");
+    await new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); });
+    return element.dataset.example;
+  });
+  await page.waitForFunction(([element, targets, total]) => element.querySelectorAll(targets).length === total, [section, FOCUS_TARGETS, count], { timeout: 10000 })
+    .catch((cause) => { throw new Error(`${id}: 요소의 수가 숨기기 전(${count}개)으로 돌아오지 않음`, { cause }); });
+}
+
+/** 두 사진이 눈으로 보기에 같은가. Chromium은 포커스 표시가 없어도 픽셀 몇 개의 색을 7단계까지 다르게 칠한다. 가장 옅은 포커스 표시는 46단계 다르다. */
+const looksSame = (before, after) => before.width === after.width && before.height === after.height && before.data.every((value, index) => Math.abs(value - after.data[index]) <= 16);
+
 /** 예제마다 키보드로 닿는 요소를 하나씩 포커스하고, 화면이 그대로인 것을 돌려준다. */
 async function findInvisibleFocus(page) {
   await page.keyboard.press("Shift");
   const invisible = [];
   let checked = 0;
-  for (const section of await page.locator("[data-example]").elementHandles()) {
-    const targets = await section.$$("a[href], button, input, select, textarea, [tabindex]");
-    if (targets.length === 0) continue;
+  const sections = await page.locator("[data-example]").elementHandles();
+  const counts = await Promise.all(sections.map(async (section) => (await section.$$(FOCUS_TARGETS)).length));
+  // WebKit에서는 Playwright가 한 장 찍을 때마다 화면 전체의 스타일을 다시 계산하게 한다. 예제를 모두 두면 한 장에 0.5초가 걸린다.
+  await page.addStyleTag({ content: "[data-example]:not([data-looking]) { display: none !important }" });
+  for (const [index, section] of sections.entries()) {
+    if (counts[index] === 0) continue;
+    await showOnly(page, section, counts[index]);
+    const targets = await section.$$(FOCUS_TARGETS);
     await page.evaluate(() => document.activeElement?.blur());
-    const before = await section.screenshot();
+    const shoot = async () => PNG.sync.read(await section.screenshot());
+    const before = await shoot();
     for (const target of targets) {
       const label = await target.evaluate((element) => {
         if (element.tabIndex < 0 || element.matches(":disabled, [type=hidden]") || element.getClientRects().length === 0) return null;
@@ -189,7 +213,7 @@ async function findInvisibleFocus(page) {
       });
       if (label === null) continue;
       checked += 1;
-      if ((await section.screenshot()).equals(before)) invisible.push(label);
+      if (looksSame(before, await shoot())) invisible.push(label);
     }
   }
   expect(checked).toBeGreaterThan(100);
@@ -197,13 +221,12 @@ async function findInvisibleFocus(page) {
 }
 
 describe("키보드 포커스", () => {
-  // 예제가 늘수록 오래 걸린다. WebKit은 CI에서 100초를 넘기도 한다.
   it.concurrent("모든 예제에서 보인다", async () => {
     const page = await openExamples();
     try {
       expect(await findInvisibleFocus(page)).toEqual([]);
     } finally { await page.close(); }
-  }, 240000);
+  }, 120000);
 
   it.concurrent.skipIf(engine === "webkit")("고대비 모드에서도 보인다", async () => {
     const page = await openExamples({ forcedColors: "active" });

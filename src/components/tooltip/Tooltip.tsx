@@ -244,7 +244,7 @@ export function Tooltip({
             })
           : {})}
         {...(isOff
-          ? { role: "group", tabIndex: 0, "aria-disabled": true, "aria-label": offName || undefined, "aria-describedby": descriptionId }
+          ? { role: "group", tabIndex: 0, "data-off-reason": "", "aria-disabled": true, "aria-label": offName || undefined, "aria-describedby": descriptionId }
           : {})}
         className={cn(
           "inline-flex",

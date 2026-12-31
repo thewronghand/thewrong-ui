@@ -12,6 +12,7 @@ import { useShownColumns } from "./hooks/useShownColumns";
 import { useStickyColumns } from "./hooks/useStickyColumns";
 import { useTableDragSelection } from "./hooks/useTableDragSelection";
 import { computeRowSpans } from "./row-span-utils";
+import { SELECTION_LANE, type DataLane, type SelectionLane, type TableLane } from "./table-lanes";
 import type { TableColumn, TableSize, TableVariant } from "./types";
 import {
   getColumnAlignClasses,
@@ -28,7 +29,6 @@ import {
   getTableVariantClasses,
 } from "./utils";
 
-const SELECTION_COLUMN_WIDTH = 48;
 const DEFAULT_COLUMN_WIDTH = 150;
 
 export interface MergedTableProps<T> extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
@@ -131,11 +131,6 @@ export const MergedTable = forwardRef<HTMLDivElement, MergedTableProps<unknown>>
   const visibleColumns = useShownColumns(columns);
   // 숨긴 컬럼이 있어도 같은 컬럼 뒤에 남도록 원래 순서로 센다.
   const selectionIndex = columns.slice(0, Math.max(0, selectionColumnAfter)).filter((column) => visibleColumns.includes(column)).length;
-  const columnsBefore = enableRowSelection ? visibleColumns.slice(0, selectionIndex) : [];
-  const columnsAfter = enableRowSelection ? visibleColumns.slice(selectionIndex) : visibleColumns;
-
-  // 선택 막대는 행의 왼쪽 끝에 그려져, 첫 컬럼을 합치면 묶음 전체를 고른 것처럼 보인다.
-  const isFirstColumnMerged = columnsBefore.concat(enableRowSelection ? [] : columnsAfter).slice(0, 1).some((column) => mergeColumns.includes(column.key));
 
   const hasRows = data.length > 0;
   const stickyStyle = useStickyColumns({
@@ -144,6 +139,20 @@ export const MergedTable = forwardRef<HTMLDivElement, MergedTableProps<unknown>>
     theadRef,
     enabled: hasRows && !loading,
   });
+
+  const dataLanes = visibleColumns.map((column): DataLane => ({
+    kind: "data",
+    key: `column:${column.key}`,
+    width: toCssWidth(column.width),
+    column,
+    sticky: stickyStyle(column.key),
+    visibility: column.hideOnMobile ? "hidden md:table-cell" : undefined,
+  }));
+  const lanes: TableLane[] = enableRowSelection
+    ? [...dataLanes.slice(0, selectionIndex), SELECTION_LANE, ...dataLanes.slice(selectionIndex)]
+    : dataLanes;
+  // 선택 막대는 행의 왼쪽 끝에 그려져, 첫 컬럼을 합치면 묶음 전체를 고른 것처럼 보인다.
+  const isFirstColumnMerged = lanes[0]?.kind === "data" && mergeColumns.includes(lanes[0].column.key);
 
   const isRowSelected = (row: unknown) =>
     enableRowSelection &&
@@ -175,36 +184,82 @@ export const MergedTable = forwardRef<HTMLDivElement, MergedTableProps<unknown>>
       </div>
     );
 
-  const renderHeaderCell = (column: TableColumn<unknown>) => {
-    const sticky = stickyStyle(column.key);
-    return (
-      <th
-        key={column.key}
-        {...slot("table-header-cell")}
-        scope="col"
-        data-sticky-key={sticky && column.key}
-        className={cn(
-          getTableHeaderCellClasses(),
-          getColumnAlignClasses("center"),
-          sticky && getStickyHeaderCellClasses(),
-          column.hideOnMobile && "hidden md:table-cell",
-        )}
-        style={sticky}
-      >
-        {column.header}
-      </th>
-    );
-  };
+  const renderSelectionHeaderCell = (lane: SelectionLane) => (
+    <th key={lane.key} {...slot("table-header-cell")} scope="col" className={cn(getTableHeaderCellClasses(), "px-0")}>
+      {enableSelectAll ? (
+        <div className="flex items-center justify-center">
+          <TableCheckbox
+            checked={isAllSelected}
+            indeterminate={!isAllSelected && data.some(isRowSelected)}
+            onCheckedChange={handleSelectAll}
+            ariaLabel={messages.selectAll}
+            focusOffsetClassName="ring-offset-bg-table-header"
+          />
+        </div>
+      ) : (
+        <span className="sr-only">{messages.select}</span>
+      )}
+    </th>
+  );
 
-  const renderCell = (column: TableColumn<unknown>, row: unknown, index: number) => {
+  const renderHeaderCell = ({ key, column, sticky, visibility }: DataLane) => (
+    <th
+      key={key}
+      {...slot("table-header-cell")}
+      scope="col"
+      data-sticky-key={sticky && column.key}
+      className={cn(
+        getTableHeaderCellClasses(),
+        getColumnAlignClasses("center"),
+        sticky && getStickyHeaderCellClasses(),
+        visibility,
+      )}
+      style={sticky}
+    >
+      {column.header}
+    </th>
+  );
+
+  const renderSelectionCell = (lane: SelectionLane, row: unknown, index: number, isSelected: boolean) => (
+    <td
+      key={lane.key}
+      {...slot("table-cell")}
+      className={cn(getTableCellClasses(), "relative select-none overflow-visible px-0 focus-within:z-10")}
+      onClick={(event) => event.stopPropagation()}
+      onMouseDown={
+        isDragSelectable
+          ? (event) => {
+              event.preventDefault();
+              dragSelection.onRowMouseDown(index);
+            }
+          : undefined
+      }
+      onMouseEnter={isDragSelectable ? () => dragSelection.onRowMouseEnter(index) : undefined}
+    >
+      <div className="flex items-center justify-center">
+        <TableCheckbox
+          checked={isSelected}
+          onCheckedChange={(checked) => onRowSelect?.(row, checked)}
+          pointerEventsNone={isDragSelectable}
+          ariaLabel={messages.selectRow}
+          focusOffsetClassName={
+            isSelected
+              ? "ring-offset-bg-table-row-selected group-hover/table-row:ring-offset-bg-table-row-selected-hover"
+              : "ring-offset-bg-table-row-even group-hover/table-row:ring-offset-bg-table-row-hover"
+          }
+        />
+      </div>
+    </td>
+  );
+
+  const renderCell = ({ key, column, sticky, visibility }: DataLane, row: unknown, index: number) => {
     const { rowSpan, groupStart } = rowSpans[index];
     const isMerged = mergeColumns.includes(column.key);
     // 합친 셀은 묶음의 첫 행만 그리고 나머지 행에서는 자리를 비운다.
     if (isMerged && rowSpan === 0) return null;
-    const sticky = stickyStyle(column.key);
     return (
       <td
-        key={column.key}
+        key={key}
         {...slot("table-cell")}
         rowSpan={isMerged ? rowSpan : undefined}
         onMouseEnter={isMerged ? () => setHoveredGroupStart(groupStart) : undefined}
@@ -215,7 +270,7 @@ export const MergedTable = forwardRef<HTMLDivElement, MergedTableProps<unknown>>
           sticky && getStickyCellClasses(),
           // 합친 셀은 첫 행에 속해 있어, 배경을 직접 정하지 않으면 첫 행의 강조와 선택 색을 따라간다.
           isMerged && (hoveredGroupStart === groupStart ? "bg-bg-table-row-hover" : "bg-bg-table-row-even"),
-          column.hideOnMobile && "hidden md:table-cell",
+          visibility,
         )}
         style={sticky}
       >
@@ -237,9 +292,7 @@ export const MergedTable = forwardRef<HTMLDivElement, MergedTableProps<unknown>>
             className={cn(getTableBaseClasses(), getTableVariantClasses(variant), getTableSizeClasses(size))}
           >
             <colgroup>
-              {columnsBefore.map((column) => <col key={column.key} style={{ width: toCssWidth(column.width) }} />)}
-              {enableRowSelection && <col style={{ width: SELECTION_COLUMN_WIDTH }} />}
-              {columnsAfter.map((column) => <col key={column.key} style={{ width: toCssWidth(column.width) }} />)}
+              {lanes.map((lane) => <col key={lane.key} style={{ width: lane.width }} />)}
             </colgroup>
             <thead
               {...slot("table-header")}
@@ -247,25 +300,7 @@ export const MergedTable = forwardRef<HTMLDivElement, MergedTableProps<unknown>>
               className={cn(getTableHeaderClasses(), stickyHeader && "sticky top-0 z-20")}
             >
               <tr>
-                {columnsBefore.map(renderHeaderCell)}
-                {enableRowSelection && (
-                  <th {...slot("table-header-cell")} scope="col" className={cn(getTableHeaderCellClasses(), "px-0")}>
-                    {enableSelectAll ? (
-                      <div className="flex items-center justify-center">
-                        <TableCheckbox
-                          checked={isAllSelected}
-                          indeterminate={!isAllSelected && data.some(isRowSelected)}
-                          onCheckedChange={handleSelectAll}
-                          ariaLabel={messages.selectAll}
-                          focusOffsetClassName="ring-offset-bg-table-header"
-                        />
-                      </div>
-                    ) : (
-                      <span className="sr-only">{messages.select}</span>
-                    )}
-                  </th>
-                )}
-                {columnsAfter.map(renderHeaderCell)}
+                {lanes.map((lane) => (lane.kind === "selection" ? renderSelectionHeaderCell(lane) : renderHeaderCell(lane)))}
               </tr>
             </thead>
             <tbody>
@@ -288,38 +323,7 @@ export const MergedTable = forwardRef<HTMLDivElement, MergedTableProps<unknown>>
                     onClick={() => onRowClick?.(row, index)}
                     style={rowHeight ? { height: rowHeight } : undefined}
                   >
-                    {columnsBefore.map((column) => renderCell(column, row, index))}
-                    {enableRowSelection && (
-                      <td
-                        {...slot("table-cell")}
-                        className={cn(getTableCellClasses(), "relative select-none overflow-visible px-0 focus-within:z-10")}
-                        onClick={(event) => event.stopPropagation()}
-                        onMouseDown={
-                          isDragSelectable
-                            ? (event) => {
-                                event.preventDefault();
-                                dragSelection.onRowMouseDown(index);
-                              }
-                            : undefined
-                        }
-                        onMouseEnter={isDragSelectable ? () => dragSelection.onRowMouseEnter(index) : undefined}
-                      >
-                        <div className="flex items-center justify-center">
-                          <TableCheckbox
-                            checked={isSelected}
-                            onCheckedChange={(checked) => onRowSelect?.(row, checked)}
-                            pointerEventsNone={isDragSelectable}
-                            ariaLabel={messages.selectRow}
-                            focusOffsetClassName={
-                              isSelected
-                                ? "ring-offset-bg-table-row-selected group-hover/table-row:ring-offset-bg-table-row-selected-hover"
-                                : "ring-offset-bg-table-row-even group-hover/table-row:ring-offset-bg-table-row-hover"
-                            }
-                          />
-                        </div>
-                      </td>
-                    )}
-                    {columnsAfter.map((column) => renderCell(column, row, index))}
+                    {lanes.map((lane) => (lane.kind === "selection" ? renderSelectionCell(lane, row, index, isSelected) : renderCell(lane, row, index)))}
                   </tr>
                 );
               })}
