@@ -23,9 +23,10 @@ import { useClickOutside, useMediaQuery, useIsMobile, MOBILE_MEDIA_QUERY } from 
 
 특정 요소 외부를 클릭했을 때 핸들러를 실행해요.
 모달, 드롭다운, 사이드바 등에서 사용할 수 있어요.
+마우스, 터치, 펜 모두 누르는 순간(`pointerdown`)에 한 번 실행하고, 비활성 버튼을 눌러도 실행해요.
 
 ```ts
-useClickOutside<T extends HTMLElement = HTMLElement>(ref: RefObject<T | null>, handler: (event: MouseEvent | TouchEvent) => void, enabled?: boolean): void
+useClickOutside<T extends HTMLElement = HTMLElement>(ref: RefObject<T | null>, handler: (event: PointerEvent) => void, enabled?: boolean): void
 ```
 
 ```tsx

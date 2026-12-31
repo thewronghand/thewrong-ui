@@ -9,12 +9,12 @@ let fixture;
 beforeAll(async () => { fixture = await startFixtureBrowser(); }, 60000);
 afterAll(() => fixture?.close());
 
-async function withPage(run) {
-  const page = await fixture.browser.newPage({ viewport: { width: 1140, height: 1400 }, reducedMotion: "reduce" });
+async function withPage(run, { only = "", ...options } = {}) {
+  const page = await fixture.browser.newPage({ viewport: { width: 1140, height: 1400 }, reducedMotion: "reduce", ...options });
   try {
     page.setDefaultTimeout(8000);
-    await page.goto(`${fixture.base}tests/fixtures/disabled.html`);
-    await page.waitForSelector("[data-ready]");
+    await page.goto(`${fixture.base}tests/fixtures/disabled.html?only=${only}`);
+    await page.waitForSelector("[data-ready]", { state: "attached" });
     await run(page);
   } finally { await page.close(); }
 }
@@ -35,6 +35,29 @@ it("비활성인 컴포넌트는 여백까지 금지 커서다", () => withPage(
   }));
   expect(wrong).toEqual([]);
 }), 30000);
+
+it.each(["search", "lightbox"])("좁은 화면의 %s에서 비활성인 버튼은 금지 커서다", (only) => withPage(async (page) => {
+  const button = page.locator("button:disabled");
+  expect(await button.count()).toBe(1);
+  expect(await button.evaluate((node) => getComputedStyle(node).cursor)).toBe("not-allowed");
+}, { only, viewport: { width: 390, height: 800 } }), 30000);
+
+it.each([["마우스", false], ["터치", true]])("useClickOutside는 비활성인 버튼도 글도 %s로 누르면 한 번 알린다", (_, hasTouch) => withPage(async (page) => {
+  const places = page.locator("button:disabled, [data-plain]");
+  expect(await places.count()).toBe(4);
+  for (let index = 0; index < 4; index += 1) {
+    const { x, y, width, height } = await places.nth(index).boundingBox();
+    await (hasTouch ? page.touchscreen.tap(x + width / 2, y + height / 2) : page.mouse.click(x + width / 2, y + height / 2));
+    await expect.poll(() => page.locator("[data-outside]").textContent()).toBe(String(index + 1));
+  }
+  // 늦게 오는 두 번째 알림까지 센다.
+  await page.waitForTimeout(400);
+  expect(await page.locator("[data-outside]").textContent()).toBe("4");
+  const { x, y } = await page.locator("[data-outside]").boundingBox();
+  await (hasTouch ? page.touchscreen.tap(x + 3, y + 3) : page.mouse.click(x + 3, y + 3));
+  await page.waitForTimeout(400);
+  expect(await page.locator("[data-outside]").textContent()).toBe("4");
+}, { only: "outside", hasTouch }), 30000);
 
 const isApart = (one, other) => one.some((value, channel) => Math.abs(value - other[channel]) >= 10);
 

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 
 import { Autocomplete } from "@/components/autocomplete";
@@ -9,15 +9,19 @@ import { DateInput } from "@/components/date-input";
 import { FileInput } from "@/components/file-input";
 import { IconButton } from "@/components/icon-button";
 import { Input } from "@/components/input";
+import { Lightbox } from "@/components/lightbox";
 import { List, ListItem } from "@/components/list";
 import { NumberInput } from "@/components/number-input";
+import { SearchBox } from "@/components/search-box";
 import { Select } from "@/components/select";
 import { SideNav } from "@/components/side-nav";
 import { TagInput } from "@/components/tag-input";
 import { Textarea } from "@/components/textarea";
 import { TimeInput } from "@/components/time-picker";
 import { ToggleButton } from "@/components/toggle-button";
+import { Toolbar } from "@/components/toolbar";
 import { TreeView } from "@/components/tree-view";
+import { useClickOutside } from "@/hooks/useClickOutside";
 import { buildThemeCss } from "@/theme";
 import * as themes from "@/themes";
 import "@/styles/index.css";
@@ -58,14 +62,33 @@ const OTHERS: Record<string, ReactNode> = {
   "채팅 입력": <ChatComposer {...label} onSend={nothing} disabled />,
   "파일 칸": <FileInput {...label} disabled />,
   목록: <List><ListItem onClick={nothing} disabled>값</ListItem></List>,
+  "툴바 메뉴 항목": <Toolbar.MenuItem disabled>값</Toolbar.MenuItem>,
   트리: <TreeView {...label} items={OPTIONS} />,
   "사이드 메뉴": <SideNav {...label} value="" sections={[{ items: OPTIONS }]} />,
 };
 
+/** 바깥을 누른 횟수를 센다. */
+function OutsideCounter() {
+  const inside = useRef<HTMLDivElement>(null);
+  const [count, setCount] = useState(0);
+  useClickOutside(inside, () => setCount((now) => now + 1));
+  return <div ref={inside} data-outside="">{count}</div>;
+}
+
+const IMAGE = { src: "data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=", alt: "그림" };
+
+/** 혼자 그려야 하는 것. `?only=`로 고른다. */
+const ALONE: Record<string, ReactNode> = {
+  search: <SearchBox fields={[{ type: "text", key: "name", label: "이름" }]} values={{}} onSearch={nothing} isSubmitting />,
+  lightbox: <Lightbox images={[IMAGE, IMAGE]} open onOpenChange={nothing} />,
+  outside: <><OutsideCounter /><Button disabled>버튼</Button><IconButton aria-label="아이콘" disabled>값</IconButton><ToggleButton disabled>토글</ToggleButton><p data-plain="">글</p></>,
+};
+const only = new URLSearchParams(location.search).get("only");
+
 const place = (kind: string, name: string, children: ReactNode) => <div key={name} data-place={name} data-kind={kind} style={{ padding: 12 }}>{children}</div>;
 
 createRoot(document.getElementById("root")!).render(
-  <div data-ready="" style={{ display: "grid", gridTemplateColumns: "repeat(5, 220px)" }}>
+  only ? <div data-ready="">{ALONE[only]}</div> : <div data-ready="" style={{ display: "grid", gridTemplateColumns: "repeat(5, 220px)" }}>
     {Object.entries(PRESSABLE).map(([name, children]) => place("pressable", name, children))}
     {place("", "켠 토글", <ToggleButton pressed>값</ToggleButton>)}
     {Object.entries(OTHERS).map(([name, children]) => place("other", name, children))}
