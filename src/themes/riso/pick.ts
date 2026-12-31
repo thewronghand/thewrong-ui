@@ -57,7 +57,7 @@ ${PICK}:theme::before { ${PLATE} inset: -1.5px; --riso-left: 0; ${MEETING} trans
 ${["success", "warning", "error"].map((color) => `${ui("chip")}[data-selectable][data-color="${color}"]:not([data-disabled]):theme { ${["blue", "pink", "over"].map((name) => `--riso-${name}: var(--color-${color});`).join(" ")} --riso-on-over: var(--color-fg-on-${color}); --riso-blend: normal; }`).join("\n")}
 ${PICKED}:theme::before { --riso-left: 1; transition: --riso-left ${t(380)} cubic-bezier(.2,.8,.3,1); }
 ${PICKED}:theme { border-color: var(--riso-over); color: var(--riso-on-over); transition: color ${t(120)} ${t(180)}, border-color ${t(100)} ${t(260)}; }
-${PICK}:is(:disabled, [data-disabled]):not([data-selected], [data-pressed]):theme { border-color: var(--color-border-subtle); color: var(--color-fg-disabled); }
+${PICK}:is(:disabled, [data-disabled]):not([data-selected], [data-pressed]):theme { border-color: var(--color-border-subtle); background: var(--color-bg-disabled); color: var(--color-fg-disabled); }
 @media (hover: hover) { ${PICK}:not([data-selected], [data-pressed], [data-disabled], :disabled):hover:theme { border-color: var(--riso-blue); } }
 ${ui("chip")}:theme { border-radius: 0; }
 /* 상태를 나타내는 칩은 저마다의 색이다. */

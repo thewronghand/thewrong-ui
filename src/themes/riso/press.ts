@@ -44,7 +44,7 @@ ${LINED}${DANGER}:theme::before { border-color: var(--color-error); }
 ${FACED}${ON}:theme { color: color-mix(in srgb, var(--riso-wet) calc(${DYED}), var(--riso-rest)); }
 ${FACED}${OFF}:theme { color: var(--color-fg-disabled); }
 ${FILLED}${OFF}:theme::before { background: color-mix(in srgb, var(--riso-blue) 14%, transparent); }
-${LINED}${OFF}:theme::before { opacity: 0.4; }
+${LINED}${OFF}:theme::before { border-color: var(--color-border-subtle); background: var(--color-bg-disabled); }
 
 /* 누르는 카드는 커서를 따라 옅은 점이 돋는다. */
 ${ui("card")}:theme { isolation: isolate; border: 1.5px solid var(--riso-line); }
@@ -55,7 +55,7 @@ ${ui("card")}[data-selected]:theme { border-color: var(--riso-over); box-shadow:
 ${ui("card")}[data-interactive]:not([data-variant="filled"]):theme, ${ui("file-input")}:theme { background: var(--color-bg-surface); }
 ${ui("file-input")}:theme { ${HOLD} border: 1.5px dashed var(--riso-blue); }
 ${ui("file-input")}[data-invalid]:theme { border-color: var(--color-error); }
-${ui("file-input")}[data-disabled]:theme { border-color: var(--color-border-default); }
+${ui("file-input")}[data-disabled]:theme { border-color: var(--color-border-default); background: var(--color-bg-disabled); }
 ${CARD}:theme { --riso-lens: 120px; transition: border-color ${t(200)}; }
 
 ${PRESSED}:theme { --track-pointer: 1; --riso-full: ${EMPTY}; transition: --riso-near ${t(260)} ease-out, --riso-full ${t(620)} cubic-bezier(.4,0,.6,1), border-color ${t(200)}; }

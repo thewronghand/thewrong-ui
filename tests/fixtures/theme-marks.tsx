@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
+import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { CheckboxGroup } from "@/components/checkbox-group";
 import { Chip } from "@/components/chip";
 import { CodeBlock } from "@/components/code-block";
 import { DateInput } from "@/components/date-input";
+import { FileInput } from "@/components/file-input";
 import { Input } from "@/components/input";
 import { List, ListItem } from "@/components/list";
 import { Rating } from "@/components/rating";
@@ -34,6 +36,8 @@ const PAIRS: Record<string, [ReactNode, ReactNode]> = {
   "토글 비활성": [<ToggleButton pressed={false}>값</ToggleButton>, <ToggleButton pressed={false} disabled>값</ToggleButton>],
   "끈 토글의 켬": [<ToggleButton pressed={false} disabled>값</ToggleButton>, <ToggleButton pressed disabled>값</ToggleButton>],
   "칩 비활성": [<Chip onSelectedChange={nothing}>값</Chip>, <Chip onSelectedChange={nothing} disabled>값</Chip>],
+  "외곽선 버튼 비활성": [<Button appearance="outlined">값</Button>, <Button appearance="outlined" disabled>값</Button>],
+  "파일 칸 비활성": [<FileInput {...label} onFilesChange={nothing} />, <FileInput {...label} onFilesChange={nothing} disabled />],
   "밑줄 입력 오류": [<Input {...label} variant="line" defaultValue="값" />, <Input {...label} variant="line" defaultValue="값" hasError />],
   "밑줄 선택 오류": [<Select {...label} variant="line" options={OPTIONS} value="a" onValueChange={nothing} />, <Select {...label} variant="line" options={OPTIONS} value="a" onValueChange={nothing} hasError />],
   "체크 묶음 오류": [<CheckboxGroup {...label} options={OPTIONS} value={[]} onValueChange={nothing} />, <CheckboxGroup {...label} options={OPTIONS} value={[]} onValueChange={nothing} hasError />],
@@ -67,7 +71,7 @@ const CROSSED: Record<string, ReactNode> = {
   카드: <Card title="이름" onClick={nothing} />,
 };
 
-const place = (name: string, children: ReactNode) => <div key={name} data-place={name} style={{ height: 110, padding: 16 }}>{children}</div>;
+const place = (name: string, children: ReactNode) => <div key={name} data-place={name} style={{ minHeight: 110, padding: 16 }}>{children}</div>;
 
 createRoot(document.getElementById("root")!).render(
   <div data-ready="" style={{ display: "grid", gridTemplateColumns: "repeat(4, 280px)" }}>
