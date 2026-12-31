@@ -472,14 +472,26 @@ it("탭에 바로 넣은 스피너가 네모가 되지 않고, 안의 스크롤 
   }
 }, { query: "?holders" }));
 
-it("낮은 덮개의 문구를 비우는 면이 덮개 밖으로 나가지 않는다", () => withPage(async (page) => {
-  const cover = page.locator('[data-ui="loading-overlay"]');
-  await cover.waitFor();
-  const [above, below] = await page.locator('[data-ui="loading-overlay-indicator"]').evaluate((node) => {
-    const { top, bottom } = getComputedStyle(node, "::before");
-    const [note, whole] = [node.getBoundingClientRect(), node.parentElement.getBoundingClientRect()];
-    return [note.top + parseFloat(top) - whole.top, whole.bottom - note.bottom + parseFloat(bottom)];
+it.each(["낮은 덮개", "좁은 덮개"])("%s의 문구를 비우는 면이 덮개 밖으로 나가지 않는다", (name) => withPage(async (page) => {
+  const note = page.locator(`[data-case="${name}"] [data-ui="loading-overlay-indicator"]`);
+  await note.waitFor();
+  const spare = await note.evaluate((node) => {
+    const { top, bottom, width } = getComputedStyle(node, "::before");
+    const [box, whole] = [node.getBoundingClientRect(), node.parentElement.getBoundingClientRect()];
+    return { 위: box.top + parseFloat(top) - whole.top, 아래: whole.bottom - box.bottom + parseFloat(bottom), 옆: whole.width - parseFloat(width) };
   });
   // 문구가 덮개보다 크면 문구만큼만 비운다.
-  expect(Math.min(above, below)).toBeGreaterThanOrEqual(-1);
+  for (const [side, left] of Object.entries(spare)) expect(left, side).toBeGreaterThanOrEqual(-1);
 }, { query: "?holders", ...STILL }));
+
+// Playwright의 WebKit은 forced-colors를 흉내 내지 못한다.
+it.skipIf(engine === "webkit").each(["light", "dark"])("고대비에서 묻는 토스트의 면이 비치지 않는다 (%s)", (colorScheme) => withPage(async (page) => {
+  const sheet = page.locator('[data-ui="action-toast"]');
+  for (const tone of ["warning", "info", "danger"]) {
+    await page.getByRole("button", { name: tone, exact: true }).click();
+    await page.locator(`[data-ui="action-toast"][data-tone="${tone}"]`).waitFor();
+    expect(await sheet.evaluate((node) => getComputedStyle(node).backgroundColor), tone).toMatch(/^rgb\(/);
+    await page.keyboard.press("Escape");
+    await sheet.waitFor({ state: "detached" });
+  }
+}, { query: "?holders", forcedColors: "active", colorScheme, ...STILL }));

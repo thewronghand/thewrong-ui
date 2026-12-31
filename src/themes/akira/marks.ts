@@ -52,6 +52,8 @@ ${ui("toast-message")}:theme { font-size: 15px; }
 ${ui("toast-message")}:theme > div { margin-inline: 4px; }
 ${ui("toast")}[data-type="error"]:theme { padding-inline-start: 32px; background: ${stripes(6, "var(--akira-b)", "var(--akira-a)")} 0 0 / 22px 100% no-repeat, var(--akira-a); }
 ${ui("toast")}[data-type="error"]:theme:dir(rtl) { background-position: 100% 0; }
+/* 묻는 토스트의 주의와 위험은 아이콘이 같아 색으로만 갈린다. 위험은 빗금을 두른다. */
+${ui("action-toast")}[data-tone="danger"]:theme { border: 6px solid transparent; background: ${flat("var(--akira-a)")} padding-box, ${stripes(4, "var(--akira-b)", "var(--akira-a)")} border-box var(--akira-a); }
 
 ${ALERT}:theme::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 18px; border-inline-end: 2px solid ${INK}; }
 ${ALERT}${color("success")}:theme::before { background: ${INK}; }

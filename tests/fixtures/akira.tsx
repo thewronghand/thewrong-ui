@@ -240,6 +240,7 @@ const Holders = () => (
         { value: "c", label: "코드", content: <CodeBlock code={"줄\n".repeat(200)} maxHeight={160} /> },
         { value: "d", label: "상자", content: <div><div className="ui-scrollbar" style={{ height: 160, overflow: "auto" }}><div style={{ height: 3000 }} /></div></div> },
       ]} />
+      <div data-case="좁은 덮개" style={{ width: 120 }}><LoadingOverlay loading><div style={{ height: 160 }}>내용</div></LoadingOverlay></div>
       <div data-case="낮은 덮개"><LoadingOverlay loading><div style={{ height: 60 }}>내용</div></LoadingOverlay></div>
       <p>아랫줄</p>
     </main>
