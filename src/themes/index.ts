@@ -238,7 +238,7 @@ export const terminal = defineTheme({
     "carousel-slide": { base: { paddingTop: "0.75em" } },
 
     checkbox: CHECKBOX,
-    "checkbox-group-box": CHECKBOX,
+    "checkbox-group-box": { ...CHECKBOX, invalid: { background: brackets("var(--color-error-fg)"), ":disabled": { background: brackets("var(--color-icon-secondary)") } } },
     "table-checkbox": CHECKBOX,
     // 위아래 변을 지우면 둥근 상자가 `( )`로 보인다.
     "radio-indicator": { base: { borderTopColor: "transparent", borderBottomColor: "transparent", backgroundColor: "transparent" } },
@@ -363,6 +363,14 @@ export const terminal = defineTheme({
     "speed-dial-trigger": SQUARE,
     "speed-dial-action": SQUARE,
   },
+  // 카드의 포커스 링과 고대비의 윤곽선은 카드의 내용보다 위에 그려져 윗선에 끼운 제목을 가로지른다. 제목을 따로 쌓고, 링을 그리는 제목의 가상 요소는 글자 뒤로 보낸다.
+  // 강조색으로 채운 것의 가장자리에 두르는 링은 바탕에 묻히므로 채운 색으로 두고 안쪽에 긋는다. 머리칸의 정렬 버튼은 바깥에 두른다. 줄에 넣은 다른 버튼은 놓이는 바탕이 저마다 달라 건드리지 않는다.
+  css: `
+[data-ui="card-title"][data-top]:theme { isolation: isolate; }
+[data-ui="card-title"][data-top]:theme > :is(a, button) { margin-inline: -1ch; padding-inline: 1ch; background: var(--color-bg-surface); }
+[data-ui="card-title"][data-top]:theme > :is(a, button)::after { z-index: -1; }
+[data-ui="table-header-cell"]:theme > div > button:not([data-ui]):focus-visible { outline: 2px solid var(--color-fg-on-primary); }
+:is([data-ui="tabs-tab"][data-selected], :is([data-ui="side-nav-item"], [data-ui="pagination-button"])[data-current]):focus-visible:theme, :focus-visible > [data-ui="tree-view-item"][data-selected]:theme, [data-ui="list-item"][data-selected]:theme > :focus-visible { --color-focus-primary: var(--color-primary); --color-primary-indicator: var(--color-primary); outline: 2px solid var(--color-fg-on-primary); outline-offset: -4px; }`,
 });
 
 const CIRCLE = "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z";
