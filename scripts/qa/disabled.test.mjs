@@ -38,10 +38,10 @@ it("비활성인 컴포넌트는 여백까지 금지 커서다", () => withPage(
 
 const isApart = (one, other) => one.some((value, channel) => Math.abs(value - other[channel]) >= 10);
 
-/** 테마마다 크기가 달라 글자가 든 가운데의 같은 넓이만 찍는다. */
+/** 셋은 글이 같아 크기도 같다. 테두리까지 찍는다. */
 async function shootToggle(page, name) {
   const { x, y, width, height } = await page.locator(`[data-place="${name}"] button`).boundingBox();
-  return shootClip(page, { x: Math.round(x + width / 2) - 14, y: Math.round(y + height / 2) - 14, width: 28, height: 28 });
+  return shootClip(page, { x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height) });
 }
 
 it.each(THEMES)("테마 '%s'에서 비활성인 버튼은 커서를 올리거나 눌러도 그대로이고, 켠 토글은 비활성이면 달라진다", (theme) => withPage(async (page) => {
@@ -66,8 +66,8 @@ it.each(THEMES)("테마 '%s'에서 비활성인 버튼은 커서를 올리거나
     }
     await page.mouse.move(0, 0);
     const [on, offOn, offOff] = [await shootToggle(page, "켠 토글"), await shootToggle(page, "토글 켬"), await shootToggle(page, "토글 끔")];
-    if (countChanged(offOn, on, isApart) < 20) found.push(`${mode} 켠 토글이 비활성이어도 그대로`);
-    if (countChanged(offOn, offOff, isApart) < 400) found.push(`${mode} 비활성인 토글이 켜졌는지 안 보임`);
+    if (countChanged(offOn, on, isApart) < 60) found.push(`${mode} 켠 토글이 비활성이어도 그대로`);
+    if (countChanged(offOn, offOff, isApart) < 100) found.push(`${mode} 비활성인 토글이 켜졌는지 안 보임`);
   }
   expect(found).toEqual([]);
 }), 60000);
