@@ -9,6 +9,13 @@ import {
   SLOT_ICON_SIZE_CLASS,
 } from "@/components/_shared/form-size-tokens";
 import { slot } from "@/components/_shared/slot";
+import {
+  getFieldContainerClasses,
+  getFieldHelpClasses,
+  getFieldLabelClasses,
+  getFieldTrailingIconColor,
+  getFieldVariantClasses,
+} from "@/components/_shared/field-classes";
 import { useFieldControl } from "@/components/_shared/field-context";
 import {
   FLOATING_OUTLINE_PADDING_CLASS,
@@ -19,14 +26,7 @@ import { useMessages } from "@/locale/context";
 
 import type { InputProps } from "./types";
 import { useInputFormat } from "./use-input-format";
-import {
-  getInputClasses,
-  getInputContainerClasses,
-  getInputHelpClasses,
-  getInputLabelClasses,
-  getInputTrailingIconColor,
-  getInputVariantClasses,
-} from "./utils";
+import { getInputClasses } from "./utils";
 
 /**
  * Input 컴포넌트
@@ -108,7 +108,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     const restRef = (restProps as { ref?: React.Ref<HTMLInputElement> }).ref;
 
     const filled = displayValue.length > 0;
-    const variantClasses = getInputVariantClasses(
+    const variantClasses = getFieldVariantClasses(
       variant,
       hasError,
       disabled,
@@ -121,7 +121,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       filled,
       inputSize,
     );
-    const trailingIconColor = getInputTrailingIconColor(
+    const trailingIconColor = getFieldTrailingIconColor(
       hasError,
       disabled,
       filled || isFocused,
@@ -256,7 +256,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     });
 
     const inputElement = isFloating ? (
-      // 노치 프레임(avocado Input 이관). 프레임이 필드 외관을 갖고 자기 테두리는 투명 — 테두리는 aria-hidden
+      // 노치 프레임. 프레임이 필드 외관을 갖고 자기 테두리는 투명 — 테두리는 aria-hidden
       // fieldset이 그리고 legend가 떠오른 라벨 폭(prefix 포함)만큼 위 테두리를 끊는다.
       // 포커스 테두리색은 이름 있는 그룹(group/floating)으로만 반응한다(소비자 조상 .group 무관).
       <div
@@ -342,18 +342,18 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     );
 
     return (
-      <div {...containerProps} ref={containerRef} className={cn(getInputContainerClasses(), containerProps?.className)}>
+      <div {...containerProps} ref={containerRef} className={cn(getFieldContainerClasses(), containerProps?.className)}>
         {showLabel && label && (
           <label
             {...slot("input-label")}
-            className={getInputLabelClasses(variant, hasError)}
+            className={getFieldLabelClasses(variant, hasError)}
             htmlFor={inputId}
           >
             {label}
           </label>
         )}
         {inputElement}
-        {help && <div {...slot("input-help")} id={helpId} className={getInputHelpClasses(hasError)}>{help}</div>}
+        {help && <div {...slot("input-help")} id={helpId} className={getFieldHelpClasses(hasError)}>{help}</div>}
       </div>
     );
   },

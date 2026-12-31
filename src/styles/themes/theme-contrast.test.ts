@@ -19,7 +19,7 @@ const themes = {
   quiet: readStyle("themes/quiet.css"),
   "high-contrast": readStyle("themes/high-contrast.css"),
 };
-// avocado와 Chromium으로 대조한 값에 기본 테마 보라 포커스를 반영했다.
+// Chromium으로 대조한 값에 기본 테마 보라 포커스를 반영했다.
 const themeSnapshot = JSON.parse(
   readFileSync(resolve(process.cwd(), "tests/fixtures/theme-values.json"), "utf8"),
 ) as Record<Theme, Record<Mode, Record<string, string>>>;
