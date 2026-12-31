@@ -65,6 +65,8 @@
 
 **표에 `size="small"`이나 `size="large"`를 준 앱**은 행의 높이와 글자가 달라진다. 전과 같은 모양을 지키려면 `size`를 지운다.
 
+**`showActionToast`의 `input`**에 친 값을 버튼의 `onClick`에서 검사하고 같은 토스트를 다시 여는 앱에 해당한다. 이제 다시 열면 치던 글이 아니라 `defaultValue`로 시작한다. 치던 글을 지키려면 그 버튼에 `closeOnClick: false`를 주거나, `onClick`이 받은 값을 `defaultValue`로 넘긴다.
+
 **`useClickOutside`**에서 아래에 해당하는 앱만 바꾼다.
 
 - 여닫는 버튼처럼 훅이 알리지 않아야 하는 곳에서 `mousedown`이나 `touchstart`의 전파를 막았으면, `onPointerDown`에서 `event.stopPropagation()`을 부른다. 그대로 두면 창이 닫혔다가 곧바로 다시 열린다.
