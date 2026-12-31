@@ -77,6 +77,7 @@ export const riso = defineTheme({
     "--radius-level-meter": "0px",
     "--slider-track-height": "10px",
     "--slider-track-radius": "0px",
+    "--slider-mark-height": "20px",
     "--slider-thumb-width": "22px",
     "--slider-thumb-height": "28px",
     "--slider-thumb-radius": "0px",

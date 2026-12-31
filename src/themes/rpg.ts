@@ -138,7 +138,7 @@ const FIELD = { base: FIELD_BOX, invalid: INVALID };
 const FIELD_VARIANTS = Object.fromEntries((["box", "big", "hero"] as const).flatMap((variant) => [
   [`variant:${variant}`, FIELD_BOX],
   [`variant:${variant} invalid`, INVALID],
-  [`variant:${variant} floating`, { borderImageSource: "none", backgroundColor: "var(--color-bg-surface)", ":focus-within": { borderImageSource: "none" } }],
+  [`variant:${variant} floating`, { borderImageSource: "none", "--color-border-primary": TITLE, backgroundColor: "var(--color-bg-surface)", ":focus-within": { borderImageSource: "none" } }],
 ]));
 /** 게이지. 채운 칸 위아래에 밝고 어두운 줄을 넣는다. */
 const GAUGE = `linear-gradient(#ffffff73 0 ${DOT}px, transparent 0 calc(100% - ${DOT}px), #00000040 0)`;
@@ -288,7 +288,7 @@ export const rpg = defineTheme({
     "card-title": LABEL,
 
     checkbox: CHECKBOX,
-    "checkbox-group-box": CHECKBOX,
+    "checkbox-group-box": { ...CHECKBOX, invalid: { ...INVALID, ":disabled": recolor(DIM) } },
     "table-checkbox": CHECKBOX,
     radio: { base: { ...box(DIM), ":checked": recolor(TITLE), ":disabled": recolor(DIM) } },
     "radio-indicator": { base: { ...bordered(both((mode) => sprite(ROUND, { "#": DIM[mode] })), 1, 2), borderRadius: "0", ":checked": { borderImageSource: both((mode) => sprite(ROUND, { "#": LINE[mode] })) }, ":disabled": { borderImageSource: both((mode) => sprite(ROUND, { "#": DIM[mode] })) } } },
@@ -311,7 +311,8 @@ export const rpg = defineTheme({
     },
     // 라벨은 윗선보다 6px 위에서 시작한다. 선부터 아래만 칸의 색으로 칠한다.
     "date-input-label": { base: { background: "linear-gradient(transparent 6px, var(--color-bg-page) 0)" } },
-    "time-input": { base: FIELD_BOX },
+    // 바탕을 직접 적으면 읽기 전용의 바탕까지 덮는다. 컴포넌트가 쓰는 색을 바꿔, 읽기 전용은 창과 같은 바탕이 된다.
+    "time-input": { base: { ...box(DIM), "--color-bg-surface": "var(--color-bg-page)", "--color-bg-subtle": WINDOW, ":focus-within": recolor(TITLE) } },
     // 라벨이 창과 같은 바탕색으로 윗선을 가린다.
     "search-box-field": { base: { ...FIELD_BOX, backgroundColor: "var(--color-bg-surface)" } },
     "chat-composer": { base: FIELD_BOX },
@@ -411,4 +412,10 @@ export const rpg = defineTheme({
     "pagination-button": { base: PIXEL_TEXT, current: { color: TITLE } },
     "code-diff-lines": { base: PIXEL_TEXT },
   },
+  // 고대비에서 비활성인 채 고른 것을 알리는 굵은 선이 2px 테두리에 겹쳐 묻히므로 안쪽으로 한 겹 더 긋는다.
+  // Firefox는 고대비에서 그라데이션을 그리지 않아 날짜 라벨 뒤로 테두리가 비친다. 색으로 채운다.
+  css: `@media (forced-colors: active) {
+[data-ui="toggle-button"][data-pressed][data-pressed]:disabled:theme { outline-offset: -4px !important; }
+[data-ui="date-input-label"][data-ui]:theme { background: Canvas; }
+}`,
 });

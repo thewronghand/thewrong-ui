@@ -26,8 +26,8 @@ ${BOXES}[data-invalid]:theme { --jelly-glow: ${tint(ERROR, 24)}; }
 ${BOXES}${FOCUSED}:theme { --jelly-focus: 1; }
 /* 숫자 칸 안의 입력은 바깥 상자가 테두리와 바탕을 그린다. */
 [data-ui="number-input"]:theme [data-ui="input"] { box-shadow: none; background: none; }
-/* 테두리에 걸친 이름표가 카드 밖에서 표면색 조각으로 보이지 않게, 상자 안쪽 절반만 칠한다. */
-[data-ui="search-box-field"]:theme > span, [data-ui="date-input-label"]:theme { background: linear-gradient(#0000 50%, ${SURFACE} 50%); }
+/* 테두리에 걸친 이름표가 카드 밖에서 표면색 조각으로 보이지 않게, 테두리부터 안쪽만 칠한다. 이름표는 테두리보다 7px 위에서 시작한다. */
+[data-ui="search-box-field"]:theme > span, [data-ui="date-input-label"]:theme { background: linear-gradient(#0000 7px, ${SURFACE} 0); }
 
 ${CELL}:theme { --jelly-pop: 0; --jelly-wobble: calc(sin(var(--jelly-pop) * 17) * pow(1 - var(--jelly-pop), 2)); scale: calc(1 - 0.16 * var(--jelly-wobble)) calc(1 + 0.12 * var(--jelly-wobble)); }
 ${CELL}:not(:empty):theme { --jelly-pop: 1; }`;
