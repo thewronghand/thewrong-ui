@@ -1,3 +1,5 @@
+import type { KeyboardEvent } from "react";
+
 import type { SelectOption } from "./types";
 
 /** 옵션에 실행 가능한(비활성이 아닌) 항목 액션이 있는지. */
@@ -23,3 +25,12 @@ export const getNavDisabledIndices = (options: SelectOption[]): number[] =>
   options.flatMap((option, index) =>
     option.disabled && !hasRunnableAction(option) ? [index] : [],
   );
+
+/** 항목 액션 단축키(Shift+Enter). 선택·닫힘 없이 액션만 실행한다. 처리했으면 true. */
+export const runActionByKey = (event: KeyboardEvent<HTMLElement>, option: SelectOption | undefined): boolean => {
+  if (event.key !== "Enter" || !event.shiftKey || !option?.action) return false;
+  event.preventDefault();
+  // 키를 누르고 있으면 반복 keydown이 오므로 첫 입력만 실행한다.
+  if (!event.repeat && !option.action.disabled) option.action.onAction();
+  return true;
+};
