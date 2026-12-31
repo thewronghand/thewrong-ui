@@ -13,6 +13,8 @@ export const ON = ':not(:disabled, [aria-disabled="true"], [data-pending], [data
 export const INK = "var(--color-primary-fg)";
 export const GROUND = "var(--color-bg-surface)";
 export const FAINT = "var(--color-fg-disabled)";
+/** 채운 배지(`fill`)여도 속을 비우는 색. 비운 것 안에서는 두 색을 바꾸지 않는다. */
+export const HOLLOW_BADGES = ["neutral", "secondary"] as const;
 /** 색을 넣은 그림. */
 export const image = (name: string, color: "ink" | "ground" = "ink") => `var(--akira-${name}-${color})`;
 /** 색이 없는 가림막. */

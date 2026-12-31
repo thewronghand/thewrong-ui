@@ -1,6 +1,6 @@
 import type { StyleRule, ThemeInput } from "@/theme";
 
-import { FAINT, GROUND, INK, ui } from "./parts";
+import { FAINT, GROUND, HOLLOW_BADGES, INK, ui } from "./parts";
 
 /** 움직이지 않는 모양. 2px 선과 두 색뿐이고, 고른 것과 가장 중요한 칸은 잉크로 채운다. */
 
@@ -96,7 +96,7 @@ export const STYLES: ThemeInput["components"] = {
   "pagination-button": { base: { color: INK }, current: FILLED },
   progress: { base: { ...line(), height: "18px", backgroundColor: GROUND } },
   "level-meter-segment": { base: { boxShadow: `inset 0 0 0 1.5px ${INK}`, backgroundColor: GROUND }, lit: { backgroundColor: INK } },
-  badge: { base: { ...line("1.5px"), ...FIRM }, "variant:fill": FILLED, "variant:weak": { backgroundColor: GROUND, color: INK }, "color:neutral": { backgroundColor: GROUND, color: INK }, "color:secondary": { backgroundColor: GROUND, color: INK } },
+  badge: { base: { ...line("1.5px"), ...FIRM }, "variant:fill": FILLED, "variant:weak": { backgroundColor: GROUND, color: INK }, ...Object.fromEntries(HOLLOW_BADGES.map((color) => [`color:${color}`, { backgroundColor: GROUND, color: INK }])) },
   alert: { base: { ...line(), backgroundColor: GROUND, color: INK, paddingInlineStart: "34px", position: "relative", overflow: "hidden" } },
   "alert-title": { base: { ...WIDE, fontWeight: "700" } },
   avatar: { base: { ...FILLED, ...FIRM } },

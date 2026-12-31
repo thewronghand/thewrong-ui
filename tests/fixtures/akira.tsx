@@ -124,6 +124,10 @@ const Inside = () => {
       {each("세 겹 카드 안의 지금 줄", (color) => <Card variant="filled"><Card variant="filled"><Card variant="filled"><SideNav aria-label={color} value={color} sections={[{ items: items.filter(({ value }) => value === color) }]} /></Card></Card></Card>)}
       {each("카드 안의 고른 줄 안의 버튼", (color) => <Card variant="filled"><List><ListItem isSelected><Button>{mark(color)}{badge(color)}</Button></ListItem></List></Card>)}
       {each("주 버튼 안의 채운 배지", (color) => <Button><Badge color={color}>{mark(color)}{badge(color)}</Badge></Button>)}
+      {([["바탕", false], ["카드", true]] as const).flatMap(([place, isInCard]) => ([...COLORS, "secondary"] as const).map((color) => {
+        const content = <Badge color={color}><StatusDot color="success" size="medium">글</StatusDot></Badge>;
+        return <div key={place + color} data-inside={`${place}의 채운 배지 ${color}`} className="p-2">{isInCard ? <Card variant="filled">{content}</Card> : content}</div>;
+      }))}
       <Case name="겹친 카드"><Card variant="filled"><Card variant="filled" title="안쪽" onClick={nothing}>본문</Card></Card></Case>
       <Case name="카드 하나"><Card variant="filled" title="하나" onClick={nothing}>본문</Card></Case>
       <Case name="누르는 바깥 카드"><Card variant="filled" title="바깥" onClick={nothing}>본문<Card variant="filled">안쪽</Card></Card></Case>

@@ -1,7 +1,7 @@
 import { GROUND_INSIDE } from "@/themes/ground";
 
 import { FACES, turned } from "./ink";
-import { FAINT, flat, glow, GROUND, image, INK, layers, ON, OUT, passing, ROW, shine, SHINE_EASE, solid, stripes, t, TAIL, ui, type Layer } from "./parts";
+import { FAINT, flat, glow, GROUND, HOLLOW_BADGES, image, INK, layers, ON, OUT, passing, ROW, shine, SHINE_EASE, solid, stripes, t, TAIL, ui, type Layer } from "./parts";
 
 /** 누르는 것. 누른 자리에서 꼬리빛이 양쪽으로 갈라져 나가고, 올리면 바닥에 얕은 꼬리빛이 커서를 따라온다. */
 
@@ -28,9 +28,9 @@ const TOUCHED = `${ui("menu-item", "side-nav-item", "tree-view-item", "search-bo
 const INKED = `:is(${[
   `${ROWS}${ON}${PICKED}`, TOUCHED, `${FULL}${ON}`, `${DANGER}${ON}`, `${CHIP}[data-selected]${ON}`, `${ui("chip")}[data-color="primary"]:not([data-selectable], [data-disabled])`,
   `:is(${CLEAR}, ${BUTTONS}[data-appearance="link"])${ON}:is(:hover, :active)`, `${ui("tabs-tab")}[data-selected]${ON}`, `:checked:enabled ~ ${ui("segmented-control-option")}`,
-  `${ui("badge")}[data-variant="fill"]:not([data-color="neutral"])`,
+  `${ui("badge")}[data-variant="fill"]:not(${HOLLOW_BADGES.map((color) => `[data-color="${color}"]`).join(", ")})`,
 ].join(", ")})`;
-/** 잉크로 채운 것이 몇 겹이든 한 겹마다 두 색이 번갈아 바뀐다. 겹이 늘 때마다 특이도가 커져 가장 깊은 규칙이 이긴다. */
+/** 잉크로 채운 것은 한 겹마다 두 색이 번갈아 바뀐다. 네 겹까지 세고, 채운 면 안에서 테마를 새로 켠 자리는 바깥의 겹까지 센다. 겹이 늘 때마다 특이도가 커져 가장 깊은 규칙이 이긴다. */
 const NESTED = [1, 2, 3, 4].map((depth) => {
   const [ink, ground] = depth % 2 ? (["b", "a"] as const) : (["a", "b"] as const);
   const around = Array.from({ length: depth }, () => `:is(${FACES}, :where(${INKED}))`).join(" ");

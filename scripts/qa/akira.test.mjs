@@ -182,7 +182,10 @@ it.each(["", "&dark"])("잉크로 찬 줄과 버튼 안의 배지와 점, 겹친
   for (const target of await page.locator("[data-inside]").all()) {
     const name = await target.getAttribute("data-inside");
     const badge = target.locator('[data-ui="badge"]').first();
+    await target.scrollIntoViewIfNeeded();
     if (contrast(...(await readPair(badge))) < 4.5) lost.push(`${name} 배지`);
+    const text = await target.locator('[data-ui="status-dot"]').first().evaluate((node) => getComputedStyle(node).color.match(/[\d.]+/g).slice(0, 3).map(Number));
+    if (name.includes("채운 배지 ") && !name.startsWith("주 버튼") && contrast(text, (await readPair(badge))[1]) < 4.5) lost.push(`${name} 글`);
     const { x, y, width, height } = await target.locator('[data-ui="status-dot-mark"]').first().boundingBox();
     const shot = await shootClip(page, { x: Math.floor(x) - 4, y: Math.floor(y), width: Math.ceil(width) + 4, height: Math.ceil(height) });
     const pixels = Array.from({ length: shot.width * shot.height }, (_, index) => pixel(shot, index));
@@ -192,6 +195,7 @@ it.each(["", "&dark"])("잉크로 찬 줄과 버튼 안의 배지와 점, 겹친
 
   // 바깥 카드는 안쪽 카드를 비켜 왼쪽 위를 가리킨다.
   for (const card of [inCase(page, "카드 하나", '[data-ui="card"]'), inCase(page, "누르는 바깥 카드", '[data-ui="card"]').first(), inCase(page, "겹친 카드", '[data-ui="card"] [data-ui="card"]')]) {
+    await card.scrollIntoViewIfNeeded();
     const clip = await card.boundingBox();
     const before = await shootClip(page, clip);
     await card.hover({ position: { x: 12, y: 12 } });
@@ -206,6 +210,7 @@ it.each(["", "&dark"])("잉크로 찬 줄과 버튼 안의 배지와 점, 겹친
 it("위험한 링크를 가리켜도 크기와 아랫줄의 자리가 그대로다", () => withPage(async (page) => {
   const link = inCase(page, "위험한 링크", '[data-ui="button"]');
   const read = async () => [(await link.boundingBox()).height, (await inCase(page, "위험한 링크", "p").boundingBox()).y];
+  await link.scrollIntoViewIfNeeded();
   const before = await read();
   const { x, y } = await link.boundingBox();
   await link.hover();
