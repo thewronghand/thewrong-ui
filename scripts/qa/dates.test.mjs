@@ -775,6 +775,26 @@ describe("기간의 시작과 끝", () => {
       }
     }));
 
+  it("synth의 띠는 1년을 골라도 고른 순간부터 차고, 달을 넘기면 이미 차 있다", () =>
+    onPage(async (page) => {
+      await page.evaluate(() => { document.documentElement.dataset.theme = "synth"; });
+      /** 띠에 걸린 움직임의 [첫 시작, 끝](ms). */
+      const readFill = () => dialog(page).locator('[data-ui="picker-grid"]').first().evaluate((grid) => {
+        const times = [...grid.parentElement.parentElement.querySelectorAll('[data-ui="picker-day-band"]')].flatMap((band) => band.getAnimations()).map(({ effect }) => effect.getComputedTiming());
+        return times.length === 0 ? null : [Math.min(...times.map(({ delay }) => delay)), Math.round(Math.max(...times.map(({ endTime }) => endTime)))];
+      });
+      await open(page, "기간");
+      await button(page, "2026년 12월 1일 화요일").click();
+      for (let turns = 0; turns < 11; turns++) await button(page, "다음 달").click();
+      // 다 돈 움직임은 목록에서 빠지므로 세워 두고 읽는다.
+      await page.addStyleTag({ content: '[data-ui="picker-day-band"] { animation-play-state: paused !important }' });
+      await button(page, "2027년 11월 15일 월요일").click();
+      expect(await readFill()).toEqual([0, 460]);
+      await button(page, "이전 달").click();
+      expect(await dialog(page).locator('[data-ui="picker-day-band"]').count()).toBeGreaterThan(30);
+      expect(await readFill()).toBeNull();
+    }, { reducedMotion: "no-preference" }));
+
   it("고를 수 없는 날을 누르면 picked가 붙지 않는다", () =>
     onPage(async (page) => {
       await open(page, "제한");
