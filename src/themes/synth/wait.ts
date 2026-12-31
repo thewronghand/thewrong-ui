@@ -7,7 +7,7 @@ import { SUNNY } from "./press";
 const SPINNER = ui("spinner");
 const DOTS = ui("typing-dots");
 /** 색으로 채운 면 위의 점은 글자색을 따른다. */
-const ON_COLOR = `:is(${SENT}, ${SUNNY}, ${TOAST}, ${ui("tooltip")}) ${DOTS}`;
+const ON_COLOR = `:is(${SENT}, ${SUNNY}, ${TOAST}, ${ui("tooltip")}, [class*="text-fg-on-"]) ${DOTS}`;
 const COVER = ui("loading-overlay");
 const MESSAGE = ui("loading-overlay-indicator");
 const thin = (share: number) => `color-mix(in srgb, var(--color-bg-surface) ${share}%, transparent)`;

@@ -14,6 +14,8 @@ const MINUS = ":first-child";
 const SLIDER = `${ui("slider")}:not(${ui("range-slider")} > *)`;
 const RANGE = ui("range-slider");
 const GRIPS = `:is(${SLIDER}, ${RANGE} > input)`;
+/** 누를 수 없는 막대에서 값만큼 채운 자리. */
+const DULL = "color-mix(in srgb, var(--color-fg-disabled) 40%, var(--color-bg-disabled))";
 const OFF = `:is(${SLIDER}:disabled, ${RANGE}[data-disabled] > input)`;
 /** 공용 규칙(포인터로 잡았을 때 고리를 지우는 것 포함)보다 앞서게 \`:not(#_)\`을 붙인다. 모르는 가상 요소가 섞이면 규칙이 통째로 버려지므로 브라우저마다 따로 적는다. */
 const onGrip = (selector: string, rule: string) => ["-webkit-slider-thumb", "-moz-range-thumb"].map((name) => `${selector}:not(#_):theme::${name} { ${rule} }`).join("\n");
@@ -33,7 +35,7 @@ ${FIELD}:theme { background: var(--color-bg-faint); border: 1.5px solid var(--co
 ${ui("time-input")}:has(> input:read-only:enabled):theme { background: var(--color-bg-muted); }
 ${FIELD}[data-disabled]:theme { background: var(--color-bg-disabled); border-color: var(--color-border-subtle); }
 ${FIELD}[data-invalid]:theme { border-color: var(--color-border-danger); }
-${FIELD}${WRITING}:theme { background: var(--color-bg-subtle); border-color: var(--color-focus-primary); --tw-ring-shadow: 0 0 #0000; outline: 1px solid var(--color-focus-primary); outline-offset: 0; }
+${FIELD}${WRITING}:theme { background: var(--synth-raised); border-color: var(--color-focus-primary); --tw-ring-shadow: 0 0 #0000; outline: 1px solid var(--color-focus-primary); outline-offset: 0; }
 ${FIELD}[data-invalid]${WRITING}:theme { border-color: var(--color-focus-danger); outline: 2px solid var(--color-focus-danger); }
 ${FLOATING}${WRITING}:not([data-invalid]):theme > fieldset { border-color: var(--color-focus-primary); }
 ${ui("number-input", "date-input", "time-input", "tag-input", "autocomplete")} ${FIELD}:theme { border: 0; outline: 0; background: none; }
@@ -62,8 +64,8 @@ ${onGrip(`${GRIPS}:focus-visible:not([data-by-pointer] > *)`, rings(3, "var(--co
 ${RANGE}:theme { --synth-low: var(--range-start); --synth-high: var(--range-end); transition: --synth-low ${t(520)} ${OUT}, --synth-high ${t(520)} ${OUT}; }
 ${RANGE}:theme::before { background: linear-gradient(90deg, var(--slider-track-rest) ${place("var(--synth-low)")}, #0000 0 ${place("var(--synth-high)")}, var(--slider-track-rest) 0), ${ACROSS_FILL}; }
 ${RANGE}:theme::after { opacity: 0; }
-${onTrack(`${SLIDER}:disabled`, "background: linear-gradient(90deg, var(--color-border-default) var(--synth-now), var(--color-bg-disabled) 0);")}
-${RANGE}[data-disabled]:theme::before { background: linear-gradient(90deg, var(--color-bg-disabled) ${place("var(--synth-low)")}, var(--color-border-default) 0 ${place("var(--synth-high)")}, var(--color-bg-disabled) 0); }
+${onTrack(`${SLIDER}:disabled`, `background: linear-gradient(90deg, ${DULL} var(--synth-now), var(--color-bg-disabled) 0);`)}
+${RANGE}[data-disabled]:theme::before { background: linear-gradient(90deg, var(--color-bg-disabled) ${place("var(--synth-low)")}, ${DULL} 0 ${place("var(--synth-high)")}, var(--color-bg-disabled) 0); }
 ${onGrip(OFF, `background: var(--color-fg-disabled); ${rings(2, "#0000", 0)}`)}
 
 /* ── 진행률 ── 노을이 값만큼 드러나고, 앞 끝에 주황 선이 선다. 값을 모를 때는 노을은 그대로 있고 세로살의 굵기만 물결친다. */

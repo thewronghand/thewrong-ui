@@ -43,6 +43,7 @@ ${ui("chip", "file-input")}${OFF}:theme { background: var(--color-bg-disabled); 
 @media (hover: hover) { ${BARE}${ON}:hover:theme { background: ${wash(8, "currentColor")}; } }
 ${BARE}${ON}:active:theme { background: ${wash(18, "currentColor")}; }
 ${BARE}:not([data-variant="danger"])${ON}:is(:hover, :active):theme { color: var(--color-fg-default); }
+${BARE}[data-variant="danger"]${ON}:is(:hover, :active):theme { color: color-mix(in srgb, var(--color-fg-danger) 70%, var(--color-fg-default)); }
 ${BARE}[data-variant="danger"]${ON}:active:theme { background: ${wash(12, "currentColor")}; }
 
 /* 펼친 단추 뒤에서 주황과 보라 고리가 오른쪽 아래로 빠져나오며 깜빡이다 켜진다. */

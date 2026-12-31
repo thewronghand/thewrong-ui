@@ -13,12 +13,12 @@ export const NIGHT_INK = "#1d0b38";
 const SUNSET = ["#ff4f8b", "#ff7a59", "#ffab3d", "#ffd75e", "#ffab3d", "#ff7a59"];
 /** 밤하늘에서 땅거미까지. 앞의 두 칸은 쉬고 있을 때의 면이라 자리마다 다르게 넣는다. */
 const DUSK = { light: ["#ffe6ee", "#ffc9da", "#ffb09e", "#ffc9da", "#ffe6ee"], dark: ["#3a2a86", "#6b2c9f", "#a72f92", "#6b2c9f", "#3a2a86"] };
-const RAISED = { light: "#fbe4ed", dark: "#262056" };
+const RAISED = { light: "#fdf1f6", dark: "#262056" };
 const ACROSS = { light: ["#b98be0", "#e06bb4", "#ff4f8b", "#ff7a59", "#ffab3d", "#ffc53d"], dark: ["#5b2a9c", "#b52f95", "#ff4f8b", "#ff7a59", "#ffab3d", "#ffd75e"] };
-const STILL = { light: ["#f6e3ec", "#f6e3ec", "#eccbdc", "#f6e3ec"], dark: ["#2a2360", "#2a2360", "#3c3080", "#2a2360"] };
+const STILL = { light: ["#efd5e1", "#efd5e1", "#e4bfd2", "#efd5e1"], dark: ["#2a2360", "#2a2360", "#3c3080", "#2a2360"] };
 /** 차트의 계열. 저마다 제 색 안에서만 밝아지고, 막대의 뿌리가 범례의 색이다. */
 const SERIES = {
-  light: [["#ff9a7a", "#f0587a", "#e0366f"], ["#4fb4cb", "#2b93ac", "#0b7690"], ["#b28ae0", "#955fd0", "#7a3fc0"], ["#e0a040", "#c98520", "#b36a00"], ["#52b894", "#309c77", "#12805c"], ["#cf6cb8", "#b84aa0", "#a02a86"]],
+  light: [["#ff9a7a", "#f0587a", "#e0366f"], ["#5cc4da", "#2fa7c2", "#0a8aa6"], ["#b28ae0", "#955fd0", "#7a3fc0"], ["#e0a040", "#c98520", "#b36a00"], ["#3f9a6c", "#247a4e", "#0a5c32"], ["#a8509c", "#8c3581", "#701a66"]],
   dark: [["#ffc27a", "#ff9a66", "#ff7a59"], ["#b8f7fb", "#83eef7", "#4fe3f2"], ["#d6c8ff", "#bfa8ff", "#a98bff"], ["#fff3c0", "#ffe58f", "#ffd75e"], ["#b9f7dc", "#84ecc0", "#4fe0a4"], ["#f6b8ec", "#ec90df", "#e06bd0"]],
 } as const;
 export const SERIES_HEIGHT = 104;
@@ -31,8 +31,8 @@ export const SENT = `${ui("chat-bubble")}[data-side="sent"]`;
 export const TOAST = ui("toast", "action-toast");
 
 const inks: Record<Mode, Record<string, string>> = {
-  light: { near: "#e8603c", mid: "#d8337a", far: "#8a4fc4", edge: "#d77fb0", warn: "#d98a00", halo: halo("#ff7a9f", "#c79be0", 24), "halo-small": halo("#dba3c9", "#d9bfe6", 12), "veil-near": glow("#ff8fa8", 96, 0.34, 1.6), "veil-far": glow("#c79be0", 240, 0.5, 1.4) },
-  dark: { near: "#ff7a59", mid: "#ff4f8b", far: "#9a4fe0", edge: "#a03a9c", warn: "#ffd75e", halo: halo("#ff4f8b", "#7a35c9", 24), "halo-small": halo("#8a2fa0", "#5a2b96", 12), "veil-near": glow("#a72f92", 96, 0.34, 1.6), "veil-far": glow("#3a2a86", 240, 0.5, 1.4) },
+  light: { raised: "var(--color-bg-surface)", near: "#e8603c", mid: "#d8337a", far: "#8a4fc4", edge: "#d77fb0", warn: "#d98a00", halo: halo("#ff7a9f", "#c79be0", 24), "halo-small": halo("#dba3c9", "#d9bfe6", 12), "veil-near": glow("#ff8fa8", 96, 0.34, 1.6), "veil-far": glow("#c79be0", 240, 0.5, 1.4) },
+  dark: { raised: "var(--color-bg-subtle)", near: "#ff7a59", mid: "#ff4f8b", far: "#9a4fe0", edge: "#a03a9c", warn: "#ffd75e", halo: halo("#ff4f8b", "#7a35c9", 24), "halo-small": halo("#8a2fa0", "#5a2b96", 12), "veil-near": glow("#a72f92", 96, 0.34, 1.6), "veil-far": glow("#3a2a86", 240, 0.5, 1.4) },
 };
 const values = (mode: Mode) =>
   Object.entries({

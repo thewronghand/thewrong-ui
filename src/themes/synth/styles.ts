@@ -20,7 +20,7 @@ export const STYLES: ThemeInput["components"] = {
   badge: { base: { fontWeight: "700", borderRadius: "4px" } },
   "table-header-cell": BOLD,
   "segmented-control-option": BOLD,
-  card: { base: { borderRadius: "10px" }, "variant:elevated": { backgroundColor: "var(--color-bg-subtle)" } },
+  card: { base: { borderRadius: "10px" }, "variant:elevated": { backgroundColor: "var(--synth-raised)" } },
   menu: PANEL,
   "select-panel": PANEL,
   popover: PANEL,
@@ -28,7 +28,7 @@ export const STYLES: ThemeInput["components"] = {
   "suggestion-panel": PANEL,
   "search-box-panel": PANEL,
   "chart-tooltip": PANEL,
-  "info-tooltip-content": { base: { borderRadius: "8px", backgroundColor: "var(--color-bg-subtle)", color: "var(--color-fg-default)" } },
+  "info-tooltip-content": { base: { borderRadius: "8px", backgroundColor: "var(--synth-raised)", color: "var(--color-fg-default)" } },
   modal: WINDOW,
   "command-palette": WINDOW,
   // 밑줄 위로 벌어지는 네온 선의 자리를 비운다.

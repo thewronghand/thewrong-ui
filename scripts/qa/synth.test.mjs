@@ -78,6 +78,18 @@ describe.each(MODES)("갈래와 상태 (%s)", (mode) => {
       }
     }
   }, { query: `kinds=1&mode=${mode}`, ...STILL }));
+
+  it("켜진 채 비활성인 표 체크와 스위치에는 해가 없고 회색 바탕이 깔린다", () => withPage(async (page) => {
+    for (const [name, part] of [["표 체크", "table-checkbox"], ["스위치", "switch"]]) {
+      const look = await page.locator(`[data-kind="${name}"][data-of="켜진 채 비활성"] [data-ui="${part}"]`).evaluate((node) => {
+        const probe = node.appendChild(Object.assign(document.createElement("i"), { style: "color: var(--color-bg-disabled)" }));
+        const gray = getComputedStyle(probe).color;
+        probe.remove();
+        return { isGray: getComputedStyle(node).backgroundColor === gray, opacity: getComputedStyle(node).opacity, drawn: getComputedStyle(node, "::before").content };
+      });
+      expect(look, name).toEqual({ isGray: true, opacity: "1", drawn: "none" });
+    }
+  }, { query: `kinds=1&mode=${mode}`, ...STILL }));
 });
 
 describe.each(MODES)("포커스 (%s)", (mode) => {

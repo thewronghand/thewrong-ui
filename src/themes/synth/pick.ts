@@ -27,6 +27,9 @@ ${CHECK}:theme::before { ${FILL} background: ${DISC}; translate: 0 102%; transit
 ${CHECKED}:theme { border-color: ${CORAL}; background: var(--color-bg-faint); color: ${NIGHT_INK}; }
 ${CHECKED}:theme::before { translate: 0 0; transition: translate ${t(420)} ${OUT}; }
 input:checked:is(:focus, :active) + ${CHECK}:theme { animation: ${RING}; }
+input:disabled + ${CHECK}:theme { border-color: var(--color-border-subtle); background: var(--color-bg-disabled); color: var(--color-fg-disabled); opacity: 1; }
+input:disabled + ${CHECK}:theme svg { color: inherit; }
+input:disabled + ${CHECK}:theme::before { content: none; }
 ${CHECK}[data-invalid]:theme { border-color: var(--color-border-danger); }
 ${ui("checkbox-group-box", "table-checkbox")}:theme svg { position: relative; }
 ${ui("checkbox")}:theme svg { scale: 1; }
@@ -38,6 +41,8 @@ ${ui("radio")}:theme { background: none; }
 ${RADIO}:theme { overflow: hidden; background: var(--color-bg-faint); }
 ${ui("radio-dot")}:theme { width: 14px; height: 14px; border-radius: 50%; background: ${DISC}; opacity: 1; scale: 1; translate: 0 18px; transition: translate ${t(200)} ease-in; }
 input:checked + ${ui("radio")} ${ui("radio-dot")}:theme { translate: 0 0; transition: translate ${t(420)} ${OUT}; }
+input:disabled + ${ui("radio")}:theme, input:disabled + ${ui("radio")} ${RADIO}:theme { background: var(--color-bg-disabled); }
+input:disabled + ${ui("radio")} ${ui("radio-dot")}:theme { background: radial-gradient(var(--color-fg-disabled) 5px, #0000 5.5px); }
 
 /* ── 스위치 ── 꺼지면 빈 네온관이고, 켜지면 흰 해가 지나간 자리를 노을 살이 채운다. 해까지 노을색이면 바탕에 묻힌다. */
 ${SWITCH}:theme { overflow: hidden; background: var(--color-bg-faint); box-shadow: inset 0 0 0 1.5px var(--color-border-default), ${FOCUS_RING}; transition: box-shadow ${t(200)}; }
@@ -48,9 +53,11 @@ ${THUMB}:theme { overflow: hidden; background: transparent; box-shadow: inset 0 
 ${THUMB}:theme::before { ${FILL} border-radius: inherit; background: ${SLATTED}; translate: 0 104%; transition: translate ${t(200)} ease-in; }
 input:checked ~ ${THUMB}:theme { background: transparent; box-shadow: none; }
 input:checked ~ ${THUMB}:theme::before { translate: 0 0; transition: translate ${t(380)} ${OUT}; }
-input:disabled ~ ${SWITCH}:theme { opacity: .45; }
+input:disabled ~ ${SWITCH}:theme { background: var(--color-bg-disabled); opacity: 1; box-shadow: inset 0 0 0 1.5px var(--color-border-subtle); }
+input:disabled ~ ${SWITCH}:theme::before { content: none; }
 input:disabled ~ ${THUMB}:theme { box-shadow: inset 0 0 0 3px var(--color-fg-disabled); }
 input:checked:disabled ~ ${THUMB}:theme { box-shadow: none; }
+input:disabled ~ ${THUMB}:theme::before { background: ${SLATTED.replace(/#fff/g, "var(--color-fg-disabled)")}; }
 
 /* ── 하나 고르기와 탭 ── */
 ${GLIDERS}:theme { --synth-from: var(--glide-start, 0px); --synth-to: var(--glide-end, 0px); isolation: isolate; }

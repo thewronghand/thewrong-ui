@@ -12,7 +12,7 @@ import { buildThemeCss, buildVariantTypes, describeContrastProblem, createPalett
 
 ## 언제 어떻게 쓰나
 
-완성된 테마를 그대로 쓰려면 CSS만 불러온다. `carrot`, `harbor`, `ink`, `terminal`, `rpg`, `paper`, `jelly`, `dither`, `riso`, `gum`이 있다.
+완성된 테마를 그대로 쓰려면 CSS만 불러온다. `carrot`, `harbor`, `ink`, `terminal`, `rpg`, `paper`, `jelly`, `dither`, `riso`, `gum`, `synth`가 있다.
 
 ```ts
 import "@thewrong/ui/styles.css";
@@ -70,6 +70,13 @@ import "@thewrong/ui/themes/riso.css";
 ```ts
 import "@thewrong/ui/themes/gum-fonts.css"; // npm i @fontsource-variable/schibsted-grotesk wanted-sans
 import "@thewrong/ui/themes/gum.css";
+```
+
+`synth`는 노을을 가로살로 끊어 그린 신스웨이브 모양이다. 다크는 밤, 라이트는 새벽이다. 버튼은 하늘이 보이는 창이라 커서를 올리면 시간이 조금 흐르고, 누르면 하루가 지나간다. 고른 칸에는 해가 뜨고, 창은 가로살이 굵어지며 열린다. 포커스는 노을에 없는 청록이다. 제목은 Black Han Sans를 기울인 Synth Display(함께 들어 있다), 나머지는 Pretendard로 보인다. 생략하면 둘 다 기기의 고딕 글꼴로 보인다.
+
+```ts
+import "@thewrong/ui/themes/synth-fonts.css"; // npm i pretendard
+import "@thewrong/ui/themes/synth.css";
 ```
 
 `carrot`의 주황 위 흰 글자는 대비가 2.9:1로 WCAG AA 기준(4.5:1)보다 낮다. 기기에서 높은 대비를 고르면 5:1을 넘는 짙은 주황으로 바뀐다. 항상 기준을 지켜야 하면 `extends: carrot`으로 이어받아 `accent`를 `#c24100`으로 적는다.
@@ -387,6 +394,14 @@ defineTheme({
 ### `gum`에 남는 색
 
 `gum`을 이어받아 `accent`를 바꾸면 고른 것, 채움, 모달의 그림자가 따라 바뀐다. 검은 선과 그림자, 큰 주 버튼 뒤에 펼쳐지는 노랑과 빨강, 스피너의 노랑과 청록, 아바타와 빈 화면 아이콘의 노랑은 그대로 남는다. 강조색이 짙으면 글이나 다른 컴포넌트를 담는 고른 면(목록의 고른 줄, 보낸 말풍선 등)은 검은 글이 읽히도록 밝혀서 쓴다.
+
+### `synth`의 스크롤 막대
+
+`.ui-scrollbar`를 붙인 곳은 스크롤하면 세로 막대에 노을색이 켜지고, 지나온 쪽 끝이 가로살로 갈라졌다가 다시 찬다. 바로 안쪽 자식이 60개를 넘으면 움직이지 않는다. 그 밖에 막대가 그대로 있는 곳과 앱의 CSS가 이기는 조건은 위의 `dither`와 같다.
+
+### `synth`에 남는 색
+
+`synth`를 이어받아 `accent`를 바꾸면 고른 글자와 옅은 강조 면이 따라 바뀐다. 노을과 해의 그림은 그대로다. 주 버튼, 체크와 스위치, 막대, 스피너, 차트의 막대, 창 둘레의 네온이 여기에 든다. 채운 면의 색(`--color-primary`)도 노을에 맞춘 주황으로 고정되어 있으므로, 바꾸려면 `tokens`에 `--color-primary`와 `--color-fg-on-primary`를 함께 적는다.
 
 ### 튀는 방울
 
