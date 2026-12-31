@@ -130,3 +130,100 @@ body {
     line-height: 40px;
   }
 }
+
+/* 모든 상태: 컴포넌트마다 한 장이고, 한 줄에 같은 모양의 상태를 붙여 놓아 똑같아 보이는 칸이 눈에 띄게 한다. */
+/* 탭이 화면보다 넓으면 옆으로 민다. 줄을 넘기면 고른 자리로 미끄러지는 밑줄이 다른 줄에 놓인다. 칸 안의 탭은 그대로 둔다. */
+.states-tabs > * > [role="tablist"] {
+  overflow: auto hidden;
+  /* 밑줄은 1px 내려와 있어 자리를 주지 않으면 잘린다. */
+  padding-bottom: 1px;
+  scrollbar-width: none;
+}
+/* 표의 가림막처럼 칸 안에서 위로 올라온 것이 붙어 있는 머리글을 덮지 않게 한다. */
+.states {
+  isolation: isolate;
+}
+.states > section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  /* 머리글에 가리지 않는 자리. */
+  scroll-margin-top: 72px;
+  padding-block: 16px 20px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+/* 상위 분류, 하위 분류, 칸의 차례다. 줄마다 열을 함께 써서 같은 상태가 위아래로 나란하다. 화면보다 넓으면 안에서 옆으로 민다. */
+.states > section > div {
+  display: grid;
+  gap: 16px;
+  /* 스크롤되는 상자는 밖으로 나온 것을 자르므로 그림자와 포커스 링이 들어갈 자리를 준다. */
+  margin: -12px;
+  padding: 12px;
+  overflow-x: auto;
+  /* 화면에 안 보이게 자리만 띄운 입력(`absolute`)도 이 안에 가둔다. 아니면 페이지가 옆으로 늘어난다. */
+  position: relative;
+}
+.states-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-rows: auto auto;
+  grid-template-columns: subgrid;
+  row-gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+}
+.states-row[data-group-start]:not(:first-child) {
+  padding-top: 16px;
+  border-top: 1px dashed var(--color-border-subtle);
+}
+.states-row > strong,
+.states-row > span {
+  align-self: center;
+  max-width: 140px;
+}
+.states-row > strong {
+  font-size: 14px;
+}
+.states-row > span {
+  color: var(--color-fg-muted);
+}
+.states-row > [data-state] {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  justify-items: start;
+}
+/* 컴포넌트에는 줄의 작은 글씨를 물려주지 않는다. */
+.states-row > [data-state] > div {
+  align-self: end;
+  font-size: 16px;
+  line-height: 24px;
+}
+[data-top-aligned] > .states-row > :is(strong, span),
+[data-top-aligned] > .states-row > [data-state] > div {
+  align-self: start;
+}
+/* 열은 가장 긴 이름표 하나보다 좁아지지 않고, 이름표가 여럿이면 접힌다. */
+.states-row > [data-state] > a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 4px;
+  width: min-content;
+  min-width: 100%;
+}
+.states-row > [data-state] > a > span {
+  padding: 0 6px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 999px;
+  color: var(--color-fg-muted);
+  white-space: nowrap;
+}
+.states-row > [data-state] > a:hover > span {
+  border-color: var(--color-primary);
+  color: var(--color-fg-default);
+}
+[data-state][data-shown] {
+  outline: 2px dashed var(--color-primary);
+  outline-offset: 6px;
+}

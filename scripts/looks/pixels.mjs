@@ -42,3 +42,25 @@ export function trim(image, margin) {
 }
 
 export const isSame = (a, b) => a.width === b.width && a.height === b.height && a.data.equals(b.data);
+
+/** 색이 `tolerance`(0~255)보다 많이 다른 픽셀의 수. 하나라도 `limit`보다 많이 다르거나 크기가 다르면 무한대다. */
+function countOdd(a, b, tolerance, limit) {
+  if (a.width !== b.width || a.height !== b.height) return Infinity;
+  if (a.data.equals(b.data)) return 0;
+  const odd = new Set();
+  for (let index = 0; index < a.data.length; index++) {
+    const difference = Math.abs(a.data[index] - b.data[index]);
+    if (difference > limit) return Infinity;
+    if (difference > tolerance) odd.add(index >> 2);
+  }
+  return odd.size;
+}
+
+/**
+ * 눈으로는 같은 그림인지. 안에서 스크롤되는 상자의 둥근 모서리는 같은 페이지도 찍을 때마다 색이 1~2(0~255)씩 다르고, 드물게 몇 픽셀은 그보다 조금 더 다르다.
+ * 어디서나 `2`까지, 그리고 `8`픽셀까지는 `16`까지 다른 것을 같다고 본다.
+ */
+export const isAlike = (a, b) => countOdd(a, b, 2, 16) <= 8;
+
+/** 다시 찍으면 같을 수도 있을 만큼 조금만 다른지. 앞서 찍은 모양에 따라 가로줄 하나가 1px 밀려 그려지기도 한다. */
+export const isSlight = (a, b) => countOdd(a, b, 2, 255) <= 2000;
