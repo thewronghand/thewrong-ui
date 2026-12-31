@@ -1,6 +1,4 @@
-import type { CSSProperties } from "react";
-
-import { SELECTION_LANE, type DataLane, type SelectionLane } from "./table-lanes";
+import { SELECTION_LANE, toDataLane, type DataLane, type LaneStyles, type SelectionLane } from "./table-lanes";
 import type { TableColumn } from "./types";
 
 /** 펼침 화살표가 놓이는 자리. */
@@ -31,14 +29,12 @@ export type AccordionLane = SelectionLane | ToggleLane | AccordionDataLane | Spa
 const TOGGLE_LANE: ToggleLane = { kind: "toggle", key: "toggle", width: "36px" };
 const SPACER_LANE: SpacerLane = { kind: "spacer", key: "spacer", width: "100%" };
 
-interface BuildAccordionLanesOptions {
+interface BuildAccordionLanesOptions extends LaneStyles {
   columns: TableColumn<unknown>[];
   hasSelection: boolean;
   hasToggle: boolean;
   /** 마지막 컬럼의 오른쪽 선을 긋는지. */
   hasEndLine: boolean;
-  getWidth: (key: string, width?: number | string) => string;
-  getSticky: (key: string) => CSSProperties | undefined;
 }
 
 export function buildAccordionLanes({
@@ -46,20 +42,13 @@ export function buildAccordionLanes({
   hasSelection,
   hasToggle,
   hasEndLine,
-  getWidth,
-  getSticky,
+  ...styles
 }: BuildAccordionLanesOptions): AccordionLane[] {
   return [
     ...(hasSelection ? [SELECTION_LANE] : []),
     ...(hasToggle ? [TOGGLE_LANE] : []),
     ...columns.map((column, index): AccordionDataLane => ({
-      kind: "data",
-      // 앱이 정한 컬럼 키가 다른 자리의 키와 겹치지 않게 한다.
-      key: `column:${column.key}`,
-      width: getWidth(column.key, column.width),
-      column,
-      sticky: getSticky(column.key),
-      visibility: column.hideOnMobile ? "hidden md:table-cell" : undefined,
+      ...toDataLane(column, styles),
       edge: index === columns.length - 1 && !hasEndLine ? "border-r-0" : undefined,
     })),
     SPACER_LANE,

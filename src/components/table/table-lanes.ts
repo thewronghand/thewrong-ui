@@ -48,31 +48,37 @@ export interface TableLanes {
 
 export const SELECTION_LANE: SelectionLane = { kind: "selection", key: "selection", width: "48px" };
 
-interface BuildLanesOptions {
-  slots: ColumnSlot<unknown>[];
-  hasSelection: boolean;
+export interface LaneStyles {
   getWidth: (key: string, width?: number | string) => string;
   getSticky: (key: string) => CSSProperties | undefined;
 }
 
-export function buildLanes({ slots, hasSelection, getWidth, getSticky }: BuildLanesOptions): TableLanes {
-  const toLane = (column: TableColumn<unknown>): DataLane => ({
+/** 컬럼이 놓이는 자리를 만든다. 모든 표가 이것으로 만든다. */
+export function toDataLane(column: TableColumn<unknown>, { getWidth, getSticky }: LaneStyles): DataLane {
+  return {
     kind: "data",
-    // 앱이 정한 컬럼 키가 선택 자리의 키와 겹치지 않게 한다.
+    // 앱이 정한 컬럼 키가 다른 자리의 키와 겹치지 않게 한다.
     key: `column:${column.key}`,
     width: getWidth(column.key, column.width),
     column,
     sticky: getSticky(column.key),
     visibility: column.hideOnMobile ? "hidden md:table-cell" : undefined,
-  });
+  };
+}
 
+interface BuildLanesOptions extends LaneStyles {
+  slots: ColumnSlot<unknown>[];
+  hasSelection: boolean;
+}
+
+export function buildLanes({ slots, hasSelection, ...styles }: BuildLanesOptions): TableLanes {
   const result: TableLanes = { lanes: [], headerCells: [], groupedLanes: [] };
   if (hasSelection) {
     result.lanes.push(SELECTION_LANE);
     result.headerCells.push(SELECTION_LANE);
   }
   for (const slot of slots) {
-    const slotLanes = slot.leafColumns.map(toLane);
+    const slotLanes = slot.leafColumns.map((column) => toDataLane(column, styles));
     result.lanes.push(...slotLanes);
     if (slot.kind === "group") {
       result.headerCells.push({ kind: "group", key: `group:${slot.key}`, slot });
