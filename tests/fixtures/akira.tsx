@@ -28,6 +28,7 @@ import { SearchBox } from "@/components/search-box";
 import { SegmentedCodeInput } from "@/components/segmented-code-input";
 import { MultiSelect, Select } from "@/components/select";
 import { SideNav } from "@/components/side-nav";
+import { SegmentedControl } from "@/components/segmented-control";
 import { Slider } from "@/components/slider";
 import { SpeedDial } from "@/components/speed-dial";
 import { Stat } from "@/components/stat";
@@ -41,6 +42,7 @@ import { Heading, Text } from "@/components/text";
 import { Timeline } from "@/components/timeline";
 import { toast, ToastProvider } from "@/components/toast";
 import { ToggleButton } from "@/components/toggle-button";
+import { Toolbar } from "@/components/toolbar";
 import "@/styles/index.css";
 import { buildThemeCss, defineTheme } from "@/theme";
 import { akira } from "@/themes";
@@ -85,6 +87,7 @@ const Kinds = () => (
     <div className="flex">{(["default", "success", "warning", "error"] as const).map((color) => kind("제목", color, <Heading level={4} color={color}>가방</Heading>))}</div>
     <div className="flex">{(["success", "error"] as const).map((color) => kind("지표", color, <Stat label="값" value="1" change="3" trend="up" changeColor={color} />))}</div>
     {([["상태 글", undefined], ["아이콘을 바꾼 상태 글", <i key="own">+</i>], ["아이콘을 숨긴 상태 글", null]] as const).map(([name, icon]) => <div key={name} className="flex">{(["neutral", "success", "warning", "error", "info"] as const).map((color) => kind(name, color, <StatusText color={color} icon={icon}>가방</StatusText>))}</div>)}
+    <div className="flex">{(["neutral", "success", "warning", "error", "info"] as const).map((variant) => kind("요약", variant, <Toolbar.Summary.Item variant={variant}>가방</Toolbar.Summary.Item>))}</div>
     <div className="flex">{COLORS.map((color) => kind("상태 점", color, <StatusDot color={color} size="medium">가방</StatusDot>))}</div>
     <div className="flex">{COLORS.map((color) => kind("시간순", color, <Timeline items={[{ title: "가방", color }]} />))}</div>
     <div className="flex">{COLORS.map((color) => kind("시간순 아이콘", color, <Timeline items={[{ title: "가방", color, icon: <i>+</i> }]} />))}</div>
@@ -148,8 +151,15 @@ const Inside = () => {
 const accordion = (disabled: boolean) => <Accordion items={[{ value: "a", title: "가방", content: "내용", disabled }]} />;
 const search = (value: boolean) => <SearchBox fields={[{ type: "text", key: "word", label: "이름" }]} values={{ word: "" }} onSearch={nothing} exactMatch={{ value, onChange: nothing }} />;
 const preset = (activePreset: 1 | 2) => <ColumnPresetSelector columns={[{ key: "name", header: "이름" }]} columnOrder={[]} hiddenColumns={[]} columnWidths={{}} isDirty={false} activePreset={activePreset} hasPreset={() => true} onApplyPreset={nothing} onSaveActivePreset={() => true} onResetActivePreset={nothing} onColumnOrderChange={nothing} onHiddenColumnsChange={nothing} onSetColumnWidth={nothing} />;
+const segments = (disabled: boolean, off?: string) => <SegmentedControl aria-label="보기" value="a" onValueChange={nothing} disabled={disabled} options={PAIR.map((option) => ({ ...option, disabled: option.value === off }))} />;
+const stoppedRow = (isSelected: boolean) => <List><ListItem onClick={nothing} disabled isSelected={isSelected}>가방</ListItem></List>;
 const TWINS: Record<string, [ReactNode, ReactNode]> = {
   "표의 열 프리셋": [preset(1), preset(2)],
+  "나눠진 고르기의 비활성": [segments(false), segments(true)],
+  "고르지 않은 칸의 비활성": [segments(false), segments(false, "b")],
+  "고른 칸의 비활성": [segments(false), segments(false, "a")],
+  "채운 카드의 고름": [<Card key="off" variant="filled">가방</Card>, <Card key="on" variant="filled" isSelected>가방</Card>],
+  "끈 줄의 고름": [stoppedRow(false), stoppedRow(true)],
   "끈 슬라이더의 눈금": [<Slider aria-label="음량" defaultValue={40} min={0} max={100} disabled />, <Slider aria-label="음량" defaultValue={40} min={0} max={100} snapPoints={[0, 25, 50, 75, 100]} disabled />],
   "끈 아코디언": [accordion(false), accordion(true)],
   "정확히 일치": [search(true), search(false)],
@@ -160,6 +170,8 @@ const TWINS: Record<string, [ReactNode, ReactNode]> = {
 const Twins = () => (
   <main data-ready="" className="flex flex-col gap-3 p-4">
     {Object.entries(TWINS).map(([name, pair]) => <div key={name} data-twins={name} className="flex gap-6">{pair.map((node, index) => <div key={index} style={{ width: 320 }}>{node}</div>)}</div>)}
+    <div data-plain=""><ChatMessage isPlain>긴 답변</ChatMessage></div>
+    <div data-confirm="" className="flex justify-end gap-2" style={{ width: 320 }}><Button appearance="outlined" onClick={count("cancelled")}>취소</Button><Button variant="danger" clickThrottleMs={1000} onClick={count("removed")}>삭제</Button></div>
     {(["filled", "outlined", "transparent"] as const).map((appearance) => <div key={appearance} className="flex gap-3">{VARIANTS.map((variant) => <div key={variant} data-stopped={`${appearance} ${variant}`} className="flex gap-1"><Button appearance={appearance} variant={variant}>가방</Button><Button appearance={appearance} variant={variant} disabled>가방</Button><Button as="a" href="#" appearance={appearance} variant={variant} disabled>가방</Button></div>)}</div>)}
   </main>
 );
@@ -217,6 +229,7 @@ function App() {
       <Case name="alert"><Alert title="알림"><DateInput aria-label="날" value="2026-12-29" onValueChange={nothing} /></Alert></Case>
       <Case name="select"><Select aria-label="종류" options={PAIR} value="a" onValueChange={nothing} /></Case>
       <section data-chosen="" className="flex w-80 flex-col gap-3">
+        {preset(1)}
         <Checkbox.Line checked onCheckedChange={nothing} aria-label="체크" />
         <Switch defaultChecked aria-label="켜기" />
         <Tabs defaultValue="a" items={PAIR.map((item) => ({ ...item, content: null }))} />

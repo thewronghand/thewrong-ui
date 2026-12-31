@@ -60,7 +60,7 @@ export const TOKENS: ThemeInput["tokens"] = Object.fromEntries([
 /** 컴포넌트가 늘 `dark`를 붙이는 묻는 토스트는 화면의 모드를 따르게 뺀다. */
 const ROOTS = `:theme:where(:root, [data-theme], .light, .dark):where(:not(${ui("action-toast")}))`;
 /** 잉크로 채운 채 다른 컴포넌트를 담는 면. */
-export const FACES = `:is(${ui("card")}[data-variant="filled"], ${ui("list-item", "table-row")}[data-selected], ${ui("chat-bubble")}[data-side="sent"], ${ui("table-header-cell", "modal-header", "drawer-header", "toast", "action-toast", "tooltip", "info-tooltip-content")})`;
+export const FACES = `:is(${ui("card")}[data-variant="filled"], ${ui("list-item")}[data-selected]:not([data-disabled]), ${ui("table-row")}[data-selected], ${ui("chat-bubble")}[data-side="sent"], ${ui("table-header-cell", "modal-header", "drawer-header", "toast", "action-toast", "tooltip", "info-tooltip-content")})`;
 
 const DRAWN = Object.keys(TAILS["light-ink"]);
 /** 그림은 테마를 켠 요소에 한 번만 적고, 쓰는 자리에서는 지금의 잉크와 바탕에 맞는 것을 가리킨다. */

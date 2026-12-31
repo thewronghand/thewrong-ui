@@ -26,12 +26,12 @@ const isApart = (one, other) => one.some((value, channel) => Math.abs(value - ot
 const isInk = ([red, green, blue]) => red > 140 && green < 90 && blue < 140;
 
 it("색이 하나뿐이어도 갈래마다 다르게 보인다", () => withPage(async (page) => {
-  // 고른 칩의 neutral과 배지의 neutral, primary, secondary는 상태가 아니라 견주지 않는다.
-  const CASES = { 칩: ["neutral", "primary", "success", "warning", "error", "info"], "고른 칩": ["neutral", "success", "warning", "error", "info"], 배지: ["weak neutral", "weak success", "weak warning", "weak error", "weak info", "fill success", "fill warning", "fill error", "fill info"], 카드: ["outlined", "elevated", "filled"] };
+  // 고른 칩의 neutral과 배지의 neutral, primary, secondary는 상태가 아니라 서로 견주지 않는다.
+  const CASES = { 칩: ["neutral", "primary", "success", "warning", "error", "info"], "고른 칩": ["neutral", "success", "warning", "error", "info"], 배지: ["weak neutral", "weak success", "weak warning", "weak error", "weak info", "fill primary", "fill success", "fill warning", "fill error", "fill info"], 카드: ["outlined", "elevated", "filled"] };
   for (const kind of ["상태 점", "시간순", "시간순 아이콘"]) CASES[kind] = ["neutral", "primary", "success", "warning", "error", "info"];
   for (const kind of ["선", "원"]) CASES[kind] = ["1", "2", "3", "4", "5", "6"];
   Object.assign(CASES, { 링크: ["primary", "secondary", "danger"], 글: ["default", "success", "warning", "error"], 제목: ["default", "success", "warning", "error"], 지표: ["success", "error"], "아이콘 버튼": ["primary", "secondary", "tertiary", "danger"] });
-  for (const name of ["상태 글", "아이콘을 바꾼 상태 글", "아이콘을 숨긴 상태 글"]) CASES[name] = ["neutral", "success", "warning", "error", "info"];
+  for (const name of ["요약", "상태 글", "아이콘을 바꾼 상태 글", "아이콘을 숨긴 상태 글"]) CASES[name] = ["neutral", "success", "warning", "error", "info"];
   for (const appearance of ["filled", "outlined", "transparent"]) CASES[`버튼 ${appearance}`] = ["primary", "secondary", "tertiary", "danger"];
   // 위험한 글 버튼은 밑줄의 모양이 뚜렷이 달라야 한다. 엔진마다 다르게 그리는 물결 밑줄로는 모자란다.
   const least = (kind, name) => (name === "danger" && ["링크", "버튼 transparent"].includes(kind) ? 70 : 12);
@@ -130,9 +130,9 @@ it("강조색을 바꿔 이어받으면 잉크가 모두 따라 바뀐다", () =
   expect(pink.length).toBe(0);
 }, { query: "?accent=%230050c8", ...STILL }));
 
-it("고른 것에 키보드로 들어가면 바깥이나 안쪽에 선이 한 겹 더 보인다", () => withPage(async (page) => {
+it.each(["", "?dark"])("고른 것에 키보드로 들어가면 바깥이나 안쪽에 선이 한 겹 더 보인다 %s", (query) => withPage(async (page) => {
   const hidden = [];
-  for (const selector of ['[data-ui="toggle-button"]', '[data-ui="chip"] button', '[data-ui="side-nav-item"]']) {
+  for (const selector of ['[data-ui="toggle-button"]', '[data-ui="chip"] button', '[data-ui="side-nav-item"]', '[data-ui="table-column-settings"] [aria-pressed="true"]']) {
     const target = page.locator(`[data-chosen] ${selector}`).first();
     await target.scrollIntoViewIfNeeded();
     const { x, y, width, height } = await target.boundingBox();
@@ -142,7 +142,7 @@ it("고른 것에 키보드로 들어가면 바깥이나 안쪽에 선이 한 �
     if (countChanged(before, await shootClip(page, clip), isApart) < 100) hidden.push(selector);
   }
   expect(hidden).toEqual([]);
-}, STILL));
+}, { query, ...STILL }));
 
 it.each(["", "&dark"])("지우는 버튼의 포커스, 누르는 카드의 호버, 읽기 전용 칸이 평소와 다르다 %s", (dark) => withPage(async (page) => {
   const around = async (target) => {
@@ -231,6 +231,20 @@ it.each(["", "&dark"])("상태만 다른 둘이 갈리고, 끈 링크 버튼이 
   expect(looks).toHaveLength(12);
   for (const [on, off, link] of looks) { expect(link).toBe(off); expect(off).not.toBe(on); }
 }, { query: `?twins${dark}`, ...STILL }));
+
+it("말풍선 없는 채팅에는 테두리가 없다", () => withPage(async (page) => {
+  expect(await page.locator('[data-plain] [data-ui="chat-bubble"]').evaluate((node) => { const { borderTopWidth, backgroundColor } = getComputedStyle(node); return [borderTopWidth, backgroundColor]; })).toEqual(["0px", "rgba(0, 0, 0, 0)"]);
+}, { query: "?twins", ...STILL }));
+
+it("위험한 버튼은 꺼지거나 잠시 막혀도 폭이 그대로라, 두 번 눌러도 옆 버튼이 눌리지 않는다", () => withPage(async (page) => {
+  const [on, off] = await page.locator('[data-stopped="filled danger"] > *').evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().width));
+  expect(off).toBeCloseTo(on, 1);
+  const button = page.locator("[data-confirm] button").last();
+  await button.scrollIntoViewIfNeeded();
+  const { x, y, height } = await button.boundingBox();
+  await page.mouse.dblclick(x + 6, y + height / 2, { delay: 30 });
+  expect(await page.evaluate(() => [document.documentElement.dataset.removed, document.documentElement.dataset.cancelled])).toEqual(["1", undefined]);
+}, { query: "?twins", ...STILL }));
 
 it("위험한 링크가 다른 링크와 높이가 같고, 가리켜도 크기와 아랫줄의 자리가 그대로다", () => withPage(async (page) => {
   const link = inCase(page, "위험한 링크", '[data-ui="button"]');

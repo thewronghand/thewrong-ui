@@ -33,8 +33,9 @@ export const PICK = `
 ${ui("search-box")}:theme label > input[type="checkbox"] + span { box-shadow: 0 0 0 1.5px ${INK}; }
 ${ui("search-box")}:theme label > input[type="checkbox"]:not(:checked) + span > svg { visibility: hidden; }
 /* 표의 열 프리셋은 고른 것을 옅은 면으로만 알린다. 나눠진 고르기처럼 잉크로 채운다. */
-${ui("table-column-settings")} > [aria-pressed="true"]:theme { color: ${GROUND}; }
 ${ui("table-column-settings")} > [aria-pressed="true"]:theme > :first-child { background: ${INK}; }
+${ui("table-column-settings")} > [aria-pressed="true"]:theme > :last-child { color: ${GROUND}; }
+${ui("table-column-settings")} > :focus-visible:theme { outline: 2px solid ${INK}; outline-offset: 2px; }
 ${CHECKS}:theme { --akira-n: 0; image-rendering: pixelated; background: ${FILLING}, ${GROUND}; }
 :is(${CHECKS}[data-indeterminate], :checked ~ ${CHECKS}):theme { --akira-n: 1; background-color: ${GROUND}; }
 ${ui("checkbox-group-box")}[data-invalid]:not([data-indeterminate], :checked ~ *):theme { background: ${stripes(3)}; }
@@ -57,6 +58,12 @@ ${GLIDE}:theme::after { left: var(--glide-start); width: calc(var(--glide-end) -
 ${ui("segmented-control")}:theme::before, ${ui("segmented-control")}:theme::after { top: 4px; bottom: 4px; }
 ${ui("tabs-list")}:theme::before, ${ui("tabs-list")}:theme::after { top: 0; bottom: 0; }
 ${ui("segmented-control-indicator")}:theme { opacity: 0; }
+/* 끈 칸의 글은 옅고, 끈 채 고른 칸은 면을 비우고 점선만 남긴다. */
+:disabled ~ ${ui("segmented-control-option")}:theme, :disabled:checked ~ ${ui("segmented-control-option")}:theme { color: ${FAINT}; }
+${ui("segmented-control")}:has(:checked:disabled):theme::before { display: none; }
+${ui("segmented-control")}:has(:checked:disabled):theme::after { box-sizing: border-box; border: 2px dashed ${FAINT}; background: none; }
+${ui("segmented-control")}:not(:has(:enabled)):theme { border: 2px dashed ${FAINT}; }
+${ui("list-item")}[data-selected][data-disabled]:theme { outline: 2px dashed ${FAINT}; outline-offset: -2px; background: none; }
 ${CELLS}:theme { --akira-h: 0; --track-pointer: 1; image-rendering: pixelated; background: ${shine("ink", "dim")}; transition: ${SHINE_EASE}; }
 ${ui("tabs-tab")}[data-selected]:theme { background-color: transparent; }
 @media (hover: hover) { ${CELLS}${ON}:hover:not([data-selected], :has(:checked)):theme { --akira-h: 1; } }

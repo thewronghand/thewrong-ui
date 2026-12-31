@@ -5,6 +5,7 @@ import { flat, GROUND, INK, ruled, stripes, ui } from "./parts";
 const ALERT = ui("alert");
 const BADGE = ui("badge");
 const CHIP = ui("chip");
+const SUMMARY = ui("toolbar-summary-item");
 const DOT = ui("status-dot-mark");
 const MARKER = ui("timeline-marker");
 const CARD = `${ui("card")}[data-interactive]`;
@@ -63,12 +64,13 @@ ${BADGE}${color("error")}:theme { background-image: ${stripes(3)}, ${flat(INK)};
 ${BADGE}${color("info")}:theme { background-image: ${flat(GROUND)}, ${flat(INK)}; }
 ${BADGE}${color("warning")}:theme { background-image: linear-gradient(transparent 1.5px, ${INK} 0 3.5px, transparent 0), ${flat(GROUND)}, ${flat(INK)}; background-size: 12px 5px, 12px 100%, 14px 100%; background-repeat: no-repeat round, no-repeat, no-repeat; background-origin: padding-box, border-box, border-box; }
 ${BADGE}[data-variant="weak"]${color("success")}:theme { padding-inline-start: 18px; background-image: ${flat(INK)}; background-origin: border-box; background-size: 12px 100%; background-repeat: no-repeat; }
+${BADGE}[data-variant="fill"]${color("success")}:theme { padding-inline-start: 18px; background-image: ${flat(INK)}, ${flat(GROUND)}; background-origin: border-box; background-size: 12px 100%, 14px 100%; background-repeat: no-repeat; }
 ${BADGE}:theme:dir(rtl) { background-position-x: 100%; }
-/* 칩은 글 앞의 작은 네모로 가른다. */
-${CHIP}${color("success", "error", "warning", "info")}:theme::before { content: ""; flex: none; width: 10px; height: 10px; box-shadow: inset 0 0 0 1px currentColor; }
-${CHIP}${color("success")}:theme::before { background: currentColor; }
-${CHIP}${color("error")}:theme::before { background: ${stripes(2, "currentColor", "transparent")}; }
-${CHIP}${color("warning")}:theme::before { background: linear-gradient(transparent 50%, currentColor 0); }
+/* 칩과 도구 모음의 요약은 글 앞의 작은 네모로 가른다. */
+:is(${CHIP}${color("success", "error", "warning", "info")}, ${SUMMARY}:not([data-variant="neutral"])):theme::before { content: ""; flex: none; width: 10px; height: 10px; box-shadow: inset 0 0 0 1px currentColor; }
+:is(${CHIP}${color("success")}, ${SUMMARY}[data-variant="success"]):theme::before { background: currentColor; }
+:is(${CHIP}${color("error")}, ${SUMMARY}[data-variant="error"]):theme::before { background: ${stripes(2, "currentColor", "transparent")}; }
+:is(${CHIP}${color("warning")}, ${SUMMARY}[data-variant="warning"]):theme::before { background: linear-gradient(transparent 50%, currentColor 0); }
 ${CHIP}${color("primary")}:not([data-selectable], [data-disabled]):theme { background: ${INK}; color: ${GROUND}; }
 
 ${DOT}:theme { box-shadow: inset 0 0 0 2px ${INK}; background: ${GROUND}; border-radius: 50%; }
@@ -93,6 +95,8 @@ ${WORDS}${color("success")}:theme::before { background: currentColor; }
 ${WORDS}${color("error")}:theme::before { background: ${stripes(2, "currentColor", "transparent")}; }
 ${WORDS}${color("warning")}:theme::before { background: linear-gradient(transparent 50%, currentColor 0); }
 
+/* 채운 카드는 고른 것을 알리는 바깥 선이 면과 같은 색이라 묻힌다. 안쪽에 한 줄을 더 긋는다. */
+${ui("card")}[data-variant="filled"][data-selected]:theme { box-shadow: var(--tw-ring-shadow, 0 0 #0000), inset 0 0 0 4px ${INK}, inset 0 0 0 6px currentColor; }
 @media (hover: hover) {
   ${CARD}:not([data-variant="filled"]):hover:theme { background-color: var(--color-bg-muted); }
   ${CARD}[data-variant="filled"]:hover:theme { box-shadow: inset 0 0 0 4px currentColor; }

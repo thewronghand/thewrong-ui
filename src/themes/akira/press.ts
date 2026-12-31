@@ -103,10 +103,12 @@ ${CRUMB}:theme { text-decoration: underline 1px; text-underline-offset: 4px; }
   ${ui("accordion-trigger")}${ON}:hover:theme { text-decoration: underline 2px; text-underline-offset: 4px; }
 }
 
+/* 빗금의 자리는 꺼지거나 잠시 막혀도 남긴다. 폭이 바뀌면 옆 버튼이 밀려 잘못 눌린다. */
+${ui("button")}[data-appearance="filled"][data-variant="danger"]:theme { padding-inline: 30px; }
 /* 위험한 버튼은 양 끝에 빗금을 찬다. 누르면 빗금이 흐른다. */
-${DANGER}${ON}:theme { --track-pointer: 1; --akira-h: 0; image-rendering: pixelated; transition: ${SHINE_EASE}; padding-inline: 30px; color: ${GROUND};
+${DANGER}${ON}:theme { --track-pointer: 1; --akira-h: 0; image-rendering: pixelated; transition: ${SHINE_EASE}; color: ${GROUND};
   background: ${shine("ground")}, linear-gradient(90deg, transparent 16px, ${INK} 0 calc(100% - 16px), transparent 0) border-box, ${stripes()} var(--akira-belt) 0 / calc(100% + 60px) 100% border-box; }
-${ui("icon-button")}[data-appearance="filled"][data-variant="danger"]${ON}:theme { padding-inline: 0; background: ${shine("ground")}, ${flat(INK)} center / 62% 62% no-repeat, ${stripes()} border-box; }
+${ui("icon-button")}[data-appearance="filled"][data-variant="danger"]${ON}:theme { background: ${shine("ground")}, ${flat(INK)} center / 62% 62% no-repeat, ${stripes()} border-box; }
 ${DANGER}${ON}:active:theme { box-shadow: inset 0 0 0 2px ${INK}, inset 0 0 0 4px ${GROUND}; }
 ${WARNED}${ON}:theme { position: relative; border-color: transparent; }
 ${WARNED}${ON}:theme::after { content: ""; position: absolute; inset: -2px; padding: 4px; border-radius: inherit; pointer-events: none; background: ${stripes(4)}; mask: ${flat("#000")} content-box exclude, ${flat("#000")}; }

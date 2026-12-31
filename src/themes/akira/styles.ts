@@ -103,7 +103,7 @@ export const STYLES: ThemeInput["components"] = {
   "stepper-marker": { base: { ...HOLLOW, ...WIDE }, "status:completed": FILLED, "status:current": { ...FILLED, boxShadow: `0 0 0 3px ${GROUND}, 0 0 0 5px ${INK}` } },
   accordion: { base: { borderTop: `2px solid ${INK}`, borderBottom: `2px solid ${INK}` } },
   "accordion-trigger": { base: FIRM },
-  "chat-bubble": { base: HOLLOW, "side:sent": FILLED },
+  "chat-bubble": { base: HOLLOW, "side:sent": FILLED, plain: { borderWidth: "0", backgroundColor: "transparent" } },
   skeleton: { base: { backgroundColor: "var(--color-bg-muted)" } },
   "kbd-key": { base: { ...line("1.5px"), backgroundColor: GROUND, color: INK } },
   "picker-navigation": { base: HOLLOW },
