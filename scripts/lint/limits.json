@@ -34,7 +34,6 @@
     "src/components/tag-input/TagInput.tsx": {"Arrow function": [17]},
     "src/components/textarea/Textarea.tsx": {"Arrow function": [22]},
     "src/components/tooltip/Tooltip.tsx": {"Function 'Tooltip'": [21]},
-    "src/hooks/useFocusTrap.ts": {"Function 'getFloatingLayers'": [16], "Arrow function": [60, 19, 18, 18]},
     "src/theme/build-css.ts": {"Function 'buildThemeCss'": [16]},
     "src/theme/declared-tokens.ts": {"Function 'generatedTokens'": [19]},
     "src/theme/define-theme.ts": {"Function 'checkCondition'": [20], "Function 'defineTheme'": [26]}
