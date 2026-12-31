@@ -61,7 +61,7 @@ ${PICK}:is(:disabled, [data-disabled]):not([data-selected], [data-pressed]):them
 @media (hover: hover) { ${PICK}:not([data-selected], [data-pressed], [data-disabled], :disabled):hover:theme { border-color: var(--riso-blue); } }
 ${ui("chip")}:theme { border-radius: 0; }
 /* 상태를 나타내는 칩은 저마다의 색이다. */
-${ui("chip")}[data-color="neutral"]:not([data-selectable]):theme { border-color: transparent; background: var(--riso-pale); color: var(--riso-text); }
+${ui("chip")}[data-color="neutral"]:not([data-selectable], [data-disabled]):theme { border-color: transparent; background: var(--riso-pale); color: var(--riso-text); }
 
 /* ── 별점 ── 파랑 윤곽 안을 분홍이 차례로 채운다. */
 ${ui("rating")}:theme { --riso-stars: var(--rating-value); transition: --riso-stars ${t(620)} linear; }

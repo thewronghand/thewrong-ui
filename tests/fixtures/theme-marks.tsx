@@ -8,6 +8,7 @@ import { Chip } from "@/components/chip";
 import { CodeBlock } from "@/components/code-block";
 import { DateInput } from "@/components/date-input";
 import { FileInput } from "@/components/file-input";
+import { IconButton } from "@/components/icon-button";
 import { Input } from "@/components/input";
 import { List, ListItem } from "@/components/list";
 import { Rating } from "@/components/rating";
@@ -17,6 +18,7 @@ import { SideNav } from "@/components/side-nav";
 import { Slider } from "@/components/slider";
 import { Pagination, Table } from "@/components/table";
 import { Tabs } from "@/components/tabs";
+import { TagInput } from "@/components/tag-input";
 import { ToggleButton } from "@/components/toggle-button";
 import { TreeView } from "@/components/tree-view";
 import { buildThemeCss } from "@/theme";
@@ -36,6 +38,9 @@ const PAIRS: Record<string, [ReactNode, ReactNode]> = {
   "토글 비활성": [<ToggleButton pressed={false}>값</ToggleButton>, <ToggleButton pressed={false} disabled>값</ToggleButton>],
   "끈 토글의 켬": [<ToggleButton pressed={false} disabled>값</ToggleButton>, <ToggleButton pressed disabled>값</ToggleButton>],
   "칩 비활성": [<Chip onSelectedChange={nothing}>값</Chip>, <Chip onSelectedChange={nothing} disabled>값</Chip>],
+  "지우는 칩 비활성": [<Chip onRemove={nothing}>값</Chip>, <Chip onRemove={nothing} disabled>값</Chip>],
+  "태그 비활성": [<TagInput {...label} value={["값"]} onValueChange={nothing} />, <TagInput {...label} value={["값"]} onValueChange={nothing} disabled />],
+  "외곽선 아이콘 버튼 비활성": [<IconButton {...label} appearance="outlined">값</IconButton>, <IconButton {...label} appearance="outlined" disabled>값</IconButton>],
   "외곽선 버튼 비활성": [<Button appearance="outlined">값</Button>, <Button appearance="outlined" disabled>값</Button>],
   "파일 칸 비활성": [<FileInput {...label} />, <FileInput {...label} disabled />],
   "밑줄 입력 오류": [<Input {...label} variant="line" defaultValue="값" />, <Input {...label} variant="line" defaultValue="값" hasError />],

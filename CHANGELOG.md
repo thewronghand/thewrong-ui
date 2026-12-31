@@ -27,7 +27,7 @@
 - 화면이 뜨고 0.7초 안에 더한 태그와 파일이 `jelly`와 `dither`에서, 메시지가 `jelly`에서 움직임 없이 뜨던 것을 고쳤다.
 - `riso`의 `Tooltip`과 `InfoTooltip`이 닫힐 때 바로 사라지던 것을 고쳤다. 토스트처럼 두 판이 짧게 갈라지며 사라진다.
 - `jelly`의 `DateInput`과 `SearchBox`, 라벨이 윗선에 끼는 `Select`에서 테두리가 라벨을 가로지르던 것을 고쳤다.
-- `riso`에서 비활성인 `ToggleButton`과 고르는 `Chip`이 쓸 수 있는 것과 똑같아 보이던 것을 고쳤다. 외곽선 `Button`, `FileInput`과 함께 비활성이면 입력칸처럼 회색 바탕이 깔린다.
+- `riso`에서 비활성인 `ToggleButton`과 고르는 `Chip`이 쓸 수 있는 것과 똑같아 보이던 것을 고쳤다. `TagInput`의 태그처럼 지우는 `Chip`도 같다. 외곽선 `Button`과 `IconButton`, `FileInput`과 함께 비활성이면 입력칸처럼 회색 바탕이 깔린다.
 - `riso`에서 포커스한 `DateInput`의 선이 라벨을 가로지르던 것을 고쳤다.
 - `terminal`에서 누르는 `Card`의 포커스 링과 고대비의 윤곽선이 제목을 가로지르던 것, 다크에서 고른 탭, 목록, 트리, 사이드 메뉴와 표의 정렬 버튼에, 두 모드에서 지금 쪽 번호에 포커스 링이 보이지 않던 것을 고쳤다.
 - `rpg`에서 읽기 전용 `TimeInput`이 고칠 수 있는 것과 같아 보이던 것, 라벨이 윗선에 끼는 칸의 포커스가 라이트에서 잘 드러나지 않던 것, 끈 `ToggleButton`이 고대비에서 켜졌는지 보이지 않던 것, Firefox의 고대비에서 `DateInput`의 테두리가 라벨을 가로지르던 것을 고쳤다.

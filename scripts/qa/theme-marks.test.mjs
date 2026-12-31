@@ -106,7 +106,12 @@ it.each(["terminal", "rpg"])("%s의 체크박스 묶음에 오류가 있어도 �
   (await findSame(page, [["체크 묶음 비활성 오류", 1]])).length === 0 ? ["비활성 항목이 달라짐"] : []), 60000);
 
 it("riso의 비활성은 글자만 흐려지지 않고 바탕까지 회색이다", () => withPage("riso", (page) =>
-  findSame(page, [["토글 비활성", 1000], ["칩 비활성", 500], ["외곽선 버튼 비활성", 1000], ["파일 칸 비활성", 10000]])), 60000);
+  findSame(page, [["토글 비활성", 1000], ["칩 비활성", 500], ["지우는 칩 비활성", 500], ["외곽선 아이콘 버튼 비활성", 1000], ["외곽선 버튼 비활성", 1000], ["파일 칸 비활성", 10000]])), 60000);
+
+it("riso의 비활성 태그 입력에는 태그도 칸과 같은 회색이다", () => withPage("riso", async (page) => {
+  const faces = await place(page, "태그 비활성 후").locator('[data-ui="chip"]').evaluate((node) => [node, node.parentElement].map((face) => getComputedStyle(face).backgroundColor));
+  return faces[0] === faces[1] ? [] : [faces.join(" ")];
+}), 60000);
 
 it("dither의 강조한 코드 줄에서 줄 번호가 읽힌다", () => withPage("dither", async (page) => {
   const line = place(page, "줄 번호").locator('[data-ui="code-block-line"]');
