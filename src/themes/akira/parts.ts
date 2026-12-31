@@ -3,7 +3,7 @@ import { LONG, LOW, ROWS, SHORT } from "./images";
 /** 여러 파일이 함께 쓰는 선택자, 시간, 무늬. */
 
 export const ui = (...names: string[]) => (names.length === 1 ? `[data-ui="${names[0]}"]` : `:is(${names.map((name) => `[data-ui="${name}"]`).join(", ")})`);
-/** 테마의 빠르기를 따르는 시간. 움직임을 줄이면 0이 된다. */
+/** 테마의 빠르기(`--motion-scale`)를 따르는 시간. 움직임을 줄이는 설정은 따르지 않으므로 index.ts가 따로 끈다. */
 export const t = (ms: number) => `calc(${ms}ms * var(--motion-scale))`;
 export const OUT = "cubic-bezier(.16, .84, .3, 1)";
 /** 쓸 수 있는 것. */

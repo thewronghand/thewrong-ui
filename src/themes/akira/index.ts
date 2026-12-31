@@ -65,8 +65,9 @@ ${WAIT}
 ${SCROLL}
 @media (prefers-reduced-motion: reduce) {
 ${WAIT_STILL}
-/* 면이 바로 뒤집히므로 글자색도 바로 바꾼다. 글자색만 천천히 따라오면 그동안 면에 묻힌다. */
-[data-ui]:theme { transition: none; }
+/* 전환을 모두 끈다. 면은 바로 뒤집히는데 글자색만 천천히 따라오면 그동안 면에 묻힌다. 꼬리빛도 커서를 따라가지 않고 가운데에 머문다. */
+[data-ui]:theme, [data-ui] svg:theme, [data-ui]:theme::before, [data-ui]:theme::after { transition: none !important; }
+[data-ui]:theme { --motion-track: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
 ${KEYFRAMES}

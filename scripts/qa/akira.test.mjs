@@ -350,6 +350,8 @@ describe.each([["라이트", ""], ["다크", "&dark"]])("%s에서 앱이 넣은 
     await expectSeen(page, action, "가리킨 동작");
   }, { query, ...STILL }));
   it("이모지가 한 색 덩어리가 되지 않는다", () => withPage(async (page) => {
+    // 리눅스의 WebKit은 색이 없는 글꼴의 얼굴을 먼저 고른다.
+    await page.addStyleTag({ content: '* { font-family: "Noto Color Emoji", "Apple Color Emoji", sans-serif !important }' });
     const dyed = [];
     for (const name of ["토글", "버튼", "칩", "트리"]) {
       const target = inCase(page, `${name} 😀`, "[data-ui]");
@@ -386,18 +388,26 @@ it.skipIf(engine === "firefox")("글자는 움직이는 동안에만 배경으�
   }
 }));
 
-it("움직임을 줄이면 글자색도 면과 함께 바로 바뀐다", () => withPage(async (page) => {
-  /** 글자색이 천천히 바뀌는 부품. 하나라도 있으면 면만 먼저 뒤집힌 동안 글자가 묻힌다. */
-  const listSlow = () => page.evaluate(() => [...new Set([...document.querySelectorAll("[data-ui]")].filter((node) => {
-    const { transitionProperty, transitionDuration } = getComputedStyle(node);
-    const [names, times] = [transitionProperty.split(", "), transitionDuration.split(", ").map(parseFloat)];
-    return names.some((name, index) => ["color", "all"].includes(name) && times[index % times.length] > 0);
-  }).map((node) => node.dataset.ui))]);
-  for (const query of ["", "?own", "?lists", "?more"]) {
+it("움직임을 줄이면 전환이 하나도 없고, 꼬리빛이 커서를 따라가지 않는다", () => withPage(async (page) => {
+  /** 천천히 바뀌는 부품과 가상 요소. 면만 먼저 뒤집히고 글자색이 늦게 따라오면 그동안 글자가 묻힌다. */
+  const listSlow = () => page.evaluate(() => [...new Set([...document.querySelectorAll("[data-ui]")].flatMap((node) => ["", "::before", "::after"].map((part) => {
+    const { transitionProperty, transitionDuration } = getComputedStyle(node, part || undefined);
+    return transitionProperty !== "none" && transitionDuration.split(", ").some((time) => parseFloat(time) > 0) ? `${node.dataset.ui}${part} ${transitionProperty}` : "";
+  }).filter(Boolean)))]);
+  const expectStopped = async (target, name) => {
+    await target.hover();
+    expect(await page.evaluate(() => document.getAnimations().map(({ transitionProperty }) => transitionProperty).filter(Boolean)), name).toEqual([]);
+  };
+  for (const query of ["?own", "?lists", "?more", "?kinds", ""]) {
     await page.goto(`${fixture.base}tests/fixtures/akira.html${query}`);
     await page.waitForSelector("[data-ready]");
     expect(await listSlow(), query).toEqual([]);
   }
+  for (const [name, selector] of [["filled", "button"], ["outlined", "button"], ["icon", "button"], ["toggle", "button"], ["chip", '[data-ui="chip"]']]) await expectStopped(inCase(page, name, selector), name);
+  await expectStopped(page.locator('[data-chosen] [data-ui="side-nav-item"]').nth(1), "줄");
+  expect(await page.locator('[style*="--pointer-x"]').count()).toBe(0);
+
+  await page.goto(`${fixture.base}tests/fixtures/akira.html?more`);
   for (const name of ["달", "날"]) {
     await inCase(page, name, "button").click();
     await page.locator('[data-ui="picker-grid"]').first().waitFor();
@@ -406,8 +416,6 @@ it("움직임을 줄이면 글자색도 면과 함께 바로 바뀐다", () => w
   }
   await page.goto(`${fixture.base}tests/fixtures/akira.html?lists`);
   await inCase(page, "하나", "button").click();
-  const option = page.locator('[data-ui="select-option"]').nth(1);
-  await option.hover();
+  await expectStopped(page.locator('[data-ui="select-option"]').nth(1), "열린 목록");
   expect(await listSlow(), "열린 목록").toEqual([]);
-  expect(await option.evaluate((node) => node.getAnimations().map(({ transitionProperty }) => transitionProperty))).toEqual([]);
 }, STILL));
