@@ -1648,6 +1648,28 @@ describe("Select 키보드로 열 때 시작 위치", () => {
     } finally { await page.close(); }
   });
 
+  it.each(["Backspace", "Delete"])("비활성이면 트리거 안에서 %s를 눌러도 값을 지우지 않는다", async (key) => {
+    const page = await open();
+    try {
+      const section = page.getByRole("region", { name: "비활성 지우기" });
+      const value = () => section.getByTestId("disabled-clear").textContent();
+      const pressInside = async (badge) => {
+        await section.getByText(badge, { exact: true }).focus();
+        await page.keyboard.press(key);
+      };
+      expect(await section.getByRole("button", { name: /지우기/ }).count()).toBe(0);
+      await pressInside("단일 배지");
+      await pressInside("다중 배지");
+      // 활성으로 바꾸면 같은 자리에서 지워진다. 키가 트리거까지 닿는지 함께 확인한다.
+      await section.getByRole("button", { name: "활성으로 바꾸기" }).click();
+      expect(await value()).toBe("cherry,apple,cherry");
+      await pressInside("단일 배지");
+      await expect.poll(value).toBe(",apple,cherry");
+      await pressInside("다중 배지");
+      await expect.poll(value).toBe("");
+    } finally { await page.close(); }
+  });
+
   it("마우스로 열어도 고른 항목에서 시작하고 긴 목록은 그 항목이 보이게 스크롤한다", async () => {
     const { page, trigger } = await openSection("고른 긴 목록");
     try {

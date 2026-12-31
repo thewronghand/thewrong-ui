@@ -265,7 +265,7 @@ export function TimeInput({
           if (formatted !== null && isValidTimeDraft(formatted, precision))
             onValueChange?.(formatted);
         }}
-        className="w-0 min-w-0 flex-1 self-stretch bg-transparent text-fg-default outline-hidden placeholder:text-fg-subtle disabled:text-fg-disabled"
+        className="w-0 min-w-0 flex-1 self-stretch bg-transparent text-fg-default outline-hidden placeholder:text-fg-subtle disabled:cursor-not-allowed disabled:text-fg-disabled"
       />
       <TimePicker
         value={value}
@@ -278,7 +278,7 @@ export function TimeInput({
           type="button"
           aria-label={messages.chooseItem(ariaLabel ?? messages.time)}
           data-field-affordance="true"
-          className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded text-fg-subtle transition-colors hover:bg-bg-subtle hover:text-fg-default"
+          className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded text-fg-subtle transition-colors enabled:hover:bg-bg-subtle enabled:hover:text-fg-default disabled:cursor-not-allowed disabled:text-fg-disabled"
         >
           <Clock aria-hidden className="h-3.5 w-3.5" />
         </button>

@@ -12,7 +12,6 @@
     "src/components/_shared/overlay-surface.tsx -> src/components/modal/ModalFocusTrapContext.ts"
   ],
   "into-internals": [
-    "src/components/autocomplete/Autocomplete.tsx -> src/components/input/utils.ts",
     "src/components/context-menu/ContextMenu.tsx -> src/components/menu/MenuPanel.tsx",
     "src/components/date-picker/Picker.tsx -> src/components/modal/ModalFocusTrapContext.ts",
     "src/components/icon-button/IconButton.tsx -> src/components/button/utils.ts",
@@ -28,9 +27,6 @@
     "src/components/responsive-overlay/ResponsiveOverlay.tsx -> src/components/drawer/Drawer.tsx",
     "src/components/responsive-overlay/ResponsiveOverlay.tsx -> src/components/modal/Modal.tsx",
     "src/components/responsive-overlay/ResponsiveOverlay.tsx -> src/components/modal/StandardModal.tsx",
-    "src/components/select/MultiSelect.tsx -> src/components/input/utils.ts",
-    "src/components/select/Select.tsx -> src/components/input/utils.ts",
-    "src/components/tag-input/TagInput.tsx -> src/components/input/utils.ts",
     "src/components/time-picker/time-picker.tsx -> src/components/date-picker/Picker.tsx",
     "src/components/time-picker/time-picker.tsx -> src/components/date-picker/picker-parts.tsx"
   ]

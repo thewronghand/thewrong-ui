@@ -68,7 +68,8 @@ export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(
           "inline-flex shrink-0 cursor-pointer items-center justify-center border-button bg-bg-surface font-control-action text-fg-muted transition-colors duration-button ease-button",
           "border-border-default outline-none hover:bg-bg-subtle focus-visible:ring-button focus-visible:ring-inset focus-visible:ring-focus-primary",
           "aria-pressed:border-primary-border aria-pressed:bg-primary-subtle aria-pressed:text-primary-fg",
-          "disabled:pointer-events-none disabled:border-border-subtle disabled:bg-transparent disabled:text-fg-disabled",
+          "disabled:cursor-not-allowed disabled:border-border-subtle disabled:bg-transparent disabled:text-fg-disabled",
+          "disabled:aria-pressed:border-fg-disabled disabled:aria-pressed:bg-bg-disabled disabled:aria-pressed:text-fg-disabled",
           SIZE_CLASS[size],
           className,
         )}

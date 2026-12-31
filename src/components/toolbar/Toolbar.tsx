@@ -388,7 +388,7 @@ function ToolbarMenuItem({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={cn("flex items-center gap-2 rounded px-3 py-2 text-sm text-fg-default transition-colors hover:bg-bg-subtle disabled:opacity-50", className)}
+      className={cn("flex items-center gap-2 rounded px-3 py-2 text-sm text-fg-default transition-colors enabled:hover:bg-bg-subtle disabled:cursor-not-allowed disabled:opacity-50", className)}
     >
       {icon ? (
         <span className="shrink-0 [&>svg]:h-4 [&>svg]:w-4">{icon}</span>
