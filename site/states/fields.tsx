@@ -89,7 +89,7 @@ export const fields: Sheet[] = [
   sheet<ComponentProps<typeof Textarea>>({
     name: "Textarea",
     states: { "~value": { empty: { value: "" }, filled: { value: "Ring the bell" } }, hasError: OFF_ON, readOnly: OFF_ON, disabled: OFF_ON },
-    alone: { size: SIZES, showCount: OFF_ON, resize: OFF_ON, "~label": { none: {}, label: { label: "Note", value: "Ring the bell" }, help: { help: "The courier sees this." }, "help with error": { help: "Too short.", hasError: true } } },
+    alone: { size: SIZES, showCount: OFF_ON, resize: OFF_ON, "~label": { none: {}, label: { label: "Note", value: "Ring the bell" } }, "~help": { none: {}, help: { help: "Optional." }, "with error": { help: "Too short.", hasError: true } } },
     width: 160,
     draw: (props) => <Textarea aria-label="Note" placeholder="Note" rows={2} maxLength={80} onValueChange={idle} {...props} />,
   }),
@@ -164,6 +164,7 @@ export const fields: Sheet[] = [
   }),
   sheet<ComponentProps<typeof FileInput>>({
     name: "FileInput",
+    isTopAligned: true,
     states: { "~files": { none: { value: [] }, chosen: { value: [FILE] } }, hasError: OFF_ON, disabled: OFF_ON },
     alone: { "~list": { shown: {}, "list hidden": { value: [FILE], hasFileList: false } }, "~description": { none: {}, description: { description: "PDF up to 5 MB" } } },
     skipped: { ...NOT_CHECKBOX, readOnly: "파일 입력에는 읽기 전용이 없다" },
@@ -197,6 +198,7 @@ export const fields: Sheet[] = [
   }),
   sheet<ComponentProps<typeof FieldMessage>>({
     name: "FieldMessage",
+    isTopAligned: true,
     looks: { "~message": { error: { children: "Enter a name." }, none: { children: undefined } } },
     skipped: { animated: "나타날 때의 움직임만 바꾼다" },
     width: 150,

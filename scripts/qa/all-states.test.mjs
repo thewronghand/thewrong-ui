@@ -159,17 +159,27 @@ describe("All states", () => {
   });
 
   it("모든 탭에서 한 줄의 칸은 나란하고 이름표가 겹치지 않으며, 좁은 화면에서도 페이지가 옆으로 밀리지 않는다", { timeout: 90000 }, async () => {
-    const readProblems = () => {
+    const readProblems = (bodyNames) => {
       const problems = [];
       for (const row of document.querySelectorAll(".states-row")) {
         const side = row.closest("[data-top-aligned]") ? "top" : "bottom";
         const cells = [...row.querySelectorAll(":scope > [data-state]")];
         const [first] = cells;
+        const slug = row.closest("[data-sheet]").dataset.sheet;
+        const bodies = [];
         const start = first.firstElementChild.getBoundingClientRect()[side];
         cells.forEach((cell, index) => {
           const name = cell.dataset.state;
           const tags = [...cell.querySelectorAll(":scope > a > span")].map((tag) => tag.getBoundingClientRect());
           if (Math.abs(cell.firstElementChild.getBoundingClientRect()[side] - start) > 1) problems.push(`${name}: 줄에서 어긋납니다`);
+          // 라벨이나 목록이 붙어 칸의 높이가 달라져도, 크기가 같은 본체는 같은 높이에 있어야 한다.
+          for (const part of [slug, ...bodyNames]) {
+            const body = cell.querySelector(`[data-ui="${part}"]`)?.getBoundingClientRect();
+            if (!body) continue;
+            const same = bodies.find((other) => other.part === part && Math.abs(other.height - body.height) < 1);
+            if (same && Math.abs(same.top - body.top) > 1) problems.push(`${name}: ${part}의 높이가 옆 칸과 ${Math.round(body.top - same.top)}px 다릅니다`);
+            else bodies.push({ part, top: body.top, height: body.height });
+          }
           const next = cells[index + 1]?.getBoundingClientRect().left ?? Infinity;
           if (tags.some(({ right }) => right > next)) problems.push(`${name}: 이름표가 옆 칸과 겹칩니다`);
         });
@@ -178,16 +188,17 @@ describe("All states", () => {
       if (scrollX > 0) problems.push(`페이지가 옆으로 ${scrollX}px 밀립니다`);
       return problems;
     };
-    const visit = async (theme, { id }) => {
-      const page = await browser.newPage({ viewport: { width: 390, height: 800 }, reducedMotion: "reduce" });
+    const visit = async (theme, width, { id }) => {
+      const page = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: "reduce" });
       await page.goto(`${server.resolvedUrls.local[0]}?theme=${theme}#states--${id}`);
       await page.locator("[data-state]").first().waitFor({ timeout: 60000 });
       await page.evaluate(() => document.fonts.ready.then(() => undefined));
-      const problems = await page.evaluate(readProblems);
+      const problems = await page.evaluate(readProblems, ["input", "textarea", "date-input", "select-trigger", "search-box-field"]);
       await page.close();
-      return problems.map((problem) => `${theme} ${id} ${problem}`);
+      return problems.map((problem) => `${theme} ${width}px ${id} ${problem}`);
     };
-    for (const theme of ["default", "rpg"]) expect((await Promise.all(GROUPS.map((group) => visit(theme, group)))).flat()).toEqual([]);
+    // 검색 상자처럼 좁은 화면에서 접히는 것이 있어 넓은 화면도 본다.
+    for (const [theme, width] of [["default", 1440], ["default", 390], ["rpg", 390]]) expect((await Promise.all(GROUPS.map((group) => visit(theme, width, group)))).flat()).toEqual([]);
   });
 
   it("비활성인 피커의 여는 버튼은 눌리지 않는다", { timeout: 60000 }, async () => {

@@ -65,7 +65,7 @@ export const display: Sheet[] = [
     name: "Avatar",
     looks: { shape: ["circle", "square"], "~picture": { initials: {}, photo: { src: PHOTO }, icon: { icon: PLUS }, indicator: { indicator: <StatusDot color="success" /> } } },
     alone: { size: ["medium", "mini", "small", "large"] },
-    draw: (props) => <Avatar name="Maya Chen" {...props} />,
+    draw: (props) => <div className="flex"><Avatar name="Maya Chen" {...props} /></div>,
   }),
   sheet<ComponentProps<typeof AvatarGroup>>({
     name: "AvatarGroup",
@@ -76,7 +76,7 @@ export const display: Sheet[] = [
     name: "StatusDot",
     looks: { isPulsing: OFF_ON, color: COLORS },
     alone: { size: ["small", "mini", "medium"] },
-    draw: (props) => <StatusDot {...props}>Open</StatusDot>,
+    draw: (props) => <div className="flex"><StatusDot {...props}>Open</StatusDot></div>,
   }),
   sheet<ComponentProps<typeof StatusText>>({
     name: "StatusText",
@@ -87,6 +87,7 @@ export const display: Sheet[] = [
   }),
   sheet<ComponentProps<typeof Stat>>({
     name: "Stat",
+    isTopAligned: true,
     looks: { trend: ["flat", "up", "down"], changeColor: [undefined, ...COLORS] },
     alone: { size: ["medium", "small", "large"], "~extra": { none: {}, icon: { icon: PLUS }, unit: { unit: "kg" }, description: { description: "Since last week" } } },
     draw: (props) => <Stat label="Orders" value="47" change="12%" {...props} />,

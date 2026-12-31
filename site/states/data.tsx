@@ -42,7 +42,7 @@ export const data: Sheet[] = [
     name: "TableCheckbox",
     states: { checked: OFF_ON, indeterminate: OFF_ON, disabled: OFF_ON },
     skipped: { pointerEventsNone: "누르는 곳을 부모에 넘길 뿐 모양은 같다" },
-    draw: ({ checked = false, ...props }) => <TableCheckbox ariaLabel="Select row" checked={checked} onCheckedChange={idle} {...props} />,
+    draw: ({ checked = false, ...props }) => <div className="flex"><TableCheckbox ariaLabel="Select row" checked={checked} onCheckedChange={idle} {...props} /></div>,
   }),
   sheet<ComponentProps<typeof List>>({
     name: "List",
@@ -72,6 +72,7 @@ export const data: Sheet[] = [
   }),
   sheet<ComponentProps<typeof SearchBox>>({
     name: "SearchBox",
+    isTopAligned: true,
     states: { "~values": { empty: { values: {} }, filled: { values: { name: "Bag", kind: "bag,mug", status: "bag" } } }, isSubmitting: OFF_ON, "~exact": { none: {}, "exact match off": { exactMatch: { value: false, onChange: idle } }, "exact match on": { exactMatch: { value: true, onChange: idle } } } },
     alone: {
       // 누르는 칸이 맨 앞이라 여는 종류마다 칸을 나눈다.
