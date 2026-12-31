@@ -32,13 +32,14 @@ ${HOLDERS}:theme { ${alsoWatch(opens(320))} }
 ${HOLDERS}[data-closing]:theme { ${alsoWatch(closes(160))} }
 ${BIG}:theme { overflow: visible; ${alsoWatch(opens(480, SOFT))} }
 ${BIG}[data-closing]:theme { ${alsoWatch(closes(220))} }
-${TOAST}:theme { animation: ${opens(380)}; }
+/* 쌓인 토스트의 사이는 8px이라 선을 그 안에 둔다. */
+${TOAST}:theme { ${halo("halo-toast", 8)} animation: ${opens(380)}; }
 /* 다 닫힌 토스트는 지워지기 전에도 뒤의 것을 가리지 않는다. */
 ${TOAST}[data-closing]:theme { pointer-events: none; animation: ${closes(200)}; }
 ${ui("tooltip")}:theme { ${veil()} animation: ${opens(200)}; }
 ${ui("tooltip")}[data-closing]:theme { animation: ${closes(120)}; }
 
-/* 시트와 서랍은 들어오는 움직임을 그대로 두고, 앞장서는 끝에 네온 선 셋을 세운다. 벌어져 들어와 창이 멈추면 모인다. */
+/* 시트와 서랍은 들어오는 움직임을 그대로 두고, 앞장서는 끝에 네온 선 셋을 세운다. 벌어져 들어와 창이 멈추면 모인다. 나갈 때는 창이 화면 밖에 닿기 전에 창의 끝으로 모여 숨는다. */
 ${ui("bottom-sheet")}:theme { border: 0 solid; border-radius: 0; border-image: ${lead("to bottom")} ${REACH} 0 0 0 / ${REACH}px 0 0 0 / ${REACH}px 0 0 0; ${edge(`0 -${REACH}px / 100% ${REACH}px`, "to bottom")} ${alsoWatch(`synth-lead ${t(820)} ${OUT}`)} }
 ${ui("drawer")}:theme { border: 0 solid; border-image: ${lead("to right")} 0 0 0 ${REACH} / 0 0 0 ${REACH}px / 0 0 0 ${REACH}px; ${edge(`-${REACH}px 0 / ${REACH}px 100%`, "to right")} ${alsoWatch(`synth-lead ${t(820)} ${OUT}`)} }
 ${ui("bottom-sheet", "drawer")}[data-closing]:theme { ${alsoWatch(`synth-leave ${t(380)} linear forwards`)} }
@@ -54,4 +55,4 @@ ${BACKDROPS}:theme { background: var(--synth-veil-near) 0 100% / 100% 96px repea
 
 export const FLOAT_KEYFRAMES = `
 @keyframes synth-lead { from { --synth-open: 0; --synth-gap: 22px; } 35% { --synth-gap: 20px; } from, 99.9% { --synth-moving: ; } to { --synth-open: 1; --synth-gap: 5px; } }
-@keyframes synth-leave { from { --synth-open: 1; --synth-gap: 5px; } from, to { --synth-moving: ; } to { --synth-open: .25; --synth-gap: 20px; } }`;
+@keyframes synth-leave { from { --synth-open: 1; --synth-gap: 5px; } from, to { --synth-moving: ; } 45% { --synth-gap: 18px; } to { --synth-open: .25; --synth-gap: -2px; } }`;

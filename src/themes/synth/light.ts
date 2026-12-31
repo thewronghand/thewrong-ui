@@ -30,9 +30,10 @@ export const ui = (...names: string[]) => (names.length === 1 ? `[data-ui="${nam
 export const SENT = `${ui("chat-bubble")}[data-side="sent"]`;
 export const TOAST = ui("toast", "action-toast");
 
+const TOAST_LINES: [number, number][] = [[2, 4], [5.8, 7]];
 const inks: Record<Mode, Record<string, string>> = {
-  light: { raised: "var(--color-bg-surface)", near: "#e8603c", mid: "#d8337a", far: "#8a4fc4", edge: "#d77fb0", warn: "#d98a00", halo: halo("#ff7a9f", "#c79be0", 24), "halo-small": halo("#dba3c9", "#d9bfe6", 12), "veil-near": glow("#ff8fa8", 96, 0.34, 1.6), "veil-far": glow("#c79be0", 240, 0.5, 1.4) },
-  dark: { raised: "var(--color-bg-subtle)", near: "#ff7a59", mid: "#ff4f8b", far: "#9a4fe0", edge: "#a03a9c", warn: "#ffd75e", halo: halo("#ff4f8b", "#7a35c9", 24), "halo-small": halo("#8a2fa0", "#5a2b96", 12), "veil-near": glow("#a72f92", 96, 0.34, 1.6), "veil-far": glow("#3a2a86", 240, 0.5, 1.4) },
+  light: { raised: "var(--color-bg-surface)", near: "#e8603c", mid: "#d8337a", far: "#8a4fc4", edge: "#d77fb0", warn: "#d98a00", halo: halo("#ff7a9f", "#c79be0", 24), "halo-small": halo("#dba3c9", "#d9bfe6", 12), "halo-toast": halo("#ff7a9f", "#c79be0", 8, TOAST_LINES), star: "#f09a2c", "veil-near": glow("#ff8fa8", 96, 0.34, 1.6), "veil-far": glow("#c79be0", 240, 0.5, 1.4) },
+  dark: { raised: "var(--color-bg-subtle)", near: "#ff7a59", mid: "#ff4f8b", far: "#9a4fe0", edge: "#a03a9c", warn: "#ffd75e", halo: halo("#ff4f8b", "#7a35c9", 24), "halo-small": halo("#8a2fa0", "#5a2b96", 12), "halo-toast": halo("#ff4f8b", "#7a35c9", 8, TOAST_LINES), star: "#f09a2c", "veil-near": glow("#a72f92", 96, 0.34, 1.6), "veil-far": glow("#3a2a86", 240, 0.5, 1.4) },
 };
 const values = (mode: Mode) =>
   Object.entries({

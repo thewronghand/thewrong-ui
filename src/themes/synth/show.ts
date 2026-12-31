@@ -1,4 +1,4 @@
-import { CORAL, DISC, NIGHT_INK, OUT, ROSE, see, SENT, SERIES_HEIGHT, SOFT, t, ui, VIOLET } from "./light";
+import { ACROSS_FILL, CORAL, DISC, NIGHT_INK, OUT, ROSE, see, SENT, SERIES_HEIGHT, SOFT, t, ui, VIOLET } from "./light";
 
 /** 보여 주는 것. 카드 밑의 선, 차트, 말풍선과 얼굴, 단계, 나눔선. */
 
@@ -19,12 +19,13 @@ ${ui("card")}:theme { border-bottom: 2px solid var(--color-primary-border); }
 
 /* 계열이 둘 이상이면 저마다 제 색 안에서만 밝아지고, 하나뿐이면 노을 전체를 쓴다. */
 ${BAR}[data-color="1"]:theme { background: var(--synth-up) 0 100% / 100% 192px repeat-x, var(--chart-series); }
+${BAR}[data-color="1"][data-orientation="horizontal"]:theme { background: ${ACROSS_FILL}; }
 ${[1, 2, 3, 4, 5, 6].map((index) => `${ui("chart")}:has(${ui("chart-legend")}) ${BAR}[data-color="${index}"]:theme { background: var(--synth-series-${index}) 0 100% / 100% ${SERIES_HEIGHT}px no-repeat, var(--synth-series-top-${index}); }`).join("\n")}
 
 /* 말풍선은 길어질 수 있어 하늘을 되풀이하지 않고, 쉬는 버튼처럼 위아래 끝에만 살을 둔다. */
 ${SENT}:theme { background: linear-gradient(#0000 4px, #ff4f8b 0 6px, #0000 0), linear-gradient(to top, #ffab3d 3px, #0000 0 5px, #ffab3d 0 6px, #0000 0), #ff7a59; color: ${NIGHT_INK}; }
 ${ui("avatar")}:theme { ${see("dusk", "96px")} color: var(--color-fg-default); }
-${ui("rating")}:not([data-disabled]) ${ui("rating-star-fill")}:theme { color: #f09a2c; }
+${ui("rating")}:not([data-disabled]) ${ui("rating-star-fill")}:theme { color: var(--synth-star); }
 
 /* 단계를 넘어가면 해가 위로 빠져나가고, 다음 표시까지 네온 선 둘이 이어 켜진 뒤 그 자리에 해가 뜬다. */
 ${MARKER}:theme { position: relative; isolation: isolate; overflow: hidden; background: var(--color-bg-faint); transition: color ${t(160)}, background-color ${t(200)}, border-color ${t(200)}; }

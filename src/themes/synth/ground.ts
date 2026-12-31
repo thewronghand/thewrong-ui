@@ -29,6 +29,7 @@ ${ui("tooltip")}:theme${IN_DARK} { --synth-away: #fff; }
 ${FACES}:theme ${GROUND_INSIDE} {
 ${tokens(OWN)}
   --slider-track-rest: var(--color-bg-muted);
+  --synth-star: ${TEXT};
 }
 /* 글이 모두 한 색이라, 색만 바뀌던 것은 밑줄로 알린다. */
 @media (hover: hover) { ${FACES} ${ui("breadcrumbs-item", "accordion-trigger")}:is(a, button):hover:theme { text-decoration: underline; text-underline-offset: 3px; } }`;

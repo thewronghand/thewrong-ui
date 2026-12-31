@@ -171,6 +171,35 @@ describe("떠서 열리는 것", () => {
   }, STILL));
 });
 
+describe("닫히는 시트와 드로어", () => {
+  it.each([["드로어", "drawer"], ["시트", "bottom-sheet"]])("%s: 앞장서는 네온 선이 창보다 먼저 숨는다", (name, ui) => withPage(async (page) => {
+    await button(page, name).click();
+    const panel = slot(page, ui);
+    await page.waitForTimeout(1200);
+    const { x, y, width, height } = await panel.boundingBox();
+    const outside = ui === "drawer" ? { x: x - 72, y: y + 100, width: 72, height: 100 } : { x: x + 100, y: y - 72, width: Math.min(100, width), height: 72 };
+    const clip = Object.fromEntries(Object.entries(outside).map(([key, value]) => [key, Math.round(value)]));
+    expect(height).toBeGreaterThan(50);
+    // 창을 제자리에 두고 닫는 움직임만 걸어 선을 본다.
+    const leave = (at) => panel.evaluate((node, share) => {
+      node.dataset.closing = "";
+      const leaving = node.getAnimations().find(({ animationName }) => animationName === "synth-leave");
+      leaving.pause();
+      leaving.currentTime = leaving.effect.getComputedTiming().duration * share;
+    }, at);
+    const line = async (at) => {
+      await leave(at);
+      const drawn = await shootClip(page, clip);
+      await panel.evaluate((node) => node.style.setProperty("border-image", "none", "important"));
+      const bare = await shootClip(page, clip);
+      await panel.evaluate((node) => node.style.removeProperty("border-image"));
+      return countChanged(bare, drawn, isSeen);
+    };
+    expect(await line(0.4)).toBeGreaterThan(300);
+    expect(await line(0.999)).toBe(0);
+  }));
+});
+
 describe("값", () => {
   it("숫자를 더하면 아래에서, 빼면 위에서 들어온다", () => withPage(async (page) => {
     const input = slot(page, "number-input").locator("input");
@@ -189,6 +218,48 @@ describe("값", () => {
     expect(contrast(pixel(shot, Math.floor(shot.height / 2) * shot.width + Math.round(shot.width * 0.5) - 2), rest)).toBeGreaterThan(2.5);
     expect(isSeen(at(0.52), rest)).toBe(false);
   }, { query: `mode=${mode}`, ...STILL }));
+});
+
+describe.each(MODES)("면과 방향 (%s)", (mode) => {
+  const look = (run) => withPage(run, { query: `marks=1&mode=${mode}`, ...STILL });
+  it("진행률은 글을 시작하는 쪽부터 찬다", () => look(async (page) => {
+    for (const [dir, filled] of [["ltr", 0.1], ["rtl", 0.9]]) {
+      const shot = await shootFace(page, part(page, `진행률 ${dir}`).locator('[data-ui="progress"]'));
+      const at = (share) => pixel(shot, Math.floor(shot.height / 2) * shot.width + Math.round(shot.width * share));
+      expect(isSeen(at(filled), at(0.5)), dir).toBe(true);
+      expect(isSeen(at(1 - filled), at(0.5)), dir).toBe(false);
+    }
+  }));
+  it("보낸 말풍선 안의 채운 별이 보인다", () => look(async (page) => {
+    const star = part(page, "별점").locator('[data-ui="rating-star-fill"]').first();
+    const [ink] = await toBytes(page, [await read(star, "color")]);
+    const { x, y } = await part(page, "별점").locator('[data-ui="rating"]').boundingBox();
+    const face = pixel(await shootClip(page, { x: Math.round(x) - 3, y: Math.round(y) + 8, width: 1, height: 1 }), 0);
+    expect(contrast(ink, face)).toBeGreaterThan(3);
+  }));
+  it("표의 고른 줄이 줄무늬와 다르다", () => look(async (page) => {
+    const [odd, selected] = await toBytes(page, [await read(part(page, "줄 odd"), "background-color"), await read(part(page, "줄 selected"), "background-color")]);
+    expect(Math.max(...odd.map((value, channel) => Math.abs(value - selected[channel])))).toBeGreaterThanOrEqual(6);
+  }));
+  it("계열이 하나인 가로 막대는 노을을 가로로 쓴다", () => look(async (page) => {
+    const shot = await shootFace(page, slot(page, "chart-bar").first());
+    const at = (share) => pixel(shot, Math.floor(shot.height / 2) * shot.width + Math.round(shot.width * share));
+    const [start, end] = [at(0.02), at(0.95)];
+    expect(start[2]).toBeGreaterThan(start[1]);
+    expect(end[0] - end[2]).toBeGreaterThan(start[0] - start[2] + 40);
+  }));
+  it("쌓인 토스트의 선이 이웃 토스트를 지나지 않는다", () => look(async (page) => {
+    await button(page, "첫 토스트").click();
+    await button(page, "둘째 토스트").click();
+    await expect.poll(() => slot(page, "toast").count()).toBe(2);
+    await page.waitForTimeout(600);
+    const faces = slot(page, "toast");
+    const drawn = [await shootFace(page, faces.nth(0)), await shootFace(page, faces.nth(1))];
+    const rings = await faces.nth(0).evaluate((node) => getComputedStyle(node).borderImageSource);
+    expect(rings).toContain("svg");
+    await page.addStyleTag({ content: '[data-ui="toast"] { border-image: none !important; border-color: transparent !important }' });
+    for (const [index, shot] of drawn.entries()) expect(countChanged(await shootFace(page, faces.nth(index)), shot, isSeen), `${index}`).toBe(0);
+  }));
 });
 
 it("화면 밖의 기다리는 막대는 멈춘다", () => withPage(async (page) => {

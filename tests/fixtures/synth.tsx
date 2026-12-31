@@ -8,6 +8,7 @@ import { BottomSheet } from "@/components/bottom-sheet";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { ChatMessage } from "@/components/chat";
+import { BarChart } from "@/components/chart";
 import { Checkbox } from "@/components/checkbox";
 import { CheckboxGroup } from "@/components/checkbox-group";
 import { Chip } from "@/components/chip";
@@ -23,6 +24,7 @@ import { Popover } from "@/components/popover";
 import { Progress } from "@/components/progress";
 import { Radio } from "@/components/radio";
 import { RangeSlider } from "@/components/range-slider";
+import { Rating } from "@/components/rating";
 import { SegmentedControl } from "@/components/segmented-control";
 import { Select } from "@/components/select";
 import { Slider } from "@/components/slider";
@@ -98,6 +100,19 @@ const Kinds = () => (
   </div>
 );
 
+const TWO = [{ name: "하나", value: 10 }, { name: "둘", value: 4 }];
+/** 면과 방향이 달라도 보여야 하는 것. `?marks=1`이면 이것만 그린다. */
+const Marks = () => (
+  <div className="p-6" style={{ width: 700 }}>
+    {(["ltr", "rtl"] as const).map((dir) => <div key={dir} dir={dir} data-part={`진행률 ${dir}`} style={{ width: 200, padding: 8 }}><Progress aria-label={dir} value={30} /></div>)}
+    <div data-part="별점"><ChatMessage side="sent"><Rating aria-label="별점" value={3} /></ChatMessage></div>
+    <BarChart aria-label="가로 막대" orientation="horizontal" data={TWO} category="name" series={[{ key: "value", label: "값" }]} />
+    <div className="flex">{["odd", "selected"].map((row) => <div key={row} data-part={`줄 ${row}`} style={{ width: 40, height: 40, background: `var(--color-bg-table-row-${row})` }} />)}</div>
+    <Button onClick={() => { toast("첫째", { id: "one", duration: Infinity }); }}>첫 토스트</Button>
+    <Button onClick={() => { toast("둘째", { id: "two", duration: Infinity }); }}>둘째 토스트</Button>
+  </div>
+);
+
 /** 여러 스크롤 영역. `?long=1`로 더한다. */
 const Long = () => (
   <div style={{ width: 600 }}>
@@ -141,7 +156,7 @@ const App = () => (
 createRoot(document.getElementById("root")!).render(
   <div data-ready="" className="bg-bg-page text-fg-default" style={{ minHeight: "100vh" }}>
     {params.has("long") && <Long />}
-    {params.has("kinds") ? <Kinds /> : <App />}
+    {params.has("kinds") ? <Kinds /> : params.has("marks") ? <Marks /> : <App />}
     <ToastProvider />
   </div>,
 );

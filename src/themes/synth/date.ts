@@ -22,9 +22,10 @@ ${BAND}:theme { --synth-line: color-mix(in srgb, ${CORAL} calc(100% * var(--band
 ${BAND}[data-start]:theme { animation-duration: calc(${PER_CELL} / 2); animation-delay: 0s; }
 ${BAND}[data-end]:theme { animation-duration: calc(${PER_CELL} / 2); }
 ${ui("picker-day-band")}:theme { top: 3px; bottom: 3px; }
-${MONTH_BAND}:theme { left: -4px; right: -4px; }
-${MONTH_BAND}[data-start]:theme { left: 50%; }
-${MONTH_BAND}[data-end]:theme { right: 50%; }
+${MONTH_BAND}:theme { inset-inline: -4px; }
+${MONTH_BAND}[data-start]:theme { inset-inline-start: 50%; }
+${MONTH_BAND}[data-end]:theme { inset-inline-end: 50%; }
+${MONTH_BAND}:dir(rtl):theme { transform-origin: right; }
 /* 오늘과 이번 달은 밑줄이다. */
 ${ui("picker-month-marker")}[data-current]:not([data-selected]):theme { background: linear-gradient(${CORAL} 0 0) 50% calc(100% - 5px) / 28px 1.5px no-repeat; }
 ${ui("picker-day")}[data-current]:not([data-selected]):theme > :last-child { background: linear-gradient(${CORAL} 0 0) 50% calc(100% - 4px) / 14px 1.5px no-repeat; }`;

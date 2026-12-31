@@ -83,18 +83,20 @@ export function sun({ size, frames, bars, look }: Sun) {
   return stretched(size, size * frames, [...paths].map(([color, path]) => `<path fill="${color}" d="${path}"/>`).join(""));
 }
 
+/** 창에서 선이 시작하고 끝나는 거리(px). */
+type Line = [from: number, to: number];
+const HALO_PITCH = 6;
+const haloLines = (reach: number) =>
+  Array.from({ length: Math.ceil(reach / HALO_PITCH) }, (_, index): Line => [(2.5 + HALO_PITCH * index) / (1 - 3 / reach), 5.6 + HALO_PITCH * index]);
 /** 떠 있는 창 둘레를 도는 네온 선. 멀수록 가늘다. 아홉 조각으로 잘라 쓴다. */
-export function halo(near: string, far: string, reach: number) {
+export function halo(near: string, far: string, reach: number, lines = haloLines(reach)) {
   const size = reach * 2 + SLAT;
-  const pitch = 6;
-  const lines = Array.from({ length: Math.ceil(reach / pitch) }, (_, index) => {
-    const from = (2.5 + pitch * index) / (1 - 3 / reach);
-    const to = 5.6 + pitch * index;
+  const rects = lines.map(([from, to], index) => {
     const radius = (from + to) / 2;
     const box = SLAT + radius * 2;
     return `<rect x="${round(reach - radius)}" y="${round(reach - radius)}" width="${round(box)}" height="${round(box)}" rx="${round(radius)}" stroke="${index === 0 ? near : far}" stroke-width="${round(to - from)}"/>`;
   });
-  return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" fill="none">${lines.join("")}</svg>`);
+  return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" fill="none">${rects.join("")}</svg>`);
 }
 
 /** 기다리는 막대의 살. 제자리에 있고 굵기만 물결처럼 지나간다. 장면을 세로로 쌓은 마스크다. */

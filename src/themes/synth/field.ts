@@ -69,11 +69,12 @@ ${RANGE}[data-disabled]:theme::before { background: linear-gradient(90deg, var(-
 ${onGrip(OFF, `background: var(--color-fg-disabled); ${rings(2, "#0000", 0)}`)}
 
 /* ── 진행률 ── 노을이 값만큼 드러나고, 앞 끝에 주황 선이 선다. 값을 모를 때는 노을은 그대로 있고 세로살의 굵기만 물결친다. */
-${PROGRESS}:theme { position: relative; height: 12px; overflow: hidden; background: var(--color-bg-muted); }
+${PROGRESS}:theme { position: relative; height: 12px; overflow: hidden; background: var(--color-bg-muted); box-shadow: inset 0 0 0 1px var(--color-border-subtle); }
 ${PROGRESS}[data-size="small"]:theme { height: 6px; }
 ${PROGRESS}:not([data-indeterminate]) > ${ui("progress-bar")}:theme { width: 100% !important; border-radius: inherit; background: linear-gradient(90deg, #0000 calc(var(--synth-late) * 100% - 3px), ${CORAL} 0), ${ACROSS_FILL}; --synth-late: var(--progress-value); clip-path: inset(0 calc(100% - var(--synth-late) * 100%) 0 0); transition: --synth-late ${t(700)} ${OUT}; }
 ${PROGRESS}[data-indeterminate] > ${ui("progress-bar")}:theme { opacity: 0; }
 ${PROGRESS}[data-indeterminate]:theme::after { content: ""; position: absolute; inset: 0; background: ${ACROSS_FILL}; mask: var(--synth-wave) 0 0 / ${WAVE.width}px ${WAVE.frames * 100}% repeat-x; animation: synth-wave ${t(2300)} steps(${WAVE.frames}, jump-none) infinite; }
+${PROGRESS}:theme > ${ui("progress-bar")}:dir(rtl), ${PROGRESS}[data-indeterminate]:dir(rtl):theme::after { scale: -1 1; }
 
 /* ── 음량 ── 칸마다 살 넷이 있다. 꺼지면 실선으로 닫히고, 켜지면 굵어지며 한 번 번쩍인다. */
 ${ui("level-meter")}:theme { height: 20px; gap: 3px; }
