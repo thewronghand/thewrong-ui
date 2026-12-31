@@ -120,7 +120,7 @@ describe("틀", () => {
         if (!isDrawn || Number(line.opacity) < 1) return null;
         const { x, y, width, height } = modal.getBoundingClientRect();
         const [left, top, wide, tall] = [line.left, line.top, line.width, line.height].map(Number.parseFloat);
-        const [moveX, moveY = moveX] = line.translate.split(" ").map((value) => Number.parseFloat(value) / 100);
+        const [moveX, moveY = 0] = line.translate.split(" ").map((value) => Number.parseFloat(value) / 100);
         const drawn = [left + wide * moveX + 3, top + tall * moveY + 3, wide - 6, tall - 6];
         const wanted = [x + width * side / 100, y + height * down / 100, width * (1 - side / 50), height * (1 - down / 50)];
         return Math.max(...drawn.map((value, index) => Math.abs(value - wanted[index])));
