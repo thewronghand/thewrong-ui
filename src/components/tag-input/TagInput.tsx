@@ -9,7 +9,7 @@ import { useControllable } from "@/components/_shared/use-controllable";
 import { useListMotion } from "@/components/_shared/use-list-motion";
 import { normalizeOptions, useSuggestions, type SuggestionOption } from "@/components/_shared/use-suggestions";
 import { Chip } from "@/components/chip";
-import { getInputVariantClasses } from "@/components/input/utils";
+import { getFieldVariantClasses } from "@/components/_shared/field-classes";
 import { cn } from "@/lib/utils";
 import { useMessages } from "@/locale/context";
 
@@ -136,8 +136,8 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
           inputRef.current?.focus();
         }}
         className={cn(
-          getInputVariantClasses("box", hasError, disabled, size),
-          "flex h-auto w-full min-w-0 cursor-text flex-wrap items-center gap-1.5",
+          getFieldVariantClasses("box", hasError, disabled, size),
+          "flex h-auto w-full min-w-0 cursor-text flex-wrap items-center gap-1.5 data-disabled:cursor-not-allowed",
           MIN_HEIGHT_CLASS[size],
           className,
         )}

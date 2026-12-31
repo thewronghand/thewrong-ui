@@ -27,10 +27,27 @@
 - `FileInput`에 처음 고른 파일만 나타나는 움직임 없이 뜨던 것을 고쳤다. 앞의 파일을 지우면 뒤의 파일이 새로 온 것처럼 다시 나타나던 것도 고쳐, 이제 `TagInput`처럼 미끄러져 자리를 채운다.
 - 화면이 뜨고 0.7초 안에 더한 태그와 파일이 `jelly`와 `dither`에서, 메시지가 `jelly`에서 움직임 없이 뜨던 것을 고쳤다.
 - `riso`의 `Tooltip`과 `InfoTooltip`이 닫힐 때 바로 사라지던 것을 고쳤다. 토스트처럼 두 판이 짧게 갈라지며 사라진다.
+- `jelly`의 `DateInput`과 `SearchBox`, 라벨이 윗선에 끼는 `Select`에서 테두리가 라벨을 가로지르던 것을 고쳤다.
+- `riso`에서 비활성인 `ToggleButton`과 고르는 `Chip`이 쓸 수 있는 것과 똑같아 보이던 것을 고쳤다. `TagInput`의 태그처럼 지우는 `Chip`도 같다. 외곽선 `Button`과 `IconButton`, `FileInput`과 함께 비활성이면 입력칸처럼 회색 바탕이 깔린다.
+- `riso`에서 포커스한 `DateInput`의 선이 라벨을 가로지르던 것을 고쳤다.
+- `terminal`에서 누르는 `Card`의 포커스 링과 고대비의 윤곽선이 제목을 가로지르던 것, 다크에서 고른 탭, 목록, 트리, 사이드 메뉴와 표의 정렬 버튼에, 두 모드에서 지금 쪽 번호에 포커스 링이 보이지 않던 것을 고쳤다.
+- `rpg`에서 읽기 전용 `TimeInput`이 고칠 수 있는 것과 같아 보이던 것, 라벨이 윗선에 끼는 칸의 포커스가 라이트에서 잘 드러나지 않던 것, 끈 `ToggleButton`이 고대비에서 켜졌는지 보이지 않던 것, Firefox의 고대비에서 `DateInput`의 테두리가 라벨을 가로지르던 것을 고쳤다.
+- `terminal`과 `rpg`의 `CheckboxGroup`에 오류가 보이지 않던 것을 고쳤다.
+- `dither`에서 `CodeBlock`의 강조한 줄이 다른 줄과 거의 같아 보이던 것을 고쳤다.
+- `dither`와 `riso`에서 `Slider`의 눈금이 트랙에 묻히던 것을 고쳤다.
+- 비활성인 `Button`, `IconButton`, `ToggleButton`, `TimeInput`, `TreeView`와 `Toolbar` 메뉴의 항목, `Lightbox`의 화살표, 좁은 화면의 `SearchBox` 검색 버튼과 입력칸의 여백에 금지 커서가 나오지 않던 것을 고쳤다. `as="a"`인 `Button`은 그대로다. 비활성인 버튼은 이제 `pointer-events: none`이 아니라서, 누르는 영역 안에 두어도 눌림이 바깥으로 새지 않는다.
+- `useClickOutside`가 `mousedown`과 `touchstart` 대신 `pointerdown`을 듣는다. 비활성인 버튼을 눌러도 실행되고, 터치 한 번에 두 번 실행되던 것이 한 번이 된다. 핸들러가 받는 이벤트는 `PointerEvent`다.
+- 켜진 채 비활성인 `ToggleButton`이 대부분의 테마에서 쓸 수 있는 것과 똑같아 보이던 것을 고쳤다.
 
 ### 앱에서 바꿀 것
 
-`picker-month`에 배경, 그림자, 테두리, `::before`나 `::after`처럼 글자와 모서리 말고 다른 것을 적은 테마에 해당한다. `defineTheme`의 `components`에 적은 것은, `paper`, `dither`, `riso`를 이어받은 테마가 아니면 전처럼 보인다. 아래만 바꾼다.
+**`useClickOutside`**에서 아래에 해당하는 앱만 바꾼다.
+
+- 여닫는 버튼처럼 훅이 알리지 않아야 하는 곳에서 `mousedown`이나 `touchstart`의 전파를 막았으면, `onPointerDown`에서 `event.stopPropagation()`을 부른다. 그대로 두면 창이 닫혔다가 곧바로 다시 열린다.
+- 핸들러에서 `event.touches`를 읽었으면 `event.clientX`와 `event.clientY`를 쓴다. 터치인지는 `event.pointerType === "touch"`로 가린다. `instanceof TouchEvent`로 나눈 곳은 타입 오류 없이 지나가지만 그 갈래가 실행되지 않으므로 찾아서 고친다.
+- 테스트에서 `mousedown`이나 `touchstart`만 만들어 보냈으면 `pointerdown`을 보낸다.
+
+**`picker-month`**에 배경, 그림자, 테두리, `::before`나 `::after`처럼 글자와 모서리 말고 다른 것을 적은 테마에 해당한다. `defineTheme`의 `components`에 적은 것은, `paper`, `dither`, `riso`를 이어받은 테마가 아니면 전처럼 보인다. 아래만 바꾼다.
 
 - 테마를 CSS 파일로 만들어 두었으면 다시 만든다.
 - `components`가 아니라 CSS로 꾸몄으면 아래 규칙을 함께 적는다. 표시와 띠가 비고 전처럼 칸이 칠한다.

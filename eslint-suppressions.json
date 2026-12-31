@@ -232,19 +232,6 @@
       "count": 1
     }
   },
-  "src/components/select/MultiSelect.tsx": {
-    "local/no-nested-ternary": {
-      "count": 4
-    }
-  },
-  "src/components/select/Select.tsx": {
-    "local/no-nested-ternary": {
-      "count": 6
-    },
-    "local/no-non-null-assertion": {
-      "count": 1
-    }
-  },
   "src/components/side-nav/SideNav.tsx": {
     "local/no-nested-ternary": {
       "count": 1

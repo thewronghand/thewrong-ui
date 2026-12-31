@@ -1,6 +1,6 @@
 import { EDGE, INK, PRIMARY, RED, TEAL, YELLOW } from "./colors";
 
-/** 떠오르고 붙고 펼쳐지는 움직임. 크기와 시간은 gumroad.com에서 잰 값이다. */
+/** 떠오르고 붙고 펼쳐지는 움직임. */
 
 export const ui = (...names: string[]) => (names.length === 1 ? `[data-ui="${names[0]}"]` : `:is(${names.map((name) => `[data-ui="${name}"]`).join(", ")})`);
 export const EASE = "cubic-bezier(0.4, 0, 0.2, 1)";

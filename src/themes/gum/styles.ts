@@ -58,6 +58,9 @@ const FIELD_OFF: StyleRule = { borderColor: HALF, backgroundColor: "var(--color-
 /** 밑줄만 있는 칸은 밑줄이 굵어진다. */
 const THICK: StyleRule = { outline: "none", boxShadow: `0 1px 0 0 ${INK}, 0 4px 0 0 var(--color-border-primary)` };
 const UNDERLINED: StyleRule = { borderWidth: "0 0 1px", borderColor: INK, backgroundColor: "transparent", ":focus-within": THICK, ":focus-visible": THICK };
+/** 포커스해도 밑줄은 오류의 색으로 남는다. */
+const THICK_INVALID: StyleRule = { boxShadow: "0 1px 0 0 var(--color-error-fg), 0 4px 0 0 var(--color-border-primary)" };
+const UNDERLINED_INVALID: StyleRule = { borderColor: "var(--color-error-fg)", ":focus-within": THICK_INVALID, ":focus-visible": THICK_INVALID };
 const field = { base: FIELD, disabled: FIELD_OFF, invalid: { borderColor: "var(--color-error-fg)" } } as const;
 /** 라벨이 윗선에 끼는 칸은 안쪽의 fieldset이 선을 그린다. 바깥 상자의 선은 라벨을 가로지른다. */
 const FLOATING: StyleRule = { borderColor: "transparent", ":focus-within": { borderColor: "transparent", boxShadow: "none" } };
@@ -101,7 +104,7 @@ const awayFromText = (name: string) => {
 export const STYLES: ThemeInput["components"] = {
   button: { base: { letterSpacing: "-0.02em" }, ...BUTTON, ...BUSY },
   "icon-button": { ...BUTTON, "appearance:filled loading": OFF, "appearance:outlined loading": OFF },
-  "toggle-button": { base: { ...PAPER_TONES, ...line(), backgroundColor: SURFACE, color: FG, boxShadow: flat(), ":disabled": OFF }, pressed: PINK_FILL },
+  "toggle-button": { base: { ...PAPER_TONES, ...line(), backgroundColor: SURFACE, color: FG, boxShadow: flat(), ":disabled": OFF }, pressed: { ...PINK_FILL, ":disabled": { ...OFF, backgroundColor: "var(--color-bg-muted)" } } },
   chip: {
     base: { ...line(), ...PILL, paddingInline: "14px", backgroundColor: SURFACE, color: FG, fontWeight: "500" },
     "color:primary": { backgroundColor: PALE_PINK },
@@ -125,8 +128,8 @@ export const STYLES: ThemeInput["components"] = {
   "card-title": HEADING,
   "stat-value": { base: { fontWeight: "500", fontVariantNumeric: "normal", letterSpacing: "-0.03em" } },
 
-  input: { "variant:box": FIELD, "variant:big": FIELD, "variant:hero": FIELD, "variant:line": UNDERLINED, "variant:box disabled": FIELD_OFF, "variant:box invalid": { borderColor: "var(--color-error-fg)" }, "variant:box floating": FLOATING, "size:mini floating": FLOATING_MINI },
-  select: { "variant:box": FIELD, "variant:big": FIELD, "variant:hero": FIELD, "variant:line": UNDERLINED, "variant:box open": FOCUSED, "variant:box disabled": FIELD_OFF, "variant:box invalid": { borderColor: "var(--color-error-fg)" }, "variant:box floating": FLOATING, "size:mini floating": FLOATING_MINI },
+  input: { "variant:box": FIELD, "variant:big": FIELD, "variant:hero": FIELD, "variant:line": UNDERLINED, "variant:line invalid": UNDERLINED_INVALID, "variant:box disabled": FIELD_OFF, "variant:box invalid": { borderColor: "var(--color-error-fg)" }, "variant:box floating": FLOATING, "size:mini floating": FLOATING_MINI },
+  select: { "variant:box": FIELD, "variant:big": FIELD, "variant:hero": FIELD, "variant:line": UNDERLINED, "variant:line invalid": UNDERLINED_INVALID, "variant:box open": FOCUSED, "variant:box disabled": FIELD_OFF, "variant:box invalid": { borderColor: "var(--color-error-fg)" }, "variant:box floating": FLOATING, "size:mini floating": FLOATING_MINI },
   textarea: field,
   autocomplete: field,
   "tag-input": field,
@@ -185,7 +188,7 @@ export const STYLES: ThemeInput["components"] = {
     "status:skipped-pending": { borderStyle: "dashed" },
   },
   "carousel-indicator": { base: { ...line(), backgroundColor: SURFACE }, current: { borderColor: EDGE, backgroundColor: PRIMARY } },
-  "rating-star-fill": { base: { color: FG } },
+  rating: { base: { "--color-warning": FG }, disabled: { "--color-icon-disabled": "var(--color-fg-disabled)", "--color-border-default": "var(--color-fg-disabled)" } },
 
   progress: { base: { ...line(), height: "16px", borderRadius: "4px", backgroundColor: SURFACE } },
   "progress-bar": { base: { borderRadius: "0", borderInlineEndWidth: "1px", borderInlineEndStyle: "solid", borderInlineEndColor: EDGE, backgroundColor: PRIMARY } },

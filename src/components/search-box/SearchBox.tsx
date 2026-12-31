@@ -236,11 +236,11 @@ function IconButton({
   activeDot,
 }: IconButtonProps) {
   const base =
-    "relative inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors disabled:opacity-50";
+    "relative inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-50";
   const variantClass =
     variant === "primary"
-      ? "bg-primary text-fg-on-primary hover:bg-primary-hover"
-      : "text-icon-secondary hover:bg-bg-muted";
+      ? "bg-primary text-fg-on-primary enabled:hover:bg-primary-hover"
+      : "text-icon-secondary enabled:hover:bg-bg-muted";
   return (
     <button
       type="button"
