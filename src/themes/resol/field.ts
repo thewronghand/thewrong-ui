@@ -38,7 +38,7 @@ ${ui("input", "textarea", "autocomplete", "tag-input", "date-input", "number-inp
 ${ui("select")}:not([data-disabled]):theme { background: var(--resol-well); }
 ${FIELD}[data-invalid]:theme { border-color: var(--color-border-danger); }
 ${FIELD}${WRITING}:not([data-disabled]):theme { border-color: var(--resol-line); }
-${FIELD}[data-invalid]${WRITING}:theme { border-color: var(--color-focus-danger); outline: 1.5px solid var(--color-focus-danger) !important; outline-offset: 0; }
+${FIELD}[data-invalid]${WRITING}:theme { border-color: var(--color-border-danger); outline: 1.5px solid var(--resol-line) !important; outline-offset: 2.5px; }
 ${FLOATING}${WRITING}:not([data-invalid]):theme > fieldset { border-color: var(--resol-line); border-width: 2px; }
 ${ui("number-input", "date-input", "tag-input", "autocomplete")} ${FIELD}:theme { border: 0; }
 

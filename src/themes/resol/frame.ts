@@ -6,7 +6,7 @@ import { FACES } from "./light";
  *
  * - 나는 틀은 `body::after`, 모달의 틀은 `html::after`다. 앵커는 문서에서 앞에 있어야 잡히므로 모달보다 앞인 `body::before`에는 그릴 수 없다. 테마가 페이지 전체에 걸렸을 때만 있다.
  * - 틀의 선은 요소가 두르는 제 선과 같은 자리에 겹친다. 커서와 초점이 다른 요소에 있으면 틀은 커서를 따르고, 초점은 제 선으로 남는다.
- * - 글자색으로 채운 면(보낸 말풍선, 토스트) 안에서는 틀의 색이 묻히므로 날지 않고, 요소가 그 면에 맞춘 제 선을 두른다.
+ * - 글자색으로 채운 면(보낸 말풍선, 토스트)과 페이지와 밝기가 반대인 구역 안에서는 틀의 색이 묻히므로 날지 않고, 요소가 그 자리에 맞춘 제 선을 두른다.
  * - 화면의 일부만 감싼 `ThemeScope`와 앵커를 모르는 브라우저에서는 요소가 제 선을 두르고, 초점은 라이브러리의 링이 알린다.
  */
 
@@ -37,6 +37,7 @@ const FOCUSED = [
   `${ui("date-input")}:not(:has(> [data-ui="date-input-label"])):focus-within`,
   `input:focus-visible + ${ui("segmented-control-option", "checkbox", "checkbox-group-box", "table-checkbox", "switch")}`,
   `input:focus-visible + ${ui("radio")} ${ui("radio-indicator")}`,
+  `[role="menuitem"]:focus-visible > ${ui("speed-dial-action")}`,
   CARD_FOCUS,
 ];
 /**
@@ -45,8 +46,11 @@ const FOCUSED = [
  */
 const HOTS = `:is([data-ui="button"], [data-ui="icon-button"], [data-ui="toggle-button"], [data-ui="picker-navigation"], [data-ui="speed-dial-trigger"], [data-ui="speed-dial-action"], [data-ui="card"][data-interactive])`;
 const HOT = `${HOTS}:not(:disabled, [aria-disabled="true"], [data-pending], [data-loading], [data-appearance="link"], :disabled > *):hover`;
-/** 나는 틀이 잡는 곳. 테마가 페이지 전체에 걸린 곳의 안쪽이고, 채운 면의 안쪽은 뺀다. */
-const WHOLE = `:where(body:theme *):where(:not(${FACES} *))`;
+/** 페이지와 밝기가 반대인 구역의 안쪽. */
+const OTHER_MODE = ":where(html:not(.dark) > body:not(.dark)) .dark *, :where(html.dark > body, body.dark) .light *";
+/** 나는 틀이 잡는 곳. 틀은 페이지의 색 하나로 그리므로, 테마가 페이지 전체에 걸린 곳의 안쪽에서 선의 색이 페이지와 다른 자리를 뺀다. */
+const WHOLE = `:where(body:theme *):where(:not(${FACES} *, ${OTHER_MODE}))`;
+const MODAL = ui("modal");
 const TOASTER = ".ui-toaster:theme > div";
 
 export const FRAMES = `
@@ -77,12 +81,17 @@ ${CARD_FOCUS}:theme { outline: 2px solid var(--resol-line); outline-offset: 3px;
    * 모달은 옮겨 놓은 값(transform)이 앵커에 닿지 않아, 같은 가운데를 자리로 잡는다.
    * 앵커는 모달이 여닫히는 동안에만 있는 ::before다. 모달과 함께 접히고 펴지므로, 모달이 겹쳐 있어도 지금 여닫는 것에만 틀이 생긴다.
    */
-  ${ui("modal")}:theme { transform: none !important; inset: 0; place-self: center; }
-  ${ui("modal")}:theme::before { content: ""; position: absolute; pointer-events: none; animation: resol-edge-box ${t(330)} linear; }
-  ${ui("modal")}[data-closing]:theme::before { animation: resol-edge-box-out ${t(240)} cubic-bezier(.5,0,.8,.5) forwards; }
+  ${MODAL}:theme { transform: none !important; inset: 0; place-self: center; }
+  ${MODAL}${WHOLE}:theme::before { content: ""; position: absolute; pointer-events: none; animation: resol-edge-box ${t(330)} linear; }
+  ${MODAL}[data-closing]${WHOLE}:theme::before { animation: resol-edge-box-out ${t(240)} cubic-bezier(.5,0,.8,.5) forwards; }
   html:theme::after { ${FRAME} position: fixed; z-index: 9998; position-anchor: --resol-modal; left: calc(anchor(left, 0px) - 3px); top: calc(anchor(top, 0px) - 3px); width: calc(anchor-size(width, -9999px) + 6px); height: calc(anchor-size(height, -9999px) + 6px); }
-  /* 다 펴진 틀을 옅게 지운다. 모달을 찾는 :has() 안에 :theme을 적으면, 테마를 쓰지 않는 화면에서도 요소가 하나 바뀔 때마다 페이지 전체를 훑는다. */
-  html:theme:has(${ui("modal")})::after { animation: resol-edge-fade ${t(330)} linear; }
+  /*
+   * 다 펴진 틀을 옅게 지운다. 모달 위에 모달을 열 때도 처음부터 돌도록 이름을 번갈아 쓴다. 앵커가 없는 동안에는 다시 돌아도 보이지 않는다.
+   * 모달을 찾는 :has() 안에 :theme을 적으면, 테마를 쓰지 않는 화면에서도 요소가 하나 바뀔 때마다 페이지 전체를 훑는다.
+   */
+  html:theme:has(${MODAL})::after { animation: resol-edge-fade ${t(330)} linear; }
+  html:theme:has(${MODAL} ~ ${MODAL}, [data-theme] ~ [data-theme] > ${MODAL})::after { animation-name: resol-edge-fade-again; }
+  html:theme:has(${MODAL}[data-closing])::after { animation: none; }
   ${TOASTER} { anchor-scope: --resol-toast; }
   .ui-toast:theme { anchor-name: --resol-toast; }
   ${TOASTER}:has(.ui-toast)::after { ${FRAME} position: absolute; position-anchor: --resol-toast; ${FOLDED} opacity: 0; animation: resol-edge ${t(330)} linear; }
@@ -93,6 +102,6 @@ ${CARD_FOCUS}:theme { outline: 2px solid var(--resol-line); outline-offset: 3px;
 export const FRAME_KEYFRAMES = `
 @keyframes resol-edge { from { --resol-edge-x: .38; --resol-edge-y: .3; opacity: 1; animation-timing-function: cubic-bezier(.2,.7,.3,1); } 57.6% { --resol-edge-x: 0; --resol-edge-y: 0; opacity: 1; } 76% { opacity: 1; } to { --resol-edge-x: 0; --resol-edge-y: 0; opacity: 0; } }
 @keyframes resol-edge-box { from { inset: 30% 38%; anchor-name: --resol-modal; animation-timing-function: cubic-bezier(.2,.7,.3,1); } 57.6%, 97% { inset: 0; anchor-name: --resol-modal; } to { inset: 0; anchor-name: none; } }
-@keyframes resol-edge-fade { from, 76% { opacity: 1; } to { opacity: 0; } }
+${["", "-again"].map((name) => `@keyframes resol-edge-fade${name} { from, 76% { opacity: 1; } to { opacity: 0; } }`).join("\n")}
 @keyframes resol-edge-box-out { from { inset: 0; anchor-name: --resol-modal; } 99% { inset: 34% 42%; anchor-name: --resol-modal; } to { inset: 34% 42%; anchor-name: none; } }
 @keyframes resol-edge-out { from { --resol-edge-x: 0; --resol-edge-y: 0; opacity: 1; } 99% { --resol-edge-x: .42; --resol-edge-y: .34; opacity: 1; } to { --resol-edge-x: .42; --resol-edge-y: .34; opacity: 0; } }`;

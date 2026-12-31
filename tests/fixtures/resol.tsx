@@ -97,6 +97,7 @@ const More = () => <>
   <Button onClick={() => toast.error("알림", { id: "toast", duration: Infinity })}>실패</Button>
   {TONES.map((tone) => <Button key={tone} onClick={() => askWith(tone)}>{`${tone} 물음`}</Button>)}
   <div data-part="채운 면" style={{ width: 640 }}><ChatMessage side="sent"><div className="flex items-center gap-6 p-3"><Button variant="secondary">답하기</Button><Checkbox.Line aria-label="면 안의 체크" /><Switch aria-label="면 안의 스위치" /></div></ChatMessage></div>
+  <ThemeScope mode={mode === "dark" ? "light" : "dark"}><div data-part="반대 구역" className="flex items-center gap-6 p-6"><Button variant="secondary" className="shrink-0">구역 안</Button><Checkbox.Line aria-label="구역의 체크" /><Switch aria-label="구역의 스위치" /><Input aria-label="구역의 이름" hasError className="w-40" /></div></ThemeScope>
   <div style={{ width: 320 }}><Carousel aria-label="사진">{["하나", "둘", "셋"].map((name) => <div key={name} data-slide={name} className="bg-bg-muted" style={{ height: 120 }}>{name}</div>)}</Carousel></div>
 </>;
 
@@ -122,7 +123,7 @@ const App = () => (
     <div data-part="기다리는 막대" style={{ width: 240 }}><Progress aria-label="찾는 중" /></div>
     <div data-part="차트" style={{ width: 300 }}>{CHART}</div>
     <div data-part="말풍선" style={{ width: 640 }}><ChatMessage side="sent">{BARE}</ChatMessage></div>
-    <SpeedDial aria-label="더하기" actions={[{ label: "사진", icon: <Heart />, onSelect: nothing }]} />
+    <SpeedDial aria-label="더하기" actions={["사진", "글"].map((label) => ({ label, icon: <Heart />, onSelect: nothing }))} />
     <ThemeScope theme="paper">
       <div data-part="다른 테마" className="bg-bg-surface" style={{ padding: 16 }}>{BUTTONS}{SMALL}{MARKS}{LARGE}<Input aria-label="종이 이름" />{part("보낸 말", <ChatMessage side="sent">안쪽</ChatMessage>)}</div>
     </ThemeScope>
