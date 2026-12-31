@@ -171,7 +171,8 @@ export function Tooltip({
     const close = (event: KeyboardEvent) => {
       // onOpenChange로 닫아야 곧 열려던 hover의 타이머도 멈춘다.
       // 툴팁만 떠 있으면 useDismiss가 닫으면서 ESC를 멈춰야 하므로, 이 ESC가 다 돌고 난 뒤에 닫는다.
-      if (event.key === "Escape" && !event.isComposing) setTimeout(() => onOpenChange(false, event, "escape-key"));
+      // 그때는 포커스가 이미 떠났을 수 있다. 까닭을 "escape-key"로 주면 useFocus가 다음에 온 포커스를 버린다.
+      if (event.key === "Escape" && !event.isComposing) setTimeout(() => onOpenChange(false, event));
     };
     owner.addEventListener("keydown", close, { capture: true });
     return () => owner.removeEventListener("keydown", close, { capture: true });

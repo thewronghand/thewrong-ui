@@ -70,6 +70,36 @@ function MenuCase({ log }: { log: Log }) {
   );
 }
 
+/** 툴팁으로 감싼 것이 연 창에서, 닫을 때 포커스가 창 안에 없거나 여는 버튼으로 돌아오지 않는다. */
+function TooltipCase() {
+  const [isOuterOpen, setIsOuterOpen] = useState(false);
+  const [inner, setInner] = useState("");
+  const [isSaved, setIsSaved] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setIsOuterOpen(true)}>바깥</Button>
+      <Modal open={isOuterOpen} onOpenChange={setIsOuterOpen}>
+        <div className="p-6">
+          <Tooltip content="설명">
+            <span>
+              <Button onClick={() => setInner("저장")}>저장 창</Button>
+              <Modal open={inner === "저장"} onOpenChange={() => setInner("")}><div className="p-6">{isSaved ? "저장했다" : <button type="button" onClick={() => setIsSaved(true)}>저장</button>}</div></Modal>
+            </span>
+          </Tooltip>
+          <Tooltip content="설명">
+            <span>
+              <Button onClick={() => setInner("글")}>글 창</Button>
+              <Modal open={inner === "글"} onOpenChange={() => setInner("")}><p className="p-6">글만 있다</p></Modal>
+            </span>
+          </Tooltip>
+        </div>
+      </Modal>
+      <button type="button" id="next">다음 자리</button>
+      <Tooltip content="설명"><Popover trigger={<Button>옮기는 팝오버</Button>} content="내용" onOpenChange={(open) => { if (!open) document.getElementById("next")?.focus(); }} /></Tooltip>
+    </>
+  );
+}
+
 /** 바깥 문서에서는 포커스가 안쪽 요소가 아니라 그것을 담은 곳에 있는 것으로 보인다. */
 function ElsewhereCase({ log }: { log: Log }) {
   const [shadow, setShadow] = useState<ShadowRoot>();
@@ -180,6 +210,7 @@ function ShellCase() {
 
 const CASES: Record<string, (log: Log) => ReactNode> = {
   menu: (log) => <MenuCase log={log} />,
+  tooltip: () => <TooltipCase />,
   elsewhere: (log) => <ElsewhereCase log={log} />,
   palette: (log) => <PaletteCase log={log} />,
   input: (log) => <InputCase log={log} />,

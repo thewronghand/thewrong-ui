@@ -237,6 +237,48 @@ describe("메뉴", () => {
       await page.getByRole("dialog").waitFor({ state: "detached" });
     }));
 
+  it.each([
+    ["누른 버튼이 사라진", "저장 창", "Enter"],
+    ["포커스할 것이 없어 Tab을 누른", "글 창", "Tab"],
+  ])("툴팁이 달린 버튼으로 연 모달을 %s 뒤에 닫아도 툴팁이 뜨지 않고, 다음 ESC에 바깥 모달이 닫힌다", (_, name, key) =>
+    withPage("tooltip", async (page) => {
+      await page.getByRole("button", { name: "바깥" }).click();
+      // 바깥 모달이 첫 버튼에 포커스한 뒤에 누른다.
+      await expect.poll(() => focusedText(page)).toBe("저장 창");
+      const trigger = page.getByRole("button", { name });
+      await trigger.press("Enter");
+      const dialogs = page.getByRole("dialog");
+      await expect.poll(() => dialogs.count()).toBe(2);
+      await expect.poll(() => dialogs.last().evaluate((node) => node.contains(document.activeElement))).toBe(true);
+      await press(page, key);
+      if (key === "Enter") await page.getByText("저장했다").waitFor();
+      await page.getByRole("tooltip").waitFor({ state: "detached" });
+      await countTooltips(page);
+      await press(page, "Escape");
+      await expect.poll(() => dialogs.count()).toBe(1);
+      await expect.poll(() => focusedText(page)).toBe(name);
+      await page.waitForTimeout(200);
+      expect(await page.evaluate(() => window.tooltips)).toBe(0);
+      await press(page, "Escape");
+      await expect.poll(() => dialogs.count()).toBe(0);
+    }));
+
+  it("닫히며 포커스를 다른 곳으로 옮기는 팝오버를 ESC로 닫은 뒤 처음 Tab으로 와도 툴팁이 뜬다", () =>
+    withPage("tooltip", async (page) => {
+      await page.getByRole("button", { name: "다음 자리" }).click();
+      await press(page, "Tab");
+      await page.getByRole("tooltip").waitFor();
+      await press(page, "Enter");
+      await page.locator('[data-ui="popover"]').waitFor();
+      await press(page, "Escape");
+      await expect.poll(() => focusedText(page)).toBe("다음 자리");
+      await page.locator('[data-ui="popover"]').waitFor({ state: "detached" });
+      await page.getByRole("tooltip").waitFor({ state: "detached" });
+      await press(page, "Tab");
+      expect(await focusedText(page)).toBe("옮기는 팝오버");
+      await page.getByRole("tooltip").waitFor();
+    }));
+
   it("모달 안에서 툴팁만 떠 있으면 ESC는 툴팁만 닫는다", () =>
     withPage("menu", async (page) => {
       await page.getByRole("button", { name: "모달", exact: true }).click();
