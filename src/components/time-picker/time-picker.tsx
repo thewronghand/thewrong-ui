@@ -196,6 +196,9 @@ function TimeUnitSelect({
       open={open}
       onOpenChange={onOpenChange}
       searchable
+      clearable
+      // 초까지 고르는 세 칸은 X와 화살표를 함께 두면 숫자가 잘린다. X가 있는 동안 화살표를 숨긴다.
+      className="[&:has(button)>svg]:hidden"
       openOnFocus
       validateSearchQuery={(query) =>
         query === "" || (/^\d{1,2}$/.test(query) && Number(query) <= max)

@@ -1,9 +1,12 @@
-import { SCALE } from "./capture.mjs";
+import { SCALE, STATES_SCALE } from "./capture.mjs";
 
-const PLACES = ["전체 목록", "카드", "열린 모양"];
+const PLACES = ["전체 목록", "카드", "열린 모양", "모든 상태", "상태별 열린 모양"];
 const MAX_ROWS = 40;
-/** 보고서에서 그림 한 장의 최대 폭(px). */
+/** 보고서에서 그림 한 장의 최대 폭(px). 모든 상태는 작은 글자까지 읽히게 제 크기로 보인다. */
 const MAX_WIDTH = 440;
+const WIDE_PLACE = "모든 상태";
+/** All states에서 찍은 자리. 배율이 다르다. */
+export const STATE_PLACES = [WIDE_PLACE, "상태별 열린 모양"];
 const escape = (text) => String(text).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 const nameLook = ({ theme, mode }) => `${theme} ${mode === "dark" ? "다크" : "라이트"}`;
 
@@ -32,8 +35,9 @@ export function describeLooks(items, { looks, isEveryTheme }) {
 
 const getKind = ({ before, after }) => (!before ? "새로 생김" : !after ? "없어짐" : "바뀜");
 
-function writeNotes({ addedThemes, removedThemes, unopened }) {
+function writeNotes({ addedThemes, removedThemes, unopened, missing = [] }) {
   return [
+    ...missing.map(({ name, side }) => `${name}: ${side}에 없어 비교하지 않음`),
     addedThemes.length > 0 && `main에 없는 테마라 비교하지 않음: ${addedThemes.join(", ")}`,
     removedThemes.length > 0 && `없어진 테마: ${removedThemes.join(", ")}`,
     ...unopened.map(({ name, sides }) => `${name}: ${sides.join("과 ")}에서 눌러도 열리지 않아 연 모양을 비교하지 못함`),
@@ -65,14 +69,15 @@ export function writeSummary(result) {
   ].join("\n");
 }
 
-const readSize = (png) => ({ width: png.readUInt32BE(16) / SCALE, height: png.readUInt32BE(20) / SCALE });
+const readSize = (png, scale) => ({ width: png.readUInt32BE(16) / scale, height: png.readUInt32BE(20) / scale });
 
 /** 전, 후, 달라진 자리를 나란히 놓는다. 달라진 자리는 두 그림을 겹쳐 뺀 것이라 같은 곳은 검다. */
-function writeLook({ look, before, after }) {
-  const shots = [["--before", before], ["--after", after]].filter(([, png]) => png).map(([variable, png]) => ({ variable, png, ...readSize(png) }));
+function writeLook({ place, look, before, after }) {
+  const isWide = place === WIDE_PLACE;
+  const shots = [["--before", before], ["--after", after]].filter(([, png]) => png).map(([variable, png]) => ({ variable, png, ...readSize(png, STATE_PLACES.includes(place) ? STATES_SCALE : SCALE) }));
   const width = Math.max(...shots.map((shot) => shot.width));
   const height = Math.max(...shots.map((shot) => shot.height));
-  const scale = Math.min(1, MAX_WIDTH / width);
+  const scale = isWide ? 1 : Math.min(1, MAX_WIDTH / width);
   const draw = (label, layers, className = "") =>
     `<figure><figcaption>${label}</figcaption><div class="${className}" style="width:${width * scale}px;height:${height * scale}px;background-image:${layers.map(({ variable }) => `var(${variable})`).join()};background-size:${layers.map((layer) => `${layer.width * scale}px ${layer.height * scale}px`).join()}"></div></figure>`;
   const images = shots.map(({ variable, png }) => `${variable}:url(data:image/png;base64,${png.toString("base64")})`).join(";");
@@ -103,7 +108,7 @@ export function writeReport(result) {
   section { padding: 20px 0; border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
   details { margin-top: 12px; }
   .shots { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  figure { margin: 0; }
+  figure { max-width: 100%; margin: 0; overflow-x: auto; }
   figcaption { font-size: 12px; }
   figure > div { background-repeat: no-repeat; outline: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
   .difference { background-color: black; background-blend-mode: difference; filter: brightness(4); }

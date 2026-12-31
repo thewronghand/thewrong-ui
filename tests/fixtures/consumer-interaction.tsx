@@ -284,6 +284,36 @@ function DisabledClearSelects() {
   );
 }
 
+// clearable을 켜지 않은 검색형은 키보드로도 비울 수 없다.
+function RequiredSearchSelect() {
+  const [value, setValue] = useState("cherry");
+  return <Select variant="box" searchable options={FRUITS} value={value} onValueChange={setValue} aria-label="비울 수 없는 검색" />;
+}
+
+// 서버 검색을 흉내 낸다. 찾은 것만 options로 오고, 검색어가 없으면 앞의 두 개만 온다. 고른 옵션을 따로 남겨 두지 않는다.
+function RemoteMultiSelect() {
+  const [query, setQuery] = useState("");
+  const [value, setValue] = useState<string[]>([]);
+  const options = query ? FRUITS.filter((fruit) => fruit.label.includes(query)) : FRUITS.slice(0, 2);
+  return (
+    <>
+      <MultiSelect
+        variant="box"
+        searchable
+        clearable
+        showSelectAll
+        options={options}
+        value={value}
+        onValueChange={setValue}
+        onSearchChange={setQuery}
+        aria-label="서버에서 여럿 고르기"
+        containerProps={{ className: "w-96" }}
+      />
+      <output data-testid="remote-value">{value.join(",")}</output>
+    </>
+  );
+}
+
 // 패널이 열린 동안 옵션이 바뀌는 Select. 버튼은 테스트가 포커스를 옮기지 않고 누른다.
 const pagedOptions = (pages: number): SelectOption[] => Array.from({ length: pages * 20 }, (_, index) => ({ value: String(index), label: `${index}번` }));
 function ChangingSelects() {
@@ -298,7 +328,7 @@ function ChangingSelects() {
       <Select variant="box" options={options} value={value} onValueChange={setValue} aria-label="늘어나는 일반" />
       <button type="button" onClick={() => setOptions([{ value: "new", label: "new" }, ...FRUITS])}>앞에 추가</button>
       <output data-testid="changing-value">{value}</output>
-      <Select variant="box" searchable options={late} value={lateValue} onValueChange={setLateValue} onSearchChange={() => {}} aria-label="늦게 오는 검색" />
+      <Select variant="box" searchable clearable options={late} value={lateValue} onValueChange={setLateValue} onSearchChange={() => {}} aria-label="늦게 오는 검색" />
       <button type="button" onClick={() => setLate(FRUITS)}>옵션 도착</button>
       <output data-testid="late-value">{lateValue}</output>
       <Select variant="box" searchable options={pagedOptions(pages)} value="30" onValueChange={() => {}} onSearchChange={() => {}}
@@ -351,6 +381,8 @@ function App() {
         <ShrinkSelect />
       </section>
       <section aria-label="고른 값"><PreselectedSelects /></section>
+      <section aria-label="서버 검색"><RemoteMultiSelect /></section>
+      <section aria-label="비울 수 없는 칸"><RequiredSearchSelect /></section>
       <section aria-label="비활성 지우기"><DisabledClearSelects /></section>
       <section aria-label="바뀌는 목록"><ChangingSelects /></section>
       <section aria-label="플로팅 라벨">

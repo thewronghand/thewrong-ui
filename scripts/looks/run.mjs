@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 소개 사이트의 모든 컴포넌트와 카드를 테마마다 찍어, 기준 커밋과 모양이 다른 곳을 전후 사진으로 보여 준다.
+ * 소개 사이트의 모든 컴포넌트와 카드, All states 페이지를 테마마다 찍어, 기준 커밋과 모양이 다른 곳을 전후 사진으로 보여 준다.
  *
  * 사용: npm run looks -- [기준 커밋] [--theme <이름>,<이름>] [--out <폴더>]
  *   기준을 적지 않으면 origin/main에서 갈라진 곳과 비교한다. 뒤의 모양은 커밋하지 않은 변경까지 담은 지금 폴더다.
@@ -51,7 +51,7 @@ try {
   const browser = await launchCamera();
   cleanups.push(() => browser.close());
   console.log("찍어서 비교하는 중");
-  const result = await compareSites(browser, sites, { only: { themes: values.theme?.split(",") }, concurrency: availableParallelism() });
+  const result = await compareSites(browser, sites, { only: { themes: values.theme?.split(",") }, concurrency: availableParallelism(), hasStates: true });
 
   mkdirSync(out, { recursive: true });
   rmSync(join(out, "looks.html"), { force: true });

@@ -9,6 +9,9 @@ const isPascalCase = (name) => /^[A-Z][a-zA-Z0-9]*[a-z][a-zA-Z0-9]*$/.test(name)
 const unquote = (text) => text.replace(/^["'`](.*)["'`]$/, "$1");
 const isExternal = (specifier) => !specifier.startsWith(".") && !specifier.startsWith("@/");
 
+/** 네이티브에서 물려받아도 모양을 바꾸는 상태. 그 밖의 네이티브 속성은 이름을 알리지 않는다. */
+const NATIVE_STATES = ["disabled", "readOnly", "checked"];
+
 /** `src/components` 밖의 공개 진입점. */
 export const SHARED_ENTRIES = ["hooks", "lib", "theme"];
 
@@ -95,6 +98,14 @@ export function createApiReader(root, peerNames) {
       : readable;
   }
 
+  /** 고를 수 있는 값. boolean이면 `[false, true]`, 문자열·숫자 리터럴이 있으면 그 값들이고, 정해진 값이 없으면 비어 있다. */
+  function readChoices(type) {
+    const parts = (type.isUnion() ? type.types : [type]).filter((item) => !(item.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Null)));
+    // ReactNode에도 boolean이 들어 있으므로 다른 것이 섞이지 않았을 때만 켜고 끄는 값으로 본다.
+    if (parts.length === 2 && parts.every((item) => item.flags & ts.TypeFlags.BooleanLiteral)) return [false, true];
+    return parts.filter((item) => item.isStringLiteral() || item.isNumberLiteral()).map((item) => item.value);
+  }
+
   function readMember(symbol, node) {
     const type = checker.getTypeOfSymbolAtLocation(symbol, node);
     return {
@@ -103,6 +114,7 @@ export function createApiReader(root, peerNames) {
       required: !(symbol.flags & ts.SymbolFlags.Optional),
       description: docOf(symbol),
       default: tagOf(symbol, "default"),
+      choices: readChoices(type),
     };
   }
 
@@ -110,12 +122,14 @@ export function createApiReader(root, peerNames) {
   function readMembers(type, node) {
     const own = new Map();
     let nativeCount = 0;
+    const nativeStates = new Set();
     const branches = type.isUnion() ? type.types : [type];
     for (const branch of branches) {
       for (const symbol of checker.getPropertiesOfType(branch)) {
         const declarations = symbol.declarations ?? [];
         if (!declarations.some(isLibrary)) {
           nativeCount += 1;
+          if (NATIVE_STATES.includes(symbol.getName()) && readChoices(checker.getTypeOfSymbolAtLocation(symbol, node)).length > 0) nativeStates.add(symbol.getName());
           continue;
         }
         const member = readMember(symbol, node);
@@ -128,6 +142,7 @@ export function createApiReader(root, peerNames) {
               .join(" | ")
               .replace("false | true", "boolean")
               .replace("true | false", "boolean");
+          previous.choices = [...new Set([...previous.choices, ...member.choices])];
           previous.required &&= member.required;
           previous.description ||= member.description;
           previous.default ??= member.default;
@@ -137,7 +152,7 @@ export function createApiReader(root, peerNames) {
     // 어느 갈래에도 없는 prop이 있으면 필수가 아니다.
     for (const member of own.values())
       if (branches.some((branch) => !checker.getPropertyOfType(branch, member.name))) member.required = false;
-    return { members: [...own.values()], extendsNative: nativeCount > 0 };
+    return { members: [...own.values()], extendsNative: nativeCount > 0, nativeStates: [...nativeStates] };
   }
 
   /** 구조 분해 기본값을 코드에서 읽는다. JSDoc @default와 다르면 문서가 틀린 것이므로 오류로 알린다. */
@@ -177,9 +192,9 @@ export function createApiReader(root, peerNames) {
     if (!signature) return undefined;
     const parameter = signature.getParameters()[0];
     const props = parameter && checker.getTypeOfSymbolAtLocation(parameter, declaration);
-    const { members, extendsNative } = props
+    const { members, extendsNative, nativeStates } = props
       ? readMembers(props, declaration)
-      : { members: [], extendsNative: false };
+      : { members: [], extendsNative: false, nativeStates: [] };
     const defaults = isLibrary(declaration) ? readDefaults(declaration) : new Map();
     const mismatches = [];
     for (const member of members) {
@@ -189,7 +204,7 @@ export function createApiReader(root, peerNames) {
         mismatches.push(`${name}.${member.name}: 코드 ${actual}, JSDoc ${member.default}`);
       member.default = actual;
     }
-    return { kind: "component", name, description: docOf(symbol), example: tagOf(symbol, "example"), members, extendsNative, mismatches, source: relative(root, declaration.getSourceFile().fileName) };
+    return { kind: "component", name, description: docOf(symbol), example: tagOf(symbol, "example"), members, extendsNative, nativeStates, mismatches, source: relative(root, declaration.getSourceFile().fileName) };
   }
 
   /** `tagSlot(ToolbarLeft, "left")`처럼 감싼 식에서 원래 컴포넌트의 이름을 찾는다. */

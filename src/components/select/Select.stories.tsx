@@ -141,6 +141,7 @@ export const Searchable_클라이언트필터: Story = {
       <Select
         variant="box"
         searchable
+        clearable
         options={many}
         value={v}
         onValueChange={setV}
