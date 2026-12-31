@@ -434,3 +434,52 @@ describe.each([["움직임을 줄이면", STILL], ["움직이면", {}]])("%s 화
     expect(lost).toEqual([]);
   }, { query: `?scope${mode === "다크" ? "&dark" : ""}`, ...options }));
 });
+
+describe.each([["라이트", ""], ["다크", "&dark"]])("%s의 묻는 토스트", (_, mode) => {
+  it("아이콘과 닫기 버튼이 글과 같은 색이고, 위험은 주의와 다르게 보인다", () => withPage(async (page) => {
+    const sheet = page.locator('[data-ui="action-toast"]');
+    const looks = {};
+    for (const tone of ["warning", "info", "danger"]) {
+      await page.getByRole("button", { name: tone, exact: true }).click();
+      await page.locator(`[data-ui="action-toast"][data-tone="${tone}"]`).waitFor();
+      const [text, face, ...marks] = await sheet.evaluate((node) => [getComputedStyle(node).color, getComputedStyle(node).backgroundColor, ...[...node.querySelectorAll('svg, [data-ui="action-toast-close"]')].map((mark) => getComputedStyle(mark).color)]);
+      expect(marks.length, tone).toBeGreaterThan(1);
+      expect([...new Set(marks)], tone).toEqual([text]);
+      expect(text, tone).not.toBe(face);
+      looks[tone] = await shootFace(page, sheet);
+      await page.keyboard.press("Escape");
+      await sheet.waitFor({ state: "detached" });
+    }
+    expect(countChanged(looks.warning, looks.danger, isApart)).toBeGreaterThan(100);
+  }, { query: `?holders${mode}`, ...STILL }));
+});
+
+it("탭에 바로 넣은 스피너가 네모가 되지 않고, 안의 스크롤 막대도 풀린다", () => withPage(async (page) => {
+  const show = async (name) => { await page.getByRole("tab", { name, exact: true }).click(); await page.waitForTimeout(700); };
+  await show("스피너");
+  const spinner = page.locator('[role="tabpanel"]:not([hidden]) [data-ui="spinner"]');
+  expect(await spinner.evaluate((node) => getComputedStyle(node).maskImage)).toContain("url(");
+  // Firefox는 스크롤 타임라인을 아직 켜지 않는다.
+  if (engine === "firefox") return;
+  for (const name of ["코드", "상자"]) {
+    await show(name);
+    const box = page.locator('[role="tabpanel"]:not([hidden]) .ui-scrollbar');
+    const readLag = () => box.evaluate((node) => { const style = getComputedStyle(node); return 1000 * Math.abs(style.getPropertyValue("--akira-scroll-y") - style.getPropertyValue("--akira-trail-y")); });
+    expect(await readLag(), name).toBe(0);
+    await box.evaluate((node) => { node.scrollTop = 1500; });
+    await expect.poll(readLag, { interval: 10, message: name }).toBeGreaterThan(100);
+    await expect.poll(readLag, { message: name }).toBe(0);
+  }
+}, { query: "?holders" }));
+
+it("낮은 덮개의 문구를 비우는 면이 덮개 밖으로 나가지 않는다", () => withPage(async (page) => {
+  const cover = page.locator('[data-ui="loading-overlay"]');
+  await cover.waitFor();
+  const [above, below] = await page.locator('[data-ui="loading-overlay-indicator"]').evaluate((node) => {
+    const { top, bottom } = getComputedStyle(node, "::before");
+    const [note, whole] = [node.getBoundingClientRect(), node.parentElement.getBoundingClientRect()];
+    return [note.top + parseFloat(top) - whole.top, whole.bottom - note.bottom + parseFloat(bottom)];
+  });
+  // 문구가 덮개보다 크면 문구만큼만 비운다.
+  expect(Math.min(above, below)).toBeGreaterThanOrEqual(-1);
+}, { query: "?holders", ...STILL }));

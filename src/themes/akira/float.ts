@@ -24,11 +24,13 @@ ${TOASTS}:theme { ${wiped()} animation: ${enter(420)}; }
 ${TOASTS}[data-closing]:theme { animation: ${leave(200)}; }
 ${ui("drawer")}:theme { ${wiped("left")} animation: ${enter(520)}; }
 ${ui("bottom-sheet")}:theme { ${wiped("up")} animation: ${enter(520)}; }
-${ui("tabs-panel")}:theme > * { ${wiped()} animation: ${enter(420)}; }`;
+/* 앱이 넣은 내용의 마스크와 애니메이션을 덮지 않게 내용이 아니라 칸에 건다. */
+${ui("tabs-panel")}:theme { ${wiped()} animation: ${enter(420)}; }`;
 /** 스크롤 막대를 그리는 브라우저에서만. */
 export const FLOAT_WATCH = [
   watching(ui("modal", "command-palette", "popover", "select-panel"), enter(300)),
   watching(ui("drawer", "bottom-sheet"), enter(520)),
+  watching(ui("tabs-panel"), enter(420)),
   watching(`${ui("popover", "select-panel")}[data-closing]`, leave(150)),
   watching(`${DIALOGS}[data-closing]`, leave(200)),
 ].join("\n");

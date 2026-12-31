@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
+import { showActionToast } from "@/components/action-toast";
 import { Accordion } from "@/components/accordion";
 import { Alert } from "@/components/alert";
 import { Autocomplete } from "@/components/autocomplete";
@@ -20,7 +21,9 @@ import { EditableText } from "@/components/editable-text";
 import { IconButton } from "@/components/icon-button";
 import { Input } from "@/components/input";
 import { List, ListItem } from "@/components/list";
-import { LoadingSpinner } from "@/components/loading-spinner";
+import { CodeBlock } from "@/components/code-block";
+import { LoadingOverlay } from "@/components/loading-overlay";
+import { LoadingSpinner, Spinner } from "@/components/loading-spinner";
 import { Menu } from "@/components/menu";
 import { Modal } from "@/components/modal";
 import { MonthRangePicker } from "@/components/month-range-picker";
@@ -226,6 +229,23 @@ const Scrolls = () => (
   </main>
 );
 
+/** 묻는 토스트, 앱의 내용을 바로 넣은 탭, 낮은 덮개. `?holders`이면 이것만 그린다. */
+const Holders = () => (
+  <ToastProvider>
+    <main data-ready="" className="flex flex-col gap-6 p-6" style={{ width: 500 }}>
+      <div className="flex gap-3">{(["warning", "info", "danger"] as const).map((tone) => <Button key={tone} onClick={() => showActionToast({ message: "가방", tone, backdrop: false, actions: [{ label: "그대로", onClick: nothing }] })}>{tone}</Button>)}</div>
+      <Tabs aria-label="탭" defaultValue="a" items={[
+        { value: "a", label: "처음", content: "글" },
+        { value: "b", label: "스피너", content: <Spinner /> },
+        { value: "c", label: "코드", content: <CodeBlock code={"줄\n".repeat(200)} maxHeight={160} /> },
+        { value: "d", label: "상자", content: <div><div className="ui-scrollbar" style={{ height: 160, overflow: "auto" }}><div style={{ height: 3000 }} /></div></div> },
+      ]} />
+      <div data-case="낮은 덮개"><LoadingOverlay loading><div style={{ height: 60 }}>내용</div></LoadingOverlay></div>
+      <p>아랫줄</p>
+    </main>
+  </ToastProvider>
+);
+
 /** 화면의 일부에만 켠 테마. `?scope`이면 이것만 그린다. */
 const Scoped = () => {
   const picked = <><SegmentedControl aria-label="보기" value="a" onValueChange={nothing} options={PAIR} /><Tabs aria-label="탭" defaultValue="a" items={PAIR.map((item) => ({ ...item, content: null }))} /></>;
@@ -329,4 +349,4 @@ function App() {
     </main>
   );
 }
-createRoot(document.getElementById("root")!).render(query.has("tall") || query.has("long") ? <Scrolls /> : query.has("scope") ? <Scoped /> : query.has("own") ? <Own /> : query.has("inside") ? <Inside /> : query.has("lists") ? <Lists /> : query.has("twins") ? <Twins /> : query.has("kinds") ? <Kinds /> : query.has("more") ? <More /> : query.has("labels") ? <Labels /> : <App />);
+createRoot(document.getElementById("root")!).render(query.has("holders") ? <Holders /> : query.has("tall") || query.has("long") ? <Scrolls /> : query.has("scope") ? <Scoped /> : query.has("own") ? <Own /> : query.has("inside") ? <Inside /> : query.has("lists") ? <Lists /> : query.has("twins") ? <Twins /> : query.has("kinds") ? <Kinds /> : query.has("more") ? <More /> : query.has("labels") ? <Labels /> : <App />);

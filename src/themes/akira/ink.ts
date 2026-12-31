@@ -4,7 +4,7 @@ import { GROUND_INSIDE } from "@/themes/ground";
 import { svgUrl } from "@/themes/svg-url";
 
 import { COLORS, GLOBES, MASKS, TAILS } from "./images";
-import { GROUND, INK, ui } from "./parts";
+import { flat, GROUND, INK, stripes, ui } from "./parts";
 
 /**
  * 잉크와 바탕, 두 색뿐이다. 잉크는 `--color-primary-fg`, 바탕은 `--color-bg-surface`이고 나머지 토큰은 둘을 가리킨다.
@@ -43,6 +43,8 @@ const named = <Value>(names: readonly string[], value: Value) => names.map((name
 
 /** 토스트 위에 놓이는 색. */
 const ON_TOAST = ["fg-toast", "fg-toast-muted", "fg-toast-hover", "toast-tone-success", "toast-tone-danger", "toast-tone-warning", "toast-tone-info"] as const;
+/** 토스트의 옅은 버튼과 선. */
+const EDGES = ["bg-toast-tertiary", "bg-toast-tertiary-hover", "bg-toast-tertiary-active", "border-toast"] as const;
 
 export const TOKENS: ThemeInput["tokens"] = Object.fromEntries([
   ["--color-primary-fg", pair("ink")],
@@ -54,7 +56,7 @@ export const TOKENS: ThemeInput["tokens"] = Object.fromEntries([
   ["--color-bg-toast-backdrop", veiled("99")],
   ...named(["bg-toast", "bg-tooltip"], INK),
   ...named(["fg-tooltip", ...ON_TOAST], GROUND),
-  ...named(["bg-toast-tertiary", "bg-toast-tertiary-hover", "bg-toast-tertiary-active", "border-toast"], thin(80)),
+  ...named(EDGES, thin(80)),
 ]);
 
 /** 컴포넌트가 늘 `dark`를 붙이는 묻는 토스트는 화면의 모드를 따르게 뺀다. */
@@ -84,8 +86,10 @@ ${ROOTS} { --akira-a: ${INK}; --akira-b: ${GROUND}; ${painted("light")} ${point(
   ${Object.entries(MASKS).map(([name, data]) => `--akira-${name}: url("data:image/png;base64,${data}");`).join(" ")} ${Object.entries(GLOBES).map(([name, svg]) => `--akira-globe-${name}: ${svgUrl(svg)};`).join(" ")} }
 ${ROOTS}${IN_DARK} { ${painted("dark")} }
 ${ui("toast", "action-toast", "tooltip", "info-tooltip-content")}:theme { background-color: var(--akira-a); color: var(--akira-b); }
-/* 묻는 토스트에 늘 붙는 \`dark\`가 토큰을 다크의 색으로 되돌리므로 다시 적는다. */
-${ui("action-toast")}:theme { ${ON_TOAST.map((name) => `--color-${name}: var(--akira-b);`).join(" ")} }
+/* 묻는 토스트에 늘 붙는 \`dark\`가 토큰을 다크의 색으로 되돌리므로 다시 적는다. \`:not(#akira)\`는 그 규칙보다 앞서게 한다. */
+${ui("action-toast")}:theme:not(#akira) { ${ON_TOAST.map((name) => `--color-${name}: var(--akira-b);`).join(" ")} --color-bg-toast: var(--akira-a); ${EDGES.map((name) => `--color-${name}: color-mix(in srgb, var(--akira-a) 80%, var(--akira-b));`).join(" ")} }
+/* 주의와 위험은 아이콘이 같아 색으로만 갈린다. 위험은 빗금을 두른다. */
+${ui("action-toast")}[data-tone="danger"]:theme { border: 6px solid transparent; background: ${flat("var(--akira-a)")} padding-box, ${stripes(4, "var(--akira-b)", "var(--akira-a)")} border-box; }
 ${FACES}:theme ${GROUND_INSIDE} { ${turned("b", "a")} }
 ${FACES} ${FACES}:theme { background-color: var(--akira-b); color: var(--akira-a); }
 ${FACES} ${FACES}:theme ${GROUND_INSIDE} { ${turned("a", "b")} }`;
