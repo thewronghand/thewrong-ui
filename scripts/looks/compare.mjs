@@ -61,12 +61,13 @@ async function compareUnits(before, after, look, split = (sizes) => [sizes.map((
     const [shotBefore, shotAfter] = await Promise.all([shootUnits(before, placeUnits("before", before.units)), shootUnits(after, placeUnits("after", after.units))]);
     if (shotBefore.image.equals(shotAfter.image)) continue;
     const [imagesBefore, imagesAfter] = [shotBefore.crop(), shotAfter.crop()];
-    for (const pair of group.map((index) => pairs[index])) {
+    for (const index of group) {
+      const pair = pairs[index];
       const { place, name } = pair.after ?? pair.before;
       const [indexBefore, indexAfter] = [before.units.indexOf(pair.before), after.units.indexOf(pair.after)];
       if (pair.before && pair.after && areSame(place, imagesBefore[indexBefore], imagesAfter[indexAfter])) continue;
       // 한 장에 함께 그리면 다른 칸의 크기나 그림자가 바뀌지 않은 칸의 픽셀까지 바꾸기도 한다. 다르게 나온 칸은 혼자 놓고 다시 찍어 확인한다.
-      const [aloneBefore, aloneAfter] = await Promise.all([pair.before && shotBefore.shootAlone(indexBefore), pair.after && shotAfter.shootAlone(indexAfter)]);
+      const [aloneBefore, aloneAfter] = await Promise.all([pair.before && shotBefore.shootAlone(indexBefore, sizes[index].height), pair.after && shotAfter.shootAlone(indexAfter, sizes[index].height)]);
       changes.push(...findChange(place, name, look, aloneBefore, aloneAfter));
     }
   }
@@ -177,7 +178,7 @@ async function readStates(browser, sites, only) {
 
 /**
  * 두 소개 사이트에서 모양이 다른 곳을 찾는다. `sites`는 앞뒤 사이트의 주소다. `hasStates`면 All states 페이지도 비교한다.
- * `only`로 테마(`themes`), 라이트와 다크(`modes`), 열어 볼 것(`open`), All states의 탭(`tabs`)과 거기서 열어 볼 칸(`openStates`)을 좁힐 수 있다.
+ * `only`로 테마(`themes`), 라이트와 다크(`modes`), 열어 볼 것(`open`), All states의 탭(`tabs`)과 거기서 열어 볼 칸(`openStates`)을 좁힐 수 있다. `home`이 `false`면 전체 목록과 카드는 비교하지 않는다.
  */
 export async function compareSites(browser, sites, { only = {}, concurrency = 4, hasStates = false } = {}) {
   const [themesBefore, themesAfter] = await Promise.all([readThemes(browser, sites.before), readThemes(browser, sites.after)]);
@@ -193,7 +194,7 @@ export async function compareSites(browser, sites, { only = {}, concurrency = 4,
 
   // 하나를 비교할 때 앞뒤를 함께 찍으므로 절반씩 돌린다.
   const size = Math.max(1, Math.floor(concurrency / 2));
-  const homes = await mapPool(looks, size, (look) => compareHome(browser, sites, look));
+  const homes = await mapPool(only.home === false ? [] : looks, size, (look) => compareHome(browser, sites, look));
   const sheets = await mapPool(states.tabs, size, (tab) => compareStates(browser, sites, looks, tab));
   const opens = [
     ...(await mapPool(openable, size, (item) => compareOpen(browser, sites, looks, item))),

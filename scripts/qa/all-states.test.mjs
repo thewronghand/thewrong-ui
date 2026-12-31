@@ -20,6 +20,7 @@ const EXCEPTIONS = {
   "app-shell-backdrop": "768px보다 좁은 화면에서만 뜬다",
   "app-shell-navigation": "768px보다 좁은 화면에서만 뜬다",
   "icon-button appearance:link": "글자가 없는 버튼이라 IconButton의 타입이 link를 막는다",
+  "picker-grid picked": "창을 연 뒤 날이나 달을 골라야 붙는다. 기본 모양은 같다",
   "picker-grid turn:previous": "이전 달로 넘긴 뒤에만 있다. 넘어오는 방향만 next와 다르다",
 };
 

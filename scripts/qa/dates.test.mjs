@@ -696,20 +696,110 @@ describe("기간의 시작과 끝", () => {
       expect(await readEnds(page)).toEqual(["picker-month 5월 start end"]);
     }));
 
-  it("띠가 기간 안의 순서와 길이를 알리고, 줄과 달과 해가 바뀌어도 이어서 센다", () =>
+  /** 격자마다 띠의 "순서/길이". 앞뒤 달의 날은 뺀다. */
+  const readOrder = (page) => dialog(page).locator('[data-ui="picker-grid"]').evaluateAll((grids) =>
+    grids.map((grid) => [...grid.querySelectorAll(':not([data-outside]) > [data-ui$="-band"]')].map((band) => `${band.style.getPropertyValue("--band-index")}/${band.style.getPropertyValue("--band-count")}`)));
+  const count = (from, to, total) => Array.from({ length: to - from }, (_, index) => `${from + index}/${total}`);
+
+  it("띠가 보이는 기간 안의 순서와 길이를 알리고, 줄과 달과 해가 바뀌어도 이어서 센다", () =>
     onPage(async (page) => {
-      /** 격자마다 띠의 "순서/길이". 앞뒤 달의 날은 뺀다. */
-      const readOrder = () => dialog(page).locator('[data-ui="picker-grid"]').evaluateAll((grids) =>
-        grids.map((grid) => [...grid.querySelectorAll(':not([data-outside]) > [data-ui$="-band"]')].map((band) => `${band.style.getPropertyValue("--band-index")}/${band.style.getPropertyValue("--band-count")}`)));
-      const count = (from, to, total) => Array.from({ length: to - from }, (_, index) => `${from + index}/${total}`);
       await open(page, "기간");
       await button(page, "2026년 12월 24일 목요일").click();
       await button(page, "2027년 1월 5일 화요일").click();
-      expect(await readOrder()).toEqual([count(0, 8, 13), count(8, 13, 13)]);
+      expect(await readOrder(page)).toEqual([count(0, 8, 13), count(8, 13, 13)]);
       await page.keyboard.press("Escape");
       await closed(page);
       await open(page, "월 기간");
-      expect(await readOrder()).toEqual([count(0, 3, 5), count(3, 5, 5)]);
+      expect(await readOrder(page)).toEqual([count(0, 3, 5), count(3, 5, 5)]);
+    }));
+
+  it("긴 기간의 뒤쪽만 보이면 보이는 첫 칸부터 센다", () =>
+    onPage(async (page) => {
+      await open(page, "기간");
+      await button(page, "2026년 12월 1일 화요일").click();
+      for (let turns = 0; turns < 5; turns++) await button(page, "다음 달").click();
+      await button(page, "2027년 6월 30일 수요일").click();
+      // 5월의 첫 줄에는 4월 25일부터 보인다.
+      expect(await readOrder(page)).toEqual([count(6, 37, 67), count(37, 67, 67)]);
+      await button(page, "이전 달").click();
+      // 4월과 5월. 3월 28일부터 6월 5일까지 보인다.
+      expect(await readOrder(page)).toEqual([count(4, 34, 70), count(34, 65, 70)]);
+      await page.keyboard.press("Escape");
+      await closed(page);
+      await open(page, "월 기간");
+      await button(page, "2026년 5월").click();
+      for (let turns = 0; turns < 2; turns++) await button(page, "다음 해").click();
+      await button(page, "2029년 3월").click();
+      expect(await readOrder(page)).toEqual([count(0, 12, 15), count(12, 15, 15)]);
+    }));
+
+  it("보이는 격자에서 고른 뒤에만 picked가 붙고, 넘기면 떨어진다", () =>
+    onPage(async (page) => {
+      const readPicked = () => dialog(page).locator('[data-ui="picker-grid"]').evaluateAll((grids) => grids.map((grid) => "picked" in grid.dataset));
+      for (const [name, first, last, next, previous] of [
+        ["기간", "2026년 12월 15일 화요일", "2027년 1월 5일 화요일", "다음 달", "이전 달"],
+        ["월 기간", "2026년 5월", "2027년 3월", "다음 해", "이전 해"],
+      ]) {
+        await open(page, name);
+        expect(await readPicked(), `${name} 열기`).toEqual([false, false]);
+        await button(page, next).click();
+        await button(page, previous).click();
+        await button(page, first).click();
+        await button(page, last).click();
+        expect(await readPicked(), `${name} 고르기`).toEqual([true, true]);
+        await button(page, next).click();
+        expect(await readPicked(), `${name} 다음`).toEqual([false, false]);
+        await button(page, previous).click();
+        expect(await readPicked(), `${name} 이전`).toEqual([false, false]);
+        await page.keyboard.press("Escape");
+        await closed(page);
+      }
+    }));
+
+  it("두 달의 월 고르기를 번갈아 열어도, 날짜로 돌아온 달에 picked와 turn이 남지 않는다", () =>
+    onPage(async (page) => {
+      const title = (month) => dialog(page).getByRole("button", { name: `2026. ${month}.` });
+      for (const [first, second] of [["11", "12"], ["12", "11"]]) {
+        await open(page, "기간");
+        await button(page, "이전 달").click();
+        await button(page, "2026년 11월 5일 목요일").click();
+        await button(page, "2026년 12월 20일 일요일").click();
+        await title(first).click();
+        await title(second).click();
+        const grid = dialog(page).getByRole("grid", { name: `2026년 ${first}월`, exact: true });
+        expect(await grid.locator('[data-ui="picker-day-band"]').count(), `${first}월`).toBeGreaterThan(0);
+        expect(await grid.evaluate(({ dataset }) => [dataset.picked, dataset.turn]), `${first}월`).toEqual([undefined, undefined]);
+        await page.keyboard.press("Escape");
+        await page.keyboard.press("Escape");
+        await closed(page);
+      }
+    }));
+
+  it("synth의 띠는 1년을 골라도 고른 순간부터 차고, 달을 넘기면 이미 차 있다", () =>
+    onPage(async (page) => {
+      await page.evaluate(() => { document.documentElement.dataset.theme = "synth"; });
+      /** 띠에 걸린 움직임의 [첫 시작, 끝](ms). */
+      const readFill = () => dialog(page).locator('[data-ui="picker-grid"]').first().evaluate((grid) => {
+        const times = [...grid.parentElement.parentElement.querySelectorAll('[data-ui="picker-day-band"]')].flatMap((band) => band.getAnimations()).map(({ effect }) => effect.getComputedTiming());
+        return times.length === 0 ? null : [Math.min(...times.map(({ delay }) => delay)), Math.round(Math.max(...times.map(({ endTime }) => endTime)))];
+      });
+      await open(page, "기간");
+      await button(page, "2026년 12월 1일 화요일").click();
+      for (let turns = 0; turns < 11; turns++) await button(page, "다음 달").click();
+      // 다 돈 움직임은 목록에서 빠지므로 세워 두고 읽는다.
+      await page.addStyleTag({ content: '[data-ui="picker-day-band"] { animation-play-state: paused !important }' });
+      await button(page, "2027년 11월 15일 월요일").click();
+      expect(await readFill()).toEqual([0, 460]);
+      await button(page, "이전 달").click();
+      expect(await dialog(page).locator('[data-ui="picker-day-band"]').count()).toBeGreaterThan(30);
+      expect(await readFill()).toBeNull();
+    }, { reducedMotion: "no-preference" }));
+
+  it("고를 수 없는 날을 누르면 picked가 붙지 않는다", () =>
+    onPage(async (page) => {
+      await open(page, "제한");
+      await button(page, "2026년 12월 25일 금요일").click({ force: true });
+      expect(await dialog(page).locator('[data-ui="picker-grid"]').getAttribute("data-picked")).toBeNull();
     }));
 
   it("하나만 고르는 피커에는 붙지 않는다", () =>

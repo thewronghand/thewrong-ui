@@ -13,7 +13,7 @@
 - `picker-panel`, `suggestion-panel`, `search-box-panel`이 `Menu`처럼 실제로 뜬 쪽을 `side`로 알린다.
 - 테마가 `picker-panel`의 `closing`으로 날짜와 시각 창에 닫는 움직임을 넣을 수 있다. 적지 않으면 전처럼 바로 사라진다. `jelly`, `dither`, `riso`, `gum`의 창은 `Menu`처럼 닫힌다.
 - 테마가 달과 해를 넘기는 움직임을 만들 수 있다. 이름표 `picker-grid`가 넘긴 방향을 `turn`으로 알리고, 이름표 `picker-row`가 줄마다 붙는다. 예시는 문서의 "테마 만들기"에 있다.
-- 기간의 띠가 `--band-index`(기간 안의 순서)와 `--band-count`(기간의 날이나 달의 수)를 알린다. 테마가 띠를 시작부터 끝까지 한 줄로 이어서 차게 할 수 있다. 예시는 문서의 "테마 만들기"에 있다.
+- 기간의 띠가 `--band-index`(화면에 보이는 띠 가운데의 순서)와 `--band-count`(보이는 날이나 달의 수)를 알리고, `picker-grid`는 지금 보이는 격자에서 골랐는지를 `picked`로 알린다. 테마가 기간을 고를 때 띠를 한 줄로 이어서 차게 할 수 있다. 보이는 만큼만 세므로 1년을 골라도 늦게 차지 않는다. 예시는 문서의 "테마 만들기"에 있다.
 - `picker-day`와 `picker-month`, 기간의 띠에 `start`와 `end` 상태가 있다. 월에도 날짜처럼 이름표 `picker-month-band`(기간의 띠)와 `picker-month-marker`(고른 표시)가 있다.
 
 ### 바뀐 것
@@ -45,6 +45,7 @@
 - 검색하는 `Select`가 `clearable`을 켜지 않아도 Backspace와 Delete로 비워지던 것을 고쳤다. 이제 X처럼 `clearable`일 때만 지운다.
 - `Select`와 `MultiSelect`의 X를 마우스로 누르면 포커스가 사라지던 것을 고쳤다. 이제 있던 자리에 남는다.
 - 비활성인 `Button`, `IconButton`, `ToggleButton`, `TimeInput`, `TreeView`와 `Toolbar` 메뉴의 항목, `Lightbox`의 화살표, 좁은 화면의 `SearchBox` 검색 버튼과 입력칸의 여백에 금지 커서가 나오지 않던 것을 고쳤다. `as="a"`인 `Button`은 그대로다. 비활성인 버튼은 이제 `pointer-events: none`이 아니라서, 누르는 영역 안에 두어도 눌림이 바깥으로 새지 않는다.
+- 로딩 중이거나 비활성이거나 `clickThrottleMs`로 막힌 `as="a"`인 `Button`과 로딩 중인 `IconButton`에서 Enter를 누르면, 버튼은 눌리지 않아도 바깥의 `onClick`이 불리던 것을 고쳤다. 로딩 중인 `IconButton`은 마우스로 눌러도 그랬다.
 - `useClickOutside`가 `mousedown`과 `touchstart` 대신 `pointerdown`을 듣는다. 비활성인 버튼을 눌러도 실행되고, 터치 한 번에 두 번 실행되던 것이 한 번이 된다. 핸들러가 받는 이벤트는 `PointerEvent`다.
 - 비활성인 `Radio.Item`이 고른 것인지, 비활성인 `SideNav` 항목이 현재 항목인지 보이지 않던 것을 고쳤다. `riso`에서 비활성인 현재 항목과 `TreeView`의 고른 항목이 쓸 수 있는 것과 똑같아 보이던 것도 고쳤다.
 - `TimeInput`의 `aria-invalid`와 `data-rhf-invalid`가 화면에 드러나지 않던 것을 고쳤다. `DateInput`처럼 테두리가 오류 색이 된다. 테마는 이름표 `time-input`의 `invalid`로 꾸민다.
