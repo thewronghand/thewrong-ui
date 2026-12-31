@@ -25,7 +25,7 @@ ${OUTLINED}${ON}:theme { ${see("dusk-open")} }
 ${OUTLINED}[data-variant="primary"]${ON}:theme { border-color: ${CORAL}; color: var(--color-primary-fg); }
 ${NIGHT}:is(${BUTTONS}[data-variant="tertiary"])${ON}:theme { border-color: var(--color-border-subtle); color: var(--color-fg-muted); }
 ${NIGHT}${LIT}${ON}:theme { --synth-rest: 102px; border-color: var(--synth-edge); }
-/* 종류가 있는 칩은 테두리로 가르고, 고르면 바탕에도 그 색을 깐다. 땅거미는 누를 때만 그 위로 지나간다. */
+/* 종류가 있는 칩은 테두리로 가르고, 고르면 바탕에도 그 색을 깐다. 땅거미는 올리거나 누를 때 그 위로 지나간다. */
 ${STATUSES.map((color) => `${NIGHT}[data-color="${color}"]${ON}:theme { border-color: var(--color-${color}-border); }`).join("\n")}
 ${STATUSES.map((color) => `${NIGHT}${LIT}[data-color="${color}"]${ON}:theme { --synth-rest: -6px; ${see("dusk-open")} background-color: color-mix(in oklab, var(--color-${color}) 28%, var(--color-bg-surface)); border-color: var(--color-${color}); }`).join("\n")}
 @media (hover: hover) {
