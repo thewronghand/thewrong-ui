@@ -18,12 +18,15 @@ const DUSK = { light: ["#ffe6ee", "#ffc9da", "#ffb09e", "#ffc9da", "#ffe6ee"], d
 const RAISED = { light: "#fdf1f6", dark: "#262056" };
 const ACROSS = { light: ["#b98be0", "#e06bb4", "#ff4f8b", "#ff7a59", "#ffab3d", "#ffc53d"], dark: ["#5b2a9c", "#b52f95", "#ff4f8b", "#ff7a59", "#ffab3d", "#ffd75e"] };
 const STILL = { light: ["#efd5e1", "#efd5e1", "#e4bfd2", "#efd5e1"], dark: ["#2a2360", "#2a2360", "#3c3080", "#2a2360"] };
-/** 차트의 계열. 저마다 제 색 안에서만 밝아지고, 막대의 뿌리가 범례의 색이다. */
-const SERIES = {
-  light: [["#ff9a7a", "#f0587a", "#e0366f"], ["#5cc4da", "#2fa7c2", "#0a8aa6"], ["#b28ae0", "#955fd0", "#7a3fc0"], ["#e0a040", "#c98520", "#b36a00"], ["#3f9a6c", "#247a4e", "#0a5c32"], ["#a8509c", "#8c3581", "#701a66"]],
-  dark: [["#ffc27a", "#ff9a66", "#ff7a59"], ["#b8f7fb", "#83eef7", "#4fe3f2"], ["#d6c8ff", "#bfa8ff", "#a98bff"], ["#fff3c0", "#ffe58f", "#ffd75e"], ["#b9f7dc", "#84ecc0", "#4fe0a4"], ["#f6b8ec", "#ec90df", "#e06bd0"]],
-} as const;
-export const SERIES_HEIGHT = 104;
+/** 차트의 계열 여섯. 보낸 말풍선은 주황이라 그 위에서 갈리는 색을 따로 둔다. */
+export const CHART = [
+  { light: "#e0366f", dark: "#ff7a59", sent: "#1d0b38" },
+  { light: "#0a8aa6", dark: "#4fe3f2", sent: "#fff3d6" },
+  { light: "#7a3fc0", dark: "#a98bff", sent: "#7a1f8f" },
+  { light: "#b36a00", dark: "#ffd75e", sent: "#ffe066" },
+  { light: "#0a5c32", dark: "#4fe0a4", sent: "#0b5a3c" },
+  { light: "#701a66", dark: "#e06bd0", sent: "#0b5fa5" },
+] as const;
 export const SPIN_FRAMES = 20;
 const RISE_FRAMES = 12;
 
@@ -45,7 +48,6 @@ const values = (mode: Mode) =>
     across: across(ACROSS[mode]),
     up: ramp([...ACROSS[mode]].reverse(), 192),
     still: sky(STILL[mode]),
-    ...Object.fromEntries(SERIES[mode].flatMap((stops, index) => [[`series-${index + 1}`, ramp(stops, SERIES_HEIGHT)], [`series-top-${index + 1}`, stops[0]]])),
   }).map(([name, value]) => `--synth-${name}: ${value};`).join(" ");
 
 const HOMES = ":theme:where(:root, [data-theme], .light, .dark)";

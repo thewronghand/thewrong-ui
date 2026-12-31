@@ -4,7 +4,7 @@ import { DATE, DATE_KEYFRAMES } from "./date";
 import { FIELD_KEYFRAMES, FIELDS } from "./field";
 import { FLOAT, FLOAT_KEYFRAMES } from "./float";
 import { GROUND } from "./ground";
-import { LIGHT, LIGHT_KEYFRAMES, PROPERTIES } from "./light";
+import { CHART, LIGHT, LIGHT_KEYFRAMES, PROPERTIES } from "./light";
 import { PICK } from "./pick";
 import { PRESS, PRESS_KEYFRAMES } from "./press";
 import { SCROLL_KEYFRAMES, SCROLL_MOTION, SCROLL_PROPERTIES } from "./scroll";
@@ -73,12 +73,7 @@ export const synth = defineTheme({
     "--color-fg-toast": ["#fff5fa", "#f3eeff"],
     "--color-bg-tooltip": ["#2b1552", "#f3eeff"],
     "--color-fg-tooltip": ["#fff5fa", "#1d0b38"],
-    "--color-chart-1": ["#e0366f", "#ff7a59"],
-    "--color-chart-2": ["#0a8aa6", "#4fe3f2"],
-    "--color-chart-3": ["#7a3fc0", "#a98bff"],
-    "--color-chart-4": ["#b36a00", "#ffd75e"],
-    "--color-chart-5": ["#0a5c32", "#4fe0a4"],
-    "--color-chart-6": ["#701a66", "#e06bd0"],
+    ...Object.fromEntries(CHART.map(({ light, dark }, index) => [`--color-chart-${index + 1}`, [light, dark]])),
     "--chart-line-width": "2.5px",
     "--shadow-control-src": FLAT,
     "--shadow-surface-src": FLAT,

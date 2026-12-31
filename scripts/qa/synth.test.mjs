@@ -279,6 +279,28 @@ describe.each(MODES)("면과 방향 (%s)", (mode) => {
   }));
 });
 
+describe.each(MODES)("차트 (%s)", (mode) => {
+  it.each(["", "#8ecae6", "#2563eb"])("막대의 뿌리와 선이 범례와 같은 색이고 놓인 면과 갈린다 (강조색 %s)", (accent) => withPage(async (page) => {
+    await button(page, "차트 토스트").click();
+    await page.waitForTimeout(600);
+    for (const [name, place] of [["페이지", part(page, "페이지")], ["보낸 말", part(page, "보낸 말").locator('[data-ui="chat-bubble"]')], ["토스트", slot(page, "toast")]]) {
+      const at = async (target, x, y) => {
+        const box = await target.boundingBox();
+        return pixel(await shootClip(page, { x: Math.round(box.x + box.width * x), y: Math.round(box.y + box.height * y), width: 1, height: 1 }), 0);
+      };
+      const face = await at(place.locator('[data-ui="chart-legend"]').first(), 0.98, 0.5);
+      const lines = await toBytes(page, await place.locator('[data-ui="chart-line"]').evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).stroke)));
+      expect(lines.length, name).toBe(6);
+      for (let index = 0; index < 6; index += 1) {
+        const legend = await at(place.locator('[data-ui="chart-swatch"]').nth(index), 0.5, 0.5);
+        expect(isSeen(await at(place.locator('[data-ui="chart-bar"]').nth(index), 0.5, 0.96), legend), `${name} 막대 ${index}`).toBe(false);
+        expect(isSeen(lines[index], legend), `${name} 선 ${index}`).toBe(false);
+        expect(contrast(legend, face), `${name} ${index}`).toBeGreaterThan(1.8);
+      }
+    }
+  }, { query: `charts=1&mode=${mode}${accent && `&accent=${encodeURIComponent(accent)}`}`, viewport: { width: 1100, height: 1500 }, ...STILL }));
+});
+
 it("화면 밖의 기다리는 막대는 멈춘다", () => withPage(async (page) => {
   const bar = part(page, "기다리는 막대").locator('[data-ui="progress"]');
   const state = () => bar.evaluate((node) => getComputedStyle(node, "::after").animationPlayState);
