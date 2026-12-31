@@ -350,18 +350,17 @@ describe.each([["라이트", ""], ["다크", "&dark"]])("%s에서 앱이 넣은 
     await expectSeen(page, action, "가리킨 동작");
   }, { query, ...STILL }));
   it("이모지가 한 색 덩어리가 되지 않는다", () => withPage(async (page) => {
-    const same = [];
+    const dyed = [];
     for (const name of ["토글", "버튼", "칩", "트리"]) {
-      const looks = [];
-      for (const face of ["😀", "😢"]) {
-        const target = inCase(page, `${name} ${face}`, "[data-ui]");
-        await target.scrollIntoViewIfNeeded();
-        const { x, y, width, height } = await target.boundingBox();
-        looks.push(await shootClip(page, { x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height) }));
-      }
-      if (countChanged(...looks, isApart) < 12) same.push(name);
+      const target = inCase(page, `${name} 😀`, "[data-ui]");
+      await target.scrollIntoViewIfNeeded();
+      const { x, y, width, height } = await target.boundingBox();
+      const shot = await shootClip(page, { x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height) });
+      // 얼굴의 노란색은 잉크와 바탕을 섞어서는 나오지 않는다.
+      const yellow = Array.from({ length: shot.width * shot.height }, (_, index) => pixel(shot, index)).filter(([red, green, blue]) => red > 200 && green > 140 && green - blue > 60);
+      if (yellow.length < 20) dyed.push(`${name} ${yellow.length}`);
     }
-    expect(same).toEqual([]);
+    expect(dyed).toEqual([]);
   }, { query, ...STILL }));
 });
 
@@ -386,3 +385,29 @@ it.skipIf(engine === "firefox")("글자는 움직이는 동안에만 배경으�
     await expect.poll(() => readShare(target), `${name}: 끝`).toBe(1);
   }
 }));
+
+it("움직임을 줄이면 글자색도 면과 함께 바로 바뀐다", () => withPage(async (page) => {
+  /** 글자색이 천천히 바뀌는 부품. 하나라도 있으면 면만 먼저 뒤집힌 동안 글자가 묻힌다. */
+  const listSlow = () => page.evaluate(() => [...new Set([...document.querySelectorAll("[data-ui]")].filter((node) => {
+    const { transitionProperty, transitionDuration } = getComputedStyle(node);
+    const [names, times] = [transitionProperty.split(", "), transitionDuration.split(", ").map(parseFloat)];
+    return names.some((name, index) => ["color", "all"].includes(name) && times[index % times.length] > 0);
+  }).map((node) => node.dataset.ui))]);
+  for (const query of ["", "?own", "?lists", "?more"]) {
+    await page.goto(`${fixture.base}tests/fixtures/akira.html${query}`);
+    await page.waitForSelector("[data-ready]");
+    expect(await listSlow(), query).toEqual([]);
+  }
+  for (const name of ["달", "날"]) {
+    await inCase(page, name, "button").click();
+    await page.locator('[data-ui="picker-grid"]').first().waitFor();
+    expect(await listSlow(), name).toEqual([]);
+    await page.keyboard.press("Escape");
+  }
+  await page.goto(`${fixture.base}tests/fixtures/akira.html?lists`);
+  await inCase(page, "하나", "button").click();
+  const option = page.locator('[data-ui="select-option"]').nth(1);
+  await option.hover();
+  expect(await listSlow(), "열린 목록").toEqual([]);
+  expect(await option.evaluate((node) => node.getAnimations().map(({ transitionProperty }) => transitionProperty))).toEqual([]);
+}, STILL));

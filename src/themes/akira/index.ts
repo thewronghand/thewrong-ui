@@ -65,6 +65,8 @@ ${WAIT}
 ${SCROLL}
 @media (prefers-reduced-motion: reduce) {
 ${WAIT_STILL}
+/* 면이 바로 뒤집히므로 글자색도 바로 바꾼다. 글자색만 천천히 따라오면 그동안 면에 묻힌다. */
+[data-ui]:theme { transition: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
 ${KEYFRAMES}
