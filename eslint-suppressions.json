@@ -1,0 +1,504 @@
+{
+  "site/Doc.tsx": {
+    "local/no-non-null-assertion": {
+      "count": 2
+    }
+  },
+  "site/Editor.tsx": {
+    "local/no-non-null-assertion": {
+      "count": 5
+    }
+  },
+  "site/EditorGlobal.tsx": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "site/EditorPart.tsx": {
+    "local/no-nested-ternary": {
+      "count": 2
+    },
+    "local/no-non-null-assertion": {
+      "count": 4
+    },
+    "local/no-silent-catch": {
+      "count": 1
+    }
+  },
+  "site/examples.ts": {
+    "local/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "site/highlight.tsx": {
+    "local/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "site/look.tsx": {
+    "local/no-silent-catch": {
+      "count": 1
+    }
+  },
+  "site/main.tsx": {
+    "local/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "site/theme-code.ts": {
+    "local/no-non-null-assertion": {
+      "count": 3
+    }
+  },
+  "site/use-stack.ts": {
+    "local/no-non-null-assertion": {
+      "count": 2
+    }
+  },
+  "src/components/_shared/copy-button.tsx": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/_shared/inert.ts": {
+    "local/no-double-assertion": {
+      "count": 1
+    }
+  },
+  "src/components/_shared/slot.ts": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/_shared/use-glide.ts": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/button/Button.tsx": {
+    "local/no-nested-ternary": {
+      "count": 2
+    }
+  },
+  "src/components/button/utils.ts": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/chart/AxisFrame.tsx": {
+    "local/no-nested-ternary": {
+      "count": 1
+    },
+    "local/no-non-null-assertion": {
+      "count": 3
+    }
+  },
+  "src/components/chart/BarChart.tsx": {
+    "local/no-double-assertion": {
+      "count": 2
+    },
+    "local/no-nested-ternary": {
+      "count": 2
+    },
+    "local/no-non-null-assertion": {
+      "count": 3
+    }
+  },
+  "src/components/chart/LineChart.tsx": {
+    "local/no-double-assertion": {
+      "count": 2
+    },
+    "local/no-non-null-assertion": {
+      "count": 5
+    }
+  },
+  "src/components/chart/PieChart.tsx": {
+    "local/no-non-null-assertion": {
+      "count": 5
+    }
+  },
+  "src/components/chart/scale.ts": {
+    "local/no-nested-ternary": {
+      "count": 2
+    },
+    "local/no-non-null-assertion": {
+      "count": 3
+    }
+  },
+  "src/components/chat/ChatMessage.tsx": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/checkbox-group/CheckboxGroup.tsx": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/chip/Chip.tsx": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/code-diff/CodeDiff.tsx": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/collapsible/Collapsible.tsx": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/command-palette/CommandPalette.tsx": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/date-input/DateInput.tsx": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/date-picker/Calendar.tsx": {
+    "local/no-nested-ternary": {
+      "count": 2
+    }
+  },
+  "src/components/date-picker/MonthGrid.tsx": {
+    "local/no-nested-ternary": {
+      "count": 3
+    }
+  },
+  "src/components/date-picker/Picker.tsx": {
+    "local/no-double-assertion": {
+      "count": 1
+    }
+  },
+  "src/components/date-picker/calendar-date.ts": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/error-boundary/chunk-reload.ts": {
+    "local/no-silent-catch": {
+      "count": 2
+    }
+  },
+  "src/components/file-input/FileInput.tsx": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/input/Input.tsx": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/input/decimal-validation.ts": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/kbd/keys.ts": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/menu/Menu.tsx": {
+    "local/no-double-assertion": {
+      "count": 1
+    }
+  },
+  "src/components/menu/MenuPanel.tsx": {
+    "local/no-nested-ternary": {
+      "count": 4
+    }
+  },
+  "src/components/number-input/NumberInput.tsx": {
+    "local/no-nested-ternary": {
+      "count": 2
+    }
+  },
+  "src/components/popover/Popover.tsx": {
+    "local/no-double-assertion": {
+      "count": 1
+    }
+  },
+  "src/components/radio/Radio.tsx": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/range-slider/RangeSlider.tsx": {
+    "local/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "src/components/segmented-code-input/SegmentedCodeInput.tsx": {
+    "local/no-nested-ternary": {
+      "count": 4
+    }
+  },
+  "src/components/segmented-control/SegmentedControl.tsx": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/select/MultiSelect.tsx": {
+    "local/no-nested-ternary": {
+      "count": 4
+    }
+  },
+  "src/components/select/Select.tsx": {
+    "local/no-nested-ternary": {
+      "count": 6
+    },
+    "local/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "src/components/side-nav/SideNav.tsx": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/slider/Slider.tsx": {
+    "local/no-nested-ternary": {
+      "count": 1
+    },
+    "local/one-statement-per-line": {
+      "count": 1
+    }
+  },
+  "src/components/status-text/StatusText.tsx": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/stepper/Stepper.tsx": {
+    "local/no-nested-ternary": {
+      "count": 3
+    }
+  },
+  "src/components/stepper/use-stepper.ts": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/table-checkbox/TableCheckbox.tsx": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/table/accordion-table.tsx": {
+    "local/no-double-assertion": {
+      "count": 1
+    },
+    "local/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "src/components/table/components/ColumnPresetSelector.tsx": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/table/components/ColumnSettingsTable.tsx": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/table/components/PageJumpInput.tsx": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/table/components/SortHeader.tsx": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/table/components/SortableHeaderCell.tsx": {
+    "local/no-nested-ternary": {
+      "count": 2
+    }
+  },
+  "src/components/table/hooks/sort-state.ts": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/table/hooks/useColumnResize.ts": {
+    "local/no-silent-catch": {
+      "count": 2
+    }
+  },
+  "src/components/table/hooks/useTableSort.ts": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/table/infinite-table.tsx": {
+    "local/no-double-assertion": {
+      "count": 1
+    }
+  },
+  "src/components/table/merged-table.tsx": {
+    "local/no-double-assertion": {
+      "count": 1
+    }
+  },
+  "src/components/table/mini-table.tsx": {
+    "local/no-double-assertion": {
+      "count": 1
+    },
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/table/paginated-mini-table.tsx": {
+    "local/no-double-assertion": {
+      "count": 1
+    }
+  },
+  "src/components/table/paginated-table.tsx": {
+    "local/no-double-assertion": {
+      "count": 1
+    }
+  },
+  "src/components/table/table.tsx": {
+    "local/no-double-assertion": {
+      "count": 1
+    },
+    "local/no-nested-ternary": {
+      "count": 2
+    }
+  },
+  "src/components/tabs/Tabs.tsx": {
+    "local/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "src/components/tabs/navigation.ts": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/theme-scope/ThemeScope.tsx": {
+    "local/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "src/components/time-picker/time-picker.tsx": {
+    "local/no-nested-ternary": {
+      "count": 2
+    }
+  },
+  "src/components/toolbar/Toolbar.tsx": {
+    "local/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/tooltip/Tooltip.tsx": {
+    "local/no-nested-ternary": {
+      "count": 2
+    }
+  },
+  "src/components/tree-view/TreeView.tsx": {
+    "local/no-nested-ternary": {
+      "count": 2
+    }
+  },
+  "src/lib/column-preset-storage.ts": {
+    "local/no-silent-catch": {
+      "count": 3
+    }
+  },
+  "src/locale/en.ts": {
+    "local/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "src/theme/chart-colors.ts": {
+    "local/no-non-null-assertion": {
+      "count": 6
+    }
+  },
+  "src/theme/color.ts": {
+    "local/no-non-null-assertion": {
+      "count": 9
+    }
+  },
+  "src/theme/contrast.ts": {
+    "local/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "src/theme/custom-css.ts": {
+    "local/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "src/theme/define-theme.ts": {
+    "local/no-non-null-assertion": {
+      "count": 8
+    }
+  },
+  "src/theme/pixel-icon.ts": {
+    "local/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "src/theme/roles.ts": {
+    "local/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "src/theme/shape.ts": {
+    "local/no-nested-ternary": {
+      "count": 1
+    },
+    "local/no-non-null-assertion": {
+      "count": 4
+    }
+  },
+  "src/themes/dither/motion.ts": {
+    "local/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "src/themes/gum/motion.ts": {
+    "local/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "src/themes/jelly/drops.ts": {
+    "local/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "src/themes/jelly/motion.ts": {
+    "local/one-statement-per-line": {
+      "count": 4
+    }
+  },
+  "src/themes/paper.ts": {
+    "local/no-nested-ternary": {
+      "count": 1
+    },
+    "local/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "src/themes/riso/ink.ts": {
+    "local/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "src/themes/rpg.ts": {
+    "local/no-non-null-assertion": {
+      "count": 2
+    }
+  }
+}

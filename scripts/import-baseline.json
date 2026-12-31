@@ -1,0 +1,37 @@
+{
+  "cycle": [],
+  "to-themes": [],
+  "base-to-component": [
+    "src/hooks/index.ts -> src/components/stepper/use-stepper.ts",
+    "src/hooks/useBottomSheetDrag.ts -> src/components/_shared/themed-motion.ts"
+  ],
+  "shared-to-component": [
+    "src/components/_shared/copy-button.tsx -> src/components/icon-button/index.ts",
+    "src/components/_shared/icons.tsx -> src/components/icon/create-icon.tsx",
+    "src/components/_shared/overlay-surface.tsx -> src/components/loading-overlay/LoadingCover.tsx",
+    "src/components/_shared/overlay-surface.tsx -> src/components/modal/ModalFocusTrapContext.ts"
+  ],
+  "into-internals": [
+    "src/components/autocomplete/Autocomplete.tsx -> src/components/input/utils.ts",
+    "src/components/context-menu/ContextMenu.tsx -> src/components/menu/MenuPanel.tsx",
+    "src/components/date-picker/Picker.tsx -> src/components/modal/ModalFocusTrapContext.ts",
+    "src/components/icon-button/IconButton.tsx -> src/components/button/utils.ts",
+    "src/components/month-range-picker/month-range-picker.tsx -> src/components/date-picker/MonthGrid.tsx",
+    "src/components/month-range-picker/month-range-picker.tsx -> src/components/date-picker/Picker.tsx",
+    "src/components/month-range-picker/month-range-picker.tsx -> src/components/date-picker/extend-range.ts",
+    "src/components/month-range-picker/month-range-picker.tsx -> src/components/date-picker/month-value.ts",
+    "src/components/month-range-picker/month-range-picker.tsx -> src/components/date-picker/picker-parts.tsx",
+    "src/components/number-input/NumberInput.tsx -> src/components/input/decimal-step.ts",
+    "src/components/range-slider/RangeSlider.tsx -> src/components/slider/utils.ts",
+    "src/components/range-slider/range-utils.ts -> src/components/slider/utils.ts",
+    "src/components/responsive-overlay/ResponsiveOverlay.tsx -> src/components/bottom-sheet/BottomSheet.tsx",
+    "src/components/responsive-overlay/ResponsiveOverlay.tsx -> src/components/drawer/Drawer.tsx",
+    "src/components/responsive-overlay/ResponsiveOverlay.tsx -> src/components/modal/Modal.tsx",
+    "src/components/responsive-overlay/ResponsiveOverlay.tsx -> src/components/modal/StandardModal.tsx",
+    "src/components/select/MultiSelect.tsx -> src/components/input/utils.ts",
+    "src/components/select/Select.tsx -> src/components/input/utils.ts",
+    "src/components/tag-input/TagInput.tsx -> src/components/input/utils.ts",
+    "src/components/time-picker/time-picker.tsx -> src/components/date-picker/Picker.tsx",
+    "src/components/time-picker/time-picker.tsx -> src/components/date-picker/picker-parts.tsx"
+  ]
+}

@@ -2,6 +2,10 @@ import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 import reactHooks from "eslint-plugin-react-hooks";
 import globals from "globals";
+import { readFileSync } from "node:fs";
+import local from "./scripts/lint/plugin.mjs";
+
+const limits = JSON.parse(readFileSync(new URL("./scripts/lint/limits.json", import.meta.url), "utf8"));
 
 export default tseslint.config(
   { ignores: ["dist", "node_modules", "storybook-static", "site-dist"] },
@@ -62,6 +66,23 @@ export default tseslint.config(
     files: ["**/*.stories.tsx"],
     rules: {
       "react-hooks/rules-of-hooks": "off",
+    },
+  },
+  {
+    // 새로 짠 코드가 읽기 어려워지는 것을 막는다. 규칙의 까닭과 전부터 있던 위반을 다루는 법은 scripts/lint/plugin.mjs에 있다.
+    files: ["src/**/*.{ts,tsx}", "site/**/*.{ts,tsx}"],
+    ignores: ["**/*.stories.tsx", "**/*.test.ts", "**/examples/**"],
+    plugins: { local },
+    rules: {
+      "local/function-complexity": ["error", { max: 15, known: limits.complexity }],
+      "local/file-length": ["error", { max: 800, known: limits.lines }],
+      "local/no-nested-ternary": "error",
+      "local/no-non-null-assertion": "error",
+      "local/no-double-assertion": "error",
+      "local/no-silent-catch": "error",
+      "local/one-statement-per-line": "error",
+      // 빈 catch는 local/no-silent-catch가 까닭까지 물으므로 두 번 알리지 않는다.
+      "no-empty": ["error", { allowEmptyCatch: true }],
     },
   },
 );
