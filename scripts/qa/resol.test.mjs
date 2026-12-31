@@ -36,6 +36,25 @@ const expectFrame = async (page, target, gap = 7) => {
     return drawn && Math.max(...drawn.map((value, index) => Math.abs(value - wanted[index])));
   }).toBeLessThan(1);
 };
+/**
+ * `press`(누름이나 올림의 이벤트 이름)가 일어나고 `ms`가 지날 때까지 장면마다 `look`이 돌려준 값을 적는다. 비어 있으면(null) 적지 않는다.
+ * 누르기 전에 기다려야 한다. 기다리지 않으면 누른 것이 먼저 닿아 재기가 끝나지 않는다. 적은 것은 `readRecord`로 받는다.
+ */
+const record = (page, press, ms, look) => page.evaluate(([source, limit, name]) => {
+  const read = new Function(`return (${source})()`);
+  let start = Infinity;
+  addEventListener(name, () => { start = performance.now(); }, { capture: true, once: true });
+  window.recorded = new Promise((resolve) => {
+    const seen = [];
+    const next = () => {
+      const value = read();
+      if (value !== null) seen.push(value);
+      if (performance.now() - start > limit) resolve(seen); else requestAnimationFrame(next);
+    };
+    next();
+  });
+}, [String(look), ms, press]);
+const readRecord = (page) => page.evaluate(() => window.recorded);
 const HAS_FRAME = 'CSS.supports("anchor-name: --a") && CSS.supports("transition-behavior: allow-discrete")';
 
 it.each(MODES)("안에 넣은 다른 테마에는 아무것도 새지 않는다 (%s)", (mode) => withPage(async (page) => {
@@ -60,18 +79,12 @@ describe("틀", () => {
     await one.hover();
     await expectFrame(page, one);
     const [from, to] = [await around(one, 7), await around(other, 7)];
-    const trip = page.evaluate(() => new Promise((resolve) => {
-      const seen = [];
-      const start = performance.now();
-      const look = () => {
-        const { left, top } = getComputedStyle(document.body, "::after");
-        seen.push([left, top].map(Number.parseFloat));
-        if (performance.now() - start > 600) resolve(seen); else requestAnimationFrame(look);
-      };
-      look();
-    }));
+    await record(page, "pointerover", 600, () => {
+      const { left, top } = getComputedStyle(document.body, "::after");
+      return [left, top].map(Number.parseFloat);
+    });
     await other.hover();
-    const seen = await trip;
+    const seen = await readRecord(page);
     // 앵커가 옮겨 갈 때 자리를 전환하는 것은 Chromium뿐이다. 다른 브라우저에서는 곧바로 옮겨 앉는다.
     if (engine === "chromium") expect(seen.some(([x]) => x > from[0] + 5 && x < to[0] - 5), "사이를 지난다").toBe(true);
     for (const [, y] of seen) expect(Math.abs(y - from[1]), "위아래로 벗어나지 않는다").toBeLessThan(1);
@@ -95,30 +108,30 @@ describe("틀", () => {
 
   it("모달과 함께 펼쳐지고 함께 사라진다", ({ skip }) => withPage(async (page) => {
     if (!(await page.evaluate(HAS_FRAME))) skip("CSS 앵커를 모르는 브라우저");
-    const measure = () => page.evaluate(() => new Promise((resolve) => {
-      const gaps = [];
-      let start = Infinity;
-      for (const name of ["click", "keydown"]) addEventListener(name, () => { start = performance.now(); }, true);
-      const look = () => {
+    /** 장면마다 모달과 틀의 자리가 어긋난 만큼 적는다. */
+    const measure = async (name, press) => {
+      await record(page, name, 700, () => {
         const modal = document.querySelector('[data-ui="modal"]');
         const [style, line] = [modal && getComputedStyle(modal), getComputedStyle(document.documentElement, "::after")];
-        const [, side = 0] = (style?.clipPath.match(/[\d.]+(?=%)/g) ?? []).map(Number);
-        const shown = modal && Number(style.opacity) > 0 ? modal.getBoundingClientRect().width * (1 - side / 50) : 0;
+        const [down = 0, side = 0] = (style?.clipPath.match(/[\d.]+(?=%)/g) ?? []).map(Number);
+        const isShown = modal !== null && Number(style.opacity) > 0 && side < 50;
         const isDrawn = Number(line.opacity) > 0 && Number.parseFloat(line.width) > 0;
-        if (shown > 0 && isDrawn && Number(line.opacity) === 1) gaps.push(Math.abs(shown - (Number.parseFloat(line.width) - 6)));
-        if (shown === 0 && isDrawn) gaps.push(999);
-        if (performance.now() - start > 700) resolve(gaps); else requestAnimationFrame(look);
-      };
-      requestAnimationFrame(look);
-    }));
-    const opening = measure();
-    await button(page, "모달").click();
-    const opened = await opening;
+        if (!isShown) return isDrawn ? 999 : null;
+        if (!isDrawn || Number(line.opacity) < 1) return null;
+        const { x, y, width, height } = modal.getBoundingClientRect();
+        const [left, top, wide, tall] = [line.left, line.top, line.width, line.height].map(Number.parseFloat);
+        const [moveX, moveY = moveX] = line.translate.split(" ").map((value) => Number.parseFloat(value) / 100);
+        const drawn = [left + wide * moveX + 3, top + tall * moveY + 3, wide - 6, tall - 6];
+        const wanted = [x + width * side / 100, y + height * down / 100, width * (1 - side / 50), height * (1 - down / 50)];
+        return Math.max(...drawn.map((value, index) => Math.abs(value - wanted[index])));
+      });
+      await press();
+      return readRecord(page);
+    };
+    const opened = await measure("click", () => button(page, "모달").click());
     expect(opened.length).toBeGreaterThan(0);
     expect(Math.max(...opened), "열 때").toBeLessThan(6);
-    const closing = measure();
-    await page.keyboard.press("Escape");
-    const closed = await closing;
+    const closed = await measure("keydown", () => page.keyboard.press("Escape"));
     expect(closed.length).toBeGreaterThan(0);
     expect(Math.max(...closed), "닫을 때").toBeLessThan(6);
   }));
@@ -131,43 +144,29 @@ describe("틀", () => {
     await expect.poll(() => frame(page, "html"), { interval: 10 }).not.toBeNull();
     await page.waitForTimeout(700);
     expect(await frame(page, "html")).toBeNull();
-    const watching = page.evaluate(() => new Promise((resolve) => {
-      const seen = { both: 0, alone: 0 };
-      const start = performance.now();
-      const look = () => {
-        const { opacity, width } = getComputedStyle(document.documentElement, "::after");
-        const isShown = Number(opacity) > 0.05 && Number.parseFloat(width) > 0;
-        if (isShown) seen[document.querySelectorAll('[data-ui="modal"]').length === 2 ? "both" : "alone"] += 1;
-        if (performance.now() - start > 1200) resolve(seen); else requestAnimationFrame(look);
-      };
-      look();
-    }));
+    await record(page, "keydown", 1200, () => {
+      const { opacity, width } = getComputedStyle(document.documentElement, "::after");
+      return Number(opacity) > 0.05 && Number.parseFloat(width) > 0 ? document.querySelectorAll('[data-ui="modal"]').length : null;
+    });
     await page.keyboard.press("Escape");
-    const seen = await watching;
+    const seen = await readRecord(page);
     expect(await slot(page, "modal").count()).toBe(1);
-    expect(seen.both, "닫히는 동안").toBeGreaterThan(0);
-    expect(seen.alone, "닫힌 뒤").toBe(0);
+    expect(seen.filter((count) => count === 2).length, "닫히는 동안").toBeGreaterThan(0);
+    expect(seen.filter((count) => count !== 2), "닫힌 뒤").toEqual([]);
   }, { query: "more=1" }));
 
-  /** 모달의 틀이 보이는 동안의 투명도를 장면마다 적는다. 느린 기계에서 누르기 전에 끝나지 않게, 마지막으로 누른 때부터 잰다. */
-  const watchModalFrame = (page) => page.evaluate(() => new Promise((resolve) => {
-    const seen = [];
-    let start = Infinity;
-    for (const name of ["click", "keydown"]) addEventListener(name, () => { start = performance.now(); }, true);
-    const look = () => {
-      const { opacity, width } = getComputedStyle(document.documentElement, "::after");
-      if (Number.parseFloat(width) > 0) seen.push({ opacity: Number(opacity), isClosing: document.querySelector('[data-ui="modal"][data-closing]') !== null });
-      if (performance.now() - start > 900) resolve(seen); else requestAnimationFrame(look);
-    };
-    look();
-  }));
+  /** 모달의 틀이 보이는 동안의 투명도를 장면마다 적는다. */
+  const watchModalFrame = (page, press) => record(page, press, 900, () => {
+    const { opacity, width } = getComputedStyle(document.documentElement, "::after");
+    return Number.parseFloat(width) > 0 ? { opacity: Number(opacity), isClosing: document.querySelector('[data-ui="modal"][data-closing]') !== null } : null;
+  });
   it.for([60, 140, 260])("모달이 열리는 도중(%ims)에 닫아도 틀이 옅어졌다 돌아오지 않는다", (wait, { skip }) => withPage(async (page) => {
     if (!(await page.evaluate(HAS_FRAME))) skip("CSS 앵커를 모르는 브라우저");
-    const watching = watchModalFrame(page);
+    await watchModalFrame(page, "keydown");
     await button(page, "모달").click();
     await page.waitForTimeout(wait);
     await page.keyboard.press("Escape");
-    const closing = (await watching).filter(({ isClosing }) => isClosing);
+    const closing = (await readRecord(page)).filter(({ isClosing }) => isClosing);
     expect(closing.length).toBeGreaterThan(0);
     for (const { opacity } of closing) expect(opacity).toBe(1);
   }));
@@ -175,9 +174,9 @@ describe("틀", () => {
     if (!(await page.evaluate(HAS_FRAME))) skip("CSS 앵커를 모르는 브라우저");
     await button(page, "겹친 모달").click();
     await page.waitForTimeout(700);
-    const watching = watchModalFrame(page);
+    await watchModalFrame(page, "click");
     await button(page, "하나 더").click();
-    expect((await watching).filter(({ opacity }) => opacity > 0 && opacity < 1).length).toBeGreaterThan(1);
+    expect((await readRecord(page)).filter(({ opacity }) => opacity > 0 && opacity < 1).length).toBeGreaterThan(1);
   }, { query: "more=1" }));
   it("SpeedDial의 단추를 키보드로 옮기면 따라간다", ({ skip }) => withPage(async (page) => {
     if (!(await page.evaluate(HAS_FRAME))) skip("CSS 앵커를 모르는 브라우저");
