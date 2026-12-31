@@ -163,10 +163,3 @@ export function flattenLeafColumns<T>(
 ): TableColumn<T>[] {
   return visibleSlots.flatMap((s) => s.leafColumns);
 }
-
-/**
- * 가시 슬롯 중 하나라도 그룹이 있는지 — thead 2-row 분기 신호.
- */
-export function hasGroupSlot<T>(visibleSlots: ColumnSlot<T>[]): boolean {
-  return visibleSlots.some((s) => s.kind === "group");
-}

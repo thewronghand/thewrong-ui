@@ -6,6 +6,7 @@ import { TableCheckbox } from "@/components/table-checkbox";
 import { cn } from "@/lib/utils";
 import { useMessages } from "@/locale/context";
 
+import { FetchingOverlay } from "./components/FetchingOverlay";
 import { TableStatus } from "./components/TableStatus";
 import { useStickyColumns } from "./hooks/useStickyColumns";
 import { useTableDragSelection } from "./hooks/useTableDragSelection";
@@ -224,15 +225,7 @@ export const MergedTable = forwardRef<HTMLDivElement, MergedTableProps<unknown>>
 
   return (
     <div ref={ref} className={cn("isolate relative flex min-h-0 flex-col", className)} style={containerStyle} {...rest}>
-      <div
-        className={cn(
-          "pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-bg-surface/60 backdrop-blur-[2px] transition-opacity duration-(--duration-fast)",
-          isFetching ? "opacity-100" : "opacity-0",
-        )}
-        {...(isFetching ? { role: "status", "aria-live": "polite" as const } : { "aria-hidden": true as const })}
-      >
-        <LoadingSpinner message="" className="min-h-0" />
-      </div>
+      <FetchingOverlay isFetching={isFetching} />
       <div ref={scrollContainerRef} className="ui-scrollbar flex-1 overflow-auto bg-bg-page">
         {!hasRows ? (
           <TableStatus emptyMessage={emptyMessage ?? messages.noData} errorMessage={errorMessage} onRetry={onRetry} />

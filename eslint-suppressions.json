@@ -341,9 +341,6 @@
   "src/components/table/table.tsx": {
     "local/no-double-assertion": {
       "count": 1
-    },
-    "local/no-nested-ternary": {
-      "count": 2
     }
   },
   "src/components/tabs/Tabs.tsx": {
