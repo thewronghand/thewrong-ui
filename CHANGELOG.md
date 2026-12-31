@@ -16,6 +16,7 @@
 
 ### 바뀐 것
 
+- 시각 창(`TimePicker`, `TimeInput`)의 시·분·초 칸에 값이 있으면 화살표 자리에 X가 보인다. 누르면 그 칸을 비운다.
 - `useConfirm`과 `ConfirmDialog`의 폭이 440px에서 400px(`size="small"`)로 줄었다.
 - 월 칸의 고른 색과 기간의 색을 칸이 아니라 그 안의 `picker-month-marker`와 `picker-month-band`가 칠한다. 기본 모양은 같다. 칸을 직접 꾸민 테마의 모양도 대부분 그대로다. 예외는 아래 "앱에서 바꿀 것"에 있다.
 
@@ -36,6 +37,7 @@
 - `dither`와 `riso`에서 `Slider`의 눈금이 트랙에 묻히던 것을 고쳤다.
 - `MultiSelect`의 서버 검색(`onSearchChange`)에서 다른 말을 찾아 옵션을 고르면 먼저 고른 값이 조용히 빠지던 것을 고쳤다. 한 번 받은 옵션은 `options`에서 빠져도 값과 이름이 남는다.
 - 검색하는 `Select`가 `clearable`을 켜지 않아도 Backspace와 Delete로 비워지던 것을 고쳤다. 이제 X처럼 `clearable`일 때만 지운다.
+- `Select`와 `MultiSelect`의 X를 마우스로 누르면 포커스가 사라지던 것을 고쳤다. 이제 있던 자리에 남는다.
 - 비활성인 `Button`, `IconButton`, `ToggleButton`, `TimeInput`, `TreeView`와 `Toolbar` 메뉴의 항목, `Lightbox`의 화살표, 좁은 화면의 `SearchBox` 검색 버튼과 입력칸의 여백에 금지 커서가 나오지 않던 것을 고쳤다. `as="a"`인 `Button`은 그대로다. 비활성인 버튼은 이제 `pointer-events: none`이 아니라서, 누르는 영역 안에 두어도 눌림이 바깥으로 새지 않는다.
 - `useClickOutside`가 `mousedown`과 `touchstart` 대신 `pointerdown`을 듣는다. 비활성인 버튼을 눌러도 실행되고, 터치 한 번에 두 번 실행되던 것이 한 번이 된다. 핸들러가 받는 이벤트는 `PointerEvent`다.
 - 켜진 채 비활성인 `ToggleButton`이 대부분의 테마에서 쓸 수 있는 것과 똑같아 보이던 것을 고쳤다.

@@ -113,6 +113,7 @@ function Page() {
         {(value, onValueChange) => <MonthRangePicker {...{ value, onValueChange }}><Button>월 기간</Button></MonthRangePicker>}
       </Held>
       <Held name="시각" initial="14:30">{(value, onValueChange) => <TimePicker {...{ value, onValueChange }} precision="minute"><Button>시각</Button></TimePicker>}</Held>
+      <Held name="초까지" initial="09:28:58">{(value, onValueChange) => <TimePicker {...{ value, onValueChange }} precision="second"><Button>초까지</Button></TimePicker>}</Held>
       <form onSubmit={send}>
         <Held name="방문일" initial="2026-12-24">
           {(value, onValueChange) => <Field label="방문일"><DateInput name="visit" {...{ value, onValueChange, ...LIMITS }} /></Field>}

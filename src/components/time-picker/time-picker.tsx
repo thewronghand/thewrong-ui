@@ -196,6 +196,9 @@ function TimeUnitSelect({
       open={open}
       onOpenChange={onOpenChange}
       searchable
+      clearable
+      // 초까지 고르는 세 칸은 X와 화살표를 함께 두면 숫자가 잘린다. X가 있는 동안 화살표를 숨긴다.
+      className="[&:has(button)>svg]:hidden"
       openOnFocus
       validateSearchQuery={(query) =>
         query === "" || (/^\d{1,2}$/.test(query) && Number(query) <= max)
@@ -205,12 +208,6 @@ function TimeUnitSelect({
       }}
       searchDebounceMs={false}
       searchPlaceholder={placeholder}
-      // 목록이 닫힌 칸은 읽기 전용이라 글자를 지울 수 없다. X를 두지 않으므로 키로만 비운다.
-      containerProps={{
-        onKeyDown: (event) => {
-          if (!open && (event.key === "Backspace" || event.key === "Delete")) onChange("");
-        },
-      }}
     />
   );
 }
