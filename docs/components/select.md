@@ -15,6 +15,8 @@ import { Select, MultiSelect } from "@thewrong/ui/select";
 - 하나를 고르면 `Select`, 여러 개를 고르면 `MultiSelect`를 쓴다. 선택지가 두세 개면 `SegmentedControl`이나 `Radio`가 낫다.
 - 입력해서 거르려면 `searchable`을 켠다. `onSearchChange`를 주면 클라이언트 필터가 꺼지고 호출부가 `options`를 갱신한다.
 - 서버 검색이나 무한 스크롤에서는 고른 옵션을 `options` 맨 앞에 남겨 둔다. 없으면 열고 바로 Enter를 누를 때 값이 바뀌고, 맨 뒤에 두면 다음 쪽이 이어질 때 자리가 밀린다.
+- `MultiSelect`의 서버 검색은 한 번 받은 옵션을 기억한다. 고른 값이 `options`에서 빠져도 값과 이름이 남고, 값은 고른 순서대로다. `options`로 받은 적이 없는 값은 지키지만 이름이 보이지 않으므로, 처음부터 고른 값의 옵션도 `options`에 넣는다.
+- 비울 수 없는 칸이면 `clearable`을 켜지 않는다. X도 없고 Backspace와 Delete로도 지워지지 않는다.
 - 바깥 폭은 `containerProps={{ className: "w-40" }}`로 정한다.
 - 접근성 이름은 `aria-labelledby`, `aria-label`, `label` 순으로 쓴다. 보이는 라벨이 있으면 이름에 그 글자를 포함한다.
 - 옵션의 `action`과 `status`는 `Select`만 그린다.
@@ -56,7 +58,7 @@ import { Select, MultiSelect } from "@thewrong/ui/select";
 | `trailingIcon` | `ReactNode` |  | 우측 트레일링 아이콘 (lucide-react 등). suffix 다음, clearable 앞. |
 | `placeholder` | `string` | `"Select"` | placeholder 텍스트 (첫 번째 옵션의 라벨로 표시) |
 | `hasError` | `boolean` | `false` | Select 필드의 에러 여부 |
-| `clearable` | `boolean` | `false` | 값이 있을 때 우측에 X 버튼(CircleX)을 노출. 클릭 시 onValueChange로 빈 값을 emit. disabled에서는 노출하지 않는다. trailingIcon 다음, badge 앞. |
+| `clearable` | `boolean` | `false` | 값이 있을 때 우측에 X 버튼(CircleX)을 노출. 클릭 시 onValueChange로 빈 값을 emit. disabled에서는 노출하지 않는다. trailingIcon 다음, badge 앞. 닫힌 칸에서 Backspace와 Delete로도 비운다. 끄면 키보드로도 비울 수 없다. |
 | `badge` | `ReactNode` |  | chevron 바로 앞에 표시할 뱃지/라벨 ReactNode. |
 | `help` | `ReactNode` |  | Select 필드의 하단의 도움말 |
 | `containerProps` | `Omit<DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref">` |  | 컨테이너의 추가 props. className은 기본 클래스와 병합한다(예: { className: "w-40" }). |
@@ -91,7 +93,7 @@ import { Select, MultiSelect } from "@thewrong/ui/select";
 트리거/패널/슬롯/사이즈 정합은 단일 `Select`와 동일.
 
 - searchable: 옵션 안 검색. `onSearchChange` 제공 시 외부 검색.
-- value는 string[]. options 순서를 보존해 emit.
+- value는 string[]. options 순서를 보존해 emit. 외부 검색에서는 고른 순서.
 - 트리거에는 라벨을 콤마로 연결 — 길어지면 `formatTrigger`로 커스텀.
 
 | 이름 | 타입 | 기본값 | 설명 |
@@ -108,7 +110,7 @@ import { Select, MultiSelect } from "@thewrong/ui/select";
 | `trailingIcon` | `ReactNode` |  | 우측 트레일링 아이콘 (lucide-react 등). suffix 다음, clearable 앞. |
 | `placeholder` | `string` | `"Select"` | placeholder 텍스트 (첫 번째 옵션의 라벨로 표시) |
 | `hasError` | `boolean` | `false` | Select 필드의 에러 여부 |
-| `clearable` | `boolean` | `false` | 값이 있을 때 우측에 X 버튼(CircleX)을 노출. 클릭 시 onValueChange로 빈 값을 emit. disabled에서는 노출하지 않는다. trailingIcon 다음, badge 앞. |
+| `clearable` | `boolean` | `false` | 값이 있을 때 우측에 X 버튼(CircleX)을 노출. 클릭 시 onValueChange로 빈 값을 emit. disabled에서는 노출하지 않는다. trailingIcon 다음, badge 앞. 닫힌 칸에서 Backspace와 Delete로도 비운다. 끄면 키보드로도 비울 수 없다. |
 | `badge` | `ReactNode` |  | chevron 바로 앞에 표시할 뱃지/라벨 ReactNode. |
 | `help` | `ReactNode` |  | Select 필드의 하단의 도움말 |
 | `containerProps` | `Omit<DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref">` |  | 컨테이너의 추가 props. className은 기본 클래스와 병합한다(예: { className: "w-40" }). |
@@ -118,7 +120,7 @@ import { Select, MultiSelect } from "@thewrong/ui/select";
 | `suffix` | `string` |  | 트리거 텍스트 뒤에 붙는 단위 텍스트 (예: "원"). chevron 앞쪽 슬롯의 가장 좌측. |
 | `containerRef` | `Ref<HTMLDivElement>` |  | 컨테이너의 ref |
 | `data-testid` | `string` |  | 테스트 ID (data-testid) |
-| `onValueChange` | `(values: string[]) => void` |  | 값 변경 콜백. options 순서를 보존한 배열로 전달. |
+| `onValueChange` | `(values: string[]) => void` |  | 값 변경 콜백. options 순서를 보존한 배열로 전달. 서버 검색(`onSearchChange`)에서는 고른 순서대로이고, options에서 빠진 값도 남는다. |
 | `className` | `string` | `""` | 트리거 추가 className. `labelMode="floating"`(box variant)이면 트리거가 아니라 노치 프레임(필드 외관·테두리를 그리는 바깥 요소)에 붙는다 — 이 모드에서는 필드 외관(높이·배경·테두리)을 프레임이 갖고 트리거는 그 안을 채우는 영역이기 때문이다. 제약: 좌우 안쪽 여백은 트리거가 갖고 프레임은 `px-0`이라, 여기에 `px-*`를 주면 트리거 글자만 밀리고 절대 위치인 쉬는 라벨은 그대로여서 라벨과 값 위치가 어긋난다. `w-*`·`m*-*`는 프레임에만 걸려 라벨·help를 담은 컨테이너와 폭이 갈린다. 대안: 폭·바깥 여백 조정은 `containerProps.className`을 쓴다. |
 | `panelClassName` | `string` | `""` | 드롭다운 패널 추가 className. 긴 라벨이 패널을 뷰포트 밖으로 밀어내지 않도록 인라인 maxWidth가 패널 폭을 `max(트리거 폭, min(가용 폭, 420px))`로 제한하므로 `max-w-*`/`min-w-*`로 이 범위를 넘길 수 없다. 범위 안에서는 `w-*`로 지정하고, 더 큰 폭이 필요하면 트리거 폭을 조정한다. |
 | `formatTrigger` | `(selectedOptions: SelectOption[]) => string` |  | 트리거에 보여줄 풀 텍스트 포맷터. 기본은 라벨을 콤마로 연결. 폭이 부족하면 자동으로 `formatCollapsed`로 폴백 (`disableAutoCollapse`로 끄기 가능). |

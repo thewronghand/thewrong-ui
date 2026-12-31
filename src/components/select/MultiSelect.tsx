@@ -30,6 +30,7 @@ import { SelectField } from "./SelectField";
 import { SelectPanel } from "./SelectPanel";
 import type { SelectCommonProps, SelectOption } from "./types";
 import { useAutoCollapse } from "./use-auto-collapse";
+import { useMultiValue } from "./use-multi-value";
 import { useOptionList } from "./use-option-list";
 import { useSelectField } from "./use-select-field";
 import { useSelectFloating, useSelectPanel } from "./use-select-panel";
@@ -69,7 +70,7 @@ type MultiSelectBaseProps = Omit<
   options: SelectOption[];
   /** 선택된 값들. 빈 배열이면 placeholder 노출. */
   value: string[];
-  /** 값 변경 콜백. options 순서를 보존한 배열로 전달. */
+  /** 값 변경 콜백. options 순서를 보존한 배열로 전달. 서버 검색(`onSearchChange`)에서는 고른 순서대로이고, options에서 빠진 값도 남는다. */
   onValueChange?: (values: string[]) => void;
   /**
    * 트리거 추가 className.
@@ -143,7 +144,7 @@ function OptionCheck({ checked }: { checked: boolean }) {
  * 트리거/패널/슬롯/사이즈 정합은 단일 `Select`와 동일.
  *
  * - searchable: 옵션 안 검색. `onSearchChange` 제공 시 외부 검색.
- * - value는 string[]. options 순서를 보존해 emit.
+ * - value는 string[]. options 순서를 보존해 emit. 외부 검색에서는 고른 순서.
  * - 트리거에는 라벨을 콤마로 연결 — 길어지면 `formatTrigger`로 커스텀.
  */
 export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
@@ -204,10 +205,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
     const filteredOptions = useMemo(() => filterByLabel(options, filter), [options, filter]);
 
     const valueSet = useMemo(() => new Set(value), [value]);
-    const selectedOptions = useMemo(
-      () => options.filter((o) => valueSet.has(String(o.value))),
-      [options, valueSet],
-    );
+    const { selectedOptions, arrange } = useMultiValue(options, value, isExternalSearch);
     const filled = selectedOptions.length > 0;
 
     const floating = useSelectFloating(isOpen, setIsOpen);
@@ -272,7 +270,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
       "aria-describedby": ariaDescribedBy,
     });
 
-    const toggle = (target: string) => onValueChange?.(toggleValue(options, valueSet, target));
+    const toggle = (target: string) => onValueChange?.(toggleValue(value, target, arrange));
     const clear = () => onValueChange?.([]);
     const selectableValues = getSelectableValues(filteredOptions);
 
@@ -369,7 +367,7 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
                 {showSelectAll && filteredOptions.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => onValueChange?.(toggleAll(options, value, selectableValues))}
+                    onClick={() => onValueChange?.(toggleAll(value, selectableValues, arrange))}
                     className="flex w-full items-center justify-between border-b border-border-subtle px-3 py-2 text-xs text-fg-muted transition-colors hover:bg-bg-subtle"
                   >
                     <span>{areAllSelected(selectableValues, valueSet) ? messages.deselectAll : messages.selectAll}</span>

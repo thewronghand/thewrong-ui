@@ -205,6 +205,12 @@ function TimeUnitSelect({
       }}
       searchDebounceMs={false}
       searchPlaceholder={placeholder}
+      // 목록이 닫힌 칸은 읽기 전용이라 글자를 지울 수 없다. X를 두지 않으므로 키로만 비운다.
+      containerProps={{
+        onKeyDown: (event) => {
+          if (!open && (event.key === "Backspace" || event.key === "Delete")) onChange("");
+        },
+      }}
     />
   );
 }
