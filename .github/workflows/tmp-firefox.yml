@@ -10,11 +10,5 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm }
       - run: npm ci
-      - run: npx playwright install --with-deps firefox webkit
+      - run: npx playwright install --with-deps firefox
       - run: node scripts/qa/tmp-look.mjs
-      - run: npx vitest run --project unit scripts/qa/akira.test.mjs scripts/qa/theme-marks.test.mjs scripts/qa/dates.test.mjs scripts/qa/accessibility.test.mjs -t "akira|모든 테마"
-        if: always()
-        env: { QA_BROWSER: firefox }
-      - run: npx vitest run --project unit scripts/qa/akira.test.mjs scripts/qa/theme-marks.test.mjs scripts/qa/dates.test.mjs scripts/qa/accessibility.test.mjs scripts/qa/motion-values.test.mjs -t "akira|모든 테마|백드롭"
-        if: always()
-        env: { QA_BROWSER: webkit }

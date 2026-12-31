@@ -63,7 +63,7 @@ ${UNDERLINED}[data-variant="danger"]${ON}:theme { text-decoration-style: wavy; t
 ${ICON}[data-variant="primary"]${ON}:theme { background: ${flat(INK)} ${BELOW} / 15px 2px no-repeat; }
 ${ICON}[data-variant="tertiary"]${ON}:theme { background: repeating-linear-gradient(90deg, ${INK} 0 3px, transparent 3px 6px) ${BELOW} / 15px 3px no-repeat; }
 ${ICON}[data-variant="danger"]${ON}:theme { background: ${stripes(2, INK, "transparent")} ${BELOW} / 18px 4px no-repeat; }
-${CLEAR}${ON}:is(:hover, :active):theme { background: ${INK}; color: ${GROUND}; text-decoration: none; }
+:is(${CLEAR}, ${BUTTONS}[data-appearance="link"])${ON}:is(:hover, :active):theme { background: ${INK}; color: ${GROUND}; text-decoration: none; }
 ${CLEAR}${ON}:active:theme { translate: 0 1px; }
 ${CRUMB}:theme { text-decoration: underline 1px; text-underline-offset: 4px; }
 @media (hover: hover) {

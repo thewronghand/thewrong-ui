@@ -56,7 +56,7 @@ export const STYLES: ThemeInput["components"] = {
   "radio-indicator": { base: { ...line(), width: "20px", height: "20px", backgroundColor: GROUND } },
   "editable-text": { empty: { color: FAINT } },
   "code-block-line": { highlighted: { backgroundColor: "var(--color-bg-muted)", boxShadow: `inset 5px 0 0 ${INK}` } },
-  "radio-dot": { base: { width: "10px", height: "10px", scale: "1", backgroundColor: INK } },
+  "radio-dot": { base: { width: "10px", height: "10px", backgroundColor: INK } },
   switch: { base: { ...line(), backgroundColor: GROUND, ":checked": { backgroundColor: INK } } },
   "switch-thumb": { base: { backgroundColor: INK, boxShadow: "none", ":checked": { backgroundColor: GROUND } } },
   "segmented-control": { base: { ...line(), backgroundColor: GROUND, boxShadow: "none", gap: "0" } },
@@ -124,6 +124,8 @@ export const SHAPE = `
 :is(${BUTTONS}:is([data-appearance="outlined"], [data-variant="secondary"], [data-variant="tertiary"], :disabled), ${ui("toggle-button")}:not([data-pressed])):not(${ui("button-group")} *):theme,
 ${ui("chip")}:not([data-selected]):theme, ${ui("picker-navigation", "speed-dial-action", "number-input")}:theme, ${TEXT_FIELDS}:theme, ${ui("stepper-marker")}:theme { border-radius: 999px; }
 ${TEXT_FIELDS}:not(${FLOATING}, ${ui("search-box-field")}):theme { padding-inline-start: 18px; }
+/* 컴포넌트는 고른 점을 반으로 줄인다. */
+:checked ~ * > ${ui("radio-dot")}:theme { scale: 1; }
 /* 버튼의 무게는 선의 굵기로 가른다. */
 ${BUTTONS}[data-appearance="outlined"][data-variant="primary"]:not(:disabled):theme { border-width: 3px; }
 ${BUTTONS}[data-variant="tertiary"]:not(:disabled, [data-appearance="transparent"]):theme { border-width: 1px; }
