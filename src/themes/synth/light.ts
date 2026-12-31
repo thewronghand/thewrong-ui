@@ -1,0 +1,103 @@
+import { IN_DARK } from "@/theme/scope";
+
+import { across, glow, halo, LOOP, ramp, ripple, sky, sun, wave } from "./images";
+
+/** 노을과 네온의 색, 그리고 규칙이 함께 쓰는 조각. */
+
+type Mode = "light" | "dark";
+
+/** 노을 위에 놓는 글자. 노을은 강조색을 바꿔도 그대로이므로 토큰을 쓰지 않는다. */
+export const NIGHT_INK = "#1d0b38";
+/** 노을의 어디에 놓여도 `NIGHT_INK`가 읽히는 밝기만 쓴다. */
+const SUNSET = ["#ff4f8b", "#ff7a59", "#ffab3d", "#ffd75e", "#ffab3d", "#ff7a59"];
+/** 밤하늘에서 땅거미까지. 앞의 두 칸은 쉬고 있을 때의 면이라 자리마다 다르게 넣는다. */
+const DUSK = { light: ["#ffe6ee", "#ffc9da", "#ffb09e", "#ffc9da", "#ffe6ee"], dark: ["#3a2a86", "#6b2c9f", "#a72f92", "#6b2c9f", "#3a2a86"] };
+const RAISED = { light: "#fbe4ed", dark: "#262056" };
+const ACROSS = { light: ["#b98be0", "#e06bb4", "#ff4f8b", "#ff7a59", "#ffab3d", "#ffc53d"], dark: ["#5b2a9c", "#b52f95", "#ff4f8b", "#ff7a59", "#ffab3d", "#ffd75e"] };
+const STILL = { light: ["#f6e3ec", "#f6e3ec", "#eccbdc", "#f6e3ec"], dark: ["#2a2360", "#2a2360", "#3c3080", "#2a2360"] };
+/** 차트의 계열. 저마다 제 색 안에서만 밝아지고, 막대의 뿌리가 범례의 색이다. */
+const SERIES = {
+  light: [["#ff9a7a", "#f0587a", "#e0366f"], ["#4fb4cb", "#2b93ac", "#0b7690"], ["#b28ae0", "#955fd0", "#7a3fc0"], ["#e0a040", "#c98520", "#b36a00"], ["#52b894", "#309c77", "#12805c"], ["#cf6cb8", "#b84aa0", "#a02a86"]],
+  dark: [["#ffc27a", "#ff9a66", "#ff7a59"], ["#b8f7fb", "#83eef7", "#4fe3f2"], ["#d6c8ff", "#bfa8ff", "#a98bff"], ["#fff3c0", "#ffe58f", "#ffd75e"], ["#b9f7dc", "#84ecc0", "#4fe0a4"], ["#f6b8ec", "#ec90df", "#e06bd0"]],
+} as const;
+export const SERIES_HEIGHT = 104;
+export const SPIN_FRAMES = 20;
+const RISE_FRAMES = 12;
+
+const inks: Record<Mode, Record<string, string>> = {
+  light: { near: "#e8603c", mid: "#d8337a", far: "#8a4fc4", edge: "#d77fb0", warn: "#d98a00", halo: halo("#ff7a9f", "#c79be0", 24), "halo-small": halo("#dba3c9", "#d9bfe6", 12), "veil-near": glow("#ff8fa8", 96, 0.34, 1.6), "veil-far": glow("#c79be0", 240, 0.5, 1.4) },
+  dark: { near: "#ff7a59", mid: "#ff4f8b", far: "#9a4fe0", edge: "#a03a9c", warn: "#ffd75e", halo: halo("#ff4f8b", "#7a35c9", 24), "halo-small": halo("#8a2fa0", "#5a2b96", 12), "veil-near": glow("#a72f92", 96, 0.34, 1.6), "veil-far": glow("#3a2a86", 240, 0.5, 1.4) },
+};
+const values = (mode: Mode) =>
+  Object.entries({
+    ...inks[mode],
+    dusk: sky([RAISED[mode], RAISED[mode], ...DUSK[mode], RAISED[mode]]),
+    "dusk-open": sky(["#0000", "#0000", ...DUSK[mode], "#0000"]),
+    across: across(ACROSS[mode]),
+    up: ramp([...ACROSS[mode]].reverse(), 192),
+    still: sky(STILL[mode]),
+    ...Object.fromEntries(SERIES[mode].flatMap((stops, index) => [[`series-${index + 1}`, ramp(stops, SERIES_HEIGHT)], [`series-top-${index + 1}`, stops[0]]])),
+  }).map(([name, value]) => `--synth-${name}: ${value};`).join(" ");
+
+const HOMES = ":theme:where(:root, [data-theme], .light, .dark)";
+export const LIGHT = `
+:theme:where(:root, [data-theme]) {
+  --synth-sky: ${sky(SUNSET)}; --synth-wave: ${wave()}; --synth-ripple: ${ripple()};
+  --synth-spin: ${sun({ size: 24, frames: SPIN_FRAMES, bars: 3, look: (frame) => ({ move: frame / SPIN_FRAMES, from: 0.3 }) })};
+  --synth-spin-large: ${sun({ size: 72, frames: SPIN_FRAMES, bars: 5, look: (frame) => ({ move: frame / SPIN_FRAMES, from: 0.34 }) })};
+  --synth-rise: ${sun({ size: 22, frames: RISE_FRAMES, bars: 4, look: (frame) => ({ move: 0.55, from: 0.12 + 0.88 * (frame / (RISE_FRAMES - 1)) }) })};
+}
+${HOMES} { --synth-pace: var(--motion-scale); ${values("light")} }
+${HOMES}${IN_DARK} { ${values("dark")} }
+@media (prefers-reduced-motion: reduce) { ${HOMES} { --synth-pace: 0; } }`;
+
+/** 전환과 애니메이션으로 움직이는 값. 등록해야 사이 값을 그린다. 자주 바뀌므로 안쪽 요소가 읽는 것만 물려준다. */
+const register = (syntax: string, inherits: boolean, initial: string, names: readonly string[]) =>
+  names.map((name) => `@property --synth-${name} { syntax: "<${syntax}>"; inherits: ${inherits}; initial-value: ${initial}; }`);
+export const PROPERTIES = [
+  ...register("length", false, "0px", ["y", "thick"]),
+  ...register("length", false, "5px", ["gap"]),
+  ...register("number", false, "1", ["open"]),
+  ...register("number", false, "0", ["late"]),
+  ...register("number", true, "0", ["low", "high"]),
+  ...register("length", true, "0px", ["from", "to"]),
+  '@property --synth-moving { syntax: "*"; inherits: false; }',
+].join("\n");
+
+export const ui = (...names: string[]) => (names.length === 1 ? `[data-ui="${names[0]}"]` : `:is(${names.map((name) => `[data-ui="${name}"]`).join(", ")})`);
+/** 테마의 빠르기를 따르는 시간. 움직임을 줄이면 0이 된다. */
+export const t = (ms: number) => `calc(${ms}ms * var(--synth-pace))`;
+export const OUT = "cubic-bezier(.2,.8,.3,1)";
+export const SOFT = "cubic-bezier(.45,.05,.3,1)";
+export const ON = ':not(:disabled, [aria-disabled="true"], [data-pending], [data-disabled], [data-loading])';
+
+/** 네온 선의 색. 가까운 쪽부터 주황, 분홍, 보라다. */
+export const [CORAL, ROSE, VIOLET] = ["near", "mid", "far"].map((name) => `var(--synth-${name})`) as [string, string, string];
+/** 가로살이 잘린 작은 해. 틈도 색으로 칠해 위에 놓인 글자와 체크가 끊기지 않는다. */
+export const DISC = "linear-gradient(#ffdc6b 34%, #ffb648 0 52%, #d0489a 0 56%, #ff8a55 0 69%, #c23a94 0 75%, #ff6a72 0 86%, #a72f92 0 94%, #ff4f8b 0)";
+/** 하늘을 보는 창. `--synth-y`만큼 넘긴다. */
+export const see = (image: string, value = "var(--synth-y)") => `background: var(--synth-${image}) 0 calc(-1 * ${value}) / 100% ${LOOP}px repeat border-box;`;
+export const ACROSS_FILL = "var(--synth-across)";
+
+interface Blinds { way?: string; count?: number; step?: number }
+/** 가로살이 굵어지며 면이 드러난다. `--synth-open`이 1이면 모두 보인다. */
+export const blinds = ({ way = "to bottom", count = 14, step = 9 }: Blinds = {}) => {
+  const front = `(var(--synth-open) * (100% + ${count * step}px) - ${count * step}px)`;
+  const slats = Array.from({ length: count }, (_, index) => {
+    const from = index * step;
+    const thick = step * (1 - (index + 1) / (count + 1));
+    return `#0000 calc(${front} + ${from}px), #000 0 calc(${front} + ${(from + thick).toFixed(2)}px)`;
+  });
+  return `linear-gradient(${way}, #000 calc(${front}), ${slats.join(", ")}, #0000 0)`;
+};
+/** 여닫는 동안에만 거는 마스크. 늘 걸어 두면 Safari가 창 둘레의 네온 선까지 지운다. */
+export const veil = (options?: Blinds) => `mask: var(--synth-moving) ${blinds(options)} no-clip;`;
+
+/** 누른 뒤에 한 번 퍼지고 꺼지는 네온 선. */
+export const RING = `synth-ring ${t(460)} ${OUT}`;
+
+export const LIGHT_KEYFRAMES = `
+@keyframes synth-open { from { --synth-open: 0; } from, 99.9% { --synth-moving: ; } to { --synth-open: 1; } }
+@keyframes synth-close { from { --synth-open: 1; } from, to { --synth-moving: ; } to { --synth-open: 0; } }
+@keyframes synth-ring { from { outline: 2px solid ${CORAL}; outline-offset: -1px; } 55% { outline: 2px solid ${ROSE}; } to { outline: 1px solid #0000; outline-offset: 7px; } }
+@keyframes synth-rise { from { translate: 0 102%; } }`;
