@@ -47,28 +47,38 @@ ${around} ${FACES}:theme { background-color: var(--akira-${ink}); color: var(--a
 const N = "var(--akira-n)";
 const PLACE = `(var(--press-x, 50%) - ${TAIL} / 2)`;
 const [RIGHTWARD, LEFTWARD] = [`calc(${N} * (100% + ${TAIL}) + (1 - ${N}) * ${PLACE}) 0`, `calc((1 - ${N}) * ${PLACE} - ${N} * ${TAIL}) 0`];
+/**
+ * 움직이는 동안에만 글자를 비우고 배경으로 그린다. 다 움직이면 제 글자로 돌아와, 앱이 넣은 이모지와 제 바탕이 있는 글이 제 모습으로 남는다.
+ * `end`는 다 움직였을 때의 n이다. 빛이 글자를 벗어난 끝자락부터 멈춘 것으로 본다. 색을 바꾸는 순간의 첫 장면은 n이 반대쪽 끝이라, 그때 제 글자로 돌아오면 면에 묻힌다.
+ */
+const STOPPED = "var(--akira-stopped)";
+const stopped = (end: 0 | 1) => `--akira-stopped: clamp(0, (${end ? `${N} - .98` : `.02 - ${N}`}) * 1000, 1);`;
+const OWN_TEXT = `-webkit-text-fill-color: color-mix(in srgb, currentColor calc(${STOPPED} * 100%), transparent);`;
+/** 글자로 자른 층의 크기. 멈추면 0이 되어 제 글자 밑에 겹쳐 그리지 않는다. */
+const moving = (size: string) => `calc(${size} * (1 - ${STOPPED}))`;
 /** 글자를 배경으로 그리지 않고 면만 칠한다. */
 const plain = (under: Layer[]) => `-webkit-text-fill-color: currentColor; ${layers(under)}`;
 /** n이 1이면 꼬리빛이 모두 밖에 있다. 글자와 면을 같은 그림으로 잘라 어긋나지 않는다. */
 function pressed(light: "ink" | "ground", rest: "ink" | "ground", isPlain: boolean) {
   const tails = (color: "ink" | "ground", clip?: "text"): Layer[] =>
-    [["back", RIGHTWARD], ["tail", LEFTWARD]].map(([name = "", position = ""]) => ({ image: image(name, color), size: `${TAIL} ${ROW}`, position, repeat: "repeat-y", clip }));
+    [["back", RIGHTWARD], ["tail", LEFTWARD]].map(([name = "", position = ""]) => ({ image: image(name, color), size: `${clip ? moving(TAIL) : TAIL} ${ROW}`, position, repeat: "repeat-y", clip }));
   const under = [...tails(light), ...glow(light)];
   if (isPlain) return plain(under);
-  return `--track-pointer: 1; --akira-n: 1; --akira-h: 0; -webkit-text-fill-color: transparent; color: ${light === "ink" ? INK : GROUND}; background-color: ${rest === "ink" ? INK : GROUND};
-  ${layers([...tails(rest, "text"), { image: flat(light === "ink" ? INK : GROUND), size: "100% 100%", position: "0 0", clip: "text" }, ...under])} transition: ${SHINE_EASE};`;
+  return `--track-pointer: 1; --akira-n: 1; --akira-h: 0; ${stopped(1)} ${OWN_TEXT} color: ${light === "ink" ? INK : GROUND}; background-color: ${rest === "ink" ? INK : GROUND};
+  ${layers([...tails(rest, "text"), { image: flat(light === "ink" ? INK : GROUND), size: `${moving("100%")} 100%`, position: "0 0", clip: "text" }, ...under])} transition: ${SHINE_EASE};`;
 }
 /** 왼쪽에서 차오르며, 지나간 곳만 글자가 뒤집힌다. */
 function filled(isPlain: boolean, under: Layer[] = [], ground = GROUND) {
   const [head, body] = [`${passing(N, TAIL)} 0`, (color: string) => solid(N, TAIL, color)];
   const face = { size: "100% 100%", position: "0 0" };
+  const letters = { size: `${moving("100%")} 100%`, position: "0 0", clip: "text" } as const;
   const fill: Layer[] = [...under, { image: image("tail"), size: `${TAIL} ${ROW}`, position: head, repeat: "repeat-y" }, { ...face, image: body(INK) }];
   if (isPlain) return plain(fill);
-  return `--akira-n: 0; -webkit-text-fill-color: transparent; background-color: ${ground};
+  return `--akira-n: 0; ${stopped(0)} ${OWN_TEXT} background-color: ${ground};
   ${layers([
-    { image: image("tail", "ground"), size: `${TAIL} ${ROW}`, position: head, repeat: "repeat-y", clip: "text" },
-    { ...face, image: body(GROUND), clip: "text" },
-    { ...face, image: flat(INK), clip: "text" },
+    { image: image("tail", "ground"), size: `${moving(TAIL)} ${ROW}`, position: head, repeat: "repeat-y", clip: "text" },
+    { ...letters, image: body(GROUND) },
+    { ...letters, image: flat(INK) },
     ...fill,
   ])}`;
 }
@@ -125,11 +135,11 @@ ${WARNED}${ON}:theme::after { content: ""; position: absolute; inset: -2px; padd
 ${WARNED}:focus-visible:theme { --tw-ring-shadow: 0 0 #0000; outline: 2px solid ${INK}; outline-offset: 3px; }
 
 ${CHIP}${ON}:theme { --track-pointer: 1; --akira-h: 0; }
-${CHIP}[data-selected]${ON}:theme { --akira-n: 1; color: ${GROUND}; }
+${CHIP}[data-selected]${ON}:theme { --akira-n: 1; ${stopped(1)} color: ${GROUND}; }
 
 /* 짚은 줄은 바로 차고, 떠난 줄은 왼쪽으로 빨려 나간다. */
 ${ROWS}${ON}:theme { color: ${INK}; }
-:is(${ROWS}${ON}${PICKED}, ${TOUCHED}):theme { --akira-n: 1; color: ${GROUND}; }
+:is(${ROWS}${ON}${PICKED}, ${TOUCHED}):theme { --akira-n: 1; ${stopped(1)} color: ${GROUND}; }
 
 /* 짚은 줄도 꽉 차므로, 지금 줄과 고른 줄은 앞에 바탕색 줄을 하나 더 긋는다. 고른 옵션을 짚으면 안쪽에 선을 두른다. */
 ${MARKED}:theme { box-shadow: inset 3px 0 0 ${INK}, inset 6px 0 0 ${GROUND}; }
@@ -152,8 +162,8 @@ ${ui("card")}[data-variant="filled"][data-selected]:has(${ui("card-title")} :foc
 :is(${CHIP} > button:first-child, ${ui("toggle-button")}[data-pressed]):focus-visible:theme, ${ui("card-title")}:theme :focus-visible::after { --tw-ring-shadow: 0 0 #0000; }
 :is(:focus-visible > ${ui("tree-view-item")}[data-selected], ${ui("side-nav-item")}:focus-visible, ${ui("tabs-tab")}[data-selected]:focus-visible, ${ui("pagination-button")}[data-current]:focus-visible):theme { --tw-ring-shadow: 0 0 #0000; outline: 2px solid ${GROUND}; outline-offset: -5px; }
 
-/* 글자를 투명하게 두고 배경으로 그리는 것 안에서, 제 바탕이 있는 것은 제 글자색으로 그린다. */
-:is(${PRESSABLE}, ${CHIP}, ${ROWS}):theme ${ui("kbd-key", "badge", "avatar")} { -webkit-text-fill-color: currentColor; }
+/* 움직이는 동안에도 제 바탕이 있는 것은 제 글자색으로 그린다. 버튼에서는 빛이 잠깐 지나갈 뿐이라, 앱이 넣은 것도 모두 그렇게 둔다. */
+:is(${PRESSABLE} > *, :is(${CHIP}, ${ROWS}) :is(${ui("kbd-key", "badge", "avatar")}, [data-select-option-action])):theme { -webkit-text-fill-color: currentColor; }
 ${NESTED}
 :is(${PRESSABLE}, ${CLEAR}, ${DANGER}):is([data-pending], [data-loading]):theme { color: ${FAINT}; }`;
 

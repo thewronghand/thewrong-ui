@@ -27,7 +27,7 @@ async function expectSeen(page, target, name) {
   const { x, y, width, height } = await target.boundingBox();
   const shot = await shootClip(page, { x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height) });
   const pixels = Array.from({ length: shot.width * shot.height }, (_, index) => pixel(shot, index));
-  expect(Math.max(...pixels.map((one) => contrast(one, pixels[0]))), `${name}: 끈 줄의 설명`).toBeGreaterThan(2);
+  expect(Math.max(...pixels.map((one) => contrast(one, pixels[0]))), name).toBeGreaterThan(2);
 }
 /** 라이트의 잉크(#b01e5c)에 가까운가. */
 const isInk = ([red, green, blue]) => red > 140 && green < 90 && blue < 140;
@@ -335,3 +335,54 @@ it.skipIf(engine === "webkit")("고대비에서는 글자를 투명하게 두지
   const fills = await page.evaluate(() => [...document.querySelectorAll('button, [data-ui="chip"], [data-ui="side-nav-item"]')].map((node) => getComputedStyle(node).webkitTextFillColor).filter((color) => color === "rgba(0, 0, 0, 0)" || color === "transparent"));
   expect(fills).toEqual([]);
 }, { forcedColors: "active", ...STILL }));
+
+describe.each([["라이트", ""], ["다크", "&dark"]])("%s에서 앱이 넣은 내용이 제 모습으로 남는다", (_, mode) => {
+  const query = `?own${mode}`;
+  it("제 바탕을 깐 글과 글자로 준 동작 아이콘이 보인다", () => withPage(async (page) => {
+    // 다 바뀐 뒤의 색을 본다.
+    await page.addStyleTag({ content: "* { transition: none !important; }" });
+    for (const name of ["빈 버튼", "찬 버튼", "빈 칩", "고른 칩", "줄", "지금 줄"]) await expectSeen(page, inCase(page, name, "[data-own]"), name);
+    await inCase(page, "줄", '[data-ui="side-nav-item"]').hover();
+    await expectSeen(page, inCase(page, "줄", "[data-own]"), "가리킨 줄");
+    await inCase(page, "동작", "button").click();
+    const action = page.locator("[data-select-option-action]");
+    await action.hover();
+    await expectSeen(page, action, "가리킨 동작");
+  }, { query, ...STILL }));
+  it("이모지가 한 색 덩어리가 되지 않는다", () => withPage(async (page) => {
+    const same = [];
+    for (const name of ["토글", "버튼", "칩", "트리"]) {
+      const looks = [];
+      for (const face of ["😀", "😢"]) {
+        const target = inCase(page, `${name} ${face}`, "[data-ui]");
+        await target.scrollIntoViewIfNeeded();
+        const { x, y, width, height } = await target.boundingBox();
+        looks.push(await shootClip(page, { x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height) }));
+      }
+      if (countChanged(...looks, isApart) < 12) same.push(name);
+    }
+    expect(same).toEqual([]);
+  }, { query, ...STILL }));
+});
+
+// Firefox는 글자를 바로 뒤집고 면만 움직인다.
+it.skipIf(engine === "firefox")("글자는 움직이는 동안에만 배경으로 그리고, 다 움직이면 제 글자로 돌아온다", () => withPage(async (page) => {
+  /** 글자를 얼마나 제 글자색으로 그리는가. */
+  const readShare = (target) => target.evaluate((node) => {
+    const alpha = /[/,] ?([\d.]+)\)$/.exec(getComputedStyle(node).webkitTextFillColor.replace(/^rgb\(.*\)$/, "rgba(0, 0, 0, 1)"));
+    return alpha ? Number(alpha[1]) : 1;
+  });
+  const hold = (target, at) => target.evaluate((node, at) => { const moves = node.getAnimations().filter(({ animationName, transitionProperty }) => animationName?.startsWith("akira-press") || transitionProperty === "--akira-n"); for (const move of moves) { move.pause(); move.currentTime = at; } return moves.length; }, at);
+  const finish = (target) => target.evaluate((node) => { for (const move of node.getAnimations()) move.finish(); });
+  const button = inCase(page, "outlined", "button");
+  const row = page.locator('[data-chosen] [data-ui="side-nav-item"]').nth(1);
+  // 누르면 도는 것과, 떠나면 빠져나가는 것.
+  for (const [name, target, move] of [["버튼", button, () => button.click()], ["줄", row, async () => { await row.hover(); expect(await readShare(row), "가리킨 줄").toBe(1); await page.mouse.move(2, 2); }]]) {
+    expect(await readShare(target), `${name}: 처음`).toBe(1);
+    await move();
+    expect(await hold(target, 100), `${name}: 움직임`).toBe(1);
+    expect(await readShare(target), `${name}: 도중`).toBe(0);
+    await finish(target);
+    await expect.poll(() => readShare(target), `${name}: 끝`).toBe(1);
+  }
+}));

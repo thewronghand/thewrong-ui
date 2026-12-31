@@ -205,6 +205,25 @@ const Lists = () => (
   </main>
 );
 
+/** 앱이 제 바탕을 깐 글과 이모지. `?own`이면 이것만 그린다. */
+const own = <b data-own="" style={{ background: "#fff", color: "#000", padding: "0 6px" }}>3</b>;
+const FACES = ["😀", "😢"];
+const Own = () => (
+  <main data-ready="" className="grid grid-cols-3 items-start gap-4 p-6">
+    <Case name="빈 버튼"><Button appearance="outlined">알림 {own}</Button></Case>
+    <Case name="찬 버튼"><Button>알림 {own}</Button></Case>
+    <Case name="빈 칩"><Chip onSelectedChange={nothing}>알림 {own}</Chip></Case>
+    <Case name="고른 칩"><Chip selected onSelectedChange={nothing}>알림 {own}</Chip></Case>
+    <Case name="줄"><SideNav aria-label="줄" value="b" sections={[{ items: [{ value: "a", label: <>알림 {own}</> }] }]} /></Case>
+    <Case name="지금 줄"><SideNav aria-label="지금 줄" value="a" sections={[{ items: [{ value: "a", label: <>알림 {own}</> }] }]} /></Case>
+    {FACES.map((face) => <Case key={`토글${face}`} name={`토글 ${face}`}><ToggleButton>{face}</ToggleButton></Case>)}
+    {FACES.map((face) => <Case key={`버튼${face}`} name={`버튼 ${face}`}><Button>{face}</Button></Case>)}
+    {FACES.map((face) => <Case key={`칩${face}`} name={`칩 ${face}`}><Chip selected onSelectedChange={nothing}>{face}</Chip></Case>)}
+    {FACES.map((face) => <Case key={`트리${face}`} name={`트리 ${face}`}><TreeView aria-label={face} value="a" onValueChange={nothing} items={[{ value: "a", label: "가방", icon: face }]} /></Case>)}
+    <Case name="동작"><Select aria-label="동작" options={[{ value: "a", label: "하나", action: { icon: "■", label: "고치기", onAction: nothing } }]} value="" onValueChange={nothing} /></Case>
+  </main>
+);
+
 /** 끈 것, 고대비, 토스트. `?more`이면 이것만 그린다. */
 const More = () => (
   <ToastProvider>
@@ -278,4 +297,4 @@ function App() {
     </main>
   );
 }
-createRoot(document.getElementById("root")!).render(query.has("inside") ? <Inside /> : query.has("lists") ? <Lists /> : query.has("twins") ? <Twins /> : query.has("kinds") ? <Kinds /> : query.has("more") ? <More /> : query.has("labels") ? <Labels /> : <App />);
+createRoot(document.getElementById("root")!).render(query.has("own") ? <Own /> : query.has("inside") ? <Inside /> : query.has("lists") ? <Lists /> : query.has("twins") ? <Twins /> : query.has("kinds") ? <Kinds /> : query.has("more") ? <More /> : query.has("labels") ? <Labels /> : <App />);
