@@ -90,7 +90,8 @@ export interface TableColumn<T> {
    */
   sticky?: boolean;
   /**
-   * 모바일에서 숨기기 여부
+   * 화면이 768px보다 좁으면 그리지 않는다. 폭과 순서, 정렬 같은 상태는 남아 넓어지면 그대로 돌아온다.
+   * 셀 안의 컴포넌트가 스스로 가진 상태는 처음으로 돌아가므로, 지켜야 하면 호출부가 갖는다.
    * @default false
    */
   hideOnMobile?: boolean;
@@ -132,7 +133,7 @@ export interface TableColumnGroupMeta {
   header: string | ReactNode;
   /** 그룹에 속한 하위 컬럼 key 목록. 표시 순서대로. */
   columnKeys: string[];
-  /** 모바일에서 그룹 전체 숨기기. */
+  /** 화면이 768px보다 좁으면 제목과 하위 컬럼을 모두 그리지 않는다. */
   hideOnMobile?: boolean;
   /**
    * 그룹을 접는 버튼을 보인다. 접으면 첫 컬럼만 남는다. 컬럼이 둘 이상일 때만 동작한다.
@@ -269,7 +270,7 @@ export interface TableCommonProps<T> {
    */
   variant?: TableVariant;
   /**
-   * 테이블 크기
+   * 셀의 글자와 여백. `small`은 `medium`에서 여백만 줄이고, `large`는 글자(14px)와 여백을 키운다.
    * @default 'medium'
    */
   size?: TableSize;

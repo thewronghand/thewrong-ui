@@ -6,12 +6,14 @@ import {
   applyColumnGroupCollapse,
   applyColumnState,
   buildColumnSlots,
+  dropMobileHidden,
   flattenLeafColumns,
 } from "../column-group-utils";
-import { buildLanes, SELECTION_LANE, sumWidths } from "../table-lanes";
+import { buildLanes, sumWidths } from "../table-lanes";
 import type { TableProps } from "../types";
 import { useColumnResize } from "./useColumnResize";
 import { useHeaderReorder } from "./useHeaderReorder";
+import { useIsTableNarrow } from "./useShownColumns";
 import { useStickyColumns } from "./useStickyColumns";
 
 type Options = Pick<
@@ -58,12 +60,13 @@ export function useTableColumns({
         : [...collapsedGroupKeys, key],
     );
 
+  const isNarrow = useIsTableNarrow();
   const slots = useMemo(() => {
     const expandedSlots = columnState
       ? applyColumnState(allSlots, columnState.columnOrder, new Set(columnState.hiddenColumns))
       : allSlots.filter((slot) => !(slot.kind === "column" && slot.leafColumns[0].hidden));
-    return applyColumnGroupCollapse(expandedSlots, collapsedGroupKeys);
-  }, [allSlots, columnState, collapsedGroupKeys]);
+    return applyColumnGroupCollapse(isNarrow ? dropMobileHidden(expandedSlots) : expandedSlots, collapsedGroupKeys);
+  }, [allSlots, columnState, collapsedGroupKeys, isNarrow]);
   const visibleColumns = useMemo(() => flattenLeafColumns(slots), [slots]);
 
   // 시스템 컬럼 자리에는 다른 컬럼이 끼어들지 못한다. 그룹에는 시스템 컬럼 개념이 없다.
@@ -113,24 +116,6 @@ export function useTableColumns({
     [getColumnWidth, requiredWidths],
   );
 
-  // 테이블 총 너비 = 모든 컬럼 width(px) 합 (+ 선택 컬럼).
-  // table-layout:fixed에서 width:100%로 두면, col 합이 컨테이너를 넘을 때 테이블이
-  // 자기 width(100%=컨테이너)와 충돌하며 가로 스크롤이 무한 확장된다(특히 width:100%
-  // spacer col이 있으면 재귀적으로 폭주). 테이블 width를 컬럼 합 px로 못박으면
-  // 테이블이 자기 col 합과 같아져 충돌이 사라진다. 합이 컨테이너보다 작을 땐
-  // minWidth:100%가 컨테이너까지 늘려 우측 여백을 자동으로 채운다.
-  //
-  // 이 메모를 빼면 표의 폭이 달라진다. 폭을 적지 않은 컬럼은 첫 렌더에서 150px이고 그 뒤로는 제목을 잰 폭인데,
-  // 합은 컬럼이나 너비가 바뀔 때만 다시 세어 그 전까지 150px로 남는다.
-  const totalWidth = useMemo(
-    () =>
-      sumWidths([
-        ...visibleColumns.map((column) => getWidth(column.key, column.width)),
-        ...(hasSelection ? [SELECTION_LANE.width] : []),
-      ]),
-    [visibleColumns, getWidth, hasSelection],
-  );
-
   // 필터가 있는 표는 결과가 없을 때도 조건을 고칠 수 있게 헤더를 남긴다.
   const hasHeaderFilters = showHeaderFilters && visibleColumns.some((column) => column.headerFilter !== undefined);
 
@@ -143,6 +128,12 @@ export function useTableColumns({
   });
 
   const lanes = buildLanes({ slots, hasSelection, getWidth, getSticky });
+
+  // table-layout:fixed에서 width:100%로 두면, col 합이 컨테이너를 넘을 때 테이블이
+  // 자기 width(100%=컨테이너)와 충돌하며 가로 스크롤이 무한 확장된다. 테이블 width를
+  // 컬럼 합 px로 못박으면 충돌이 사라진다. 합이 컨테이너보다 작을 땐 minWidth:100%가 늘려 채운다.
+  // `<col>`에 적는 폭을 그대로 더한다. 따로 세면 폭을 적지 않은 컬럼에서 둘이 어긋난다.
+  const totalWidth = sumWidths(lanes.lanes.map((lane) => lane.width));
 
   return {
     ...lanes,

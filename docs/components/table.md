@@ -55,7 +55,7 @@ PaginatedTable은 이 컴포넌트를 wrap해서 footer(Pagination/PageJump/Page
 | `scrollEndSlot` | `ReactNode` |  | 마지막 행 아래에서 함께 스크롤되는 영역. 가로로 스크롤해도 제자리에 있다. |
 | `sort` | `ColumnSort \| null` |  | 현재 정렬을 외부에서 관리한다. null은 정렬 해제이며 undefined면 initialSort를 사용한다. onSortChange가 없으면 헤더 클릭으로 정렬이 바뀌지 않는다. |
 | `variant` | `"default" \| "bordered" \| "striped"` | `'default'` | 테이블 스타일 변형 |
-| `size` | `"small" \| "medium" \| "large"` | `'medium'` | 테이블 크기 |
+| `size` | `"small" \| "medium" \| "large"` | `'medium'` | 셀의 글자와 여백. `small`은 `medium`에서 여백만 줄이고, `large`는 글자(14px)와 여백을 키운다. |
 | `loading` | `boolean` | `false` | 로딩 상태 — 본문 전체를 스피너로 대체. 첫 fetch에 사용. |
 | `height` | `string \| number` |  | 테이블 높이 (가상화 시 필수) |
 | `emptyMessage` | `string` | `"No data"` | 빈 상태 메시지 |
@@ -120,7 +120,7 @@ Table 본체 로직(헤더 정렬·리사이즈·grip, 본문 스트라이프·�
 | `scrollEndSlot` | `ReactNode` |  | 마지막 행 아래에서 함께 스크롤되는 영역. 가로로 스크롤해도 제자리에 있다. |
 | `sort` | `ColumnSort \| null` |  | 현재 정렬을 외부에서 관리한다. null은 정렬 해제이며 undefined면 initialSort를 사용한다. onSortChange가 없으면 헤더 클릭으로 정렬이 바뀌지 않는다. |
 | `variant` | `"default" \| "bordered" \| "striped"` | `'default'` | 테이블 스타일 변형 |
-| `size` | `"small" \| "medium" \| "large"` | `'medium'` | 테이블 크기 |
+| `size` | `"small" \| "medium" \| "large"` | `'medium'` | 셀의 글자와 여백. `small`은 `medium`에서 여백만 줄이고, `large`는 글자(14px)와 여백을 키운다. |
 | `loading` | `boolean` | `false` | 로딩 상태 — 본문 전체를 스피너로 대체. 첫 fetch에 사용. |
 | `height` | `string \| number` |  | 테이블 높이 (가상화 시 필수) |
 | `emptyMessage` | `string` | `"No data"` | 빈 상태 메시지 |
@@ -178,7 +178,7 @@ Table과의 차이:
 | `rowHeight` | `number` |  | 행 높이(px). |
 | `height` | `string \| number` |  | 표 영역의 높이. |
 | `variant` | `"default" \| "bordered" \| "striped"` | `"default"` | 표 모양. |
-| `size` | `"small" \| "medium" \| "large"` | `"medium"` | 셀 크기. |
+| `size` | `"small" \| "medium" \| "large"` | `"medium"` | 셀의 글자와 여백. `small`은 `medium`에서 여백만 줄이고, `large`는 글자(14px)와 여백을 키운다. |
 | `fillEmptyRows` | `boolean` | `true` | 행 부족 시 빈 행으로 채워 컨테이너 높이 유지. |
 | `onRowClick` | `(row: T, index: number) => void` |  | 행 클릭 핸들러 — 상세 드릴다운 등. |
 | `footerSlot` | `ReactNode` |  | footer 영역 (페이지네이션 등). |
@@ -219,7 +219,7 @@ PaginatedMiniTable — MiniTable + PaginationFooter.
 | `rowHeight` | `number` |  | 행 높이(px). |
 | `height` | `string \| number` |  | 표 영역의 높이. |
 | `variant` | `"default" \| "bordered" \| "striped"` | `"default"` | 표 모양. |
-| `size` | `"small" \| "medium" \| "large"` | `"medium"` | 셀 크기. |
+| `size` | `"small" \| "medium" \| "large"` | `"medium"` | 셀의 글자와 여백. `small`은 `medium`에서 여백만 줄이고, `large`는 글자(14px)와 여백을 키운다. |
 | `fillEmptyRows` | `boolean` | `true` | 행 부족 시 빈 행으로 채워 컨테이너 높이 유지. |
 | `onRowClick` | `(row: T, index: number) => void` |  | 행 클릭 핸들러 — 상세 드릴다운 등. |
 | `footerSlot` | `ReactNode` |  | footer 영역 (페이지네이션 등). |
@@ -244,7 +244,7 @@ InfiniteTable — 끝까지 내리면 다음 행을 불러오는 Table.
 | `scrollResetKey` | `string \| number` |  | 검색 조건처럼 목록을 처음부터 다시 보게 하는 값. 바뀌면 스크롤을 맨 위로 올린다. |
 | `sort` | `ColumnSort \| null` |  | 현재 정렬을 외부에서 관리한다. null은 정렬 해제이며 undefined면 initialSort를 사용한다. onSortChange가 없으면 헤더 클릭으로 정렬이 바뀌지 않는다. |
 | `variant` | `"default" \| "bordered" \| "striped"` | `'default'` | 테이블 스타일 변형 |
-| `size` | `"small" \| "medium" \| "large"` | `'medium'` | 테이블 크기 |
+| `size` | `"small" \| "medium" \| "large"` | `'medium'` | 셀의 글자와 여백. `small`은 `medium`에서 여백만 줄이고, `large`는 글자(14px)와 여백을 키운다. |
 | `loading` | `boolean` | `false` | 로딩 상태 — 본문 전체를 스피너로 대체. 첫 fetch에 사용. |
 | `height` | `string \| number` |  | 테이블 높이 (가상화 시 필수) |
 | `emptyMessage` | `string` | `"No data"` | 빈 상태 메시지 |
@@ -314,7 +314,7 @@ MergedTable — 이어진 행의 같은 값을 세로로 합쳐 보이는 표.
 | `height` | `string \| number` |  | 표 영역의 높이. |
 | `stickyHeader` | `boolean` |  | 스크롤해도 헤더를 위에 고정한다. |
 | `variant` | `"default" \| "bordered" \| "striped"` | `"default"` | 표 모양. |
-| `size` | `"small" \| "medium" \| "large"` | `"medium"` | 셀 크기. |
+| `size` | `"small" \| "medium" \| "large"` | `"medium"` | 셀의 글자와 여백. `small`은 `medium`에서 여백만 줄이고, `large`는 글자(14px)와 여백을 키운다. |
 | `data-testid` | `string` |  | 테스트용 id. |
 | `ref` | `ForwardedRef<HTMLDivElement>` |  |  |
 
@@ -335,7 +335,7 @@ MergedTable — 이어진 행의 같은 값을 세로로 합쳐 보이는 표.
 | `expandable` | `AccordionExpandable<T>` |  | 행 펼침 설정. 미지정 시 PaginatedTable과 동일하게 동작 (토글 컬럼/펼침 행 없음). |
 | `sort` | `ColumnSort \| null` |  | 현재 정렬을 외부에서 관리한다. null은 정렬 해제이며 undefined면 initialSort를 사용한다. onSortChange가 없으면 헤더 클릭으로 정렬이 바뀌지 않는다. |
 | `variant` | `"default" \| "bordered" \| "striped"` | `'default'` | 테이블 스타일 변형 |
-| `size` | `"small" \| "medium" \| "large"` | `'medium'` | 테이블 크기 |
+| `size` | `"small" \| "medium" \| "large"` | `'medium'` | 셀의 글자와 여백. `small`은 `medium`에서 여백만 줄이고, `large`는 글자(14px)와 여백을 키운다. |
 | `loading` | `boolean` | `false` | 로딩 상태 — 본문 전체를 스피너로 대체. 첫 fetch에 사용. |
 | `height` | `string \| number` |  | 테이블 높이 (가상화 시 필수) |
 | `emptyMessage` | `string` | `"No data"` | 빈 상태 메시지 |
@@ -582,7 +582,7 @@ Table 컬럼 정의
 | `width` | `string \| number` |  | 컬럼 너비 (CSS 값 또는 숫자) |
 | `minWidth` | `number` |  | 컬럼 최소 너비 (px) |
 | `sticky` | `boolean` | `false` | 스티키 컬럼 여부 (좌측 고정). 여러 컬럼에 주면 차례로 옆에 붙어 고정된다. `columnGroups`에 속한 컬럼에는 적용되지 않는다. |
-| `hideOnMobile` | `boolean` | `false` | 모바일에서 숨기기 여부 |
+| `hideOnMobile` | `boolean` | `false` | 화면이 768px보다 좁으면 그리지 않는다. 폭과 순서, 정렬 같은 상태는 남아 넓어지면 그대로 돌아온다. 셀 안의 컴포넌트가 스스로 가진 상태는 처음으로 돌아가므로, 지켜야 하면 호출부가 갖는다. |
 | `hidden` | `boolean` | `false` | 컬럼 숨기기 여부 |
 | `excludeFromPreset` | `boolean` | `false` | 프리셋(순서 변경/숨김) 대상에서 제외 여부 시스템 컬럼(선택, 액션 등)에 사용해요. |
 | `headerFilter` | `ReactNode` |  | 헤더 아래 필터 행에 그릴 입력. `showHeaderFilters`가 true일 때 보인다. 값과 조회는 호출부가 맡고, 입력에는 `aria-label`을 준다. `AccordionTable`과 `MiniTable`은 그리지 않는다. |
@@ -606,7 +606,7 @@ Table 컬럼 정의
 | `key` (필수) | `string` |  | 그룹 슬롯 키 — columnOrder/hiddenColumns에서 그룹을 식별. |
 | `header` (필수) | `ReactNode` |  | 그룹 헤더 (thead 상단 row에 colSpan으로 표시) |
 | `columnKeys` (필수) | `string[]` |  | 그룹에 속한 하위 컬럼 key 목록. 표시 순서대로. |
-| `hideOnMobile` | `boolean` |  | 모바일에서 그룹 전체 숨기기. |
+| `hideOnMobile` | `boolean` |  | 화면이 768px보다 좁으면 제목과 하위 컬럼을 모두 그리지 않는다. |
 | `collapsible` | `boolean` | `false` | 그룹을 접는 버튼을 보인다. 접으면 첫 컬럼만 남는다. 컬럼이 둘 이상일 때만 동작한다. |
 
 ### TableColumnState

@@ -15,7 +15,7 @@ export interface UseColumnResizeOptions {
   /**
    * 컬럼 정의 배열
    */
-  columns: Array<{ key: string; header?: string | ReactNode }>;
+  columns: Array<{ key: string; header?: string | ReactNode; width?: number | string }>;
   /**
    * 기본 컬럼 너비
    * @default 150
@@ -66,9 +66,9 @@ export interface UseColumnResizeReturn {
    */
   getColumnWidth: (key: string, defaultWidth?: number | string) => string;
   /**
-   * 측정용 ref
+   * 제목의 폭을 재는 요소의 ref. 잴 컬럼이 없으면 undefined다.
    */
-  measureRef: React.RefObject<HTMLDivElement | null>;
+  measureRef: ((element: HTMLDivElement | null) => void) | undefined;
 }
 
 export function getResizeStartWidth(
@@ -175,7 +175,10 @@ export function useColumnResize({
     startX: number;
     startWidth: number;
   } | null>(null);
-  const measureRef = useRef<HTMLDivElement | null>(null);
+  // 상태로 둬서, 잴 요소가 생기면 화면에 나오기 전에 다시 그린다. ref로 두면 다음에 그릴 때까지 어림값이 남는다.
+  const [measureElement, setMeasureElement] = useState<HTMLDivElement | null>(null);
+  // 잴 것이 없는 표까지 처음에 두 번 그리지 않게, 폭을 모르는 컬럼이 있을 때만 요소를 받는다.
+  const hasUnknownWidth = columns.some((column) => !column.width && !columnWidths[column.key]);
 
   /**
    * ReactNode에서 텍스트 추출 (재귀적으로 모든 텍스트 수집)
@@ -206,24 +209,24 @@ export function useColumnResize({
    */
   const calculateHeaderWidth = useCallback(
     (key: string): number => {
-      if (!measureRef.current) return defaultWidth;
+      if (!measureElement) return defaultWidth;
 
       const column = columns.find((col) => col.key === key);
       const header = column?.header;
       const headerText =
         typeof header === "string" ? header : extractTextFromNode(header);
 
-      measureRef.current.textContent = headerText || key;
-      measureRef.current.style.fontSize = "14px";
-      measureRef.current.style.fontWeight = "600";
-      measureRef.current.style.padding = "0 24px"; // 헤더 패딩 (px-6)
+      measureElement.textContent = headerText || key;
+      measureElement.style.fontSize = "14px";
+      measureElement.style.fontWeight = "600";
+      measureElement.style.padding = "0 24px"; // 헤더 패딩 (px-6)
 
-      const headerWidth = measureRef.current.offsetWidth;
+      const headerWidth = measureElement.offsetWidth;
 
       // 여유 공간 추가 (리사이즈 핸들 공간 포함, 약 20px)
       return Math.max(minWidth, headerWidth + 20);
     },
-    [columns, extractTextFromNode, defaultWidth, minWidth]
+    [columns, extractTextFromNode, defaultWidth, minWidth, measureElement]
   );
 
   /**
@@ -354,6 +357,6 @@ export function useColumnResize({
     columnWidths,
     handleMouseDown,
     getColumnWidth,
-    measureRef,
+    measureRef: hasUnknownWidth ? setMeasureElement : undefined,
   };
 }

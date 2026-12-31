@@ -73,6 +73,30 @@
   --table-cell-font-weight: var(--font-weight-table-emphasis);
 }
 
+/* 표의 `size`가 정하는 칸의 글자와 여백. 칸이 물려받아 쓴다. medium의 12px보다 작은 글자는 읽기 어려워 small은 여백만 줄인다.
+   위의 table-size-*와 --table-cell-*를 쓰면 기본 모양(12px, 2px)이 달라져 따로 둔다. */
+.ui-table-small {
+  --table-size-font: var(--text-xs);
+  --table-size-pad-x: 0.5rem;
+  --table-size-pad-y: 0.0625rem;
+  --table-size-head-font: var(--text-xs);
+  --table-size-head-pad-y: 0.25rem;
+}
+.ui-table-medium {
+  --table-size-font: var(--text-xs);
+  --table-size-pad-x: 0.75rem;
+  --table-size-pad-y: 0.125rem;
+  --table-size-head-font: var(--text-sm);
+  --table-size-head-pad-y: 0.375rem;
+}
+.ui-table-large {
+  --table-size-font: var(--text-sm);
+  --table-size-pad-x: 1rem;
+  --table-size-pad-y: 0.375rem;
+  --table-size-head-font: var(--text-sm);
+  --table-size-head-pad-y: 0.625rem;
+}
+
 /* 연 버튼의 자리. 떠 있는 패널이 움직일 때마다 바뀌므로, 물려주지 않아야 안쪽의 항목 전체가 스타일을 다시 계산하지 않는다. */
 @property --opener-x {
   syntax: "*";
