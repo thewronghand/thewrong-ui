@@ -32,10 +32,11 @@ const lines = (color: string) => `repeating-linear-gradient(to top, ${color} 0 v
 
 export const FIELDS = `
 ${FIELD}:theme { background: var(--color-bg-faint); border: 1.5px solid var(--color-border-default); box-shadow: none; transition: background-color ${t(200)}, border-color ${t(160)}; }
-${FIELD}:not(${ui("select")}):has(:where(input, textarea):where([readonly]:enabled)):theme { background: var(--color-bg-subtle); }
 ${FIELD}[data-disabled]:theme { background: var(--color-bg-disabled); border-color: var(--color-border-subtle); }
 ${FIELD}[data-invalid]:theme { border-color: var(--color-border-danger); }
 ${FIELD}${WRITING}:theme { background: var(--synth-raised); border-color: var(--color-focus-primary); --tw-ring-shadow: 0 0 #0000; outline: 1px solid var(--color-focus-primary); outline-offset: 0; }
+/* 읽기 전용은 포커스가 가도 쓰는 칸처럼 밝아지지 않는다. */
+${FIELD}:not(:where(${ui("select")}, [data-disabled])):has(:where(input, textarea)[readonly]):theme { background: var(--synth-locked); }
 ${FIELD}[data-invalid]${WRITING}:theme { border-color: var(--color-focus-danger); outline: 2px solid var(--color-focus-danger); }
 ${FLOATING}${WRITING}:not([data-invalid]):theme > fieldset { border-color: var(--color-focus-primary); }
 ${ui("number-input", "date-input", "time-input", "tag-input", "autocomplete")} ${FIELD}:theme { border: 0; outline: 0; background: none; }

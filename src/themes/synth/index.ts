@@ -34,6 +34,7 @@ export const synth = defineTheme({
     "--color-bg-muted": ["#f0d8e4", "#362d72"],
     "--color-bg-faint": ["#fdf2f6", "#181439"],
     "--color-bg-disabled": ["#dfdae3", "#2e2a4c"],
+    "--color-icon-disabled": ["#b9b0c0", "#6a648c"],
     "--color-bg-table-header": ["#f3dce8", "#262056"],
     "--color-bg-table-row-even": ["#fffafc", "#1c1843"],
     "--color-bg-table-row-odd": ["#fdf2f6", "#181439"],
