@@ -52,7 +52,8 @@ ${ui("info-tooltip")}:theme > [aria-hidden] { color: ${NIGHT_INK}; }
 @media (hover: hover) { ${ui("info-tooltip")}:hover:theme { outline: 1.5px solid ${CORAL}; outline-offset: 2px; animation: ${RING}; } }
 ${ui("info-tooltip")}:focus-visible:theme { animation: ${RING}; }
 ${ui("info-tooltip-content")}:theme > div { background: var(--synth-edge); }
-${ui("tabs-panel")}:theme > * { ${veil()} animation: ${opens(360)}; }
+/* 앱이 넣은 내용의 마스크와 애니메이션을 덮지 않게 내용이 아니라 칸에 건다. */
+${ui("tabs-panel")}:theme { ${veil()} ${alsoWatch(opens(360))} }
 ${BACKDROPS}:theme { background: var(--synth-veil-near) 0 100% / 100% 96px repeat-x, var(--synth-veil-far) 0 100% / 100% 240px repeat-x, var(--color-bg-overlay); }`;
 
 export const FLOAT_KEYFRAMES = `

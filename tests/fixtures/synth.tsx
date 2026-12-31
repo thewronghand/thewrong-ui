@@ -28,6 +28,7 @@ import { RangeSlider } from "@/components/range-slider";
 import { Rating } from "@/components/rating";
 import { SegmentedControl } from "@/components/segmented-control";
 import { Select } from "@/components/select";
+import { Skeleton } from "@/components/skeleton";
 import { Slider } from "@/components/slider";
 import { SpeedDial } from "@/components/speed-dial";
 import { SplitPane } from "@/components/split-pane";
@@ -75,7 +76,7 @@ function Picks() {
       <Radio.Group><Radio.Item name="when" value="a" defaultChecked>바로</Radio.Item><Radio.Item name="when" value="b">나중에</Radio.Item></Radio.Group>
       <Switch aria-label="스위치" />
       <SegmentedControl aria-label="크기" options={PAIR} value={size} onValueChange={setSize} />
-      <div style={{ width: 200 }}><Tabs aria-label="탭" defaultValue="a" items={PAIR.map((item) => ({ ...item, content: item.label }))} /></div>
+      <div style={{ width: 200 }}><Tabs aria-label="탭" defaultValue="a" items={PAIR.map((item) => ({ ...item, content: item.value === "a" ? item.label : <Skeleton style={{ height: 20 }} /> }))} /></div>
       <NumberInput aria-label="개수" value={count} onValueChange={(next) => setCount(next ?? 0)} className="w-40" />
       <Slider aria-label="소리" className="w-40" value={volume} onValueChange={setVolume} />
     </div>

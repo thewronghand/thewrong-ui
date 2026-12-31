@@ -199,7 +199,8 @@ async function shootToggle(page, name) {
 }
 
 it.each(THEMES)("테마 '%s'에서 비활성인 버튼은 커서를 올리거나 눌러도 그대로이고, 켠 토글은 비활성이면 달라진다", (theme) => withPage(async (page) => {
-  await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important }" });
+  // 보지 않는 것은 숨긴다. WebKit에서는 Playwright가 한 장 찍을 때마다 화면 전체의 스타일을 다시 계산하게 한다.
+  await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important } [data-kind=other] { display: none !important }" });
   const found = [];
   for (const isDark of [false, true]) {
     await page.emulateMedia({ colorScheme: isDark ? "dark" : "light" });
