@@ -27,6 +27,7 @@ const TOUCHED = `${ui("menu-item", "side-nav-item", "tree-view-item", "search-bo
 const OFF = ':is(:disabled, [aria-disabled="true"], [data-disabled])';
 /** 끈 줄에 놓인 글과 아이콘. */
 export const FADED = ["icon-primary", "icon-secondary", "icon-tertiary", "fg-default", "fg-muted", "fg-subtle", "error-fg"].map((name) => `--color-${name}: ${FAINT};`).join(" ");
+const BOTH = `:is(${ui("select-option")}[data-selected][data-active], ${ui("search-box-option")}[data-selected]:hover)${ON}`;
 const MARKED = `:is(${ui("side-nav-item")}[data-current], ${ui("tree-view-item", "search-box-option", "select-option")}[data-selected])${ON}`;
 
 /** 잉크로 찬 줄과 버튼. 글자는 스스로 바탕색으로 바꾸고, 안에 놓은 배지와 점은 두 색을 바꿔 받아 묻히지 않는다. */
@@ -134,8 +135,10 @@ ${ROWS}${ON}:theme { color: ${INK}; }
 ${MARKED}:theme { box-shadow: inset 3px 0 0 ${INK}, inset 6px 0 0 ${GROUND}; }
 ${MARKED}:theme:dir(rtl) { box-shadow: inset -3px 0 0 ${INK}, inset -6px 0 0 ${GROUND}; }
 
-${ui("select-option")}[data-selected][data-active]${ON}:theme { box-shadow: inset 0 0 0 3px ${INK}, inset 0 0 0 5px ${GROUND}, inset 8px 0 0 ${GROUND}; }
-${ui("select-option")}[data-selected][data-active]${ON}:theme:dir(rtl) { box-shadow: inset 0 0 0 3px ${INK}, inset 0 0 0 5px ${GROUND}, inset -8px 0 0 ${GROUND}; }
+${BOTH}:theme { box-shadow: inset 0 0 0 3px ${INK}, inset 0 0 0 5px ${GROUND}, inset 8px 0 0 ${GROUND}; }
+${BOTH}:theme:dir(rtl) { box-shadow: inset 0 0 0 3px ${INK}, inset 0 0 0 5px ${GROUND}, inset -8px 0 0 ${GROUND}; }
+/* 안쪽 메뉴를 열어 둔 줄. 커서가 안쪽으로 옮겨 가도 어디서 열렸는지 남는다. */
+${ui("menu-item")}[aria-expanded="true"]${ON}:theme { box-shadow: inset 0 0 0 2px ${INK}; }
 /* 옵션의 초점은 브라우저의 기본 선이라 두 색이 아닌 색이 섞인다. */
 ${ui("select-option")}:focus-visible:theme { outline: 2px solid ${INK}; outline-offset: -2px; }
 ${ui("select-option")}${PICKED}${ON}:focus-visible:theme { outline-color: ${GROUND}; outline-offset: -5px; }

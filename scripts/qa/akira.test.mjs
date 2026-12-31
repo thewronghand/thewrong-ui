@@ -264,9 +264,9 @@ it.each(["", "&dark"])("가리킨 채로도 고른 것과 위험한 것이 갈�
 
 it.each(["", "&dark"])("열린 목록에서 고른 줄, 짚은 줄, 고른 채 짚은 줄이 갈리고 끈 줄의 설명이 읽힌다 %s", (dark) => withPage(async (page) => {
   await page.addStyleTag({ content: "* { transition: none !important; animation: none !important }" });
-  for (const name of ["하나", "여럿"]) {
+  for (const [name, option] of [["하나", "select-option"], ["여럿", "select-option"], ["검색", "search-box-option"]]) {
     await inCase(page, name, '[role="combobox"]').click();
-    const row = (label) => page.locator('[data-ui="select-option"]').filter({ hasText: label });
+    const row = (label) => page.locator(`[data-ui="${option}"]`).filter({ hasText: label });
     await row("고른 줄").waitFor();
     const shoot = async (label) => { const { x, y, width, height } = await row(label).boundingBox(); return shootClip(page, { x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height) }); };
     await row("다른 줄").hover();
@@ -275,10 +275,18 @@ it.each(["", "&dark"])("열린 목록에서 고른 줄, 짚은 줄, 고른 채 �
     const both = await shoot("고른 줄");
     expect(countChanged(picked, touched, isApart), `${name}: 고른 줄과 짚은 줄`).toBeGreaterThan(150);
     expect(countChanged(picked, both, isApart), `${name}: 고른 채 짚은 줄`).toBeGreaterThan(300);
-    await row("끈 줄").hover();
-    await expectSeen(page, row("끈 줄").getByText("까닭"), name);
+    if (option === "select-option") {
+      await row("끈 줄").hover();
+      await expectSeen(page, row("끈 줄").getByText("까닭"), name);
+    }
     await page.keyboard.press("Escape");
   }
+  await inCase(page, "안쪽 메뉴", "button").click();
+  await page.getByRole("menuitem", { name: "여는 줄" }).hover();
+  await page.getByRole("menuitem", { name: "안쪽 줄" }).hover();
+  expect(await page.getByRole("menuitem", { name: "여는 줄" }).evaluate((node) => getComputedStyle(node).boxShadow)).toContain("inset");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
   await inCase(page, "제안", "input").fill("끈");
   const suggestion = page.locator('[data-ui="suggestion-option"]').first();
   await suggestion.hover();

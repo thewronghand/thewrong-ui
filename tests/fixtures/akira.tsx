@@ -19,6 +19,7 @@ import { IconButton } from "@/components/icon-button";
 import { Input } from "@/components/input";
 import { List, ListItem } from "@/components/list";
 import { LoadingSpinner } from "@/components/loading-spinner";
+import { Menu } from "@/components/menu";
 import { Modal } from "@/components/modal";
 import { MonthRangePicker } from "@/components/month-range-picker";
 import { Popover } from "@/components/popover";
@@ -198,6 +199,8 @@ const Lists = () => (
   <main data-ready="" className="flex gap-6 p-6">
     <Case name="하나"><Select aria-label="하나" options={ROWS} value="a" onValueChange={nothing} /></Case>
     <Case name="여럿"><MultiSelect aria-label="여럿" options={ROWS} value={["a"]} onValueChange={nothing} /></Case>
+    <Case name="검색"><SearchBox fields={[{ type: "multiSelect", key: "kind", label: "종류", options: ROWS.slice(0, 2) }]} values={{ kind: "a" }} onSearch={nothing} /></Case>
+    <Case name="안쪽 메뉴"><Menu items={[{ label: "여는 줄", children: [{ label: "안쪽 줄", onSelect: nothing }] }, { label: "다른 줄", onSelect: nothing }]} trigger={<Button>메뉴</Button>} /></Case>
     <Case name="제안"><Autocomplete aria-label="제안" options={ROWS} /></Case>
   </main>
 );
