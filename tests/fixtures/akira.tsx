@@ -42,6 +42,7 @@ import { TableCheckbox } from "@/components/table-checkbox";
 import { Tabs } from "@/components/tabs";
 import { Heading, Text } from "@/components/text";
 import { Timeline } from "@/components/timeline";
+import { ThemeScope } from "@/components/theme-scope";
 import { toast, ToastProvider } from "@/components/toast";
 import { ToggleButton } from "@/components/toggle-button";
 import { Toolbar } from "@/components/toolbar";
@@ -205,6 +206,17 @@ const Lists = () => (
   </main>
 );
 
+/** 화면의 일부에만 켠 테마. `?scope`이면 이것만 그린다. */
+const Scoped = () => {
+  const picked = <><SegmentedControl aria-label="보기" value="a" onValueChange={nothing} options={PAIR} /><Tabs aria-label="탭" defaultValue="a" items={PAIR.map((item) => ({ ...item, content: null }))} /></>;
+  return (
+    <main data-ready="" className="grid grid-cols-2 gap-6 p-6">
+      <Case name="그대로"><ThemeScope>{picked}</ThemeScope></Case>
+      {(["dark", "light"] as const).map((mode) => <Case key={mode} name={mode}><ThemeScope mode={mode}>{picked}</ThemeScope></Case>)}
+    </main>
+  );
+};
+
 /** 앱이 제 바탕을 깐 글과 이모지. `?own`이면 이것만 그린다. */
 const own = <b data-own="" style={{ background: "#fff", color: "#000", padding: "0 6px" }}>3</b>;
 const FACES = ["😀", "😢"];
@@ -297,4 +309,4 @@ function App() {
     </main>
   );
 }
-createRoot(document.getElementById("root")!).render(query.has("own") ? <Own /> : query.has("inside") ? <Inside /> : query.has("lists") ? <Lists /> : query.has("twins") ? <Twins /> : query.has("kinds") ? <Kinds /> : query.has("more") ? <More /> : query.has("labels") ? <Labels /> : <App />);
+createRoot(document.getElementById("root")!).render(query.has("scope") ? <Scoped /> : query.has("own") ? <Own /> : query.has("inside") ? <Inside /> : query.has("lists") ? <Lists /> : query.has("twins") ? <Twins /> : query.has("kinds") ? <Kinds /> : query.has("more") ? <More /> : query.has("labels") ? <Labels /> : <App />);

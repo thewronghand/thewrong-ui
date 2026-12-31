@@ -67,7 +67,7 @@ ${SCROLL}
 ${WAIT_STILL}
 /* 전환을 모두 끈다. 면은 바로 뒤집히는데 글자색만 천천히 따라오면 그동안 면에 묻힌다. 꼬리빛도 커서를 따라가지 않고 가운데에 머문다. */
 [data-ui]:theme, [data-ui] svg:theme, [data-ui]:theme::before, [data-ui]:theme::after { transition: none !important; }
-[data-ui]:theme { --motion-track: 0; }
+[data-ui]:theme { --track-pointer: 0 !important; }
 }
 @media (prefers-reduced-motion: no-preference) {
 ${KEYFRAMES}

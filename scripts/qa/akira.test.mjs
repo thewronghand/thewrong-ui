@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { engine } from "./browser.mjs";
 import { startFixtureBrowser } from "./fixture-browser.mjs";
-import { contrast, countChanged, focusByKeyboard, pixel, shootClip } from "./painted.mjs";
+import { contrast, countChanged, focusByKeyboard, pixel, shootClip, shootFace } from "./painted.mjs";
 
 let fixture;
 beforeAll(async () => {
@@ -419,3 +419,18 @@ it("움직임을 줄이면 전환이 하나도 없고, 꼬리빛이 커서를 �
   await expectStopped(page.locator('[data-ui="select-option"]').nth(1), "열린 목록");
   expect(await listSlow(), "열린 목록").toEqual([]);
 }, STILL));
+
+describe.each([["움직임을 줄이면", STILL], ["움직이면", {}]])("%s 화면의 일부에만 켠 테마에서도", (_, options) => {
+  it.each(["라이트", "다크"])("고른 칸과 탭이 잉크로 찬다 (%s)", (mode) => withPage(async (page) => {
+    await page.waitForTimeout(300);
+    const lost = [];
+    for (const name of ["그대로", "dark", "light"]) for (const selector of ['[data-ui="segmented-control-option"]', '[data-ui="tabs-tab"]']) {
+      const target = page.locator(`[data-case="${name}"] ${selector}`);
+      const [picked, other] = [await shootFace(page, target.nth(0)), await shootFace(page, target.nth(1))];
+      const faces = [picked, other].map((shot) => pixel(shot, shot.width * 4 + 4));
+      if (contrast(...faces) < 3) lost.push(`${name} ${selector} ${faces.join(" / ")}`);
+      await expectSeen(page, target.nth(0), `${name} ${selector}`);
+    }
+    expect(lost).toEqual([]);
+  }, { query: `?scope${mode === "다크" ? "&dark" : ""}`, ...options }));
+});
