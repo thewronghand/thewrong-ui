@@ -104,7 +104,7 @@ const awayFromText = (name: string) => {
 export const STYLES: ThemeInput["components"] = {
   button: { base: { letterSpacing: "-0.02em" }, ...BUTTON, ...BUSY },
   "icon-button": { ...BUTTON, "appearance:filled loading": OFF, "appearance:outlined loading": OFF },
-  "toggle-button": { base: { ...PAPER_TONES, ...line(), backgroundColor: SURFACE, color: FG, boxShadow: flat(), ":disabled": OFF }, pressed: { ...PINK_FILL, ...OFF_CHECK } },
+  "toggle-button": { base: { ...PAPER_TONES, ...line(), backgroundColor: SURFACE, color: FG, boxShadow: flat(), ":disabled": OFF }, pressed: { ...PINK_FILL, ":disabled": { ...OFF, backgroundColor: "var(--color-bg-muted)" } } },
   chip: {
     base: { ...line(), ...PILL, paddingInline: "14px", backgroundColor: SURFACE, color: FG, fontWeight: "500" },
     "color:primary": { backgroundColor: PALE_PINK },
