@@ -204,7 +204,7 @@ function ActivePoints({ series, index, center, scale }: Pick<AxisFrameProps, "se
   });
 }
 
-/** 스크린리더가 읽는 표./** 스크린리더가 읽는 표. 값을 짚을 때마다 모든 행을 다시 그리지 않게 떼어 둔다. */
+/** 스크린리더가 읽는 표. 값을 짚을 때마다 모든 행을 다시 그리지 않게 떼어 둔다. */
 const ValueTable = memo(function ValueTable({ label, categories, series, formatValue }: Pick<AxisFrameProps, "label" | "categories" | "series" | "formatValue">) {
   return (
     <div className="sr-only">

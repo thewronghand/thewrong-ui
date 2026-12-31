@@ -211,14 +211,15 @@ export const AccordionTable = forwardRef<
   });
 
   // 펼친 내용은 스크롤 영역의 폭으로 그려야 가로로 스크롤해도 제자리에 있다.
-  const isDetailSticky = Boolean(expandable) && (expandable?.stickyDetail ?? true);
+  const isDetailSticky = expandable ? (expandable.stickyDetail ?? true) : false;
   const scrollAreaWidth = useClientWidth(scrollContainerRef, isDetailSticky);
 
+  const isTableShown = !loading && displayData.length > 0;
   const stickyStyle = useStickyColumns({
     keys: visibleColumns.filter((column) => column.sticky).map((column) => column.key),
     tableRef,
     theadRef,
-    enabled: !loading && displayData.length > 0,
+    enabled: isTableShown,
   });
 
   const { isRowSelected, isAllSelected, toggleAll } = useRowSelection({
@@ -230,7 +231,8 @@ export const AccordionTable = forwardRef<
     rowCompare,
   });
 
-  const lanes = buildAccordionLanes({
+  // 폭을 재려면 숨은 칸에 글자를 적으므로, 표를 그릴 때만 만든다.
+  const lanes = !isTableShown ? [] : buildAccordionLanes({
     columns: visibleColumns,
     hasSelection: enableRowSelection && enableSelectAll,
     hasToggle: Boolean(expandable),
