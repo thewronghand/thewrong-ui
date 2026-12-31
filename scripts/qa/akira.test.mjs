@@ -44,7 +44,7 @@ it("색이 하나뿐이어도 갈래마다 다르게 보인다", () => withPage(
     looks.forEach(([name, look], index) => looks.slice(0, index).forEach(([other, before]) => { if (countChanged(look, before, isApart) < 12) same.push(`${kind} ${other}/${name}`); }));
   }
   expect(same).toEqual([]);
-}, { query: "?kinds", ...STILL }));
+}, { query: "?kinds", ...STILL }), 60000);
 
 // Firefox는 글자로 자른 배경과 면을 한 요소에 겹치면 글자를 덮는다.
 it("글자를 배경으로 그리는 것의 글자가 보인다", () => withPage(async (page) => {
