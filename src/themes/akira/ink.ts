@@ -67,7 +67,7 @@ const DRAWN = Object.keys(TAILS["light-ink"]);
 const painted = (mode: "light" | "dark") => [["a", "ink"], ["b", "ground"]].map(([side, part]) => Object.entries(TAILS[`${mode}-${part}` as keyof typeof TAILS]).map(([name, data]) => `--akira-${side}-${name}: url("data:image/png;base64,${data}");`).join(" ")).join(" ");
 const point = (ink: "a" | "b", ground: "a" | "b") => DRAWN.map((name) => `--akira-${name}-ink: var(--akira-${ink}-${name}); --akira-${name}-ground: var(--akira-${ground}-${name});`).join(" ");
 /** 두 색을 바꾼 면 안의 토큰. */
-const turned = (ink: "a" | "b", ground: "a" | "b") => {
+export const turned = (ink: "a" | "b", ground: "a" | "b") => {
   const [one, other] = [`var(--akira-${ink})`, `var(--akira-${ground})`];
   return `--color-primary-fg: ${one}; --color-bg-surface: ${other}; ${INKED.map((name) => `--color-${name}: ${one};`).join(" ")} ${GROUNDED.map((name) => `--color-${name}: ${other};`).join(" ")}
   ${Object.entries(THIN).map(([name, share]) => `--color-${name}: color-mix(in srgb, ${one} ${share}%, ${other});`).join(" ")}

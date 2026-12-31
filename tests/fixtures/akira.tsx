@@ -19,6 +19,7 @@ import { LoadingSpinner } from "@/components/loading-spinner";
 import { Modal } from "@/components/modal";
 import { MonthRangePicker } from "@/components/month-range-picker";
 import { Popover } from "@/components/popover";
+import { Radio } from "@/components/radio";
 import { RangeSlider } from "@/components/range-slider";
 import { SearchBox } from "@/components/search-box";
 import { SegmentedCodeInput } from "@/components/segmented-code-input";
@@ -26,12 +27,13 @@ import { MultiSelect, Select } from "@/components/select";
 import { SideNav } from "@/components/side-nav";
 import { Slider } from "@/components/slider";
 import { SpeedDial } from "@/components/speed-dial";
+import { Stat } from "@/components/stat";
 import { StatusDot } from "@/components/status-dot";
 import { Switch } from "@/components/switch";
 import { Pagination } from "@/components/table";
 import { TableCheckbox } from "@/components/table-checkbox";
 import { Tabs } from "@/components/tabs";
-import { Text } from "@/components/text";
+import { Heading, Text } from "@/components/text";
 import { Timeline } from "@/components/timeline";
 import { toast, ToastProvider } from "@/components/toast";
 import { ToggleButton } from "@/components/toggle-button";
@@ -75,6 +77,8 @@ const Kinds = () => (
     <div className="flex">{VARIANTS.map((variant) => kind("아이콘 버튼", variant, <IconButton aria-label={variant} variant={variant}>+</IconButton>))}</div>
     <div className="flex">{(["primary", "secondary", "danger"] as const).map((variant) => kind("링크", variant, <Button appearance="link" variant={variant}>가방</Button>))}</div>
     <div className="flex">{(["default", "success", "warning", "error"] as const).map((color) => kind("글", color, <Text color={color}>가방</Text>))}</div>
+    <div className="flex">{(["default", "success", "warning", "error"] as const).map((color) => kind("제목", color, <Heading level={4} color={color}>가방</Heading>))}</div>
+    <div className="flex">{(["success", "error"] as const).map((color) => kind("지표", color, <Stat label="값" value="1" change="3" trend="up" changeColor={color} />))}</div>
     <div className="flex">{COLORS.map((color) => kind("상태 점", color, <StatusDot color={color} size="medium">가방</StatusDot>))}</div>
     <div className="flex">{COLORS.map((color) => kind("시간순", color, <Timeline items={[{ title: "가방", color }]} />))}</div>
     <div className="flex">{COLORS.map((color) => kind("시간순 아이콘", color, <Timeline items={[{ title: "가방", color, icon: <i>+</i> }]} />))}</div>
@@ -101,6 +105,26 @@ const Labels = () => (
     <Case name="번호"><div style={{ width: 400 }}><SegmentedCodeInput aria-label="번호" length={6} masked value="123" onValueChange={nothing} /></div></Case>
   </main>
 );
+
+/** 잉크로 찬 것 안에 놓은 배지와 점. `?inside`이면 이것만 그린다. */
+const Inside = () => {
+  const mark = (color: (typeof COLORS)[number]) => <StatusDot color={color} size="medium" aria-label={color} />;
+  const badge = (color: (typeof COLORS)[number]) => <Badge color={color} variant="weak">3</Badge>;
+  const items = COLORS.map((color) => ({ value: color, label: "가방", icon: mark(color), badge: badge(color) }));
+  const each = (name: string, draw: (color: (typeof COLORS)[number]) => ReactNode) => COLORS.map((color) => <div key={name + color} data-inside={`${name} ${color}`} className="p-2">{draw(color)}</div>);
+  return (
+    <main data-ready="" className="grid grid-cols-6 items-start gap-1 p-4">
+      {each("지금 줄", (color) => <SideNav aria-label={color} value={color} sections={[{ items: items.filter(({ value }) => value === color) }]} />)}
+      {each("고른 탭", (color) => <Tabs aria-label={color} value="a" onValueChange={nothing} items={[{ value: "a", label: <>{mark(color)}{badge(color)}</>, content: null }]} />)}
+      {each("주 버튼", (color) => <Button>{mark(color)}{badge(color)}</Button>)}
+      {each("눌린 토글", (color) => <ToggleButton defaultPressed>{mark(color)}{badge(color)}</ToggleButton>)}
+      {each("고른 칩", (color) => <Chip selected onSelectedChange={nothing}>{mark(color)}{badge(color)}</Chip>)}
+      {each("고른 카드 안의 지금 줄", (color) => <Card variant="filled"><SideNav aria-label={color} value={color} sections={[{ items: items.filter(({ value }) => value === color) }]} /></Card>)}
+      <Case name="겹친 카드"><Card variant="filled"><Card variant="filled" title="안쪽" onClick={nothing}>본문</Card></Card></Case>
+      <Case name="라디오"><Radio.Group aria-label="라디오">{PAIR.map(({ value, label }) => <Radio.Item key={value} name="r" value={value} checked={value === "a"} onChange={nothing}>{label}</Radio.Item>)}</Radio.Group></Case>
+    </main>
+  );
+};
 
 /** 끈 것, 고대비, 토스트. `?more`이면 이것만 그린다. */
 const More = () => (
@@ -174,4 +198,4 @@ function App() {
     </main>
   );
 }
-createRoot(document.getElementById("root")!).render(query.has("kinds") ? <Kinds /> : query.has("more") ? <More /> : query.has("labels") ? <Labels /> : <App />);
+createRoot(document.getElementById("root")!).render(query.has("inside") ? <Inside /> : query.has("kinds") ? <Kinds /> : query.has("more") ? <More /> : query.has("labels") ? <Labels /> : <App />);

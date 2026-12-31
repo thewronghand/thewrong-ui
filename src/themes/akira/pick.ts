@@ -38,7 +38,7 @@ ${ui("radio-indicator")}:theme { overflow: clip; }
 :disabled ~ ${ui("radio")}:theme ${DOT}, :disabled:not(:checked) ~ ${ui("switch-thumb")}:theme { background-color: ${FAINT}; }
 :disabled:checked ~ ${SWITCH}:theme { opacity: .6; }
 :disabled ~ ${ui("checkbox-group-box")}:theme { opacity: .5; }
-:not(:checked) ~ * > ${DOT}:theme { opacity: 1; scale: 0; translate: -9px 0; }
+:not(:checked) ~ ${ui("radio")} ${DOT}:theme { opacity: 1; scale: 0; translate: -9px 0; }
 ${SWITCH}:theme { --akira-n: 0; image-rendering: pixelated; background: ${FILLING}, ${GROUND}; }
 :checked ~ ${SWITCH}:theme { --akira-n: 1; background-color: ${GROUND}; }
 

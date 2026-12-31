@@ -125,7 +125,7 @@ export const SHAPE = `
 ${ui("chip")}:not([data-selected]):theme, ${ui("picker-navigation", "speed-dial-action", "number-input")}:theme, ${TEXT_FIELDS}:theme, ${ui("stepper-marker")}:theme { border-radius: 999px; }
 ${TEXT_FIELDS}:not(${FLOATING}, ${ui("search-box-field")}):theme { padding-inline-start: 18px; }
 /* 컴포넌트는 고른 점을 반으로 줄인다. */
-:checked ~ * > ${ui("radio-dot")}:theme { scale: 1; }
+:checked ~ ${ui("radio")} ${ui("radio-dot")}:theme { scale: 1; }
 /* 버튼의 무게는 선의 굵기로 가른다. */
 ${BUTTONS}[data-appearance="outlined"][data-variant="primary"]:not(:disabled):theme { border-width: 3px; }
 ${BUTTONS}[data-variant="tertiary"]:not(:disabled, [data-appearance="transparent"]):theme { border-width: 1px; }

@@ -11,6 +11,7 @@ const CARD = `${ui("card")}[data-interactive]`;
 const METER = ui("level-meter-segment");
 const CHART = ui("chart-bar", "chart-slice", "chart-swatch");
 const LINE_SWATCH = `${ui("chart-swatch")}[data-shape="line"]`;
+const WORDS = ui("text", "heading", "stat-change");
 const RAIL = `${ui("stepper-connector")}[data-orientation="horizontal"]`;
 const color = (...names: string[]) => `:is(${names.map((name) => `[data-color="${name}"]`).join(", ")})`;
 /** 선 차트의 줄. 색 이름마다 그린 길이와 비운 길이를 번갈아 적는다. */
@@ -83,15 +84,15 @@ ${MARKER}[data-icon]${color("primary")}:theme { box-shadow: inset 0 0 0 2px ${IN
 ${MARKER}[data-icon]${color("error")}:theme { background: ${flat(GROUND)} center / 16px 16px no-repeat, ${stripes(2)}; }
 ${MARKER}[data-icon]${color("warning")}:theme { background: ${flat(GROUND)} center / 16px 16px no-repeat, ${ruled(2, 2)}; }
 
-/* 상태를 알리는 글도 앞의 작은 네모로 가른다. */
-${ui("text")}${color("success", "warning", "error")}:theme::before { content: ""; display: inline-block; width: .6em; height: .6em; margin-inline-end: .4em; box-shadow: inset 0 0 0 1.5px currentColor; }
-${ui("text")}${color("success")}:theme::before { background: currentColor; }
-${ui("text")}${color("error")}:theme::before { background: ${stripes(2, "currentColor", "transparent")}; }
-${ui("text")}${color("warning")}:theme::before { background: linear-gradient(transparent 50%, currentColor 0); }
+/* 상태를 알리는 글과 제목, 지표의 오르내림도 앞의 작은 네모로 가른다. */
+${WORDS}${color("success", "warning", "error")}:theme::before { content: ""; display: inline-block; width: .6em; height: .6em; margin-inline-end: .4em; box-shadow: inset 0 0 0 1.5px currentColor; }
+${WORDS}${color("success")}:theme::before { background: currentColor; }
+${WORDS}${color("error")}:theme::before { background: ${stripes(2, "currentColor", "transparent")}; }
+${WORDS}${color("warning")}:theme::before { background: linear-gradient(transparent 50%, currentColor 0); }
 
 @media (hover: hover) {
   ${CARD}:hover:theme { background-color: var(--color-bg-muted); }
-  ${CARD}[data-variant="filled"]:hover:theme { background-color: var(--akira-a); box-shadow: inset 0 0 0 4px var(--akira-b); }
+  ${CARD}[data-variant="filled"]:hover:theme { box-shadow: inset 0 0 0 4px currentColor; }
 }
 
 /* 위험한 메뉴는 앞에 빗금을 찬다. */

@@ -30,8 +30,10 @@ it("색이 하나뿐이어도 갈래마다 다르게 보인다", () => withPage(
   const CASES = { 칩: ["neutral", "primary", "success", "warning", "error", "info"], "고른 칩": ["neutral", "success", "warning", "error", "info"], 배지: ["weak neutral", "weak success", "weak warning", "weak error", "weak info", "fill success", "fill warning", "fill error", "fill info"], 카드: ["outlined", "elevated", "filled"] };
   for (const kind of ["상태 점", "시간순", "시간순 아이콘"]) CASES[kind] = ["neutral", "primary", "success", "warning", "error", "info"];
   for (const kind of ["선", "원"]) CASES[kind] = ["1", "2", "3", "4", "5", "6"];
-  Object.assign(CASES, { 링크: ["primary", "secondary", "danger"], 글: ["default", "success", "warning", "error"], "아이콘 버튼": ["primary", "secondary", "tertiary", "danger"] });
+  Object.assign(CASES, { 링크: ["primary", "secondary", "danger"], 글: ["default", "success", "warning", "error"], 제목: ["default", "success", "warning", "error"], 지표: ["success", "error"], "아이콘 버튼": ["primary", "secondary", "tertiary", "danger"] });
   for (const appearance of ["filled", "outlined", "transparent"]) CASES[`버튼 ${appearance}`] = ["primary", "secondary", "tertiary", "danger"];
+  // 위험한 글 버튼은 밑줄의 자리와 굵기까지 달라야 한다. 엔진마다 다르게 그리는 물결 밑줄로는 모자란다.
+  const least = (kind, name) => (name === "danger" && ["링크", "버튼 transparent"].includes(kind) ? 70 : 12);
   const same = [];
   for (const [kind, names] of Object.entries(CASES)) {
     const looks = [];
@@ -41,7 +43,7 @@ it("색이 하나뿐이어도 갈래마다 다르게 보인다", () => withPage(
       const { x, y } = await target.boundingBox();
       looks.push([name, await shootClip(page, { x: Math.round(x), y: Math.round(y), width: kind === "선" ? 180 : 90, height: 60 })]);
     }
-    looks.forEach(([name, look], index) => looks.slice(0, index).forEach(([other, before]) => { if (countChanged(look, before, isApart) < 12) same.push(`${kind} ${other}/${name}`); }));
+    looks.forEach(([name, look], index) => looks.slice(0, index).forEach(([other, before]) => { if (countChanged(look, before, isApart) < least(kind, name)) same.push(`${kind} ${other}/${name}`); }));
   }
   expect(same).toEqual([]);
 }, { query: "?kinds", ...STILL }), 60000);
@@ -172,6 +174,32 @@ it("오른쪽에서 왼쪽으로 쓰는 화면에서 달의 띠는 시작한 달
   expect(box.x).toBeLessThan(cell.x);
   expect(box.x + box.width).toBeCloseTo(cell.x + cell.width / 2, 0);
 }, { query: "?more&dir=rtl", ...STILL }));
+
+it.each(["", "&dark"])("잉크로 찬 줄과 버튼 안의 배지와 점, 겹친 카드가 묻히지 않는다 %s", (dark) => withPage(async (page) => {
+  await page.addStyleTag({ content: "* { transition: none !important }" });
+  const readPair = (target) => target.evaluate((node) => { const style = getComputedStyle(node); return [style.color, style.backgroundColor].map((color) => color.match(/[\d.]+/g).slice(0, 3).map(Number)); });
+  const lost = [];
+  for (const target of await page.locator("[data-inside]").all()) {
+    const name = await target.getAttribute("data-inside");
+    const badge = target.locator('[data-ui="badge"]').first();
+    if (contrast(...(await readPair(badge))) < 4.5) lost.push(`${name} 배지`);
+    const { x, y, width, height } = await target.locator('[data-ui="status-dot-mark"]').first().boundingBox();
+    const shot = await shootClip(page, { x: Math.floor(x) - 4, y: Math.floor(y), width: Math.ceil(width) + 4, height: Math.ceil(height) });
+    const pixels = Array.from({ length: shot.width * shot.height }, (_, index) => pixel(shot, index));
+    if (pixels.filter((color) => contrast(color, pixels[0]) >= 3).length < 12) lost.push(`${name} 점`);
+  }
+  expect(lost).toEqual([]);
+
+  const inner = inCase(page, "겹친 카드", '[data-ui="card"] [data-ui="card"]');
+  const clip = await inner.boundingBox();
+  const before = await shootClip(page, clip);
+  await inner.hover();
+  expect(countChanged(before, await shootClip(page, clip), isApart)).toBeGreaterThan(300);
+  expect(contrast(...(await readPair(inner)))).toBeGreaterThan(4.5);
+
+  const dot = page.locator(':checked ~ [data-ui="radio"] [data-ui="radio-dot"]').first();
+  expect((await dot.boundingBox()).width).toBeCloseTo(10, 0);
+}, { query: `?inside${dark}`, ...STILL }), 60000);
 
 // Playwright의 WebKit은 forced-colors를 흉내 내지 못한다.
 it.skipIf(engine === "webkit")("고대비에서는 글자를 투명하게 두지 않는다", () => withPage(async (page) => {

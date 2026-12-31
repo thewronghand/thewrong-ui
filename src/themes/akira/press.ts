@@ -1,3 +1,6 @@
+import { GROUND_INSIDE } from "@/themes/ground";
+
+import { FACES, turned } from "./ink";
 import { FAINT, flat, glow, GROUND, image, INK, layers, ON, OUT, passing, ROW, shine, SHINE_EASE, solid, stripes, t, TAIL, ui, type Layer } from "./parts";
 
 /** 누르는 것. 누른 자리에서 꼬리빛이 양쪽으로 갈라져 나가고, 올리면 바닥에 얕은 꼬리빛이 커서를 따라온다. */
@@ -20,6 +23,12 @@ export const ROWS = ui("menu-item", "select-option", "suggestion-option", "comma
 export const PICKED = ":is([data-active], [data-current], [data-selected])";
 /** 커서나 키보드로 짚는 줄. 셀렉트와 자동완성은 컴포넌트가 `active`로 알린다. */
 const TOUCHED = `${ui("menu-item", "side-nav-item", "tree-view-item", "search-box-option")}${ON}:is(:hover, :focus-visible)`;
+
+/** 잉크로 찬 줄과 버튼. 글자는 스스로 바탕색으로 바꾸고, 안에 놓은 배지와 점은 두 색을 바꿔 받아 묻히지 않는다. */
+const INKED = `:is(${[
+  `${ROWS}${ON}${PICKED}`, TOUCHED, `${FULL}${ON}`, `${DANGER}${ON}`, `${CHIP}[data-selected]${ON}`, `${ui("chip")}[data-color="primary"]:not([data-selectable], [data-disabled])`,
+  `:is(${CLEAR}, ${BUTTONS}[data-appearance="link"])${ON}:is(:hover, :active)`, `${ui("tabs-tab")}[data-selected]${ON}`, `:checked:enabled ~ ${ui("segmented-control-option")}`,
+].join(", ")})`;
 
 const N = "var(--akira-n)";
 const PLACE = `(var(--press-x, 50%) - ${TAIL} / 2)`;
@@ -72,7 +81,9 @@ ${CLEAR}${ON}:theme { border-color: transparent; background: none; color: ${INK}
 ${UNDERLINED}${ON}:theme { text-decoration: underline 2px; text-underline-offset: 5px; }
 ${UNDERLINED}[data-variant="secondary"]${ON}:theme { text-decoration-thickness: 1px; }
 ${UNDERLINED}[data-variant="tertiary"]${ON}:theme { text-decoration-style: dotted; }
-${UNDERLINED}[data-variant="danger"]${ON}:theme { text-decoration-style: wavy; text-decoration-thickness: 1.5px; }
+/* Safari는 물결 밑줄을 곧은 줄처럼 그려 빗금을 배경으로 긋는다. */
+${UNDERLINED}[data-variant="danger"]${ON}:not(:hover, :active):theme { text-decoration: none; background: ${stripes(2, INK, "transparent")} 0 calc(50% + .85em) / 100% 4px no-repeat content-box; }
+${UNDERLINED}[data-appearance="link"][data-variant="danger"]${ON}:not(:hover, :active):theme { padding-bottom: 3px; background-position: 0 100%; background-origin: border-box; background-clip: border-box; box-decoration-break: clone; }
 ${ICON}[data-variant="primary"]${ON}:theme { background: ${flat(INK)} ${BELOW} / 15px 2px no-repeat; }
 ${ICON}[data-variant="tertiary"]${ON}:theme { background: repeating-linear-gradient(90deg, ${INK} 0 3px, transparent 3px 6px) ${BELOW} / 15px 3px no-repeat; }
 ${ICON}[data-variant="danger"]${ON}:theme { background: ${stripes(2, INK, "transparent")} ${BELOW} / 18px 4px no-repeat; }
@@ -101,7 +112,6 @@ ${CHIP}[data-selected]${ON}:theme { --akira-n: 1; color: ${GROUND}; }
 /* 짚은 줄은 바로 차고, 떠난 줄은 왼쪽으로 빨려 나간다. */
 ${ROWS}${ON}:theme { color: ${INK}; }
 :is(${ROWS}${ON}${PICKED}, ${TOUCHED}):theme { --akira-n: 1; color: ${GROUND}; }
-:is(${ROWS}${ON}${PICKED}, ${TOUCHED}):theme * { color: inherit; }
 
 /* 잉크로 찬 것의 초점은 바깥에 한 겹을 두르고, 이어 붙은 줄은 안쪽에 바탕색으로 두른다. */
 :is(${CHIP}:has(> button:first-child:focus-visible), ${ui("toggle-button")}[data-pressed]:focus-visible, ${ui("card")}:has(${ui("card-title")} :focus-visible)):theme { outline: 2px solid ${INK}; outline-offset: 2px; }
@@ -111,8 +121,8 @@ ${ui("card")}[data-selected]:has(${ui("card-title")} :focus-visible):theme { out
 
 /* 글자를 투명하게 두고 배경으로 그리는 것 안에서, 제 바탕이 있는 것은 제 글자색으로 그린다. */
 :is(${PRESSABLE}, ${CHIP}, ${ROWS}):theme ${ui("kbd-key", "badge", "avatar")} { -webkit-text-fill-color: currentColor; }
-:is(${PRESSABLE}, ${ROWS})${ON}:theme ${ui("kbd-key")} { background: ${GROUND}; color: ${INK}; border-color: ${INK}; }
-${ROWS}${PICKED}:theme ${ui("avatar")} { background: ${GROUND}; color: ${INK}; }
+${INKED}:theme ${GROUND_INSIDE} { ${turned("b", "a")} }
+${FACES} ${INKED}:theme ${GROUND_INSIDE} { ${turned("a", "b")} }
 :is(${PRESSABLE}, ${CLEAR}, ${DANGER}):is([data-pending], [data-loading]):theme { color: ${FAINT}; }`;
 
 export const PRESS_MOTION = `
