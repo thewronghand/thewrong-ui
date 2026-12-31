@@ -1,0 +1,12 @@
+import { gzipSync } from "node:zlib";
+process.env.QA_BROWSER = "firefox";
+const { startFixtureBrowser } = await import("./fixture-browser.mjs");
+const f = await startFixtureBrowser();
+const p = await f.browser.newPage({ viewport: { width: 1100, height: 900 }, reducedMotion: "reduce" });
+const put = async (name, options) => console.log(`IMG ${name} ${(await p.screenshot({ type: "jpeg", quality: 70, ...options })).toString("base64")}`);
+await p.goto(f.base + "tests/fixtures/akira.html"); await p.waitForSelector("[data-ready]"); await put("app");
+const nav = p.locator('[data-chosen] [data-ui="side-nav-item"]').first();
+await p.keyboard.press("Tab"); await nav.focus(); await p.waitForTimeout(300); await put("focus");
+console.log("CSS", await nav.evaluate((n) => { const s = getComputedStyle(n); return JSON.stringify({ v: n.matches(":focus-visible"), o: s.outline, oo: s.outlineOffset, n: s.getPropertyValue("--akira-n"), bi: s.backgroundImage.slice(0, 900), bc: s.backgroundClip, bs: s.backgroundSize, c: s.color, bg: s.backgroundColor }); }));
+await p.goto(f.base + "tests/fixtures/akira.html?more"); await p.waitForSelector("[data-ready]"); await put("more");
+await f.close(); process.exit(0);
