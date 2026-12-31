@@ -132,6 +132,7 @@ const Inside = () => {
       <Case name="카드 하나"><Card variant="filled" title="하나" onClick={nothing}>본문</Card></Case>
       <Case name="누르는 바깥 카드"><Card variant="filled" title="바깥" onClick={nothing}>본문<Card variant="filled">안쪽</Card></Card></Case>
       <Case name="위험한 링크"><Button appearance="link" variant="danger">가방 지우기</Button><p>아랫줄</p></Case>
+      <Case name="띄운 링크"><div className="space-y-4">{(["primary", "danger"] as const).map((variant) => <Button key={variant} appearance="link" display="block" variant={variant}>가방</Button>)}<p>아랫줄</p></div></Case>
       <Case name="라디오"><Radio.Group aria-label="라디오">{PAIR.map(({ value, label }) => <Radio.Item key={value} name="r" value={value} checked={value === "a"} onChange={nothing}>{label}</Radio.Item>)}</Radio.Group></Case>
     </main>
   );

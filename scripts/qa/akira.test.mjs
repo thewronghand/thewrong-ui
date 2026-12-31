@@ -32,7 +32,7 @@ it("색이 하나뿐이어도 갈래마다 다르게 보인다", () => withPage(
   for (const kind of ["선", "원"]) CASES[kind] = ["1", "2", "3", "4", "5", "6"];
   Object.assign(CASES, { 링크: ["primary", "secondary", "danger"], 글: ["default", "success", "warning", "error"], 제목: ["default", "success", "warning", "error"], 지표: ["success", "error"], "아이콘 버튼": ["primary", "secondary", "tertiary", "danger"] });
   for (const appearance of ["filled", "outlined", "transparent"]) CASES[`버튼 ${appearance}`] = ["primary", "secondary", "tertiary", "danger"];
-  // 위험한 글 버튼은 밑줄의 자리와 굵기까지 달라야 한다. 엔진마다 다르게 그리는 물결 밑줄로는 모자란다.
+  // 위험한 글 버튼은 밑줄의 모양이 뚜렷이 달라야 한다. 엔진마다 다르게 그리는 물결 밑줄로는 모자란다.
   const least = (kind, name) => (name === "danger" && ["링크", "버튼 transparent"].includes(kind) ? 70 : 12);
   const same = [];
   for (const [kind, names] of Object.entries(CASES)) {
@@ -207,7 +207,7 @@ it.each(["", "&dark"])("잉크로 찬 줄과 버튼 안의 배지와 점, 겹친
   expect((await dot.boundingBox()).width).toBeCloseTo(10, 0);
 }, { query: `?inside${dark}`, ...STILL }), 60000);
 
-it("위험한 링크를 가리켜도 크기와 아랫줄의 자리가 그대로다", () => withPage(async (page) => {
+it("위험한 링크가 다른 링크와 높이가 같고, 가리켜도 크기와 아랫줄의 자리가 그대로다", () => withPage(async (page) => {
   const link = inCase(page, "위험한 링크", '[data-ui="button"]');
   const read = async () => [(await link.boundingBox()).height, (await inCase(page, "위험한 링크", "p").boundingBox()).y];
   await link.scrollIntoViewIfNeeded();
@@ -222,6 +222,12 @@ it("위험한 링크를 가리켜도 크기와 아랫줄의 자리가 그대로�
     expect(await link.evaluate((node) => node.matches(":hover"))).toBe(true);
   }
   expect(before[1] - y).toBeGreaterThan(10);
+
+  // 앱이 준 간격을 지우지 않는다.
+  const spaced = page.locator('[data-case="띄운 링크"] .space-y-4 > *');
+  const [primary, danger, after] = await Promise.all([0, 1, 2].map((index) => spaced.nth(index).boundingBox()));
+  expect(danger.height).toBe(primary.height);
+  expect(after.y - danger.y - danger.height).toBeCloseTo(16, 0);
 }, { query: "?inside", ...STILL }));
 
 // Playwright의 WebKit은 forced-colors를 흉내 내지 못한다.
