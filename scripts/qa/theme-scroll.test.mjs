@@ -12,7 +12,7 @@ afterAll(() => fixture?.close());
 
 const ROWS = (count) => "<p style='height: 40px; margin: 0'>줄</p>".repeat(count);
 /** 두 테마의 막대는 모양만 다르고 스크롤한 자리를 재는 방식이 같다. */
-describe.each(["dither", "riso", "synth"])("%s", (theme) => {
+describe.each(["dither", "riso", "synth", "resol"])("%s", (theme) => {
   /** 테마를 입힌 화면에 세로로 넘치는 상자 하나를 더한다. `rows`를 적으면 줄을 상자에 바로 넣는다. */
   async function withBox(run, { rows, query = "", ...options } = {}) {
     const page = await fixture.browser.newPage({ viewport: { width: 1200, height: 1100 }, ...options });

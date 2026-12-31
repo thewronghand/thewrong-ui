@@ -4,7 +4,7 @@ category: 유틸
 summary: 기준 색 몇 개로 테마 CSS를 만들고 컴포넌트 모양, variant, 아이콘까지 바꾸기
 ---
 
-완성된 테마를 그대로 쓰려면 CSS만 불러온다. `carrot`, `harbor`, `ink`, `terminal`, `rpg`, `paper`, `jelly`, `dither`, `riso`, `gum`, `synth`가 있다.
+완성된 테마를 그대로 쓰려면 CSS만 불러온다. `carrot`, `harbor`, `ink`, `terminal`, `rpg`, `paper`, `jelly`, `dither`, `riso`, `gum`, `synth`, `resol`이 있다.
 
 ```ts
 import "@thewrong/ui/styles.css";
@@ -69,6 +69,13 @@ import "@thewrong/ui/themes/gum.css";
 ```ts
 import "@thewrong/ui/themes/synth-fonts.css"; // npm i pretendard
 import "@thewrong/ui/themes/synth.css";
+```
+
+`resol`은 해상도가 테마다. 가만히 있을 때는 각진 무채색이고, 열리거나 차오르거나 눌린 순간에만 굵은 점이 되었다가 잘게 쪼개지며 또렷해진다. 굵을 때만 다크는 빨강, 초록, 파랑, 라이트는 청록, 자홍, 노랑이 보인다. 커서를 올리거나 키보드로 초점을 옮기면 네 귀퉁이에 손잡이가 달린 틀이 그 요소로 날아간다. 글꼴은 Pretendard다. 생략하면 기기의 고딕 글꼴로 보인다.
+
+```ts
+import "@thewrong/ui/themes/resol-fonts.css"; // npm i pretendard
+import "@thewrong/ui/themes/resol.css";
 ```
 
 `carrot`의 주황 위 흰 글자는 대비가 2.9:1로 WCAG AA 기준(4.5:1)보다 낮다. 기기에서 높은 대비를 고르면 5:1을 넘는 짙은 주황으로 바뀐다. 항상 기준을 지켜야 하면 `extends: carrot`으로 이어받아 `accent`를 `#c24100`으로 적는다.
@@ -394,6 +401,18 @@ defineTheme({
 ### `synth`에 남는 색
 
 `synth`를 이어받아 `accent`를 바꾸면 고른 글자와 옅은 강조 면, 채운 배지처럼 `--color-primary`로 칠하는 면이 따라 바뀐다. 노을과 해의 그림은 그대로다. 주 버튼, 체크와 스위치, 고른 날짜, 막대, 스피너, 계열이 하나인 막대 차트, 보낸 말풍선, 창 둘레의 네온이 여기에 든다.
+
+### `resol`의 틀
+
+나는 틀은 `body::after`, 모달의 틀은 `html::after`에 그린다. 앱이 이 자리를 쓰면 틀이 보이지 않는다. 테마를 `<html>`이나 `<body>`에 걸었을 때만 있고, `ThemeScope`로 화면의 일부만 감싸거나 브라우저가 CSS 앵커를 모르면 요소가 제 테두리를 두르고 초점은 라이브러리의 링이 알린다. 터치 화면에서는 입력칸에 초점이 갔을 때만 나온다.
+
+### `resol`의 스크롤 막대
+
+`.ui-scrollbar`를 붙인 곳은 막대가 지나온 길에 점이 남았다가 막대 쪽으로 사라진다. 바로 안쪽 자식이 40개를 넘으면 움직이지 않는다. 그 밖에 막대가 그대로 있는 곳과 앱의 CSS가 이기는 조건은 위의 `dither`와 같다.
+
+### `resol`에 남는 색
+
+`resol`을 이어받아 `accent`를 바꾸면 고른 글자와 옅은 강조 면처럼 `--color-primary`로 칠하는 면이 따라 바뀐다. 주 버튼, 체크와 스위치, 고른 날짜, 막대, 틀, 굵은 점의 색은 그대로다.
 
 ### 튀는 방울
 
