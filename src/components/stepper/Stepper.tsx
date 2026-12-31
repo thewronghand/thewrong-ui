@@ -114,6 +114,38 @@ const motionVariants = {
   exit: (custom: MotionCustom) => resolveStepperMotion("exit", custom),
 };
 
+interface StatusLook {
+  marker: string;
+  label: string;
+  /** 색만으로 알 수 없어 글자로도 알리는 상태. */
+  note?: { message: "skipped" | "willBeSkipped"; className: string };
+  /** 아직 오지 않아 세로형 콘텐츠를 숨기는지. */
+  isAhead?: boolean;
+}
+
+const STATUS_LOOK: Record<StepperStepStatus, StatusLook> = {
+  current: { marker: "border-primary-indicator bg-primary text-fg-on-primary", label: "text-fg-default" },
+  completed: { marker: "border-primary-indicator bg-primary-subtle text-primary-fg", label: "text-fg-muted" },
+  pending: { marker: "border-border-subtle bg-bg-surface text-fg-subtle", label: "text-fg-subtle", isAhead: true },
+  skipped: {
+    marker: "border-dashed border-fg-default bg-bg-surface text-fg-default line-through",
+    label: "text-fg-default line-through",
+    note: { message: "skipped", className: "text-fg-default" },
+  },
+  "skipped-pending": {
+    marker: "border-dashed border-fg-default bg-bg-surface text-fg-default",
+    label: "text-fg-subtle",
+    note: { message: "willBeSkipped", className: "text-fg-subtle" },
+    isAhead: true,
+  },
+};
+
+function getStatus(step: StepperStep, index: number, currentStep: number): StepperStepStatus {
+  if (index === currentStep) return "current";
+  if (index < currentStep) return step.skipped ? "skipped" : "completed";
+  return step.skipped ? "skipped-pending" : "pending";
+}
+
 /** 단계 표시는 상태와 검증을 소유하지 않는다. 유효한 단계와 이동 검증은 호출부에서 관리하고,
  * 여러 단계를 건너뛰려면 훅과 표시 양쪽에 allowNonLinear를 지정한다. */
 export function Stepper({
@@ -141,16 +173,8 @@ export function Stepper({
       aria-labelledby={ariaLabelledBy}
     >
       {steps.map((step, index) => {
-        const status: StepperStepStatus =
-          index < currentStep
-            ? step.skipped
-              ? "skipped"
-              : "completed"
-            : index === currentStep
-              ? "current"
-              : step.skipped
-                ? "skipped-pending"
-                : "pending";
+        const status = getStatus(step, index, currentStep);
+        const { marker: markerClass, note, isAhead } = STATUS_LOOK[status];
         const canSelect = allowNonLinear && Boolean(onStepChange);
         const content =
           orientation === "vertical"
@@ -162,16 +186,7 @@ export function Stepper({
             className={cn(
               "flex h-7 w-7 shrink-0 items-center justify-center rounded-chip border text-xs font-semibold transition-colors",
               "group-focus-visible/step:relative group-focus-visible/step:z-10 group-focus-visible/step:ring-2 group-focus-visible/step:ring-focus-primary group-focus-visible/step:ring-offset-2 group-focus-visible/step:ring-offset-bg-surface",
-              status === "current" &&
-                "border-primary-indicator bg-primary text-fg-on-primary",
-              status === "completed" &&
-                "border-primary-indicator bg-primary-subtle text-primary-fg",
-              status === "pending" &&
-                "border-border-subtle bg-bg-surface text-fg-subtle",
-              status === "skipped" &&
-                "border-dashed border-fg-default bg-bg-surface text-fg-default line-through",
-              status === "skipped-pending" &&
-                "border-dashed border-fg-default bg-bg-surface text-fg-default",
+              markerClass,
             )}
             aria-hidden="true"
           >
@@ -202,7 +217,7 @@ export function Stepper({
                     : "col-span-2 grid grid-cols-[1.75rem_minmax(0,1fr)] items-center gap-x-3",
                 )}
                 onClick={() => onStepChange?.(index)}
-                aria-label={`${messages.stepName(index + 1, step.label)}${status === "skipped" ? ` (${messages.skipped})` : status === "skipped-pending" ? ` (${messages.willBeSkipped})` : ""}`}
+                aria-label={`${messages.stepName(index + 1, step.label)}${note ? ` (${messages[note.message]})` : ""}`}
               >
                 {marker}
                 <StepText
@@ -233,7 +248,7 @@ export function Stepper({
                 <AnimatedHeight
                   durationMs={stepContentTransition === "height" ? 220 : 0}
                 >
-                  <div hidden={status === "pending" || status === "skipped-pending"} className="px-3 pt-3">
+                  <div hidden={isAhead} className="px-3 pt-3">
                     {content}
                   </div>
                 </AnimatedHeight>
@@ -268,6 +283,7 @@ function StepText({
   status: StepperStepStatus;
 }) {
   const messages = useMessages();
+  const { label, note } = STATUS_LOOK[status];
   return (
     <span className={cn("min-w-0", orientation === "horizontal" && "px-1")}>
       <span
@@ -277,20 +293,12 @@ function StepText({
           // 읽힌다(사용자 지적) — control 스케일(14px)을 쓴다.
           "block truncate font-medium",
           orientation === "horizontal" ? "text-xs" : "text-sm",
-          status === "current" && "text-fg-default",
-          status === "completed" && "text-fg-muted",
-          (status === "pending" || status === "skipped-pending") && "text-fg-subtle",
-          status === "skipped" && "text-fg-default line-through",
+          label,
         )}
       >
         {step.label}
       </span>
-      {status === "skipped" && (
-        <span className="block text-xs text-fg-default">{messages.skipped}</span>
-      )}
-      {status === "skipped-pending" && (
-        <span className="block text-xs text-fg-subtle">{messages.willBeSkipped}</span>
-      )}
+      {note && <span className={cn("block text-xs", note.className)}>{messages[note.message]}</span>}
       {step.description && (
         <span className="mt-0.5 hidden text-xs text-fg-muted sm:block">
           {step.description}

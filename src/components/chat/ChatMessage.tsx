@@ -24,6 +24,13 @@ export interface ChatMessageProps extends ComponentPropsWithoutRef<"li"> {
   isPlain?: boolean;
 }
 
+/** 말풍선의 모양. 보낸 메시지에는 말풍선 없는 모양이 없다. */
+const LOOKS = {
+  sent: { column: "max-w-[80%] items-end", bubble: "rounded-2xl px-3.5 py-2 rounded-br-control-mini bg-primary text-fg-on-primary" },
+  received: { column: "max-w-[80%] items-start", bubble: "rounded-2xl px-3.5 py-2 rounded-bl-control-mini bg-bg-subtle text-fg-default" },
+  plain: { column: "flex-1 items-stretch", bubble: "text-fg-default" },
+};
+
 /** 대화의 메시지 하나. `ChatMessageList` 안에 넣는다. */
 export const ChatMessage = forwardRef<HTMLLIElement, ChatMessageProps>(
   (
@@ -39,6 +46,8 @@ export const ChatMessage = forwardRef<HTMLLIElement, ChatMessageProps>(
       );
     }
     const isSent = side === "sent";
+    const receivedLook = isPlain ? "plain" : "received";
+    const look = isSent ? "sent" : receivedLook;
     return (
       <li
         {...slot("chat-message", { side, new: false })}
@@ -47,16 +56,11 @@ export const ChatMessage = forwardRef<HTMLLIElement, ChatMessageProps>(
         className={cn("flex min-w-0 gap-2.5 first:mt-0", isContinued ? "mt-1" : "mt-4", isSent && "flex-row-reverse", className)}
       >
         {avatar && !isSent && <div className="w-8 shrink-0">{!isContinued && avatar}</div>}
-        <div className={cn("flex min-w-0 flex-col gap-1", isSent ? "max-w-[80%] items-end" : isPlain ? "flex-1 items-stretch" : "max-w-[80%] items-start")}>
+        <div className={cn("flex min-w-0 flex-col gap-1", LOOKS[look].column)}>
           {author && <span className={cn("text-xs font-medium text-fg-muted", (isSent || isContinued) && "sr-only")}>{author}</span>}
           <div
-            {...slot("chat-bubble", { side, plain: isPlain && !isSent })}
-            className={cn(
-              "min-w-0 text-sm leading-relaxed wrap-break-word whitespace-pre-wrap",
-              isPlain && !isSent
-                ? "text-fg-default"
-                : cn("rounded-2xl px-3.5 py-2", isSent ? "rounded-br-control-mini bg-primary text-fg-on-primary" : "rounded-bl-control-mini bg-bg-subtle text-fg-default"),
-            )}
+            {...slot("chat-bubble", { side, plain: look === "plain" })}
+            className={cn("min-w-0 text-sm leading-relaxed wrap-break-word whitespace-pre-wrap", LOOKS[look].bubble)}
           >
             {children}
           </div>

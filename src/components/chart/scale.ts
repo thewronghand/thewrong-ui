@@ -30,6 +30,12 @@ export function niceScale(values: readonly number[], targetCount: number): Scale
   return { min: ticks[0]!, max: ticks[ticks.length - 1]!, ticks };
 }
 
+/** 세로로 늘어놓은 눈금 사이의 거리(px). */
+export const TICK_GAP = 44;
+
+/** 축의 길이에 맞춘 눈금 수. `gap`은 눈금 사이에 두려는 거리(px)다. 아직 재지 않았으면 4개로 그린다. */
+export const countTicks = (length: number, gap: number) => (length <= 0 ? 4 : Math.min(6, Math.max(2, Math.floor(length / gap))));
+
 /** 값이 아주 많아도 인자 개수 제한에 걸리지 않게 직접 훑는다. */
 export function minMax(values: readonly number[]): [min: number, max: number] {
   if (values.length === 0) return [0, 0];

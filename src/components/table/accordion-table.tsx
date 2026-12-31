@@ -1,34 +1,16 @@
-import {
-  DndContext,
-  closestCenter,
-} from "@dnd-kit/core";
-import {
-  SortableContext,
-  horizontalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import { ChevronRight } from "@/components/_shared/icons";
-import {
-  Fragment,
-  forwardRef,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactNode,
-} from "react";
+import { DndContext, closestCenter } from "@dnd-kit/core";
+import { forwardRef, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 
-import { inertProps } from "@/components/_shared/inert";
 import { slot } from "@/components/_shared/slot";
-import { Checkbox } from "@/components/checkbox";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { cn } from "@/lib/utils";
 import { useMessages } from "@/locale/context";
 
-import { ColumnResizeHandle } from "./components/ColumnResizeHandle";
+import { buildAccordionLanes } from "./accordion-lanes";
+import { AccordionBody } from "./components/AccordionBody";
+import { AccordionHead } from "./components/AccordionHead";
 import { FetchingOverlay } from "./components/FetchingOverlay";
 import { PaginationFooter } from "./components/PaginationFooter";
-import { SortableHeaderCell } from "./components/SortableHeaderCell";
 import { TableStatus } from "./components/TableStatus";
 import { useColumnResize } from "./hooks/useColumnResize";
 import { useDisplaySort } from "./hooks/useDisplaySort";
@@ -38,27 +20,7 @@ import { useRowSelection } from "./hooks/useRowSelection";
 import { useShownColumns } from "./hooks/useShownColumns";
 import { useStickyColumns } from "./hooks/useStickyColumns";
 import type { PaginatedTableProps, TableColumn } from "./types";
-import {
-  getCellContent,
-  getCellStyle,
-  getColumnAlignClasses,
-  getContainerStyle,
-  getHoverableRowClasses,
-  getSelectedRowClasses,
-  getStickyCellClasses,
-  getStickyHeaderCellClasses,
-  getStripedRowClasses,
-  getTableBaseClasses,
-  getTableCellClasses,
-  getTableHeaderCellClasses,
-  getTableHeaderClasses,
-  getTableSizeClasses,
-  getTableVariantClasses,
-} from "./utils";
-
-const TOGGLE_COL_WIDTH = 36;
-/** 체크박스와 화살표의 칸은 폭이 고정이라, 좌우 여백이 `size`를 따르면 큰 표에서 내용이 넘친다. */
-const CONTROL_CELL = "border-r-0 px-3";
+import { getContainerStyle, getTableBaseClasses, getTableSizeClasses, getTableVariantClasses } from "./utils";
 
 export type ExpandedRowId = string | number;
 
@@ -100,6 +62,21 @@ export interface AccordionTableProps<T>
    * 행 펼침 설정. 미지정 시 PaginatedTable과 동일하게 동작 (토글 컬럼/펼침 행 없음).
    */
   expandable?: AccordionExpandable<T>;
+}
+
+/** 스크롤 영역의 안쪽 폭(px)을 따라간다. */
+function useClientWidth(ref: RefObject<HTMLElement | null>, enabled: boolean): number {
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!enabled || !element) return;
+    const measure = () => setWidth(element.clientWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [ref, enabled]);
+  return width;
 }
 
 // PaginatedTable과 동일한 forwardRef + 제네릭 우회 패턴.
@@ -163,10 +140,7 @@ export const AccordionTable = forwardRef<
     ...restProps
   } = props;
 
-  const expandableEnabled = Boolean(expandable);
-  const stickyDetail = expandable?.stickyDetail ?? true;
-
-  const { displayData, canSort, sortState, renderSortHeader } = useDisplaySort({
+  const { displayData, ...sorting } = useDisplaySort({
     data,
     columns,
     enableSorting,
@@ -182,9 +156,6 @@ export const AccordionTable = forwardRef<
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const theadRef = useRef<HTMLTableSectionElement>(null);
   const tbodyRef = useRef<HTMLTableSectionElement>(null);
-  const [scrollContainerWidth, setScrollContainerWidth] = useState(0);
-
-  const columnStateEnabled = Boolean(columnState);
 
   // 시스템 컬럼 자리에는 다른 컬럼이 끼어들지 못한다.
   const { sensors: dragSensors, onDragEnd: handleHeaderDragEnd } = useHeaderReorder(
@@ -222,10 +193,6 @@ export const AccordionTable = forwardRef<
       : { storageKey }),
   });
 
-  const baseClasses = getTableBaseClasses();
-  const variantClasses = getTableVariantClasses(variant);
-  const sizeClasses = getTableSizeClasses(size);
-
   const containerStyle = getContainerStyle(height, maxHeight);
 
   // 펼친 행은 측정에서 제외해 평균 행 높이가 흔들리지 않게 한다.
@@ -243,23 +210,9 @@ export const AccordionTable = forwardRef<
     deps: [displayData, visibleColumns],
   });
 
-  // sticky 디테일 패널은 컨테이너 클라이언트 폭 기준으로 그려야 가로스크롤 시 viewport에 고정된다.
-  useLayoutEffect(() => {
-    if (!stickyDetail || !expandableEnabled) return;
-    const container = scrollContainerRef.current;
-    if (!container) return;
-
-    const measure = () => {
-      setScrollContainerWidth((prev) =>
-        prev === container.clientWidth ? prev : container.clientWidth,
-      );
-    };
-    measure();
-
-    const ro = new ResizeObserver(measure);
-    ro.observe(container);
-    return () => ro.disconnect();
-  }, [stickyDetail, expandableEnabled]);
+  // 펼친 내용은 스크롤 영역의 폭으로 그려야 가로로 스크롤해도 제자리에 있다.
+  const isDetailSticky = Boolean(expandable) && (expandable?.stickyDetail ?? true);
+  const scrollAreaWidth = useClientWidth(scrollContainerRef, isDetailSticky);
 
   const stickyStyle = useStickyColumns({
     keys: visibleColumns.filter((column) => column.sticky).map((column) => column.key),
@@ -277,39 +230,19 @@ export const AccordionTable = forwardRef<
     rowCompare,
   });
 
-  const getRowClasses = (row: unknown, index: number) => {
-    const classes: string[] = [getStripedRowClasses(index)];
-    if (isRowSelected(row)) classes.push(getSelectedRowClasses());
-    if (onRowClick || expandableEnabled) classes.push(getHoverableRowClasses());
-    return cn(classes);
-  };
+  const lanes = buildAccordionLanes({
+    columns: visibleColumns,
+    hasSelection: enableRowSelection && enableSelectAll,
+    hasToggle: Boolean(expandable),
+    hasEndLine: enableRowSelection,
+    getWidth: getColumnWidth,
+    getSticky: stickyStyle,
+  });
 
   const showFooter =
     Boolean(onPageSizeChange) ||
     totalElements !== undefined ||
     (typeof totalPages === "number" && totalPages > 0);
-
-  const handleRowToggle = (row: unknown) => {
-    if (!expandable) return;
-    expandable.onToggle(expandable.getRowId(row));
-  };
-
-  const handleRowKeyDown = (
-    e: KeyboardEvent<HTMLTableRowElement>,
-    row: unknown,
-  ) => {
-    if (!expandableEnabled) return;
-    if (e.key === " " || e.key === "Enter") {
-      e.preventDefault();
-      handleRowToggle(row);
-    }
-  };
-
-  const expandedColSpan =
-    (enableRowSelection && enableSelectAll ? 1 : 0) +
-    (expandableEnabled ? 1 : 0) +
-    visibleColumns.length +
-    1; // 우측 더미 col
 
   if (loading) {
     return (
@@ -360,353 +293,39 @@ export const AccordionTable = forwardRef<
                 <table
                   {...slot("table", { variant, size })}
                   ref={tableRef}
-                  className={cn(baseClasses, variantClasses, sizeClasses)}
+                  className={cn(getTableBaseClasses(), getTableVariantClasses(variant), getTableSizeClasses(size))}
                   style={{ tableLayout: "fixed", minWidth: "100%", width: "100%" }}
                 >
                   <colgroup>
-                    {enableRowSelection && enableSelectAll && (
-                      <col style={{ width: "48px" }} />
-                    )}
-                    {expandableEnabled && (
-                      <col style={{ width: `${TOGGLE_COL_WIDTH}px` }} />
-                    )}
-                    {visibleColumns.map((column) => (
+                    {lanes.map((lane) => (
                       <col
-                        key={column.key}
-                        data-col-key={column.key}
-                        style={{
-                          width: getColumnWidth(column.key, column.width),
-                        }}
+                        key={lane.key}
+                        // 너비를 끄는 동안 이 키로 찾아 폭을 바꾼다.
+                        data-col-key={lane.kind === "data" ? lane.column.key : undefined}
+                        style={{ width: lane.width }}
                       />
                     ))}
-                    <col style={{ width: "100%" }} />
                   </colgroup>
-                  <thead
-                    {...slot("table-header")}
-                    ref={theadRef}
-                    className={getTableHeaderClasses()}
-                    style={{
-                      position: stickyHeader ? "sticky" : "relative",
-                      top: stickyHeader ? 0 : undefined,
-                      zIndex: stickyHeader ? 20 : undefined,
-                    }}
-                  >
-                    <tr>
-                      {enableRowSelection && enableSelectAll && (
-                        <th
-                          {...slot("table-header-cell")}
-                          className={cn(
-                            getTableHeaderCellClasses(),
-                            getColumnAlignClasses("center"),
-                            "border-r-0 w-12",
-                          )}
-                        >
-                          <Checkbox.Circle
-                            id="accordion-table-select-all"
-                            size={20}
-                            checked={isAllSelected}
-                            onCheckedChange={toggleAll}
-                          />
-                        </th>
-                      )}
-                      {expandableEnabled && (
-                        <th
-                          {...slot("table-header-cell")}
-                          aria-hidden="true"
-                          className={cn(getTableHeaderCellClasses(), "border-r-0")}
-                          style={{ width: `${TOGGLE_COL_WIDTH}px` }}
-                        />
-                      )}
-                      <SortableContext
-                        items={visibleColumns.map((c) => c.key)}
-                        strategy={horizontalListSortingStrategy}
-                      >
-                        {visibleColumns.map((column) => {
-                          const dragDisabled =
-                            !columnStateEnabled || column.excludeFromPreset === true;
-                          return (
-                            <SortableHeaderCell
-                              key={column.key}
-                              id={column.key}
-                              disabled={dragDisabled}
-                              as="th"
-                              aria-sort={sortState(column)}
-                              hasSortButton={canSort(column)}
-                              stickyKey={column.sticky ? column.key : undefined}
-                              className={cn(
-                                getTableHeaderCellClasses(),
-                                getColumnAlignClasses("center"),
-                                "relative",
-                                column.sticky && getStickyHeaderCellClasses(),
-                                column.hideOnMobile && "hidden md:table-cell",
-                              )}
-                              style={{
-                                ...stickyStyle(column.key),
-                                width: getColumnWidth(column.key, column.width),
-                                minWidth: column.minWidth || 50,
-                              }}
-                            >
-                              <div className="flex items-center justify-center w-full pr-1 select-none">
-                                {renderSortHeader(column)}
-                              </div>
-                              {/* 시스템 컬럼은 위치 고정 + 프리셋 셀렉터 비노출 — 리사이즈도 막아 일관성 유지. */}
-                              {column.excludeFromPreset !== true && (
-                                <ColumnResizeHandle
-                                  className="w-4 hover:bg-primary-indicator/30 active:bg-primary-indicator/50"
-                                  onResizeStart={(event) => handleResizeMouseDown(column.key, event)}
-                                />
-                              )}
-                            </SortableHeaderCell>
-                          );
-                        })}
-                      </SortableContext>
-                      <th
-                        {...slot("table-header-cell")}
-                        aria-hidden="true"
-                        className="bg-bg-table-header border-b border-l border-border-table-header"
-                      />
-                    </tr>
-                  </thead>
-                  <tbody ref={tbodyRef}>
-                    {displayData.map((row, index) => {
-                      const isSelected = isRowSelected(row);
-                      const rowId = expandable
-                        ? expandable.getRowId(row)
-                        : undefined;
-                      const isExpanded = expandable
-                        ? expandable.expandedIds.has(rowId as ExpandedRowId)
-                        : false;
-
-                      return (
-                        <Fragment key={index}>
-                          <tr
-                            {...slot("table-row", { selected: isSelected, interactive: Boolean(onRowClick) || expandableEnabled, empty: false })}
-                            className={getRowClasses(row, index)}
-                            onClick={(e) => {
-                              // 셀 안의 인터랙티브 자식(button/a/input/select/textarea/label) 클릭은
-                              // 자기 핸들러만 발화하고 행 토글은 유발하지 않게 가드. 컬럼별 stopPropagation
-                              // 누락에 대비한 컴포넌트 레벨 안전망.
-                              // 단, currentTarget(tr 자기 자신)에 `role="button"`이 있어 그 자체가
-                              // 인터랙티브로 잡히는 경우는 제외. 자식 안에서만 검사.
-                              const target = e.target as HTMLElement;
-                              if (target !== e.currentTarget) {
-                                const interactive = target.closest(
-                                  "button, a, input, select, textarea, label",
-                                );
-                                if (interactive && e.currentTarget.contains(interactive)) {
-                                  return;
-                                }
-                              }
-                              onRowClick?.(row, index);
-                              if (expandableEnabled) handleRowToggle(row);
-                            }}
-                            onKeyDown={(e) => handleRowKeyDown(e, row)}
-                            tabIndex={expandableEnabled ? 0 : undefined}
-                            role={expandableEnabled ? "button" : undefined}
-                            aria-expanded={
-                              expandableEnabled ? isExpanded : undefined
-                            }
-                            style={
-                              rowHeight ? { height: `${rowHeight}px` } : undefined
-                            }
-                          >
-                            {enableRowSelection && enableSelectAll && (
-                              <td
-                                {...slot("table-cell")}
-                                className={cn(
-                                  getTableCellClasses(),
-                                  getColumnAlignClasses("center"),
-                                  CONTROL_CELL,
-                                  "w-12",
-                                )}
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                <Checkbox.Circle
-                                  size={20}
-                                  checked={isSelected}
-                                  onCheckedChange={(checked) =>
-                                    onRowSelect?.(row, checked)
-                                  }
-                                />
-                              </td>
-                            )}
-                            {expandableEnabled && (
-                              <td
-                                {...slot("table-cell")}
-                                className={cn(
-                                  getTableCellClasses(),
-                                  getColumnAlignClasses("center"),
-                                  CONTROL_CELL,
-                                )}
-                                style={{ width: `${TOGGLE_COL_WIDTH}px` }}
-                              >
-                                <ChevronRight
-                                  aria-hidden="true"
-                                  className={cn(
-                                    "mx-auto h-4 w-4 text-fg-muted hover:text-fg-default transition-transform duration-control",
-                                    isExpanded && "rotate-90",
-                                  )}
-                                />
-                              </td>
-                            )}
-                            {visibleColumns.map((column, colIndex) => {
-                              const isLastColumn =
-                                colIndex === visibleColumns.length - 1 &&
-                                !enableRowSelection;
-
-                              return (
-                                <td
-                                  key={column.key}
-                                  {...slot("table-cell")}
-                                  className={cn(
-                                    getTableCellClasses(),
-                                    getColumnAlignClasses(column.align),
-                                    isLastColumn && "border-r-0",
-                                    column.sticky && getStickyCellClasses(),
-                                    column.hideOnMobile && "hidden md:table-cell",
-                                  )}
-                                  style={{
-                                    ...stickyStyle(column.key),
-                                    ...getCellStyle(column, getColumnWidth(column.key, column.width), rowHeight),
-                                  }}
-                                >
-                                  {getCellContent(column, row)}
-                                </td>
-                              );
-                            })}
-                            <td
-                              {...slot("table-cell")}
-                              aria-hidden="true"
-                              className="border-b border-l border-border-table-cell bg-transparent"
-                            />
-                          </tr>
-                          {expandableEnabled && (
-                            <tr
-                              data-expanded-row
-                              className="bg-bg-surface"
-                            >
-                              {/*
-                                펼침 패널이 가로스크롤에 따라오려면 sticky가 overflow:hidden 안에
-                                갇히면 안 된다. td 안에 width를 viewport(= scrollContainer.clientWidth)
-                                로 고정한 sticky 래퍼를 두고, 그 안에서 grid 0fr↔1fr 트릭으로 펼침을
-                                표현. Collapsible 컴포넌트는 inner overflow:hidden 때문에 sticky가
-                                먹지 않아 우회.
-                              */}
-                              <td
-                                colSpan={expandedColSpan}
-                                className="p-0 border-b border-border-table-cell text-fg-default"
-                              >
-                                <div
-                                  className={
-                                    stickyDetail ? "sticky left-0" : undefined
-                                  }
-                                  style={
-                                    stickyDetail && scrollContainerWidth > 0
-                                      ? { width: `${scrollContainerWidth}px` }
-                                      : undefined
-                                  }
-                                >
-                                  <div
-                                    className="grid transition-[grid-template-rows,opacity] duration-control ease-out"
-                                    style={{
-                                      gridTemplateRows: isExpanded ? "1fr" : "0fr",
-                                      opacity: isExpanded ? 1 : 0,
-                                    }}
-                                    aria-hidden={!isExpanded}
-                                    {...inertProps(!isExpanded)}
-                                  >
-                                    <div className="overflow-hidden">
-                                      {expandable!.renderRow(row)}
-                                    </div>
-                                  </div>
-                                </div>
-                              </td>
-                            </tr>
-                          )}
-                        </Fragment>
-                      );
-                    })}
-                    {fillEmptyRows &&
-                      Array.from({ length: emptyRowCount }).map((_, i) => {
-                        const stripeIndex = displayData.length + i;
-                        const fillerHeight =
-                          rowHeight ?? measuredRowHeight ?? undefined;
-                        return (
-                          <tr
-                            key={`empty-${i}`}
-                            {...slot("table-row", { selected: false, interactive: false, empty: true })}
-                            data-empty-row
-                            aria-hidden="true"
-                            className={getStripedRowClasses(stripeIndex)}
-                            style={
-                              fillerHeight
-                                ? { height: `${fillerHeight}px` }
-                                : undefined
-                            }
-                          >
-                            {enableRowSelection && enableSelectAll && (
-                              <td
-                                {...slot("table-cell")}
-                                className={cn(getTableCellClasses(), "border-r-0 w-12")}
-                                style={
-                                  fillerHeight
-                                    ? { height: `${fillerHeight}px` }
-                                    : undefined
-                                }
-                              />
-                            )}
-                            {expandableEnabled && (
-                              <td
-                                {...slot("table-cell")}
-                                className={cn(getTableCellClasses(), "border-r-0")}
-                                style={{
-                                  width: `${TOGGLE_COL_WIDTH}px`,
-                                  ...(fillerHeight
-                                    ? { height: `${fillerHeight}px` }
-                                    : {}),
-                                }}
-                              />
-                            )}
-                            {visibleColumns.map((column, colIndex) => {
-                              const isLastColumn =
-                                colIndex === visibleColumns.length - 1 &&
-                                !enableRowSelection;
-                              return (
-                                <td
-                                  key={column.key}
-                                  {...slot("table-cell")}
-                                  className={cn(
-                                    getTableCellClasses(),
-                                    isLastColumn && "border-r-0",
-                                    column.hideOnMobile && "hidden md:table-cell",
-                                  )}
-                                  style={{
-                                    width: getColumnWidth(
-                                      column.key,
-                                      column.width,
-                                    ),
-                                    minWidth: column.minWidth || 50,
-                                    ...(fillerHeight
-                                      ? { height: `${fillerHeight}px` }
-                                      : {}),
-                                  }}
-                                />
-                              );
-                            })}
-                            <td
-                              {...slot("table-cell")}
-                              aria-hidden="true"
-                              className="border-b border-l border-border-table-cell bg-transparent"
-                              style={
-                                fillerHeight
-                                  ? { height: `${fillerHeight}px` }
-                                  : undefined
-                              }
-                            />
-                          </tr>
-                        );
-                      })}
-                  </tbody>
+                  <AccordionHead
+                    theadRef={theadRef}
+                    stickyHeader={stickyHeader}
+                    lanes={lanes}
+                    canReorder={Boolean(columnState)}
+                    sorting={sorting}
+                    selection={{ isAllSelected, toggleAll }}
+                    startResize={handleResizeMouseDown}
+                  />
+                  <AccordionBody
+                    tbodyRef={tbodyRef}
+                    lanes={lanes}
+                    rows={displayData}
+                    rowHeight={rowHeight}
+                    filler={{ count: fillEmptyRows ? emptyRowCount : 0, height: rowHeight ?? measuredRowHeight ?? undefined }}
+                    isRowSelected={isRowSelected}
+                    onRowSelect={onRowSelect}
+                    onRowClick={onRowClick}
+                    detail={expandable && { expandable, stickyWidth: isDetailSticky ? scrollAreaWidth : undefined }}
+                  />
                 </table>
               </DndContext>
             )}

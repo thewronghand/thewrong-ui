@@ -1,14 +1,15 @@
-import { memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref, type RefObject } from "react";
+import { memo, useRef, type CSSProperties, type HTMLAttributes, type ReactNode, type Ref } from "react";
 
 import { slot } from "@/components/_shared/slot";
-import { useClickOutside } from "@/hooks/useClickOutside";
-import { Portal } from "@/lib/Portal";
 import { cn } from "@/lib/utils";
 
 import { AxisLabels, longestTexts, Sizer } from "./AxisLabels";
+import type { Cells } from "./cells";
+import { ChartTooltip } from "./ChartTooltip";
 import { Legend, Swatch } from "./Legend";
 import { toPercent, type Scale } from "./scale";
 import { colorName, markStyle, type SeriesValues } from "./series";
+import { useActiveCell } from "./use-active-cell";
 import { useSize } from "./use-plot";
 
 interface AxisFrameProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "aria-label"> {
@@ -20,6 +21,7 @@ interface AxisFrameProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"
   height?: number | string;
   /** 범례와 축을 뺀 그림의 가장 작은 높이(px). */
   minPlotHeight?: number;
+  cells: Cells;
   /** 칸 이름. */
   categories: readonly string[];
   series: readonly SeriesValues[];
@@ -36,8 +38,6 @@ interface AxisFrameProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"
 }
 
 const formatOrEmpty = (value: number | null | undefined, formatValue: (value: number) => string) => (value == null ? "–" : formatValue(value));
-const FORWARD = ["ArrowRight", "ArrowDown"];
-const BACKWARD = ["ArrowLeft", "ArrowUp"];
 /** 세로로 늘어놓은 이름 한 줄의 높이(px). */
 const NAME = 16;
 
@@ -49,6 +49,7 @@ export function AxisFrame({
   isHorizontal = false,
   height,
   minPlotHeight = 0,
+  cells,
   categories,
   series,
   scale,
@@ -62,80 +63,20 @@ export function AxisFrame({
   children,
   ...props
 }: AxisFrameProps) {
-  const [active, setActive] = useState<{ index: number; by: "pointer" | "touch" | "keyboard" } | null>(null);
   const area = useRef<HTMLDivElement>(null);
-  const axis = useSize<HTMLDivElement>();
-  const clear = () => setActive(null);
-  useClickOutside(area, clear, active?.by === "touch");
-  // 짚어서 연 값은 포커스가 다른 곳에 있어도 ESC로 닫는다.
-  const isPointed = active !== null && active.by !== "keyboard";
-  useEffect(() => {
-    if (!isPointed) return;
-    const close = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape") setActive(null);
-    };
-    document.addEventListener("keydown", close);
-    return () => document.removeEventListener("keydown", close);
-  }, [isPointed]);
-
-  const count = categories.length;
-  const isBand = type === "bar";
-  /** 칸의 가운데(0~1). */
-  const center = (index: number) => (isBand ? (index + 0.5) / count : count === 1 ? 0.5 : index / (count - 1));
-  const index = active && active.index < count ? active.index : null;
-
-  const point = (event: PointerEvent<HTMLDivElement>) => {
-    const box = event.currentTarget.getBoundingClientRect();
-    const position = isHorizontal ? (event.clientY - box.top) / box.height : (event.clientX - box.left) / box.width;
-    const nearest = isBand ? Math.floor(position * count) : Math.round(position * (count - 1));
-    const next = Math.min(count - 1, Math.max(0, nearest));
-    const by = event.pointerType === "touch" ? "touch" : "pointer";
-    setActive((current) => (current?.index === next && current.by === by ? current : { index: next, by }));
-  };
-  const press = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Escape") {
-      // 대화상자 안에서는 값만 닫고 대화상자는 남긴다.
-      if (active) event.stopPropagation();
-      return clear();
-    }
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
-    let next: number;
-    if (FORWARD.includes(event.key)) next = index === null ? 0 : index + 1;
-    else if (BACKWARD.includes(event.key)) next = index === null ? count - 1 : index - 1;
-    else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = count - 1;
-    else return;
-    event.preventDefault();
-    setActive({ index: Math.min(count - 1, Math.max(0, next)), by: "keyboard" });
-  };
-
+  const { index, isByKeyboard, handlers } = useActiveCell(area, cells, isHorizontal);
   const read = (value: number | null | undefined) => formatOrEmpty(value, formatValue);
-  const ticks = scale.ticks.map(formatTick);
-  const names = isHorizontal ? categories : ticks;
-  // 줄이 이름보다 좁으면 일정한 간격으로 솎는다.
-  const nameStep = axis.height === 0 ? 1 : Math.max(1, Math.ceil((NAME * count) / axis.height));
+  const ticks = scale.ticks.map((value): Tick => ({ value, text: formatTick(value), at: toPercent(scale, value) }));
+  const shape = type === "bar" ? "square" : "line";
 
   return (
     <div {...slot("chart", { type })} {...props} ref={rootRef} className={cn("relative flex w-full min-w-0 flex-col text-xs text-fg-muted", className)} style={{ height, ...style }}>
-      {series.length > 1 && <Legend series={series} shape={isBand ? "square" : "line"} />}
+      {series.length > 1 && <Legend series={series} shape={shape} />}
       <div
         className="grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)] gap-x-2"
         style={{ paddingTop: headroom?.top ?? 8, gridTemplateRows: `minmax(${minPlotHeight}px, 1fr) auto` }}
       >
-        <div ref={axis.ref} aria-hidden="true" {...slot("chart-axis")} className="relative max-w-32 tabular-nums" style={{ marginBottom: headroom?.bottom }}>
-          <Sizer texts={longestTexts(names)} className="h-0 max-w-32 overflow-hidden" />
-          {isHorizontal
-            ? categories.map((name, row) => row % nameStep === 0 && (
-                <span key={row} className="absolute right-0 max-w-full -translate-y-1/2 truncate leading-none py-0.5" style={{ top: `${center(row) * 100}%` }}>
-                  {name}
-                </span>
-              ))
-            : ticks.map((tick, row) => (
-                <span key={row} className="absolute right-0 -translate-y-1/2 leading-none whitespace-nowrap" style={{ top: `${100 - toPercent(scale, scale.ticks[row]!)}%` }}>
-                  {tick}
-                </span>
-              ))}
-        </div>
+        {isHorizontal ? <CellAxis names={categories} cells={cells} bottom={headroom?.bottom} /> : <TickAxis ticks={ticks} bottom={headroom?.bottom} />}
 
         <div ref={plotRef} className="relative min-w-0">
           <div
@@ -143,48 +84,36 @@ export function AxisFrame({
             role="img"
             aria-label={label}
             tabIndex={0}
-            onPointerMove={point}
-            onPointerDown={point}
-            onPointerLeave={() => setActive((current) => (current?.by === "pointer" ? null : current))}
-            onPointerCancel={clear}
-            onKeyDown={press}
-            onBlur={clear}
+            {...handlers}
             className={cn("absolute rounded-control-mini outline-none focus-visible:ring-2 focus-visible:ring-focus-primary", !isHorizontal && "touch-pan-y")}
             style={{ top: 0, right: headroom?.right ?? 0, bottom: headroom?.bottom ?? 0, left: headroom?.left ?? 0 }}
           >
-            {scale.ticks.map((tick) => (
+            {ticks.map(({ value, at }) => (
               <span
-                key={tick}
-                {...slot("chart-grid", { zero: tick === 0 })}
-                className={cn("absolute", isHorizontal ? "inset-y-0 w-px -translate-x-1/2" : "inset-x-0 h-px -translate-y-1/2", tick === 0 ? "bg-icon-secondary" : "bg-border-subtle")}
-                style={isHorizontal ? { left: `${toPercent(scale, tick)}%` } : { top: `${100 - toPercent(scale, tick)}%` }}
+                key={value}
+                {...slot("chart-grid", { zero: value === 0 })}
+                className={cn("absolute", isHorizontal ? "inset-y-0 w-px -translate-x-1/2" : "inset-x-0 h-px -translate-y-1/2", value === 0 ? "bg-icon-secondary" : "bg-border-subtle")}
+                style={isHorizontal ? { left: `${at}%` } : { top: `${100 - at}%` }}
               />
             ))}
-            {index !== null && <Cursor center={center(index)} band={isBand ? 1 / count : 0} isHorizontal={isHorizontal} />}
+            {index !== null && <Cursor center={cells.center(index)} band={cells.size} isHorizontal={isHorizontal} />}
             <div {...slot("chart-marks", { type })} className="ui-motion-chart absolute inset-0" style={{ "--chart-from": revealFrom } as CSSProperties}>
               {children}
             </div>
-            {index !== null && !isBand && series.map(({ key, color, values }) => values[index] != null && (
-              <span
-                key={key}
-                {...slot("chart-point", { color: colorName(color), active: true })}
-                className="ui-chart-mark absolute size-2 -translate-1/2 rounded-circle ring-2 ring-bg-surface"
-                style={{ ...markStyle(color), left: `${center(index) * 100}%`, top: `${100 - toPercent(scale, values[index]!)}%` }}
-              />
-            ))}
+            {index !== null && type === "line" && <ActivePoints series={series} index={index} center={cells.center(index)} scale={scale} />}
             {index !== null && (
-              <Tooltip area={area} center={center(index)} half={isBand ? 0.5 / count : 0} isHorizontal={isHorizontal}>
+              <ChartTooltip area={area} center={cells.center(index)} half={cells.size / 2} isHorizontal={isHorizontal}>
                 <p className="mb-1 truncate font-medium">{categories[index]}</p>
                 <ul className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0.5">
                   {series.map(({ key, label: name, color, values }) => (
                     <li key={key} className="contents">
-                      <Swatch color={color} shape={isBand ? "square" : "line"} />
+                      <Swatch color={color} shape={shape} />
                       <span className="truncate text-fg-muted">{name}</span>
                       <span className="text-right font-medium tabular-nums">{read(values[index])}</span>
                     </li>
                   ))}
                 </ul>
-              </Tooltip>
+              </ChartTooltip>
             )}
           </div>
         </div>
@@ -192,22 +121,90 @@ export function AxisFrame({
         <div aria-hidden="true" {...slot("chart-axis")} className="relative col-start-2 min-w-0 pt-1.5 tabular-nums" style={{ marginLeft: headroom?.left, marginRight: headroom?.right }}>
           {isHorizontal ? (
             // 왼쪽은 칸 이름의 자리라 0을 눈금선 가운데에 두어도 넘치지 않는다.
-            <AxisLabels labels={ticks} center={(tick) => toPercent(scale, scale.ticks[tick]!) / 100} before={Infinity} after={headroom?.right} />
+            <AxisLabels labels={ticks.map(({ text }) => text)} center={(tick) => ticks[tick]!.at / 100} before={Infinity} after={headroom?.right} />
           ) : (
-            <AxisLabels labels={categories} center={center} />
+            <AxisLabels labels={categories} center={cells.center} />
           )}
         </div>
       </div>
 
       <span className="sr-only" aria-live="polite">
-        {index !== null && active?.by === "keyboard" && `${categories[index]}: ${series.map(({ label: name, values }) => `${name} ${read(values[index])}`).join(", ")}`}
+        {index !== null && isByKeyboard && `${categories[index]}: ${series.map(({ label: name, values }) => `${name} ${read(values[index])}`).join(", ")}`}
       </span>
       <ValueTable label={label} categories={categories} series={series} formatValue={formatValue} />
     </div>
   );
 }
 
-/** 스크린리더가 읽는 표. 값을 짚을 때마다 모든 행을 다시 그리지 않게 떼어 둔다. */
+/** 값 축의 눈금 하나. */
+interface Tick {
+  value: number;
+  text: string;
+  /** 축에서의 자리(0~100). */
+  at: number;
+}
+
+interface SideAxisProps {
+  axisRef?: Ref<HTMLDivElement>;
+  names: readonly string[];
+  bottom?: number;
+  children: ReactNode;
+}
+
+/** 왼쪽 축. 가장 넓은 이름만큼 자리를 차지하고, 이름은 그 위에 겹쳐 놓는다. */
+function SideAxis({ axisRef, names, bottom, children }: SideAxisProps) {
+  return (
+    <div ref={axisRef} aria-hidden="true" {...slot("chart-axis")} className="relative max-w-32 tabular-nums" style={{ marginBottom: bottom }}>
+      <Sizer texts={longestTexts(names)} className="h-0 max-w-32 overflow-hidden" />
+      {children}
+    </div>
+  );
+}
+
+function TickAxis({ ticks, bottom }: { ticks: readonly Tick[]; bottom?: number }) {
+  return (
+    <SideAxis names={ticks.map(({ text }) => text)} bottom={bottom}>
+      {ticks.map(({ text, at }, row) => (
+        <span key={row} className="absolute right-0 -translate-y-1/2 leading-none whitespace-nowrap" style={{ top: `${100 - at}%` }}>
+          {text}
+        </span>
+      ))}
+    </SideAxis>
+  );
+}
+
+function CellAxis({ names, cells, bottom }: { names: readonly string[]; cells: Cells; bottom?: number }) {
+  const axis = useSize<HTMLDivElement>();
+  // 줄이 이름보다 좁으면 일정한 간격으로 솎는다.
+  const step = axis.height === 0 ? 1 : Math.max(1, Math.ceil((NAME * cells.count) / axis.height));
+  return (
+    <SideAxis axisRef={axis.ref} names={names} bottom={bottom}>
+      {names.map((name, row) => row % step === 0 && (
+        <span key={row} className="absolute right-0 max-w-full -translate-y-1/2 truncate leading-none py-0.5" style={{ top: `${cells.center(row) * 100}%` }}>
+          {name}
+        </span>
+      ))}
+    </SideAxis>
+  );
+}
+
+/** 선 차트에서 짚은 칸의 값마다 찍는 점. */
+function ActivePoints({ series, index, center, scale }: Pick<AxisFrameProps, "series" | "scale"> & { index: number; center: number }) {
+  return series.map(({ key, color, values }) => {
+    const value = values[index];
+    if (value == null) return null;
+    return (
+      <span
+        key={key}
+        {...slot("chart-point", { color: colorName(color), active: true })}
+        className="ui-chart-mark absolute size-2 -translate-1/2 rounded-circle ring-2 ring-bg-surface"
+        style={{ ...markStyle(color), left: `${center * 100}%`, top: `${100 - toPercent(scale, value)}%` }}
+      />
+    );
+  });
+}
+
+/** 스크린리더가 읽는 표./** 스크린리더가 읽는 표. 값을 짚을 때마다 모든 행을 다시 그리지 않게 떼어 둔다. */
 const ValueTable = memo(function ValueTable({ label, categories, series, formatValue }: Pick<AxisFrameProps, "label" | "categories" | "series" | "formatValue">) {
   return (
     <div className="sr-only">
@@ -241,67 +238,5 @@ function Cursor({ center, band, isHorizontal }: { center: number; band: number; 
       className={cn("absolute", isHorizontal ? "inset-x-0" : "inset-y-0", band > 0 ? "bg-bg-muted opacity-60" : "w-px -translate-x-1/2 bg-icon-secondary")}
       style={isHorizontal ? { top: start, height: size } : { left: start, width: band > 0 ? size : undefined }}
     />
-  );
-}
-
-interface TooltipProps {
-  area: RefObject<HTMLDivElement | null>;
-  center: number;
-  /** 칸 폭의 절반(0~1). */
-  half: number;
-  isHorizontal: boolean;
-  children: ReactNode;
-}
-
-/** 칸과 툴팁 사이, 화면 끝과 툴팁 사이(px). */
-const GAP = 8;
-
-/**
- * 짚은 칸을 가리지 않게 옆에 둔다. 가로 막대는 아래나 위에 둔다. 자리가 모자라면 화면을 벗어나지 않는 데까지만 민다.
- * 대화상자나 카드가 넘친 것을 잘라도 보이게 차트 밖에 그린다. 스크린리더에는 표와 라이브 영역이 읽어 준다.
- */
-function TooltipContent({ area, center, half, isHorizontal, children }: TooltipProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  // 내용과 차트의 크기에 따라 자리가 달라지므로 그릴 때마다 잰다.
-  useLayoutEffect(() => {
-    const place = () => {
-      const [tooltip, plot] = [ref.current, area.current?.getBoundingClientRect()];
-      if (!tooltip || !plot) return;
-      const { offsetWidth: width, offsetHeight: height } = tooltip;
-      const [from, length, size, screen] = isHorizontal ? [plot.top, plot.height, height, window.innerHeight] : [plot.left, plot.width, width, window.innerWidth];
-      const [before, after] = [from + (center - half) * length - GAP - size, from + (center + half) * length + GAP];
-      const [fitsBefore, fitsAfter] = [before >= GAP, after + size <= screen - GAP];
-      const main = fitsBefore && (center > 0.5 || !fitsAfter) ? before : after;
-      const inside = (value: number, own: number, limit: number) => Math.max(GAP, Math.min(value, limit - own - GAP));
-      tooltip.style.left = `${inside(isHorizontal ? plot.left + GAP : main, width, window.innerWidth)}px`;
-      tooltip.style.top = `${inside(isHorizontal ? main : plot.top, height, window.innerHeight)}px`;
-      // 차트가 화면 밖으로 밀려나면 화면 끝에 홀로 남지 않게 숨긴다.
-      tooltip.style.visibility = plot.bottom < 0 || plot.top > window.innerHeight ? "hidden" : "";
-    };
-    place();
-    window.addEventListener("scroll", place, true);
-    window.addEventListener("resize", place);
-    return () => {
-      window.removeEventListener("scroll", place, true);
-      window.removeEventListener("resize", place);
-    };
-  });
-  return (
-    <div
-      ref={ref}
-      aria-hidden="true"
-      {...slot("chart-tooltip")}
-      className="ui-motion-fade z-floating pointer-events-none fixed left-0 top-0 w-max max-w-[min(16rem,calc(100vw-1rem))] rounded-control-mini border border-border-subtle bg-bg-surface px-2.5 py-2 text-xs text-fg-default shadow-tooltip"
-    >
-      {children}
-    </div>
-  );
-}
-
-function Tooltip(props: TooltipProps) {
-  return (
-    <Portal>
-      <TooltipContent {...props} />
-    </Portal>
   );
 }
