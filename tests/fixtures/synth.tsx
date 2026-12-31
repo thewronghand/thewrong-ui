@@ -111,6 +111,18 @@ const Marks = () => (
   <div className="p-6" style={{ width: 700 }}>
     {(["ltr", "rtl"] as const).map((dir) => <div key={dir} dir={dir} data-part={`진행률 ${dir}`} style={{ width: 200, padding: 8 }}><Progress aria-label={dir} value={30} /></div>)}
     <div data-part="별점"><ChatMessage side="sent"><Rating aria-label="별점" value={3} /></ChatMessage></div>
+    <div data-part="말풍선의 칸" style={{ width: 640 }}><ChatMessage side="sent">
+      {[{}, { readOnly: true }, { disabled: true }].map((state, index) => (
+        <div key={index} data-state={["쓰는 칸", "읽기 전용", "비활성"][index]} style={{ display: "inline-grid", gap: 8, width: 180, padding: 4 }}>
+          <Input aria-label="글" defaultValue="값" {...state} />
+          <Textarea aria-label="긴 글" defaultValue="값" {...state} />
+          <DateInput aria-label="날짜" value="2026-01-02" onValueChange={() => undefined} {...state} />
+          <TimeInput aria-label="시각" precision="minute" value="14:30" onValueChange={() => undefined} {...state} />
+          <NumberInput aria-label="수" value={1} onValueChange={() => undefined} {...state} />
+          {index === 2 && <Rating aria-label="꺼진 별점" value={3} disabled />}
+        </div>
+      ))}
+    </ChatMessage></div>
     <div data-part="표 체크"><ChatMessage side="sent"><TableCheckbox checked ariaLabel="켬" /><TableCheckbox checked={false} indeterminate ariaLabel="일부" /></ChatMessage><TableCheckbox checked ariaLabel="밖" /></div>
     <div data-part="기간" className="flex"><DatePickerBody initialValue="2026-10-15" onApply={nothing} onClose={nothing} /><MonthPicker value={{ year: 2026, month: 3 }}><Button>달</Button></MonthPicker></div>
     <BarChart aria-label="가로 막대" orientation="horizontal" data={TWO} category="name" series={[{ key: "value", label: "값" }]} />

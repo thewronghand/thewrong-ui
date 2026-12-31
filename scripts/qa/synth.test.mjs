@@ -257,6 +257,30 @@ describe.each(MODES)("면과 방향 (%s)", (mode) => {
     const face = pixel(await shootClip(page, { x: Math.round(x) - 3, y: Math.round(y) + 8, width: 1, height: 1 }), 0);
     expect(contrast(ink, face)).toBeGreaterThan(3);
   }));
+  it.each(["chat-bubble", "toast"])("색으로 채운 면(%s) 안에서도 쓰는 칸, 포커스한 칸, 읽기 전용, 비활성의 바탕이 모두 다르고 꺼진 아이콘이 보인다", (face) => look(async (page) => {
+    const box = part(page, "말풍선의 칸");
+    await box.locator('[data-ui="chat-bubble"]').evaluate((node, name) => { node.dataset.ui = name; }, face);
+    const at = (state) => box.locator(`[data-state="${state}"]`);
+    const fill = async (state, index, isFocused) => {
+      const field = at(state).locator("> *").nth(index);
+      if (isFocused) await field.locator("input, textarea").first().focus();
+      else await page.evaluate(() => document.activeElement.blur());
+      return (await toBytes(page, [await field.evaluate((node) => getComputedStyle(node.matches("[data-ui]") ? node : node.querySelector("[data-ui]")).backgroundColor)]))[0];
+    };
+    for (const index of [0, 1, 2, 3, 4]) {
+      const looks = { 쓰는: await fill("쓰는 칸", index, false), 포커스: await fill("쓰는 칸", index, true), 잠긴: await fill("읽기 전용", index, false), 꺼진: await fill("비활성", index, false) };
+      expect(await fill("읽기 전용", index, true), "포커스한 읽기 전용").toEqual(looks.잠긴);
+      for (const [one, other] of [["쓰는", "잠긴"], ["포커스", "잠긴"], ["잠긴", "꺼진"], ["쓰는", "꺼진"]]) {
+        expect(Math.max(...looks[one].map((value, channel) => Math.abs(value - looks[other][channel]))), `${index}번째 칸의 ${one} 칸과 ${other} 칸`).toBeGreaterThan(8);
+      }
+      const [ink] = await toBytes(page, [await read(at("읽기 전용").locator("input, textarea").nth(index), "color")]);
+      expect(contrast(ink, looks.잠긴), `${index}번째 칸의 글`).toBeGreaterThan(4.5);
+    }
+    for (const state of ["읽기 전용", "비활성"]) {
+      const [icon] = await toBytes(page, [await read(at(state).locator("button:has(svg)").last(), "color")]);
+      expect(contrast(icon, await fill(state, 4, false)), `${state}의 단추`).toBeGreaterThan(1.7);
+    }
+  }));
   it.each(["", "#8ecae6", "#2563eb"])("해 위의 글자와 체크가 해와 갈린다 (강조색 %s)", (accent) => withPage(async (page) => {
     await button(page, "달").click();
     const sun = async (name, target, ink) => {

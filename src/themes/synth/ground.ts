@@ -14,6 +14,7 @@ const { toward, beyond, tokens } = createGround({ face: FACE, text: TEXT, away: 
 const OWN: GroundToken[] = [
   [TEXT, "primary", "primary-indicator", "fg-toast", "fg-toast-hover"],
   [toward(80), "primary-hover", "primary-active", "fg-toast-muted"],
+  [toward(55), "icon-disabled"],
   [FACE, "fg-on-primary", "bg-tooltip", "bg-toast"],
   [beyond(12), "bg-page"],
   [mix("var(--color-error)", 40, beyond(28)), "error-muted"],
@@ -24,7 +25,8 @@ const FACES = `:is(${SENT}, ${TOAST}, ${ui("tooltip")})`;
 const INSIDE = `
 ${tokens(OWN)}
   --slider-track-rest: var(--color-bg-muted);
-  --synth-star: ${TEXT};`;
+  --synth-star: ${TEXT};
+  --synth-locked: ${toward(14)};`;
 /**
  * 차트의 도움말은 문서의 끝에 그려져 면에서 다시 정한 색을 물려받지 못한다. 그래서 면 안의 차트는 화면의 색을 쓰는 판 위에 놓는다.
  * 차트에는 앱의 내용도 들어가므로, 면이 바꾼 것을 하나도 남기지 않고 되돌린다.

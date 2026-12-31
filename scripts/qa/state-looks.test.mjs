@@ -97,7 +97,9 @@ it.each(["gum", "rpg"])("테마 '%s'에서 Select의 big과 hero는 뒤가 비�
 it("synth의 읽기 전용은 포커스가 가도 쓰는 칸과 바탕이 다르다", () => withPage(async (page) => {
   for (const isDark of [false, true]) {
     await wear(page, "synth", isDark);
-    for (const pair of await page.locator('[data-pair$="읽기 전용"]').all()) {
+    const pairs = await page.locator('[data-pair$="읽기 전용"]').all();
+    expect(pairs.length).toBeGreaterThanOrEqual(8);
+    for (const pair of pairs) {
       const faces = [];
       for (const field of [pair.locator("> :first-child"), pair.locator("> :last-child")]) {
         await field.locator("input, textarea").first().focus();
