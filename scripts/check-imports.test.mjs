@@ -69,6 +69,16 @@ it("새 폴더와 테마에서 컴포넌트의 내부 파일을 가져오거나,
   });
 });
 
+it("사이트도 본다. 공개 경로로 가져오면 통과한다", async () => {
+  const { found } = await check({
+    ...BUTTON,
+    "site/good.ts": 'import { a } from "@/components/button"; export const b = a;',
+    "site/a.ts": 'import { a } from "@/components/button/utils"; import { b } from "./b"; export const c = () => [a, b];',
+    "site/b.ts": 'import { c } from "./a"; export const b = () => c;',
+  });
+  expect(found).toEqual({ cycle: expect.arrayContaining(["site/a.ts -> site/b.ts -> site/a.ts"]), "into-internals": ["site/a.ts -> src/components/button/utils.ts"] });
+});
+
 it("실행할 때 도는 고리는 잡고, 타입만 도는 고리는 넘긴다", async () => {
   const b = 'import { a } from "./a"; export const b = () => a;';
   const running = await check({ "src/lib/a.ts": 'import { b } from "./b"; export const a = () => b;', "src/lib/b.ts": b });

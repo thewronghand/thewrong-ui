@@ -3,7 +3,7 @@ import tseslint from "typescript-eslint";
 import reactHooks from "eslint-plugin-react-hooks";
 import globals from "globals";
 import { readFileSync } from "node:fs";
-import local from "./scripts/lint/plugin.mjs";
+import local, { SCOPE } from "./scripts/lint/plugin.mjs";
 
 const limits = JSON.parse(readFileSync(new URL("./scripts/lint/limits.json", import.meta.url), "utf8"));
 
@@ -70,8 +70,7 @@ export default tseslint.config(
   },
   {
     // 새로 짠 코드가 읽기 어려워지는 것을 막는다. 규칙의 까닭과 전부터 있던 위반을 다루는 법은 scripts/lint/plugin.mjs에 있다.
-    files: ["src/**/*.{ts,tsx}", "site/**/*.{ts,tsx}"],
-    ignores: ["**/*.stories.tsx", "**/*.test.ts", "**/examples/**"],
+    ...SCOPE,
     plugins: { local },
     rules: {
       "local/function-complexity": ["error", { max: 15, known: limits.complexity }],

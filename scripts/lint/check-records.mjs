@@ -10,26 +10,37 @@
 import { existsSync, globSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import tseslint from "typescript-eslint";
+import { SCOPE } from "./plugin.mjs";
 
 const ROOT = resolve(import.meta.dirname, "../..");
-const DISABLE = /(?:\/\/|\/\*)\s*eslint-disable(?:-next-line|-line)?(?![\w-])([^\n]*)/g;
+const RENAMED = "파일 이름을 바꾼 것이면 값은 그대로 두고 경로만 새 이름으로 고치고, 지운 것이면";
 
-/** 규칙을 끄는 주석이 `local/`의 규칙까지 끄는지. 까닭은 `--` 뒤에 적는다. */
-function turnsOff(rest) {
-  const names = rest.split("--")[0].split("*/")[0].trim();
-  return names === "" || names.includes("local/");
+/** 주석이 이 저장소의 규칙을 끄는지. `eslint-disable`류는 이름을 적지 않으면 모두 끄고, `eslint <규칙>: off`는 적은 것만 끈다. 까닭은 `--` 뒤에 적는다. */
+function turnsOff({ value }) {
+  const [, disable, rest] = /^\s*eslint(-disable(?:-next-line|-line)?)?(?=\s|$)([\s\S]*)/.exec(value) ?? [];
+  if (rest === undefined) return false;
+  const names = rest.split(/\s--/)[0].trim();
+  return names.includes("local/") || (disable !== undefined && names === "");
+}
+
+function findDisabling(path, text) {
+  // 주석이 없는 파일은 읽어 나누지 않는다.
+  if (!text.includes("eslint")) return [];
+  const { ast } = tseslint.parser.parseForESLint(text, { comment: true, loc: true, range: true, ecmaFeatures: { jsx: path.endsWith("x") } });
+  return ast.comments.filter(turnsOff).map(({ value, loc }) =>
+    `${path}:${loc.start.line} 이 저장소의 규칙을 끕니다(\`${value.trim()}\`). 끄지 말고 코드를 고치세요. 다른 규칙만 끄려면 그 이름을 적으세요.`);
 }
 
 export function findRecordProblems(root = ROOT) {
   const read = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));
   const { complexity, lines } = read("scripts/lint/limits.json");
   const isGone = (path) => !existsSync(join(root, path));
-  const sources = globSync("{src,site}/**/*.{ts,tsx}", { cwd: root }).map((path) => path.replaceAll("\\", "/"));
+  const sources = globSync(SCOPE.files, { cwd: root, exclude: SCOPE.ignores }).map((path) => path.replaceAll("\\", "/"));
   return [
-    ...Object.keys(read("eslint-suppressions.json")).filter(isGone).map((path) => `eslint-suppressions.json에 없는 파일이 적혀 있습니다: ${path}. \`npm run lint -- --prune-suppressions\`로 지우세요.`),
-    ...[...new Set([...Object.keys(complexity), ...Object.keys(lines)])].filter(isGone).map((path) => `scripts/lint/limits.json에 없는 파일이 적혀 있습니다: ${path}. 그 줄을 지우세요.`),
-    ...sources.flatMap((path) => [...readFileSync(join(root, path), "utf8").matchAll(DISABLE)].filter(([, rest]) => turnsOff(rest)).map(([comment]) =>
-      `${path}: 이 저장소의 규칙을 끕니다(\`${comment.trim()}\`). 끄지 말고 코드를 고치세요. 다른 규칙만 끄려면 그 이름을 적으세요.`)),
+    ...Object.keys(read("eslint-suppressions.json")).filter(isGone).map((path) => `eslint-suppressions.json에 없는 파일이 적혀 있습니다: ${path}. ${RENAMED} \`npm run lint -- --prune-suppressions\`로 지우세요.`),
+    ...[...new Set([...Object.keys(complexity), ...Object.keys(lines)])].filter(isGone).map((path) => `scripts/lint/limits.json에 없는 파일이 적혀 있습니다: ${path}. ${RENAMED} 그 줄을 지우세요.`),
+    ...sources.flatMap((path) => findDisabling(path, readFileSync(join(root, path), "utf8"))),
   ];
 }
 

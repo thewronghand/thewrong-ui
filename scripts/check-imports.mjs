@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * src 폴더 사이의 의존 방향을 본다. 파일 하나만 보는 ESLint로는 알 수 없는 것이다.
+ * src와 site의 의존 방향을 본다. 파일 하나만 보는 ESLint로는 알 수 없는 것이다.
  *
  * 사용: npm run check:imports
  *
@@ -52,9 +52,9 @@ const RULES = [
   {
     name: "into-internals",
     comment: "다른 컴포넌트의 내부 파일을 바로 가져옵니다. 그쪽을 고치면 이쪽이 깨집니다. 그 컴포넌트의 index.ts에서 가져오거나, 함께 쓰는 것이면 _shared로 옮기세요.",
-    // 바탕이 되는 폴더와 _shared는 위의 두 규칙이 본다. $1은 제 폴더다.
-    from: { path: "^src/(components/[^/]+|[^/]+)", pathNot: [DEMO, "^src/(hooks|lib|locale|theme|components/_shared)/"] },
-    to: { path: "^src/components/[^/]+/", pathNot: ["^src/$1/", "^src/components/_shared/", String.raw`^src/components/[^/]+/index\.ts$`] },
+    // 바탕이 되는 폴더와 _shared는 위의 두 규칙이 본다. 사이트는 앱처럼 공개 경로로만 가져온다. $1은 제 폴더다.
+    from: { path: "^(src/components/[^/]+|src/[^/]+|site)/?", pathNot: [DEMO, "^src/(hooks|lib|locale|theme|components/_shared)/"] },
+    to: { path: "^src/components/[^/]+/", pathNot: ["^$1/", "^src/components/_shared/", String.raw`^src/components/[^/]+/index\.ts$`] },
   },
 ];
 
@@ -63,7 +63,7 @@ export async function findBadImports(root = ROOT) {
   if (!existsSync(join(root, "src"))) throw new Error(`src 폴더가 없습니다: ${root}`);
   const tsConfig = join(root, "tsconfig.json");
   const { output } = await cruise(
-    ["src"],
+    ["src", "site"].filter((folder) => existsSync(join(root, folder))),
     { baseDir: root, tsPreCompilationDeps: true, doNotFollow: { path: "node_modules" }, tsConfig: { fileName: tsConfig }, validate: true, ruleSet: { forbidden: RULES.map((rule) => ({ severity: "error", ...rule })) } },
     undefined,
     { tsConfig: extractTSConfig(tsConfig) },
@@ -73,7 +73,7 @@ export async function findBadImports(root = ROOT) {
     found[rule.name].push(cycle ? [from, ...cycle.map(({ name }) => name)].join(" -> ") : `${from} -> ${to}`);
   // 별칭(`@/`)을 풀지 못하면 어긴 것이 없는 것처럼 보인다.
   const unresolved = output.modules.flatMap(({ source, dependencies }) => dependencies.filter(({ module, couldNotResolve }) => couldNotResolve && /^(@\/|\.)/.test(module)).map(({ module }) => `${source} -> ${module}`));
-  return { found, unresolved, fileCount: output.modules.filter(({ source }) => source.startsWith("src/")).length };
+  return { found, unresolved, fileCount: output.modules.filter(({ source }) => /^(src|site)\//.test(source)).length };
 }
 
 /** 적어 둔 것과 견줘 새로 생긴 것과 이제 없는 것을 나눈다. */

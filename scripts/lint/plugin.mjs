@@ -16,6 +16,9 @@ import tseslint from "typescript-eslint";
 
 const LIMITS = "scripts/lint/limits.json";
 
+/** 규칙이 걸리는 파일. 스토리, 테스트, 예제에는 걸지 않는다. */
+export const SCOPE = { files: ["src/**/*.{ts,tsx}", "site/**/*.{ts,tsx}"], ignores: ["**/*.stories.tsx", "**/*.test.ts", "**/examples/**"] };
+
 /** 있는 규칙의 문구만 바꾼다. 없는 문구의 이름을 적으면 바뀌지 않은 채 지나가므로 멈춘다. */
 export function reword(rule, messages) {
   for (const id of Object.keys(messages)) if (!(id in rule.meta.messages)) throw new Error(`규칙에 ${id} 문구가 없습니다.`);
@@ -111,28 +114,58 @@ const noDoubleAssertion = {
   },
 };
 
-const isLog = (node) => node?.type === "CallExpression" && node.callee.type === "MemberExpression" && node.callee.object.name === "console";
+const isLog = (node) => node.type === "CallExpression" && node.callee.type === "MemberExpression" && node.callee.object.name === "console";
+/** 부르기만 해서는 아무 일도 일어나지 않는 것. `String(error)`, `JSON.stringify(error)`, `new Error("…")`. */
+const isConversion = ({ type, callee }) =>
+  (type === "CallExpression" && (["String", "Number", "Boolean"].includes(callee.name) || callee.object?.name === "JSON")) || (type === "NewExpression" && /Error$/.test(callee.name));
 const TYPE_ONLY = ["TSAsExpression", "TSTypeAssertion", "TSSatisfiesExpression", "TSNonNullExpression"];
+const EFFECTS = ["ThrowStatement", "CallExpression", "NewExpression", "TaggedTemplateExpression", "ImportExpression", "YieldExpression"];
+const FUNCTIONS = ["ArrowFunctionExpression", "FunctionExpression"];
 
-/** 오류를 쓰지 않는 고정된 값. `return false`, `return [] as string[]`, `return fallback`. 내용이 든 객체는 실패를 알리는 값(`{ ok: false }`)일 수 있어 넘긴다. */
-function isFixedValue(node, errorName) {
-  if (!node || node.type === "Literal") return true;
-  if (TYPE_ONLY.includes(node.type)) return isFixedValue(node.expression, errorName);
-  if (node.type === "UnaryExpression") return node.operator === "void" || isFixedValue(node.argument, errorName);
-  if (node.type === "Identifier") return node.name !== errorName;
-  if (node.type === "TemplateLiteral") return node.expressions.length === 0;
-  if (node.type === "ArrayExpression") return node.elements.length === 0;
-  return node.type === "ObjectExpression" && node.properties.length === 0;
-}
+/**
+ * 오류를 잡은 곳이 무언가 하는지 본다. 하는 일은 둘이다. 바깥에 영향을 주거나(던지기, 부르기, 바깥 변수 바꾸기), 실패를 알 수 있는 값을 돌려준다.
+ * 조용한 모양을 늘어놓고 견주면 늘 빠지는 모양이 있어, 거꾸로 하는 일을 찾고 없으면 조용한 것으로 본다. 로그와 갈래의 조건은 하는 일로 치지 않는다.
+ */
+function handlesError(sourceCode, node, body) {
+  /** 오류나 실패를 담은 변수, 그리고 이 안에서 만든 변수의 이름. */
+  const telling = new Set(sourceCode.getDeclaredVariables(node).map(({ name }) => name));
+  const inner = new Set(telling);
 
-/** 오류를 버리거나 로그만 남기는 문장. 갈라지면 모든 갈래가 그래야 한다. */
-function isQuiet(statement, errorName) {
-  if (!statement) return true;
-  if (statement.type === "BlockStatement") return statement.body.every((inner) => isQuiet(inner, errorName));
-  if (statement.type === "IfStatement") return isQuiet(statement.consequent, errorName) && isQuiet(statement.alternate, errorName);
-  if (statement.type === "ReturnStatement") return isFixedValue(statement.argument, errorName) || isLog(statement.argument);
-  if (statement.type === "ExpressionStatement") return isLog(statement.expression) || isFixedValue(statement.expression);
-  return ["EmptyStatement", "ContinueStatement", "BreakStatement"].includes(statement.type);
+  const childrenOf = (parent) => {
+    if (isLog(parent)) return [];
+    if (TYPE_ONLY.includes(parent.type)) return [parent.expression];
+    if (parent.type.startsWith("TS")) return [];
+    const skipped = ["test", "discriminant", ...(parent.operator === "&&" ? ["left"] : []), ...(parent.type === "MemberExpression" && !parent.computed ? ["property"] : [])];
+    return sourceCode.visitorKeys[parent.type].filter((key) => !skipped.includes(key)).flatMap((key) => parent[key] ?? []);
+  };
+
+  /** 받은 쪽이 실패를 알 수 있는 값인지. 오류에서 나온 값, 내용이 든 객체와 배열(`{ ok: false }`), 화면. */
+  const tells = (value) => {
+    if (!value || (value.type === "UnaryExpression" && value.operator === "void")) return false;
+    if (value.type === "Identifier") return telling.has(value.name);
+    if (value.type === "ObjectExpression") return value.properties.length > 0;
+    if (value.type === "ArrayExpression") return value.elements.length > 0;
+    return value.type.startsWith("JSX") || childrenOf(value).some(tells);
+  };
+
+  const acts = (part) => {
+    if (EFFECTS.includes(part.type) && !isLog(part) && !isConversion(part)) return true;
+    if (part.type === "UnaryExpression" && part.operator === "delete") return true;
+    if (part.type === "ReturnStatement" && tells(part.argument)) return true;
+    if (part.type === "UpdateExpression" && !inner.has(part.argument.name)) return true;
+    if (part.type === "AssignmentExpression") {
+      if (!inner.has(part.left.name)) return true;
+      if (tells(part.right)) telling.add(part.left.name);
+    }
+    if (part.type === "VariableDeclarator")
+      for (const { name } of sourceCode.getDeclaredVariables(part)) {
+        inner.add(name);
+        if (tells(part.init)) telling.add(name);
+      }
+    return childrenOf(part).some(acts);
+  };
+
+  return acts(body) || (body.type !== "BlockStatement" && tells(body));
 }
 
 const noSilentCatch = {
@@ -145,16 +178,14 @@ const noSilentCatch = {
   },
   create(context) {
     const hasReason = (node) => context.sourceCode.getCommentsInside(node).some(({ value }) => !/^\s*(eslint|@ts-)/.test(value) && value.trim() !== "");
-    const check = (node, param, body) => {
-      const name = param?.name;
-      const quiet = body.type === "BlockStatement" ? isQuiet(body, name) : isFixedValue(body, name) || isLog(body);
-      if (quiet && !hasReason(node)) context.report({ node, messageId: "silent" });
+    const check = (node) => {
+      if (!hasReason(node) && !handlesError(context.sourceCode, node, node.body)) context.report({ node, messageId: "silent" });
     };
     return {
-      CatchClause: (node) => check(node, node.param, node.body),
+      CatchClause: check,
       "CallExpression[callee.type='MemberExpression']"({ callee, arguments: args }) {
         const handler = callee.property.name === "catch" ? args[0] : callee.property.name === "then" ? args[1] : undefined;
-        if (handler?.type === "ArrowFunctionExpression" || handler?.type === "FunctionExpression") check(handler, handler.params[0], handler.body);
+        if (FUNCTIONS.includes(handler?.type)) check(handler);
       },
     };
   },
