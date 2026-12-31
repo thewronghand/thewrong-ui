@@ -98,6 +98,8 @@ describe("키보드", () => {
   it("제목을 눌러 월을 고르면 날짜로 돌아온다", () =>
     onPage(async (page) => {
       await open(page, "하루");
+      // 달력은 열리고 한 프레임 뒤에 고른 날로 포커스를 옮긴다. 그 전에 제목에 포커스하면 빼앗긴다.
+      await expect.poll(() => focused(page)).toBe("2026년 12월 24일 목요일");
       await button(page, "2026. 12.").focus();
       await page.keyboard.press("Enter");
       await expect.poll(() => focused(page)).toBe("2026년 12월");

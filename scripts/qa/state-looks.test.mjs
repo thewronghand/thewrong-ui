@@ -1,3 +1,4 @@
+import { PNG } from "pngjs";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
 import { engine } from "./browser.mjs";
@@ -5,15 +6,17 @@ import { startFixtureBrowser } from "./fixture-browser.mjs";
 import { contrast, countChanged, isSeen, luminance, pixel, shootClip, toBytes } from "./painted.mjs";
 
 const THEMES = ["", "carrot", "harbor", "ink", "terminal", "rpg", "paper", "jelly", "dither", "riso", "gum"];
+const VIEWPORT = { width: 1000, height: 1400 };
 
 let fixture;
 beforeAll(async () => { fixture = await startFixtureBrowser(); }, 60000);
 afterAll(() => fixture?.close());
 
 async function withPage(run) {
-  const page = await fixture.browser.newPage({ viewport: { width: 1000, height: 1400 }, reducedMotion: "reduce" });
+  const page = await fixture.browser.newPage({ viewport: VIEWPORT, reducedMotion: "reduce" });
   try {
-    page.setDefaultTimeout(8000);
+    // 첫 화면은 Vite가 모듈을 처음 바꾸느라 오래 걸린다.
+    page.setDefaultTimeout(25000);
     await page.goto(`${fixture.base}tests/fixtures/state-looks.html`);
     await page.waitForSelector("[data-ready]", { state: "attached" });
     await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important }" });
@@ -24,19 +27,22 @@ async function withPage(run) {
 async function wear(page, theme, isDark) {
   await page.evaluate(([name, dark]) => { document.documentElement.dataset.theme = name; document.documentElement.classList.toggle("dark", dark); }, [theme, isDark]);
 }
-/** 둘을 같은 크기로 찍어 거의 같게 보이는 짝의 이름을 준다. */
+/** 큰 사진에서 자리(clip)를 오려 낸다. */
+function crop(shot, { x, y, width, height }) {
+  const piece = new PNG({ width, height });
+  PNG.bitblt(shot, piece, x, y, width, height, 0, 0);
+  return piece;
+}
+/** 거의 같게 보이는 짝의 이름을 준다. 한 장을 찍어 같은 크기로 오린다. 무늬가 많은 테마는 WebKit에서 한 장에 몇 초씩 걸린다. */
 async function findSame(page, isWanted = () => true) {
   const pairs = await page.locator("[data-pair]").evaluateAll((nodes) => nodes.map((node) => ({
     name: node.dataset.pair,
     clips: [...node.children].map((child) => { const { x, y, width, height } = child.getBoundingClientRect(); return { x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height) }; }),
   })));
   expect(pairs.length).toBe(25);
-  const same = [];
-  for (const { name, clips: [one, other] } of pairs.filter(({ name }) => isWanted(name))) {
-    // 글자 하나가 달라진 정도로는 넘지 못하고, 테두리 한 줄이나 라디오의 점은 넘는 수.
-    if (countChanged(await shootClip(page, one), await shootClip(page, { ...other, height: one.height }), isSeen) < 60) same.push(name);
-  }
-  return same;
+  const shot = await shootClip(page, { x: 0, y: 0, ...VIEWPORT });
+  // 글자 하나가 달라진 정도로는 넘지 못하고, 테두리 한 줄이나 라디오의 점은 넘는 수.
+  return pairs.filter(({ name, clips: [one, other] }) => isWanted(name) && countChanged(crop(shot, one), crop(shot, { ...other, height: one.height }), isSeen) < 60).map(({ name }) => name);
 }
 
 it.each(THEMES)("테마 '%s'에서 상태가 다른 둘은 눈으로 갈린다", (theme) => withPage(async (page) => {
