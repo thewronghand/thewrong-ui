@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 
 import { Accordion } from "@/components/accordion";
 import { Alert } from "@/components/alert";
+import { Autocomplete } from "@/components/autocomplete";
 import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
 import { ButtonGroup } from "@/components/button-group";
@@ -191,6 +192,16 @@ const Twins = () => (
   </main>
 );
 
+/** 열어서 보는 목록. `?lists`이면 이것만 그린다. */
+const ROWS = [{ value: "a", label: "고른 줄" }, { value: "b", label: "다른 줄" }, { value: "c", label: "끈 줄", description: "까닭", disabled: true }];
+const Lists = () => (
+  <main data-ready="" className="flex gap-6 p-6">
+    <Case name="하나"><Select aria-label="하나" options={ROWS} value="a" onValueChange={nothing} /></Case>
+    <Case name="여럿"><MultiSelect aria-label="여럿" options={ROWS} value={["a"]} onValueChange={nothing} /></Case>
+    <Case name="제안"><Autocomplete aria-label="제안" options={ROWS} /></Case>
+  </main>
+);
+
 /** 끈 것, 고대비, 토스트. `?more`이면 이것만 그린다. */
 const More = () => (
   <ToastProvider>
@@ -264,4 +275,4 @@ function App() {
     </main>
   );
 }
-createRoot(document.getElementById("root")!).render(query.has("inside") ? <Inside /> : query.has("twins") ? <Twins /> : query.has("kinds") ? <Kinds /> : query.has("more") ? <More /> : query.has("labels") ? <Labels /> : <App />);
+createRoot(document.getElementById("root")!).render(query.has("inside") ? <Inside /> : query.has("lists") ? <Lists /> : query.has("twins") ? <Twins /> : query.has("kinds") ? <Kinds /> : query.has("more") ? <More /> : query.has("labels") ? <Labels /> : <App />);

@@ -34,13 +34,14 @@ export const getTableVariantClasses = (
 };
 
 /**
- * Table 크기에 따른 Tailwind 클래스 매핑
+ * Table 크기에 따른 Tailwind 클래스 매핑.
+ * 칸의 글자와 여백은 `ui-table-*`(component-utils.css)가 변수로 물려준다. 칸마다 크기를 넘기면 한 행만 빠져도 그 행의 크기가 달라진다.
  */
 export const getTableSizeClasses = (size: TableSize = "medium"): string => {
   const sizeMap: Record<TableSize, string> = {
-    small: "text-sm",
-    medium: "text-base",
-    large: "text-lg",
+    small: "text-sm ui-table-small",
+    medium: "text-base ui-table-medium",
+    large: "text-lg ui-table-large",
   };
 
   return sizeMap[size];
@@ -84,9 +85,9 @@ export const getTableHeaderClasses = (): string => {
 export const getTableHeaderCellClasses = (): string => {
   return `
     px-6
-    py-1.5
+    py-(--table-size-head-pad-y)
     text-fg-muted
-    text-sm
+    text-(length:--table-size-head-font)
     font-medium
     leading-tight
     border-b border-r border-border-table-header
@@ -102,10 +103,10 @@ export const getTableHeaderCellClasses = (): string => {
  */
 export const getTableCellClasses = (): string => {
   return `
-    px-3
-    py-0.5
+    px-(--table-size-pad-x)
+    py-(--table-size-pad-y)
     text-fg-default
-    text-xs
+    text-(length:--table-size-font)
     leading-tight
     border-b border-r border-border-table-cell
     whitespace-nowrap
@@ -122,10 +123,10 @@ export const getTableCellClasses = (): string => {
  */
 export const getTableCellClassesNoTruncate = (): string => {
   return `
-    px-3
-    py-0.5
+    px-(--table-size-pad-x)
+    py-(--table-size-pad-y)
     text-fg-default
-    text-xs
+    text-(length:--table-size-font)
     leading-tight
     border-b border-r border-border-table-cell
     whitespace-nowrap

@@ -67,16 +67,6 @@
       "count": 1
     }
   },
-  "src/components/button/Button.tsx": {
-    "local/no-nested-ternary": {
-      "count": 2
-    }
-  },
-  "src/components/button/utils.ts": {
-    "local/no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/components/chart/AxisFrame.tsx": {
     "local/no-nested-ternary": {
       "count": 1
@@ -173,11 +163,6 @@
     }
   },
   "src/components/file-input/FileInput.tsx": {
-    "local/no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/components/input/Input.tsx": {
     "local/no-nested-ternary": {
       "count": 1
     }

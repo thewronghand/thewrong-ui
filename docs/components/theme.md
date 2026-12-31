@@ -12,7 +12,7 @@ import { buildThemeCss, buildVariantTypes, describeContrastProblem, createPalett
 
 ## 언제 어떻게 쓰나
 
-완성된 테마를 그대로 쓰려면 CSS만 불러온다. `carrot`, `harbor`, `ink`, `terminal`, `rpg`, `paper`, `jelly`, `dither`, `riso`, `gum`, `akira`가 있다.
+완성된 테마를 그대로 쓰려면 CSS만 불러온다. `carrot`, `harbor`, `ink`, `terminal`, `rpg`, `paper`, `jelly`, `dither`, `riso`, `gum`, `synth`, `akira`가 있다.
 
 ```ts
 import "@thewrong/ui/styles.css";
@@ -70,6 +70,13 @@ import "@thewrong/ui/themes/riso.css";
 ```ts
 import "@thewrong/ui/themes/gum-fonts.css"; // npm i @fontsource-variable/schibsted-grotesk wanted-sans
 import "@thewrong/ui/themes/gum.css";
+```
+
+`synth`는 노을을 가로살로 끊어 그린 신스웨이브 모양이다. 다크는 밤, 라이트는 새벽이다. 버튼은 하늘이 보이는 창이라 커서를 올리면 시간이 조금 흐르고, 누르면 하루가 지나간다. 고른 칸에는 해가 뜨고, 창은 가로살이 굵어지며 열린다. 포커스는 노을에 없는 청록이다. 제목은 Black Han Sans를 기울인 Synth Display(함께 들어 있다), 나머지는 Pretendard로 보인다. 생략하면 둘 다 기기의 고딕 글꼴로 보인다.
+
+```ts
+import "@thewrong/ui/themes/synth-fonts.css"; // npm i pretendard
+import "@thewrong/ui/themes/synth.css";
 ```
 
 `akira`는 바탕과 잉크, 두 색만 쓴다. 다크는 검정에 분홍, 라이트는 흰 종이에 짙은 분홍이다. 누르고 고르고 채우고 여닫는 움직임은 모두 길이가 다른 가로줄(꼬리빛)을 앞세우고, 불러오는 동안에는 노이즈가 제자리에서 지지직거린다. 상태는 색이 아니라 채운 정도로 가른다. 성공은 꽉 채우고, 오류는 빗금, 주의는 가로줄, 안내는 빈칸이며, 끈 것은 점선이다. 영문은 넓은 Archivo, 한글 제목은 함께 든 넓은 고딕, 본문은 Pretendard로 보이게 만들었다. 두 글꼴을 설치하고 글꼴 CSS를 함께 불러온다. 생략하면 기기의 고딕 글꼴로 보인다.
@@ -267,8 +274,9 @@ defineTheme({
 | `modal` `drawer` `bottom-sheet` `modal-sub-view` `command-palette` `app-shell-navigation` `action-toast`와 각각의 백드롭 | `closing` | 닫히는 동안. 여기에 `animation`을 적으면 끝날 때까지 남는다. `base`에만 적으면 원래의 닫는 움직임까지 덮어 바로 사라진다. `drawer`, `bottom-sheet`, `modal-sub-view`, `modal-sub-view-backdrop`은 컴포넌트의 움직임도 함께 돌아 그것이 끝날 때까지 남으므로, 더 짧은 `animation`에는 `forwards`를 함께 적는다. 적지 않으면 사라졌다가 다시 보인다. `action-toast`는 닫은 지 1초가 되면 움직임이 남아 있어도 사라진다 |
 | `toast` | `closing` | 닫히는 동안. 움직임의 길이와 상관없이 닫은 지 1초 뒤에 지워진다. `animation`은 1초 안에 끝내고 `forwards`를 함께 적는다 |
 | `picker-grid` | `turn` | 달이나 해를 넘겨 새로 그린 격자에만 붙는다. 다음 달이나 해로 넘겼으면 `next`, 이전으로 넘겼으면 `previous`. 창을 열 때와 앞뒤 달의 날을 눌러 넘어갈 때는 없다. 넘길 때마다 `picker-row`가 모두 새로 들어온다 |
+| `picker-grid` | `picked` | 지금 보이는 격자에서 날이나 달을 고른 뒤에 붙고, 달이나 해를 넘기면 떨어진다. 넘길 때는 띠도 새로 그려지므로, 띠가 차는 움직임을 여기에 적지 않으면 넘길 때마다 다시 찬다 |
 | `picker-day` `picker-month`와 각각의 `-band` | `start` `end` | 시작과 끝이 모두 정해진 기간의 두 끝. 하루나 한 달짜리면 칸에 둘 다 붙고 띠는 없다 |
-| `picker-day-band` `picker-month-band` | `--band-index` `--band-count` | 0부터 세는 기간 안의 순서와, 기간의 날이나 달의 수(2 이상). 줄이 바뀌고 달이나 해를 넘겨도 이어서 센다. 두 달을 나란히 보이면 겹치는 앞뒤 달의 날에도 같은 순서가 붙는다 |
+| `picker-day-band` `picker-month-band` | `--band-index` `--band-count` | 화면에 보이는 기간에서 0부터 세는 순서와, 보이는 날이나 달의 수(1 이상). 1월부터 12월까지 골라도 11월과 12월이 보이면 11월의 첫 칸이 0이다. 줄이 바뀌고 나란한 다음 달이나 해로 가도 이어서 센다. 두 달을 나란히 보이면 겹치는 앞뒤 달의 날에는 같은 순서가 붙는다 |
 | `picker-month` | `--picker-month-inner` `--picker-month-cell` | 배경은 안쪽의 `picker-month-marker`와 `picker-month-band`가 칠한다. 둘을 적지 않고 칸에 배경, 그림자, 테두리, `::before`처럼 글자와 모서리 말고 다른 것을 적은 테마에서는 `defineTheme`이 이 변수로 둘을 비우고 칸이 칠하게 한다. 새 테마는 칸이 아니라 표시와 띠에 적는다 |
 | `chat-message` `chip` `file-input-item` | `new` | 쓰는 동안 새로 들어온 것. 여기에 유한한 `animation`을 적으면 끝날 때까지 붙어 있다. 처음 그릴 때부터 있던 것에는 붙지 않는다. `chip`은 `TagInput` 안에서만 붙는다. 태그나 파일이 수백 개면 붙지 않는다 |
 | `select-panel` `popover` `tooltip` | `--opener-x` `--opener-y` | 패널 안에서 잰, 연 버튼의 가운데(px). `transform-origin`에 쓰면 버튼에서 자라난다 |
@@ -302,7 +310,7 @@ defineTheme({
 });
 ```
 
-달을 넘기면 넘긴 쪽에서 줄이 밀려 들어오고, 기간의 띠가 시작하는 날부터 끝나는 날까지 한 줄로 이어서 차게 하려면 이렇게 적는다. 양 끝의 띠는 반 칸이라 시간도 반만 준다.
+달을 넘기면 넘긴 쪽에서 줄이 밀려 들어오고, 기간을 고르면 띠가 보이는 첫날부터 끝나는 날까지 한 줄로 이어서 차게 하려면 이렇게 적는다. 달을 넘기거나 창을 다시 열면 이미 찬 채로 보인다. 양 끝의 띠는 반 칸이라 시간도 반만 준다.
 
 ```js
 defineTheme({
@@ -314,13 +322,12 @@ defineTheme({
     [data-ui="picker-grid"][data-turn="next"]:theme { --from: 24px; }
     [data-ui="picker-grid"][data-turn="previous"]:theme { --from: -24px; }
     /* 기간이 길어도 480ms 안에 끝까지 찬다. */
-    [data-ui="picker-day-band"]:theme {
-      --step: calc(480ms / (var(--band-count) - 1));
+    [data-ui="picker-grid"][data-picked]:theme [data-ui="picker-day-band"] {
+      --step: calc(480ms / var(--band-count));
       transform-origin: left;
-      animation: band-in var(--step) linear calc((var(--band-index) - 0.5) * var(--step)) backwards;
+      animation: band-in var(--step) linear max(0s, (var(--band-index) - 0.5) * var(--step)) backwards;
     }
-    [data-ui="picker-day-band"]:is([data-start], [data-end]):theme { animation-duration: calc(var(--step) / 2); }
-    [data-ui="picker-day-band"][data-start]:theme { animation-delay: 0s; }
+    [data-ui="picker-grid"][data-picked]:theme [data-ui="picker-day-band"]:is([data-start], [data-end]) { animation-duration: calc(var(--step) / 2); }
     @media (prefers-reduced-motion: no-preference) {
       @keyframes row-in { from { opacity: 0; translate: var(--from, 0) 0; } }
       @keyframes band-in { from { scale: 0 1; } }
@@ -394,6 +401,14 @@ defineTheme({
 ### `gum`에 남는 색
 
 `gum`을 이어받아 `accent`를 바꾸면 고른 것, 채움, 모달의 그림자가 따라 바뀐다. 검은 선과 그림자, 큰 주 버튼 뒤에 펼쳐지는 노랑과 빨강, 스피너의 노랑과 청록, 아바타와 빈 화면 아이콘의 노랑은 그대로 남는다. 강조색이 짙으면 글이나 다른 컴포넌트를 담는 고른 면(목록의 고른 줄, 보낸 말풍선 등)은 검은 글이 읽히도록 밝혀서 쓴다.
+
+### `synth`의 스크롤 막대
+
+`.ui-scrollbar`를 붙인 곳은 스크롤하면 세로 막대에 노을색이 켜지고, 지나온 쪽 끝이 가로살로 갈라졌다가 다시 찬다. 바로 안쪽 자식이 60개를 넘으면 움직이지 않는다. 그 밖에 막대가 그대로 있는 곳과 앱의 CSS가 이기는 조건은 위의 `dither`와 같다.
+
+### `synth`에 남는 색
+
+`synth`를 이어받아 `accent`를 바꾸면 고른 글자와 옅은 강조 면, 채운 배지처럼 `--color-primary`로 칠하는 면이 따라 바뀐다. 노을과 해의 그림은 그대로다. 주 버튼, 체크와 스위치, 고른 날짜, 막대, 스피너, 계열이 하나인 막대 차트, 보낸 말풍선, 창 둘레의 네온이 여기에 든다.
 
 ### `akira`의 브라우저별 차이
 

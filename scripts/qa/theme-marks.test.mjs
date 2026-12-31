@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { engine, startFixtureBrowser } from "./fixture-browser.mjs";
 import { contrast, countChanged, focusByKeyboard, pixel, shootClip, toBytes } from "./painted.mjs";
 
-const THEMES = ["terminal", "rpg", "jelly", "dither", "riso", "gum", "akira"];
+const THEMES = ["terminal", "rpg", "jelly", "dither", "riso", "gum", "synth", "akira"];
 const MODES = ["light", "dark"];
 
 let fixture;

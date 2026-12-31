@@ -3,9 +3,9 @@ import { type RefObject, useLayoutEffect, useState } from "react";
 import { getFieldTrailingIconColor, getFieldVariantClasses } from "@/components/_shared/field-classes";
 import { useFieldControl } from "@/components/_shared/field-context";
 import { CONTROL_TEXT_CLASS } from "@/components/_shared/form-size-tokens";
+import { isFloatingPlacement, placeLabel } from "@/components/_shared/label-placement";
 import { slot } from "@/components/_shared/slot";
 
-import { isFloatingPlacement, placeLabel } from "./label-placement";
 import type { SelectCommonProps } from "./types";
 import { FLOATING_TRIGGER_CLASS } from "./utils";
 

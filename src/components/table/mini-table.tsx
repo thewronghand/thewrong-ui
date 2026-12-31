@@ -8,6 +8,7 @@ import { useMessages } from "@/locale/context";
 import { FetchingOverlay } from "./components/FetchingOverlay";
 import { TableStatus } from "./components/TableStatus";
 import { useFillEmptyRows } from "./hooks/useFillEmptyRows";
+import { useShownColumns } from "./hooks/useShownColumns";
 import type { TableColumn } from "./types";
 import {
   getColumnAlignClasses,
@@ -46,7 +47,7 @@ export interface MiniTableProps<T>
   height?: number | string;
   /** 표 모양. @default "default" */
   variant?: TableVariant;
-  /** 셀 크기. @default "medium" */
+  /** 셀의 글자와 여백. `small`은 `medium`에서 여백만 줄이고, `large`는 글자(14px)와 여백을 키운다. @default "medium" */
   size?: TableSize;
   /** 행 부족 시 빈 행으로 채워 컨테이너 높이 유지. @default true */
   fillEmptyRows?: boolean;
@@ -107,10 +108,7 @@ export const MiniTable = forwardRef<HTMLDivElement, MiniTableProps<unknown>>(
     const theadRef = useRef<HTMLTableSectionElement>(null);
     const tbodyRef = useRef<HTMLTableSectionElement>(null);
 
-    const visibleColumns = useMemo(
-      () => columns.filter((col) => !col.hidden),
-      [columns],
-    );
+    const visibleColumns = useShownColumns(columns);
 
     const baseClasses = getTableBaseClasses();
     const variantClasses = getTableVariantClasses(variant);

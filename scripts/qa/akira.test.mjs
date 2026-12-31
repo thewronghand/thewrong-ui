@@ -22,6 +22,13 @@ async function withPage(run, { query = "", ...options } = {}) {
 const STILL = { reducedMotion: "reduce" };
 const inCase = (page, name, selector) => page.locator(`[data-case="${name}"] ${selector}`).first();
 const isApart = (one, other) => one.some((value, channel) => Math.abs(value - other[channel]) >= 24);
+/** 글이 바로 밑의 면에서 2:1 넘게 갈리는 픽셀이 있는가. 묻히면 1:1이고, 가는 획은 뭉개져 제 색보다 낮게 나온다. 첫 픽셀을 면으로 본다. */
+async function expectSeen(page, target, name) {
+  const { x, y, width, height } = await target.boundingBox();
+  const shot = await shootClip(page, { x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height) });
+  const pixels = Array.from({ length: shot.width * shot.height }, (_, index) => pixel(shot, index));
+  expect(Math.max(...pixels.map((one) => contrast(one, pixels[0]))), `${name}: 끈 줄의 설명`).toBeGreaterThan(2);
+}
 /** 라이트의 잉크(#b01e5c)에 가까운가. */
 const isInk = ([red, green, blue]) => red > 140 && green < 90 && blue < 140;
 
@@ -131,6 +138,7 @@ it("강조색을 바꿔 이어받으면 잉크가 모두 따라 바뀐다", () =
 }, { query: "?accent=%230050c8", ...STILL }));
 
 it.each(["", "?dark"])("고른 것에 키보드로 들어가면 바깥이나 안쪽에 선이 한 겹 더 보인다 %s", (query) => withPage(async (page) => {
+  await page.addStyleTag({ content: "* { transition: none !important }" });
   const hidden = [];
   for (const selector of ['[data-ui="toggle-button"]', '[data-ui="chip"] button', '[data-ui="side-nav-item"]', '[data-ui="table-column-settings"] [aria-pressed="true"]']) {
     const target = page.locator(`[data-chosen] ${selector}`).first();
@@ -253,6 +261,29 @@ it.each(["", "&dark"])("가리킨 채로도 고른 것과 위험한 것이 갈�
   }
   expect(same).toEqual([]);
 }, { query: `?twins${dark}`, ...STILL }));
+
+it.each(["", "&dark"])("열린 목록에서 고른 줄, 짚은 줄, 고른 채 짚은 줄이 갈리고 끈 줄의 설명이 읽힌다 %s", (dark) => withPage(async (page) => {
+  await page.addStyleTag({ content: "* { transition: none !important; animation: none !important }" });
+  for (const name of ["하나", "여럿"]) {
+    await inCase(page, name, '[role="combobox"]').click();
+    const row = (label) => page.locator('[data-ui="select-option"]').filter({ hasText: label });
+    await row("고른 줄").waitFor();
+    const shoot = async (label) => { const { x, y, width, height } = await row(label).boundingBox(); return shootClip(page, { x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height) }); };
+    await row("다른 줄").hover();
+    const [picked, touched] = [await shoot("고른 줄"), await shoot("다른 줄")];
+    await row("고른 줄").hover();
+    const both = await shoot("고른 줄");
+    expect(countChanged(picked, touched, isApart), `${name}: 고른 줄과 짚은 줄`).toBeGreaterThan(150);
+    expect(countChanged(picked, both, isApart), `${name}: 고른 채 짚은 줄`).toBeGreaterThan(300);
+    await row("끈 줄").hover();
+    await expectSeen(page, row("끈 줄").getByText("까닭"), name);
+    await page.keyboard.press("Escape");
+  }
+  await inCase(page, "제안", "input").fill("끈");
+  const suggestion = page.locator('[data-ui="suggestion-option"]').first();
+  await suggestion.hover();
+  await expectSeen(page, suggestion.getByText("까닭"), "제안");
+}, { query: `?lists${dark}`, ...STILL }));
 
 it("말풍선 없는 채팅에는 테두리가 없다", () => withPage(async (page) => {
   expect(await page.locator('[data-plain] [data-ui="chat-bubble"]').evaluate((node) => { const { borderTopWidth, backgroundColor } = getComputedStyle(node); return [borderTopWidth, backgroundColor]; })).toEqual(["0px", "rgba(0, 0, 0, 0)"]);

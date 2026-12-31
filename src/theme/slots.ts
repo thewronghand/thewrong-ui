@@ -175,7 +175,7 @@ export const SLOTS = {
   "date-input-label": { of: "date-input" },
   "picker-panel": { of: "date-picker", values: { side: SIDES }, states: ["closing"], direct: ["closing"] },
   "picker-navigation": { of: "date-picker" },
-  "picker-grid": { of: "date-picker", values: { turn: ["next", "previous"] }, direct: ["turn"] },
+  "picker-grid": { of: "date-picker", values: { turn: ["next", "previous"] }, states: ["picked"], direct: ["turn"] },
   "picker-row": { of: "date-picker" },
   "picker-day": { of: "date-picker", states: ["selected", "start", "end", "outside", "between", "current", "disabled"] },
   "picker-day-band": { of: "date-picker", states: ["start", "end"] },

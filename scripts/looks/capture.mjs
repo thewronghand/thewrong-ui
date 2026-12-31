@@ -278,7 +278,7 @@ export function splitSheets(sizes) {
 /**
  * 칸을 정한 자리에 놓고 한 장으로 찍는다. 자리가 없는(`undefined`) 칸은 치워 두고 찍지 않는다. `crop()`은 칸마다 잘라 낸 그림을 돌려준다.
  * 종이의 높이가 다르면 바뀌지 않은 칸도 다르게 그려질 수 있으므로 앞뒤에 같은 높이를 준다.
- * `shootAlone()`은 다른 칸을 모두 치우고 같은 자리의 칸 하나만 다시 찍는다.
+ * `shootAlone()`은 다른 칸을 모두 치우고 칸 하나만 맨 위에 놓아 다시 찍는다. 종이를 그 칸만큼 줄여야 한다. 큰 종이째로 찍으면 한 번에 1초 가까이 걸린다.
  */
 export async function shootUnits({ page, units, selector, scale }, { slots, height }) {
   await page.evaluate(
@@ -297,12 +297,16 @@ export async function shootUnits({ page, units, selector, scale }, { slots, heig
   const readBox = (index) => ({ x: slots[index].x - MARGIN, y: slots[index].y - MARGIN, width: units[index].width + MARGIN * 2, height: units[index].height + MARGIN * 2 });
   return {
     image,
-    async shootAlone(index) {
+    async shootAlone(index, paperHeight) {
+      const { width, height: unitHeight } = units[index];
       await page.evaluate(
-        ([found, shown, left, away]) => document.querySelectorAll(found).forEach((element, i) => Object.assign(element.style, { left: i === shown ? left : away })),
-        [selector, index, `${slots[index].x}px`, AWAY],
+        ([found, shown, start, away, bodyHeight]) => {
+          document.body.style.height = `${bodyHeight}px`;
+          document.querySelectorAll(found).forEach((element, i) => Object.assign(element.style, i === shown ? { left: start, top: start } : { left: away, top: "0px" }));
+        },
+        [selector, index, `${MARGIN}px`, AWAY, paperHeight + MARGIN * 2],
       );
-      return readPng(await shoot(page, { fullPage: true, clip: readBox(index) }));
+      return readPng(await shoot(page, { fullPage: true, clip: { x: 0, y: 0, width: width + MARGIN * 2, height: unitHeight + MARGIN * 2 } }));
     },
     crop() {
       const sheet = readPng(image);

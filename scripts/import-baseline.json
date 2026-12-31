@@ -14,7 +14,6 @@
   "into-internals": [
     "src/components/context-menu/ContextMenu.tsx -> src/components/menu/MenuPanel.tsx",
     "src/components/date-picker/Picker.tsx -> src/components/modal/ModalFocusTrapContext.ts",
-    "src/components/icon-button/IconButton.tsx -> src/components/button/utils.ts",
     "src/components/month-range-picker/month-range-picker.tsx -> src/components/date-picker/MonthGrid.tsx",
     "src/components/month-range-picker/month-range-picker.tsx -> src/components/date-picker/Picker.tsx",
     "src/components/month-range-picker/month-range-picker.tsx -> src/components/date-picker/extend-range.ts",

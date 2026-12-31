@@ -26,7 +26,8 @@ ${ui("picker-month-band")}[data-end]:theme { inset-inline-end: 50%; }`;
 export const DATES_MOTION = `
 ${MARKERS}:theme { transition: --akira-n ${t(300)} ${OUT}, ${SHINE_EASE}; }
 ${CELLS}:theme { transition: color 0s ${t(70)}; }
-${BANDS}:theme { --akira-step: calc(min(70ms, 560ms / max(1, var(--band-count) - 1)) * var(--motion-scale)); animation: akira-fill calc(var(--akira-step) * 1.6) linear calc(var(--band-index) * var(--akira-step)) backwards; }
+/* 기간을 고를 때만 차오른다. 달을 넘기거나 다시 열면 찬 채로 보인다. */
+${ui("picker-grid")}[data-picked]:theme ${BANDS} { --akira-step: calc(min(70ms, 560ms / max(1, var(--band-count) - 1)) * var(--motion-scale)); animation: akira-fill calc(var(--akira-step) * 1.6) linear calc(var(--band-index) * var(--akira-step)) backwards; }
 /* 달을 넘기면 주마다 다른 빠르기로, 넘긴 쪽에서 들어온다. */
 ${ui("picker-row")}:theme { ${wiped()} animation: akira-in ${t(300)} ${OUT}; }
 ${ui("picker-grid")}[data-turn="next"]:theme ${ui("picker-row")} { ${wiped("left")} }

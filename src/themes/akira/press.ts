@@ -24,7 +24,10 @@ export const PICKED = ":is([data-active], [data-current], [data-selected])";
 /** 커서나 키보드로 짚는 줄. 셀렉트와 자동완성은 컴포넌트가 `active`로 알린다. */
 const TOUCHED = `${ui("menu-item", "side-nav-item", "tree-view-item", "search-box-option")}${ON}:is(:hover, :focus-visible)`;
 
-const MARKED = `:is(${ui("side-nav-item")}[data-current], ${ui("tree-view-item", "search-box-option")}[data-selected])${ON}`;
+const OFF = ':is(:disabled, [aria-disabled="true"], [data-disabled])';
+/** 끈 줄에 놓인 글과 아이콘. */
+export const FADED = ["icon-primary", "icon-secondary", "icon-tertiary", "fg-default", "fg-muted", "fg-subtle", "error-fg"].map((name) => `--color-${name}: ${FAINT};`).join(" ");
+const MARKED = `:is(${ui("side-nav-item")}[data-current], ${ui("tree-view-item", "search-box-option", "select-option")}[data-selected])${ON}`;
 
 /** 잉크로 찬 줄과 버튼. 글자는 스스로 바탕색으로 바꾸고, 안에 놓은 배지와 점은 두 색을 바꿔 받아 묻히지 않는다. */
 const INKED = `:is(${[
@@ -127,9 +130,17 @@ ${CHIP}[data-selected]${ON}:theme { --akira-n: 1; color: ${GROUND}; }
 ${ROWS}${ON}:theme { color: ${INK}; }
 :is(${ROWS}${ON}${PICKED}, ${TOUCHED}):theme { --akira-n: 1; color: ${GROUND}; }
 
-/* 짚은 줄도 꽉 차므로, 지금 줄과 고른 줄은 앞에 바탕색 줄을 하나 더 긋는다. */
+/* 짚은 줄도 꽉 차므로, 지금 줄과 고른 줄은 앞에 바탕색 줄을 하나 더 긋는다. 고른 옵션을 짚으면 안쪽에 선을 두른다. */
 ${MARKED}:theme { box-shadow: inset 3px 0 0 ${INK}, inset 6px 0 0 ${GROUND}; }
 ${MARKED}:theme:dir(rtl) { box-shadow: inset -3px 0 0 ${INK}, inset -6px 0 0 ${GROUND}; }
+
+${ui("select-option")}[data-selected][data-active]${ON}:theme { box-shadow: inset 0 0 0 3px ${INK}, inset 0 0 0 5px ${GROUND}, inset 8px 0 0 ${GROUND}; }
+${ui("select-option")}[data-selected][data-active]${ON}:theme:dir(rtl) { box-shadow: inset 0 0 0 3px ${INK}, inset 0 0 0 5px ${GROUND}, inset -8px 0 0 ${GROUND}; }
+/* 옵션의 초점은 브라우저의 기본 선이라 두 색이 아닌 색이 섞인다. */
+${ui("select-option")}:focus-visible:theme { outline: 2px solid ${INK}; outline-offset: -2px; }
+${ui("select-option")}${PICKED}${ON}:focus-visible:theme { outline-color: ${GROUND}; outline-offset: -5px; }
+/* 끈 줄은 짚어도 잉크로 차지 않으므로 글과 아이콘을 바탕색으로 바꾸지 않는다. */
+${ROWS}${OFF}:theme { ${FADED} }
 
 /* 잉크로 찬 것의 초점은 바깥에 한 겹을 두르고, 이어 붙은 줄은 안쪽에 바탕색으로 두른다. */
 :is(${CHIP}:has(> button:first-child:focus-visible), ${ui("toggle-button")}[data-pressed]:focus-visible, ${ui("card")}:has(${ui("card-title")} :focus-visible)):theme { outline: 2px solid ${INK}; outline-offset: 2px; }

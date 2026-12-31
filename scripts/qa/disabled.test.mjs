@@ -3,7 +3,7 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 import { startFixtureBrowser } from "./fixture-browser.mjs";
 import { countChanged, shootClip } from "./painted.mjs";
 
-const THEMES = ["", "carrot", "harbor", "ink", "terminal", "rpg", "paper", "jelly", "dither", "riso", "gum", "akira"];
+const THEMES = ["", "carrot", "harbor", "ink", "terminal", "rpg", "paper", "jelly", "dither", "riso", "gum", "synth", "akira"];
 
 let fixture;
 beforeAll(async () => { fixture = await startFixtureBrowser(); }, 60000);
@@ -58,6 +58,29 @@ it.each([["마우스", false], ["터치", true]])("useClickOutside는 비활성�
   await page.waitForTimeout(400);
   expect(await page.locator("[data-outside]").textContent()).toBe("4");
 }, { only: "outside", hasTouch }), 30000);
+
+it.each([
+  ["버튼", 2, ""],
+  ["링크", 2, "#moved"],
+  ["아이콘 버튼", 2, ""],
+  ["로딩 중인 버튼", 0, ""],
+  ["로딩 중인 링크", 0, ""],
+  ["로딩 중인 아이콘 버튼", 0, ""],
+  ["비활성인 링크", 0, ""],
+  ["연타를 막는 링크", 1, "#moved"],
+])("누를 수 있는 행 안의 %s에서 Enter를 두 번 누르면 행의 onClick이 %i번 불린다", (name, count, hash) => withPage(async (page) => {
+  const row = page.locator(`[data-row="${name}"]`);
+  const control = row.locator("a, button");
+  await control.focus();
+  expect(await control.evaluate((node) => node === document.activeElement)).toBe(true);
+  await page.keyboard.press("Enter");
+  // 연타 막기는 다시 그린 뒤에 걸린다.
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await page.keyboard.press("Enter");
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  expect(await row.getAttribute("data-count")).toBe(String(count));
+  expect(await page.evaluate(() => location.hash)).toBe(hash);
+}, { only: "rows" }), 30000);
 
 const isApart = (one, other) => one.some((value, channel) => Math.abs(value - other[channel]) >= 10);
 

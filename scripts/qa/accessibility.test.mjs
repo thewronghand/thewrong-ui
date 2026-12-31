@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { engine, startFixtureBrowser } from "./fixture-browser.mjs";
 
 const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
-const THEMES = ["default", "quiet", "high-contrast", "carrot", "harbor", "ink", "terminal", "rpg", "paper", "jelly", "dither", "riso", "gum", "akira"];
+const THEMES = ["default", "quiet", "high-contrast", "carrot", "harbor", "ink", "terminal", "rpg", "paper", "jelly", "dither", "riso", "gum", "synth", "akira"];
 
 /** 알고 남긴 것. 이유 없이 더하지 않는다. */
 const EXCEPTIONS = [
@@ -566,7 +566,7 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
     try {
       const hidden = [];
       await page.evaluate((dark) => document.documentElement.classList.toggle("dark", dark), isDark);
-      for (const theme of ["default", "terminal", "rpg", "paper", "jelly", "dither", "riso", "gum", "akira"]) {
+      for (const theme of ["default", "terminal", "rpg", "paper", "jelly", "dither", "riso", "gum", "synth", "akira"]) {
         await page.evaluate((name) => { document.documentElement.dataset.theme = name; }, theme);
         for (const slot of ["checkbox", "checkbox-group-box", "table-checkbox", "switch"]) {
           // 일부만 고른 칸은 강조색으로 채워진다.

@@ -6,13 +6,14 @@
 
 - 완성된 테마 `akira`. 바탕에 잉크 한 색만 쓴다(다크는 검정에 분홍, 라이트는 흰 종이에 짙은 분홍). 버튼, 고르는 것, 슬라이더, 창과 메뉴는 길이가 다른 가로줄을 앞세워 차고 열린다. 스켈레톤과 로딩 덮개에는 노이즈가 지지직거리고, 스피너는 도는 구체다. 상태는 색 대신 채운 정도(꽉 참, 빗금, 가로줄, 빈칸, 점선)로 가른다. 움직임 줄이기를 켜면 멈춘 무늬만 남는다. 글꼴은 `@fontsource-variable/archivo`와 `pretendard`를 설치하고 `@thewrong/ui/themes/akira-fonts.css`로 불러온다.
 - 완성된 테마 `gum`. 종이색 바탕에 1px 검은 선과 분홍을 쓴 네오브루탈리즘 모양이다. 버튼과 칩, 슬라이더의 손잡이는 올리면 그림자를 남기고 떠오르고, 누르면 바닥에 붙는다. 창과 메뉴도 같은 식으로 떠오르며 열린다. 모달과 안쪽 여백이 큰 카드는 왼쪽 아래만 각진 모서리다. 버튼과 입력칸의 높이가 다른 테마보다 크다(보통 48px). 움직임 줄이기를 켜면 뜨지 않고 색으로 알린다. 글꼴은 `@fontsource-variable/schibsted-grotesk`와 `wanted-sans`를 설치하고 `@thewrong/ui/themes/gum-fonts.css`로 불러온다.
+- 완성된 테마 `synth`. 노을을 가로살로 끊어 그린 신스웨이브 모양이고, 다크는 밤, 라이트는 새벽이다. 버튼은 하늘이 보이는 창이라 누르면 하루가 지나간다. 체크, 라디오, 고른 날에는 해가 뜨고, 모달과 메뉴는 가로살이 굵어지며 열리고, 시트와 드로어는 네온 선을 앞세워 들어온다. 움직임 줄이기를 켜면 같은 그림이 멈춰 있다. 글꼴은 `pretendard`를 설치하고 `@thewrong/ui/themes/synth-fonts.css`를 불러온다.
 - `Modal`, `StandardModal`, `ResponsiveOverlay`에 `size`가 있다. `small` 400px, `medium` 480px, `large` 640px, `xlarge` 960px이고, 지정하지 않으면 전처럼 내용의 폭에 맞춘다. `widthPx`를 함께 주면 `widthPx`를 따른다. 내용으로 크기를 고르고 배치하는 기준은 문서의 "화면 구성"에 있다.
 - 이름표 `stepper-connector`(단계를 잇는 선)와 `picker-day-band`(기간의 띠). 테마가 자식의 순서로 찾지 않아도 된다.
 - 쓰는 동안 `TagInput`에 더한 `chip`과 `FileInput`에 고른 `file-input-item`에도 `new` 상태가 붙는다. 처음부터 있던 것에는 붙지 않는다.
 - `picker-panel`, `suggestion-panel`, `search-box-panel`이 `Menu`처럼 실제로 뜬 쪽을 `side`로 알린다.
 - 테마가 `picker-panel`의 `closing`으로 날짜와 시각 창에 닫는 움직임을 넣을 수 있다. 적지 않으면 전처럼 바로 사라진다. `jelly`, `dither`, `riso`, `gum`의 창은 `Menu`처럼 닫힌다.
 - 테마가 달과 해를 넘기는 움직임을 만들 수 있다. 이름표 `picker-grid`가 넘긴 방향을 `turn`으로 알리고, 이름표 `picker-row`가 줄마다 붙는다. 예시는 문서의 "테마 만들기"에 있다.
-- 기간의 띠가 `--band-index`(기간 안의 순서)와 `--band-count`(기간의 날이나 달의 수)를 알린다. 테마가 띠를 시작부터 끝까지 한 줄로 이어서 차게 할 수 있다. 예시는 문서의 "테마 만들기"에 있다.
+- 기간의 띠가 `--band-index`(화면에 보이는 띠 가운데의 순서)와 `--band-count`(보이는 날이나 달의 수)를 알리고, `picker-grid`는 지금 보이는 격자에서 골랐는지를 `picked`로 알린다. 테마가 기간을 고를 때 띠를 한 줄로 이어서 차게 할 수 있다. 보이는 만큼만 세므로 1년을 골라도 늦게 차지 않는다. 예시는 문서의 "테마 만들기"에 있다.
 - `picker-day`와 `picker-month`, 기간의 띠에 `start`와 `end` 상태가 있다. 월에도 날짜처럼 이름표 `picker-month-band`(기간의 띠)와 `picker-month-marker`(고른 표시)가 있다.
 
 ### 바뀐 것
@@ -44,14 +45,22 @@
 - 검색하는 `Select`가 `clearable`을 켜지 않아도 Backspace와 Delete로 비워지던 것을 고쳤다. 이제 X처럼 `clearable`일 때만 지운다.
 - `Select`와 `MultiSelect`의 X를 마우스로 누르면 포커스가 사라지던 것을 고쳤다. 이제 있던 자리에 남는다.
 - 비활성인 `Button`, `IconButton`, `ToggleButton`, `TimeInput`, `TreeView`와 `Toolbar` 메뉴의 항목, `Lightbox`의 화살표, 좁은 화면의 `SearchBox` 검색 버튼과 입력칸의 여백에 금지 커서가 나오지 않던 것을 고쳤다. `as="a"`인 `Button`은 그대로다. 비활성인 버튼은 이제 `pointer-events: none`이 아니라서, 누르는 영역 안에 두어도 눌림이 바깥으로 새지 않는다.
+- 로딩 중이거나 비활성이거나 `clickThrottleMs`로 막힌 `as="a"`인 `Button`과 로딩 중인 `IconButton`에서 Enter를 누르면, 버튼은 눌리지 않아도 바깥의 `onClick`이 불리던 것을 고쳤다. 로딩 중인 `IconButton`은 마우스로 눌러도 그랬다.
 - `useClickOutside`가 `mousedown`과 `touchstart` 대신 `pointerdown`을 듣는다. 비활성인 버튼을 눌러도 실행되고, 터치 한 번에 두 번 실행되던 것이 한 번이 된다. 핸들러가 받는 이벤트는 `PointerEvent`다.
 - 비활성인 `Radio.Item`이 고른 것인지, 비활성인 `SideNav` 항목이 현재 항목인지 보이지 않던 것을 고쳤다. `riso`에서 비활성인 현재 항목과 `TreeView`의 고른 항목이 쓸 수 있는 것과 똑같아 보이던 것도 고쳤다.
 - `TimeInput`의 `aria-invalid`와 `data-rhf-invalid`가 화면에 드러나지 않던 것을 고쳤다. `DateInput`처럼 테두리가 오류 색이 된다. 테마는 이름표 `time-input`의 `invalid`로 꾸민다.
 - `rpg`에서 읽기 전용인 `DateInput`이 고칠 수 있는 칸과 똑같아 보이던 것을 고쳤다.
 - `gum`에서 `Input`의 `big`과 `hero`에 오류가 보이지 않던 것을 고쳤다.
 - 켜진 채 비활성인 `ToggleButton`이 대부분의 테마에서 쓸 수 있는 것과 똑같아 보이던 것을 고쳤다.
+- `Table`에 `width`를 적지 않은 컬럼이 있으면 표가 컬럼 폭의 합과 다르게 그려지고, 너비를 처음 끄는 순간 표가 줄던 것을 고쳤다. 이제 처음부터 제목의 폭에 맞춘다. `AccordionTable`의 컬럼 폭도 같다.
+- 768px보다 좁은 화면에서 `hideOnMobile` 컬럼을 숨기면 뒤 컬럼이 앞 컬럼의 폭을 쓰던 것을 고쳤다. 모든 표가 같다. `columnGroups`의 `hideOnMobile`은 제목만 숨기고 컬럼은 남기던 것도 고쳤다.
+- `AccordionTable`이 `isFetching`을 무시하던 것을 고쳤다. 다른 표처럼 기존 행을 흐리게 덮는다.
+- 모든 표에서 `size`를 바꿔도 셀의 크기가 같던 것을 고쳤다. `medium`은 전과 같고, `small`은 여백이 줄고, `large`는 글자가 14px로 커지고 여백이 는다.
+- `useMediaQuery`와 `useIsMobile`을 쓰는 화면을 서버에서 그리면, 좁은 화면에서 이어받을 때 서버의 화면과 어긋난다고 React가 경고하던 것을 고쳤다.
 
 ### 앱에서 바꿀 것
+
+**표에 `size="small"`이나 `size="large"`를 준 앱**은 행의 높이와 글자가 달라진다. 전과 같은 모양을 지키려면 `size`를 지운다.
 
 **`useClickOutside`**에서 아래에 해당하는 앱만 바꾼다.
 
