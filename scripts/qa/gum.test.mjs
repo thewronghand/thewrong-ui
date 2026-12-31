@@ -427,7 +427,8 @@ describe.each(["", "&dark"])("기본 테마에서 구분되는 갈래는 여기�
     for (const one of await page.locator('[data-kind^="버튼"] > button, [data-kind="고른 칩"] > *').all()) {
       const name = await one.evaluate((node) => `${node.parentElement.dataset.kind} ${node.parentElement.dataset.of}`);
       // 가는 글자는 흐려진 가장자리만 찍히고 엔진마다 다르게 흐려지므로, 글자색은 칠하는 값으로 읽는다.
-      const read = async () => { await page.waitForTimeout(30); return contrast(faceIn(await shoot(page, one, -3)), await one.evaluate(readPaint, "color")); };
+      // 바탕색은 서서히 바뀐다. 다 바뀌기 전에 재면 끝의 색이 안 읽혀도 모른다.
+      const read = async () => { await page.waitForTimeout(30); await one.evaluate((node) => Promise.all(node.getAnimations().map(({ finished }) => finished))); return contrast(faceIn(await shoot(page, one, -3)), await one.evaluate(readPaint, "color")); };
       expect(await read(), name).toBeGreaterThan(4.5);
       await one.hover();
       expect(await read(), `${name} 올림`).toBeGreaterThan(4.5);
