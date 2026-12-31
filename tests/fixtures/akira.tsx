@@ -49,12 +49,14 @@ import { Tabs } from "@/components/tabs";
 import { Heading, Text } from "@/components/text";
 import { Timeline } from "@/components/timeline";
 import { Textarea } from "@/components/textarea";
+import { TimeInput } from "@/components/time-picker";
 import { ThemeScope } from "@/components/theme-scope";
 import { toast, ToastProvider } from "@/components/toast";
 import { ToggleButton } from "@/components/toggle-button";
 import { Toolbar } from "@/components/toolbar";
 import { TreeView } from "@/components/tree-view";
 import "@/styles/index.css";
+import "@/themes/fonts/akira.css";
 import { buildThemeCss, defineTheme } from "@/theme";
 import { akira } from "@/themes";
 
@@ -122,6 +124,7 @@ const Labels = () => (
     <Case name="검색"><SearchBox fields={[{ type: "text", key: "word", label: "검색어 적기" }]} values={{ word: "가방" }} onSearch={nothing} /></Case>
     <Case name="지우는 칩"><Chip onSelectedChange={nothing} onRemove={nothing}>가방</Chip></Case>
     {(["horizontal", "vertical"] as const).map((orientation) => <Case key={orientation} name={orientation}><ButtonGroup orientation={orientation} aria-label={orientation}>{["일", "주", "월"].map((name) => <Button key={name} appearance="outlined" style={{ width: 80 }}>{name}</Button>)}</ButtonGroup></Case>)}
+    {["14:30:20", "00:00:00"].map((time) => <Case key={time} name={time}><div style={{ width: 130 }}><TimeInput aria-label="시각" precision="second" value={time} onValueChange={nothing} /></div></Case>)}
     <Case name="번호"><div style={{ width: 400 }}><SegmentedCodeInput aria-label="번호" length={6} masked value="123" onValueChange={nothing} /></div></Case>
   </main>
 );

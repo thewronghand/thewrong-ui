@@ -46,7 +46,7 @@ ${SPINNER}[data-size="large"]:theme { width: 72px; height: 72px; max-width: 72px
 ${COVERED}:theme > * { image-rendering: pixelated; mask: ${mask("static")} 0 0 / ${SHEET}; }
 ${ui("loading-overlay")}:theme { container-type: size; background: none; backdrop-filter: none; }
 ${NOTE}:theme { isolation: isolate; font-weight: 700; }
-${NOTE}:theme::before { content: ""; position: absolute; z-index: -1; inset-block: clamp(-20px, (100% - 100cqb) / 2, 0px); left: 50%; width: min(clamp(100% + 112px, 60cqi, 380px), max(100%, 100cqi)); translate: -50% 0; image-rendering: pixelated; background: ${GROUND}; ${crumbled(flat("#000"), "100% 100%", `${SPILL.x}px`)} }
+${NOTE}:theme::before { content: ""; position: absolute; z-index: -1; pointer-events: none; inset-block: clamp(-20px, (100% - 100cqb) / 2, 0px); left: 50%; width: min(clamp(100% + 112px, 60cqi, 380px), max(100%, 100cqi)); translate: -50% 0; image-rendering: pixelated; background: ${GROUND}; ${crumbled(flat("#000"), "100% 100%", `${SPILL.x}px`)} }
 
 /* 입력 중인 점은 칸이 켜질 때 오른쪽으로 꼬리빛을 뱉고, 끝이 입자로 부서진다. */
 ${TYPING}:theme { position: relative; width: .46em; height: .46em; border-radius: 0; opacity: 1; background: none; animation: none; }

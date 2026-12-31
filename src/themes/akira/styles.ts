@@ -123,6 +123,8 @@ const INSET = "8px";
  */
 export const SHAPE = `
 :theme:where(:root, [data-theme]) { font-stretch: 125%; }
+/* 날짜와 시각은 칸의 폭을 자리 수에 맞춰 잡는 일이 많아 보통 폭으로 적는다. 넓게 적으면 초의 끝자리가 잘린다. */
+${ui("date-input", "time-input")}:theme { font-stretch: 100%; }
 :is(${BUTTONS}:is([data-appearance="outlined"], [data-variant="secondary"], [data-variant="tertiary"], ${STOPPED}), ${ui("toggle-button")}:not([data-pressed])):not(${ui("button-group")} *):theme,
 ${ui("chip")}:not([data-selected]):theme, ${ui("picker-navigation", "speed-dial-action", "number-input")}:theme, ${TEXT_FIELDS}:theme, ${ui("stepper-marker")}:theme { border-radius: 999px; }
 ${TEXT_FIELDS}:not(${FLOATING}, ${ui("search-box-field")}):theme { padding-inline-start: 18px; }
@@ -139,7 +141,8 @@ ${BUTTONS}[data-variant="tertiary"]:not([data-appearance="transparent"], [data-a
 ${FLOATING}:theme { border: 1px solid transparent; }
 ${FLOATING}:theme > fieldset { border: 2px solid ${INK}; }
 ${FLOATING}[data-disabled]:theme > fieldset { border: 2px dashed ${FAINT}; }
-${FLOATING}:theme > fieldset > legend { margin-left: calc(${INSET} - var(--spacing-control-pad-mini)); }
+/* 끊는 자리는 본문 글꼴로 재는데 라벨은 더 넓은 컨트롤 글꼴이다. 같은 글꼴로 재야 선이 라벨에 닿지 않는다. */
+${FLOATING}:theme > fieldset > legend { font-family: var(--font-control); margin-left: calc(${INSET} - var(--spacing-control-pad-mini)); }
 ${ui("select")}${FLOATING}:theme { padding-inline-start: ${INSET}; }
 ${ui("select")}${FLOATING}:theme > label { margin-left: ${INSET}; }
 ${["mini", "small", "medium", "large"].map((size) => `${ui("input")}${FLOATING}[data-size="${size}"]:theme { padding-inline-start: calc(var(--spacing-control-pad-${size}) + ${INSET}); }`).join("\n")}

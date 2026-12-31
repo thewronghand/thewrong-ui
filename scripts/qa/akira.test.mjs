@@ -495,3 +495,21 @@ it.skipIf(engine === "webkit").each(["light", "dark"])("고대비에서 묻는 �
     await sheet.waitFor({ state: "detached" });
   }
 }, { query: "?holders", forcedColors: "active", colorScheme, ...STILL }));
+
+it.each(["", "&dark"])("초까지 적는 좁은 시각 칸에서 숫자가 잘리지 않는다 (%s)", (mode) => withPage(async (page) => {
+  await page.evaluate(() => document.fonts.ready);
+  for (const time of ["14:30:20", "00:00:00"]) {
+    const { need, room } = await inCase(page, time, "input").evaluate((node) => ({ need: node.scrollWidth, room: node.clientWidth }));
+    expect(need, time).toBeLessThanOrEqual(room);
+  }
+}, { query: `?labels${mode}`, ...STILL }));
+
+it("떠오른 라벨의 글자가 테두리의 끊긴 자리 안에 있다", () => withPage(async (page) => {
+  await page.evaluate(() => document.fonts.ready);
+  const over = await page.evaluate(() => [...document.querySelectorAll("[data-floating-label]:has(legend)")].map((field) => {
+    const [label, notch] = [field.querySelector(":scope > label"), field.querySelector("legend > span")].map((node) => node.getBoundingClientRect().width);
+    return Math.round(label - notch);
+  }));
+  expect(over.length).toBeGreaterThan(3);
+  expect(Math.max(...over)).toBeLessThanOrEqual(1);
+}, { query: "?labels", ...STILL }));
