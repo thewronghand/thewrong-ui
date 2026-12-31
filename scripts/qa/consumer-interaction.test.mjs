@@ -1670,6 +1670,57 @@ describe("Select 키보드로 열 때 시작 위치", () => {
     } finally { await page.close(); }
   });
 
+  it("서버 검색으로 목록이 바뀌어도 MultiSelect가 먼저 고른 값과 이름을 지킨다", async () => {
+    const { page, trigger, text } = await openSection("서버에서 여럿 고르기", "서버 검색");
+    try {
+      const pick = (name) => page.getByRole("option", { name, exact: true }).click();
+      const search = page.locator('[data-ui="select-panel"]').getByPlaceholder("검색...");
+      await trigger.click();
+      await pick("apple");
+      await search.fill("grape");
+      await pick("grape");
+      expect(await text("remote-value")).toBe("apple,grape");
+      expect(await trigger.textContent()).toBe("apple, grape");
+      // 전체 선택과 해제도 보이는 옵션만 바꾼다.
+      await search.fill("cherry");
+      await page.getByRole("button", { name: /전체 선택/ }).click();
+      expect(await text("remote-value")).toBe("apple,grape,cherry");
+      await page.getByRole("button", { name: /전체 해제/ }).click();
+      expect(await text("remote-value")).toBe("apple,grape");
+      // 닫으면 첫 목록으로 돌아가고 grape는 거기에 없다. 이름과 차례는 그대로다.
+      await page.keyboard.press("Escape");
+      await page.getByRole("listbox").waitFor({ state: "detached" });
+      expect(await trigger.textContent()).toBe("apple, grape");
+      await trigger.click();
+      await pick("banana");
+      await pick("apple");
+      expect(await text("remote-value")).toBe("grape,banana");
+      await search.fill("grape");
+      await pick("grape");
+      expect(await text("remote-value")).toBe("banana");
+      expect(await trigger.textContent()).toBe("banana");
+    } finally { await page.close(); }
+  });
+
+  it("검색형 Select는 clearable일 때만 Backspace와 Delete로 값을 지운다", async () => {
+    const { page, trigger } = await openSection("비울 수 없는 검색", "비울 수 없는 칸");
+    try {
+      for (const key of ["Backspace", "Delete"]) {
+        await page.keyboard.press(key);
+        expect(await trigger.inputValue()).toBe("cherry");
+      }
+      // 연 뒤 검색어를 다 지우고 한 번 더 눌러도 값은 남는다.
+      await page.keyboard.press("ArrowDown");
+      await page.getByRole("listbox").waitFor();
+      await page.keyboard.press("Backspace");
+      await expect.poll(() => trigger.inputValue()).toBe("");
+      await page.keyboard.press("Backspace");
+      await page.keyboard.press("Escape");
+      await page.getByRole("listbox").waitFor({ state: "detached" });
+      expect(await trigger.inputValue()).toBe("cherry");
+    } finally { await page.close(); }
+  });
+
   it("마우스로 열어도 고른 항목에서 시작하고 긴 목록은 그 항목이 보이게 스크롤한다", async () => {
     const { page, trigger } = await openSection("고른 긴 목록");
     try {

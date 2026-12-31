@@ -34,8 +34,13 @@
 - `terminal`과 `rpg`의 `CheckboxGroup`에 오류가 보이지 않던 것을 고쳤다.
 - `dither`에서 `CodeBlock`의 강조한 줄이 다른 줄과 거의 같아 보이던 것을 고쳤다.
 - `dither`와 `riso`에서 `Slider`의 눈금이 트랙에 묻히던 것을 고쳤다.
+- `MultiSelect`의 서버 검색(`onSearchChange`)에서 다른 말을 찾아 옵션을 고르면 먼저 고른 값이 조용히 빠지던 것을 고쳤다. 한 번 받은 옵션은 `options`에서 빠져도 값과 이름이 남는다.
+- 검색하는 `Select`가 `clearable`을 켜지 않아도 Backspace와 Delete로 비워지던 것을 고쳤다. 이제 X처럼 `clearable`일 때만 지운다.
 
 ### 앱에서 바꿀 것
+
+- 검색하는 `Select`를 키보드로 비우게 두려면 `clearable`을 켠다. X도 함께 보인다.
+- `MultiSelect`의 서버 검색은 `onValueChange`에 `options` 순서가 아니라 고른 순서대로 값을 준다. `options`에 없는 값도 들어 있으므로, `options`에서 값을 빼서 고른 것을 지우던 앱은 `value`에서 직접 뺀다.
 
 `picker-month`에 배경, 그림자, 테두리, `::before`나 `::after`처럼 글자와 모서리 말고 다른 것을 적은 테마에 해당한다. `defineTheme`의 `components`에 적은 것은, `paper`, `dither`, `riso`를 이어받은 테마가 아니면 전처럼 보인다. 아래만 바꾼다.
 
