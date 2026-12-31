@@ -7,7 +7,7 @@ const MARKED_LAYER = "[data-focus-trap-layer]";
 const FOCUS_GUARD = "[data-floating-ui-focus-guard]";
 const ACTION_TOAST = "[data-ui-action-toast]";
 
-/** `role="dialog"`인 포털은 자기 트랩을 가진 별도 모달이므로 편입하지 않는다. */
+/** `role="dialog"`와 `aria-modal="true"`가 붙은 포털은 자기 트랩을 가진 별도 모달이므로 편입하지 않는다. */
 const isPartOfModal = (layer: HTMLElement) =>
   !!layer.closest(MODAL_DIALOG) || !!layer.querySelector(MODAL_DIALOG);
 
