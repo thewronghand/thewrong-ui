@@ -65,8 +65,8 @@ describe("All states", () => {
   let server;
   let browser;
   beforeAll(async () => {
-    // React의 경고는 개발용으로 띄워야 나온다.
-    server = await createServer({ configFile: resolve(root, "site/vite.config.ts"), server: { host: "127.0.0.1", port: 0 }, logLevel: "silent" });
+    // React의 경고는 개발용으로 띄워야 나온다. 설정이 다른 서버는 의존성 캐시를 지우고 새로 만들므로, 함께 도는 다른 테스트의 것과 나눈다.
+    server = await createServer({ configFile: resolve(root, "site/vite.config.ts"), cacheDir: resolve(root, "node_modules/.vite-site"), server: { host: "127.0.0.1", port: 0 }, logLevel: "silent" });
     await server.listen();
     browser = await launchBrowser();
   }, 60000);
