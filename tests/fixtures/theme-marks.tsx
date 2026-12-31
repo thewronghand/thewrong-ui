@@ -50,7 +50,12 @@ const FOCUSED: Record<string, ReactNode> = {
   "사이드 메뉴": <SideNav {...label} value="a" sections={[{ items: OPTIONS }]} />,
   트리: <TreeView {...label} value="a" items={OPTIONS} />,
   목록: <List><ListItem isSelected onClick={nothing}>값</ListItem></List>,
-  "목록 안의 버튼": <List><ListItem isSelected onClick={nothing} trailing={<IconButton size="small" aria-label="지우기">×</IconButton>}>값</ListItem></List>,
+  ...Object.fromEntries(Object.entries({
+    버튼: <IconButton size="small" aria-label="지우기">×</IconButton>,
+    "끈 토글": <ToggleButton pressed={false}>값</ToggleButton>,
+    "켠 토글": <ToggleButton pressed>값</ToggleButton>,
+    칩: <Chip onSelectedChange={nothing}>값</Chip>,
+  }).map(([name, trailing]) => [`목록 안의 ${name}`, <List><ListItem isSelected onClick={nothing} trailing={trailing}>값</ListItem></List>])),
   "표의 정렬": <Table columns={[{ key: "a", header: "값", accessor: () => "값", sortable: true }]} enableSorting data={[{ id: 1 }]} />,
 };
 

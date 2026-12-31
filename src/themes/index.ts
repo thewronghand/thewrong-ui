@@ -70,8 +70,6 @@ const INVERTED = {
   "--color-fg-subtle": "var(--color-fg-on-primary)",
   "--color-icon-secondary": "var(--color-fg-on-primary)",
 };
-/** 안에 든 버튼의 포커스 링도 강조색 위에서 보이게 뒤집는다. 줄 자신의 링은 `css`가 한 겹 안쪽에 긋는다. */
-const INVERTED_ROW = { ...INVERTED, "--color-focus-primary": "var(--color-fg-on-primary)" };
 /** 상자의 선과 제목. 라이트는 검정, 다크는 호박색이다. */
 const FRAME: [string, string] = ["#1c1b19", "#ffb000"];
 const frame = (line: string): [string, string] => [`${line} ${FRAME[0]}`, `${line} ${FRAME[1]}`];
@@ -303,12 +301,12 @@ export const terminal = defineTheme({
     popover: { base: { border: frame("1px solid") } },
     "picker-panel": { base: { border: frame("1px solid") } },
     "picker-day-marker": SQUARE,
-    "tabs-tab": { selected: { ...INVERTED_ROW, borderColor: "var(--color-primary)" } },
+    "tabs-tab": { selected: { ...INVERTED, borderColor: "var(--color-primary)" } },
     "segmented-control-indicator": { base: { backgroundColor: "var(--color-primary)" } },
     "segmented-control-option": { base: { ":checked": { color: "var(--color-fg-on-primary)" } } },
-    "side-nav-item": { current: INVERTED_ROW },
-    "tree-view-item": { selected: INVERTED_ROW },
-    "list-item": { selected: INVERTED_ROW },
+    "side-nav-item": { current: INVERTED },
+    "tree-view-item": { selected: INVERTED },
+    "list-item": { selected: INVERTED },
 
     progress: { base: { height: "1lh", borderRadius: "0", background: shade("var(--color-border-subtle)") } },
     "progress-bar": { base: { borderRadius: "0", backgroundColor: "var(--color-primary)" } },
@@ -334,8 +332,8 @@ export const terminal = defineTheme({
         boxShadow: ["6px 6px 0 #00000026", "6px 6px 0 #ffb00026"],
       },
     },
-    "table-header-cell": { base: { ...INVERTED_ROW, fontWeight: "700" } },
-    "pagination-button": { base: { fontFamily: "var(--font-control)" }, current: INVERTED_ROW },
+    "table-header-cell": { base: { ...INVERTED, fontWeight: "700" } },
+    "pagination-button": { base: { fontFamily: "var(--font-control)" }, current: INVERTED },
 
     // 한 줄 상태 글도 같다. 뜻이 없는 neutral의 아이콘과 도는 표시는 그대로 둔다.
     "status-text-icon": { "color:success": HIDDEN, "color:warning": HIDDEN, "color:error": HIDDEN, "color:info": HIDDEN },
@@ -366,11 +364,12 @@ export const terminal = defineTheme({
     "speed-dial-action": SQUARE,
   },
   // 카드의 포커스 링과 고대비의 윤곽선은 카드의 내용보다 위에 그려져 윗선에 끼운 제목을 가로지른다. 제목을 따로 쌓고, 링을 그리는 제목의 가상 요소는 글자 뒤로 보낸다.
-  // 강조색으로 채운 것의 가장자리에 두르는 링은 바탕에 묻히므로 채운 색으로 두고 안쪽에 긋는다.
+  // 강조색으로 채운 것의 가장자리에 두르는 링은 바탕에 묻히므로 채운 색으로 두고 안쪽에 긋는다. 그 안에 놓인 버튼은 제 바탕이 어두울 수도 있어 링의 색을 바꾸지 않고, 늘 강조색인 바깥에 하나를 더 두른다.
   css: `
 [data-ui="card-title"][data-top]:theme { isolation: isolate; }
 [data-ui="card-title"][data-top]:theme > :is(a, button) { margin-inline: -1ch; padding-inline: 1ch; background: var(--color-bg-surface); }
 [data-ui="card-title"][data-top]:theme > :is(a, button)::after { z-index: -1; }
+:is([data-ui="list-item"][data-selected], [data-ui="table-header-cell"]):theme :where(button:not([data-ui="chip"] > *), a):focus-visible { outline: 2px solid var(--color-fg-on-primary); }
 :is([data-ui="tabs-tab"][data-selected], :is([data-ui="side-nav-item"], [data-ui="pagination-button"])[data-current]):focus-visible:theme, :focus-visible > [data-ui="tree-view-item"][data-selected]:theme, [data-ui="list-item"][data-selected]:theme > :focus-visible { --color-focus-primary: var(--color-primary); --color-primary-indicator: var(--color-primary); outline: 2px solid var(--color-fg-on-primary); outline-offset: -4px; }`,
 });
 
