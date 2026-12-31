@@ -73,10 +73,11 @@ it("사이트도 본다. 공개 경로로 가져오면 통과한다", async () =
   const { found } = await check({
     ...BUTTON,
     "site/good.ts": 'import { a } from "@/components/button"; export const b = a;',
-    "site/a.ts": 'import { a } from "@/components/button/utils"; import { b } from "./b"; export const c = () => [a, b];',
+    "site/a.ts": 'import { a } from "@/components/button/utils"; import { slot } from "@/components/_shared/slot"; import { b } from "./b"; export const c = () => [a, slot, b];',
+    "src/components/_shared/slot.ts": "export const slot = 1;",
     "site/b.ts": 'import { c } from "./a"; export const b = () => c;',
   });
-  expect(found).toEqual({ cycle: expect.arrayContaining(["site/a.ts -> site/b.ts -> site/a.ts"]), "into-internals": ["site/a.ts -> src/components/button/utils.ts"] });
+  expect(found).toEqual({ cycle: expect.arrayContaining(["site/a.ts -> site/b.ts -> site/a.ts"]), "site-to-internals": expect.arrayContaining(["site/a.ts -> src/components/button/utils.ts", "site/a.ts -> src/components/_shared/slot.ts"]) });
 });
 
 it("실행할 때 도는 고리는 잡고, 타입만 도는 고리는 넘긴다", async () => {
@@ -92,7 +93,7 @@ it("풀지 못한 별칭을 알린다", async () => {
 });
 
 it("새로 생긴 것과 이제 없는 것을 나눈다", () => {
-  const found = { cycle: [], "to-themes": [], "out-of-src": [], "base-to-component": ["a -> b", "c -> d"], "shared-to-component": [], "into-internals": [] };
+  const found = { cycle: [], "to-themes": [], "out-of-src": [], "base-to-component": ["a -> b", "c -> d"], "shared-to-component": [], "into-internals": [], "site-to-internals": [] };
   const result = compare(found, { "base-to-component": ["a -> b", "e -> f"] }).find(({ name }) => name === "base-to-component");
   expect(result).toMatchObject({ added: ["c -> d"], gone: ["e -> f"] });
 });

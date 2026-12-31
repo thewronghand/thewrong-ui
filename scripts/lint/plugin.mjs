@@ -114,10 +114,16 @@ const noDoubleAssertion = {
   },
 };
 
-const isLog = (node) => node.type === "CallExpression" && node.callee.type === "MemberExpression" && node.callee.object.name === "console";
-/** 부르기만 해서는 아무 일도 일어나지 않는 것. `String(error)`, `JSON.stringify(error)`, `new Error("…")`. */
-const isConversion = ({ type, callee }) =>
-  (type === "CallExpression" && (["String", "Number", "Boolean"].includes(callee.name) || callee.object?.name === "JSON")) || (type === "NewExpression" && /Error$/.test(callee.name));
+const isLog = (node) => node.type === "CallExpression" && node.callee.type === "MemberExpression" && (node.callee.object.name ?? node.callee.object.property?.name) === "console";
+const isError = ({ type, callee }) => ["CallExpression", "NewExpression"].includes(type) && /Error$/.test(callee.name);
+/** 부르기만 해서는 아무 일도 일어나지 않는 것. 담긴 값을 보고 정한다. `String(error)`, `error.toString()`, `Promise.resolve(null)`, `new Map()`. */
+function isConversion(node) {
+  const { type, callee } = node;
+  if (type === "NewExpression") return isError(node) || (["Map", "Set"].includes(callee.name) && node.arguments.length === 0);
+  if (type !== "CallExpression") return false;
+  if (callee.type !== "MemberExpression") return isError(node) || ["String", "Number", "Boolean"].includes(callee.name);
+  return callee.object.name === "JSON" || callee.property.name === "toString" || (callee.object.name === "Promise" && callee.property.name === "resolve");
+}
 const TYPE_ONLY = ["TSAsExpression", "TSTypeAssertion", "TSSatisfiesExpression", "TSNonNullExpression"];
 const EFFECTS = ["ThrowStatement", "CallExpression", "NewExpression", "TaggedTemplateExpression", "ImportExpression", "YieldExpression"];
 const FUNCTIONS = ["ArrowFunctionExpression", "FunctionExpression"];
@@ -135,17 +141,19 @@ function handlesError(sourceCode, node, body) {
     if (isLog(parent)) return [];
     if (TYPE_ONLY.includes(parent.type)) return [parent.expression];
     if (parent.type.startsWith("TS")) return [];
-    const skipped = ["test", "discriminant", ...(parent.operator === "&&" ? ["left"] : []), ...(parent.type === "MemberExpression" && !parent.computed ? ["property"] : [])];
-    return sourceCode.visitorKeys[parent.type].filter((key) => !skipped.includes(key)).flatMap((key) => parent[key] ?? []);
+    const skipped = ["test", "discriminant", ...(parent.operator === "&&" ? ["left"] : []), ...(parent.type === "MemberExpression" ? ["property"] : [])];
+    return sourceCode.visitorKeys[parent.type].filter((key) => !skipped.includes(key)).flatMap((key) => parent[key]).filter(Boolean); // `[, a]`의 빈 칸은 null이다.
   };
 
-  /** 받은 쪽이 실패를 알 수 있는 값인지. 오류에서 나온 값, 내용이 든 객체와 배열(`{ ok: false }`), 화면. */
+  /** 받은 쪽이 실패를 알 수 있는 값인지. 오류에서 나온 값, 내용이 든 객체와 배열과 글(`{ ok: false }`, `"실패"`), 화면. */
   const tells = (value) => {
     if (!value || (value.type === "UnaryExpression" && value.operator === "void")) return false;
     if (value.type === "Identifier") return telling.has(value.name);
+    if (value.type === "Literal") return typeof value.value === "string" && value.value !== "";
+    if (value.type === "TemplateElement") return value.value.raw !== "";
     if (value.type === "ObjectExpression") return value.properties.length > 0;
     if (value.type === "ArrayExpression") return value.elements.length > 0;
-    return value.type.startsWith("JSX") || childrenOf(value).some(tells);
+    return value.type.startsWith("JSX") || isError(value) || childrenOf(value).some(tells);
   };
 
   const acts = (part) => {

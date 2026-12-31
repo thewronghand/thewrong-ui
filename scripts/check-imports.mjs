@@ -52,9 +52,15 @@ const RULES = [
   {
     name: "into-internals",
     comment: "다른 컴포넌트의 내부 파일을 바로 가져옵니다. 그쪽을 고치면 이쪽이 깨집니다. 그 컴포넌트의 index.ts에서 가져오거나, 함께 쓰는 것이면 _shared로 옮기세요.",
-    // 바탕이 되는 폴더와 _shared는 위의 두 규칙이 본다. 사이트는 앱처럼 공개 경로로만 가져온다. $1은 제 폴더다.
-    from: { path: "^(src/components/[^/]+|src/[^/]+|site)/?", pathNot: [DEMO, "^src/(hooks|lib|locale|theme|components/_shared)/"] },
+    // 바탕이 되는 폴더와 _shared는 위의 두 규칙이 본다. $1은 제 폴더다.
+    from: { path: "^(src/components/[^/]+|src/[^/]+)", pathNot: [DEMO, "^src/(hooks|lib|locale|theme|components/_shared)/"] },
     to: { path: "^src/components/[^/]+/", pathNot: ["^$1/", "^src/components/_shared/", String.raw`^src/components/[^/]+/index\.ts$`] },
+  },
+  {
+    name: "site-to-internals",
+    comment: "소개 사이트가 컴포넌트의 내부 파일이나 _shared를 가져옵니다. 앱에서는 쓸 수 없는 것이라 사이트의 예가 거짓이 됩니다. 공개 경로(`@/components/<이름>`)에서 가져오세요.",
+    from: { path: "^site/" },
+    to: { path: "^src/components/", pathNot: String.raw`^src/components/[^/]+/index\.ts$` },
   },
 ];
 
