@@ -64,18 +64,21 @@ export interface AccordionTableProps<T>
   expandable?: AccordionExpandable<T>;
 }
 
-/** 스크롤 영역의 안쪽 폭(px)을 따라간다. */
-function useClientWidth(ref: RefObject<HTMLElement | null>, enabled: boolean): number {
+/**
+ * 스크롤 영역의 안쪽 폭(px)을 따라간다.
+ * `isShown`은 표가 그려져 있는지다. 로딩을 오가면 스크롤 영역이 새 요소가 되므로 다시 잰다.
+ */
+function useClientWidth(ref: RefObject<HTMLElement | null>, { enabled, isShown }: { enabled: boolean; isShown: boolean }): number {
   const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
     const element = ref.current;
-    if (!enabled || !element) return;
+    if (!enabled || !isShown || !element) return;
     const measure = () => setWidth(element.clientWidth);
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [ref, enabled]);
+  }, [ref, enabled, isShown]);
   return width;
 }
 
@@ -212,9 +215,9 @@ export const AccordionTable = forwardRef<
 
   // 펼친 내용은 스크롤 영역의 폭으로 그려야 가로로 스크롤해도 제자리에 있다.
   const isDetailSticky = expandable ? (expandable.stickyDetail ?? true) : false;
-  const scrollAreaWidth = useClientWidth(scrollContainerRef, isDetailSticky);
-
   const isTableShown = !loading && displayData.length > 0;
+  const scrollAreaWidth = useClientWidth(scrollContainerRef, { enabled: isDetailSticky, isShown: isTableShown });
+
   const stickyStyle = useStickyColumns({
     keys: visibleColumns.filter((column) => column.sticky).map((column) => column.key),
     tableRef,

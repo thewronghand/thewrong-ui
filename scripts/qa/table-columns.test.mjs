@@ -121,6 +121,27 @@ describe("폭을 적지 않은 컬럼", () => {
     }));
 });
 
+describe("AccordionTable의 펼친 내용", () => {
+  const expectDetailWidth = async (page) => {
+    const detail = page.getByText("가의 상세");
+    const read = () => detail.evaluate((element) => ({ detail: element.closest(".sticky").getBoundingClientRect().width, area: element.closest("table").parentElement.clientWidth }));
+    await expect.poll(async () => { const width = await read(); return width.detail - width.area; }).toBe(0);
+    // 표가 스크롤 영역보다 넓어야 이 검사에 뜻이 있다.
+    expect(await page.locator("table").evaluate((table) => table.offsetWidth - table.parentElement.clientWidth)).toBeGreaterThan(50);
+  };
+
+  it.each([["처음부터 그린 표", false], ["불러오기가 끝난 표", true]])("%s에서 스크롤 영역의 폭을 따른다", (_, isLoading) =>
+    withScene("AccordionTable", isLoading ? { loading: "" } : {}, async (page) => {
+      if (isLoading) {
+        expect(await page.locator("table").count()).toBe(0);
+        await page.evaluate(() => window.finishLoading());
+      }
+      await expectDetailWidth(page);
+      await page.locator("#root > *").first().evaluate((element) => { element.style.width = "300px"; });
+      await expectDetailWidth(page);
+    }));
+});
+
 describe("AccordionTable의 isFetching", () => {
   // 헤더 옮기기를 알리는 요소도 role="status"라 aria-live로 가른다.
   const COVER = "[role=status][aria-live=polite]";

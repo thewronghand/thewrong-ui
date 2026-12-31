@@ -141,6 +141,16 @@ function Toasts() {
         { label: "지우기", variant: "danger", onClick: () => { setLog("지움"); options.onDelete?.(); } },
       ],
     });
+  /** 처음 이름이 적힌 채 열린다. `다시`는 닫자마자 같은 토스트를 연다. */
+  const rename = (message = "이름을 바꿀까요?") =>
+    showActionToast({
+      message,
+      input: { type: "text", placeholder: "새 이름", defaultValue: "처음 이름" },
+      actions: [
+        { label: "취소", variant: "tertiary", onClick: () => {} },
+        { label: "다시", onClick: () => rename() },
+      ],
+    });
   // 누른 뒤에도 남아 있다가 결과 알림으로 바뀐다.
   const work = (options: { input?: ActionToastInput; backdrop?: boolean }) =>
     showActionToast({
@@ -195,6 +205,8 @@ function Toasts() {
       <Button onClick={() => confirm()}>지우기 확인</Button>
       <Button onClick={() => confirm({ message: long })}>긴 확인</Button>
       <Button onClick={() => confirm({ input: { type: "text", placeholder: "까닭" } })}>입력 확인</Button>
+      <Button onClick={() => rename()}>이름 확인</Button>
+      <Button onClick={() => { rename(); setTimeout(() => rename("이름을 확인하고 있어요"), 1500); }}>바뀌는 이름 확인</Button>
       <Button onClick={() => busy({ keepsCancel: true })}>처리 중</Button>
       <Button onClick={() => busy({ keepsCancel: true, backdrop: false })}>처리 중 알림</Button>
       <Button onClick={() => busy({ keepsCancel: false })}>모두 꺼짐</Button>

@@ -484,6 +484,36 @@ describe("ActionToast의 포커스", () => {
     expect(await page.getByLabel("다른 칸").inputValue()).toBe("쓰던 글");
   });
 
+  it("입력하다 닫고 바로 다시 열면 defaultValue로 시작한다", async () => {
+    const page = await open();
+    const field = toast(page).getByPlaceholder("새 이름");
+    await button(page, "이름 확인").press("Enter");
+    // 닫은 뒤 다시 여는 것과, 누른 버튼이 곧바로 다시 여는 것.
+    const reopens = [
+      async () => {
+        await page.keyboard.press("Escape");
+        await expectFocus(page, "이름 확인");
+        await page.keyboard.press("Enter");
+      },
+      () => toast(page).getByRole("button", { name: "다시" }).click(),
+    ];
+    for (const reopen of reopens) {
+      await expect.poll(() => field.inputValue()).toBe("처음 이름");
+      await field.fill("치던 이름");
+      await reopen();
+    }
+    await expect.poll(() => field.inputValue()).toBe("처음 이름");
+  });
+
+  it("열린 채 다른 글로 바뀌면 입력하던 값을 지킨다", async () => {
+    const page = await open();
+    await button(page, "바뀌는 이름 확인").click();
+    const field = toast(page).getByPlaceholder("새 이름");
+    await field.fill("치던 이름");
+    await expect.poll(() => description(toast(page))).toBe("이름을 확인하고 있어요");
+    expect(await field.inputValue()).toBe("치던 이름");
+  });
+
   it("이어서 연 토스트로 포커스가 옮겨 가고, 닫으면 처음 버튼으로 돌아간다", async () => {
     const page = await open();
     await button(page, "두 번 확인").click();

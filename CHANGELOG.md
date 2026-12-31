@@ -56,6 +56,8 @@
 - `Table`에 `width`를 적지 않은 컬럼이 있으면 표가 컬럼 폭의 합과 다르게 그려지고, 너비를 처음 끄는 순간 표가 줄던 것을 고쳤다. 이제 처음부터 제목의 폭에 맞춘다. `AccordionTable`의 컬럼 폭도 같다.
 - 768px보다 좁은 화면에서 `hideOnMobile` 컬럼을 숨기면 뒤 컬럼이 앞 컬럼의 폭을 쓰던 것을 고쳤다. 모든 표가 같다. `columnGroups`의 `hideOnMobile`은 제목만 숨기고 컬럼은 남기던 것도 고쳤다.
 - `AccordionTable`이 `isFetching`을 무시하던 것을 고쳤다. 다른 표처럼 기존 행을 흐리게 덮는다.
+- `AccordionTable`이 `loading`으로 시작하면 펼친 내용이 스크롤 영역이 아니라 표 전체의 폭으로 그려지던 것을 고쳤다.
+- `showActionToast`의 입력칸에 글을 치다 닫고 곧바로 다시 열면 `defaultValue` 대신 치던 글이 남던 것을 고쳤다. 열린 채 내용만 바꾸면 전처럼 치던 글을 지킨다.
 - 모든 표에서 `size`를 바꿔도 셀의 크기가 같던 것을 고쳤다. `medium`은 전과 같고, `small`은 여백이 줄고, `large`는 글자가 14px로 커지고 여백이 는다.
 - `useMediaQuery`와 `useIsMobile`을 쓰는 화면을 서버에서 그리면, 좁은 화면에서 이어받을 때 서버의 화면과 어긋난다고 React가 경고하던 것을 고쳤다.
 
