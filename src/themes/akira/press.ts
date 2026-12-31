@@ -28,7 +28,15 @@ const TOUCHED = `${ui("menu-item", "side-nav-item", "tree-view-item", "search-bo
 const INKED = `:is(${[
   `${ROWS}${ON}${PICKED}`, TOUCHED, `${FULL}${ON}`, `${DANGER}${ON}`, `${CHIP}[data-selected]${ON}`, `${ui("chip")}[data-color="primary"]:not([data-selectable], [data-disabled])`,
   `:is(${CLEAR}, ${BUTTONS}[data-appearance="link"])${ON}:is(:hover, :active)`, `${ui("tabs-tab")}[data-selected]${ON}`, `:checked:enabled ~ ${ui("segmented-control-option")}`,
+  `${ui("badge")}[data-variant="fill"]:not([data-color="neutral"])`,
 ].join(", ")})`;
+/** 잉크로 채운 것이 몇 겹이든 한 겹마다 두 색이 번갈아 바뀐다. 겹이 늘 때마다 특이도가 커져 가장 깊은 규칙이 이긴다. */
+const NESTED = [1, 2, 3, 4].map((depth) => {
+  const [ink, ground] = depth % 2 ? (["b", "a"] as const) : (["a", "b"] as const);
+  const around = Array.from({ length: depth }, () => `:is(${FACES}, :where(${INKED}))`).join(" ");
+  return `${around}:theme ${GROUND_INSIDE} { ${turned(ink, ground)} }
+${around} ${FACES}:theme { background-color: var(--akira-${ink}); color: var(--akira-${ground}); }`;
+}).join("\n");
 
 const N = "var(--akira-n)";
 const PLACE = `(var(--press-x, 50%) - ${TAIL} / 2)`;
@@ -121,8 +129,7 @@ ${ui("card")}[data-selected]:has(${ui("card-title")} :focus-visible):theme { out
 
 /* 글자를 투명하게 두고 배경으로 그리는 것 안에서, 제 바탕이 있는 것은 제 글자색으로 그린다. */
 :is(${PRESSABLE}, ${CHIP}, ${ROWS}):theme ${ui("kbd-key", "badge", "avatar")} { -webkit-text-fill-color: currentColor; }
-${INKED}:theme ${GROUND_INSIDE} { ${turned("b", "a")} }
-${FACES} ${INKED}:theme ${GROUND_INSIDE} { ${turned("a", "b")} }
+${NESTED}
 :is(${PRESSABLE}, ${CLEAR}, ${DANGER}):is([data-pending], [data-loading]):theme { color: ${FAINT}; }`;
 
 export const PRESS_MOTION = `

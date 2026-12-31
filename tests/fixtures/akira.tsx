@@ -120,6 +120,10 @@ const Inside = () => {
       {each("눌린 토글", (color) => <ToggleButton defaultPressed>{mark(color)}{badge(color)}</ToggleButton>)}
       {each("고른 칩", (color) => <Chip selected onSelectedChange={nothing}>{mark(color)}{badge(color)}</Chip>)}
       {each("고른 카드 안의 지금 줄", (color) => <Card variant="filled"><SideNav aria-label={color} value={color} sections={[{ items: items.filter(({ value }) => value === color) }]} /></Card>)}
+      {each("겹친 카드 안의 주 버튼", (color) => <Card variant="filled"><Card variant="filled"><Button>{mark(color)}{badge(color)}</Button></Card></Card>)}
+      {each("세 겹 카드 안의 지금 줄", (color) => <Card variant="filled"><Card variant="filled"><Card variant="filled"><SideNav aria-label={color} value={color} sections={[{ items: items.filter(({ value }) => value === color) }]} /></Card></Card></Card>)}
+      {each("카드 안의 고른 줄 안의 버튼", (color) => <Card variant="filled"><List><ListItem isSelected><Button>{mark(color)}{badge(color)}</Button></ListItem></List></Card>)}
+      {each("주 버튼 안의 채운 배지", (color) => <Button><Badge color={color}>{mark(color)}{badge(color)}</Badge></Button>)}
       <Case name="겹친 카드"><Card variant="filled"><Card variant="filled" title="안쪽" onClick={nothing}>본문</Card></Card></Case>
       <Case name="라디오"><Radio.Group aria-label="라디오">{PAIR.map(({ value, label }) => <Radio.Item key={value} name="r" value={value} checked={value === "a"} onChange={nothing}>{label}</Radio.Item>)}</Radio.Group></Case>
     </main>
