@@ -34,6 +34,8 @@
 - `terminal`과 `rpg`의 `CheckboxGroup`에 오류가 보이지 않던 것을 고쳤다.
 - `dither`에서 `CodeBlock`의 강조한 줄이 다른 줄과 거의 같아 보이던 것을 고쳤다.
 - `dither`와 `riso`에서 `Slider`의 눈금이 트랙에 묻히던 것을 고쳤다.
+- 비활성인 `Button`, `IconButton`, `ToggleButton`, `TimeInput`, `TreeView`의 항목과 입력칸의 여백에 금지 커서가 나오지 않던 것을 고쳤다. 비활성인 버튼은 이제 `pointer-events: none`이 아니라서, 누르는 영역 안에 두어도 눌림이 바깥으로 새지 않는다.
+- 켜진 채 비활성인 `ToggleButton`이 대부분의 테마에서 쓸 수 있는 것과 똑같아 보이던 것을 고쳤다.
 
 ### 앱에서 바꿀 것
 

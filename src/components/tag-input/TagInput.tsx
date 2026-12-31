@@ -137,7 +137,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
         }}
         className={cn(
           getInputVariantClasses("box", hasError, disabled, size),
-          "flex h-auto w-full min-w-0 cursor-text flex-wrap items-center gap-1.5",
+          "flex h-auto w-full min-w-0 cursor-text flex-wrap items-center gap-1.5 data-disabled:cursor-not-allowed",
           MIN_HEIGHT_CLASS[size],
           className,
         )}

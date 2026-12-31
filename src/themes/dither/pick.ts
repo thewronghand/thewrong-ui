@@ -42,9 +42,9 @@ ${FILLS}:theme::after { background: var(--dither-tone); mask: ${fillUp("var(--di
 :enabled:not(:checked) ~ ${BOX}:not([data-invalid], [data-indeterminate]):theme { border-color: var(--color-icon-secondary); }
 ${PRESSED}:theme { --dither-lead: 0.45; }
 ${ON}:theme { --dither-lead: 1; --dither-fill: 1; }
-:is(:enabled:hover ~ ${BOX}:not([data-invalid]), ${ui("toggle-button")}:hover, ${CHIP}:not([data-disabled]):hover):theme { border-color: var(--color-primary-indicator); }
+:is(:enabled:hover ~ ${BOX}:not([data-invalid]), ${ui("toggle-button")}:enabled:hover, ${CHIP}:not([data-disabled]):hover):theme { border-color: var(--color-primary-indicator); }
 /* 켠 칩과 토글은 올리면 면이 조금 짙어진다. 포커스의 줄은 채움 위에 그려지도록 바깥선으로 긋는다. */
-:is(${ui("toggle-button")}[data-pressed]:hover, ${ui("chip")}[data-selected]:not([data-disabled]):hover):theme::after { background: color-mix(in oklab, currentColor 10%, var(--dither-tone)); }
+:is(${ui("toggle-button")}[data-pressed]:enabled:hover, ${ui("chip")}[data-selected]:not([data-disabled]):hover):theme::after { background: color-mix(in oklab, currentColor 10%, var(--dither-tone)); }
 :is(${ui("toggle-button")}:focus-visible, ${ui("chip")}:has(> button:focus-visible)):theme { outline: 2px solid var(--color-focus-primary); outline-offset: -2px; }
 ${ui("checkbox")}[data-variant="lineTransparent"]:theme { --dither-tone: var(--color-bg-surface); }
 ${ui("checkbox")}:is([data-color="secondary"], [data-color="neutral"]):not([data-variant="lineTransparent"]):theme { --dither-tone: var(--color-neutral-fill); --dither-ahead: color-mix(in srgb, var(--color-neutral-fill) 58%, transparent); }
