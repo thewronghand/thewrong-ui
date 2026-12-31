@@ -35,9 +35,10 @@ PR을 병합할 준비가 됐다고 알리기 전에 리뷰 루프를 돌린다.
    - `export default` 바로 위 JSDoc의 첫 문단이 제목, 다음 문단이 설명이다.
    - `basic.tsx`는 전체 목록에도 나오므로 작게 둔다. 더 보여 줄 것은 파일을 나눈다.
    - 한 문서에 모양이 다른 컴포넌트가 여럿이면(막대·선·원 차트) `site/Board.tsx`의 `SPLIT`과 `site/basics.ts`에 더해 전체 목록에도 따로 나오게 한다.
-8. 컴포넌트가 스스로 쓰는 글은 화면 글이든 스크린리더용이든 `src/locale/en.ts`와 `ko.ts`에 함께 더하고 `useMessages()`로 읽는다. 앱이 바꿀 만한 글은 prop으로도 받고 `prop ?? messages.<이름>`으로 쓴다.
-9. `docs/choosing.md`에 비슷한 컴포넌트와 비교한 고르는 기준을 적는다.
-10. `npm run docs`로 문서를 만든다. `llms.txt`, `docs/components/`, `docs/manifest.json`은 직접 고치지 않는다.
+8. 소개 사이트의 All states에 나오게 `site/states/`의 분류 파일에 `sheet()`로 축을 적는다. 겹칠 수 있는 상태는 `states`, variant와 color처럼 모양을 바꾸는 것은 `looks`, size처럼 따로인 것은 `alone`, 보여 줄 것이 없는 prop은 까닭과 함께 `skipped`다. **prop이나 이름표의 상태를 더할 때도** 적는다. 빠지면 `scripts/all-states.test.mjs`와 `scripts/qa/all-states.test.mjs`가 실패한다.
+9. 컴포넌트가 스스로 쓰는 글은 화면 글이든 스크린리더용이든 `src/locale/en.ts`와 `ko.ts`에 함께 더하고 `useMessages()`로 읽는다. 앱이 바꿀 만한 글은 prop으로도 받고 `prop ?? messages.<이름>`으로 쓴다.
+10. `docs/choosing.md`에 비슷한 컴포넌트와 비교한 고르는 기준을 적는다.
+11. `npm run docs`로 문서를 만든다. `llms.txt`, `docs/components/`, `docs/manifest.json`은 직접 고치지 않는다.
 
 `src/styles/semantic.css`나 `src/styles/themes/`를 고쳤으면 `npm run tokens`로 `scopes.css`를 다시 만든다.
 

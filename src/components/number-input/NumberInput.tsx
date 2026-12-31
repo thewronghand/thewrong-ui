@@ -1,6 +1,7 @@
 import { Minus, Plus } from "@/components/_shared/icons";
 import { forwardRef, useEffect, useRef, useState } from "react";
 
+import { getReadOnlyFieldClass } from "@/components/_shared/field-classes";
 import { slot } from "@/components/_shared/slot";
 import { SLOT_ICON_SIZE_CLASS, type FormFieldSize } from "@/components/_shared/form-size-tokens";
 import { DecimalInput, type DecimalInputProps } from "@/components/input";
@@ -177,6 +178,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
           RADIUS_CLASS[size],
           props.hasError ? "border-border-danger focus-within:ring-control focus-within:ring-focus-danger" : "border-border-subtle focus-within:border-border-primary",
           disabled && "bg-bg-disabled",
+          getReadOnlyFieldClass(readOnly, disabled),
           className,
         )}
       >
@@ -206,7 +208,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
           readOnly={readOnly}
           // 테두리는 바깥 상자가 그린다. 테두리색을 물려받아 선을 덧그리는 테마에서도 안쪽 선이 없도록 색까지 비운다.
           className="tabular-nums"
-          containerProps={{ className: "min-w-0 flex-1 [&>div]:border-0 [&>div]:border-transparent! [&>div]:bg-transparent [&>div]:px-1 [&_input]:text-center" }}
+          containerProps={{ className: "min-w-0 flex-1 [&>div]:border-0 [&>div]:border-transparent! forced-colors:[&>div]:border-[Canvas]! [&>div]:bg-transparent [&>div]:px-1 [&_input]:text-center" }}
         />
         {renderButton(1)}
       </div>

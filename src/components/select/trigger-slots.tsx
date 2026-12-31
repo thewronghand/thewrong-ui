@@ -28,6 +28,8 @@ interface ClearButtonProps {
 function ClearButton({ action, field, isInsideButton }: ClearButtonProps) {
   const shared = {
     tabIndex: -1,
+    // 지우면 X가 사라진다. X가 포커스를 가져가면 함께 잃는다.
+    onMouseDown: (event: React.MouseEvent) => event.preventDefault(),
     // 트리거까지 올라가면 지우면서 패널이 여닫힌다.
     onClick: (event: React.MouseEvent) => {
       event.stopPropagation();

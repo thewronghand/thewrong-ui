@@ -170,15 +170,6 @@ const FIELD_VARIANTS = {
     [`variant:${variant} floating`, { borderColor: "transparent", ":focus-within": { borderColor: "transparent" } }],
   ])),
 } satisfies ComponentStyles["input"];
-/** `box`가 아닌 Input은 이름표가 `<input>`에 붙어 선을 덧그릴 수 없다. 상태마다 색을 적은 테두리를 두른다. */
-const INPUT_VARIANTS = {
-  ...FIELD_VARIANTS,
-  ...Object.fromEntries((["big", "hero"] as const).flatMap((variant) => [
-    [`variant:${variant}`, { ...frame(RULE, 1.8), borderColor: RULE, ":focus-within": { ...frame(PEN, 1.8), borderColor: PEN } }],
-    [`variant:${variant} invalid`, { ...INVALID, ...frame(RED, 1.8), ":focus-within": { ...frame(RED, 1.8), borderColor: "var(--color-border-danger)" } }],
-    [`variant:${variant} disabled`, frame(FAINT_RULE, 1.8)],
-  ])),
-} satisfies ComponentStyles["input"];
 const FIELD_LABEL = { base: { color: INK, fontWeight: "600" } };
 /** 도움말 앞에 붙는 당구장 표시. */
 const REMARK = { base: { "::before": { content: '"※ "' } } };
@@ -320,14 +311,14 @@ export const paper = defineTheme({
     // 동그라미는 옵션의 뒤에 있다. 비활성은 종이 색으로 덮어 흐리게 한다.
     "segmented-control-option": { base: { ":disabled": { backgroundColor: `color-mix(in srgb, var(--color-bg-surface) 55%, transparent)` } } },
 
-    input: INPUT_VARIANTS,
+    input: FIELD_VARIANTS,
     select: FIELD_VARIANTS,
     textarea: FIELDS,
     autocomplete: FIELDS,
     "tag-input": FIELDS,
     "date-input": FIELDS,
     "search-box-field": { base: LINE },
-    "time-input": { base: FIELD },
+    "time-input": FIELDS,
     // 안쪽을 자르면 덧그린 테두리도 잘린다. 각진 칸이라 자를 모서리가 없다.
     "number-input": { ...FIELDS, base: { ...FIELD, overflow: "visible" } },
     "chat-composer": { base: FIELD },

@@ -22,10 +22,6 @@ ${ui("number-input")}:theme::after { inset: 0; }
 ${FIELD}${WRITING}:theme { border-color: var(--riso-blue); outline: none; }
 ${FIELD}${WRITING}:theme::after { opacity: 1; clip-path: circle(1200px at var(--press-x, 0px) var(--press-y, 50%)); transition: clip-path ${t(700)} cubic-bezier(.3,.1,.7,.8); }
 ${FIELD}[data-invalid]:theme, ${FIELD}[data-invalid]:theme::after { border-color: var(--color-error); }
-/* 감싸는 것이 없는 입력칸은 가상 요소를 그릴 수 없어, 선이 번지지 않고 바로 바뀐다. */
-input${FIELD}:focus:theme { border-color: var(--riso-over); }
-input${FIELD}${LINE}:focus:theme { box-shadow: inset 0 -1.5px 0 var(--riso-over); }
-input${FIELD}[data-invalid]:focus:theme { border-color: var(--color-error); --riso-over: var(--color-error); }
 ${FLOATING}:not([data-disabled], [data-invalid]):theme > fieldset { border-color: var(--riso-blue); }
 ${FLOATING}${WRITING}:not([data-invalid]):theme > fieldset { border-color: var(--riso-over); }
 ${INNER}:theme { border: 0; }

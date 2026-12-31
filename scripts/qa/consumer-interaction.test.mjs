@@ -1626,6 +1626,18 @@ describe("Select 키보드로 열 때 시작 위치", () => {
     } finally { await page.close(); }
   });
 
+  it.each(["고른 일반", "고른 검색"])("%s: 닫힌 채 X를 눌러도 트리거에 포커스가 남는다", async (name) => {
+    const { page, trigger } = await openSection(name);
+    try {
+      await page.keyboard.press("Escape");
+      await trigger.focus();
+      const clear = trigger.locator(name === "고른 검색" ? "xpath=.." : "xpath=.").getByRole("button", { name: "선택 지우기" });
+      await clear.click();
+      await expect.poll(() => clear.count()).toBe(0);
+      expect(await trigger.evaluate((node) => node === document.activeElement)).toBe(true);
+    } finally { await page.close(); }
+  });
+
   it("닫힌 채 글자로 찾은 항목이 있으면 그 항목에서 시작한다", async () => {
     const { page, value } = await openSection("고른 일반");
     try {

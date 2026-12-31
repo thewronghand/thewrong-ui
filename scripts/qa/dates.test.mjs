@@ -98,6 +98,8 @@ describe("키보드", () => {
   it("제목을 눌러 월을 고르면 날짜로 돌아온다", () =>
     onPage(async (page) => {
       await open(page, "하루");
+      // 달력은 열리고 한 프레임 뒤에 고른 날로 포커스를 옮긴다. 그 전에 제목에 포커스하면 빼앗긴다.
+      await expect.poll(() => focused(page)).toBe("2026년 12월 24일 목요일");
       await button(page, "2026. 12.").focus();
       await page.keyboard.press("Enter");
       await expect.poll(() => focused(page)).toBe("2026년 12월");
@@ -370,6 +372,39 @@ describe("TimePicker", () => {
         await expect.poll(() => hour.inputValue()).toBe("");
       }
     }));
+
+  it("X로 칸을 비워도 포커스를 잃지 않고, 빈 칸에는 화살표가 돌아온다", () =>
+    onPage(async (page) => {
+      await open(page, "초까지");
+      const minute = dialog(page).getByRole("combobox").nth(1);
+      const box = minute.locator("xpath=..");
+      const arrow = box.locator(":scope > svg");
+      const clear = box.getByRole("button", { name: "선택 지우기" });
+      expect(await arrow.isVisible()).toBe(false);
+      await clear.click();
+      await expect.poll(() => minute.inputValue()).toBe("");
+      expect(await focused(page)).toBe("초까지");
+      expect(await page.getByRole("option").count()).toBe(0);
+      expect(await arrow.isVisible()).toBe(true);
+      await minute.click();
+      await page.keyboard.type("4");
+      await clear.click();
+      expect(await minute.evaluate((node) => node === document.activeElement)).toBe(true);
+      await page.keyboard.type("07");
+      expect(await minute.inputValue()).toBe("07");
+    }));
+
+  it.each([["PC", DESKTOP], ["좁은 휴대폰", { width: 320, height: 640 }]])("%s: 초까지 있는 세 칸에서도 숫자가 잘리지 않는다", (_, viewport) =>
+    onPage(async (page) => {
+      for (const theme of THEMES) {
+        await setTheme(page, theme);
+        await open(page, "초까지");
+        const clipped = await dialog(page).getByRole("combobox").evaluateAll((nodes) => nodes.filter((node) => node.scrollWidth > node.clientWidth).length);
+        expect(clipped, theme).toBe(0);
+        await page.keyboard.press("Escape");
+        await closed(page);
+      }
+    }, { viewport }));
 
   it("펼친 목록에서 ESC를 누르면 목록만 닫고, 한 번 더 누르면 피커를 닫는다", () =>
     onPage(async (page) => {
