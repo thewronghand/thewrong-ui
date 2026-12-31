@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { Badge } from "@/components/badge/Badge";
+import { IconButton } from "@/components/icon-button";
 import { cn } from "@/lib/utils";
 
 import { Button } from "./Button";
@@ -76,7 +77,7 @@ describe("Button className 덮어쓰기", () => {
     );
     const classes = classesFromMarkup(markup);
     expectButtonOverrides(classes);
-    expect(classes).toContain("pointer-events-none");
+    expect(classes).toContain("data-pending:not-data-hit-test:pointer-events-none");
     expect(classes).toContain("opacity-70");
     expect(classes).not.toContain("opacity-button-disabled");
     expect(markup).toContain('aria-disabled="true"');
@@ -87,6 +88,22 @@ describe("Button className 덮어쓰기", () => {
     const link = renderToStaticMarkup(createElement(Button, { as: "a", href: "/", loading: true }));
     expect(classesFromMarkup(button)).toContain("opacity-70");
     expect(classesFromMarkup(link)).toContain("opacity-70");
+  });
+});
+
+describe("DOM에 남는 속성", () => {
+  it("anchor에는 as와 disabled를 남기지 않는다", () => {
+    const markup = renderToStaticMarkup(createElement(Button, { as: "a", href: "/", disabled: true }, "목록"));
+    expect(markup).not.toMatch(/ (as|disabled)=/);
+    expect(markup).toContain('aria-disabled="true"');
+  });
+
+  it("IconButton은 앱의 aria-busy를 지키고 로딩 중에는 true로 알린다", () => {
+    const render = (props: { loading?: boolean; "aria-busy"?: boolean }) =>
+      renderToStaticMarkup(createElement(IconButton, { "aria-label": "삭제", children: null, ...props }));
+    expect(render({ "aria-busy": true })).toContain('aria-busy="true"');
+    expect(render({ loading: true, "aria-busy": false })).toContain('aria-busy="true"');
+    expect(render({})).not.toContain("aria-busy");
   });
 });
 

@@ -44,7 +44,9 @@
 - 검색하는 `Select`가 `clearable`을 켜지 않아도 Backspace와 Delete로 비워지던 것을 고쳤다. 이제 X처럼 `clearable`일 때만 지운다.
 - `Select`와 `MultiSelect`의 X를 마우스로 누르면 포커스가 사라지던 것을 고쳤다. 이제 있던 자리에 남는다.
 - 비활성인 `Button`, `IconButton`, `ToggleButton`, `TimeInput`, `TreeView`와 `Toolbar` 메뉴의 항목, `Lightbox`의 화살표, 좁은 화면의 `SearchBox` 검색 버튼과 입력칸의 여백에 금지 커서가 나오지 않던 것을 고쳤다. `as="a"`인 `Button`은 그대로다. 비활성인 버튼은 이제 `pointer-events: none`이 아니라서, 누르는 영역 안에 두어도 눌림이 바깥으로 새지 않는다.
-- 로딩 중이거나 비활성이거나 `clickThrottleMs`로 막힌 `as="a"`인 `Button`과 로딩 중인 `IconButton`에서 Enter를 누르면, 버튼은 눌리지 않아도 바깥의 `onClick`이 불리던 것을 고쳤다. 로딩 중인 `IconButton`은 마우스로 눌러도 그랬다.
+- 로딩 중이거나 `clickThrottleMs`로 막힌 `Button`, 비활성인 `as="a"`인 `Button`, 로딩 중인 `IconButton`을 마우스나 Enter로 누르면, 버튼은 눌리지 않아도 바깥의 `onClick`이 불리던 것을 고쳤다.
+- `as="a"`인 `Button`이 `<a>`에 `as`와 `disabled` 속성을 남기던 것을 고쳤다.
+- `IconButton`이 앱이 준 `aria-busy`를 버리던 것을 고쳤다. 로딩 중에는 늘 `true`다.
 - `useClickOutside`가 `mousedown`과 `touchstart` 대신 `pointerdown`을 듣는다. 비활성인 버튼을 눌러도 실행되고, 터치 한 번에 두 번 실행되던 것이 한 번이 된다. 핸들러가 받는 이벤트는 `PointerEvent`다.
 - 비활성인 `Radio.Item`이 고른 것인지, 비활성인 `SideNav` 항목이 현재 항목인지 보이지 않던 것을 고쳤다. `riso`에서 비활성인 현재 항목과 `TreeView`의 고른 항목이 쓸 수 있는 것과 똑같아 보이던 것도 고쳤다.
 - `TimeInput`의 `aria-invalid`와 `data-rhf-invalid`가 화면에 드러나지 않던 것을 고쳤다. `DateInput`처럼 테두리가 오류 색이 된다. 테마는 이름표 `time-input`의 `invalid`로 꾸민다.
