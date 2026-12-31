@@ -111,6 +111,8 @@ it("액션 토스트와 백드롭은 닫는 움직임이 없거나 끝나면 다
   const seen = await page.evaluate(async () => {
     const parts = [...document.querySelectorAll('[data-ui="action-toast"], [data-ui="action-toast-backdrop"]')];
     const opacities = Object.fromEntries(parts.map((part) => [part.dataset.ui, []]));
+    opacities.ended = [];
+    for (const part of parts) part.addEventListener("animationend", ({ animationName }) => opacities.ended.push(`${part.dataset.ui} ${animationName}`));
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
     for (const start = performance.now(); performance.now() - start < 900;) {
       await new Promise(requestAnimationFrame);
@@ -121,7 +123,8 @@ it("액션 토스트와 백드롭은 닫는 움직임이 없거나 끝나면 다
   // 토스트에는 닫는 움직임이 없고, 백드롭의 움직임은 끝난 모습을 붙들지 않는다.
   expect(seen["action-toast"].slice(1).some(Boolean)).toBe(false);
   const backdrop = seen["action-toast-backdrop"];
-  expect(backdrop.some((opacity) => opacity > 0 && opacity < 1)).toBe(true);
+  // 기계가 잠깐 멈추면 중간 장면이 하나도 없을 수 있어, 움직였는지는 끝난 것으로 본다.
+  expect(seen.ended).toEqual(["action-toast-backdrop ui-fade-out"]);
   expect(backdrop.every((opacity, index) => index === 0 || opacity <= backdrop[index - 1])).toBe(true);
   expect(backdrop.at(-1)).toBe(0);
 });

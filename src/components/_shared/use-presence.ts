@@ -25,10 +25,16 @@ export function startLeaving(node: HTMLElement, onEnd: () => void, { isInert = t
   const running = isReduced ? [] : animations().filter(
     (animation) => !leftover.has(animation) && Number.isFinite(animation.effect?.getComputedTiming().endTime),
   );
+  // 끝난 모습을 붙들지 않는(`forwards`가 없는) 움직임은 끝나자마자 원래 모습으로 돌아와, 지워지기 전에 한 장면 다시 보인다.
+  // 전환은 끝난 값에 머무르므로 두고 본다. 붙들면 도중에 다시 열어도 닫힌 값이 남는다.
+  for (const animation of running) {
+    if ("transitionProperty" in animation) continue;
+    const isHeldBefore = ["backwards", "both"].includes(animation.effect?.getTiming().fill ?? "");
+    animation.effect?.updateTiming({ fill: isHeldBefore ? "both" : "forwards" });
+  }
   if (running.length === 0) onEnd();
   else
-    // 끝난 모습을 붙들지 않는(`forwards`가 없는) 움직임은 끝나자마자 원래 모습으로 돌아온다. 그 장면이 그려지기 전에 알린다.
-    // motion의 움직임도 기다리는 것(`WaitForCss`)은 그 뒤에도 남을 수 있어 테마가 `forwards`를 적는다.
+    // 끝난 뒤 다음 장면이 그려지기 전에 알린다.
     void Promise.allSettled(running.map((animation) => animation.finished)).then(() => {
       if (!isCancelled) flushSync(onEnd);
     });
