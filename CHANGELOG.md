@@ -36,13 +36,24 @@
 - `dither`와 `riso`에서 `Slider`의 눈금이 트랙에 묻히던 것을 고쳤다.
 - `MultiSelect`의 서버 검색(`onSearchChange`)에서 다른 말을 찾아 옵션을 고르면 먼저 고른 값이 조용히 빠지던 것을 고쳤다. 한 번 받은 옵션은 `options`에서 빠져도 값과 이름이 남는다.
 - 검색하는 `Select`가 `clearable`을 켜지 않아도 Backspace와 Delete로 비워지던 것을 고쳤다. 이제 X처럼 `clearable`일 때만 지운다.
+- 비활성인 `Button`, `IconButton`, `ToggleButton`, `TimeInput`, `TreeView`와 `Toolbar` 메뉴의 항목, `Lightbox`의 화살표, 좁은 화면의 `SearchBox` 검색 버튼과 입력칸의 여백에 금지 커서가 나오지 않던 것을 고쳤다. `as="a"`인 `Button`은 그대로다. 비활성인 버튼은 이제 `pointer-events: none`이 아니라서, 누르는 영역 안에 두어도 눌림이 바깥으로 새지 않는다.
+- `useClickOutside`가 `mousedown`과 `touchstart` 대신 `pointerdown`을 듣는다. 비활성인 버튼을 눌러도 실행되고, 터치 한 번에 두 번 실행되던 것이 한 번이 된다. 핸들러가 받는 이벤트는 `PointerEvent`다.
+- 켜진 채 비활성인 `ToggleButton`이 대부분의 테마에서 쓸 수 있는 것과 똑같아 보이던 것을 고쳤다.
 
 ### 앱에서 바꿀 것
+
+**`useClickOutside`**에서 아래에 해당하는 앱만 바꾼다.
+
+- 여닫는 버튼처럼 훅이 알리지 않아야 하는 곳에서 `mousedown`이나 `touchstart`의 전파를 막았으면, `onPointerDown`에서 `event.stopPropagation()`을 부른다. 그대로 두면 창이 닫혔다가 곧바로 다시 열린다.
+- 핸들러에서 `event.touches`를 읽었으면 `event.clientX`와 `event.clientY`를 쓴다. 터치인지는 `event.pointerType === "touch"`로 가린다. `instanceof TouchEvent`로 나눈 곳은 타입 오류 없이 지나가지만 그 갈래가 실행되지 않으므로 찾아서 고친다.
+- 테스트에서 `mousedown`이나 `touchstart`만 만들어 보냈으면 `pointerdown`을 보낸다.
+
+**`Select`와 `MultiSelect`**의 검색을 쓰는 앱에 해당한다.
 
 - 검색하는 `Select`를 키보드로 비우게 두려면 `clearable`을 켠다. X도 함께 보인다.
 - `MultiSelect`의 서버 검색은 `onValueChange`에 `options` 순서가 아니라 고른 순서대로 값을 준다. `options`에 없는 값도 들어 있으므로, `options`에서 값을 빼서 고른 것을 지우던 앱은 `value`에서 직접 뺀다.
 
-`picker-month`에 배경, 그림자, 테두리, `::before`나 `::after`처럼 글자와 모서리 말고 다른 것을 적은 테마에 해당한다. `defineTheme`의 `components`에 적은 것은, `paper`, `dither`, `riso`를 이어받은 테마가 아니면 전처럼 보인다. 아래만 바꾼다.
+**`picker-month`**에 배경, 그림자, 테두리, `::before`나 `::after`처럼 글자와 모서리 말고 다른 것을 적은 테마에 해당한다. `defineTheme`의 `components`에 적은 것은, `paper`, `dither`, `riso`를 이어받은 테마가 아니면 전처럼 보인다. 아래만 바꾼다.
 
 - 테마를 CSS 파일로 만들어 두었으면 다시 만든다.
 - `components`가 아니라 CSS로 꾸몄으면 아래 규칙을 함께 적는다. 표시와 띠가 비고 전처럼 칸이 칠한다.
