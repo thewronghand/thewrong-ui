@@ -97,7 +97,8 @@ describe("틀", () => {
     if (!(await page.evaluate(HAS_FRAME))) skip("CSS 앵커를 모르는 브라우저");
     const measure = () => page.evaluate(() => new Promise((resolve) => {
       const gaps = [];
-      const start = performance.now();
+      let start = Infinity;
+      for (const name of ["click", "keydown"]) addEventListener(name, () => { start = performance.now(); }, true);
       const look = () => {
         const modal = document.querySelector('[data-ui="modal"]');
         const [style, line] = [modal && getComputedStyle(modal), getComputedStyle(document.documentElement, "::after")];
@@ -148,10 +149,11 @@ describe("틀", () => {
     expect(seen.alone, "닫힌 뒤").toBe(0);
   }, { query: "more=1" }));
 
-  /** 모달의 틀이 보이는 동안의 투명도를 장면마다 적는다. */
+  /** 모달의 틀이 보이는 동안의 투명도를 장면마다 적는다. 느린 기계에서 누르기 전에 끝나지 않게, 마지막으로 누른 때부터 잰다. */
   const watchModalFrame = (page) => page.evaluate(() => new Promise((resolve) => {
     const seen = [];
-    const start = performance.now();
+    let start = Infinity;
+    for (const name of ["click", "keydown"]) addEventListener(name, () => { start = performance.now(); }, true);
     const look = () => {
       const { opacity, width } = getComputedStyle(document.documentElement, "::after");
       if (Number.parseFloat(width) > 0) seen.push({ opacity: Number(opacity), isClosing: document.querySelector('[data-ui="modal"][data-closing]') !== null });
@@ -371,6 +373,14 @@ describe("떠서 열리는 것", () => {
     expect(await panel.evaluate((node) => [node, ...node.children].flatMap((one) => { const { maskImage, filter } = getComputedStyle(one); return [maskImage, filter]; }).filter((value) => value !== "none"))).toEqual([]);
     expect(await read(panel, "opacity", "::after")).toBe("0");
   }));
+  it("모달의 본문은 접히지 않고 화면 가운데에 놓인다", () => withPage(async (page) => {
+    await button(page, "모달").click();
+    const [modal, header] = [await slot(page, "modal").boundingBox(), await slot(page, "modal-header").boundingBox()];
+    expect(modal.height - header.height).toBeGreaterThan(40);
+    expect(Math.abs(modal.x + modal.width / 2 - 550)).toBeLessThan(1);
+    expect(Math.abs(modal.y + modal.height / 2 - 650)).toBeLessThan(1);
+  }, STILL));
+
   it("닫힌 토스트는 지워지기 전에도 보이지 않고 뒤를 가리지 않는다", () => withPage(async (page) => {
     await button(page, "토스트").click();
     const toast = slot(page, "toast");

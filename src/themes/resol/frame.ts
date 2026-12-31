@@ -60,7 +60,7 @@ ${CARD_FOCUS}:theme { outline: 2px solid var(--resol-line); outline-offset: 3px;
   ${HOT}:theme { outline: 1.5px solid var(--resol-line); outline-offset: 3px; }
   ${HOT}:active:theme { outline-offset: 0; }
 }
-@supports (anchor-name: --a) and (transition-behavior: allow-discrete) and (place-self: center) {
+@supports (anchor-name: --a) and (transition-behavior: allow-discrete) {
   ${FOCUSED.map((one) => `${one}${WHOLE}:theme`).join(", ")} { anchor-name: --resol-focus; --tw-ring-shadow: 0 0 #0000 !important; --tw-ring-offset-shadow: 0 0 #0000 !important; outline: 1.5px solid var(--resol-line) !important; ${OWN} }
   /*
    * 평소에는 감춰 둔 채 자리가 auto다. auto에서는 전환이 일어나지 않아 날지 않고 제자리에서 나타난다. 떠난 뒤에는 있던 자리를 잠깐 붙잡는다.
@@ -78,13 +78,13 @@ ${CARD_FOCUS}:theme { outline: 2px solid var(--resol-line); outline-offset: 3px;
   }
 
   /*
-   * 모달은 옮겨 놓은 값(transform)이 앵커에 닿지 않아, 같은 가운데를 자리로 잡는다.
-   * 앵커는 모달이 여닫히는 동안에만 있는 ::before다. 모달과 함께 접히고 펴지므로, 모달이 겹쳐 있어도 지금 여닫는 것에만 틀이 생긴다.
+   * 모달은 옮겨 놓은 값(transform)이 앵커에 닿지 않아, 앵커에서는 크기만 받고 자리는 모달처럼 화면 가운데로 잡는다.
+   * 모달의 자리를 inset과 place-self로 바꾸면 안 된다. WebKit이 높이를 정해진 것으로 보아 본문이 0으로 접힌다.
+   * 앵커는 모달이 여닫히는 동안에만 있는 ::before다. 모달과 함께 접히고 펴지므로, 모달이 겹쳐 있어도 지금 여닫는 것에만 틀이 생긴다. 없는 동안에는 화면 밖에 둔다.
    */
-  ${MODAL}:theme { transform: none !important; inset: 0; place-self: center; }
   ${MODAL}${WHOLE}:theme::before { content: ""; position: absolute; pointer-events: none; animation: resol-edge-box ${t(330)} linear; }
   ${MODAL}[data-closing]${WHOLE}:theme::before { animation: resol-edge-box-out ${t(240)} cubic-bezier(.5,0,.8,.5) forwards; }
-  html:theme::after { ${FRAME} position: fixed; z-index: 9998; position-anchor: --resol-modal; left: calc(anchor(left, 0px) - 3px); top: calc(anchor(top, 0px) - 3px); width: calc(anchor-size(width, -9999px) + 6px); height: calc(anchor-size(height, -9999px) + 6px); }
+  html:theme::after { ${FRAME} position: fixed; z-index: 9998; position-anchor: --resol-modal; left: calc(50% + min(0px, anchor(left, -9999px))); top: 50%; translate: -50% -50%; width: calc(anchor-size(width, -9999px) + 6px); height: calc(anchor-size(height, -9999px) + 6px); }
   /*
    * 다 펴진 틀을 옅게 지운다. 모달 위에 모달을 열 때도 처음부터 돌도록 이름을 번갈아 쓴다. 앵커가 없는 동안에는 다시 돌아도 보이지 않는다.
    * 모달을 찾는 :has() 안에 :theme을 적으면, 테마를 쓰지 않는 화면에서도 요소가 하나 바뀔 때마다 페이지 전체를 훑는다.
