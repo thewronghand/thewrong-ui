@@ -24,31 +24,44 @@ const TOUCHED = `${ui("menu-item", "side-nav-item", "tree-view-item", "search-bo
 const N = "var(--akira-n)";
 const PLACE = `(var(--press-x, 50%) - ${TAIL} / 2)`;
 const [RIGHTWARD, LEFTWARD] = [`calc(${N} * (100% + ${TAIL}) + (1 - ${N}) * ${PLACE}) 0`, `calc((1 - ${N}) * ${PLACE} - ${N} * ${TAIL}) 0`];
+/** 글자를 배경으로 그리지 않고 면만 칠한다. */
+const plain = (under: Layer[]) => `-webkit-text-fill-color: currentColor; ${layers(under)}`;
 /** n이 1이면 꼬리빛이 모두 밖에 있다. 글자와 면을 같은 그림으로 잘라 어긋나지 않는다. */
-function pressed(light: "ink" | "ground", rest: "ink" | "ground") {
+function pressed(light: "ink" | "ground", rest: "ink" | "ground", isPlain: boolean) {
   const tails = (color: "ink" | "ground", clip?: "text"): Layer[] =>
     [["back", RIGHTWARD], ["tail", LEFTWARD]].map(([name = "", position = ""]) => ({ image: image(name, color), size: `${TAIL} ${ROW}`, position, repeat: "repeat-y", clip }));
+  const under = [...tails(light), ...glow(light)];
+  if (isPlain) return plain(under);
   return `--track-pointer: 1; --akira-n: 1; --akira-h: 0; -webkit-text-fill-color: transparent; color: ${light === "ink" ? INK : GROUND}; background-color: ${rest === "ink" ? INK : GROUND};
-  ${layers([...tails(rest, "text"), { image: flat(light === "ink" ? INK : GROUND), size: "100% 100%", position: "0 0", clip: "text" }, ...tails(light), ...glow(light)])} transition: ${SHINE_EASE};`;
+  ${layers([...tails(rest, "text"), { image: flat(light === "ink" ? INK : GROUND), size: "100% 100%", position: "0 0", clip: "text" }, ...under])} transition: ${SHINE_EASE};`;
 }
 /** 왼쪽에서 차오르며, 지나간 곳만 글자가 뒤집힌다. */
-export function filled(under: Layer[] = [], ground = GROUND) {
+function filled(isPlain: boolean, under: Layer[] = [], ground = GROUND) {
   const [head, body] = [`${passing(N, TAIL)} 0`, (color: string) => solid(N, TAIL, color)];
   const face = { size: "100% 100%", position: "0 0" };
+  const fill: Layer[] = [...under, { image: image("tail"), size: `${TAIL} ${ROW}`, position: head, repeat: "repeat-y" }, { ...face, image: body(INK) }];
+  if (isPlain) return plain(fill);
   return `--akira-n: 0; -webkit-text-fill-color: transparent; background-color: ${ground};
   ${layers([
     { image: image("tail", "ground"), size: `${TAIL} ${ROW}`, position: head, repeat: "repeat-y", clip: "text" },
     { ...face, image: body(GROUND), clip: "text" },
     { ...face, image: flat(INK), clip: "text" },
-    ...under,
-    { image: image("tail"), size: `${TAIL} ${ROW}`, position: head, repeat: "repeat-y" },
-    { ...face, image: body(INK) },
+    ...fill,
   ])}`;
 }
 
-export const PRESS = `
-${HOLLOW}${ON}:theme { ${pressed("ink", "ground")} }
-${FULL}${ON}:theme { ${pressed("ground", "ink")} }
+/** 글자까지 배경으로 그려, 지나가는 빛과 면을 따라 뒤집히는 것. */
+const painted = (isPlain: boolean) => `
+${HOLLOW}${ON}:theme { ${pressed("ink", "ground", isPlain)} }
+${FULL}${ON}:theme { ${pressed("ground", "ink", isPlain)} }
+${CHIP}${ON}:theme { ${filled(isPlain, glow("ink"))} }
+${CHIP}[data-selected]${ON}:theme { ${filled(isPlain, glow("ground"))} }
+${ROWS}${ON}:theme { ${filled(isPlain, [], "transparent")} }`;
+
+export const PRESS = `${painted(false)}
+/* Firefox는 글자로 자른 배경과 자르지 않은 배경을 한 요소에 겹치면 글자를 덮어 버린다. 글자는 바로 뒤집고 면만 움직인다. */
+@supports (-moz-appearance: none) {${painted(true)}
+}
 @media (hover: hover) { :is(${PRESSABLE}, ${DANGER}, ${CHIP})${ON}:hover:theme { --akira-h: 1; } }
 /* 작은 것에서는 글자에 닿지 않게 더 낮게 깔린다. */
 ${SMALL}:theme { --akira-sink: 4px; }
@@ -81,11 +94,11 @@ ${WARNED}${ON}:theme { position: relative; border-color: transparent; }
 ${WARNED}${ON}:theme::after { content: ""; position: absolute; inset: -2px; padding: 4px; border-radius: inherit; pointer-events: none; background: ${stripes(4)}; mask: ${flat("#000")} content-box exclude, ${flat("#000")}; }
 ${WARNED}:focus-visible:theme { --tw-ring-shadow: 0 0 #0000; outline: 2px solid ${INK}; outline-offset: 3px; }
 
-${CHIP}${ON}:theme { ${filled(glow("ink"))} --track-pointer: 1; --akira-h: 0; }
-${CHIP}[data-selected]${ON}:theme { ${filled(glow("ground"))} --akira-n: 1; color: ${GROUND}; }
+${CHIP}${ON}:theme { --track-pointer: 1; --akira-h: 0; }
+${CHIP}[data-selected]${ON}:theme { --akira-n: 1; color: ${GROUND}; }
 
 /* 짚은 줄은 바로 차고, 떠난 줄은 왼쪽으로 빨려 나간다. */
-${ROWS}${ON}:theme { ${filled([], "transparent")} color: ${INK}; }
+${ROWS}${ON}:theme { color: ${INK}; }
 :is(${ROWS}${ON}${PICKED}, ${TOUCHED}):theme { --akira-n: 1; color: ${GROUND}; }
 :is(${ROWS}${ON}${PICKED}, ${TOUCHED}):theme * { color: inherit; }
 

@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { engine } from "./browser.mjs";
 import { startFixtureBrowser } from "./fixture-browser.mjs";
-import { countChanged, focusByKeyboard, pixel, shootClip } from "./painted.mjs";
+import { contrast, countChanged, focusByKeyboard, pixel, shootClip } from "./painted.mjs";
 
 let fixture;
 beforeAll(async () => {
@@ -45,6 +45,20 @@ it("색이 하나뿐이어도 갈래마다 다르게 보인다", () => withPage(
   }
   expect(same).toEqual([]);
 }, { query: "?kinds", ...STILL }));
+
+// Firefox는 글자로 자른 배경과 면을 한 요소에 겹치면 글자를 덮는다.
+it("글자를 배경으로 그리는 것의 글자가 보인다", () => withPage(async (page) => {
+  const hidden = [];
+  for (const [name, target] of [...["filled", "outlined", "chip", "toggle"].map((name) => [name, inCase(page, name, "button")]), ...['[data-ui="chip"]', '[data-ui="toggle-button"]', '[data-ui="side-nav-item"]'].map((selector) => [`고른 ${selector}`, page.locator(`[data-chosen] ${selector}`).first()])]) {
+    await target.scrollIntoViewIfNeeded();
+    const { x, y, width, height } = await target.boundingBox();
+    // 테두리를 뺀 안쪽에서 바탕과 갈리는 픽셀이 글자다.
+    const shot = await shootClip(page, { x: Math.round(x + 10), y: Math.round(y + 6), width: Math.round(width - 20), height: Math.round(height - 12) });
+    const pixels = Array.from({ length: shot.width * shot.height }, (_, index) => pixel(shot, index));
+    if (pixels.filter((color) => contrast(color, pixels[0]) >= 3).length < 30) hidden.push(name);
+  }
+  expect(hidden).toEqual([]);
+}, STILL));
 
 describe.each(["ltr", "rtl"])("%s에서 채움이 손잡이까지만 찬다", (dir) => {
   /** 트랙의 가운데 줄에서 `from`부터 `to`까지의 비율 자리의 색. */
