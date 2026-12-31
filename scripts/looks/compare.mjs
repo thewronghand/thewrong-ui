@@ -61,12 +61,13 @@ async function compareUnits(before, after, look, split = (sizes) => [sizes.map((
     const [shotBefore, shotAfter] = await Promise.all([shootUnits(before, placeUnits("before", before.units)), shootUnits(after, placeUnits("after", after.units))]);
     if (shotBefore.image.equals(shotAfter.image)) continue;
     const [imagesBefore, imagesAfter] = [shotBefore.crop(), shotAfter.crop()];
-    for (const pair of group.map((index) => pairs[index])) {
+    for (const index of group) {
+      const pair = pairs[index];
       const { place, name } = pair.after ?? pair.before;
       const [indexBefore, indexAfter] = [before.units.indexOf(pair.before), after.units.indexOf(pair.after)];
       if (pair.before && pair.after && areSame(place, imagesBefore[indexBefore], imagesAfter[indexAfter])) continue;
       // 한 장에 함께 그리면 다른 칸의 크기나 그림자가 바뀌지 않은 칸의 픽셀까지 바꾸기도 한다. 다르게 나온 칸은 혼자 놓고 다시 찍어 확인한다.
-      const [aloneBefore, aloneAfter] = await Promise.all([pair.before && shotBefore.shootAlone(indexBefore), pair.after && shotAfter.shootAlone(indexAfter)]);
+      const [aloneBefore, aloneAfter] = await Promise.all([pair.before && shotBefore.shootAlone(indexBefore, sizes[index].height), pair.after && shotAfter.shootAlone(indexAfter, sizes[index].height)]);
       changes.push(...findChange(place, name, look, aloneBefore, aloneAfter));
     }
   }
