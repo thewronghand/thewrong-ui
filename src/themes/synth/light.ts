@@ -9,6 +9,8 @@ type Mode = "light" | "dark";
 
 /** 노을 위에 놓는 글자. 노을은 강조색을 바꿔도 그대로이므로 토큰을 쓰지 않는다. */
 export const NIGHT_INK = "#1d0b38";
+/** 해 위에 놓이는 글자와 표시가 `fg-on-primary`를 직접 쓰는 자리. 강조색이나 놓인 면을 따라가면 해에 묻힌다. */
+export const ON_SUN = `--color-fg-on-primary: ${NIGHT_INK};`;
 /** 노을의 어디에 놓여도 `NIGHT_INK`가 읽히는 밝기만 쓴다. */
 const SUNSET = ["#ff4f8b", "#ff7a59", "#ffab3d", "#ffd75e", "#ffab3d", "#ff7a59"];
 /** 밤하늘에서 땅거미까지. 앞의 두 칸은 쉬고 있을 때의 면이라 자리마다 다르게 넣는다. */

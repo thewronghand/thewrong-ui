@@ -1,4 +1,4 @@
-import { blinds, CORAL, DISC, OUT, RING, t, ui, VIOLET } from "./light";
+import { blinds, CORAL, DISC, ON_SUN, OUT, RING, t, ui, VIOLET } from "./light";
 
 /** 날짜와 달. 고르면 해가 뜨고, 기간은 두 줄의 네온 길이 처음부터 끝까지 이어 켜진다. 넘기면 주마다 차례로 살이 열린다. */
 
@@ -15,6 +15,7 @@ ${ROW}:theme { ${row()} animation: synth-open ${t(260)} linear calc(var(--synth-
 ${BACK}:theme { ${row("to top")} }
 ${[1, 2, 3, 4, 5].map((index) => `${ROW}:nth-child(${index + 1}):theme { --synth-row: ${index}; }`).join("\n")}
 ${[0, 1, 2, 3, 4, 5].map((index) => `${BACK}:nth-last-child(${index + 1}):theme { --synth-row: ${index}; }`).join("\n")}
+${ui("picker-day", "picker-month")}:theme { ${ON_SUN} }
 ${MARKER}[data-selected]:theme { overflow: hidden; background: none; animation: ${RING}; }
 ${MARKER}[data-selected]:theme::before { content: ""; position: absolute; z-index: -1; inset: 0; background: ${DISC}; animation: synth-rise ${t(420)} ${OUT} backwards; }
 ${MARKER}:theme { isolation: isolate; }

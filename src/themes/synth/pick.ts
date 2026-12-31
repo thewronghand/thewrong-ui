@@ -1,4 +1,4 @@
-import { CORAL, DISC, FOCUS_RING, NIGHT_INK, ON, OUT, RING, ROSE, see, SOFT, t, ui, VIOLET, wash } from "./light";
+import { CORAL, DISC, FOCUS_RING, NIGHT_INK, ON, ON_SUN, OUT, RING, ROSE, see, SOFT, t, ui, VIOLET, wash } from "./light";
 
 /** 고르는 것. 칸 안에서 해가 떠오르거나, 고른 자리로 해와 네온 선이 옮겨 간다. */
 
@@ -22,7 +22,7 @@ const FILL = 'content: ""; position: absolute; inset: 0;';
 
 export const PICK = `
 /* ── 체크 ── 해가 뜨고 체크가 그어진다. 직접 누른 칸은 둘레의 선이 한 번 퍼진다. */
-${CHECK}:theme { position: relative; overflow: hidden; background: var(--color-bg-faint); transition: border-color ${t(140)}; }
+${CHECK}:theme { ${ON_SUN} position: relative; overflow: hidden; background: var(--color-bg-faint); transition: border-color ${t(140)}; }
 ${CHECK}:theme::before { ${FILL} background: ${DISC}; translate: 0 102%; transition: translate ${t(220)} ease-in; }
 ${CHECKED}:theme { border-color: ${CORAL}; background: var(--color-bg-faint); color: ${NIGHT_INK}; }
 ${CHECKED}:theme::before { translate: 0 0; transition: translate ${t(420)} ${OUT}; }

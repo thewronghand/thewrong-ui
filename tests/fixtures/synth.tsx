@@ -12,7 +12,7 @@ import { BarChart } from "@/components/chart";
 import { Checkbox } from "@/components/checkbox";
 import { CheckboxGroup } from "@/components/checkbox-group";
 import { Chip } from "@/components/chip";
-import { DatePickerBody } from "@/components/date-picker";
+import { DatePickerBody, MonthPicker } from "@/components/date-picker";
 import { Drawer } from "@/components/drawer";
 import { IconButton } from "@/components/icon-button";
 import { Input } from "@/components/input";
@@ -106,6 +106,8 @@ const Marks = () => (
   <div className="p-6" style={{ width: 700 }}>
     {(["ltr", "rtl"] as const).map((dir) => <div key={dir} dir={dir} data-part={`진행률 ${dir}`} style={{ width: 200, padding: 8 }}><Progress aria-label={dir} value={30} /></div>)}
     <div data-part="별점"><ChatMessage side="sent"><Rating aria-label="별점" value={3} /></ChatMessage></div>
+    <div data-part="표 체크"><ChatMessage side="sent"><TableCheckbox checked ariaLabel="켬" /><TableCheckbox checked={false} indeterminate ariaLabel="일부" /></ChatMessage><TableCheckbox checked ariaLabel="밖" /></div>
+    <div data-part="기간" className="flex"><DatePickerBody initialValue="2026-10-15" onApply={nothing} onClose={nothing} /><MonthPicker value={{ year: 2026, month: 3 }}><Button>달</Button></MonthPicker></div>
     <BarChart aria-label="가로 막대" orientation="horizontal" data={TWO} category="name" series={[{ key: "value", label: "값" }]} />
     <div className="flex">{["odd", "selected"].map((row) => <div key={row} data-part={`줄 ${row}`} style={{ width: 40, height: 40, background: `var(--color-bg-table-row-${row})` }} />)}</div>
     <Button onClick={() => { toast("첫째", { id: "one", duration: Infinity }); }}>첫 토스트</Button>

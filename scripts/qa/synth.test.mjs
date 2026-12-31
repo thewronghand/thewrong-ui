@@ -237,6 +237,23 @@ describe.each(MODES)("면과 방향 (%s)", (mode) => {
     const face = pixel(await shootClip(page, { x: Math.round(x) - 3, y: Math.round(y) + 8, width: 1, height: 1 }), 0);
     expect(contrast(ink, face)).toBeGreaterThan(3);
   }));
+  it.each(["", "#8ecae6", "#2563eb"])("해 위의 글자와 체크가 해와 갈린다 (강조색 %s)", (accent) => withPage(async (page) => {
+    await button(page, "달").click();
+    const sun = async (name, target, ink) => {
+      const { x, y, width, height } = await target.boundingBox();
+      // 글자를 비켜 왼쪽 끝 가까이의, 글자 높이인 자리를 본다.
+      const face = pixel(await shootClip(page, { x: Math.round(x + width * 0.16), y: Math.round(y + height * 0.42), width: 1, height: 1 }), 0);
+      const [color] = await toBytes(page, [await read(ink, "color")]);
+      expect(contrast(color, face), name).toBeGreaterThan(4.5);
+    };
+    for (const kind of ["day", "month"]) {
+      const cell = page.locator(`[data-ui="picker-${kind}"][data-selected]`).first();
+      await sun(kind, cell.locator(`[data-ui="picker-${kind}-marker"]`), cell.locator("> :last-child"));
+    }
+    const boxes = part(page, "표 체크").locator('[data-ui="table-checkbox"]');
+    expect(await boxes.count()).toBe(3);
+    for (let index = 0; index < 3; index += 1) await sun(`표 체크 ${index}`, boxes.nth(index), boxes.nth(index).locator("svg"));
+  }, { query: `marks=1&mode=${mode}${accent && `&accent=${encodeURIComponent(accent)}`}`, ...STILL }));
   it("표의 고른 줄이 줄무늬와 다르다", () => look(async (page) => {
     const [odd, selected] = await toBytes(page, [await read(part(page, "줄 odd"), "background-color"), await read(part(page, "줄 selected"), "background-color")]);
     expect(Math.max(...odd.map((value, channel) => Math.abs(value - selected[channel])))).toBeGreaterThanOrEqual(6);
