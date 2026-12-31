@@ -332,6 +332,8 @@ export const terminal = defineTheme({
         boxShadow: ["6px 6px 0 #00000026", "6px 6px 0 #ffb00026"],
       },
     },
+    // 다크의 기본 줄무늬가 이미 또렷하다. 그보다 진하게 밝힌다.
+    table: { "variant:striped": { "--color-bg-table-row-odd": ["color-mix(in srgb, var(--color-bg-muted) 50%, var(--color-bg-table-row-even))", "#382e1b"], "--color-bg-table-row-hover": ["var(--color-bg-muted)", "#4b3e24"] } },
     "table-header-cell": { base: { ...INVERTED, fontWeight: "700" } },
     "pagination-button": { base: { fontFamily: "var(--font-control)" }, current: INVERTED },
 

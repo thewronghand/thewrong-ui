@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 
 import { engine } from "./browser.mjs";
 import { startFixtureBrowser } from "./fixture-browser.mjs";
-import { countChanged, isSeen, shootClip, toBytes } from "./painted.mjs";
+import { contrast, countChanged, isSeen, luminance, pixel, shootClip, toBytes } from "./painted.mjs";
 
 const THEMES = ["", "carrot", "harbor", "ink", "terminal", "rpg", "paper", "jelly", "dither", "riso", "gum"];
 
@@ -52,7 +52,34 @@ it.skipIf(engine === "webkit").each(THEMES)("고대비 모드의 테마 '%s'에�
   await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
   await wear(page, theme, false);
   expect(await findSame(page, (name) => /읽기 전용|줄무늬/.test(name))).toEqual([]);
+  // 덧그린 실선이 점선의 틈을 메우면 다른 픽셀은 많아도 눈에는 실선이다. 테두리가 지나는 윗변의 몇 줄 가운데 가장 많이 칠해진 줄을 본다.
+  const solid = [];
+  for (const field of await page.locator('[data-pair$="읽기 전용"]:not([data-pair*="line"], [data-pair^="라벨"]) > :last-child').all()) {
+    const { x, y, width } = await field.locator("[data-ui]").first().boundingBox();
+    const shot = await shootClip(page, { x: Math.round(x) + 12, y: Math.round(y) - 3, width: Math.round(width) - 24, height: 8 });
+    const isInked = (column) => Array.from({ length: shot.height }, (_, row) => luminance(pixel(shot, row * shot.width + column))).some((light) => light < 0.5);
+    const inked = Array.from({ length: shot.width }, (_, column) => column).filter(isInked).length / shot.width;
+    if (inked > 0.8 || inked < 0.3) solid.push(`${await field.evaluate((node) => node.closest("[data-pair]").dataset.pair)} ${inked.toFixed(2)}`);
+  }
+  expect(solid).toEqual([]);
 }), 60000);
+
+it.each(THEMES)("테마 '%s'의 striped는 기본보다 줄무늬가 진하고, 가리킨 줄도 갈린다", (theme) => withPage(async (page) => {
+  for (const isDark of [false, true]) {
+    await wear(page, theme, isDark);
+    const read = async (table) => {
+      const faces = await table.locator("tbody tr").evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).backgroundColor));
+      return toBytes(page, faces);
+    };
+    const tables = page.locator('[data-pair="표의 줄무늬"] table');
+    const [[plainEven, plainOdd], [even, odd]] = [await read(tables.nth(0)), await read(tables.nth(1))];
+    expect(contrast(even, odd), isDark ? "dark" : "light").toBeGreaterThan(contrast(plainEven, plainOdd));
+    await tables.nth(1).locator("tbody tr").nth(1).hover();
+    const [, hovered] = await read(tables.nth(1));
+    expect(Math.max(...hovered.map((value, channel) => Math.abs(value - odd[channel]))), "호버").toBeGreaterThanOrEqual(5);
+    await page.mouse.move(0, 0);
+  }
+}), 30000);
 
 it.each(["gum", "rpg"])("테마 '%s'에서 Select의 big과 hero는 뒤가 비치지 않는다", (theme) => withPage(async (page) => {
   await wear(page, theme, false);
