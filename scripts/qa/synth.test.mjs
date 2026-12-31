@@ -305,6 +305,7 @@ describe.each(MODES)("차트 (%s)", (mode) => {
         if (index === 1) expect(await toBytes(page, await chart.locator('[data-ui="chart-line"]').evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).stroke))), `${name} 선`).toEqual(legend);
         await chart.getByRole("img").hover({ position: { x: 60, y: 40 } });
         const tooltip = slot(page, "chart-tooltip");
+        await tooltip.waitFor();
         expect(await toBytes(page, await seriesOf(tooltip.locator('[data-ui="chart-swatch"]'))), `${name} ${index} 도움말`).toEqual(legend);
         const panel = await toBytes(page, [await read(tooltip, "background-color")]);
         for (const color of legend) expect(contrast(color, panel[0]), `${name} ${index} 도움말의 바탕`).toBeGreaterThan(2.4);
