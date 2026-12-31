@@ -109,6 +109,7 @@ export interface SelectCommonProps {
   /**
    * 값이 있을 때 우측에 X 버튼(CircleX)을 노출. 클릭 시 onValueChange로 빈 값을 emit.
    * disabled에서는 노출하지 않는다. trailingIcon 다음, badge 앞.
+   * 닫힌 칸에서 Backspace와 Delete로도 비운다. 끄면 키보드로도 비울 수 없다.
    * @default false
    */
   clearable?: boolean;
