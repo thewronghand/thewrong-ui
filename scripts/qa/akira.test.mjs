@@ -207,6 +207,15 @@ it.each(["", "&dark"])("잉크로 찬 줄과 버튼 안의 배지와 점, 겹친
   expect((await dot.boundingBox()).width).toBeCloseTo(10, 0);
 }, { query: `?inside${dark}`, ...STILL }), 60000);
 
+it.each(["", "&dark"])("끈 글 버튼과 아이콘 버튼은 종류와 상관없이 옅다 %s", (dark) => withPage(async (page) => {
+  const read = (nodes) => nodes.map((node) => getComputedStyle(node).color);
+  const off = await page.locator('[data-off] [data-ui]').evaluateAll(read);
+  const [on] = await page.locator('[data-kind="아이콘 버튼"] [data-ui="icon-button"]').evaluateAll(read);
+  expect(off).toHaveLength(12);
+  expect(new Set(off).size).toBe(1);
+  expect(off[0]).not.toBe(on);
+}, { query: `?kinds${dark}`, ...STILL }));
+
 it("위험한 링크가 다른 링크와 높이가 같고, 가리켜도 크기와 아랫줄의 자리가 그대로다", () => withPage(async (page) => {
   const link = inCase(page, "위험한 링크", '[data-ui="button"]');
   const read = async () => [(await link.boundingBox()).height, (await inCase(page, "위험한 링크", "p").boundingBox()).y];

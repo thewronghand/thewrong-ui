@@ -75,6 +75,7 @@ const Kinds = () => (
     <div className="flex">{(["fill", "weak"] as const).flatMap((variant) => COLORS.map((color) => kind("배지", `${variant} ${color}`, <Badge color={color} variant={variant}>가방</Badge>)))}</div>
     {(["filled", "outlined", "transparent"] as const).map((appearance) => <div key={appearance} className="flex">{VARIANTS.map((variant) => kind(`버튼 ${appearance}`, variant, <Button appearance={appearance} variant={variant}>가방</Button>))}</div>)}
     <div className="flex">{VARIANTS.map((variant) => kind("아이콘 버튼", variant, <IconButton aria-label={variant} variant={variant}>+</IconButton>))}</div>
+    <div className="flex">{VARIANTS.map((variant) => <div key={variant} data-off={variant} style={{ padding: 10 }}><IconButton aria-label={variant} variant={variant} disabled>+</IconButton><Button appearance="transparent" variant={variant} disabled>가방</Button><Button appearance="link" variant={variant === "tertiary" ? "secondary" : variant} disabled>가방</Button></div>)}</div>
     <div className="flex">{(["primary", "secondary", "danger"] as const).map((variant) => kind("링크", variant, <Button appearance="link" variant={variant}>가방</Button>))}</div>
     <div className="flex">{(["default", "success", "warning", "error"] as const).map((color) => kind("글", color, <Text color={color}>가방</Text>))}</div>
     <div className="flex">{(["default", "success", "warning", "error"] as const).map((color) => kind("제목", color, <Heading level={4} color={color}>가방</Heading>))}</div>
@@ -132,7 +133,7 @@ const Inside = () => {
       <Case name="카드 하나"><Card variant="filled" title="하나" onClick={nothing}>본문</Card></Case>
       <Case name="누르는 바깥 카드"><Card variant="filled" title="바깥" onClick={nothing}>본문<Card variant="filled">안쪽</Card></Card></Case>
       <Case name="위험한 링크"><Button appearance="link" variant="danger">가방 지우기</Button><p>아랫줄</p></Case>
-      <Case name="띄운 링크"><div className="space-y-4">{(["primary", "danger"] as const).map((variant) => <Button key={variant} appearance="link" display="block" variant={variant}>가방</Button>)}<p>아랫줄</p></div></Case>
+      <Case name="띄운 링크"><div className="space-y-4">{(["primary", "danger"] as const).map((variant) => <Button key={variant} appearance="link" variant={variant}>가방</Button>)}<p>아랫줄</p></div></Case>
       <Case name="라디오"><Radio.Group aria-label="라디오">{PAIR.map(({ value, label }) => <Radio.Item key={value} name="r" value={value} checked={value === "a"} onChange={nothing}>{label}</Radio.Item>)}</Radio.Group></Case>
     </main>
   );
