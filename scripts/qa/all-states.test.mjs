@@ -156,4 +156,18 @@ describe("All states", () => {
     await expect.poll(readPlace).toEqual(place);
     await page.close();
   });
+
+  it("불러오는 표를 머리글 밑으로 스크롤해도 표의 가림막이 머리글을 덮지 않는다", { timeout: 60000 }, async () => {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.goto(`${server.resolvedUrls.local[0]}#states--mini-table`);
+    const cell = page.locator('[data-state="mini-table--isFetching"]');
+    await cell.waitFor({ timeout: 60000 });
+    const isHeaderOnTop = await cell.evaluate((element) => {
+      const { top, left, width } = element.getBoundingClientRect();
+      scrollBy({ top, behavior: "instant" });
+      return document.elementFromPoint(left + width / 2, 28)?.closest("header") !== null;
+    });
+    expect(isHeaderOnTop).toBe(true);
+    await page.close();
+  });
 });

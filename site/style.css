@@ -139,6 +139,10 @@ body {
   padding-bottom: 1px;
   scrollbar-width: none;
 }
+/* 표의 가림막처럼 칸 안에서 위로 올라온 것이 붙어 있는 머리글을 덮지 않게 한다. */
+.states {
+  isolation: isolate;
+}
 .states > section {
   display: flex;
   flex-direction: column;
