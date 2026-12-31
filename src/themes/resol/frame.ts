@@ -16,7 +16,8 @@ const FRAME = `content: ""; pointer-events: none; box-sizing: border-box; backgr
 /** 앵커에서 `gap`만큼 떨어진 자리. `x`와 `y`는 앵커 안쪽으로 접힌 비율이다. */
 const around = (gap: string, x = "0", y = "0") =>
   `left: calc(anchor(left) - ${gap} + ${x} * anchor-size(width)); top: calc(anchor(top) - ${gap} + ${y} * anchor-size(height)); width: calc((1 - 2 * ${x}) * anchor-size(width) + 2 * ${gap}); height: calc((1 - 2 * ${y}) * anchor-size(height) + 2 * ${gap});`;
-const FOLDED = around("3px", "var(--resol-edge-x)", "var(--resol-edge-y)");
+/** 앵커가 없으면(다른 테마의 모달) 크기가 0이라 보이지 않는다. */
+const FOLDED = around("3px", "var(--resol-edge-x)", "var(--resol-edge-y)").replace(/anchor\((left|top)\)/g, "anchor($1, 0px)").replace(/anchor-size\((\w+)\)/g, "anchor-size($1, -9999px)");
 const SIDES = ["left", "top", "width", "height"];
 const FLIGHT = `${t(210)} cubic-bezier(.3,.8,.3,1)`;
 const SHOWN = `opacity: 1; ${around("var(--resol-gap)")} transition: ${SIDES.map((side) => `${side} ${FLIGHT}`).join(", ")}, opacity ${t(60)};`;
@@ -64,10 +65,11 @@ ${CARD_FOCUS}:theme { outline: 2px solid var(--resol-line); outline-offset: 3px;
     html:has(${HOTS}:active) > body:theme::after { --resol-gap: 3px; }
   }
 
+  /* 모달을 찾는 :has() 안에 :theme을 적으면, 테마를 쓰지 않는 화면에서도 요소가 하나 바뀔 때마다 페이지 전체를 훑는다. */
   /* 모달은 옮겨 놓은 값(transform)이 앵커에 닿지 않아, 같은 가운데를 자리로 잡는다. */
   ${ui("modal")}:theme { transform: none !important; inset: 0; place-self: center; anchor-name: --resol-modal; }
-  html:has(${ui("modal")}:theme)::after { ${FRAME} position: fixed; z-index: 9998; position-anchor: --resol-modal; ${FOLDED} opacity: 0; animation: resol-edge ${t(330)} linear; }
-  html:has(${ui("modal")}[data-closing]:theme)::after { animation: resol-edge-out ${t(240)} cubic-bezier(.5,0,.8,.5) forwards; }
+  html:theme:has(${ui("modal")})::after { ${FRAME} position: fixed; z-index: 9998; position-anchor: --resol-modal; ${FOLDED} opacity: 0; animation: resol-edge ${t(330)} linear; }
+  html:theme:has(${ui("modal")}[data-closing])::after { animation: resol-edge-out ${t(240)} cubic-bezier(.5,0,.8,.5) forwards; }
   ${TOASTER} { anchor-scope: --resol-toast; }
   .ui-toast:theme { anchor-name: --resol-toast; }
   ${TOASTER}:has(.ui-toast)::after { ${FRAME} position: absolute; position-anchor: --resol-toast; ${FOLDED} opacity: 0; animation: resol-edge ${t(330)} linear; }
