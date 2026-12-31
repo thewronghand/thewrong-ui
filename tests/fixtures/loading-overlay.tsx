@@ -14,7 +14,7 @@ import { Modal, ModalSubView, StandardModal } from "@/components/modal";
 import { Popover } from "@/components/popover";
 import "@/styles/index.css";
 import { buildThemeCss } from "@/theme";
-import { dither, gum, jelly, paper, riso, rpg, terminal } from "@/themes";
+import { dither, gum, jelly, paper, riso, rpg, synth, terminal } from "@/themes";
 
 declare global {
   interface Window {
@@ -207,7 +207,7 @@ function StackedCard() {
 }
 
 const style = document.createElement("style");
-style.textContent = [dither, gum, jelly, paper, riso, rpg, terminal].map((theme) => buildThemeCss(theme).css).join("\n");
+style.textContent = [dither, gum, jelly, paper, riso, rpg, synth, terminal].map((theme) => buildThemeCss(theme).css).join("\n");
 document.head.append(style);
 const SCREENS: Record<string, () => ReactNode> = { "?nested": NestedOverlays, "?panel": OverlayInPanel, "?palette": OverlayBehindDialog, "?behind": OverlayBehindDialog, "?edge": FormAtEdge, "?stacked": StackedCard };
 const Screen = SCREENS[location.search] ?? Page;

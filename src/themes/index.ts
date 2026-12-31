@@ -9,6 +9,7 @@ export { jelly } from "./jelly";
 export { paper } from "./paper";
 export { riso } from "./riso";
 export { rpg } from "./rpg";
+export { synth } from "./synth";
 
 const MONO = '"D2Coding", ui-monospace, "SF Mono", Menlo, Consolas, "Noto Sans Mono CJK KR", monospace';
 
