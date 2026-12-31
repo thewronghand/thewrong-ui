@@ -312,6 +312,25 @@ describe.each(MODES)("차트 (%s)", (mode) => {
       }
     }
   }), 60000);
+  it.each(["", "#2563eb"])("색으로 채운 면 안의 차트에 넣은 글과 버튼도 읽힌다 (강조색 %s)", (accent) => look(accent, async (page) => {
+    await button(page, "내용 토스트").click();
+    await page.waitForTimeout(600);
+    // 테마가 정하는 색과 그림을 모두 모아, 면 안의 차트에서도 화면의 값인지 본다. 하나라도 빠지면 그것을 쓰는 내용이 묻힌다.
+    const values = (place) => place.locator('[data-ui="chart"]').first().evaluate((node) => {
+      const names = new Set([...document.querySelector('style[data-of="synth"]').textContent.matchAll(/(--(?:color|synth|slider)-[\w-]+):/g)].map(([, name]) => name));
+      const own = [...names].filter((name) => !/^--synth-(page-|face$|ink$|away$)/.test(name));
+      return Object.fromEntries(own.map((name) => [name, getComputedStyle(node).getPropertyValue(name)]));
+    });
+    const plain = await values(part(page, "내용 페이지"));
+    expect(Object.keys(plain).length).toBeGreaterThan(80);
+    for (const [name, place] of [["보낸 말", part(page, "내용 보낸 말")], ["토스트", slot(page, "toast")]]) {
+      expect(await values(place), name).toEqual(plain);
+      const words = [place.getByText("합계"), place.getByText("아홉"), place.getByText("다시")];
+      const shots = [];
+      for (const word of words) shots.push(await shootFace(page, word));
+      for (const [index, word] of words.entries()) expect(readWorstContrast(shots[index], await shootWithoutText(page, () => shootFace(page, word))), `${name} ${index}`).toBeGreaterThan(4.4);
+    }
+  }));
   it("계열이 하나면 도움말에도 노을을 찍고, 긴 막대의 위쪽도 노을에 이어진다", () => look("#2563eb", async (page) => {
     const chart = part(page, "하나").locator('[data-ui="chart"]');
     const bar = chart.locator('[data-ui="chart-bar"]').first();

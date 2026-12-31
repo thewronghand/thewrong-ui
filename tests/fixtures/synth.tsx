@@ -8,7 +8,7 @@ import { BottomSheet } from "@/components/bottom-sheet";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { ChatMessage } from "@/components/chat";
-import { BarChart, LineChart } from "@/components/chart";
+import { BarChart, LineChart, PieChart } from "@/components/chart";
 import { Checkbox } from "@/components/checkbox";
 import { CheckboxGroup } from "@/components/checkbox-group";
 import { Chip } from "@/components/chip";
@@ -34,6 +34,7 @@ import { Stepper } from "@/components/stepper";
 import { Switch } from "@/components/switch";
 import { TableCheckbox } from "@/components/table-checkbox";
 import { Tabs } from "@/components/tabs";
+import { Text } from "@/components/text";
 import { Textarea } from "@/components/textarea";
 import { ThemeScope } from "@/components/theme-scope";
 import { toast, ToastProvider } from "@/components/toast";
@@ -118,12 +119,20 @@ const Marks = () => (
 const SERIES = { "aria-label": "차트", data: [{ day: "월", a: 6, b: 5, c: 4, d: 3, e: 2, f: 5 }, { day: "화", a: 6, b: 5, c: 4, d: 3, e: 2, f: 5 }], category: "day" as const, height: 150, series: (["a", "b", "c", "d", "e", "f"] as const).map((key) => ({ key, label: key })) };
 const STATES_SERIES = { ...SERIES, series: (["success", "warning", "error", "info"] as const).map((color, index) => ({ key: (["a", "b", "c", "d"] as const)[index]!, label: color, color })) };
 const CHARTS = <div style={{ width: 460 }}><BarChart {...SERIES} /><LineChart {...SERIES} /><BarChart {...STATES_SERIES} /></div>;
+/** 차트에 앱이 넣은 내용. */
+const CONTENT = <div style={{ width: 300 }}>
+  <PieChart aria-label="원" variant="donut" diameter={130} data={[{ label: "검색", value: 6 }, { label: "직접", value: 3 }]} center={<><Text color="subtle">합계</Text><Text color="accent">아홉</Text></>} />
+  <BarChart aria-label="빈 차트" data={[]} category={"day" as never} series={[]} height={100} emptyMessage={<Button variant="secondary">다시</Button>} />
+</div>;
 /** 계열이 여섯인 차트. `?charts=1`이면 이것만 그린다. */
 const Charts = () => (
   <div className="flex flex-wrap gap-4 p-6">
     <div data-part="페이지">{CHARTS}</div>
     <div data-part="보낸 말" style={{ width: 560 }}><ChatMessage side="sent">{CHARTS}</ChatMessage></div>
     <Button onClick={() => { toast(CHARTS, { id: "chart", duration: Infinity }); }}>차트 토스트</Button>
+    <div data-part="내용 페이지">{CONTENT}</div>
+    <div data-part="내용 보낸 말" style={{ width: 560 }}><ChatMessage side="sent">{CONTENT}</ChatMessage></div>
+    <Button onClick={() => { toast(CONTENT, { id: "content", duration: Infinity }); }}>내용 토스트</Button>
     <div data-part="하나" style={{ width: 300 }}><BarChart {...SERIES} height={420} series={[{ key: "a", label: "값" }]} /></div>
   </div>
 );
