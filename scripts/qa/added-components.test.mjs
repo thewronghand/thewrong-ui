@@ -530,28 +530,20 @@ describe("움직임", () => {
       await expect.poll(() => page.getByRole("menu", { includeHidden: true }).count()).toBe(0);
     }));
 
-  it("메뉴와 명령 팔레트에서 연 모달을 닫으면 원래 자리로 포커스가 돌아온다", async () => {
-    await withPage("menu", async (page) => {
-      await page.getByRole("button", { name: "동작", exact: true }).click();
-      await page.getByRole("menuitem", { name: "자세히" }).click();
+  it.each([
+    ["메뉴", "menu", "동작", "menuitem", "자세히"],
+    ["명령 팔레트", "palette", "검색 열기", "option", "창 열기"],
+  ])("%s에서 연 모달을 닫으면 원래 자리로 포커스가 돌아온다", (_, screen, opener, role, item) =>
+    withPage(screen, async (page) => {
+      await page.getByRole("button", { name: opener, exact: true }).click();
+      await page.getByRole(role, { name: item }).click();
       const dialog = page.getByRole("dialog").filter({ has: page.getByRole("button", { name: /모달 동작|확인/ }) });
       await dialog.waitFor();
       await page.waitForTimeout(300);
       expect(await dialog.evaluate((node) => node.contains(document.activeElement))).toBe(true);
       await press(page, "Escape");
-      await expect.poll(() => focusedText(page)).toBe("동작");
-    });
-    await withPage("palette", async (page) => {
-      await page.getByRole("button", { name: "검색 열기" }).click();
-      await page.getByRole("option", { name: "창 열기" }).click();
-      const dialog = page.getByRole("dialog").filter({ has: page.getByRole("button", { name: /모달 동작|확인/ }) });
-      await dialog.waitFor();
-      await page.waitForTimeout(300);
-      expect(await dialog.evaluate((node) => node.contains(document.activeElement))).toBe(true);
-      await press(page, "Escape");
-      await expect.poll(() => focusedText(page)).toBe("검색 열기");
-    });
-  }, 10000);
+      await expect.poll(() => focusedText(page)).toBe(opener);
+    }));
 
   it("태그를 더하거나 지우면 움직이고, 처음부터 펼쳐진 묶음은 움직이지 않는다", async () => {
     await withPage("input", async (page) => {
