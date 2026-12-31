@@ -52,5 +52,5 @@ interface ButtonLook {
 /** 문장 속 글자로 그리는 `link`와 상자로 그리는 나머지는 여기서 갈린다. link는 크기와 배치를 쓰지 않는다. */
 export const getButtonLookClasses = ({ variant, appearance, color, size, display, isBlocked }: ButtonLook): string =>
   appearance === "link"
-    ? cn(BUTTON_BASE_CLASS, LINK_CLASS, LINK_COLOR_CLASS[color ?? resolveButtonRole(variant)], isBlocked && "no-underline")
+    ? cn(BUTTON_BASE_CLASS, LINK_CLASS, LINK_COLOR_CLASS[color === "inherit" ? color : resolveButtonRole(variant)], isBlocked && "no-underline")
     : cn(getButtonBoxClasses(variant, appearance), getButtonSizeClasses(size), DISPLAY_CLASS[display]);

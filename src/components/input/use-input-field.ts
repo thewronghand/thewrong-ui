@@ -58,10 +58,8 @@ export function useInputField({
   });
 
   return {
-    variant,
     size,
     label,
-    help,
     hasError,
     disabled,
     isFocused,
