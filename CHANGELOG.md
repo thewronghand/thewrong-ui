@@ -52,6 +52,7 @@
 - 비활성인 `Button`, `IconButton`, `ToggleButton`, `TimeInput`, `TreeView`와 `Toolbar` 메뉴의 항목, `Lightbox`의 화살표, 좁은 화면의 `SearchBox` 검색 버튼과 입력칸의 여백에 금지 커서가 나오지 않던 것을 고쳤다. `as="a"`인 `Button`은 그대로다. 비활성인 버튼은 이제 `pointer-events: none`이 아니라서, 누르는 영역 안에 두어도 눌림이 바깥으로 새지 않는다.
 - 로딩 중이거나 `clickThrottleMs`로 막힌 `Button`, 비활성인 `as="a"`인 `Button`, 로딩 중인 `IconButton`을 마우스나 Enter로 누르면, 버튼은 눌리지 않아도 바깥의 `onClick`이 불리던 것을 고쳤다.
 - `as="a"`인 `Button`이 `<a>`에 `as`와 `disabled` 속성을 남기던 것을 고쳤다.
+- `Modal`, `StandardModal`, `Drawer`, `BottomSheet`, `ResponsiveOverlay`가 `aria-label`을 버려, `title` 없이 쓰면 스크린리더가 이름을 읽지 못하던 것을 고쳤다. `title`과 함께 주면 `aria-label`을 읽는다.
 - `IconButton`이 앱이 준 `aria-busy`를 버리던 것을 고쳤다. 로딩 중에는 늘 `true`다.
 - `useClickOutside`가 `mousedown`과 `touchstart` 대신 `pointerdown`을 듣는다. 비활성인 버튼을 눌러도 실행되고, 터치 한 번에 두 번 실행되던 것이 한 번이 된다. 핸들러가 받는 이벤트는 `PointerEvent`다.
 - 비활성인 `Radio.Item`이 고른 것인지, 비활성인 `SideNav` 항목이 현재 항목인지 보이지 않던 것을 고쳤다. `riso`에서 비활성인 현재 항목과 `TreeView`의 고른 항목이 쓸 수 있는 것과 똑같아 보이던 것도 고쳤다.

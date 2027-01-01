@@ -39,7 +39,8 @@ import { BottomSheet } from "@thewrong/ui/bottom-sheet";
 | `open` | `boolean` |  | 열림 상태. |
 | `onOpenChange` | `(open: boolean) => void` |  | 열림 상태가 바뀌어야 할 때 새 상태로 호출한다. 닫기 버튼·ESC·백드롭·드래그는 `false`를 보낸다. |
 | `onClose` | `() => void` |  | 닫아야 할 때 호출한다. `onOpenChange`와 함께 주면 둘 다 호출한다. |
-| `title` | `string` |  | 머리글 제목이자 대화상자의 접근성 이름. |
+| `title` | `string` |  | 머리글 제목이자 대화상자의 접근성 이름. 머리글 없이 쓰면 `aria-label`로 이름을 준다. |
+| `aria-label` | `string` |  | 스크린리더가 읽는 대화상자의 이름. `title`과 함께 주면 이것을 읽는다. |
 | `initialFocus` | `RefObject<HTMLElement \| null>` |  | 열릴 때 우선 포커스할 내부 요소. 없거나 포커스할 수 없으면 autoFocus 요소나 첫 tabbable에 포커스한다. |
 | `describedBy` | `string` |  | 설명할 요소의 id. 기본은 연결하지 않으며 서브뷰가 열린 동안에는 연결을 해제한다. |
 | `dismissible` | `boolean` | `true` | false면 ESC, 백드롭, 닫기 버튼, 드래그로 닫히지 않는다. |
