@@ -1,6 +1,6 @@
 # 변경 기록
 
-## 다음 버전
+## 0.23.0
 
 ### 새로 생긴 것
 
@@ -25,6 +25,8 @@
 - 비활성인 `Input`의 `line`, `big`, `hero`는 전체를 흐리게 하지 않고 `box`처럼 회색 바탕을 깐다.
 - 읽기 전용인 `Input`, `PasswordInput`, `DecimalInput`, `NumberInput`, `Textarea`, `Autocomplete`, `TagInput`에 `TimeInput`처럼 옅은 바탕이 깔린다. 전에는 고칠 수 있는 칸과 똑같아 보였다. 고대비 모드에서는 `DateInput`과 `TimeInput`까지 테두리가 점선이 된다.
 - 표의 `variant="striped"`는 줄무늬가 기본보다 진하다. 전에는 기본과 똑같았다. 고대비 모드에서는 두 줄마다 굵은 선이 그어진다. 기본 표의 옅은 줄무늬는 그대로다.
+- 테마 넷이 더해져 패키지를 내려받는 크기가 6.8MB에서 8.2MB로 커진다. 앱의 번들에는 불러온 테마만 들어간다.
+- 차트의 `formatTick`에는 값만 넘어간다. 전에는 선언에 없던 눈금의 순번이 둘째 인자로 함께 넘어갔다.
 - 월 칸의 고른 색과 기간의 색을 칸이 아니라 그 안의 `picker-month-marker`와 `picker-month-band`가 칠한다. 기본 모양은 같다. 칸을 직접 꾸민 테마의 모양도 대부분 그대로다. 예외는 아래 "앱에서 바꿀 것"에 있다.
 
 ### 고친 것
@@ -58,12 +60,12 @@
 - 비활성인 `Radio.Item`이 고른 것인지, 비활성인 `SideNav` 항목이 현재 항목인지 보이지 않던 것을 고쳤다. `riso`에서 비활성인 현재 항목과 `TreeView`의 고른 항목이 쓸 수 있는 것과 똑같아 보이던 것도 고쳤다.
 - `TimeInput`의 `aria-invalid`와 `data-rhf-invalid`가 화면에 드러나지 않던 것을 고쳤다. `DateInput`처럼 테두리가 오류 색이 된다. 테마는 이름표 `time-input`의 `invalid`로 꾸민다.
 - `rpg`에서 읽기 전용인 `DateInput`이 고칠 수 있는 칸과 똑같아 보이던 것을 고쳤다.
-- `gum`에서 `Input`의 `big`과 `hero`에 오류가 보이지 않던 것을 고쳤다.
 - 켜진 채 비활성인 `ToggleButton`이 대부분의 테마에서 쓸 수 있는 것과 똑같아 보이던 것을 고쳤다.
 - `Table`에 `width`를 적지 않은 컬럼이 있으면 표가 컬럼 폭의 합과 다르게 그려지고, 너비를 처음 끄는 순간 표가 줄던 것을 고쳤다. 이제 처음부터 제목의 폭에 맞춘다. `AccordionTable`의 컬럼 폭도 같다.
 - 768px보다 좁은 화면에서 `hideOnMobile` 컬럼을 숨기면 뒤 컬럼이 앞 컬럼의 폭을 쓰던 것을 고쳤다. 모든 표가 같다. `columnGroups`의 `hideOnMobile`은 제목만 숨기고 컬럼은 남기던 것도 고쳤다.
 - `AccordionTable`이 `isFetching`을 무시하던 것을 고쳤다. 다른 표처럼 기존 행을 흐리게 덮는다.
 - `AccordionTable`이 `loading`으로 시작하면 펼친 내용이 스크롤 영역이 아니라 표 전체의 폭으로 그려지던 것을 고쳤다. `data`를 준 채 `loading`으로 시작하면 `AccordionTable`과 `MiniTable`의 `fillEmptyRows`가 빈 행을 채우지 않던 것도 고쳤다.
+- `MergedTable`에서 선택 칸을 켜고 끄거나 `selectionColumnAfter`를 바꾸면 데이터 칸이 새로 만들어져, 그 안의 입력칸에 친 글과 포커스가 사라지고 고정한 둘째 컬럼이 첫 컬럼과 겹치던 것을 고쳤다.
 - `showActionToast`의 입력칸에 글을 치다 닫고 곧바로 다시 열면 `defaultValue` 대신 치던 글이 남던 것을 고쳤다. 열린 채 내용만 바꾸면 전처럼 치던 글을 지킨다.
 - 모든 표에서 `size`를 바꿔도 셀의 크기가 같던 것을 고쳤다. `medium`은 전과 같고, `small`은 여백이 줄고, `large`는 글자가 14px로 커지고 여백이 는다.
 - `useMediaQuery`와 `useIsMobile`을 쓰는 화면을 서버에서 그리면, 좁은 화면에서 이어받을 때 서버의 화면과 어긋난다고 React가 경고하던 것을 고쳤다.
