@@ -88,11 +88,13 @@ function SearchCase({ name, component: Component, initial }: { name: string; com
 /** 이름이 같은 구역에 놓인 MultiSelect. 폭이 내용을 따르는 자리, 나눠 갖는 자리, 정해진 자리를 견준다. */
 const SHORT = ["가", "나나", "iii", "한 줄", "Wide", "אב ab"].map((label) => ({ value: label, label }));
 const LONG = ["아주 긴 이름을 가진 첫째", "아주 긴 이름을 가진 둘째"].map((label) => ({ value: label, label }));
+const FRUITS = ["Apple", "Banana", "Cherry"].map((label) => ({ value: label, label }));
 const MIXED = [{ value: "a", label: "שלום abc עולם 이어지는 이름" }];
 function CollapseCase() {
   const [width, setWidth] = useState(120);
   const neighbor = <div data-neighbor="" style={{ flex: 1, minWidth: 0 }}>옆 칸의 글이 조금 길게 이어진다</div>;
   const long = { options: LONG, value: LONG.map(({ value }) => value), onValueChange: () => {} };
+  const fruits = { options: FRUITS, value: FRUITS.map(({ value }) => value), onValueChange: () => {} };
   return (
     <section aria-label="고른 글 줄이기" style={{ width: 800 }}>
       {SHORT.map(({ value }) => <div key={value} style={{ display: "flex" }}><div><MultiSelect aria-label={`짧은 ${value}`} options={SHORT} value={[value]} onValueChange={() => {}} /></div></div>)}
@@ -111,8 +113,10 @@ function CollapseCase() {
       <div style={{ display: "flex", width: 600 }}><div style={{ flex: "1 1 auto" }}><MultiSelect aria-label="늘어나는 줄" {...long} /></div><div style={{ flex: "1 1 auto" }}>옆 칸</div></div>
       <div style={{ display: "grid", gridTemplateColumns: "auto auto", width: 600 }}><div><MultiSelect aria-label="늘어나는 그리드" {...long} /></div><div>옆 칸</div></div>
       <table style={{ width: 800 }}><tbody><tr><td><MultiSelect aria-label="늘어나는 표" {...long} /></td><td>옆 칸</td></tr></tbody></table>
-      <div style={{ display: "flex", width: 560 }}>{["첫째", "둘째", "셋째"].map((name) => <div key={name} style={{ flexGrow: 1 }}><MultiSelect aria-label={`함께 늘어나는 ${name}`} {...long} /></div>)}</div>
-      <div data-growing="" style={{ display: "flex", width: width === 120 ? 300 : 600 }}><div style={{ flexGrow: 1 }}><MultiSelect aria-label="폭이 바뀌는 줄" {...long} /></div><div style={{ flexGrow: 1 }}>옆 칸</div></div>
+      <div style={{ display: "flex", gap: 8, width: 720 }}>{["첫째", "둘째", "셋째"].map((name) => <div key={name} style={{ flexGrow: 1 }}><MultiSelect aria-label={`함께 늘어나는 ${name}`} {...long} /></div>)}</div>
+      <div style={{ display: "flex", gap: 8, width: 560 }}><div style={{ flex: "1 1 auto" }}><MultiSelect aria-label="나란한 긴 줄" {...long} /></div><div style={{ flex: "1 1 auto" }}><MultiSelect aria-label="나란한 덜 긴 줄" {...fruits} /></div></div>
+      <table style={{ width: 560 }}><tbody><tr><td><MultiSelect aria-label="나란한 긴 표" {...long} /></td><td><MultiSelect aria-label="나란한 덜 긴 표" {...fruits} /></td><td>옆 칸</td></tr></tbody></table>
+      <div data-growing="" style={{ display: "flex", width: width === 120 ? 300 : 790 }}><div style={{ flexGrow: 1 }}><MultiSelect aria-label="폭이 바뀌는 줄" {...long} /></div><div style={{ flexGrow: 1 }}>옆 칸</div></div>
       <div style={{ width: 600 }}><MultiSelect aria-label="방향이 섞인 줄" options={MIXED} value={["a"]} onValueChange={() => {}} /></div>
       <div style={{ display: "flex", width: 100 }}>
         <div><MultiSelect aria-label="빠듯한 줄" {...long} /></div>

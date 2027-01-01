@@ -169,6 +169,16 @@ describe("MultiSelect의 고른 글", () => {
     expect(await shown(section, "줄이지 않는 줄")).toBe(LONG);
   }));
 
+  it("남는 폭을 나눠 갖는 줄에서 앞 칸의 긴 이름이 옆 칸의 자리를 가져가지 않는다", () => withSection("고른 글 줄이기", async (section) => {
+    const rows = ["첫째", "둘째", "셋째"].map((name) => `함께 늘어나는 ${name}`);
+    await expect.poll(() => Promise.all(rows.map((name) => shown(section, name)))).toEqual(rows.map(() => "2개 선택"));
+    const widths = await Promise.all(rows.map((name) => box(section, name).evaluate((trigger) => trigger.getBoundingClientRect().width)));
+    expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(1);
+    for (const place of ["줄", "표"]) {
+      expect([place, await shown(section, `나란한 긴 ${place}`), await shown(section, `나란한 덜 긴 ${place}`)]).toEqual([place, "2개 선택", "Apple, Banana, Cherry"]);
+    }
+  }));
+
   it("폭이 바뀌면 줄였다가 되돌린다", () => withSection("고른 글 줄이기", async (section) => {
     const resize = section.getByRole("button", { name: "폭 바꾸기" });
     for (const text of ["2개 선택", LONG, "2개 선택"]) {

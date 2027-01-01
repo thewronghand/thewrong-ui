@@ -15,17 +15,22 @@ const HIDDEN_TEXT = "block w-max before:content-[attr(data-text)]";
 const readWidth = (element: Element) => parseFloat(getComputedStyle(element).width);
 
 /**
- * `full`이 칸의 폭을 정하게 했을 때 칸에 자리가 남지 않으면 줄인다.
- * 지금 보이는 글의 폭으로 판단하면, 폭이 내용에 맞춰지는 칸에서는 글을 바꿀 때마다 폭도 바뀌어 판단이 끝없이 뒤집힌다.
+ * 지금 칸에 `full`이 들어가고, `full`이 칸의 폭을 정하게 해도 자리가 남을 때만 `full`을 보인다.
+ * - 지금 칸만 보면, 폭이 내용에 맞춰지는 칸에서는 글을 바꿀 때마다 폭도 바뀌어 판단이 끝없이 뒤집힌다.
+ * - `full`이 폭을 정하게 한 것만 보면, 남는 폭을 나눠 갖는 줄에서 앞 칸이 옆 칸의 자리를 가져간다.
+ *
  * 내용에 꼭 맞는 칸(남는 자리 0)도 줄인다. 그런 칸에서 긴 이름을 보이면 옆 칸이 밀린다.
  */
 function shouldCollapse(ruler: HTMLElement, full: Element, collapsed: Element) {
+  const cell = ruler.parentElement;
   const fullWidth = readWidth(full);
-  if (fullWidth <= readWidth(collapsed) || !ruler.parentElement) return false;
+  if (!cell || fullWidth <= readWidth(collapsed)) return false;
+  const lacksRoom = () => readWidth(cell) - fullWidth < 1;
+  if (lacksRoom()) return true;
   ruler.style.width = "max-content";
-  const room = readWidth(ruler.parentElement);
+  const isLacking = lacksRoom();
   ruler.style.width = "";
-  return room - fullWidth < 1;
+  return isLacking;
 }
 
 /** 자리가 모자라면 짧은 글로 바꾸고, 다시 넓어지면 돌아온다. */
