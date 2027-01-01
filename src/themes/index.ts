@@ -3,6 +3,7 @@ import { defineTheme, type StyleRule } from "@/theme";
 import { lineIcons } from "./line-icons";
 import { pixelIcons } from "./pixel-icons";
 
+export { akira } from "./akira";
 export { dither } from "./dither";
 export { gum } from "./gum";
 export { jelly } from "./jelly";

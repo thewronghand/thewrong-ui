@@ -1,53 +1,8 @@
-import { createRequire } from "node:module";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { engine, startFixtureBrowser } from "./fixture-browser.mjs";
+import { DESKTOP, MOBILE, THEMES, onPage, button, focused, valueOf, dialog, closed, open, press } from "./dates-page.mjs";
+import { engine } from "./fixture-browser.mjs";
 import { shootClip } from "./painted.mjs";
-
-const AXE = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
-const DESKTOP = { width: 1000, height: 800 };
-const MOBILE = { width: 390, height: 800 };
-/** 페이지의 오늘. fixture의 기간 가운데에 두어, 언제 돌려도 기간 안의 오늘을 검사한다. */
-const TODAY = "2026-12-25T12:00:00";
-const THEMES = ["default", "quiet", "high-contrast", "carrot", "harbor", "ink", "terminal", "rpg", "paper", "jelly", "dither", "riso", "gum", "synth"];
-
-let fixture;
-beforeAll(async () => {
-  fixture = await startFixtureBrowser();
-}, 60000);
-afterAll(() => fixture?.close());
-
-/** 새 페이지에서 run을 실행한다. 페이지 오류가 있으면 실패한다. */
-async function onPage(run, { viewport = DESKTOP, ...options } = {}) {
-  const page = await fixture.browser.newPage({ viewport, reducedMotion: "reduce", ...options });
-  const errors = [];
-  page.on("pageerror", (error) => errors.push(String(error)));
-  try {
-    await page.clock.setFixedTime(TODAY);
-    await page.goto(`${fixture.base}tests/fixtures/dates.html`);
-    await page.waitForSelector("[data-ready]");
-    await run(page);
-    expect(errors).toEqual([]);
-  } finally {
-    await page.close();
-  }
-}
-
-const button = (page, name) => page.getByRole("button", { name, exact: true });
-const focused = (page) => page.evaluate(() => document.activeElement.getAttribute("aria-label") ?? document.activeElement.textContent);
-const valueOf = async (page, name) => JSON.parse(await page.getByTestId(name).textContent());
-const dialog = (page) => page.getByRole("dialog").last();
-const closed = (page) => page.getByRole("dialog").waitFor({ state: "detached" });
-async function open(page, name) {
-  await button(page, name).focus();
-  await page.keyboard.press("Enter");
-  await dialog(page).waitFor();
-}
-/** 누를 때마다 포커스가 놓인 칸을 읽는다. */
-async function press(page, ...keys) {
-  for (const key of keys) await page.keyboard.press(key);
-  return focused(page);
-}
 
 describe("키보드", () => {
   it("고른 날에서 시작해 화살표로 옮기고 Enter로 고른다", () =>
@@ -493,7 +448,7 @@ describe("닫힘", () => {
     }, MOVING));
 
   // 창은 자리를 인라인 transform으로 잡는다. 닫는 움직임이 그것을 덮거나 줄이면 화면 왼쪽 위로 날아간다. gum은 버튼 쪽으로 4px 가라앉는다.
-  it.each(["jelly", "dither", "riso", "gum", "synth"])("%s: 닫히는 동안 연 버튼 쪽에 붙어 있다", (theme) =>
+  it.each(["jelly", "dither", "riso", "gum", "synth", "akira"])("%s: 닫히는 동안 연 버튼 쪽에 붙어 있다", (theme) =>
     onPage(async (page) => {
       await setTheme(page, theme);
       await slowClosing(page);
@@ -775,9 +730,9 @@ describe("기간의 시작과 끝", () => {
       }
     }));
 
-  it("synth의 띠는 1년을 골라도 고른 순간부터 차고, 달을 넘기면 이미 차 있다", () =>
+  it.each([["synth", 460], ["akira", 620]])("%s의 띠는 1년을 골라도 고른 순간부터 차고, 달을 넘기면 이미 차 있다", (theme, end) =>
     onPage(async (page) => {
-      await page.evaluate(() => { document.documentElement.dataset.theme = "synth"; });
+      await setTheme(page, theme);
       /** 띠에 걸린 움직임의 [첫 시작, 끝](ms). */
       const readFill = () => dialog(page).locator('[data-ui="picker-grid"]').first().evaluate((grid) => {
         const times = [...grid.parentElement.parentElement.querySelectorAll('[data-ui="picker-day-band"]')].flatMap((band) => band.getAnimations()).map(({ effect }) => effect.getComputedTiming());
@@ -789,7 +744,7 @@ describe("기간의 시작과 끝", () => {
       // 다 돈 움직임은 목록에서 빠지므로 세워 두고 읽는다.
       await page.addStyleTag({ content: '[data-ui="picker-day-band"] { animation-play-state: paused !important }' });
       await button(page, "2027년 11월 15일 월요일").click();
-      expect(await readFill()).toEqual([0, 460]);
+      expect(await readFill()).toEqual([0, end]);
       await button(page, "이전 달").click();
       expect(await dialog(page).locator('[data-ui="picker-day-band"]').count()).toBeGreaterThan(30);
       expect(await readFill()).toBeNull();
@@ -840,84 +795,4 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
       }
       expect(found).toEqual([]);
     }, { forcedColors: "active", colorScheme }));
-});
-
-describe("axe", () => {
-  const check = async (page, name) => {
-    const violations = await page.evaluate(async () => {
-      // floating-ui가 Safari의 VoiceOver 때문에 이름 없는 버튼으로 두는 포커스 지킴이는 뺀다. 포커스를 받으면 바로 다른 곳으로 넘긴다.
-      const target = { include: [document], exclude: ["[data-floating-ui-focus-guard]"] };
-      const result = await window.axe.run(target, {
-        rules: {
-          region: { enabled: false },
-          // 보이는 "24"와 이름 "24일"을 다른 낱말로 본다. 한국어 이름에는 맞지 않는 실험 규칙이다.
-          "label-content-name-mismatch": { enabled: false },
-        },
-      });
-      return result.violations.map(({ id, impact, nodes }) => `${impact} ${id}: ${nodes.map((node) => node.html.slice(0, 160)).join(" | ")}`);
-    });
-    expect(violations, name).toEqual([]);
-  };
-  const names = ["하루", "제한", "기간", "월", "월 기간", "시각"];
-  for (const [label, options] of [["넓은 화면", {}], ["모바일", { viewport: MOBILE }], ["다크", { dark: true }]])
-    it(`${label}: 닫혀 있을 때와 열었을 때 걸리는 것이 없다`, () =>
-      onPage(async (page) => {
-        if (options.dark) {
-          await page.evaluate(() => document.documentElement.classList.add("dark"));
-          await page.waitForTimeout(300); // 색이 바뀌는 중에는 대비가 낮게 재진다.
-        }
-        await page.addScriptTag({ path: AXE });
-        await check(page, "닫힘");
-        for (const name of names) {
-          await open(page, name);
-          await check(page, name);
-          await page.keyboard.press("Escape");
-          await closed(page);
-        }
-        await open(page, "하루");
-        await button(page, "2026. 12.").click();
-        await check(page, "월 고르기");
-      }, options.viewport ? { viewport: options.viewport } : {}));
-
-  it("모든 테마에서 기간 안의 오늘과 앞뒤 달의 날짜를 읽을 수 있다", () =>
-    onPage(async (page) => {
-      // rpg의 창은 그러데이션이라 axe가 재지 못한다. 바탕의 단색으로 잰다.
-      // paper의 고른 날은 동그라미 그림 뒤로 형광펜이 글자의 반만 지난다. 글자 전체가 형광펜 위에 있는 것으로 잰다.
-      // riso는 고른 날을 가상 요소의 두 동그라미가 겹친 색으로 칠한다.
-      // dither는 고른 날의 면을 가상 요소로 칠하고 훑는 면을 그림으로 깐다. 다 켜진 색으로 잰다.
-      // synth는 띠의 위아래 선과 고른 날의 해를 그림으로 그린다. 글자 밑에 깔리는 색으로 잰다.
-      await page.addStyleTag({ content: `*, *::before, *::after { transition: none !important }
-        [data-ui="picker-panel"] { background-image: none !important }
-        [data-theme="paper"] [data-ui="picker-day-marker"][data-selected] { background: var(--color-bg-muted) !important }
-        [data-theme="dither"] [data-ui="picker-day-marker"] { background-image: none !important }
-        [data-theme="dither"] [data-ui="picker-day-marker"][data-selected] { background: var(--color-primary) !important }
-        [data-theme="synth"] [data-ui="picker-day-band"] { background: var(--color-bg-muted) !important }
-        [data-theme="synth"] [data-ui="picker-day"][data-current] > :last-child { background: none !important }
-        [data-theme="synth"] [data-ui="picker-day-marker"]::before { content: none !important }
-        [data-theme="synth"] [data-ui="picker-day-marker"][data-selected] { background: #ff8a55 !important }
-        [data-theme="riso"] [data-ui="picker-day-marker"]::before, [data-theme="riso"] [data-ui="picker-day-marker"]::after { content: none !important }
-        [data-theme="riso"] [data-ui="picker-day-marker"][data-selected] { background: var(--riso-over) !important }` });
-      await page.addScriptTag({ path: AXE });
-      await open(page, "달을 넘는 기간");
-      const inRange = dialog(page).locator('[data-ui="picker-day"][data-between]');
-      expect(await inRange.and(page.locator("[data-current]:not([data-outside])")).allTextContents()).toEqual(["25"]);
-      // 12월 끝의 1, 2일과 1월 앞의 27~31일.
-      expect(await inRange.and(page.locator("[data-outside]")).allTextContents()).toEqual(["1", "2", "27", "28", "29", "30", "31"]);
-      const found = [];
-      for (const theme of THEMES)
-        for (const isDark of [false, true]) {
-          const nodes = await page.evaluate(async ([name, dark]) => {
-            const root = document.documentElement;
-            if (name !== "default") root.dataset.theme = name;
-            root.classList.toggle("dark", dark);
-            // 그대로 두면 axe가 한 자리 날짜와, 구분선을 ::before로 그린 둘째 달을 재지 않고 넘어간다.
-            const checks = { "color-contrast": { options: { ignoreLength: true, ignorePseudo: true } } };
-            const { violations, incomplete } = await window.axe.run('[role="grid"]', { runOnly: ["color-contrast"], checks });
-            return [...violations, ...incomplete].flatMap(({ nodes }) => nodes.map((node) => ({ text: node.html.replace(/<[^>]*>/g, ""), ...node.any[0].data })));
-          }, [theme, isDark]);
-          found.push(...nodes.map(({ text, fgColor, bgColor }) => `${theme} ${isDark ? "dark" : "light"} ${text}: ${fgColor}/${bgColor}`));
-        }
-      // carrot의 주황 바탕과 흰 글자는 알고 정한 색이다(accessibility.test.mjs의 EXCEPTIONS).
-      expect(found.filter((item) => !(item.startsWith("carrot") && item.endsWith("#ffffff/#ff6600")))).toEqual([]);
-    }));
 });

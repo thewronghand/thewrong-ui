@@ -5,7 +5,7 @@ import { engine } from "./browser.mjs";
 import { startFixtureBrowser } from "./fixture-browser.mjs";
 import { contrast, countChanged, isSeen, luminance, pixel, shootClip, toBytes } from "./painted.mjs";
 
-const THEMES = ["", "carrot", "harbor", "ink", "terminal", "rpg", "paper", "jelly", "dither", "riso", "gum", "synth"];
+const THEMES = ["", "carrot", "harbor", "ink", "terminal", "rpg", "paper", "jelly", "dither", "riso", "gum", "synth", "akira"];
 const VIEWPORT = { width: 1000, height: 1400 };
 
 let fixture;

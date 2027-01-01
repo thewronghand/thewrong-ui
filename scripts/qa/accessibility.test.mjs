@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { engine, startFixtureBrowser } from "./fixture-browser.mjs";
 
 const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
-const THEMES = ["default", "quiet", "high-contrast", "carrot", "harbor", "ink", "terminal", "rpg", "paper", "jelly", "dither", "riso", "gum", "synth"];
+const THEMES = ["default", "quiet", "high-contrast", "carrot", "harbor", "ink", "terminal", "rpg", "paper", "jelly", "dither", "riso", "gum", "synth", "akira"];
 
 /** 알고 남긴 것. 이유 없이 더하지 않는다. */
 const EXCEPTIONS = [
@@ -48,8 +48,8 @@ it("모든 테마에서 오류, 끌어다 놓는 중, 호버, 읽기 전용, 모
     await page.waitForSelector("[data-ready]");
     await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important }" });
     const at = (slot, state) => `[data-case="${slot}"] [data-state="${state}"] [data-ui="${slot}"]`;
-    /** 평소와 칠이 같은 테마를 모은다. */
-    const findSame = (slot, state, properties = ["color", "backgroundColor", "backgroundImage", "borderTopColor"]) =>
+    /** 평소와 칠이 같은 테마를 모은다. akira의 호버는 바닥에 까는 그림의 폭이라 `backgroundSize`도 본다. */
+    const findSame = (slot, state, properties = ["color", "backgroundColor", "backgroundImage", "backgroundSize", "borderTopColor"]) =>
       page.evaluate(([themes, plain, changed, properties, name]) => {
         const paint = (selector) => { const style = getComputedStyle(document.querySelector(selector)); return properties.map((property) => style[property]).join(); };
         return themes.flatMap((theme) => ["light", "dark"].flatMap((mode) => {
@@ -589,7 +589,7 @@ describe.skipIf(engine === "webkit")("고대비 모드", () => {
     try {
       const hidden = [];
       await page.evaluate((dark) => document.documentElement.classList.toggle("dark", dark), isDark);
-      for (const theme of ["default", "terminal", "rpg", "paper", "jelly", "dither", "riso", "gum", "synth"]) {
+      for (const theme of ["default", "terminal", "rpg", "paper", "jelly", "dither", "riso", "gum", "synth", "akira"]) {
         await page.evaluate((name) => { document.documentElement.dataset.theme = name; }, theme);
         for (const slot of ["checkbox", "checkbox-group-box", "table-checkbox", "switch"]) {
           // 일부만 고른 칸은 강조색으로 채워진다.
