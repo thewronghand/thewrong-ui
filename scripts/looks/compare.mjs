@@ -94,19 +94,19 @@ async function confirmSlight(changes, again) {
   return left;
 }
 
-/** All states의 탭 하나를 모양마다 비교한다. */
+/** All states의 탭 하나를 한 테마의 모양마다 비교한다. */
 async function compareStates(browser, sites, looks, tab) {
-  const openPages = (look) => Promise.all([sites.before, sites.after].map((site) => openStateTab(browser, site, look, tab)));
+  const openPages = () => Promise.all([sites.before, sites.after].map((site) => openStateTab(browser, site, tab)));
   const comparePages = async (pages, look) => {
     const [before, after] = await Promise.all(pages.map((page) => readSheets(page, look)));
     return compareUnits(before, after, look, splitSheets);
   };
   const closePages = (pages) => Promise.all(pages.map((page) => page.close()));
-  const pages = await openPages(looks[0]);
+  const pages = await openPages();
   const changes = [];
   for (const look of looks) {
     const again = async () => {
-      const fresh = await openPages(look);
+      const fresh = await openPages();
       const found = await comparePages(fresh, look);
       await closePages(fresh);
       return found;
@@ -195,7 +195,10 @@ export async function compareSites(browser, sites, { only = {}, concurrency = 4,
   // 하나를 비교할 때 앞뒤를 함께 찍으므로 절반씩 돌린다.
   const size = Math.max(1, Math.floor(concurrency / 2));
   const homes = await mapPool(only.home === false ? [] : looks, size, (look) => compareHome(browser, sites, look));
-  const sheets = await mapPool(states.tabs, size, (tab) => compareStates(browser, sites, looks, tab));
+  // 무거운 테마를 거친 페이지는 다음 테마로 바꿀 때 1분 넘게 멎기도 한다. 테마마다 새로 연다.
+  const themes = [...new Set(looks.map(({ theme }) => theme))];
+  const themedTabs = states.tabs.flatMap((tab) => themes.map((theme) => ({ tab, looks: looks.filter((look) => look.theme === theme) })));
+  const sheets = await mapPool(themedTabs, size, ({ tab, looks: themed }) => compareStates(browser, sites, themed, tab));
   const opens = [
     ...(await mapPool(openable, size, (item) => compareOpen(browser, sites, looks, item))),
     ...(await mapPool(states.openable, size, (item) => compareOpenStates(browser, sites, looks, item))),

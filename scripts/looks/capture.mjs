@@ -15,6 +15,7 @@ export const SCALE = 2;
 export const STATES_SCALE = 1;
 /** 잘라 낼 때 둘레에 남기는 여백(px). 그림자와 테두리에 걸친 제목이 들어온다. */
 const MARGIN = 12;
+const DEFAULT_LOOK = { theme: "default", mode: "light" };
 /** 칸 사이의 거리(px). 한 칸의 그림자가 번져도 옆 칸의 사진에 들어가지 않는다. */
 const GAP = 96;
 const SHEET_WIDTH = 2400;
@@ -105,7 +106,8 @@ async function openPage(browser, base, { theme, mode }, viewport, { hash = "", r
   return page;
 }
 const openHome = (browser, base, look, viewport) => openPage(browser, base, look, viewport, { ready: ".wall > *", layout: HOME_LAYOUT });
-const openStates = (browser, base, look, viewport, tab) => openPage(browser, base, look, viewport, { hash: `#states--${tab}`, ready: "[data-sheet]", layout: STATES_LAYOUT, scale: STATES_SCALE });
+/** All states의 탭을 기본 모양으로 연다. 무거운 테마로 바로 열면 칸이 수백 개인 탭은 1분이 넘게 걸리므로, 모양은 연 뒤에 `setLook`으로 바꾼다. */
+const openStates = (browser, base, viewport, tab) => openPage(browser, base, DEFAULT_LOOK, viewport, { hash: `#states--${tab}`, ready: "[data-sheet]", layout: STATES_LAYOUT, scale: STATES_SCALE });
 
 /** 연 것을 닫지 않고 모양만 바꾼다. 사이트의 `LookProvider`가 하는 일과 같다. */
 async function setLook(page, { theme, mode }) {
@@ -229,10 +231,10 @@ export async function readStateTabs(browser, base) {
 }
 
 /**
- * All states의 탭 하나를 연다. 칸이 많아 여는 데 오래 걸리므로 모양마다 다시 열지 않고 `readSheets`로 바꿔 가며 잰다.
+ * All states의 탭 하나를 연다. 모양은 `readSheets`가 바꾼다.
  * 찍을 때마다 화면을 늘리면 모두 다시 그리므로 처음부터 한 장의 높이로 연다.
  */
-export const openStateTab = (browser, base, look, tab) => openStates(browser, base, look, { width: SHEET_WIDTH, height: MAX_SHEET_HEIGHT }, tab);
+export const openStateTab = (browser, base, tab) => openStates(browser, base, { width: SHEET_WIDTH, height: MAX_SHEET_HEIGHT }, tab);
 
 /** 연 탭을 그 모양으로 바꾸고 컴포넌트마다 한 장의 크기를 읽는다. */
 export async function readSheets(page, look) {
@@ -336,7 +338,7 @@ export async function readOpenable(browser, base) {
 
 /** 그 탭에서 열 수 있는 칸의 이름. */
 export async function readOpenableStates(browser, base, tab) {
-  const page = await openStates(browser, base, { theme: "default", mode: "light" }, OPEN_VIEWPORT, tab);
+  const page = await openStates(browser, base, OPEN_VIEWPORT, tab);
   const names = await page.locator("[data-opens]").evaluateAll((cells) => cells.map((cell) => cell.dataset.state));
   await page.close();
   return names;
@@ -351,7 +353,7 @@ const FROM_HOME = {
 };
 /** All states의 탭에서 칸 하나를 찾아 여는 법. 여는 버튼이 칸마다 달라 칸에 적힌 대로 누른다. */
 const fromStates = (tab) => ({
-  open: (browser, base, look, viewport) => openStates(browser, base, look, viewport, tab),
+  open: (browser, base, _look, viewport) => openStates(browser, base, viewport, tab),
   selectCell: (name) => `[data-state="${name}"]`,
   isolate: (cell) => `.states > section:not([data-looks-kept]), .states-row:not([data-looks-kept]), .states-row > :not([data-looks-kept]), .states > section > a, ${cell} > a { display: none !important; } ${cell} { position: fixed; left: 200px; top: 200px; }`,
   press: (cell) => openCell(cell),
@@ -391,20 +393,21 @@ async function shootOpened(page, source, looks, name) {
   return { isCovering, shots };
 }
 
-/** 칸 하나만 남긴다. 돌려준 것을 부르면 도로 모두 보인다. */
+/**
+ * 칸 하나만 남긴다. 앞서 남긴 칸이 있으면 이 칸으로 바꾼다.
+ * 모두 보이게 되돌렸다가 다시 감추지 않는다. 칸이 수백 개인 탭에서는 다시 나타난 것이 저마다 폭을 재느라 수십 초 동안 멎는다.
+ */
 async function isolateCell(page, source, name) {
   const selector = source.selectCell(name);
-  await page.locator(selector).evaluate((element) => {
+  await page.locator(selector).evaluate((element, css) => {
+    document.documentElement.removeAttribute("data-cell-hidden");
+    for (const marker of ["data-looks-kept", "data-looks-pinned"]) for (const node of document.querySelectorAll(`[${marker}]`)) node.removeAttribute(marker);
     for (let node = element; node !== document.body; node = node.parentElement) node.setAttribute("data-looks-kept", "");
-  });
-  const style = await page.addStyleTag({ content: source.isolate(selector) + OPEN_LAYOUT });
-  return async () => {
-    await style.evaluate((element) => {
-      element.remove();
-      document.documentElement.removeAttribute("data-cell-hidden");
-      for (const marker of ["data-looks-kept", "data-looks-pinned"]) for (const node of document.querySelectorAll(`[${marker}]`)) node.removeAttribute(marker);
-    });
-  };
+    const style = document.querySelector("style[data-looks-isolated]") ?? document.createElement("style");
+    style.setAttribute("data-looks-isolated", "");
+    style.textContent = css;
+    document.head.append(style);
+  }, source.isolate(selector) + OPEN_LAYOUT);
 }
 
 /**
@@ -450,13 +453,12 @@ export function openStateCells(browser, base, looks, tab) {
     close,
     async capture(name) {
       page ??= await source.open(browser, base, looks[0], OPEN_VIEWPORT);
-      const restore = await isolateCell(page, source, name);
+      await isolateCell(page, source, name);
       await settle(page, 200);
       const before = await page.evaluate(readParts);
       const result = await shootOpened(page, source, looks, name);
-      await setLook(page, looks[0]);
-      if (result !== null && (await closeOpened(page, before))) await restore();
-      else await close();
+      await setLook(page, DEFAULT_LOOK);
+      if (result === null || !(await closeOpened(page, before))) await close();
       return result;
     },
   };
