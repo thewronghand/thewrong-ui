@@ -390,6 +390,16 @@ describe.each(MODES)("차트 (%s)", (mode) => {
   }));
 });
 
+it("탭을 바꾸면 칸이 가로살로 드러나고, 바로 넣은 내용의 움직임은 그대로다", () => withPage(async (page) => {
+  await holdAnimation(page, '[data-ui="tabs-panel"]', ["synth-open"], { at: 0.5 });
+  await page.getByRole("tablist", { name: "탭" }).getByRole("tab", { name: "둘" }).click();
+  await page.waitForFunction(() => window.held);
+  const content = page.locator('[data-ui="tabs-panel"] > [data-ui="skeleton"]');
+  expect(await read(content.locator(".."), "mask-image")).toContain("linear-gradient");
+  expect(await read(content, "animation-name")).toBe("synth-dusk");
+  expect(await read(content, "mask-image")).toBe("none");
+}));
+
 it("화면 밖의 기다리는 막대는 멈춘다", () => withPage(async (page) => {
   const bar = part(page, "기다리는 막대").locator('[data-ui="progress"]');
   const state = () => bar.evaluate((node) => getComputedStyle(node, "::after").animationPlayState);

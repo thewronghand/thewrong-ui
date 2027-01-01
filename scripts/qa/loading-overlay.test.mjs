@@ -425,7 +425,7 @@ it("고대비 모드에서 덮개가 대화상자의 테두리를 가리지 않�
   expect(style).toEqual({ isTransparent: true, backgroundImage: "none", backdropFilter: "none" });
 });
 
-it.each(["default", "paper", "terminal", "rpg", "jelly", "dither", "riso", "gum", "synth"])("덮은 내용이 덮개 밖으로 삐져나오지 않는다 (%s)", async (theme) => {
+it.each(["default", "paper", "terminal", "rpg", "jelly", "dither", "riso", "gum", "synth", "akira"])("덮은 내용이 덮개 밖으로 삐져나오지 않는다 (%s)", async (theme) => {
   const page = await open({ deviceScaleFactor: 2, reducedMotion: "reduce" }, "?edge");
   await page.evaluate((name) => document.documentElement.setAttribute("data-theme", name), theme);
   await cover(page).waitFor();
