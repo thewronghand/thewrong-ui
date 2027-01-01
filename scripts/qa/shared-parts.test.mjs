@@ -187,6 +187,18 @@ describe("MultiSelect의 고른 글", () => {
     }
   }));
 
+  // 이름이 겨우 들어가거나 겨우 안 들어가는 폭으로 바꾼다. 넉넉히 바꾸면 차례로 재도 결과가 같아 드러나지 않는다.
+  it.each([["줄", 2, 480, 400], ["표", 2, 480, 400], ["그리드", 3, 760, 560]])("%s에 나란한 같은 칸은 폭이 바뀌어도 함께 줄고 함께 돌아온다", (place, count, wide, narrow) => withSection("나란히 줄이기", async (section) => {
+    const names = Array.from({ length: count }, (_, index) => `${place} ${index + 1}`);
+    const resize = (width) => section.locator(`[data-row=${place}]`).evaluate((row, next) => { row.style.width = `${next}px`; }, width);
+    for (const [width, text] of [[300, "3개 선택"], [wide, "Apple, Banana, Cherry"], [1000, "Apple, Banana, Cherry"], [narrow, "3개 선택"]]) {
+      await resize(width);
+      await expect.poll(() => Promise.all(names.map((name) => shown(section, name)))).toEqual(names.map(() => text));
+      const widths = await Promise.all(names.map((name) => box(section, name).evaluate((trigger) => trigger.getBoundingClientRect().width)));
+      expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(1);
+    }
+  }));
+
   it("트리거의 글을 DOM에 한 번만 둔다", () => withSection("고른 글 줄이기", async (section) => {
     expect(await box(section, "짧은 가").textContent()).toBe("가");
     await expect.poll(() => box(section, "나눠 가진 줄").textContent()).toBe("2개 선택");

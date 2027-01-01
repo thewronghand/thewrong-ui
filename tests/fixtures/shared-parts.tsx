@@ -129,6 +129,18 @@ function CollapseCase() {
   );
 }
 
+/** 같은 값을 고른 MultiSelect가 남는 폭을 나눠 갖는 자리. 바깥 폭은 테스트가 바꾼다. */
+function SharedRowCase() {
+  const same = (name: string) => <MultiSelect aria-label={name} options={FRUITS} value={FRUITS.map(({ value }) => value)} onValueChange={() => {}} />;
+  return (
+    <section aria-label="나란히 줄이기">
+      <div data-row="줄" style={{ display: "flex" }}>{["줄 1", "줄 2"].map((name) => <div key={name} style={{ flexGrow: 1 }}>{same(name)}</div>)}</div>
+      <table data-row="표"><tbody><tr>{["표 1", "표 2"].map((name) => <td key={name}>{same(name)}</td>)}</tr></tbody></table>
+      <div data-row="그리드" style={{ display: "grid", gridTemplateColumns: "auto auto auto" }}>{["그리드 1", "그리드 2", "그리드 3"].map((name) => <div key={name}>{same(name)}</div>)}</div>
+    </section>
+  );
+}
+
 createRoot(document.getElementById("root")!).render(
   <LocaleProvider messages={ko}>
     <TableCase name="Table" component={Table} />
@@ -136,5 +148,6 @@ createRoot(document.getElementById("root")!).render(
     <SearchCase name="하나 고르기" component={SearchBoxFloatingSelect} initial="" />
     <SearchCase name="여러 개 고르기" component={SearchBoxMultiSelect} initial="3" />
     <CollapseCase />
+    <SharedRowCase />
   </LocaleProvider>,
 );

@@ -21,16 +21,32 @@ const readWidth = (element: Element) => parseFloat(getComputedStyle(element).wid
  *
  * 내용에 꼭 맞는 칸(남는 자리 0)도 줄인다. 그런 칸에서 긴 이름을 보이면 옆 칸이 밀린다.
  */
-function shouldCollapse(ruler: HTMLElement, full: Element, collapsed: Element) {
-  const cell = ruler.parentElement;
+function shouldCollapse(cell: Element, cellWidth: number, ruler: HTMLElement, full: Element, collapsed: Element) {
   const fullWidth = readWidth(full);
-  if (!cell || fullWidth <= readWidth(collapsed)) return false;
-  const lacksRoom = () => readWidth(cell) - fullWidth < 1;
-  if (lacksRoom()) return true;
+  if (fullWidth <= readWidth(collapsed)) return false;
+  if (cellWidth - fullWidth < 1) return true;
   ruler.style.width = "max-content";
-  const isLacking = lacksRoom();
+  const room = readWidth(cell);
   ruler.style.width = "";
-  return isLacking;
+  return room - fullWidth < 1;
+}
+
+const pending = new Map<Element, (cellWidth: number) => void>();
+
+/**
+ * 다음 장면에서 폭을 재어 글을 정한다. ResizeObserver 안에서 폭을 바꾸면 경고가 난다.
+ * - 칸의 폭은 아무도 바뀌기 전에 모두 읽는다. 차례가 와서 읽으면 앞 칸이 바꾼 폭을 보게 되어, 나란한 똑같은 칸끼리도 글이 달라진다.
+ * - 글은 하나씩 그린다. 한꺼번에 바꾸면 서로의 자리를 보지 못해, 함께 늘었다 함께 줄기를 되풀이한다.
+ */
+function measureNextFrame(cell: Element, decide: (cellWidth: number) => void) {
+  if (pending.size === 0) requestAnimationFrame(measurePending);
+  pending.set(cell, decide);
+}
+
+function measurePending() {
+  const jobs = Array.from(pending, ([cell, decide]) => ({ cellWidth: readWidth(cell), decide }));
+  pending.clear();
+  for (const { cellWidth, decide } of jobs) flushSync(() => decide(cellWidth));
 }
 
 /** 자리가 모자라면 짧은 글로 바꾸고, 다시 넓어지면 돌아온다. */
@@ -42,21 +58,16 @@ export function CollapsingText({ full, collapsed }: CollapsingTextProps) {
 
   useLayoutEffect(() => {
     const [ruler, fullText, collapsedText] = [rulerRef.current, fullRef.current, collapsedRef.current];
-    if (!ruler?.parentElement || !fullText || !collapsedText) return;
-    const check = () => shouldCollapse(ruler, fullText, collapsedText);
-    setIsCollapsed(check());
+    const cell = ruler?.parentElement;
+    if (!ruler || !cell || !fullText || !collapsedText) return;
+    const check = (cellWidth: number) => shouldCollapse(cell, cellWidth, ruler, fullText, collapsedText);
+    setIsCollapsed(check(readWidth(cell)));
 
-    // ResizeObserver 안에서 폭을 바꾸면 경고가 나므로 다음 장면에서 잰다.
-    // 바로 그려야 한 줄에 놓인 여럿이 차례로 앞의 결과를 보고 정한다. 한꺼번에 바꾸면 함께 늘었다 함께 줄기를 되풀이한다.
-    let frame = 0;
-    const observer = new ResizeObserver(() => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => flushSync(() => setIsCollapsed(check())));
-    });
+    const observer = new ResizeObserver(() => measureNextFrame(cell, (cellWidth) => setIsCollapsed(check(cellWidth))));
     // 글꼴이 늦게 오면 글의 폭만 바뀐다.
-    for (const element of [ruler.parentElement, fullText, collapsedText]) observer.observe(element);
+    for (const element of [cell, fullText, collapsedText]) observer.observe(element);
     return () => {
-      cancelAnimationFrame(frame);
+      pending.delete(cell);
       observer.disconnect();
     };
   }, [full, collapsed]);
