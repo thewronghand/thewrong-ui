@@ -391,20 +391,21 @@ async function shootOpened(page, source, looks, name) {
   return { isCovering, shots };
 }
 
-/** 칸 하나만 남긴다. 돌려준 것을 부르면 도로 모두 보인다. */
+/**
+ * 칸 하나만 남긴다. 앞서 남긴 칸이 있으면 이 칸으로 바꾼다.
+ * 모두 보이게 되돌렸다가 다시 감추지 않는다. 칸이 수백 개인 탭에서는 다시 나타난 것이 저마다 폭을 재느라 수십 초 동안 멎는다.
+ */
 async function isolateCell(page, source, name) {
   const selector = source.selectCell(name);
-  await page.locator(selector).evaluate((element) => {
+  await page.locator(selector).evaluate((element, css) => {
+    document.documentElement.removeAttribute("data-cell-hidden");
+    for (const marker of ["data-looks-kept", "data-looks-pinned"]) for (const node of document.querySelectorAll(`[${marker}]`)) node.removeAttribute(marker);
     for (let node = element; node !== document.body; node = node.parentElement) node.setAttribute("data-looks-kept", "");
-  });
-  const style = await page.addStyleTag({ content: source.isolate(selector) + OPEN_LAYOUT });
-  return async () => {
-    await style.evaluate((element) => {
-      element.remove();
-      document.documentElement.removeAttribute("data-cell-hidden");
-      for (const marker of ["data-looks-kept", "data-looks-pinned"]) for (const node of document.querySelectorAll(`[${marker}]`)) node.removeAttribute(marker);
-    });
-  };
+    const style = document.querySelector("style[data-looks-isolated]") ?? document.createElement("style");
+    style.setAttribute("data-looks-isolated", "");
+    style.textContent = css;
+    document.head.append(style);
+  }, source.isolate(selector) + OPEN_LAYOUT);
 }
 
 /**
@@ -450,13 +451,12 @@ export function openStateCells(browser, base, looks, tab) {
     close,
     async capture(name) {
       page ??= await source.open(browser, base, looks[0], OPEN_VIEWPORT);
-      const restore = await isolateCell(page, source, name);
+      await isolateCell(page, source, name);
       await settle(page, 200);
       const before = await page.evaluate(readParts);
       const result = await shootOpened(page, source, looks, name);
       await setLook(page, looks[0]);
-      if (result !== null && (await closeOpened(page, before))) await restore();
-      else await close();
+      if (result === null || !(await closeOpened(page, before))) await close();
       return result;
     },
   };

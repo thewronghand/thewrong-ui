@@ -5,7 +5,7 @@ import { build } from "vite";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { launchBrowser } from "../qa/browser.mjs";
-import { captureOpen, launchCamera, openUnits, readThemes, splitSheets, UNITS } from "./capture.mjs";
+import { captureOpen, launchCamera, openStateCells, openUnits, readThemes, splitSheets, UNITS } from "./capture.mjs";
 import { compareSites, pairUnits } from "./compare.mjs";
 import { copy, isAlike, isSame, isSlight, readPng, trim, writePng } from "./pixels.mjs";
 import { describeLooks, hasNews, writeReport, writeSummary } from "./report.mjs";
@@ -271,6 +271,13 @@ describe("소개 사이트 비교", () => {
     const looks = [look, ...themes.flatMap((theme) => ["light", "dark"].map((mode) => ({ theme, mode }))), look];
     const shoot = async ([name, tab]) => [name, (await captureOpen(browser, sites.before, looks, name, tab)).shots];
     for (const [name, shots] of await Promise.all([["copyable-text--iconOnly", "forms"], ["toast-provider--default", "overlays"]].map(shoot))) expect(shots.at(-1).equals(shots[0]), name).toBe(true);
+  });
+
+  it("칸이 많은 탭에서 무거운 테마를 찍은 뒤에도 다음 칸을 바로 연다", { timeout: 120000 }, async () => {
+    const looks = ["default", "resol"].map((theme) => ({ theme, mode: "light" }));
+    const cells = openStateCells(browser, sites.before, looks, "data");
+    for (const name of ["column-preset-selector--default", "search-box--field=select"]) expect((await cells.capture(name))?.shots.length, name).toBe(2);
+    await cells.close();
   });
 
   it("All states가 없던 때의 사이트와는 비교하지 않는다고 알린다", { timeout: 90000 }, async () => {
