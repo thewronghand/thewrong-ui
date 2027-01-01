@@ -273,6 +273,7 @@ describe("소개 사이트 비교", () => {
     for (const [name, shots] of await Promise.all([["copyable-text--iconOnly", "forms"], ["toast-provider--default", "overlays"]].map(shoot))) expect(shots.at(-1).equals(shots[0]), name).toBe(true);
   });
 
+  // 아래 두 테스트가 막는 멎음은 화면이 바뀔 때마다 전체를 다시 계산하는 테마에서만 났다. 지금 테마에는 그런 것이 없어 고친 것을 되돌려도 통과하므로, 그런 테마를 더하면 `synth`를 그것으로 바꾼다.
   it("칸이 많은 탭에서 무거운 테마를 찍은 뒤에도 다음 칸을 바로 연다", { timeout: 120000 }, async () => {
     const looks = ["default", "synth"].map((theme) => ({ theme, mode: "light" }));
     const cells = openStateCells(browser, sites.before, looks, "data");
@@ -281,8 +282,8 @@ describe("소개 사이트 비교", () => {
   });
 
   it("칸이 많은 탭에서 무거운 테마 다음의 테마도 멎지 않고 비교한다", { timeout: 120000 }, async () => {
-    const { changes, looks } = await compareSites(browser, { before: sites.before, after: sites.before }, { only: { themes: ["synth", "rpg"], modes: ["light"], home: false, open: [], tabs: ["data"], openStates: [] }, hasStates: true });
-    expect(looks.map(({ theme }) => theme)).toEqual(["synth", "rpg"]);
+    const { changes, looks } = await compareSites(browser, { before: sites.before, after: sites.before }, { only: { themes: ["synth", "terminal"], modes: ["light"], home: false, open: [], tabs: ["data"], openStates: [] }, hasStates: true });
+    expect(looks.map(({ theme }) => theme)).toEqual(["synth", "terminal"]);
     expect(changes).toEqual([]);
   });
 
