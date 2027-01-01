@@ -187,10 +187,17 @@ describe("MultiSelect의 고른 글", () => {
     }
   }));
 
-  // 이름이 겨우 들어가거나 겨우 안 들어가는 폭으로 바꾼다. 넉넉히 바꾸면 차례로 재도 결과가 같아 드러나지 않는다.
-  it.each([["줄", 2, 480, 400], ["표", 2, 480, 400], ["그리드", 3, 760, 560]])("%s에 나란한 같은 칸은 폭이 바뀌어도 함께 줄고 함께 돌아온다", (place, count, wide, narrow) => withSection("나란히 줄이기", async (section) => {
+  // 이름이 겨우 들어가거나 겨우 안 들어가는 폭으로 바꾼다. 넉넉히 바꾸면 차례로 재도 결과가 같아 드러나지 않는다. 글의 폭은 브라우저마다 달라 재서 정한다.
+  it.each([["줄", 2], ["표", 2], ["그리드", 3]])("%s에 나란한 같은 칸은 폭이 바뀌어도 함께 줄고 함께 돌아온다", (place, count) => withSection("나란히 줄이기", async (section) => {
     const names = Array.from({ length: count }, (_, index) => `${place} ${index + 1}`);
     const resize = (width) => section.locator(`[data-row=${place}]`).evaluate((row, next) => { row.style.width = `${next}px`; }, width);
+    // 이름을 모두 보일 때 필드 하나의 폭.
+    const needed = await box(section, names[0]).evaluate((trigger) => {
+      const cell = trigger.querySelector("span");
+      const name = [...cell.querySelectorAll("[data-text]")].find((text) => text.dataset.text.startsWith("Apple"));
+      return trigger.getBoundingClientRect().width - cell.getBoundingClientRect().width + name.getBoundingClientRect().width;
+    });
+    const [narrow, wide] = [count * (needed - 15), count * (needed + 20)];
     for (const [width, text] of [[300, "3개 선택"], [wide, "Apple, Banana, Cherry"], [1000, "Apple, Banana, Cherry"], [narrow, "3개 선택"]]) {
       await resize(width);
       await expect.poll(() => Promise.all(names.map((name) => shown(section, name)))).toEqual(names.map(() => text));
