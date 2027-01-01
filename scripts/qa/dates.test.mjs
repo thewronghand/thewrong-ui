@@ -448,7 +448,7 @@ describe("닫힘", () => {
     }, MOVING));
 
   // 창은 자리를 인라인 transform으로 잡는다. 닫는 움직임이 그것을 덮거나 줄이면 화면 왼쪽 위로 날아간다. gum은 버튼 쪽으로 4px 가라앉는다.
-  it.each(["jelly", "dither", "riso", "gum", "synth", "akira"])("%s: 닫히는 동안 연 버튼 쪽에 붙어 있다", (theme) =>
+  it.each(["jelly", "dither", "riso", "gum", "synth", "akira", "resol"])("%s: 닫히는 동안 연 버튼 쪽에 붙어 있다", (theme) =>
     onPage(async (page) => {
       await setTheme(page, theme);
       await slowClosing(page);
@@ -458,7 +458,7 @@ describe("닫힘", () => {
       await page.keyboard.press("Escape");
       await page.locator('[data-ui="picker-panel"][data-closing]').waitFor();
       for (const progress of [0, 0.5, 0.95]) {
-        await panel(page).evaluate((node, at) => { for (const animation of node.getAnimations()) { animation.pause(); animation.currentTime = animation.effect.getComputedTiming().endTime * at; } }, progress);
+        await panel(page).evaluate((node, at) => { for (const animation of node.getAnimations().filter(({ timeline }) => timeline === document.timeline)) { animation.pause(); animation.currentTime = animation.effect.getComputedTiming().endTime * at; } }, progress);
         const { x, y, width } = await panel(page).boundingBox();
         expect(Math.abs(y - before.y), `${progress} 위`).toBeLessThan(5);
         expect(Math.abs(x + width / 2 - before.x - before.width / 2), `${progress} 가운데`).toBeLessThan(5);
