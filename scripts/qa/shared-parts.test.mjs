@@ -136,7 +136,7 @@ describe("MultiSelect의 고른 글", () => {
   const shown = (section, name) => box(section, name).evaluate((trigger) => trigger.innerText.trim());
 
   it("들어가는 이름은 모두 보이고 두 글을 오가지 않는다", () => withSection("고른 글 줄이기", async (section) => {
-    const names = [...["가", "나나", "iii", "한 줄", "Wide", "אב ab"].map((name) => [`짧은 ${name}`, name]), ["방향이 섞인 줄", "שלום abc עולם 이어지는 이름"]];
+    const names = [...["가", "나나", "iii", "한 줄", "Wide", "אב ab"].map((name) => [`짧은 ${name}`, name]), ...["늘어나는 줄", "늘어나는 그리드", "늘어나는 표"].map((name) => [name, LONG]), ["방향이 섞인 줄", "שלום abc עולם 이어지는 이름"]];
     const flips = await section.evaluate(async (root) => {
       let count = 0;
       const observer = new MutationObserver((records) => { count += records.length; });
@@ -165,14 +165,14 @@ describe("MultiSelect의 고른 글", () => {
     }
     // 더 줄 자리가 없어도 줄인 글은 잘리지 않는다.
     expect(await shown(section, "빠듯한 줄")).toBe("2개 선택");
-    expect(await box(section, "빠듯한 줄").locator("span span").first().evaluate((text) => text.scrollWidth <= text.clientWidth)).toBe(true);
+    expect(await box(section, "빠듯한 줄").locator("span").first().evaluate((text) => text.scrollWidth <= text.clientWidth)).toBe(true);
     expect(await shown(section, "줄이지 않는 줄")).toBe(LONG);
   }));
 
   it("폭이 바뀌면 줄였다가 되돌린다", () => withSection("고른 글 줄이기", async (section) => {
     const resize = section.getByRole("button", { name: "폭 바꾸기" });
     for (const text of ["2개 선택", LONG, "2개 선택"]) {
-      await expect.poll(() => shown(section, "정한 폭")).toBe(text);
+      for (const name of ["정한 폭", "폭이 바뀌는 줄"]) await expect.poll(() => shown(section, name)).toBe(text);
       await resize.click();
     }
   }));

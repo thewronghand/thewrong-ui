@@ -17,7 +17,7 @@ import { Select, MultiSelect } from "@thewrong/ui/select";
 - 서버 검색이나 무한 스크롤에서는 고른 옵션을 `options` 맨 앞에 남겨 둔다. 없으면 열고 바로 Enter를 누를 때 값이 바뀌고, 맨 뒤에 두면 다음 쪽이 이어질 때 자리가 밀린다.
 - `MultiSelect`의 서버 검색은 한 번 받은 옵션을 기억한다. 고른 값이 `options`에서 빠져도 값과 이름이 남고, 값은 고른 순서대로다. `options`로 받은 적이 없는 값은 지키지만 이름이 보이지 않으므로, 처음부터 고른 값의 옵션도 `options`에 넣는다.
 - 비울 수 없는 칸이면 `clearable`을 켜지 않는다. X도 없고 Backspace와 Delete로도 지워지지 않는다.
-- 바깥 폭은 `containerProps={{ className: "w-40" }}`로 정한다. 폭을 정하지 않은 자리에서 `MultiSelect`는 이름과 개수 글 중 짧은 쪽의 폭만 차지하므로, 긴 이름은 자리가 남아도 개수로 보인다.
+- 바깥 폭은 `containerProps={{ className: "w-40" }}`로 정한다. 폭이 내용에 꼭 맞춰지는 자리(늘어나지 않는 flex 칸 등)에서는 `MultiSelect`가 개수 글보다 긴 이름을 개수로 보인다. 이름을 보이려면 폭을 정한다.
 - 접근성 이름은 `aria-labelledby`, `aria-label`, `label` 순으로 쓴다. 보이는 라벨이 있으면 이름에 그 글자를 포함한다.
 - 옵션의 `action`과 `status`는 `Select`만 그린다.
 - `labelMode="floating"`은 box 모양에서만 쓴다. 이때 `className`은 트리거가 아니라 바깥 틀에 붙는다.
@@ -125,7 +125,7 @@ import { Select, MultiSelect } from "@thewrong/ui/select";
 | `panelClassName` | `string` | `""` | 드롭다운 패널 추가 className. 긴 라벨이 패널을 뷰포트 밖으로 밀어내지 않도록 인라인 maxWidth가 패널 폭을 `max(트리거 폭, min(가용 폭, 420px))`로 제한하므로 `max-w-*`/`min-w-*`로 이 범위를 넘길 수 없다. 범위 안에서는 `w-*`로 지정하고, 더 큰 폭이 필요하면 트리거 폭을 조정한다. |
 | `formatTrigger` | `(selectedOptions: SelectOption[]) => string` |  | 트리거에 보여줄 풀 텍스트 포맷터. 기본은 라벨을 콤마로 연결. 폭이 부족하면 자동으로 `formatCollapsed`로 폴백 (`disableAutoCollapse`로 끄기 가능). |
 | `formatCollapsed` | `(selectedOptions: SelectOption[]) => string` |  | 폭 부족 시 폴백 텍스트 포맷터. 기본은 `${count} selected`. 호출부 사용 예: `(sel) => sel.length > 0 ? `${sel.length}건 선택` : ""` |
-| `disableAutoCollapse` | `boolean` | `false` | 트리거 폭에 풀 텍스트가 안 들어갈 때 자동으로 `formatCollapsed`로 전환하는 동작 비활성화. 전환이 켜져 있으면 폭을 정하지 않은 자리(flex 줄 등)에서 필드는 두 글 중 짧은 쪽의 폭만 요구한다. 긴 이름이 옆 칸을 밀어내지 않게 하기 위해서다. 그런 자리에서 이름을 모두 보이려면 `containerProps.className`으로 폭을 정한다. 항상 풀 텍스트 + truncate ellipsis로 보고 싶을 때. |
+| `disableAutoCollapse` | `boolean` | `false` | 트리거 폭에 풀 텍스트가 안 들어갈 때 자동으로 `formatCollapsed`로 전환하는 동작 비활성화. 항상 풀 텍스트 + truncate ellipsis로 보고 싶을 때. 전환이 켜져 있으면, 폭이 내용에 꼭 맞춰지는 자리(늘어나지 않는 flex 칸 등)에서는 개수 글보다 긴 이름이 개수로 보인다. 긴 이름이 옆 칸을 밀어내지 않게 하기 위해서다. 그런 자리에서 이름을 모두 보이려면 `containerProps.className`으로 폭을 정한다. |
 | `showSelectAll` | `boolean` | `false` | 패널 상단에 "전체 선택/해제" 토글 버튼 노출. searchable 모드에서는 검색 결과(`filteredOptions`) 기준으로 동작. disabled 옵션은 자동 제외. |
 | `id` | `string` |  | id (label htmlFor 연결용). |
 | `name` | `string` |  | name (form 제출용 hidden input. CSV 직렬화). |

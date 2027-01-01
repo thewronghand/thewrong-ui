@@ -100,9 +100,9 @@ type MultiSelectBaseProps = Omit<
   formatCollapsed?: (selectedOptions: SelectOption[]) => string;
   /**
    * 트리거 폭에 풀 텍스트가 안 들어갈 때 자동으로 `formatCollapsed`로 전환하는 동작 비활성화.
-   * 전환이 켜져 있으면 폭을 정하지 않은 자리(flex 줄 등)에서 필드는 두 글 중 짧은 쪽의 폭만 요구한다. 긴 이름이 옆 칸을 밀어내지 않게 하기 위해서다.
-   * 그런 자리에서 이름을 모두 보이려면 `containerProps.className`으로 폭을 정한다.
    * 항상 풀 텍스트 + truncate ellipsis로 보고 싶을 때.
+   * 전환이 켜져 있으면, 폭이 내용에 꼭 맞춰지는 자리(늘어나지 않는 flex 칸 등)에서는 개수 글보다 긴 이름이 개수로 보인다. 긴 이름이 옆 칸을 밀어내지 않게 하기 위해서다.
+   * 그런 자리에서 이름을 모두 보이려면 `containerProps.className`으로 폭을 정한다.
    * @default false
    */
   disableAutoCollapse?: boolean;
