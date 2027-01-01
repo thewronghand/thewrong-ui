@@ -51,7 +51,7 @@
 - `MultiSelect`의 서버 검색(`onSearchChange`)에서 다른 말을 찾아 옵션을 고르면 먼저 고른 값이 조용히 빠지던 것을 고쳤다. 한 번 받은 옵션은 `options`에서 빠져도 값과 이름이 남는다.
 - 검색하는 `Select`가 `clearable`을 켜지 않아도 Backspace와 Delete로 비워지던 것을 고쳤다. 이제 X처럼 `clearable`일 때만 지운다.
 - `Select`와 `MultiSelect`의 X를 마우스로 누르면 포커스가 사라지던 것을 고쳤다. 이제 있던 자리에 남는다.
-- 비활성인 `Button`, `IconButton`, `ToggleButton`, `TimeInput`, `TreeView`와 `Toolbar` 메뉴의 항목, `Lightbox`의 화살표, 좁은 화면의 `SearchBox` 검색 버튼과 입력칸의 여백에 금지 커서가 나오지 않던 것을 고쳤다. `as="a"`인 `Button`은 그대로다. 비활성인 버튼은 이제 `pointer-events: none`이 아니라서, 누르는 영역 안에 두어도 눌림이 바깥으로 새지 않는다. 직접 적은 `hover:` 모양은 비활성에서도 보이게 되므로 아래 "앱에서 바꿀 것"을 본다.
+- 비활성인 `Button`, `IconButton`, `ToggleButton`, `TimeInput`, `TreeView`와 `Toolbar` 메뉴의 항목, `Lightbox`의 화살표, 좁은 화면의 `SearchBox` 검색 버튼과 입력칸의 여백에 금지 커서가 나오지 않던 것을 고쳤다. `as="a"`인 `Button`은 그대로다. 비활성인 버튼은 이제 `pointer-events: none`이 아니라서, 누르는 영역 안에 두어도 눌림이 바깥으로 새지 않는다. 올리거나 누를 때의 모양을 직접 적었으면 비활성에서도 보이게 되므로 아래 "앱에서 바꿀 것"을 본다.
 - 로딩 중이거나 `clickThrottleMs`로 막힌 `Button`, 비활성인 `as="a"`인 `Button`, 로딩 중인 `IconButton`을 마우스나 Enter로 누르면, 버튼은 눌리지 않아도 바깥의 `onClick`이 불리던 것을 고쳤다.
 - `as="a"`인 `Button`이 `<a>`에 `as`와 `disabled` 속성을 남기던 것을 고쳤다.
 - `Modal`, `StandardModal`, `Drawer`, `BottomSheet`, `ResponsiveOverlay`가 `aria-label`을 버려, `title` 없이 쓰면 스크린리더가 이름을 읽지 못하던 것을 고쳤다. `title`과 함께 주면 `aria-label`을 읽는다.
@@ -75,7 +75,11 @@
 
 **표에 `size="small"`이나 `size="large"`를 준 앱**은 행의 높이와 글자가 달라진다. 전과 같은 모양을 지키려면 `size`를 지운다.
 
-**비활성이 될 수 있는 `Button`, `IconButton`, `ToggleButton`**에 마우스를 올렸을 때의 모양을 직접 적은 앱에 해당한다. 비활성에서도 그 모양이 보여 누를 수 있는 것처럼 보인다. `className`의 `hover:`는 `enabled:hover:`로, 앱 CSS의 `:hover`는 `:enabled:hover`로 바꾼다. `defineTheme`에 적은 것과 `as="a"`인 `Button`은 그대로 둔다.
+**비활성이 될 수 있는 `Button`, `IconButton`, `ToggleButton`**에 마우스를 올리거나 누를 때의 모양을 직접 적은 앱에 해당한다. 비활성에서도 그 모양이 보여 누를 수 있는 것처럼 보인다.
+
+- `className`의 `hover:`와 `active:`는 `enabled:hover:`와 `enabled:active:`로 바꾼다.
+- 앱의 CSS와 `defineTheme`의 `css`에 적은 `:hover`와 `:active`에는 `:not(:disabled)`를 붙인다. `defineTheme`의 `components`에 적은 것은 그대로 둔다.
+- `as="a"`인 `Button`은 그대로다. `enabled:`와 `:enabled`는 링크에 걸리지 않으므로, 링크와 함께 쓰는 모양에는 `not-disabled:`와 `:not(:disabled)`를 쓴다.
 
 **`showActionToast`의 `input`**에 친 값을 버튼의 `onClick`에서 검사하고 같은 토스트를 다시 여는 앱에 해당한다. 이제 다시 열면 치던 글이 아니라 `defaultValue`로 시작한다. 치던 글을 지키려면 그 버튼에 `closeOnClick: false`를 주거나, `onClick`이 받은 값을 `defaultValue`로 넘긴다.
 
@@ -101,9 +105,9 @@
 
 **`Input`, `PasswordInput`, `DecimalInput`**에서 `variant`가 `line`, `big`, `hero`이고 아래에 해당하는 앱만 바꾼다.
 
-- `className`에 `focus:`나 `disabled:`, `placeholder:`를 적었으면 `focus-within:`, `has-disabled:`, `[&_input]:placeholder:`로 바꾼다. `className`이 `<input>`이 아니라 감싼 상자에 걸린다.
+- `className`에 `focus:`나 `focus-visible:`, `disabled:`, `placeholder:`를 적었으면 `focus-within:`, `has-disabled:`, `[&_input]:placeholder:`로 바꾼다. `className`이 `<input>`이 아니라 감싼 상자에 걸린다.
 - CSS에서 `input[data-ui="input"]`로 찾았으면 `[data-ui="input"]`이나 `[data-ui="input"] input`으로 바꾼다.
-- 테마의 `input`에 `:focus`나 `:disabled`를 적었으면 `:focus-within`과 `disabled` 상태로 바꾼다.
+- 테마의 `input`에 `:focus`나 `:focus-visible`, `:disabled`를 적었으면 `:focus-within`과 `disabled` 상태로 바꾼다.
 
 ## 0.22.0
 

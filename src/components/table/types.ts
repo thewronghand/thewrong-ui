@@ -270,7 +270,7 @@ export interface TableCommonProps<T> {
    */
   variant?: TableVariant;
   /**
-   * 셀의 글자와 여백. `small`은 `medium`에서 여백만 줄이고, `large`는 글자(14px)와 여백을 키운다.
+   * 셀의 글자와 여백. `small`은 `medium`에서 머리글의 글자(12px)와 여백을 줄이고, `large`는 글자(14px)와 여백을 키운다.
    * @default 'medium'
    */
   size?: TableSize;
