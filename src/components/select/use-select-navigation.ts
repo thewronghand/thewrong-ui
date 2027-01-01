@@ -7,7 +7,7 @@ import {
   useTypeahead,
   type FloatingContext,
 } from "@floating-ui/react";
-import { useLayoutEffect, useMemo } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 
 import { useEarlyArrowFocus } from "@/components/_shared/use-early-arrow-focus";
 
@@ -24,6 +24,37 @@ interface SelectNavigationOptions {
   value: string;
   searchable: boolean;
   disabled: boolean;
+}
+
+/**
+ * 빈 목록으로 열면 floating-ui는 다음 장면까지 옵션을 기다렸다가 끝의 옵션을 짚는다. 그 사이에 옵션이 오면 이미 짚은 고른 옵션을 덮으므로 되돌린다.
+ * 짚는 것을 막기만 하면 floating-ui가 기억한 자리는 끝의 옵션이라 다음 화살표가 거기서 이어진다. 그래서 짚게 두고 그리기 전에 되돌린다.
+ */
+function useKeepStart(isWaiting: boolean, selectedIndex: number | null, { activeIndex, setActiveIndex }: OptionListState) {
+  const isEarlyRef = useRef(false);
+  const coveringIndexRef = useRef<number | null>(null);
+
+  useLayoutEffect(() => {
+    if (isWaiting) isEarlyRef.current = true;
+    if (isWaiting || !isEarlyRef.current) return;
+    // floating-ui가 먼저 예약한 프레임 콜백 다음에 돈다.
+    const frame = requestAnimationFrame(() => {
+      isEarlyRef.current = false;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [isWaiting]);
+
+  useLayoutEffect(() => {
+    // 짚은 것이 그려지기 전에 다른 까닭으로 먼저 그려질 수 있다. 그때 되돌리면 짚은 것과 합쳐져 floating-ui가 바뀐 줄 모른다.
+    if (coveringIndexRef.current === null || coveringIndexRef.current !== activeIndex) return;
+    coveringIndexRef.current = null;
+    setActiveIndex(selectedIndex);
+  });
+
+  return (index: number | null) => {
+    coveringIndexRef.current = isEarlyRef.current && selectedIndex !== null && index !== selectedIndex ? index : null;
+    setActiveIndex(index);
+  };
 }
 
 /** Select를 여닫고 옵션 사이를 옮겨 다니는 포인터와 키보드 조작. */
@@ -47,11 +78,12 @@ export function useSelectNavigation(
   useLayoutEffect(() => {
     itemsRef.current.length = options.length;
   });
+  const selectedIndex = start.decide({ options, value, disabledIndices });
   const listNav = useListNavigation(context, {
     listRef: itemsRef,
     activeIndex,
-    selectedIndex: start.decide({ options, value, disabledIndices }),
-    onNavigate: setActiveIndex,
+    selectedIndex,
+    onNavigate: useKeepStart(start.isWaiting(), selectedIndex, list),
     disabledIndices,
     virtual: searchable, // 검색 input이 포커스 보유, 옵션은 가상 활성화로만
     loop: true,

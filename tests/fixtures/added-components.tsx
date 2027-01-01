@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 
 import { AppShell } from "@/components/app-shell";
@@ -19,8 +20,10 @@ import { LocaleProvider, ko } from "@/components/locale-provider";
 import { Menu, type MenuEntry } from "@/components/menu";
 import { Modal } from "@/components/modal";
 import { NumberInput } from "@/components/number-input";
+import { Popover } from "@/components/popover";
 import { RangeSlider } from "@/components/range-slider";
 import { Rating } from "@/components/rating";
+import { Select } from "@/components/select";
 import { SideNav } from "@/components/side-nav";
 import { SpeedDial } from "@/components/speed-dial";
 import { TagInput } from "@/components/tag-input";
@@ -36,6 +39,7 @@ const PIXEL = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www
 function MenuCase({ log }: { log: Log }) {
   const [checked, setChecked] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [sort, setSort] = useState("new");
   const items: MenuEntry[] = [
     { label: "수정", onSelect: () => log("수정") },
     { label: "잠김", disabled: true, onSelect: () => log("잠김") },
@@ -51,12 +55,60 @@ function MenuCase({ log }: { log: Log }) {
       <Modal open={isModalOpen} onOpenChange={setIsModalOpen} aria-label="모달 창">
         <div className="p-6">
           <Menu trigger={<Button>모달 동작</Button>} items={items} />
+          <Tooltip content="안내가 열린다"><Popover trigger={<Button>모달 안내</Button>} content="안내" /></Tooltip>
           <Tooltip content="더 할 수 있는 동작"><Menu trigger={<Button>모달 더보기</Button>} items={items} /></Tooltip>
           <ContextMenu items={items} menuLabel="모달 행 동작"><button type="button">모달 오른쪽 클릭 대상</button></ContextMenu>
         </div>
       </Modal>
       <ContextMenu items={items} menuLabel="행 동작"><button type="button">오른쪽 클릭 대상</button></ContextMenu>
       <SpeedDial aria-label="만들기" actions={[{ label: "문서", icon: "D", onSelect: () => log("문서") }, { label: "사진", icon: "P", onSelect: () => log("사진") }]} />
+      <Button>빈 버튼</Button>
+      <p>안내 앞의 글</p>
+      <Tooltip content="안내가 열린다"><Popover trigger={<Button>안내</Button>} content={<button type="button">안쪽 버튼</button>} /></Tooltip>
+      <Tooltip content="순서를 정한다"><Select aria-label="정렬" value={sort} onValueChange={setSort} options={[{ value: "new", label: "최신" }, { value: "old", label: "오래된" }]} /></Tooltip>
+    </>
+  );
+}
+
+/** 툴팁으로 감싼 것이 연 창에서, 닫을 때 포커스가 창 안에 없거나 여는 버튼으로 돌아오지 않는다. */
+function TooltipCase() {
+  const [isOuterOpen, setIsOuterOpen] = useState(false);
+  const [inner, setInner] = useState("");
+  const [isSaved, setIsSaved] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setIsOuterOpen(true)}>바깥</Button>
+      <Modal open={isOuterOpen} onOpenChange={setIsOuterOpen}>
+        <div className="p-6">
+          <Tooltip content="설명">
+            <span>
+              <Button onClick={() => setInner("저장")}>저장 창</Button>
+              <Modal open={inner === "저장"} onOpenChange={() => setInner("")}><div className="p-6">{isSaved ? "저장했다" : <button type="button" onClick={() => setIsSaved(true)}>저장</button>}</div></Modal>
+            </span>
+          </Tooltip>
+          <Tooltip content="설명">
+            <span>
+              <Button onClick={() => setInner("글")}>글 창</Button>
+              <Modal open={inner === "글"} onOpenChange={() => setInner("")}><p className="p-6">글만 있다</p></Modal>
+            </span>
+          </Tooltip>
+        </div>
+      </Modal>
+      <button type="button" id="next">다음 자리</button>
+      <Tooltip content="설명"><Popover trigger={<Button>옮기는 팝오버</Button>} content="내용" onOpenChange={(open) => { if (!open) document.getElementById("next")?.focus(); }} /></Tooltip>
+    </>
+  );
+}
+
+/** 바깥 문서에서는 포커스가 안쪽 요소가 아니라 그것을 담은 곳에 있는 것으로 보인다. */
+function ElsewhereCase({ log }: { log: Log }) {
+  const [shadow, setShadow] = useState<ShadowRoot>();
+  const [frame, setFrame] = useState<HTMLElement>();
+  const content = <Tooltip content="설명"><Menu trigger={<button type="button">대상</button>} items={[{ label: "수정", onSelect: () => log("수정") }]} /></Tooltip>;
+  return (
+    <>
+      <div data-place="shadow" ref={(host) => { if (host && !host.shadowRoot) setShadow(host.attachShadow({ mode: "open" })); }}>{shadow && createPortal(content, shadow)}</div>
+      <iframe title="안쪽" ref={(element) => { if (element?.contentDocument && !frame) setFrame(element.contentDocument.body); }}>{frame && createPortal(content, frame)}</iframe>
     </>
   );
 }
@@ -158,6 +210,8 @@ function ShellCase() {
 
 const CASES: Record<string, (log: Log) => ReactNode> = {
   menu: (log) => <MenuCase log={log} />,
+  tooltip: () => <TooltipCase />,
+  elsewhere: (log) => <ElsewhereCase log={log} />,
   palette: (log) => <PaletteCase log={log} />,
   input: (log) => <InputCase log={log} />,
   view: (log) => <ViewCase log={log} />,

@@ -293,7 +293,7 @@ export function MenuPanel({
 
 /**
  * 메뉴를 닫은 ESC가 메뉴를 담은 모달까지 닫지 않게 한다. 대화상자는 `window`에서 ESC를 들으므로 `document`에서 멈춘다.
- * 더 일찍 멈추면, 메뉴를 감싼 `Tooltip`이 돌아온 포커스로 열렸다가 같은 ESC에 닫히지 못하고 남는다.
+ * 더 일찍 멈추면, 메뉴를 감싼 `Tooltip`이 마우스를 올려 떠 있을 때 같은 ESC에 닫히지 못하고 남는다.
  */
 export function keepEscapeFromDialogs(event: Event | undefined, reason: OpenChangeReason | undefined) {
   if (!event || reason !== "escape-key") return;
