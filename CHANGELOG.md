@@ -7,12 +7,11 @@
 - 완성된 테마 `akira`. 바탕에 잉크 한 색만 쓴다(다크는 검정에 분홍, 라이트는 흰 종이에 짙은 분홍). 버튼, 고르는 것, 슬라이더, 창과 메뉴는 길이가 다른 가로줄을 앞세워 차고 열린다. 스켈레톤과 로딩 덮개에는 노이즈가 지지직거리고, 스피너는 도는 구체다. 상태는 색 대신 채운 정도(꽉 참, 빗금, 가로줄, 빈칸, 점선)로 가른다. 움직임 줄이기를 켜면 멈춘 무늬만 남는다. 글꼴은 `@fontsource-variable/archivo`와 `pretendard`를 설치하고 `@thewrong/ui/themes/akira-fonts.css`로 불러온다.
 - 완성된 테마 `gum`. 종이색 바탕에 1px 검은 선과 분홍을 쓴 네오브루탈리즘 모양이다. 버튼과 칩, 슬라이더의 손잡이는 올리면 그림자를 남기고 떠오르고, 누르면 바닥에 붙는다. 창과 메뉴도 같은 식으로 떠오르며 열린다. 모달과 안쪽 여백이 큰 카드는 왼쪽 아래만 각진 모서리다. 버튼과 입력칸의 높이가 다른 테마보다 크다(보통 48px). 움직임 줄이기를 켜면 뜨지 않고 색으로 알린다. 글꼴은 `@fontsource-variable/schibsted-grotesk`와 `wanted-sans`를 설치하고 `@thewrong/ui/themes/gum-fonts.css`로 불러온다.
 - 완성된 테마 `synth`. 노을을 가로살로 끊어 그린 신스웨이브 모양이고, 다크는 밤, 라이트는 새벽이다. 버튼은 하늘이 보이는 창이라 누르면 하루가 지나간다. 체크, 라디오, 고른 날에는 해가 뜨고, 모달과 메뉴는 가로살이 굵어지며 열리고, 시트와 드로어는 네온 선을 앞세워 들어온다. 움직임 줄이기를 켜면 같은 그림이 멈춰 있다. 글꼴은 `pretendard`를 설치하고 `@thewrong/ui/themes/synth-fonts.css`를 불러온다.
-- 완성된 테마 `resol`. 해상도가 바뀌는 것으로 움직임을 그린다. 가만히 있을 때는 각진 무채색이고, 열리거나 차오르거나 눌린 순간에만 빨강, 초록, 파랑(라이트는 청록, 자홍, 노랑)의 굵은 점이 되었다가 잘게 쪼개지며 또렷해진다. 커서와 키보드 초점의 틀은 화면에 하나뿐이라 옆 요소로 날아간다. 움직임 줄이기를 켜면 점과 비행 없이 바로 바뀐다. 글꼴은 `pretendard`를 설치하고 `@thewrong/ui/themes/resol-fonts.css`를 불러온다.
 - `Modal`, `StandardModal`, `ResponsiveOverlay`에 `size`가 있다. `small` 400px, `medium` 480px, `large` 640px, `xlarge` 960px이고, 지정하지 않으면 전처럼 내용의 폭에 맞춘다. `widthPx`를 함께 주면 `widthPx`를 따른다. 내용으로 크기를 고르고 배치하는 기준은 문서의 "화면 구성"에 있다.
 - 이름표 `stepper-connector`(단계를 잇는 선)와 `picker-day-band`(기간의 띠). 테마가 자식의 순서로 찾지 않아도 된다.
 - 쓰는 동안 `TagInput`에 더한 `chip`과 `FileInput`에 고른 `file-input-item`에도 `new` 상태가 붙는다. 처음부터 있던 것에는 붙지 않는다.
 - `picker-panel`, `suggestion-panel`, `search-box-panel`이 `Menu`처럼 실제로 뜬 쪽을 `side`로 알린다.
-- 테마가 `picker-panel`의 `closing`으로 날짜와 시각 창에 닫는 움직임을 넣을 수 있다. 적지 않으면 전처럼 바로 사라진다. `jelly`, `dither`, `riso`와 새 테마 넷의 창은 `Menu`처럼 닫힌다.
+- 테마가 `picker-panel`의 `closing`으로 날짜와 시각 창에 닫는 움직임을 넣을 수 있다. 적지 않으면 전처럼 바로 사라진다. `jelly`, `dither`, `riso`와 새 테마 셋의 창은 `Menu`처럼 닫힌다.
 - 테마가 달과 해를 넘기는 움직임을 만들 수 있다. 이름표 `picker-grid`가 넘긴 방향을 `turn`으로 알리고, 이름표 `picker-row`가 줄마다 붙는다. 예시는 문서의 "테마 만들기"에 있다.
 - 기간의 띠가 `--band-index`(화면에 보이는 띠 가운데의 순서)와 `--band-count`(보이는 날이나 달의 수)를 알리고, `picker-grid`는 지금 보이는 격자에서 골랐는지를 `picked`로 알린다. 테마가 기간을 고를 때 띠를 한 줄로 이어서 차게 할 수 있다. 보이는 만큼만 세므로 1년을 골라도 늦게 차지 않는다. 예시는 문서의 "테마 만들기"에 있다.
 - `picker-day`와 `picker-month`, 기간의 띠에 `start`와 `end` 상태가 있다. 월에도 날짜처럼 이름표 `picker-month-band`(기간의 띠)와 `picker-month-marker`(고른 표시)가 있다.
@@ -25,7 +24,7 @@
 - 비활성인 `Input`, `PasswordInput`, `DecimalInput`의 `line`, `big`, `hero`는 전체를 흐리게 하지 않고 `box`처럼 회색 바탕을 깐다.
 - 읽기 전용인 `Input`, `PasswordInput`, `DecimalInput`, `NumberInput`, `Textarea`, `Autocomplete`, `TagInput`에 `TimeInput`처럼 옅은 바탕이 깔린다. 전에는 고칠 수 있는 칸과 똑같아 보였다. 고대비 모드에서는 `DateInput`과 `TimeInput`까지 테두리가 점선이 된다.
 - 표의 `variant="striped"`는 줄무늬가 기본보다 진하다. 전에는 기본과 똑같았다. 고대비 모드에서는 두 줄마다 굵은 선이 그어진다. 기본 표의 옅은 줄무늬는 그대로다.
-- 테마 넷이 더해져 패키지를 내려받는 크기가 6.8MB에서 8.2MB로 커진다. 앱의 번들에는 불러온 테마만 들어간다.
+- 테마 셋이 더해져 패키지를 내려받는 크기가 6.8MB에서 7.9MB로 커진다. 앱의 번들에는 불러온 테마만 들어간다.
 - 차트의 축에 글자를 적을 때 `formatTick`에 값만 넘어간다. `formatTick`이 없어 대신 쓰이는 `formatValue`도 같다. 전에는 선언에 없던 눈금의 순번이 둘째 인자로 함께 넘어갔다.
 - 월 칸의 고른 색과 기간의 색을 칸이 아니라 그 안의 `picker-month-marker`와 `picker-month-band`가 칠한다. 기본 모양은 같다. 칸을 직접 꾸민 테마의 모양도 대부분 그대로다. 예외는 아래 "앱에서 바꿀 것"에 있다.
 

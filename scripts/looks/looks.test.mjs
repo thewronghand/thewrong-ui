@@ -274,15 +274,15 @@ describe("소개 사이트 비교", () => {
   });
 
   it("칸이 많은 탭에서 무거운 테마를 찍은 뒤에도 다음 칸을 바로 연다", { timeout: 120000 }, async () => {
-    const looks = ["default", "resol"].map((theme) => ({ theme, mode: "light" }));
+    const looks = ["default", "synth"].map((theme) => ({ theme, mode: "light" }));
     const cells = openStateCells(browser, sites.before, looks, "data");
     for (const name of ["column-preset-selector--default", "search-box--field=select"]) expect((await cells.capture(name))?.shots.length, name).toBe(2);
     await cells.close();
   });
 
   it("칸이 많은 탭에서 무거운 테마 다음의 테마도 멎지 않고 비교한다", { timeout: 120000 }, async () => {
-    const { changes, looks } = await compareSites(browser, { before: sites.before, after: sites.before }, { only: { themes: ["resol", "rpg"], modes: ["light"], home: false, open: [], tabs: ["data"], openStates: [] }, hasStates: true });
-    expect(looks.map(({ theme }) => theme)).toEqual(["resol", "rpg"]);
+    const { changes, looks } = await compareSites(browser, { before: sites.before, after: sites.before }, { only: { themes: ["synth", "rpg"], modes: ["light"], home: false, open: [], tabs: ["data"], openStates: [] }, hasStates: true });
+    expect(looks.map(({ theme }) => theme)).toEqual(["synth", "rpg"]);
     expect(changes).toEqual([]);
   });
 

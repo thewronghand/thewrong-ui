@@ -8,7 +8,7 @@ export const DESKTOP = { width: 1000, height: 800 };
 export const MOBILE = { width: 390, height: 800 };
 /** 페이지의 오늘. fixture의 기간 가운데에 두어, 언제 돌려도 기간 안의 오늘을 검사한다. */
 export const TODAY = "2026-12-25T12:00:00";
-export const THEMES = ["default", "quiet", "high-contrast", "carrot", "harbor", "ink", "terminal", "rpg", "paper", "jelly", "dither", "riso", "gum", "synth", "akira", "resol"];
+export const THEMES = ["default", "quiet", "high-contrast", "carrot", "harbor", "ink", "terminal", "rpg", "paper", "jelly", "dither", "riso", "gum", "synth", "akira"];
 
 let fixture;
 beforeAll(async () => {

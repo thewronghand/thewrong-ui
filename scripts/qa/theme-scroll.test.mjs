@@ -12,7 +12,7 @@ afterAll(() => fixture?.close());
 
 const ROWS = (count) => "<p style='height: 40px; margin: 0'>줄</p>".repeat(count);
 /** 테마마다 막대는 모양만 다르고 스크롤한 자리를 재는 방식이 같다. */
-describe.each(["dither", "riso", "synth", "akira", "resol"])("%s", (theme) => {
+describe.each(["dither", "riso", "synth", "akira"])("%s", (theme) => {
   /** 테마를 입힌 화면에 세로로 넘치는 상자 하나를 더한다. `rows`를 적으면 줄을 상자에 바로 넣는다. */
   async function withBox(run, { rows, query = "", ...options } = {}) {
     const page = await fixture.browser.newPage({ viewport: { width: 1200, height: 1100 }, ...options });
@@ -48,8 +48,8 @@ describe.each(["dither", "riso", "synth", "akira", "resol"])("%s", (theme) => {
     for (const id of names) document.querySelector(place).insertAdjacentHTML("beforeend", `<div id="${id}" class="ui-scrollbar" style="height: 100px; overflow: auto"><div style="height: 2000px"></div></div>`);
   }, [where, ids]);
 
-  /** Firefox는 스크롤 타임라인을 아직 켜지 않아 막대가 네모로만 있다. resol은 막대 밖의 길에 그려 Chromium에서만 움직인다. */
-  describe.skipIf(engine === "firefox" || (theme === "resol" && engine !== "chromium"))("스크롤 막대", () => {
+  /** Firefox는 스크롤 타임라인을 아직 켜지 않아 막대가 네모로만 있다. */
+  describe.skipIf(engine === "firefox")("스크롤 막대", () => {
     it("스크롤하는 동안에만 끝이 흩어지고 멈추면 다시 찬다", () => withBox((page) => moves(page)));
 
     it.each(["chat-message-list", "command-palette", "app-shell-navigation", "accordion-content", "popover", "select-panel", "tabs-panel"])("여는 움직임이나 다른 연출이 있는 %s 안에서도 같다", (name) => withBox(async (page) => {

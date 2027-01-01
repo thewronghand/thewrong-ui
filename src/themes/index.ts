@@ -8,7 +8,6 @@ export { dither } from "./dither";
 export { gum } from "./gum";
 export { jelly } from "./jelly";
 export { paper } from "./paper";
-export { resol } from "./resol";
 export { riso } from "./riso";
 export { rpg } from "./rpg";
 export { synth } from "./synth";

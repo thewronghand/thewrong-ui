@@ -51,7 +51,6 @@ describe("axe", () => {
       // dither는 고른 날의 면을 가상 요소로 칠하고 훑는 면을 그림으로 깐다. 다 켜진 색으로 잰다.
       // synth는 띠의 위아래 선과 고른 날의 해를 그림으로 그린다. 글자 밑에 깔리는 색으로 잰다.
       // akira는 고른 날과 띠를 꼬리빛 그림으로 채운다. 다 찬 색으로 잰다.
-      // resol은 고른 날의 면을 가상 요소로 채우고 오늘에 밑줄을 그림으로 긋는다.
       await page.addStyleTag({ content: `*, *::before, *::after { transition: none !important }
         [data-ui="picker-panel"] { background-image: none !important }
         [data-theme="akira"] [data-ui="picker-day-marker"] { background: none !important }
@@ -64,9 +63,6 @@ describe("axe", () => {
         [data-theme="synth"] [data-ui="picker-day"][data-current] > :last-child { background: none !important }
         [data-theme="synth"] [data-ui="picker-day-marker"]::before { content: none !important }
         [data-theme="synth"] [data-ui="picker-day-marker"][data-selected] { background: #ff8a55 !important }
-        [data-theme="resol"] [data-ui="picker-day"][data-current] > :last-child { background: none !important }
-        [data-theme="resol"] [data-ui="picker-day-marker"]::before { content: none !important }
-        [data-theme="resol"] [data-ui="picker-day-marker"][data-selected] { background: var(--resol-solid) !important }
         [data-theme="riso"] [data-ui="picker-day-marker"]::before, [data-theme="riso"] [data-ui="picker-day-marker"]::after { content: none !important }
         [data-theme="riso"] [data-ui="picker-day-marker"][data-selected] { background: var(--riso-over) !important }` });
       await page.addScriptTag({ path: AXE });
