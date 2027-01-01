@@ -423,8 +423,11 @@ it("표의 필터 행은 칸으로 켜지며 펼쳐지고, 닫으면 접힌 뒤�
   const row = page.locator("[data-header-filter-row]");
   const box = row.locator(".ui-motion-reveal");
   const mask = () => box.evaluate((node) => getComputedStyle(node).maskImage);
+  await holdAnimation(page, "[data-header-filter-row] .ui-motion-reveal", ["dither-wipe"], { at: 0.3 });
   await button(page, "필터 행").click();
-  await expect.poll(mask).not.toBe("none");
+  await page.waitForFunction(() => window.held);
+  expect(await mask()).not.toBe("none");
+  await page.evaluate(() => window.held.play());
   await expect.poll(mask).toBe("none");
   const [names, heights] = await page.evaluate(async () => {
     const node = document.querySelector("[data-header-filter-row] .ui-motion-reveal");
@@ -442,12 +445,15 @@ it("표의 필터 행은 칸으로 켜지며 펼쳐지고, 닫으면 접힌 뒤�
 }));
 
 it("펼친 아코디언 안에 겹친 아코디언도 펼칠 때 칸으로 켜진다", () => withPage(async (page) => {
-  await page.waitForTimeout(700);
-  const inner = page.locator('[data-ui="accordion-content"] [data-ui="accordion-content"]');
-  const mask = () => inner.evaluate((node) => getComputedStyle(node).maskImage);
+  const nested = '[data-ui="accordion-content"] [data-ui="accordion-content"]';
+  const mask = () => page.locator(nested).evaluate((node) => getComputedStyle(node).maskImage);
+  await expect.poll(() => page.evaluate(() => document.getAnimations().filter(({ animationName }) => animationName === "dither-wipe").length)).toBe(0);
   expect(await mask()).toBe("none");
+  await holdAnimation(page, nested, ["dither-wipe"], { at: 0.3 });
   await button(page, "겹친 것").click();
-  await expect.poll(mask).not.toBe("none");
+  await page.waitForFunction(() => window.held);
+  expect(await mask()).not.toBe("none");
+  await page.evaluate(() => window.held.play());
   await expect.poll(mask).toBe("none");
 }));
 
@@ -455,8 +461,11 @@ it("접는 영역을 펼치면 칸으로 켜지고, 다 열리면 온전하다",
   const content = slot(page, "collapsible-content");
   const mask = () => content.evaluate((node) => getComputedStyle(node).maskImage);
   expect(await mask()).toBe("none");
+  await holdAnimation(page, '[data-ui="collapsible-content"]', ["dither-wipe"], { at: 0.3 });
   await button(page, "접는 영역").click();
-  await expect.poll(mask).not.toBe("none");
+  await page.waitForFunction(() => window.held);
+  expect(await mask()).not.toBe("none");
+  await page.evaluate(() => window.held.play());
   await expect.poll(mask).toBe("none");
 }));
 
