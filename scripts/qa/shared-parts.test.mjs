@@ -128,3 +128,93 @@ describe("검색 상자의 선택 칸", () => {
     await expect.poll(() => page.getByRole("listbox").count()).toBe(0);
   }));
 });
+
+describe("MultiSelect의 고른 글", () => {
+  const LONG = "아주 긴 이름을 가진 첫째, 아주 긴 이름을 가진 둘째";
+  const box = (section, name) => section.getByRole("combobox", { name, exact: true });
+  // 숨은 글은 innerText에 들지 않는다.
+  const shown = (section, name) => box(section, name).evaluate((trigger) => trigger.innerText.trim());
+
+  /** 고른 이름을 모두 보일 때 필드의 폭. 지금 개수로 줄어 있어도 같다. */
+  const getNeededWidth = (section, name) => box(section, name).evaluate((trigger) => {
+    const cell = trigger.querySelector("span");
+    // 숨은 글 둘 가운데 이름이 먼저 놓인다.
+    const full = cell.querySelector("[data-text]");
+    return trigger.getBoundingClientRect().width - cell.getBoundingClientRect().width + full.getBoundingClientRect().width;
+  });
+  const setWidth = (target, width) => target.evaluate((element, next) => { element.style.width = `${next}px`; }, width);
+
+  it("들어가는 이름은 모두 보이고 두 글을 오가지 않는다", () => withSection("고른 글 줄이기", async (section) => {
+    const names = [...["가", "나나", "iii", "한 줄", "Wide", "אב ab"].map((name) => [`짧은 ${name}`, name]), ...["늘어나는 줄", "늘어나는 그리드", "늘어나는 표"].map((name) => [name, LONG]), ["방향이 섞인 줄", "שלום abc עולם 이어지는 이름"]];
+    const countFlips = () => section.evaluate(async (root) => {
+      let count = 0;
+      const observer = new MutationObserver((records) => { count += records.length; });
+      observer.observe(root, { subtree: true, childList: true, characterData: true });
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      observer.disconnect();
+      return count;
+    });
+    // 나란한 칸은 처음 그린 다음 장면에 한 번 더 정해지므로 멈출 때까지 본다. 오가는 것은 멈추지 않는다.
+    await expect.poll(countFlips).toBe(0);
+    for (const [name, text] of names) expect([name, await shown(section, name)]).toEqual([name, text]);
+  }));
+
+  it("자리가 모자라면 개수로 줄이고, 긴 이름이 옆자리를 밀어내지 않는다", () => withSection("고른 글 줄이기", async (section) => {
+    await expect.poll(() => shown(section, "나눠 가진 줄")).toBe("2개 선택");
+    const halves = await section.locator("[data-half]").evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().width)));
+    expect(halves).toEqual([150, 150]);
+    const shortHalves = await section.locator("[data-short-half]").evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().width)));
+    expect(shortHalves).toEqual([100, 100]);
+    // 줄인 글을 보이는 필드는 그 글만큼만 차지한다.
+    const width = (name) => box(section, name).evaluate((trigger) => trigger.getBoundingClientRect().width);
+    const natural = await width("넉넉한 줄");
+    expect(natural).toBeLessThan(160);
+    for (const name of ["그리드", "줄", "표"]) {
+      expect([name, await shown(section, name)]).toEqual([name, "2개 선택"]);
+      expect(Math.abs(await width(name) - natural)).toBeLessThan(1);
+    }
+    // 더 줄 자리가 없어도 줄인 글은 잘리지 않는다.
+    expect(await shown(section, "빠듯한 줄")).toBe("2개 선택");
+    expect(await box(section, "빠듯한 줄").locator("span").first().evaluate((text) => text.scrollWidth <= text.clientWidth)).toBe(true);
+    expect(await shown(section, "줄이지 않는 줄")).toBe(LONG);
+  }));
+
+  it("남는 폭을 나눠 갖는 줄에서 앞 칸의 긴 이름이 옆 칸의 자리를 가져가지 않는다", () => withSection("고른 글 줄이기", async (section) => {
+    const rows = ["첫째", "둘째", "셋째"].map((name) => `함께 늘어나는 ${name}`);
+    await expect.poll(() => Promise.all(rows.map((name) => shown(section, name)))).toEqual(rows.map(() => "2개 선택"));
+    const widths = await Promise.all(rows.map((name) => box(section, name).evaluate((trigger) => trigger.getBoundingClientRect().width)));
+    expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(1);
+    for (const [place, rest] of [["줄", 0], ["표", 50]]) {
+      // 둘 다 이름을 보이기에는 모자라고, 둘로 나누면 덜 긴 이름은 들어가는 폭. 표에는 글 한 칸이 더 있다.
+      const [long, short] = [await getNeededWidth(section, `나란한 긴 ${place}`), await getNeededWidth(section, `나란한 덜 긴 ${place}`)];
+      await setWidth(section.locator(`[data-pair=${place}]`), (short * 2 + long + short) / 2 + rest);
+      await expect.poll(() => Promise.all([shown(section, `나란한 긴 ${place}`), shown(section, `나란한 덜 긴 ${place}`)])).toEqual(["2개 선택", "Apple, Banana, Cherry"]);
+    }
+  }));
+
+  it("폭이 바뀌면 줄였다가 되돌린다", () => withSection("고른 글 줄이기", async (section) => {
+    const resize = section.getByRole("button", { name: "폭 바꾸기" });
+    for (const text of ["2개 선택", LONG, "2개 선택"]) {
+      for (const name of ["정한 폭", "폭이 바뀌는 줄"]) await expect.poll(() => shown(section, name)).toBe(text);
+      await resize.click();
+    }
+  }));
+
+  // 이름이 겨우 들어가거나 겨우 안 들어가는 폭으로 바꾼다. 넉넉히 바꾸면 차례로 재도 결과가 같아 드러나지 않는다. 글의 폭은 브라우저마다 달라 재서 정한다.
+  it.each([["줄", 2], ["표", 2], ["그리드", 3]])("%s에 나란한 같은 칸은 폭이 바뀌어도 함께 줄고 함께 돌아온다", (place, count) => withSection("나란히 줄이기", async (section) => {
+    const names = Array.from({ length: count }, (_, index) => `${place} ${index + 1}`);
+    const needed = await getNeededWidth(section, names[0]);
+    const [narrow, wide] = [count * (needed - 15), count * (needed + 20)];
+    for (const [width, text] of [[300, "3개 선택"], [wide, "Apple, Banana, Cherry"], [1000, "Apple, Banana, Cherry"], [narrow, "3개 선택"]]) {
+      await setWidth(section.locator(`[data-row=${place}]`), width);
+      await expect.poll(() => Promise.all(names.map((name) => shown(section, name)))).toEqual(names.map(() => text));
+      const widths = await Promise.all(names.map((name) => box(section, name).evaluate((trigger) => trigger.getBoundingClientRect().width)));
+      expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(1);
+    }
+  }));
+
+  it("트리거의 글을 DOM에 한 번만 둔다", () => withSection("고른 글 줄이기", async (section) => {
+    expect(await box(section, "짧은 가").textContent()).toBe("가");
+    await expect.poll(() => box(section, "나눠 가진 줄").textContent()).toBe("2개 선택");
+  }));
+});
