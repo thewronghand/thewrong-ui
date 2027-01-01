@@ -25,7 +25,8 @@ concurrency:
 jobs:
   looks:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # 바뀐 것이 없으면 13분쯤 걸린다. 버튼처럼 널리 쓰는 것이 바뀌면 다시 찍어 확인할 칸이 많아 몇 배로 늘어난다.
+    timeout-minutes: 60
     steps:
       # PR을 main에 합친 커밋과 그 첫 부모인 main을 함께 받는다.
       - uses: actions/checkout@v4

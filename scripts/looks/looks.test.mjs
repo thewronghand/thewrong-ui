@@ -280,6 +280,12 @@ describe("소개 사이트 비교", () => {
     await cells.close();
   });
 
+  it("칸이 많은 탭에서 무거운 테마 다음의 테마도 멎지 않고 비교한다", { timeout: 120000 }, async () => {
+    const { changes, looks } = await compareSites(browser, { before: sites.before, after: sites.before }, { only: { themes: ["resol", "rpg"], modes: ["light"], home: false, open: [], tabs: ["data"], openStates: [] }, hasStates: true });
+    expect(looks.map(({ theme }) => theme)).toEqual(["resol", "rpg"]);
+    expect(changes).toEqual([]);
+  });
+
   it("All states가 없던 때의 사이트와는 비교하지 않는다고 알린다", { timeout: 90000 }, async () => {
     const { changes, missing } = await compareSites(browser, { before: sites.without, after: sites.before }, { only: { themes: ["rpg"], modes: ["dark"], open: [] }, hasStates: true });
     expect(changes).toEqual([]);
