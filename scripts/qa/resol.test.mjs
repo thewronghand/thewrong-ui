@@ -199,10 +199,11 @@ describe("틀", () => {
     if (!(await page.evaluate(HAS_FRAME))) skip("CSS 앵커를 모르는 브라우저");
     await button(page, "겹친 모달").click();
     await settleModals(page, 1);
-    // 다 펴져 모달을 둘러싼 순간에 세운다.
-    await holdAnimation(page, '[data-ui="modal"]', ["resol-edge-box"], { at: 0.7 });
+    await pauseModals(page);
     await button(page, "하나 더").click();
-    await page.waitForFunction(() => window.held);
+    await expect.poll(() => slot(page, "modal").count()).toBe(2);
+    // 다 펴져 모달을 둘러쌌고 아직 옅어지지 않은 때다.
+    await seekModals(page, 230);
     const { width, height } = await slot(page, "modal").last().evaluate((modal) => modal.getBoundingClientRect().toJSON());
     const [, , wide, tall] = await frame(page, "html");
     expect(width).toBe(340);
