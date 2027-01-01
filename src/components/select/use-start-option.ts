@@ -37,6 +37,8 @@ export function useStartOption(isOpen: boolean, { activeIndex, setActiveIndex }:
       }
       return typeof startRef.current === "number" ? startRef.current : null;
     },
+    /** 빈 목록으로 열려 아직 정하지 못했는지. `decide` 뒤에 부른다. */
+    isWaiting: () => isOpen && startRef.current === "undecided",
     /**
      * 짚은 옵션을 비우고 처음부터 탐색하게 한다. 검색어를 고치거나 값을 지울 때 부른다.
      * 짚은 옵션만 비우면 고른 옵션이 다시 활성이 되어 지운 값이 Enter로 다시 선택된다.

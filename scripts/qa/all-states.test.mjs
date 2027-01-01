@@ -53,6 +53,19 @@ function collectLabels() {
   }).observe(document, { subtree: true, childList: true, attributes: true });
 }
 
+/**
+ * 오늘을 12월 28일로 둔다. 달력을 열고 아래로 한 번 내려가면 다음 달로 넘어가는 날이다(`turn:next`). 돌리는 날의 날짜를 쓰면 달의 마지막 주에만 통과한다.
+ * Playwright의 `page.clock`은 타이머까지 바꿔 닫히지 않는 칸이 생기므로 날짜만 옮긴다.
+ */
+function pinToday() {
+  const ahead = new Date(2026, 11, 28, 12).getTime() - Date.now();
+  const RealDate = Date;
+  window.Date = class extends RealDate {
+    constructor(...parts) { if (parts.length > 0) super(...parts); else super(RealDate.now() + ahead); }
+    static now() { return RealDate.now() + ahead; }
+  };
+}
+
 /** 사라질 때까지 두면 닫히는 것. 닫는 버튼이 없다. */
 const isTimed = (name) => /^(toast-provider|copyable-text)/.test(name);
 /** 눌러서 바뀐 채로 남는 것. 닫을 것이 없다. */
@@ -112,6 +125,7 @@ describe("All states", () => {
       const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
       page.on("console", (message) => ["error", "warning"].includes(message.type()) && !isIntended(message.text()) && problems.push(`${id}: ${message.text()}`));
       page.on("pageerror", (error) => problems.push(`${id}: ${error.message}`));
+      await page.addInitScript(pinToday);
       await page.addInitScript(collectLabels);
       await page.addInitScript(`window.readParts = ${readParts}`);
       // 젤리는 창이 뜰 때 방울이 튀는(`splash`) 하나뿐인 테마다.
