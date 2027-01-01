@@ -22,6 +22,7 @@ import { Modal, ModalSubView, StandardModal, ModalActions } from "@thewrong/ui/m
 - 높이가 바뀌는 본문은 `AnimatedHeight`로 감싼다.
 - `ModalSubView`의 내용은 부모 본문보다 길지 않게 한다.
 - 설명은 자동으로 연결하지 않는다. 필요하면 `describedBy`에 요소 id를 준다.
+- 머리글 없이 쓰면 `aria-label`로 이름을 준다. 이름이 없으면 스크린리더가 무슨 창인지 읽지 못한다.
 
 ## Modal
 
@@ -66,7 +67,8 @@ Tab을 누르면 다음 필드로 가고, 패널은 한 바퀴의 마지막에 �
 | `open` | `boolean` |  | 열림 상태. |
 | `onOpenChange` | `(open: boolean) => void` |  | 열림 상태가 바뀌어야 할 때 새 상태로 호출한다. 닫기 버튼·ESC·백드롭·드래그는 `false`를 보낸다. |
 | `onClose` | `() => void` |  | 닫아야 할 때 호출한다. `onOpenChange`와 함께 주면 둘 다 호출한다. |
-| `title` | `string` |  | 머리글 제목이자 대화상자의 접근성 이름. |
+| `title` | `string` |  | 머리글 제목이자 대화상자의 접근성 이름. 머리글 없이 쓰면 `aria-label`로 이름을 준다. |
+| `aria-label` | `string` |  | 스크린리더가 읽는 대화상자의 이름. `title`과 함께 주면 이것을 읽는다. |
 | `initialFocus` | `RefObject<HTMLElement \| null>` |  | 열릴 때 우선 포커스할 내부 요소. 없거나 포커스할 수 없으면 autoFocus 요소나 첫 tabbable에 포커스한다. |
 | `describedBy` | `string` |  | 설명할 요소의 id. 기본은 연결하지 않으며 서브뷰가 열린 동안에는 연결을 해제한다. |
 | `dismissible` | `boolean` | `true` | false면 ESC, 백드롭, 닫기 버튼, 드래그로 닫히지 않는다. |
@@ -158,8 +160,9 @@ base `Modal`로 직접 내려가서 footer/bodyPadded prop을 자유롭게 쓸 �
 |---|---|---|---|
 | `children` (필수) | `ReactNode` |  |  |
 | `bodyNoPadding` | `boolean` | `false` | 본문 자동 padding(`px-4 py-5`)을 끄고 호출부가 직접 padding 책임진다. 본문이 카드/테이블/이미지처럼 자체 가장자리까지 가야 하는 경우. |
-| `title` | `string` |  | 머리글 제목이자 대화상자의 접근성 이름. |
+| `title` | `string` |  | 머리글 제목이자 대화상자의 접근성 이름. 머리글 없이 쓰면 `aria-label`로 이름을 준다. |
 | `className` | `string` |  | 패널 루트에 병합되는 클래스. 인스턴스별로 배경·여백 등을 덮을 때 쓴다. `cn`(tailwind-merge)으로 병합되어 같은 속성은 이 값이 이긴다. 백드롭에는 적용되지 않는다. |
+| `aria-label` | `string` |  | 스크린리더가 읽는 대화상자의 이름. `title`과 함께 주면 이것을 읽는다. |
 | `size` | `"small" \| "medium" \| "large" \| "xlarge"` |  | 폭의 단계. 지정하지 않으면 내용 폭에 맞추므로, 조작하는 동안 폭이 흔들리지 않게 되도록 지정한다. 화면보다 넓으면 화면에 맞게 줄어든다. - `small`(400px): 확인, 짧은 안내, 입력 1~2개 - `medium`(480px): 한 열로 쌓는 폼과 상세, 긴 글 - `large`(640px): 두 열로 놓는 폼, 열이 서너 개인 표 - `xlarge`(960px): 열이 많은 표, 목록과 상세처럼 좌우로 나눈 화면 |
 | `loading` | `boolean` |  | 본문을 불러오는 중인지. 빈 폼을 그려 둔 채 `true`를 주면 본문만 덮고 조작을 막는다. 머리글의 닫기 버튼과 `footer`는 그대로 쓸 수 있다. 덮는 규칙은 `LoadingOverlay`와 같다. 끝나면 `initialFocus`나 덮이기 전에 포커스하던 본문의 요소로 포커스가 간다. 푸터는 본문이 아니다. `initialFocus`는 빈 폼에도 있는 요소를 가리켜야 한다. 값이 온 뒤에야 나타나는 요소로는 가지 않는다. |
 | `onClose` | `() => void` |  | 닫아야 할 때 호출한다. `onOpenChange`와 함께 주면 둘 다 호출한다. |

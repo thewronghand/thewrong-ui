@@ -22,8 +22,10 @@ export interface OverlayProps {
   onOpenChange?: (open: boolean) => void;
   /** 닫아야 할 때 호출한다. `onOpenChange`와 함께 주면 둘 다 호출한다. */
   onClose?: () => void;
-  /** 머리글 제목이자 대화상자의 접근성 이름. */
+  /** 머리글 제목이자 대화상자의 접근성 이름. 머리글 없이 쓰면 `aria-label`로 이름을 준다. */
   title?: string;
+  /** 스크린리더가 읽는 대화상자의 이름. `title`과 함께 주면 이것을 읽는다. */
+  "aria-label"?: string;
   /** 열릴 때 우선 포커스할 내부 요소. 없거나 포커스할 수 없으면 autoFocus 요소나 첫 tabbable에 포커스한다. */
   initialFocus?: RefObject<HTMLElement | null>;
   /** 설명할 요소의 id. 기본은 연결하지 않으며 서브뷰가 열린 동안에는 연결을 해제한다. */
@@ -93,6 +95,9 @@ export const SHOWN = { opacity: 1, scale: 1, x: 0, y: 0 };
 /** 본문 안쪽 여백의 단계. */
 export const OVERLAY_PADDING = { none: "", small: "p-3", medium: "p-4", large: "p-6" };
 
+/** 대화상자의 이름. 둘 다 적으면 브라우저가 `aria-labelledby`를 먼저 읽어 앱이 준 이름이 묻히므로 하나만 적는다. */
+const dialogName = (ariaLabel?: string, titleId?: string) => (ariaLabel ? { "aria-label": ariaLabel } : { "aria-labelledby": titleId || undefined });
+
 /**
  * 백드롭 위에 뜨는 대화상자의 공통 동작 — 포커스, 스크롤 잠금, ESC와 백드롭, 서브뷰, 여닫는 순서.
  * 열려 있는 동안 `form`이 바뀌어도 내용은 다시 만들지 않으므로 입력하던 값이 남는다.
@@ -103,6 +108,7 @@ export function OverlaySurface({
   onOpenChange,
   onClose,
   title,
+  "aria-label": ariaLabel,
   initialFocus,
   describedBy,
   dismissible = true,
@@ -193,7 +199,7 @@ export function OverlaySurface({
                 ref={setPanel}
                 role="dialog"
                 aria-modal="true"
-                aria-labelledby={title ? titleId : undefined}
+                {...dialogName(ariaLabel, title && titleId)}
                 aria-describedby={hasOpenSubView ? undefined : describedBy}
                 tabIndex={-1}
                 initial={form.hidden}
