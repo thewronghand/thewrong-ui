@@ -114,8 +114,8 @@ function CollapseCase() {
       <div style={{ display: "grid", gridTemplateColumns: "auto auto", width: 600 }}><div><MultiSelect aria-label="늘어나는 그리드" {...long} /></div><div>옆 칸</div></div>
       <table style={{ width: 800 }}><tbody><tr><td><MultiSelect aria-label="늘어나는 표" {...long} /></td><td>옆 칸</td></tr></tbody></table>
       <div style={{ display: "flex", gap: 8, width: 720 }}>{["첫째", "둘째", "셋째"].map((name) => <div key={name} style={{ flexGrow: 1 }}><MultiSelect aria-label={`함께 늘어나는 ${name}`} {...long} /></div>)}</div>
-      <div style={{ display: "flex", gap: 8, width: 560 }}><div style={{ flex: "1 1 auto" }}><MultiSelect aria-label="나란한 긴 줄" {...long} /></div><div style={{ flex: "1 1 auto" }}><MultiSelect aria-label="나란한 덜 긴 줄" {...fruits} /></div></div>
-      <table style={{ width: 560 }}><tbody><tr><td><MultiSelect aria-label="나란한 긴 표" {...long} /></td><td><MultiSelect aria-label="나란한 덜 긴 표" {...fruits} /></td><td>옆 칸</td></tr></tbody></table>
+      <div data-pair="줄" style={{ display: "flex", width: 560 }}><div style={{ flex: "1 1 auto" }}><MultiSelect aria-label="나란한 긴 줄" {...long} /></div><div style={{ flex: "1 1 auto" }}><MultiSelect aria-label="나란한 덜 긴 줄" {...fruits} /></div></div>
+      <table data-pair="표" style={{ width: 560 }}><tbody><tr><td><MultiSelect aria-label="나란한 긴 표" {...long} /></td><td><MultiSelect aria-label="나란한 덜 긴 표" {...fruits} /></td><td>옆 칸</td></tr></tbody></table>
       <div data-growing="" style={{ display: "flex", width: width === 120 ? 300 : 790 }}><div style={{ flexGrow: 1 }}><MultiSelect aria-label="폭이 바뀌는 줄" {...long} /></div><div style={{ flexGrow: 1 }}>옆 칸</div></div>
       <div style={{ width: 600 }}><MultiSelect aria-label="방향이 섞인 줄" options={MIXED} value={["a"]} onValueChange={() => {}} /></div>
       <div style={{ display: "flex", width: 100 }}>
