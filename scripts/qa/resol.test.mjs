@@ -136,14 +136,18 @@ describe("틀", () => {
     expect(Math.max(...closed), "닫을 때").toBeLessThan(6);
   }));
 
+  /** 모달이 `count`개이고 틀이 모두 다 펴질 때까지 기다린다. 느린 기계에서는 정해진 시간으로 모자란다. */
+  const settleModals = (page, count) => page.waitForFunction((wanted) => {
+    const modals = [...document.querySelectorAll('[data-ui="modal"]')];
+    return modals.length === wanted && modals.every((modal) => modal.getAnimations({ subtree: true }).every(({ animationName, playState }) => animationName !== "resol-edge-box" || playState === "finished"));
+  }, count);
   it("겹친 모달을 닫아도 남은 모달에는 다시 펼쳐지지 않는다", ({ skip }) => withPage(async (page) => {
     if (!(await page.evaluate(HAS_FRAME))) skip("CSS 앵커를 모르는 브라우저");
     await button(page, "겹친 모달").click();
-    await page.waitForTimeout(700);
+    await settleModals(page, 1);
     await button(page, "하나 더").click();
-    await expect.poll(() => frame(page, "html"), { interval: 10 }).not.toBeNull();
-    await page.waitForTimeout(700);
-    expect(await frame(page, "html")).toBeNull();
+    await settleModals(page, 2);
+    await expect.poll(() => frame(page, "html")).toBeNull();
     await record(page, "keydown", 1200, () => {
       const { opacity, width } = getComputedStyle(document.documentElement, "::after");
       return Number(opacity) > 0.05 && Number.parseFloat(width) > 0 ? document.querySelectorAll('[data-ui="modal"]').length : null;
@@ -156,13 +160,13 @@ describe("틀", () => {
   }, { query: "more=1" }));
 
   /** 모달의 틀이 보이는 동안의 투명도를 장면마다 적는다. */
-  const watchModalFrame = (page, press) => record(page, press, 900, () => {
+  const watchModalFrame = (page) => record(page, "keydown", 900, () => {
     const { opacity, width } = getComputedStyle(document.documentElement, "::after");
     return Number.parseFloat(width) > 0 ? { opacity: Number(opacity), isClosing: document.querySelector('[data-ui="modal"][data-closing]') !== null } : null;
   });
   it.for([60, 140, 260])("모달이 열리는 도중(%ims)에 닫아도 틀이 옅어졌다 돌아오지 않는다", (wait, { skip }) => withPage(async (page) => {
     if (!(await page.evaluate(HAS_FRAME))) skip("CSS 앵커를 모르는 브라우저");
-    await watchModalFrame(page, "keydown");
+    await watchModalFrame(page);
     await button(page, "모달").click();
     await page.waitForTimeout(wait);
     await page.keyboard.press("Escape");
@@ -173,10 +177,12 @@ describe("틀", () => {
   it("모달 위에 연 모달의 틀도 다 펴진 뒤 옅어지며 사라진다", ({ skip }) => withPage(async (page) => {
     if (!(await page.evaluate(HAS_FRAME))) skip("CSS 앵커를 모르는 브라우저");
     await button(page, "겹친 모달").click();
-    await page.waitForTimeout(700);
-    await watchModalFrame(page, "click");
+    await settleModals(page, 1);
+    // 옅어지는 동안은 0.08초라 느린 기계에서는 장면이 하나도 없을 수 있다. 가운데에 세워 놓고 읽는다.
+    await holdAnimation(page, "html", ["resol-edge-fade", "resol-edge-fade-again"], { at: 0.88 });
     await button(page, "하나 더").click();
-    expect((await readRecord(page)).filter(({ opacity }) => opacity > 0 && opacity < 1).length).toBeGreaterThan(1);
+    await page.waitForFunction(() => window.held);
+    expect(Math.abs(Number(await read(page.locator("html"), "opacity", "::after")) - 0.5)).toBeLessThan(0.1);
   }, { query: "more=1" }));
   it("SpeedDial의 단추를 키보드로 옮기면 따라간다", ({ skip }) => withPage(async (page) => {
     if (!(await page.evaluate(HAS_FRAME))) skip("CSS 앵커를 모르는 브라우저");
