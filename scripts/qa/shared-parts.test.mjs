@@ -137,7 +137,7 @@ describe("MultiSelect의 고른 글", () => {
 
   it("들어가는 이름은 모두 보이고 두 글을 오가지 않는다", () => withSection("고른 글 줄이기", async (section) => {
     const names = [...["가", "나나", "iii", "한 줄", "Wide", "אב ab"].map((name) => [`짧은 ${name}`, name]), ...["늘어나는 줄", "늘어나는 그리드", "늘어나는 표"].map((name) => [name, LONG]), ["방향이 섞인 줄", "שלום abc עולם 이어지는 이름"]];
-    const flips = await section.evaluate(async (root) => {
+    const countFlips = () => section.evaluate(async (root) => {
       let count = 0;
       const observer = new MutationObserver((records) => { count += records.length; });
       observer.observe(root, { subtree: true, childList: true, characterData: true });
@@ -145,7 +145,8 @@ describe("MultiSelect의 고른 글", () => {
       observer.disconnect();
       return count;
     });
-    expect(flips).toBe(0);
+    // 나란한 칸은 처음 그린 다음 장면에 한 번 더 정해지므로 멈출 때까지 본다. 오가는 것은 멈추지 않는다.
+    await expect.poll(countFlips).toBe(0);
     for (const [name, text] of names) expect([name, await shown(section, name)]).toEqual([name, text]);
   }));
 
@@ -175,7 +176,7 @@ describe("MultiSelect의 고른 글", () => {
     const widths = await Promise.all(rows.map((name) => box(section, name).evaluate((trigger) => trigger.getBoundingClientRect().width)));
     expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(1);
     for (const place of ["줄", "표"]) {
-      expect([place, await shown(section, `나란한 긴 ${place}`), await shown(section, `나란한 덜 긴 ${place}`)]).toEqual([place, "2개 선택", "Apple, Banana, Cherry"]);
+      await expect.poll(() => Promise.all([shown(section, `나란한 긴 ${place}`), shown(section, `나란한 덜 긴 ${place}`)])).toEqual(["2개 선택", "Apple, Banana, Cherry"]);
     }
   }));
 
