@@ -7,6 +7,7 @@ import "@/themes/fonts/paper.css";
 import "@/themes/fonts/riso.css";
 import "@/themes/fonts/rpg.css";
 import "@/themes/fonts/synth.css";
+import "@/themes/fonts/resol.css";
 import "@/themes/fonts/terminal.css";
 import "@fontsource/caprasimo/latin-400.css";
 
@@ -64,8 +65,8 @@ function Header() {
         </nav>
         <div className="ml-auto flex min-w-0 items-center gap-2">
           <IconButton aria-label="Search" size="small" onClick={() => setIsFinding(true)}><Icon name="search" /></IconButton>
-          <SegmentedControl className="theme-picker hidden xl:flex" aria-label="Theme" value={theme} onValueChange={setTheme} options={segments} />
-          <div className="w-28 xl:hidden"><Select aria-label="Theme" size="small" value={theme} onValueChange={setTheme} options={options} /></div>
+          <SegmentedControl className="theme-picker hidden 2xl:flex" aria-label="Theme" value={theme} onValueChange={setTheme} options={segments} />
+          <div className="w-28 2xl:hidden"><Select aria-label="Theme" size="small" value={theme} onValueChange={setTheme} options={options} /></div>
           <IconButton aria-label={mode === "dark" ? "Switch to light" : "Switch to dark"} size="small" appearance="outlined" onClick={() => setMode(mode === "dark" ? "light" : "dark")}>
             {mode === "dark" ? <Icon name="sun" /> : <Icon name="moon" />}
           </IconButton>

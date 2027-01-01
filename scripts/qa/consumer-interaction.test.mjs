@@ -625,7 +625,7 @@ describe("Select 항목 액션", () => {
       // 실행 가능한 액션이 있는 비활성 옵션은 hover로 활성되면 배경이 생긴다.
       const installing = page.getByRole("option", { name: "미설치 항목", exact: true });
       await installing.hover();
-      expect(await installing.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
+      await expect.poll(() => installing.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
     } finally { await page.close(); }
   });
 

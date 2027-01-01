@@ -48,7 +48,7 @@ Import from per-component paths like `@thewrong/ui/button`. Importing from `@the
 
 ![The same release dashboard in six themes: default, carrot, harbor, ink, rpg and terminal](https://raw.githubusercontent.com/thewronghand/thewrong-ui/main/.github/themes.png)
 
-A theme changes more than colors. `terminal` puts buttons in brackets, draws icons in pixels and moves drawers in steps. `rpg` puts a ▶ next to the selected menu item. `paper` circles your choice in red pencil and turns into a chalkboard in the dark. `jelly` wobbles when you press it and splashes a few drops. `dither` lights every fill and panel in 4px cells, and pressing a button sends a wave out from your pointer. `riso` prints in blue and pink ink: halftone dots follow your pointer, and wherever the two inks overlap they turn purple. `gum` is neobrutalist, all black lines and pink: anything you can press lifts off its shadow on hover and drops back flat when you press it. `synth` is a synthwave sunset cut into horizontal slats: buttons are windows onto the sky, and pressing one lets a whole day go by. `akira` uses a single ink on a plain ground. Fills arrive behind streaks of light like tail lamps, loading states crackle with static, and states differ by how much is inked in rather than by color.
+A theme changes more than colors. `terminal` puts buttons in brackets, draws icons in pixels and moves drawers in steps. `rpg` puts a ▶ next to the selected menu item. `paper` circles your choice in red pencil and turns into a chalkboard in the dark. `jelly` wobbles when you press it and splashes a few drops. `dither` lights every fill and panel in 4px cells, and pressing a button sends a wave out from your pointer. `riso` prints in blue and pink ink: halftone dots follow your pointer, and wherever the two inks overlap they turn purple. `gum` is neobrutalist, all black lines and pink: anything you can press lifts off its shadow on hover and drops back flat when you press it. `synth` is a synthwave sunset cut into horizontal slats: buttons are windows onto the sky, and pressing one lets a whole day go by. `akira` uses a single ink on a plain ground. Fills arrive behind streaks of light like tail lamps, loading states crackle with static, and states differ by how much is inked in rather than by color. `resol` is about resolution: it sits still in square black and white, and whatever opens, fills or gets pressed breaks into coarse colored dots before it sharpens.
 
 Load a theme after `styles.css`, then name it on `<html>`. Every theme has a light and a dark version, and `class="dark"` picks the dark one.
 
@@ -57,7 +57,7 @@ import "@thewrong/ui/styles.css";
 import "@thewrong/ui/themes/terminal.css";
 ```
 
-`terminal`, `rpg`, `paper`, `jelly`, `dither`, `riso`, `gum`, `synth` and `akira` look best in their own fonts, which are separate installs:
+`terminal`, `rpg`, `paper`, `jelly`, `dither`, `riso`, `gum`, `synth`, `akira` and `resol` look best in their own fonts, which are separate installs:
 
 | Theme | Install | Import |
 |---|---|---|
@@ -70,6 +70,7 @@ import "@thewrong/ui/themes/terminal.css";
 | `gum` | `npm install @fontsource-variable/schibsted-grotesk wanted-sans` | `@thewrong/ui/themes/gum-fonts.css` |
 | `synth` | `npm install pretendard` | `@thewrong/ui/themes/synth-fonts.css` |
 | `akira` | `npm install @fontsource-variable/archivo pretendard` | `@thewrong/ui/themes/akira-fonts.css` |
+| `resol` | `npm install pretendard` | `@thewrong/ui/themes/resol-fonts.css` |
 
 If the drops in `jelly` are too much, set `--splash-drops: 0` on `:root`. `1` is the default and `2` makes a mess.
 

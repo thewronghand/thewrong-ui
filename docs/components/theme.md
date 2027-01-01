@@ -12,7 +12,7 @@ import { buildThemeCss, buildVariantTypes, describeContrastProblem, createPalett
 
 ## 언제 어떻게 쓰나
 
-완성된 테마를 그대로 쓰려면 CSS만 불러온다. `carrot`, `harbor`, `ink`, `terminal`, `rpg`, `paper`, `jelly`, `dither`, `riso`, `gum`, `synth`, `akira`가 있다.
+완성된 테마를 그대로 쓰려면 CSS만 불러온다. `carrot`, `harbor`, `ink`, `terminal`, `rpg`, `paper`, `jelly`, `dither`, `riso`, `gum`, `synth`, `akira`, `resol`이 있다.
 
 ```ts
 import "@thewrong/ui/styles.css";
@@ -84,6 +84,13 @@ import "@thewrong/ui/themes/synth.css";
 ```ts
 import "@thewrong/ui/themes/akira-fonts.css"; // npm i @fontsource-variable/archivo pretendard
 import "@thewrong/ui/themes/akira.css";
+```
+
+`resol`은 해상도가 테마다. 가만히 있을 때는 각진 무채색이고, 열리거나 차오르거나 눌린 순간에만 굵은 점이 되었다가 잘게 쪼개지며 또렷해진다. 굵을 때만 다크는 빨강, 초록, 파랑, 라이트는 청록, 자홍, 노랑이 보인다. 커서를 올리거나 키보드로 초점을 옮기면 네 귀퉁이에 손잡이가 달린 틀이 그 요소로 날아간다. 글꼴은 Pretendard다. 생략하면 기기의 고딕 글꼴로 보인다.
+
+```ts
+import "@thewrong/ui/themes/resol-fonts.css"; // npm i pretendard
+import "@thewrong/ui/themes/resol.css";
 ```
 
 `carrot`의 주황 위 흰 글자는 대비가 2.9:1로 WCAG AA 기준(4.5:1)보다 낮다. 기기에서 높은 대비를 고르면 5:1을 넘는 짙은 주황으로 바뀐다. 항상 기준을 지켜야 하면 `extends: carrot`으로 이어받아 `accent`를 `#c24100`으로 적는다.
@@ -417,6 +424,25 @@ defineTheme({
 ### `akira`에 남는 색
 
 `akira`를 이어받아 `accent`를 바꾸면 잉크가 모두 따라 바뀐다. 꼬리빛은 그림이라 분홍으로 남고, 끈 것의 점선과 옅은 선도 분홍을 섞은 색으로 남는다. 옅은 색은 `tokens`의 `--color-fg-disabled`, `--color-border-subtle` 등으로 바꿀 수 있다. `--color-info`, `--color-chart-1`, `--color-fg-accent`처럼 강조색에서 만들어지는 토큰은 직접 적어도 잉크나 바탕의 색을 따른다. 바탕은 `--color-bg-surface`를 따른다.
+
+### `resol`의 틀
+
+나는 틀은 `body::after`, 모달의 틀은 `html::after`에 그린다. 앱이 이 자리를 쓰면 틀이 보이지 않는다. 테마를 `<html>`이나 `<body>`에 걸었을 때만 있고, `ThemeScope`로 화면의 일부만 감싸거나 브라우저가 CSS 앵커를 모르면 요소가 제 테두리를 두르고 초점은 라이브러리의 링이 알린다. 터치 화면에서는 입력칸에 초점이 갔을 때만 나온다. Chromium 밖에서는 날지 않고 곧바로 옮겨 앉는다.
+
+- 요소의 제 테두리는 틀의 선과 같은 자리에 겹쳐 있다. 커서와 초점이 다른 요소에 있으면 틀은 커서를 따르고, 초점은 제 테두리로 남는다. 틀은 페이지의 색으로 그리므로, 보낸 말풍선과 토스트, 페이지와 모드가 다른 `ThemeScope` 안에서는 제 테두리만 두른다.
+- 틀은 화면 맨 위에 그린다. 스크롤 영역의 가장자리에 걸친 요소에서는 틀이 영역 밖으로 나와 보인다.
+
+### `resol`의 넘기는 장
+
+`Carousel`의 장은 화면에 들어온 만큼 점이 되었다가 또렷해진다. 오른쪽에서 왼쪽으로 쓰는 화면(`dir="rtl"`)에서는 브라우저가 장의 자리를 거꾸로 재어 멈춘 장이 뭉개지므로, 장은 그대로 넘어가고 아래의 표시 막대만 움직인다.
+
+### `resol`의 스크롤 막대
+
+`.ui-scrollbar`를 붙인 곳은 막대가 지나온 길에 점이 남았다가 막대 쪽으로 사라진다. 바로 안쪽 자식이 40개를 넘으면 움직이지 않는다. 그 밖에 막대가 그대로 있는 곳과 앱의 CSS가 이기는 조건은 위의 `dither`와 같다.
+
+### `resol`에 남는 색
+
+`resol`을 이어받아 `accent`를 바꾸면 고른 글자와 옅은 강조 면처럼 `--color-primary`로 칠하는 면이 따라 바뀐다. 주 버튼, 체크와 스위치, 고른 날짜, 막대, 틀, 굵은 점의 색은 그대로다.
 
 ### 튀는 방울
 

@@ -13,6 +13,7 @@ import "@/themes/fonts/paper.css";
 import "@/themes/fonts/riso.css";
 import "@/themes/fonts/rpg.css";
 import "@/themes/fonts/synth.css";
+import "@/themes/fonts/resol.css";
 import "@/themes/fonts/terminal.css";
 
 const themeStyle = document.createElement("style");

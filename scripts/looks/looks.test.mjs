@@ -237,13 +237,15 @@ describe("소개 사이트 비교", () => {
         await page.goto(`${sites.before}?theme=${theme}&mode=${mode}`);
         await page.locator(".wall > *").first().waitFor();
         scrollbars.add(await page.evaluate(() => innerWidth - document.documentElement.clientWidth));
-        for (const width of [600, 1440]) {
+        // 1536부터 테마를 한 줄로 늘어놓는다. 테마가 늘어 머리글보다 넓어지면 페이지가 옆으로 밀린다.
+        for (const width of [600, 1280, 1536]) {
           await page.setViewportSize({ width, height: 800 });
+          expect(await page.locator(".site-header").evaluate((header) => header.scrollWidth - header.clientWidth), `${theme} ${width}`).toBe(0);
           headers.push({ width, ...(await readHeader()) });
         }
       }
       expect(scrollbars.size).toBe(3);
-      expect(headers.slice(2)).toEqual([...headers.slice(0, 2), ...headers.slice(0, 2)]);
+      expect(headers.slice(3)).toEqual([...headers.slice(0, 3), ...headers.slice(0, 3)]);
       colors.push(headers[0].backgroundColor);
     }
     expect(colors[0]).not.toBe(colors[1]);
