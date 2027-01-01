@@ -205,7 +205,7 @@ describe("움직임", () => {
       // 서브뷰가 열려 있으면 Escape는 서브뷰만 닫는다.
       const inner = parts.filter((part) => part.dataset.ui.startsWith("modal-sub-view"));
       const leaving = inner.length > 0 ? inner : parts;
-      const seen = Object.fromEntries(leaving.map((part) => [part.dataset.ui, { reached: null, isRewound: false, gone: null }]));
+      const seen = Object.fromEntries(leaving.map((part) => [part.dataset.ui, { reached: null, rewound: [], gone: null }]));
       document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
       const start = performance.now();
       while (leaving.some((part) => part.isConnected) && performance.now() - start < 5000) {
@@ -218,7 +218,7 @@ describe("움직임", () => {
           const move = part.getAnimations().find(({ animationName }) => animationName?.endsWith("-out"));
           if (!move) continue;
           const at = move.currentTime / move.effect.getTiming().duration;
-          if (at < one.reached) one.isRewound = true;
+          if (at < one.reached) one.rewound.push(`${Math.round(now)}ms에 ${one.reached}에서 ${at}`);
           one.reached = at;
         }
       }
@@ -238,7 +238,7 @@ describe("움직임", () => {
     const seen = await closeAndTrace(page, [100, 300, 500]);
     expect(Object.keys(seen)).toEqual(parts);
     for (const part of parts) {
-      expect(seen[part].isRewound, part).toBe(false);
+      expect(seen[part].rewound, part).toEqual([]);
       // 마지막 화면과 지워지는 화면 사이의 몇 장면은 세지 못한다.
       expect(seen[part].reached, part).toBeGreaterThan(0.85);
       expect(seen[part].gone, part).not.toBe(null);
@@ -250,9 +250,27 @@ describe("움직임", () => {
     const page = await open(DESKTOP);
     await openLingering(page, "기본 모달", ["modal-backdrop", "modal"]);
     const { modal } = await closeAndTrace(page);
-    expect(modal.isRewound).toBe(false);
+    expect(modal.rewound).toEqual([]);
     expect(modal.reached).toBeGreaterThan(0);
     expect(modal.gone).not.toBe(null);
+    await page.close();
+  });
+
+  it.each([["짧은 드로어", "drawer"], ["짧은 시트", "bottom-sheet"]])("%s: 테마의 닫는 움직임이 더 짧고 끝난 모습을 붙들지 않아도 다시 보이지 않는다", async (name, part) => {
+    const page = await open(DESKTOP);
+    await openLingering(page, name, [part]);
+    const opacities = await page.evaluate(async (selector) => {
+      const panel = document.querySelector(selector);
+      const seen = [];
+      document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      while (panel.isConnected) {
+        await new Promise(requestAnimationFrame);
+        if (panel.isConnected) seen.push(Number(getComputedStyle(panel).opacity));
+      }
+      return seen;
+    }, `[data-ui="${part}"]`);
+    expect(opacities.at(-1)).toBe(0);
+    expect(opacities.every((opacity, index) => index === 0 || opacity <= opacities[index - 1])).toBe(true);
     await page.close();
   });
 
@@ -284,6 +302,23 @@ describe("움직임", () => {
       await page.keyboard.press("Escape");
       for (const part of parts) await page.locator(`[data-ui="${part}"]`).waitFor({ state: "detached" });
     }
+    await page.close();
+  });
+
+  it("닫는 전환이 끝난 뒤 닫히는 도중에 다시 열어도 닫힌 모습이 남지 않는다", async () => {
+    const page = await open(DESKTOP);
+    await openLingering(page, "흐려지는 드로어", ["drawer"]);
+    const seen = await page.evaluate(async () => {
+      const panel = document.querySelector('[data-ui="drawer"]');
+      document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      while (!panel.getAnimations().some((animation) => animation.transitionProperty === "filter")) await new Promise(requestAnimationFrame);
+      await panel.getAnimations().find((animation) => animation.transitionProperty === "filter").finished;
+      const wasLeaving = panel.isConnected && panel.hasAttribute("data-closing");
+      [...document.querySelectorAll("button")].find((button) => button.textContent === "흐려지는 드로어").click();
+      await new Promise((done) => setTimeout(done, 800));
+      return { wasLeaving, isSame: panel.isConnected, filter: getComputedStyle(panel).filter };
+    });
+    expect(seen).toEqual({ wasLeaving: true, isSame: true, filter: "none" });
     await page.close();
   });
 

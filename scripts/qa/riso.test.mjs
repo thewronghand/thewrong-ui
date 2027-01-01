@@ -293,8 +293,10 @@ describe.each(["light", "dark"])("겹쳐 놓이는 것과 갈래 (%s)", (mode) =
     }
   }, PARTS));
 
-  it.each(["reduce", "no-preference"])("커서를 올린 버튼의 글이 점에 묻히지 않는다 (움직임: %s)", (reducedMotion) => withPage(async (page) => {
-    for (const name of ["filled", "outlined"].flatMap((appearance) => ["primary", "secondary", "tertiary", "danger"].map((variant) => `버튼 ${appearance} ${variant}`))) {
+  it.each(["filled", "outlined"].flatMap((appearance) => ["reduce", "no-preference"].map((reducedMotion) => [appearance, reducedMotion])))("커서를 올린 %s 버튼의 글이 점에 묻히지 않는다 (움직임: %s)", (appearance, reducedMotion) => withPage(async (page) => {
+    // 보지 않는 것은 숨긴다. WebKit에서는 Playwright가 한 장 찍을 때마다 화면 전체의 스타일을 다시 계산하게 한다.
+    await page.addStyleTag({ content: `[data-part]:not([data-part^="버튼 ${appearance}"]) { display: none !important }` });
+    for (const name of ["primary", "secondary", "tertiary", "danger"].map((variant) => `버튼 ${appearance} ${variant}`)) {
       const target = part(page, name).getByRole("button");
       await target.hover();
       await page.waitForTimeout(450);

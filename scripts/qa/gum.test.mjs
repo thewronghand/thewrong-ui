@@ -19,8 +19,17 @@ async function withPage(run, options, query = "") {
     await run(page);
   } finally { await page.close(); }
 }
-/** 떠오르는 0.15초가 끝날 때까지. */
-const settle = (page) => page.waitForTimeout(210);
+/** 떠오르는 0.15초가 끝날 때까지. 느린 기계에서는 늦게 시작해 0.21초가 지나도 움직이고 있어, 도는 것이 끝나기를 마저 기다린다. */
+async function settle(page) {
+  await page.waitForTimeout(210);
+  await page.evaluate(async () => {
+    const frame = () => new Promise(requestAnimationFrame);
+    await frame();
+    await frame();
+    const running = document.getAnimations().filter((animation) => animation.effect.getComputedTiming().endTime !== Infinity);
+    await Promise.allSettled(running.map((animation) => animation.finished));
+  });
+}
 /** 뜬 만큼. 뜨지 않았으면 0이다. */
 const lifted = (target) => target.evaluate((node) => -new DOMMatrix(getComputedStyle(node).transform).m41 || 0);
 const inCase = (page, name, selector) => page.locator(`[data-case="${name}"] ${selector}`).first();

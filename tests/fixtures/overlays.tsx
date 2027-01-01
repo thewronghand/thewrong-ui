@@ -23,6 +23,10 @@ const themes = [
       (["modal", "modal-backdrop", "drawer", "drawer-backdrop", "bottom-sheet", "bottom-sheet-backdrop", "modal-sub-view", "modal-sub-view-backdrop"] as const).map((name) => [name, { closing: { animation: "ui-fade-out 900ms forwards", "::after": { content: '""', animation: "ui-fade-out 900ms" } } }]),
     ),
   }),
+  // 닫는 움직임이 컴포넌트의 시간보다 짧고 끝난 모습을 붙들지 않는다.
+  defineTheme({ name: "brief", components: Object.fromEntries((["drawer", "bottom-sheet"] as const).map((name) => [name, { closing: { animation: "ui-fade-out 60ms" } }])) }),
+  // 닫는 전환이 컴포넌트의 움직임보다 먼저 끝난다.
+  defineTheme({ name: "blurring", components: { drawer: { closing: { filter: "blur(6px)", transition: "filter 40ms" } } } }),
 ];
 
 type Overlay = { open: boolean; onOpenChange: (open: boolean) => void };
@@ -134,6 +138,8 @@ function Page() {
         <Overlays theme="오래" />
         {(["full", "drawer"] as const).map((variant) => <DiscardSubView key={variant} place="뒤" variant={variant} name={`오래 ${variant}`} />)}
       </ThemeScope>
+      <ThemeScope theme="brief"><Overlays theme="짧은" /></ThemeScope>
+      <ThemeScope theme="blurring"><Overlays theme="흐려지는" /></ThemeScope>
       {(["modal", "standard-modal", "drawer"] as const).map((variant) => (
         <Opener key={variant} name={`반응형 ${variant}`}>
           {(overlay) => <ResponsiveOverlay variant={variant} {...overlay} title={variant}><input aria-label="메모" /></ResponsiveOverlay>}
