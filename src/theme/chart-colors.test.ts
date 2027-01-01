@@ -26,7 +26,8 @@ describe("차트 색", () => {
 
   const palettes = MODES.flatMap((mode) => [
     [`default ${mode}`, paletteOf((name) => BASE_COLORS[mode][name as keyof typeof BASE_COLORS.light])] as const,
-    ...Object.entries(themes).map(([name, theme]) => [`${name} ${mode}`, paletteOf((token) => declaredTokens(theme, mode).get(token))] as const),
+    // akira는 색이 하나라 무늬와 점선으로 가른다. 그림은 scripts/qa/akira.test.mjs가 찍어서 견준다.
+    ...Object.entries(themes).filter(([name]) => name !== "akira").map(([name, theme]) => [`${name} ${mode}`, paletteOf((token) => declaredTokens(theme, mode).get(token))] as const),
   ]);
   it.each(palettes)("%s: 이웃한 색이 색각 이상에서도 구분된다", (_, palette) => {
     const { normal, blind } = closest(palette);

@@ -3,7 +3,7 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 import { startFixtureBrowser } from "./fixture-browser.mjs";
 import { countChanged, shootClip } from "./painted.mjs";
 
-const THEMES = ["", "carrot", "harbor", "ink", "terminal", "rpg", "paper", "jelly", "dither", "riso", "gum", "synth", "resol"];
+const THEMES = ["", "carrot", "harbor", "ink", "terminal", "rpg", "paper", "jelly", "dither", "riso", "gum", "synth", "akira", "resol"];
 
 let fixture;
 beforeAll(async () => { fixture = await startFixtureBrowser(); }, 60000);

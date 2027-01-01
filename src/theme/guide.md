@@ -4,7 +4,7 @@ category: 유틸
 summary: 기준 색 몇 개로 테마 CSS를 만들고 컴포넌트 모양, variant, 아이콘까지 바꾸기
 ---
 
-완성된 테마를 그대로 쓰려면 CSS만 불러온다. `carrot`, `harbor`, `ink`, `terminal`, `rpg`, `paper`, `jelly`, `dither`, `riso`, `gum`, `synth`, `resol`이 있다.
+완성된 테마를 그대로 쓰려면 CSS만 불러온다. `carrot`, `harbor`, `ink`, `terminal`, `rpg`, `paper`, `jelly`, `dither`, `riso`, `gum`, `synth`, `akira`, `resol`이 있다.
 
 ```ts
 import "@thewrong/ui/styles.css";
@@ -69,6 +69,13 @@ import "@thewrong/ui/themes/gum.css";
 ```ts
 import "@thewrong/ui/themes/synth-fonts.css"; // npm i pretendard
 import "@thewrong/ui/themes/synth.css";
+```
+
+`akira`는 바탕과 잉크, 두 색만 쓴다. 다크는 검정에 분홍, 라이트는 흰 종이에 짙은 분홍이다. 누르고 고르고 채우고 여닫는 움직임은 모두 길이가 다른 가로줄(꼬리빛)을 앞세우고, 불러오는 동안에는 노이즈가 제자리에서 지지직거린다. 상태는 색이 아니라 채운 정도로 가른다. 성공은 꽉 채우고, 오류는 빗금, 주의는 가로줄, 안내는 빈칸이며, 끈 것은 점선이다. 영문은 넓은 Archivo, 한글 제목은 함께 든 넓은 고딕, 본문은 Pretendard로 보이게 만들었다. 두 글꼴을 설치하고 글꼴 CSS를 함께 불러온다. 생략하면 기기의 고딕 글꼴로 보인다.
+
+```ts
+import "@thewrong/ui/themes/akira-fonts.css"; // npm i @fontsource-variable/archivo pretendard
+import "@thewrong/ui/themes/akira.css";
 ```
 
 `resol`은 해상도가 테마다. 가만히 있을 때는 각진 무채색이고, 열리거나 차오르거나 눌린 순간에만 굵은 점이 되었다가 잘게 쪼개지며 또렷해진다. 굵을 때만 다크는 빨강, 초록, 파랑, 라이트는 청록, 자홍, 노랑이 보인다. 커서를 올리거나 키보드로 초점을 옮기면 네 귀퉁이에 손잡이가 달린 틀이 그 요소로 날아간다. 글꼴은 Pretendard다. 생략하면 기기의 고딕 글꼴로 보인다.
@@ -401,6 +408,14 @@ defineTheme({
 ### `synth`에 남는 색
 
 `synth`를 이어받아 `accent`를 바꾸면 고른 글자와 옅은 강조 면, 채운 배지처럼 `--color-primary`로 칠하는 면이 따라 바뀐다. 노을과 해의 그림은 그대로다. 주 버튼, 체크와 스위치, 고른 날짜, 막대, 스피너, 계열이 하나인 막대 차트, 보낸 말풍선, 창 둘레의 네온이 여기에 든다.
+
+### `akira`의 브라우저별 차이
+
+`.ui-scrollbar`를 붙인 곳은 스크롤하면 지나온 쪽 끝이 꼬리빛으로 풀렸다가 따라붙는다. 자식이 60개를 넘는 곳과, 스크롤을 CSS 애니메이션으로 잇지 못하는 브라우저에서는 움직이지 않는 네모다. 앱의 CSS가 이기는 조건은 위의 `dither`와 같다. Firefox에서는 버튼과 칩의 글자가 지나가는 빛을 따라 조금씩 뒤집히지 않고 한 번에 바뀐다.
+
+### `akira`에 남는 색
+
+`akira`를 이어받아 `accent`를 바꾸면 잉크가 모두 따라 바뀐다. 꼬리빛은 그림이라 분홍으로 남고, 끈 것의 점선과 옅은 선도 분홍을 섞은 색으로 남는다. 옅은 색은 `tokens`의 `--color-fg-disabled`, `--color-border-subtle` 등으로 바꿀 수 있다. `--color-info`, `--color-chart-1`, `--color-fg-accent`처럼 강조색에서 만들어지는 토큰은 직접 적어도 잉크나 바탕의 색을 따른다. 바탕은 `--color-bg-surface`를 따른다.
 
 ### `resol`의 틀
 
