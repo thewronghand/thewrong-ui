@@ -128,3 +128,47 @@ describe("검색 상자의 선택 칸", () => {
     await expect.poll(() => page.getByRole("listbox").count()).toBe(0);
   }));
 });
+
+describe("MultiSelect의 고른 글", () => {
+  const LONG = "아주 긴 이름을 가진 첫째, 아주 긴 이름을 가진 둘째";
+  const box = (section, name) => section.getByRole("combobox", { name, exact: true });
+  // 숨은 글은 innerText에 들지 않는다.
+  const shown = (section, name) => box(section, name).evaluate((trigger) => trigger.innerText.trim());
+
+  it("자리가 있으면 고른 이름을 모두 보이고 두 글을 오가지 않는다", () => withSection("고른 글 줄이기", async (section) => {
+    const names = [...["가", "나나", "iii", "한 줄", "Wide"].map((name) => [`짧은 ${name}`, name]), ["넉넉한 줄", LONG]];
+    const flips = await section.evaluate(async (root) => {
+      let count = 0;
+      const observer = new MutationObserver((records) => { count += records.length; });
+      observer.observe(root, { subtree: true, childList: true, characterData: true });
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      observer.disconnect();
+      return count;
+    });
+    expect(flips).toBe(0);
+    for (const [name, text] of names) expect([name, await shown(section, name)]).toEqual([name, text]);
+  }));
+
+  it("자리가 모자라면 개수로 줄이고, 긴 이름이 옆자리를 밀어내지 않는다", () => withSection("고른 글 줄이기", async (section) => {
+    await expect.poll(() => shown(section, "나눠 가진 줄")).toBe("2개 선택");
+    const halves = await section.locator("[data-half]").evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().width)));
+    expect(halves).toEqual([150, 150]);
+    // 더 줄 자리가 없어도 줄인 글은 잘리지 않는다.
+    expect(await shown(section, "빠듯한 줄")).toBe("2개 선택");
+    expect(await box(section, "빠듯한 줄").locator("span span").first().evaluate((text) => text.scrollWidth <= text.clientWidth)).toBe(true);
+    expect(await shown(section, "줄이지 않는 줄")).toBe(LONG);
+  }));
+
+  it("폭이 바뀌면 줄였다가 되돌린다", () => withSection("고른 글 줄이기", async (section) => {
+    const resize = section.getByRole("button", { name: "폭 바꾸기" });
+    for (const text of ["2개 선택", LONG, "2개 선택"]) {
+      await expect.poll(() => shown(section, "정한 폭")).toBe(text);
+      await resize.click();
+    }
+  }));
+
+  it("트리거의 글을 DOM에 한 번만 둔다", () => withSection("고른 글 줄이기", async (section) => {
+    expect(await box(section, "짧은 가").textContent()).toBe("가");
+    await expect.poll(() => box(section, "나눠 가진 줄").textContent()).toBe("2개 선택");
+  }));
+});

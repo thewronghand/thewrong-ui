@@ -1,5 +1,5 @@
 import type { useInteractions } from "@floating-ui/react";
-import type { KeyboardEvent, Ref } from "react";
+import type { KeyboardEvent, ReactNode, Ref } from "react";
 
 import { SLOT_GAP_CLASS } from "@/components/_shared/form-size-tokens";
 import { cn } from "@/lib/utils";
@@ -10,7 +10,7 @@ import { getComboboxProps, type OptionListState } from "./use-option-list";
 interface ButtonTriggerProps extends Omit<TriggerSlotsProps, "isInsideButton" | "isLoading"> {
   list: OptionListState;
   /** 고른 값이나 placeholder. */
-  text: string | undefined;
+  text: ReactNode;
   textRef: Ref<HTMLSpanElement>;
   triggerRef: Ref<HTMLButtonElement>;
   getReferenceProps: ReturnType<typeof useInteractions>["getReferenceProps"];

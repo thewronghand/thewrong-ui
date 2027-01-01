@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { LocaleProvider, ko } from "@/components/locale-provider";
 import { SearchBoxFloatingSelect } from "@/components/search-box/SearchBoxFloatingSelect";
 import { SearchBoxMultiSelect } from "@/components/search-box/SearchBoxMultiSelect";
+import { MultiSelect } from "@/components/select";
 import { AccordionTable, Table, type TableColumn, type TableProps } from "@/components/table";
 import "@/styles/index.css";
 
@@ -84,11 +85,37 @@ function SearchCase({ name, component: Component, initial }: { name: string; com
   );
 }
 
+/** 이름이 같은 구역에 놓인 MultiSelect. 폭이 내용을 따르는 자리, 나눠 갖는 자리, 정해진 자리를 견준다. */
+const SHORT = ["가", "나나", "iii", "한 줄", "Wide"].map((label) => ({ value: label, label }));
+const LONG = ["아주 긴 이름을 가진 첫째", "아주 긴 이름을 가진 둘째"].map((label) => ({ value: label, label }));
+function CollapseCase() {
+  const [width, setWidth] = useState(120);
+  const long = { options: LONG, value: LONG.map(({ value }) => value), onValueChange: () => {} };
+  return (
+    <section aria-label="고른 글 줄이기" style={{ width: 800 }}>
+      {SHORT.map(({ value }) => <div key={value} style={{ display: "flex" }}><div><MultiSelect aria-label={`짧은 ${value}`} options={SHORT} value={[value]} onValueChange={() => {}} /></div></div>)}
+      <div style={{ display: "flex" }}><div><MultiSelect aria-label="넉넉한 줄" {...long} /></div></div>
+      <div style={{ display: "flex", width: 300 }}>
+        <div data-half="" style={{ flex: 1 }}><MultiSelect aria-label="나눠 가진 줄" {...long} /></div>
+        <div data-half="" style={{ flex: 1 }}><MultiSelect aria-label="나눠 가진 짧은 줄" options={SHORT} value={["가"]} onValueChange={() => {}} /></div>
+      </div>
+      <div style={{ display: "flex", width: 100 }}>
+        <div><MultiSelect aria-label="빠듯한 줄" {...long} /></div>
+        <div style={{ width: 400 }} />
+      </div>
+      <div style={{ width }}><MultiSelect aria-label="정한 폭" {...long} /></div>
+      <div style={{ width: 120 }}><MultiSelect aria-label="줄이지 않는 줄" disableAutoCollapse {...long} /></div>
+      <button type="button" onClick={() => setWidth(width === 120 ? 600 : 120)}>폭 바꾸기</button>
+    </section>
+  );
+}
+
 createRoot(document.getElementById("root")!).render(
   <LocaleProvider messages={ko}>
     <TableCase name="Table" component={Table} />
     <TableCase name="AccordionTable" component={PagedAccordionTable} />
     <SearchCase name="하나 고르기" component={SearchBoxFloatingSelect} initial="" />
     <SearchCase name="여러 개 고르기" component={SearchBoxMultiSelect} initial="3" />
+    <CollapseCase />
   </LocaleProvider>,
 );

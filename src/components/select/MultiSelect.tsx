@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 import { useMessages } from "@/locale/context";
 
 import { ButtonTrigger } from "./ButtonTrigger";
+import { CollapsingText } from "./CollapsingText";
 import { LoadingDots } from "./loading-dots";
 import { areAllSelected, getSelectableValues, toggleAll, toggleValue } from "./multi-value";
 import { OptionList } from "./OptionList";
@@ -29,7 +30,6 @@ import { OptionRow } from "./OptionRow";
 import { SelectField } from "./SelectField";
 import { SelectPanel } from "./SelectPanel";
 import type { SelectCommonProps, SelectOption } from "./types";
-import { useAutoCollapse } from "./use-auto-collapse";
 import { useMultiValue } from "./use-multi-value";
 import { useOptionList } from "./use-option-list";
 import { useSelectField } from "./use-select-field";
@@ -248,7 +248,6 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
       if (isOpen && searchable) searchInputRef.current?.focus();
     }, [isOpen, searchable]);
 
-    const { isCollapsed, rulerRef } = useAutoCollapse({ isDisabled: disableAutoCollapse, textRef: triggerTextRef, value });
     const triggerRef = useMergeRefs([refs.setReference, ref]);
     const field = useSelectField({
       variant,
@@ -292,12 +291,12 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
       if (activeOption && !activeOption.disabled) toggle(String(activeOption.value));
     };
 
-    const fullText = filled ? formatTrigger(selectedOptions) : "";
     const getTriggerText = () => {
       // 쉬는 플로팅 라벨이 placeholder 자리를 대신하므로 그동안 placeholder는 그리지 않는다.
       if (!filled) return field.placement === "resting" ? undefined : placeholder;
-      if (!isCollapsed) return fullText;
-      return formatCollapsed?.(selectedOptions) ?? messages.selectedCount(selectedOptions.length);
+      const full = formatTrigger(selectedOptions);
+      if (disableAutoCollapse) return full;
+      return <CollapsingText full={full} collapsed={formatCollapsed?.(selectedOptions) ?? messages.selectedCount(selectedOptions.length)} />;
     };
 
     return (
@@ -308,19 +307,6 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(
         containerRef={containerRef}
         name={name}
         formValue={value.join(",")}
-        ruler={
-          // 풀 텍스트의 자연 폭을 얻는 숨은 span. 화면 밖에 고정해 부모 overflow의 영향을 받지 않게 한다.
-          // fontSize는 트리거와 동일해야 측정 정확.
-          !disableAutoCollapse && filled && (
-            <span
-              ref={rulerRef}
-              aria-hidden
-              className={cn("pointer-events-none fixed left-0 -top-[9999px] whitespace-nowrap", field.fontSize)}
-            >
-              {fullText}
-            </span>
-          )
-        }
         trigger={
           <ButtonTrigger
             field={field}

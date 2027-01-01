@@ -18,8 +18,6 @@ interface SelectFieldProps extends Pick<SelectCommonProps, "containerProps" | "c
   /** form으로 보낼 값. name이 없으면 보내지 않는다. */
   name?: string;
   formValue: string;
-  /** 화면 밖에서 폭을 재는 요소. */
-  ruler?: ReactNode;
   trigger: ReactNode;
   panel: ReactNode;
 }
@@ -32,7 +30,6 @@ export function SelectField({
   containerRef,
   name,
   formValue,
-  ruler,
   trigger,
   panel,
 }: SelectFieldProps) {
@@ -43,7 +40,6 @@ export function SelectField({
       ref={containerRef}
       className={cn(getFieldContainerClasses(), "min-w-0", containerProps?.className)}
     >
-      {ruler}
       {placement === "above" && (
         <label
           {...slot("select-label")}
