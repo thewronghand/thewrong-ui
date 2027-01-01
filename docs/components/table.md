@@ -55,7 +55,7 @@ PaginatedTable은 이 컴포넌트를 wrap해서 footer(Pagination/PageJump/Page
 | `scrollEndSlot` | `ReactNode` |  | 마지막 행 아래에서 함께 스크롤되는 영역. 가로로 스크롤해도 제자리에 있다. |
 | `sort` | `ColumnSort \| null` |  | 현재 정렬을 외부에서 관리한다. null은 정렬 해제이며 undefined면 initialSort를 사용한다. onSortChange가 없으면 헤더 클릭으로 정렬이 바뀌지 않는다. |
 | `variant` | `"default" \| "bordered" \| "striped"` | `'default'` | 테이블 스타일 변형 |
-| `size` | `"small" \| "medium" \| "large"` | `'medium'` | 셀의 글자와 여백. `small`은 `medium`에서 여백만 줄이고, `large`는 글자(14px)와 여백을 키운다. |
+| `size` | `"small" \| "medium" \| "large"` | `'medium'` | 셀의 글자와 여백. `small`은 `medium`에서 머리글의 글자(12px)와 여백을 줄이고, `large`는 글자(14px)와 여백을 키운다. |
 | `loading` | `boolean` | `false` | 로딩 상태 — 본문 전체를 스피너로 대체. 첫 fetch에 사용. |
 | `height` | `string \| number` |  | 테이블 높이 (가상화 시 필수) |
 | `emptyMessage` | `string` | `"No data"` | 빈 상태 메시지 |
@@ -120,7 +120,7 @@ Table 본체 로직(헤더 정렬·리사이즈·grip, 본문 스트라이프·�
 | `scrollEndSlot` | `ReactNode` |  | 마지막 행 아래에서 함께 스크롤되는 영역. 가로로 스크롤해도 제자리에 있다. |
 | `sort` | `ColumnSort \| null` |  | 현재 정렬을 외부에서 관리한다. null은 정렬 해제이며 undefined면 initialSort를 사용한다. onSortChange가 없으면 헤더 클릭으로 정렬이 바뀌지 않는다. |
 | `variant` | `"default" \| "bordered" \| "striped"` | `'default'` | 테이블 스타일 변형 |
-| `size` | `"small" \| "medium" \| "large"` | `'medium'` | 셀의 글자와 여백. `small`은 `medium`에서 여백만 줄이고, `large`는 글자(14px)와 여백을 키운다. |
+| `size` | `"small" \| "medium" \| "large"` | `'medium'` | 셀의 글자와 여백. `small`은 `medium`에서 머리글의 글자(12px)와 여백을 줄이고, `large`는 글자(14px)와 여백을 키운다. |
 | `loading` | `boolean` | `false` | 로딩 상태 — 본문 전체를 스피너로 대체. 첫 fetch에 사용. |
 | `height` | `string \| number` |  | 테이블 높이 (가상화 시 필수) |
 | `emptyMessage` | `string` | `"No data"` | 빈 상태 메시지 |
@@ -178,7 +178,7 @@ Table과의 차이:
 | `rowHeight` | `number` |  | 행 높이(px). |
 | `height` | `string \| number` |  | 표 영역의 높이. |
 | `variant` | `"default" \| "bordered" \| "striped"` | `"default"` | 표 모양. |
-| `size` | `"small" \| "medium" \| "large"` | `"medium"` | 셀의 글자와 여백. `small`은 `medium`에서 여백만 줄이고, `large`는 글자(14px)와 여백을 키운다. |
+| `size` | `"small" \| "medium" \| "large"` | `"medium"` | 셀의 글자와 여백. `small`은 `medium`에서 머리글의 글자(12px)와 여백을 줄이고, `large`는 글자(14px)와 여백을 키운다. |
 | `fillEmptyRows` | `boolean` | `true` | 행 부족 시 빈 행으로 채워 컨테이너 높이 유지. |
 | `onRowClick` | `(row: T, index: number) => void` |  | 행 클릭 핸들러 — 상세 드릴다운 등. |
 | `footerSlot` | `ReactNode` |  | footer 영역 (페이지네이션 등). |
@@ -219,7 +219,7 @@ PaginatedMiniTable — MiniTable + PaginationFooter.
 | `rowHeight` | `number` |  | 행 높이(px). |
 | `height` | `string \| number` |  | 표 영역의 높이. |
 | `variant` | `"default" \| "bordered" \| "striped"` | `"default"` | 표 모양. |
-| `size` | `"small" \| "medium" \| "large"` | `"medium"` | 셀의 글자와 여백. `small`은 `medium`에서 여백만 줄이고, `large`는 글자(14px)와 여백을 키운다. |
+| `size` | `"small" \| "medium" \| "large"` | `"medium"` | 셀의 글자와 여백. `small`은 `medium`에서 머리글의 글자(12px)와 여백을 줄이고, `large`는 글자(14px)와 여백을 키운다. |
 | `fillEmptyRows` | `boolean` | `true` | 행 부족 시 빈 행으로 채워 컨테이너 높이 유지. |
 | `onRowClick` | `(row: T, index: number) => void` |  | 행 클릭 핸들러 — 상세 드릴다운 등. |
 | `footerSlot` | `ReactNode` |  | footer 영역 (페이지네이션 등). |
@@ -244,7 +244,7 @@ InfiniteTable — 끝까지 내리면 다음 행을 불러오는 Table.
 | `scrollResetKey` | `string \| number` |  | 검색 조건처럼 목록을 처음부터 다시 보게 하는 값. 바뀌면 스크롤을 맨 위로 올린다. |
 | `sort` | `ColumnSort \| null` |  | 현재 정렬을 외부에서 관리한다. null은 정렬 해제이며 undefined면 initialSort를 사용한다. onSortChange가 없으면 헤더 클릭으로 정렬이 바뀌지 않는다. |
 | `variant` | `"default" \| "bordered" \| "striped"` | `'default'` | 테이블 스타일 변형 |
-| `size` | `"small" \| "medium" \| "large"` | `'medium'` | 셀의 글자와 여백. `small`은 `medium`에서 여백만 줄이고, `large`는 글자(14px)와 여백을 키운다. |
+| `size` | `"small" \| "medium" \| "large"` | `'medium'` | 셀의 글자와 여백. `small`은 `medium`에서 머리글의 글자(12px)와 여백을 줄이고, `large`는 글자(14px)와 여백을 키운다. |
 | `loading` | `boolean` | `false` | 로딩 상태 — 본문 전체를 스피너로 대체. 첫 fetch에 사용. |
 | `height` | `string \| number` |  | 테이블 높이 (가상화 시 필수) |
 | `emptyMessage` | `string` | `"No data"` | 빈 상태 메시지 |
@@ -314,7 +314,7 @@ MergedTable — 이어진 행의 같은 값을 세로로 합쳐 보이는 표.
 | `height` | `string \| number` |  | 표 영역의 높이. |
 | `stickyHeader` | `boolean` |  | 스크롤해도 헤더를 위에 고정한다. |
 | `variant` | `"default" \| "bordered" \| "striped"` | `"default"` | 표 모양. |
-| `size` | `"small" \| "medium" \| "large"` | `"medium"` | 셀의 글자와 여백. `small`은 `medium`에서 여백만 줄이고, `large`는 글자(14px)와 여백을 키운다. |
+| `size` | `"small" \| "medium" \| "large"` | `"medium"` | 셀의 글자와 여백. `small`은 `medium`에서 머리글의 글자(12px)와 여백을 줄이고, `large`는 글자(14px)와 여백을 키운다. |
 | `data-testid` | `string` |  | 테스트용 id. |
 | `ref` | `ForwardedRef<HTMLDivElement>` |  |  |
 
@@ -335,7 +335,7 @@ MergedTable — 이어진 행의 같은 값을 세로로 합쳐 보이는 표.
 | `expandable` | `AccordionExpandable<T>` |  | 행 펼침 설정. 미지정 시 PaginatedTable과 동일하게 동작 (토글 컬럼/펼침 행 없음). |
 | `sort` | `ColumnSort \| null` |  | 현재 정렬을 외부에서 관리한다. null은 정렬 해제이며 undefined면 initialSort를 사용한다. onSortChange가 없으면 헤더 클릭으로 정렬이 바뀌지 않는다. |
 | `variant` | `"default" \| "bordered" \| "striped"` | `'default'` | 테이블 스타일 변형 |
-| `size` | `"small" \| "medium" \| "large"` | `'medium'` | 셀의 글자와 여백. `small`은 `medium`에서 여백만 줄이고, `large`는 글자(14px)와 여백을 키운다. |
+| `size` | `"small" \| "medium" \| "large"` | `'medium'` | 셀의 글자와 여백. `small`은 `medium`에서 머리글의 글자(12px)와 여백을 줄이고, `large`는 글자(14px)와 여백을 키운다. |
 | `loading` | `boolean` | `false` | 로딩 상태 — 본문 전체를 스피너로 대체. 첫 fetch에 사용. |
 | `height` | `string \| number` |  | 테이블 높이 (가상화 시 필수) |
 | `emptyMessage` | `string` | `"No data"` | 빈 상태 메시지 |

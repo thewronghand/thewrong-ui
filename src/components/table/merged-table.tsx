@@ -74,7 +74,7 @@ export interface MergedTableProps<T> extends Omit<ComponentPropsWithoutRef<"div"
   stickyHeader?: boolean;
   /** 표 모양. @default "default" */
   variant?: TableVariant;
-  /** 셀의 글자와 여백. `small`은 `medium`에서 여백만 줄이고, `large`는 글자(14px)와 여백을 키운다. @default "medium" */
+  /** 셀의 글자와 여백. `small`은 `medium`에서 머리글의 글자(12px)와 여백을 줄이고, `large`는 글자(14px)와 여백을 키운다. @default "medium" */
   size?: TableSize;
   /** 테스트용 id. */
   "data-testid"?: string;
