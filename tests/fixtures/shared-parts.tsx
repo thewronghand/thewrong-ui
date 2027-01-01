@@ -86,10 +86,12 @@ function SearchCase({ name, component: Component, initial }: { name: string; com
 }
 
 /** 이름이 같은 구역에 놓인 MultiSelect. 폭이 내용을 따르는 자리, 나눠 갖는 자리, 정해진 자리를 견준다. */
-const SHORT = ["가", "나나", "iii", "한 줄", "Wide"].map((label) => ({ value: label, label }));
+const SHORT = ["가", "나나", "iii", "한 줄", "Wide", "אב ab"].map((label) => ({ value: label, label }));
 const LONG = ["아주 긴 이름을 가진 첫째", "아주 긴 이름을 가진 둘째"].map((label) => ({ value: label, label }));
+const MIXED = [{ value: "a", label: "שלום abc עולם 이어지는 이름" }];
 function CollapseCase() {
   const [width, setWidth] = useState(120);
+  const neighbor = <div data-neighbor="" style={{ flex: 1, minWidth: 0 }}>옆 칸의 글이 조금 길게 이어진다</div>;
   const long = { options: LONG, value: LONG.map(({ value }) => value), onValueChange: () => {} };
   return (
     <section aria-label="고른 글 줄이기" style={{ width: 800 }}>
@@ -99,6 +101,14 @@ function CollapseCase() {
         <div data-half="" style={{ flex: 1 }}><MultiSelect aria-label="나눠 가진 줄" {...long} /></div>
         <div data-half="" style={{ flex: 1 }}><MultiSelect aria-label="나눠 가진 짧은 줄" options={SHORT} value={["가"]} onValueChange={() => {}} /></div>
       </div>
+      <div style={{ display: "grid", gridTemplateColumns: "auto 1fr", width: 360 }}><MultiSelect aria-label="그리드" {...long} />{neighbor}</div>
+      <div style={{ display: "flex", width: 360 }}><div><MultiSelect aria-label="줄" {...long} /></div>{neighbor}</div>
+      <table style={{ width: 360 }}><tbody><tr><td><MultiSelect aria-label="표" {...long} /></td><td style={{ width: "100%" }}>{neighbor}</td></tr></tbody></table>
+      <div style={{ display: "flex", width: 200 }}>
+        <div data-short-half="" style={{ flex: 1 }}><MultiSelect aria-label="좁게 나눠 가진 짧은 줄" options={SHORT} value={["가"]} onValueChange={() => {}} /></div>
+        <div data-short-half="" style={{ flex: 1 }} />
+      </div>
+      <div style={{ width: 600 }}><MultiSelect aria-label="방향이 섞인 줄" options={MIXED} value={["a"]} onValueChange={() => {}} /></div>
       <div style={{ display: "flex", width: 100 }}>
         <div><MultiSelect aria-label="빠듯한 줄" {...long} /></div>
         <div style={{ width: 400 }} />

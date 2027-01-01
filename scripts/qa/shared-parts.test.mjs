@@ -135,8 +135,8 @@ describe("MultiSelect의 고른 글", () => {
   // 숨은 글은 innerText에 들지 않는다.
   const shown = (section, name) => box(section, name).evaluate((trigger) => trigger.innerText.trim());
 
-  it("자리가 있으면 고른 이름을 모두 보이고 두 글을 오가지 않는다", () => withSection("고른 글 줄이기", async (section) => {
-    const names = [...["가", "나나", "iii", "한 줄", "Wide"].map((name) => [`짧은 ${name}`, name]), ["넉넉한 줄", LONG]];
+  it("들어가는 이름은 모두 보이고 두 글을 오가지 않는다", () => withSection("고른 글 줄이기", async (section) => {
+    const names = [...["가", "나나", "iii", "한 줄", "Wide", "אב ab"].map((name) => [`짧은 ${name}`, name]), ["방향이 섞인 줄", "שלום abc עולם 이어지는 이름"]];
     const flips = await section.evaluate(async (root) => {
       let count = 0;
       const observer = new MutationObserver((records) => { count += records.length; });
@@ -153,6 +153,16 @@ describe("MultiSelect의 고른 글", () => {
     await expect.poll(() => shown(section, "나눠 가진 줄")).toBe("2개 선택");
     const halves = await section.locator("[data-half]").evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().width)));
     expect(halves).toEqual([150, 150]);
+    const shortHalves = await section.locator("[data-short-half]").evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().width)));
+    expect(shortHalves).toEqual([100, 100]);
+    // 줄인 글을 보이는 필드는 그 글만큼만 차지한다.
+    const width = (name) => box(section, name).evaluate((trigger) => trigger.getBoundingClientRect().width);
+    const natural = await width("넉넉한 줄");
+    expect(natural).toBeLessThan(160);
+    for (const name of ["그리드", "줄", "표"]) {
+      expect([name, await shown(section, name)]).toEqual([name, "2개 선택"]);
+      expect(Math.abs(await width(name) - natural)).toBeLessThan(1);
+    }
     // 더 줄 자리가 없어도 줄인 글은 잘리지 않는다.
     expect(await shown(section, "빠듯한 줄")).toBe("2개 선택");
     expect(await box(section, "빠듯한 줄").locator("span span").first().evaluate((text) => text.scrollWidth <= text.clientWidth)).toBe(true);
