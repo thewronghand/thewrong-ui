@@ -230,6 +230,7 @@ export const SLOTS = {
   input: { of: "input", values: { variant: FIELD_VARIANTS, size: SIZES }, states: ["invalid", "disabled", "floating"] },
   "input-label": { of: "input" },
   "input-help": { of: "input" },
+  "input-step-button": { of: "input", values: { direction: ["up", "down"] } },
 
   kbd: { of: "kbd", values: { size: ["mini", "small"] } },
   "kbd-key": { of: "kbd" },

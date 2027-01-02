@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import { DecimalInput } from "./DecimalInput";
 import { Input } from "./Input";
+import StepButtonsExample from "./examples/step-buttons";
 import { inputFormats } from "./format";
 
 const meta = {
@@ -116,6 +117,25 @@ export const ArrowKeyStep: Story = {
     );
   },
 };
+/** 버튼을 누르거나 누르고 있어 본다. 끝에 닿은 쪽, 읽기 전용, 비활성에서는 꺼진다. */
+export const StepButtons: Story = {
+  name: "위아래 버튼",
+  render: () => (
+    <div className="grid w-60 gap-4">
+      {(["mini", "small", "medium", "large"] as const).map((size) => (
+        <DecimalInput key={size} showStepButtons size={size} aria-label={size} defaultValue="12.5" step={0.5} suffix="%" />
+      ))}
+      <DecimalInput showStepButtons label="음량" labelMode="floating" defaultValue="-6" allowNegative min={-30} max={6} />
+      <DecimalInput showStepButtons aria-label="가장 작은 값" defaultValue="0" min={0} />
+      <DecimalInput showStepButtons aria-label="가장 큰 값" defaultValue="100" max={100} />
+      <DecimalInput showStepButtons aria-label="오류" defaultValue="5" hasError />
+      <DecimalInput showStepButtons aria-label="읽기 전용" defaultValue="5" readOnly />
+      <DecimalInput showStepButtons aria-label="비활성" defaultValue="5" disabled />
+    </div>
+  ),
+};
+// 소개 사이트와 함께 쓰는 예제다. 내용은 examples/에서 고친다.
+export const 위아래_버튼_예제: Story = { render: () => <StepButtonsExample /> };
 export const Formats: Story = {
   render: () => {
     const [phoneResult, setPhoneResult] = useState("");

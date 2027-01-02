@@ -1,4 +1,4 @@
-import { forwardRef } from "react";
+import { forwardRef, type ReactNode } from "react";
 
 import {
   getFieldContainerClasses,
@@ -14,20 +14,13 @@ import type { InputProps } from "./types";
 import { useInputField } from "./use-input-field";
 import { useInputFormat } from "./use-input-format";
 
-/**
- * Input 컴포넌트
- *
- * `label`과 `help`는 입력칸의 이름과 설명으로 자동 연결되고, `hasError`는 `aria-invalid`로 전달된다.
- *
- * @example
- * ```tsx
- * <Input label="이름" value={name} onValueChange={setName} placeholder="이름을 입력하세요" />
- * <Input hasError help="에러 메시지" />
- * <Input disabled />
- * <Input label="이름" labelMode="floating" />
- * ```
- */
-export const Input = forwardRef<HTMLInputElement, InputProps>(
+interface InputFieldProps extends InputProps {
+  /** 상자 안 오른쪽 끝에 붙는 조작부. `DecimalInput`의 위아래 버튼처럼 라이브러리 안에서만 쓴다. */
+  controls?: ReactNode;
+}
+
+/** `Input`과 `DecimalInput`이 함께 쓰는 필드. */
+export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
   (
     {
       variant = "box",
@@ -44,6 +37,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       trailingIcon,
       clearable = false,
       badge,
+      controls,
       placeholder,
       format,
       containerProps,
@@ -143,13 +137,16 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           className={className}
           control={control}
           trailing={
-            <TrailingSlots
-              field={field}
-              suffix={suffix}
-              trailingIcon={trailingIcon}
-              onClear={canClear ? handleClear : undefined}
-              badge={badge}
-            />
+            <>
+              <TrailingSlots
+                field={field}
+                suffix={suffix}
+                trailingIcon={trailingIcon}
+                onClear={canClear ? handleClear : undefined}
+                badge={badge}
+              />
+              {controls}
+            </>
           }
         />
         {help && <div {...slot("input-help")} id={field.helpId} className={getFieldHelpClasses(hasError)}>{help}</div>}
@@ -157,5 +154,22 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     );
   },
 );
+
+InputField.displayName = "InputField";
+
+/**
+ * Input 컴포넌트
+ *
+ * `label`과 `help`는 입력칸의 이름과 설명으로 자동 연결되고, `hasError`는 `aria-invalid`로 전달된다.
+ *
+ * @example
+ * ```tsx
+ * <Input label="이름" value={name} onValueChange={setName} placeholder="이름을 입력하세요" />
+ * <Input hasError help="에러 메시지" />
+ * <Input disabled />
+ * <Input label="이름" labelMode="floating" />
+ * ```
+ */
+export const Input = forwardRef<HTMLInputElement, InputProps>((props, ref) => <InputField {...props} ref={ref} />);
 
 Input.displayName = "Input";
