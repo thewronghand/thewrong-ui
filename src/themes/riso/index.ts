@@ -89,6 +89,8 @@ export const riso = defineTheme({
   components: {
     button: { base: { fontWeight: "650" } },
     "card-title": { base: { color: "var(--color-primary-fg)", fontWeight: "800", letterSpacing: "-0.025em" } },
+    // 라이트의 읽기 전용 바탕에서는 기본 색이 묻힌다.
+    "input-step-button": { base: { ":disabled": { color: "var(--color-border-subtle)" } } },
   },
   // 색을 섞지 못하는 브라우저와 고대비에는 위의 색과 각진 모양만 쓴다.
   css: `${PROPERTIES}

@@ -106,7 +106,7 @@ decimalPlaces보다 긴 제어 값은 이때 그 자릿수로 잘린다.
 | `min` | `number` |  | 허용할 최솟값. |
 | `max` | `number` |  | 허용할 최댓값. |
 | `step` | `number` | `1` | ↑·↓ 키와 버튼으로 더하고 빼는 단위. Shift와 함께 누르면 10배. `decimalPlaces` 자릿수로 나타낼 수 있는 양수로 지정한다. 더 작은 단위는 버려져 값이 바뀌지 않는다. 기본 1. |
-| `showStepButtons` | `boolean` | `false` | 칸 안 오른쪽에 값을 한 칸(`step`)씩 바꾸는 위아래 버튼을 둔다. 누르고 있으면 이어서 바뀐다. 더 바꿀 수 없는 쪽과 `disabled`, `readOnly`에서는 꺼진다. 기본 false. |
+| `showStepButtons` | `boolean` | `false` | 칸 안 오른쪽에 값을 한 칸(`step`)씩 바꾸는 위아래 버튼을 둔다. 누르고 있으면 이어서 바뀐다. 더 바꿀 수 없는 쪽과 `disabled`, `readOnly`에서는 꺼진다. 스크린리더가 어느 칸의 버튼인지 읽게 하려면 `aria-label`이나 `label`로 칸의 이름을 준다. 기본 false. |
 | `label` | `string` |  | 텍스트 필드의 상단의 라벨 |
 | `variant` | `"big" \| "line" \| "box" \| "hero"` | `"box"` | 텍스트 필드의 모양 |
 | `size` | `number \| "small" \| "mini" \| "medium" \| "large"` | `'medium'` | 사이즈 — box variant에서만 동작. 숫자를 주면 네이티브 `size`(글자 수 폭) 속성으로 전달하고 모양은 medium이다. |

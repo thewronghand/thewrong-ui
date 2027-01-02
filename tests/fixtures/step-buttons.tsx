@@ -55,6 +55,9 @@ function Page() {
       <div data-case="좁은 칸" style={{ display: "flex" }}>
         <DecimalInput {...range} showStepButtons size="small" aria-label="좁은 칸" defaultValue="-10.5" containerProps={{ style: { width: 80 } }} />
       </div>
+      {SIZES.map((size) => <div key={size} data-beside={`단위 ${size}`}><DecimalInput showStepButtons size={size} suffix="dB" aria-label={`단위 ${size}`} defaultValue="1" /></div>)}
+      <div data-beside="아이콘"><DecimalInput showStepButtons trailingIcon={<svg width="16" height="16" />} aria-label="아이콘" defaultValue="1" /></div>
+      <div data-beside="배지"><DecimalInput showStepButtons badge="필수" aria-label="배지" defaultValue="1" /></div>
       {VARIANTS.flatMap((variant) => SIZES.map((size) => (
         <div key={variant + size} data-pair={`${variant} ${size}`} style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
           {[false, true].map((isOn) => <DecimalInput key={String(isOn)} variant={variant} size={size} showStepButtons={isOn} aria-label={`${variant} ${size}`} defaultValue="1" />)}

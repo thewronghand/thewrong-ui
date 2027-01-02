@@ -91,10 +91,14 @@ it("NumberInput도 범위 끝까지 누른 뒤 포인터 없이 온 첫 click을
   await expect.poll(() => field(page, "수량").inputValue()).toBe("5");
 }), 30000);
 
-it("모든 테마에서 80px 칸의 -10.5가 잘리지 않고, 칸이 높아지지 않고, 라이트와 다크에서 꺼진 쪽이 켜진 쪽과 갈린다", withPage(async (page) => {
+it("모든 테마에서 80px 칸의 -10.5가 잘리지 않고, 칸이 높아지지 않고, 앞의 단위와 떨어지고, 라이트와 다크에서 꺼진 버튼이 갈리고 보인다", withPage(async (page) => {
+  // 색이 서서히 바뀌는 도중의 값을 재지 않게 한다.
+  await page.addStyleTag({ content: "* { transition: none !important; }" });
   const problems = [];
+  /** 기본 테마에서 읽기 전용·비활성 칸의 바탕과 꺼진 버튼의 대비. 다른 테마는 이것을 기준으로 본다. */
+  const defaults = {};
   for (const theme of THEMES) {
-    problems.push(...await page.evaluate(async (name) => {
+    const { found, locked } = await page.evaluate(async (name) => {
       const root = document.documentElement;
       root.dataset.theme = name;
       const input = document.querySelector('[data-case="좁은 칸"] input');
@@ -105,6 +109,11 @@ it("모든 테마에서 80px 칸의 -10.5가 잘리지 않고, 칸이 높아지�
         const [off, on] = [...pair.querySelectorAll('[data-ui="input"]')].map((node) => node.offsetHeight);
         if (off !== on) found.push(`${name} ${pair.dataset.pair} 높이 ${off} → ${on}`);
       }
+      for (const beside of document.querySelectorAll("[data-beside]")) {
+        const buttons = beside.querySelector('[data-ui="input-step-button"]').parentElement;
+        const gap = buttons.getBoundingClientRect().left - buttons.previousElementSibling.getBoundingClientRect().right;
+        if (gap < 4) found.push(`${name} ${beside.dataset.beside} 간격 ${gap}`);
+      }
       const context = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
       /** 바탕 위에 칠한 색의 밝기. */
       const luminance = (...colors) => {
@@ -112,17 +121,27 @@ it("모든 테마에서 80px 칸의 -10.5가 잘리지 않고, 칸이 높아지�
         const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((value) => (value <= 10 ? value / 3294 : ((value / 255 + 0.055) / 1.055) ** 2.4));
         return 0.2126 * r + 0.7152 * g + 0.0722 * b;
       };
+      const contrast = (one, other) => (Math.max(one, other) + 0.05) / (Math.min(one, other) + 0.05);
+      const surfaceOf = (button) => getComputedStyle(button.closest('[data-ui="input"]')).backgroundColor;
+      const locked = {};
       for (const mode of ["light", "dark"]) {
         root.classList.toggle("dark", mode === "dark");
-        const [up, down] = document.querySelectorAll('[data-case="끝"] button');
-        const surface = getComputedStyle(up.closest('[data-ui="input"]')).backgroundColor;
-        const [off, rest] = [up, down].map((node) => luminance("white", surface, getComputedStyle(node).color));
-        const contrast = (Math.max(off, rest) + 0.05) / (Math.min(off, rest) + 0.05);
-        if (contrast < 1.4) found.push(`${name} ${mode} 꺼진 쪽이 안 갈림 ${contrast.toFixed(2)}`);
+        const [off, rest] = [...document.querySelectorAll('[data-case="끝"] button')].map((button) => luminance("white", surfaceOf(button), getComputedStyle(button).color));
+        if (contrast(off, rest) < 1.4) found.push(`${name} ${mode} 꺼진 쪽이 안 갈림 ${contrast(off, rest).toFixed(2)}`);
+        for (const label of ["세기", "굵기"]) {
+          const button = document.querySelector(`button[aria-label="${label} 늘리기"]`);
+          const page = getComputedStyle(root).getPropertyValue("--color-bg-page");
+          locked[`${mode} ${label}`] = contrast(luminance("white", page, surfaceOf(button)), luminance("white", page, surfaceOf(button), getComputedStyle(button).color));
+        }
       }
       root.classList.remove("dark");
-      return found;
-    }, theme));
+      return { found, locked };
+    }, theme);
+    problems.push(...found);
+    for (const [place, value] of Object.entries(locked)) {
+      defaults[place] ??= value;
+      if (value < defaults[place] * 0.95) problems.push(`${theme} ${place} 바탕에 묻힘 ${value.toFixed(2)} (기본 ${defaults[place].toFixed(2)})`);
+    }
   }
   expect(problems).toEqual([]);
 }), 60000);

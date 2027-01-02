@@ -30,7 +30,8 @@ export interface DecimalInputProps extends Omit<
    * 양수로 지정한다. 더 작은 단위는 버려져 값이 바뀌지 않는다. 기본 1. */
   step?: number;
   /** 칸 안 오른쪽에 값을 한 칸(`step`)씩 바꾸는 위아래 버튼을 둔다. 누르고 있으면 이어서 바뀐다.
-   * 더 바꿀 수 없는 쪽과 `disabled`, `readOnly`에서는 꺼진다. 기본 false. */
+   * 더 바꿀 수 없는 쪽과 `disabled`, `readOnly`에서는 꺼진다.
+   * 스크린리더가 어느 칸의 버튼인지 읽게 하려면 `aria-label`이나 `label`로 칸의 이름을 준다. 기본 false. */
   showStepButtons?: boolean;
 }
 
