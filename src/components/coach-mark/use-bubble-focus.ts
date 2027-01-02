@@ -3,6 +3,9 @@ import { useEffect, useRef, useState, type FocusEvent as ReactFocusEvent, type K
 import { getTabbableElements } from "@/hooks/focus-trap/tabbable";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 
+/** 떠 있는 목록이나 패널을 연 요소. 제자리에서 펼치는 버튼은 ESC로 닫히지 않으므로 세지 않는다. */
+const OPEN_PANEL_TRIGGER = '[aria-expanded="true"]:is([role="combobox"], [aria-haspopup])';
+
 /**
  * 포커스가 말풍선 안에 있을 때의 ESC로 말풍선만 닫는다. 말풍선에 붙일 `onKeyDown`을 돌려준다.
  *
@@ -16,7 +19,7 @@ function useEscape(bubble: HTMLElement | null, onEscape: (() => void) | undefine
     if (!bubble || !isTaking) return;
     // 안의 것이 먼저 닫히면 열려 있었는지 알 수 없어, 키가 내려가는 길에 본다.
     const look = ({ target }: KeyboardEvent) => {
-      isForInner.current = target instanceof Element && target.matches('[aria-expanded="true"]');
+      isForInner.current = target instanceof Element && target.matches(OPEN_PANEL_TRIGGER);
     };
     const keepFromDialog = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !event.isComposing && bubble.contains(event.target as Node)) event.stopPropagation();

@@ -153,6 +153,7 @@ function Small() {
     <div style={{ padding: 120 }}>
       <CoachMark open={step > 0} onOpenChange={isForced ? undefined : record} target={late} title="고르기" actions={<Button size="small" onClick={() => setStep(2)}>끝</Button>}>
         {query.has("bare") ? "글" : <Select aria-label="안쪽 언어" value="ko" onValueChange={nothing} options={LANGUAGES} />}
+        <button type="button" aria-expanded>펼친 버튼</button>
       </CoachMark>
       <button ref={late} type="button">대상</button>
       {output}

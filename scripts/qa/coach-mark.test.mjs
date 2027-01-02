@@ -330,8 +330,9 @@ describe("단계를 넘길 때", () => {
     }
     await page.getByRole("dialog", { name: "2단계" }).waitFor();
     await expectOnTarget(page, "2");
-    if (kind === "popover") await page.keyboard.press("Tab");
-    await inBubble(page, "다음").press("Enter");
+    // 말풍선이 다른 층에 새로 그려지면 포커스는 말풍선 자체가 받는다.
+    if (kind === "popover") await inBubble(page, "다음").focus();
+    await page.keyboard.press("Enter");
     await expectOnTarget(page, "3");
     await expect.poll(() => isFocusInside(page)).toBe(true);
   }, { reducedMotion: "no-preference" })(), 30000);
@@ -531,9 +532,15 @@ describe("대상이 여는 것", () => {
     await expect.poll(() => calls(page)).toBe("false");
   }), 30000);
 
+  it("제자리에서 펼친 버튼에 포커스가 있어도 ESC로 닫힌다", withPage("scene=small", async (page) => {
+    await waitForBubble(page);
+    await inBubble(page, "펼친 버튼").press("Escape");
+    await expect.poll(() => calls(page)).toBe("false");
+  }), 30000);
+
   it("onOpenChange가 없으면 X를 그리지 않는다", withPage("scene=small&forced&bare", async (page) => {
     await waitForBubble(page);
-    expect(await bubble(page).getByRole("button").allTextContents()).toEqual(["끝"]);
+    expect(await bubble(page).getByRole("button").allTextContents()).toEqual(["펼친 버튼", "끝"]);
   }), 30000);
 });
 

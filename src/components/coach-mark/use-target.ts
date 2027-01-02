@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { useEffect, useReducer, useRef, useSyncExternalStore, type RefObject } from "react";
 
 import { FLOATING_PORTAL, MODAL_DIALOG } from "@/hooks/focus-trap/floating-layers";
 
@@ -11,9 +11,9 @@ const isRef = (target: CoachTarget) => target !== null && "current" in target;
  * 그리는 도중에 읽으면 안 된다. 상태가 바뀌지 않은 그리기를 React가 버릴 때 effect의 의존성만 새 요소로 남아, 그 effect가 다시 돌지 않는다.
  */
 export function useTarget(target: CoachTarget): HTMLElement | null {
-  const [found, setFound] = useState<HTMLElement | null>(null);
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- ref가 가리키는 요소가 바뀐 것은 다시 그려질 때마다 보아야 안다.
-  useEffect(() => setFound(isRef(target) ? target.current : null));
+  const [found, find] = useReducer((_: HTMLElement | null, next: HTMLElement | null) => next, null);
+  // ref가 가리키는 요소가 바뀐 것은 다시 그려질 때마다 보아야 안다.
+  useEffect(() => find(isRef(target) ? target.current : null));
   return isRef(target) ? found : target;
 }
 
