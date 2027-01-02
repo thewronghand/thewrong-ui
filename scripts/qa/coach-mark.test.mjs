@@ -231,19 +231,28 @@ describe("페이지", () => {
 
   it("대상이 transform으로 움직이는 동안에도 테두리가 따라간다", withPage("scene=page", async (page) => {
     await waitForBubble(page);
-    const farthest = await page.evaluate(async () => {
+    // 시각에 맡기면 WebKit에서는 한 장면 안에서도 읽을 때마다 자리가 달라진다. 멈춰 두고 장면마다 맨 먼저 10px씩 옮긴다.
+    const farthest = await page.evaluate(() => new Promise((resolve) => {
       const [target, ring] = ['[data-target="page"]', '[data-ui="coach-mark-ring"]'].map((selector) => document.querySelector(selector));
-      const moving = document.querySelector("[data-scroller]").animate([{ transform: "none" }, { transform: "translateX(600px)" }], { duration: 1000 });
-      let most = 0;
+      const moving = document.querySelector("[data-scroller]").animate([{ transform: "none" }, { transform: "translateX(600px)" }], { duration: 60 });
+      moving.pause();
+      const request = window.requestAnimationFrame;
+      let [last, step, most] = [0, 0, 0];
+      window.requestAnimationFrame = (run) => request((now) => {
+        if (now !== last) {
+          [last, step] = [now, step + 1];
+          moving.currentTime = Math.min(step, 59);
+        }
+        run(now);
+      });
       const look = () => {
-        if (moving.playState !== "running") return;
-        most = Math.max(most, Math.abs(target.getBoundingClientRect().left - ring.getBoundingClientRect().left));
-        requestAnimationFrame(look);
+        // 말풍선이 먼저 부탁해 둔 첫 장면은 옮기기 전이라 빼고 잰다.
+        if (step > 2) most = Math.max(most, Math.abs(target.getBoundingClientRect().left - ring.getBoundingClientRect().left));
+        if (step < 59) window.requestAnimationFrame(look);
+        else resolve(most);
       };
-      look();
-      await moving.finished;
-      return most;
-    });
+      window.requestAnimationFrame(look);
+    }));
     expect(farthest - OUTSET).toBeLessThan(4);
   }), 30000);
 
@@ -532,6 +541,18 @@ describe("대상이 여는 것", () => {
     await expect.poll(() => calls(page)).toBe("false");
   }), 30000);
 
+  it("앱이 만들어 document에서 ESC를 듣는 목록도 먼저 닫힌다", withPage("scene=small", async (page) => {
+    await waitForBubble(page);
+    const list = inBubble(page, "직접 만든 목록");
+    await list.click();
+    await expect.poll(() => list.getAttribute("aria-expanded")).toBe("true");
+    await list.press("Escape");
+    await expect.poll(() => list.getAttribute("aria-expanded")).toBe("false");
+    expect(await calls(page)).toBe("");
+    await list.press("Escape");
+    await expect.poll(() => calls(page)).toBe("false");
+  }), 30000);
+
   it("제자리에서 펼친 버튼에 포커스가 있어도 ESC로 닫힌다", withPage("scene=small", async (page) => {
     await waitForBubble(page);
     await inBubble(page, "펼친 버튼").press("Escape");
@@ -540,7 +561,7 @@ describe("대상이 여는 것", () => {
 
   it("onOpenChange가 없으면 X를 그리지 않는다", withPage("scene=small&forced&bare", async (page) => {
     await waitForBubble(page);
-    expect(await bubble(page).getByRole("button").allTextContents()).toEqual(["펼친 버튼", "끝"]);
+    expect(await bubble(page).getByRole("button").allTextContents()).toEqual(["끝"]);
   }), 30000);
 });
 

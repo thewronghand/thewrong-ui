@@ -10,7 +10,7 @@ const OPEN_PANEL_TRIGGER = '[aria-expanded="true"]:is([role="combobox"], [aria-h
  * 포커스가 말풍선 안에 있을 때의 ESC로 말풍선만 닫는다. 말풍선에 붙일 `onKeyDown`을 돌려준다.
  *
  * - 대상이 든 `Popover`는 `document`에서, 대화상자는 `window`에서 ESC를 듣는다. 둘 다 닫히지 않게 그 앞에서 멈춘다.
- * - 안의 `Select`처럼 먼저 닫을 것이 열려 있으면 그쪽에 맡긴다. 그쪽도 `document`에서 들으므로 거기까지는 보낸다.
+ * - 앱이 만든 목록처럼 `document`에서 ESC를 듣는 것이 안에서 열려 있으면 그쪽에 맡긴다. 이 라이브러리의 것은 스스로 먼저 멈춘다.
  */
 function useEscape(bubble: HTMLElement | null, onEscape: (() => void) | undefined) {
   const isForInner = useRef(false);

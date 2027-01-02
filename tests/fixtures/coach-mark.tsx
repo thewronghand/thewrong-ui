@@ -143,6 +143,17 @@ function Openers() {
   );
 }
 
+/** 앱이 직접 만든 목록. `document`에서 ESC를 듣는다. */
+function HomemadeList() {
+  const [isOpen, setIsOpen] = useState(false);
+  useEffect(() => {
+    const close = ({ key }: KeyboardEvent) => { if (key === "Escape") setIsOpen(false); };
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, []);
+  return <button type="button" aria-haspopup="listbox" aria-expanded={isOpen} onClick={() => setIsOpen(true)}>직접 만든 목록</button>;
+}
+
 /** ref 객체, 안에 든 Select, `onOpenChange`가 없는 것. */
 function Small() {
   const late = useRef<HTMLButtonElement>(null);
@@ -153,7 +164,7 @@ function Small() {
     <div style={{ padding: 120 }}>
       <CoachMark open={step > 0} onOpenChange={isForced ? undefined : record} target={late} title="고르기" actions={<Button size="small" onClick={() => setStep(2)}>끝</Button>}>
         {query.has("bare") ? "글" : <Select aria-label="안쪽 언어" value="ko" onValueChange={nothing} options={LANGUAGES} />}
-        <button type="button" aria-expanded>펼친 버튼</button>
+        {!query.has("bare") && <><button type="button" aria-expanded>펼친 버튼</button><HomemadeList /></>}
       </CoachMark>
       <button ref={late} type="button">대상</button>
       {output}
