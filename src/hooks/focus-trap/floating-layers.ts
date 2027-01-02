@@ -2,7 +2,7 @@ import { getTabbableElements } from "./tabbable";
 import type { TrapRange } from "./trap-range";
 
 export const MODAL_DIALOG = '[role="dialog"][aria-modal="true"]';
-const FLOATING_PORTAL = "[data-floating-ui-portal]";
+export const FLOATING_PORTAL = "[data-floating-ui-portal]";
 const MARKED_LAYER = "[data-focus-trap-layer]";
 const FOCUS_GUARD = "[data-floating-ui-focus-guard]";
 const ACTION_TOAST = "[data-ui-action-toast]";

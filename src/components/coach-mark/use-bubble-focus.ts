@@ -1,59 +1,80 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 
 import { getTabbableElements } from "@/hooks/focus-trap/tabbable";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 
 /**
- * 포커스가 말풍선 안에 있을 때의 ESC로 말풍선만 닫는다. 대화상자는 `window`에서 ESC를 들으므로 `document`에서 멈춘다.
- * 안의 `Select`처럼 먼저 닫을 것이 열려 있으면 그쪽에 맡긴다.
+ * 포커스가 말풍선 안에 있을 때의 ESC로 말풍선만 닫는다. 말풍선에 붙일 `onKeyDown`을 돌려준다.
+ *
+ * - 대상이 든 `Popover`는 `document`에서, 대화상자는 `window`에서 ESC를 듣는다. 둘 다 닫히지 않게 그 앞에서 멈춘다.
+ * - 안의 `Select`처럼 먼저 닫을 것이 열려 있으면 그쪽에 맡긴다. 그쪽도 `document`에서 들으므로 거기까지는 보낸다.
  */
 function useEscape(bubble: HTMLElement | null, onEscape: (() => void) | undefined) {
-  const latest = useRef(onEscape);
+  const isForInner = useRef(false);
+  const isTaking = onEscape !== undefined;
   useEffect(() => {
-    latest.current = onEscape;
-  });
-  useEffect(() => {
-    if (!bubble) return;
-    let isForInner = false;
+    if (!bubble || !isTaking) return;
     // 안의 것이 먼저 닫히면 열려 있었는지 알 수 없어, 키가 내려가는 길에 본다.
     const look = ({ target }: KeyboardEvent) => {
-      isForInner = target instanceof Element && target.matches('[aria-expanded="true"]');
+      isForInner.current = target instanceof Element && target.matches('[aria-expanded="true"]');
     };
-    const close = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing || !latest.current) return;
-      if (!bubble.contains(event.target as Node)) return;
-      event.stopPropagation();
-      if (!isForInner) latest.current();
+    const keepFromDialog = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.isComposing && bubble.contains(event.target as Node)) event.stopPropagation();
     };
     document.addEventListener("keydown", look, true);
-    document.addEventListener("keydown", close);
+    document.addEventListener("keydown", keepFromDialog);
     return () => {
       document.removeEventListener("keydown", look, true);
-      document.removeEventListener("keydown", close);
+      document.removeEventListener("keydown", keepFromDialog);
+    };
+  }, [bubble, isTaking]);
+
+  return (event: ReactKeyboardEvent) => {
+    // 안에서 연 것은 포털에 있어도 React로는 여기까지 올라온다.
+    if (event.key !== "Escape" || event.nativeEvent.isComposing || !onEscape || isForInner.current) return;
+    if (!bubble?.contains(event.target as Node)) return;
+    event.stopPropagation();
+    onEscape();
+  };
+}
+
+/** 단계가 바뀌며 포커스하던 버튼이 사라지거나 말풍선이 다른 층에 새로 만들어지면 말풍선 자체로 옮긴다. */
+function useKeepFocus(bubble: HTMLElement | null) {
+  // 말풍선 안에서 마지막으로 포커스한 요소. 밖으로 옮겨 가거나 밖을 누르면 비운다.
+  const last = useRef<Element | null>(null);
+  useEffect(() => {
+    if (!bubble) return;
+    const recover = () => {
+      if (!last.current || last.current.isConnected) return;
+      last.current = null;
+      if (document.activeElement === document.body) bubble.focus({ preventScroll: true });
+    };
+    const track = ({ target }: Event) => {
+      last.current = target instanceof Element && bubble.contains(target) ? target : null;
+    };
+    recover();
+    const observer = new MutationObserver(recover);
+    document.addEventListener("focusin", track);
+    document.addEventListener("pointerdown", track, true);
+    observer.observe(bubble, { childList: true, subtree: true });
+    return () => {
+      document.removeEventListener("focusin", track);
+      document.removeEventListener("pointerdown", track, true);
+      observer.disconnect();
     };
   }, [bubble]);
 }
 
-/** 단계가 바뀌며 포커스하던 버튼이 사라지면 말풍선 자체로 옮긴다. */
-function useKeepFocus(bubble: HTMLElement | null) {
-  useEffect(() => {
-    if (!bubble) return;
-    let last: Element | null = null;
-    const track = ({ target }: FocusEvent) => {
-      last = target instanceof Element && target !== bubble && bubble.contains(target) ? target : null;
-    };
-    const observer = new MutationObserver(() => {
-      if (!last || last.isConnected) return;
-      last = null;
-      if (document.activeElement === document.body) bubble.focus({ preventScroll: true });
-    });
-    document.addEventListener("focusin", track);
-    observer.observe(bubble, { childList: true, subtree: true });
-    return () => {
-      document.removeEventListener("focusin", track);
-      observer.disconnect();
-    };
-  }, [bubble]);
+/** 포커스가 말풍선 안에 있는지. 포커스하던 버튼이나 말풍선이 새로 그려지며 사라진 것은 나간 것으로 보지 않는다. */
+export function useFocusWithin() {
+  const [isWithin, setIsWithin] = useState(false);
+  const focusHandlers = {
+    // 안에서 연 목록의 포커스도 React로는 여기까지 올라온다.
+    onFocus: ({ currentTarget, target }: ReactFocusEvent) => setIsWithin(currentTarget.contains(target)),
+    // 창만 바뀌면 `activeElement`는 그대로다.
+    onBlur: ({ currentTarget, relatedTarget }: ReactFocusEvent) => setIsWithin(currentTarget.contains(relatedTarget) || currentTarget.contains(document.activeElement)),
+  };
+  return { isWithin, focusHandlers };
 }
 
 interface BubbleFocusOptions {
@@ -74,5 +95,5 @@ export function useBubbleFocus(bubble: HTMLElement | null, { target, isActive, o
   const fallbackFocus = () => (lastTarget.current ? (getTabbableElements(lastTarget.current, true)[0] ?? null) : null);
   useFocusTrap(bubble, { enabled: isActive, trapFocus: false, initialFocus: false, fallbackFocus });
   useKeepFocus(bubble);
-  useEscape(isActive ? bubble : null, onEscape);
+  return useEscape(isActive ? bubble : null, onEscape);
 }

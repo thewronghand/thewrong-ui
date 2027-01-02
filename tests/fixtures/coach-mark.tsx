@@ -1,16 +1,19 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createRoot } from "react-dom/client";
 
+import { showActionToast } from "@/components/action-toast";
 import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 import { CoachMark, type CoachMarkProps } from "@/components/coach-mark";
+import { Collapsible } from "@/components/collapsible";
 import { LocaleProvider, ko } from "@/components/locale-provider";
 import { Menu } from "@/components/menu";
-import { Modal, StandardModal } from "@/components/modal";
+import { Modal, ModalSubView, StandardModal } from "@/components/modal";
 import { Popover } from "@/components/popover";
 import { Progress } from "@/components/progress";
 import { Select } from "@/components/select";
 import { Textarea } from "@/components/textarea";
+import { ToastProvider } from "@/components/toast";
 import { buildThemeCss } from "@/theme";
 import * as themes from "@/themes";
 import "@/styles/index.css";
@@ -157,7 +160,108 @@ function Small() {
   );
 }
 
-const SCENES: Record<string, () => ReactNode> = { modal: () => <ModalTour />, page: () => <PageTour />, sized: () => <Sized />, openers: () => <Openers />, small: () => <Small /> };
+/** 안내를 켤 때 대상이 이미 있고, 켠 채 대상을 바꾼다. `object`는 ref 객체로 준다. */
+function Swap() {
+  const [a, setA] = useState<HTMLElement | null>(null);
+  const [b, setB] = useState<HTMLElement | null>(null);
+  const [first, second] = [useRef<HTMLButtonElement>(null), useRef<HTMLButtonElement>(null)];
+  const [isOn, setIsOn] = useState(false);
+  const [isSecond, setIsSecond] = useState(false);
+  const isObject = query.has("object");
+  const [one, other] = isObject ? [first, second] : [a, b];
+  return (
+    <div style={{ padding: 40, display: "flex", gap: 120 }}>
+      <Button onClick={() => setIsOn(true)}>켜기</Button>
+      <Button onClick={() => setIsSecond(true)}>바꾸기</Button>
+      <button ref={isObject ? first : setA} data-target="a" type="button">하나</button>
+      <button ref={isObject ? second : setB} data-target="b" type="button">둘</button>
+      {isOn && <CoachMark open target={isSecond ? other : one} title="바꾸기" />}
+    </div>
+  );
+}
+
+/** 대상을 그리는 자식만 다시 그려 ref 객체의 요소를 간다. */
+function Renewed({ target }: { target: RefObject<HTMLDivElement | null> }) {
+  const [version, setVersion] = useState(0);
+  return (
+    <>
+      <Button onClick={() => setVersion((now) => now + 1)}>새로 그리기</Button>
+      <div key={version} ref={target} data-target="renewed" style={{ width: 120 + version * 60, height: 32 }}>대상</div>
+    </>
+  );
+}
+function Renew() {
+  const target = useRef<HTMLDivElement>(null);
+  const [, setCount] = useState(0);
+  return (
+    <div style={{ padding: 40 }}>
+      <Renewed target={target} />
+      <Button onClick={() => setCount((now) => now + 1)} style={{ position: "fixed", right: 0, bottom: 0 }}>부모 그리기</Button>
+      <CoachMark open target={target} title="새로 그린 것" />
+    </div>
+  );
+}
+
+/** 단계마다 다른 자리. 2단계는 스크롤해야 보이거나(`scroll`) 팝오버 안에 있다. */
+function Walk() {
+  const [elements, setElements] = useState<Record<number, HTMLElement | null>>({});
+  const [step, setStep] = useState(1);
+  const [refs] = useState(() => [1, 2, 3].map((number) => (node: HTMLElement | null) => setElements((all) => ({ ...all, [number]: node }))));
+  const isScroll = query.has("scroll");
+  return (
+    <div style={{ padding: 40 }}>
+      <Button onClick={() => setStep(1)}>처음부터</Button>
+      <div ref={refs[0]} style={{ width: 120, marginTop: 20 }}>첫 대상</div>
+      {isScroll ? <div style={{ height: 3000 }} /> : <Popover open onOpenChange={nothing} trigger={<Button>설정</Button>} content={<div ref={refs[1]} data-target="2" style={{ padding: 8 }}>안쪽 대상</div>} />}
+      {isScroll && <div ref={refs[1]} data-target="2" style={{ width: 120 }}>먼 대상</div>}
+      <div ref={refs[2]} data-target="3" style={{ width: 120, marginTop: 200, marginBottom: 800 }}>셋째 대상</div>
+      <CoachMark open target={elements[step] ?? null} step={step} stepCount={3} title={`${step}단계`} actions={<Button size="small" onClick={() => setStep((now) => Math.min(3, now + 1))}>다음</Button>} />
+    </div>
+  );
+}
+
+/** 대상을 가리는 여러 가지. 토스트와 서브뷰는 덮고, 나머지는 대상이 안 보이게 된다. */
+function Covers() {
+  const [target, setTarget] = useState<HTMLElement | null>(null);
+  const [isSubOpen, setIsSubOpen] = useState(false);
+  const [isFolded, setIsFolded] = useState(false);
+  const [isInvisible, setIsInvisible] = useState(false);
+  const ask = () => showActionToast({ message: "지울까요?", tone: "warning", backdrop: true, actions: [{ label: "그만두기", onClick: nothing }] });
+  const coverers: Record<string, () => void> = { 토스트: ask, 서브뷰: () => setIsSubOpen(true), 접기: () => setIsFolded(true), 안보이기: () => setIsInvisible(true) };
+  const body = (
+    <div style={{ padding: 16, width: 400, height: 420 }}>
+      {Object.entries(coverers).map(([name, run]) => <Button key={name} size="small" onClick={run}>{name}</Button>)}
+      <Collapsible open={!isFolded}><button ref={setTarget} data-target="covered" type="button" style={{ margin: "80px 20px", visibility: isInvisible ? "hidden" : undefined }}>대상</button></Collapsible>
+      <Button size="small" onClick={() => { setIsFolded(false); setIsInvisible(false); }}>되돌리기</Button>
+      <CoachMark open target={target} title="가려질 것" placement="right" actions={<Button size="small">안쪽</Button>} />
+    </div>
+  );
+  const view = <ModalSubView open={isSubOpen} onOpenChange={setIsSubOpen} title="서브뷰" variant={query.has("drawer") ? "drawer" : "full"}>내용</ModalSubView>;
+  return <><Modal open onOpenChange={nothing} title="바탕" subView={view}>{body}</Modal><ToastProvider /></>;
+}
+
+/** 팝오버의 `content` 안에 그린 안내. */
+function InPopover() {
+  const [target, setTarget] = useState<HTMLElement | null>(null);
+  const [step, setStep] = useState(1);
+  return (
+    <div style={{ padding: 40 }}>
+      <Popover
+        trigger={<Button>설정</Button>}
+        content={(
+          <div style={{ width: 200 }}>
+            <button ref={setTarget} type="button">안쪽 대상</button>
+            <CoachMark open={step > 0} onOpenChange={() => setStep(0)} target={target} title={`${step}단계`} actions={<Button size="small" onClick={() => setStep(2)}>다음</Button>}>
+              <Select aria-label="안쪽 언어" value="ko" onValueChange={nothing} options={LANGUAGES} />
+            </CoachMark>
+          </div>
+        )}
+      />
+    </div>
+  );
+}
+
+const SCENES: Record<string, () => ReactNode> = { modal: () => <ModalTour />, page: () => <PageTour />, sized: () => <Sized />, openers: () => <Openers />, small: () => <Small />, swap: () => <Swap />, renew: () => <Renew />, walk: () => <Walk />, covers: () => <Covers />, inPopover: () => <InPopover /> };
 
 function Page() {
   useEffect(() => { document.documentElement.dataset.ready = ""; }, []);

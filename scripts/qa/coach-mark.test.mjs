@@ -300,6 +300,122 @@ describe("페이지", () => {
   }), 30000);
 });
 
+describe("단계를 넘길 때", () => {
+  it.each(["", "&object"])("켤 때 대상이 이미 있었어도 바꾼 대상으로 옮겨 간다 (%s)", (kind) => withPage(`scene=swap${kind}`, async (page) => {
+    await page.getByRole("button", { name: "켜기" }).click();
+    await waitForBubble(page);
+    await expectOnTarget(page, "a");
+    await page.getByRole("button", { name: "바꾸기" }).click();
+    await expectOnTarget(page, "b");
+    expect(await bubble(page).isVisible()).toBe(true);
+  })(), 30000);
+
+  it("ref 객체의 요소가 새로 그려지면 부모를 다시 그릴 때 새 요소로 옮겨 간다", withPage("scene=renew", async (page) => {
+    await waitForBubble(page);
+    await page.getByRole("button", { name: "새로 그리기" }).click();
+    await page.getByRole("button", { name: "부모 그리기" }).click();
+    await waitForBubble(page);
+    await expectOnTarget(page, "renewed");
+  }), 30000);
+
+  it.each(["scroll", "popover"])("Enter를 이어서 누르면 다음 단계로 간다 (%s)", (kind) => withPage(`scene=walk&${kind}`, async (page) => {
+    await waitForBubble(page);
+    await page.getByRole("button", { name: "처음부터" }).focus();
+    await inBubble(page, "다음").focus();
+    await page.keyboard.press("Enter");
+    // 새 대상이 스크롤해 오거나 말풍선이 다른 층에 새로 그려지는 동안에도 포커스는 밖으로 나가지 않는다.
+    for (let count = 0; count < 20; count += 1) {
+      expect(await isFocusInside(page)).toBe(true);
+      await page.waitForTimeout(25);
+    }
+    await page.getByRole("dialog", { name: "2단계" }).waitFor();
+    await expectOnTarget(page, "2");
+    if (kind === "popover") await page.keyboard.press("Tab");
+    await inBubble(page, "다음").press("Enter");
+    await expectOnTarget(page, "3");
+    await expect.poll(() => isFocusInside(page)).toBe(true);
+  }, { reducedMotion: "no-preference" })(), 30000);
+
+  it("오는 중이라 보이지 않는 동안 포커스가 안에 없으면 Tab으로도 들어가지 않는다", withPage("scene=walk&scroll", async (page) => {
+    await waitForBubble(page);
+    await page.getByRole("button", { name: "처음부터" }).focus();
+    const states = await inBubble(page, "다음").evaluate((node) => new Promise((resolve) => {
+      const seen = [];
+      const root = document.querySelector('[data-ui="coach-mark"]');
+      node.click();
+      const look = () => {
+        const { visibility, opacity } = getComputedStyle(root);
+        seen.push(`${visibility} ${opacity}`);
+        if (seen.length < 40) requestAnimationFrame(look);
+        else resolve([...new Set(seen)]);
+      };
+      look();
+    }));
+    expect(states).toContain("hidden 1");
+    expect(states).not.toContain("visible 0");
+  }, { reducedMotion: "no-preference" }), 30000);
+});
+
+describe("가려질 때", () => {
+  const back = { 토스트: "그만두기", 서브뷰: "뒤로 가기", 접기: "되돌리기", 안보이기: "되돌리기" };
+  it.each([["토스트", ""], ["서브뷰", ""], ["서브뷰", "&drawer"], ["접기", ""], ["안보이기", ""]])("숨고 Tab으로 들어가지 않으며, 돌아오면 다시 뜬다 (%s%s)", (name, query) => withPage(`scene=covers${query}`, async (page) => {
+    await waitForBubble(page);
+    await page.getByRole("button", { name, exact: true }).click();
+    await bubble(page).waitFor({ state: "hidden" });
+    await ring(page).waitFor({ state: "hidden" });
+    for (let count = 0; count < 8; count += 1) {
+      await page.keyboard.press("Tab");
+      expect(await isFocusInside(page)).toBe(false);
+    }
+    await page.getByRole("button", { name: back[name], exact: true }).click();
+    await waitForBubble(page);
+    await expectOnTarget(page, "covered");
+  })(), 30000);
+
+  it("감싼 영역만 접히는 동안에도 테두리가 잘린 대상에 맞는다", withPage("scene=covers", async (page) => {
+    await waitForBubble(page);
+    const farthest = await page.getByRole("button", { name: "접기" }).evaluate((node, outset) => new Promise((resolve) => {
+      const target = document.querySelector('[data-target="covered"]');
+      const clip = target.closest('[data-ui="collapsible-content"]');
+      const ring = document.querySelector('[data-ui="coach-mark-ring"]');
+      let most = 0;
+      const look = () => {
+        const [edge, box] = [clip.getBoundingClientRect().bottom, target.getBoundingClientRect()];
+        if (edge <= box.top) {
+          resolve(most);
+          return;
+        }
+        most = Math.max(most, Math.abs(ring.getBoundingClientRect().bottom - Math.min(edge, box.bottom) - outset));
+        requestAnimationFrame(look);
+      };
+      // 한 장면에 조금씩 움직이게 늦춘다.
+      clip.parentElement.style.transitionDuration = "2s";
+      node.click();
+      look();
+    }), OUTSET);
+    expect(farthest).toBeLessThanOrEqual(3);
+    await ring(page).waitFor({ state: "hidden" });
+  }, { reducedMotion: "no-preference" }), 30000);
+});
+
+describe("팝오버의 content 안", () => {
+  const openGuide = async (page) => {
+    await page.getByRole("button", { name: "설정" }).click();
+    await waitForBubble(page);
+  };
+  const inner = (page) => page.getByRole("button", { name: "안쪽 대상" });
+
+  it("다음을 눌러도 팝오버가 닫히지 않고, 안의 ESC는 말풍선만 닫는다", withPage("scene=inPopover", async (page) => {
+    await openGuide(page);
+    await inBubble(page, "다음").click();
+    await page.getByRole("dialog", { name: "2단계" }).waitFor();
+    await inBubble(page, "다음").press("Escape");
+    await bubble(page).waitFor({ state: "detached" });
+    await page.waitForTimeout(300);
+    expect(await inner(page).isVisible()).toBe(true);
+  }), 30000);
+});
+
 describe("자리", () => {
   const box = (...values) => values.map((value) => `${value}px`).join();
 

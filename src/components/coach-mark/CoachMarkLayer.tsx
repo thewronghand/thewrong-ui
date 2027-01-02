@@ -1,5 +1,5 @@
 import type { Side } from "@floating-ui/react";
-import type { CSSProperties, ReactNode, RefCallback, RefObject } from "react";
+import type { CSSProperties, HTMLAttributes, ReactNode, RefCallback, RefObject } from "react";
 
 import { FloatingPortal } from "@/components/_shared/floating-portal";
 import { inertProps } from "@/components/_shared/inert";
@@ -19,8 +19,11 @@ const BELOW_PANELS: CSSProperties = { zIndex: "calc(var(--z-floating) - 1)" };
 
 interface CoachMarkLayerProps {
   isOpen: boolean;
-  /** 대상이 가려지거나 사라져 잠시 숨었는지. */
-  isConcealed: boolean;
+  /** 대상이 보이지 않아 그리지 않는지. */
+  isOut: boolean;
+  /** 단계를 넘겨 새 대상이 오는 중인지. 그리지 않아도 포커스는 남긴다. */
+  isArriving: boolean;
+  handlers: Pick<HTMLAttributes<HTMLElement>, "onFocus" | "onBlur" | "onKeyDown">;
   /** 대상이 떠 있는 패널 안에 있는지. 그 패널 위에 떠야 하므로 층을 낮추지 않는다. */
   isInPanel: boolean;
   placed: CoachPlacement | undefined;
@@ -37,8 +40,9 @@ interface CoachMarkLayerProps {
 }
 
 /** 강조 테두리와 말풍선. 꼬리는 상자에 마스크를 거는 테마에서 잘리지 않게 상자의 형제로 둔다. */
-export function CoachMarkLayer({ isOpen, isConcealed, isInPanel, placed, side, parts, floating, presenceRef, untilPlaced, naming, className, children }: CoachMarkLayerProps) {
-  const layer: CSSProperties = { ...(!isInPanel && BELOW_PANELS), ...(isConcealed && { visibility: "hidden" }) };
+export function CoachMarkLayer({ isOpen, isOut, isArriving, handlers, isInPanel, placed, side, parts, floating, presenceRef, untilPlaced, naming, className, children }: CoachMarkLayerProps) {
+  const hiding: CSSProperties = isArriving ? { opacity: 0, pointerEvents: "none" } : { visibility: "hidden" };
+  const layer: CSSProperties = { ...(!isInPanel && BELOW_PANELS), ...(isOut && hiding) };
   return (
     // 층이 바뀌면 포털을 새로 만들어, 그 사이에 열린 패널보다 뒤에 놓이게 한다.
     <FloatingPortal key={isInPanel ? "panel" : "page"}>
@@ -53,8 +57,9 @@ export function CoachMarkLayer({ isOpen, isConcealed, isInPanel, placed, side, p
       />
       <div
         {...slot("coach-mark", { side })}
-        {...inertProps(isConcealed)}
+        {...inertProps(isOut && !isArriving)}
         {...naming}
+        {...handlers}
         ref={floating.ref}
         role="dialog"
         tabIndex={-1}
@@ -62,7 +67,7 @@ export function CoachMarkLayer({ isOpen, isConcealed, isInPanel, placed, side, p
         className="z-floating w-max outline-none"
         style={{ ...floating.style, ...layer }}
       >
-        <Splash of="popover" side={side} panel={floating.element} isShown={isOpen && !isConcealed} className="absolute -z-10" />
+        <Splash of="popover" side={side} panel={floating.element} isShown={isOpen && !isOut} className="absolute -z-10" />
         <div
           {...slot("popover", { side })}
           {...untilPlaced}

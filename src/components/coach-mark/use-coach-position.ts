@@ -1,5 +1,5 @@
-import { autoUpdate, detectOverflow, useFloating, type Middleware, type MiddlewareState, type Side, type SideObject } from "@floating-ui/react";
-import { useRef, useState, type RefObject } from "react";
+import { autoUpdate, detectOverflow, getOverflowAncestors, useFloating, type Middleware, type MiddlewareState, type Side, type SideObject } from "@floating-ui/react";
+import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 
 import { openerPosition } from "@/components/_shared/side";
 import { watchTheme } from "@/components/_shared/use-motion-track";
@@ -16,6 +16,8 @@ export interface CoachParts {
 }
 
 export interface CoachPlacement {
+  /** 이 자리를 잴 때의 대상의 번호(`getTargetId`). 대상을 막 바꾼 뒤에는 앞의 대상의 것이다. */
+  targetId: number;
   side: Side;
   /** 대상이 하나도 보이지 않는다. 스크롤해 가려졌거나, 그려지지 않는다. */
   isTargetHidden: boolean;
@@ -23,6 +25,15 @@ export interface CoachPlacement {
   arrow: number | null;
   isScrollable: boolean;
   edge: Edge;
+}
+
+const targetIds = new WeakMap<object, number>();
+let targetCount = 0;
+/** 요소마다 하나인 번호. floating-ui가 자리를 깊게 견주므로 요소를 그대로 넣을 수 없다. */
+export function getTargetId(target: object): number {
+  const id = targetIds.get(target) ?? (targetCount += 1);
+  targetIds.set(target, id);
+  return id;
 }
 
 interface TargetBoxes {
@@ -47,6 +58,10 @@ async function measureTarget(state: MiddlewareState): Promise<TargetBoxes> {
     ring: shrink(perSide((side) => Math.max(Math.max(0, cut[side]) - RING_OUTSET, overScreen[side]))),
   };
 }
+
+const isEmpty = ({ left, top, right, bottom }: Box) => right <= left || bottom <= top;
+/** `visibility: hidden`은 자리를 차지한 채 보이지 않는다. */
+const isPainted = (target: unknown) => !(target instanceof Element) || getComputedStyle(target).visibility === "visible";
 
 function drawRing(ring: HTMLElement | null, { left, top, right, bottom }: Box) {
   if (!ring) return;
@@ -80,8 +95,9 @@ function createCoachMiddleware({ ring, panel, body }: CoachParts): Middleware {
       drawRing(ring.current, boxes.ring);
       panel.current.style.maxHeight = `${Math.floor(place.maxHeight)}px`;
       const data: CoachPlacement = {
+        targetId: getTargetId(state.elements.reference),
         side: place.side,
-        isTargetHidden: boxes.visible.right <= boxes.visible.left || boxes.visible.bottom <= boxes.visible.top,
+        isTargetHidden: isEmpty(boxes.visible) || !isPainted(state.elements.reference),
         arrow: placeArrow(place, boxes.visible, shown, edge.radius),
         isScrollable: size.height > place.maxHeight + 1,
         edge,
@@ -91,10 +107,31 @@ function createCoachMiddleware({ ring, panel, body }: CoachParts): Middleware {
   };
 }
 
+/**
+ * 장면마다 대상과 대상을 자르는 영역의 자리를 견주어 달라지면 알린다.
+ * 여는 모달처럼 transform으로 움직이거나, 감싼 영역만 접히거나, `visibility`만 바뀌는 것은 스크롤이나 크기 변화로 알 수 없다.
+ */
+function watchFrames(target: Element, onChange: () => void) {
+  const boxes = [target, ...getOverflowAncestors(target).filter((item) => item instanceof Element)];
+  const measure = (item: Element) => {
+    const { x, y, width, height } = item.getBoundingClientRect();
+    return [x, y, width, height].join(",");
+  };
+  const read = () => [isPainted(target), ...boxes.map(measure)].join(" ");
+  let last = read();
+  let frame = requestAnimationFrame(function look() {
+    const now = read();
+    if (now !== last) onChange();
+    last = now;
+    frame = requestAnimationFrame(look);
+  });
+  return () => cancelAnimationFrame(frame);
+}
+
 /** 대상과 테마가 바뀌는 것을 지켜보며 자리를 다시 잡는다. */
 function follow(panel: CoachParts["panel"], reference: Parameters<typeof autoUpdate>[0], floating: HTMLElement, update: () => void) {
-  // 여는 모달처럼 transform으로 움직이는 것 안에 있는 대상은 스크롤이나 크기 변화로는 늦게 알게 되어 장면마다 자리를 견준다.
-  const stopMoving = autoUpdate(reference, floating, update, { animationFrame: true });
+  const stopMoving = autoUpdate(reference, floating, update);
+  const stopFrames = reference instanceof Element ? watchFrames(reference, update) : undefined;
   const handleTheme = () => {
     update();
     void Promise.allSettled((panel.current?.getAnimations?.() ?? []).map((animation) => animation.finished)).then(update);
@@ -105,6 +142,7 @@ function follow(panel: CoachParts["panel"], reference: Parameters<typeof autoUpd
   if (floating.parentElement) scope.observe(floating.parentElement, { attributeFilter: ["data-theme", "class"] });
   return () => {
     stopMoving();
+    stopFrames?.();
     stopTheme();
     scope.disconnect();
   };
@@ -118,10 +156,12 @@ export function useCoachPosition(target: HTMLElement | null, { open, placement }
   const floating = useFloating<HTMLElement>({
     open,
     placement,
-    elements: { reference: target },
     whileElementsMounted: (reference, node, update) => follow(panel, reference, node, update),
     middleware,
   });
+  // `elements.reference`로 주면 floating-ui가 처음 받은 요소를 붙들어, 대상을 바꿔도 옮겨 가지 않는다.
+  const { setReference } = floating.refs;
+  useLayoutEffect(() => setReference(target), [setReference, target]);
   const placed: CoachPlacement | undefined = floating.middlewareData.coach;
   return { ...floating, placed, parts: { ring, panel, body } };
 }
