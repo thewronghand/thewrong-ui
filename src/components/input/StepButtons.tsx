@@ -13,12 +13,12 @@ const ICON_SIZE_CLASS: Record<FormFieldSize, string> = {
   medium: "size-4",
   large: "size-4.5",
 };
-/** 상자의 오른쪽 여백을 절반쯤 덮어, 좁은 칸에서 숫자가 보이는 폭을 지킨다. */
+/** 앞의 간격과 상자의 오른쪽 여백을 일부 덮어, 좁은 칸에서 숫자가 보이는 폭을 지킨다. */
 const PULL_CLASS: Record<FormFieldSize, string> = {
-  mini: "-me-1",
-  small: "-me-2",
-  medium: "-me-2",
-  large: "-me-3",
+  mini: "-ms-0.5 -me-1",
+  small: "-ms-1 -me-2",
+  medium: "-ms-1 -me-2",
+  large: "-ms-1 -me-3",
 };
 
 interface StepButtonsProps {
@@ -48,7 +48,7 @@ export function StepButtons({ size, variant, name, stepBy, canStep }: StepButton
       disabled={!canStep(count)}
       {...getHoldProps(count)}
       className={cn(
-        "group/step flex min-h-0 flex-1 cursor-pointer touch-manipulation justify-center px-0.5 text-fg-muted select-none hover:bg-bg-subtle hover:text-fg-default disabled:cursor-not-allowed disabled:bg-transparent disabled:text-fg-disabled",
+        "group/step flex min-h-0 flex-1 cursor-pointer touch-manipulation justify-center px-0.5 text-fg-muted select-none hover:bg-bg-muted hover:text-fg-default disabled:cursor-not-allowed disabled:bg-transparent disabled:text-fg-disabled",
         count > 0 ? "items-end" : "items-start",
       )}
     >
