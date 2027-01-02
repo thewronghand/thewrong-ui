@@ -224,6 +224,8 @@
 /* 포인터로 잡은 RangeSlider. 키를 누르면 표시가 사라져 링이 다시 보인다. */
 .ui-range-slider[data-by-pointer] .ui-slider::-webkit-slider-thumb { box-shadow: none; }
 .ui-range-slider[data-by-pointer] .ui-slider::-moz-range-thumb { box-shadow: none; }
+/* 앱이 값을 이어서 바꾸는 동안에는 테마가 채움을 늦게 따라오게 해도 바로 옮긴다. 값이 바뀔 때마다 전환이 처음부터 다시 시작해 채움이 멈추기 때문이다. */
+:is(.ui-slider, .ui-range-slider)[data-streaming] { transition: none !important; }
 .ui-slider:disabled { cursor: not-allowed; }
 /* RangeSlider 안의 두 입력은 바깥 상자의 값을 물려받는다. 특이도는 테마의 `:disabled` 규칙과 같게 둔다. */
 .ui-slider:disabled:where(:not(.ui-range-slider > *)),
