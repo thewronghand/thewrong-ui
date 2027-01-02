@@ -10,8 +10,8 @@ const GLIDE = ui("segmented-control", "tabs-list");
 const CELLS = ui("tabs-tab", "segmented-control-option");
 const RANGE = ui("range-slider");
 const SLIDER = `${ui("slider")}:not(${RANGE} *)`;
-/** 손잡이는 바로 가고 채움이 늦게 따라온다. */
-const LATE = `${t(620)} cubic-bezier(.45, .05, .3, 1)`;
+/** 손잡이는 바로 가고 채움이 늦게 따라온다. 앱이 값을 이어서 바꾸는 동안에는 바로 간다(`use-streaming`). */
+const LATE = `calc(${t(620)} * var(--slider-chase, 1)) cubic-bezier(.45, .05, .3, 1)`;
 
 /** 손잡이의 폭이 14px이라, 가운데는 양 끝에서 7px 안쪽을 오간다. */
 const at = (value: string) => `calc(${value} * (100% - 14px) + 7px)`;

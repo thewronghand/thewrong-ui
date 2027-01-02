@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useRef, useState, type CSSProperties } from "react";
 import { slot } from "@/components/_shared/slot";
 import { useOffscreen } from "@/components/_shared/use-offscreen";
+import { useStreaming } from "@/components/_shared/use-streaming";
 import { cn } from "@/lib/utils";
 import { SliderValueTooltip } from "./SliderValueTooltip";
 import type { SliderProps } from "./types";
@@ -101,6 +102,7 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
   }, [value, initialValue]);
 
   useOffscreen(inputRef);
+  const notePick = useStreaming(inputRef, current);
 
   // 네이티브 range는 입력 밖에서 손을 떼도 드래그가 이어지므로 window에서 끝을 받는다.
   // 조상이 pointerup 전파를 막아도 받도록 capture로 듣는다.
@@ -159,6 +161,7 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
           const input = event.currentTarget;
           const raw = normalizeSliderValue(input.valueAsNumber, min, max, step);
           const next = !isPointing.current ? raw : pointedValue(raw, sliderBox(input));
+          notePick();
           if (value === undefined) setInternalValue(next);
           onValueChange?.(next);
         }}

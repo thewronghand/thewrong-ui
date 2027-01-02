@@ -3,6 +3,7 @@ import { forwardRef, useImperativeHandle, useRef, useState, type ComponentPropsW
 import { slot } from "@/components/_shared/slot";
 import { useControllable } from "@/components/_shared/use-controllable";
 import { useOffscreen } from "@/components/_shared/use-offscreen";
+import { useStreaming } from "@/components/_shared/use-streaming";
 import { sliderPercent, sliderThumbWidth, sliderValueAt } from "@/components/slider/utils";
 import { cn } from "@/lib/utils";
 import { useMessages } from "@/locale/context";
@@ -77,6 +78,7 @@ export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
     useOffscreen(rootRef);
     const [rawValue, setValue] = useControllable<RangeValue>(value, defaultValue ?? [min, max], onValueChange);
     const current = normalizeRange(rawValue, { min, max, step });
+    const notePick = useStreaming(rootRef, current.join());
     const latestRef = useRef(current);
     latestRef.current = current;
     const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
@@ -88,6 +90,7 @@ export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
       const moved = moveThumb(latestRef.current, thumb, next, { min, max, step, minGap });
       if (moved[0] === latestRef.current[0] && moved[1] === latestRef.current[1]) return;
       latestRef.current = moved;
+      notePick();
       setValue(moved);
     };
 

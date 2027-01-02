@@ -131,7 +131,9 @@ const bubbles = (isRow: boolean) => BUBBLES.map(([speed, start, far, along, radi
 }).join(",\n    ");
 
 const DRAG_FLOW = `--jelly-burst 620ms ${FLY}, --jelly-slosh 1700ms linear, --jelly-from 1700ms step-end, --jelly-place 1500ms cubic-bezier(0.25, 0.9, 0.3, 1)`;
-const FOLLOW = "850ms cubic-bezier(0.18, 1.25, 0.3, 1)";
+/** 늦게 따라오는 젤리. 앱이 값을 이어서 바꾸는 동안에는 바로 간다(`use-streaming`). */
+const FOLLOW = "calc(850ms * var(--slider-chase, 1)) cubic-bezier(0.18, 1.25, 0.3, 1)";
+const FOLLOW_INSIDE = "calc(1500ms * var(--slider-chase, 1)) cubic-bezier(0.2, 1.3, 0.35, 1)";
 /** 누르는 동안 from과 place는 붙잡아 둔다. 놓을 때 목표가 달라져야 전환이 새로 시작되므로 아주 작은 차이를 둔다. */
 const held = (value: string) => `--jelly-burst: 0; --jelly-slosh: 0; --jelly-from: calc(${value} + 0.0001); --jelly-place: calc(${value} + 0.0001);`;
 const HOLD = "--jelly-from 9999s step-end, --jelly-place 9999s step-end";
@@ -256,11 +258,11 @@ const NUMBER_DROPS = [[7, 9, 9, 9, 3.2], [-7, -13, 8, 7, 2.4], [12, 15, 4, 2, 1.
 export const DRAG_MOTION = `
 ${SLIDER}:theme {
   scale: 1 calc(1 - min(0.16, max(var(--jelly-lag), -1 * var(--jelly-lag)) * 0.5)); animation: ${DRIFT};
-  transition: --jelly-s ${FOLLOW}, --jelly-s2 1500ms cubic-bezier(0.2, 1.3, 0.35, 1), scale ${SPRING}, ${DRAG_FLOW};
+  transition: --jelly-s ${FOLLOW}, --jelly-s2 ${FOLLOW_INSIDE}, scale ${SPRING}, ${DRAG_FLOW};
 }
 ${SLIDER}:active:not(:disabled):theme {
   ${held("var(--slider-value)")} scale: 1.012 calc(0.93 - min(0.12, max(var(--jelly-lag), -1 * var(--jelly-lag)) * 0.4));
-  transition: --jelly-s ${FOLLOW}, --jelly-s2 1500ms cubic-bezier(0.2, 1.3, 0.35, 1), scale ${SPRING}, ${HOLD};
+  transition: --jelly-s ${FOLLOW}, --jelly-s2 ${FOLLOW_INSIDE}, scale ${SPRING}, ${HOLD};
 }
 ${RANGE}:theme { scale: 1; animation: ${DRIFT}; transition: --jelly-e1 ${FOLLOW}, --jelly-e2 ${FOLLOW}, scale ${SPRING}, ${DRAG_FLOW}; }
 ${RANGE}[data-dragging]:theme { ${held(SUM)} scale: 1.012 0.93; transition: --jelly-e1 ${FOLLOW}, --jelly-e2 ${FOLLOW}, scale ${SPRING}, ${HOLD}; }

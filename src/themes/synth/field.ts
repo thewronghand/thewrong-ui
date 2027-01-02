@@ -26,6 +26,9 @@ const second = (from: number, width: number) => `, 0 0 0 ${from}px ${SURFACE}, 0
 const HALF = "var(--slider-thumb-width) / 2";
 const place = (value: string) => `calc(${value} * (100% - var(--slider-thumb-width)) + ${HALF})`;
 
+/** 늦게 따라오는 시간. 앱이 값을 이어서 바꾸는 동안에는 0이다(`use-streaming`). */
+const chase = (ms: number) => `calc(${t(ms)} * var(--slider-chase, 1))`;
+
 const PROGRESS = ui("progress");
 const METER = ui("level-meter-segment");
 const lines = (color: string) => `repeating-linear-gradient(to top, ${color} 0 var(--synth-thick), #0000 0 5px)`;
@@ -54,7 +57,7 @@ ${ui("number-input")}[data-stepped]:theme input { mask: var(--synth-moving) ${bl
 ${ui("number-input")}[data-stepped="b"]:theme input { animation-name: synth-step-b; }
 
 /* ── 슬라이더 ── 손잡이는 네온 고리를 두른 해다. 고리와 해 사이는 바탕색으로 띄우고, 올리거나 잡으면 고리가 하나 더 켜진다. */
-${SLIDER}:theme { --synth-late: var(--slider-value); --synth-now: ${place("var(--synth-late)")}; transition: --synth-late ${t(520)} ${OUT}; }
+${SLIDER}:theme { --synth-late: var(--slider-value); --synth-now: ${place("var(--synth-late)")}; transition: --synth-late ${chase(520)} ${OUT}; }
 ${onTrack(SLIDER, `border: 0; background: linear-gradient(90deg, #0000 var(--synth-now), var(--slider-track-rest) 0), ${ACROSS_FILL};`)}
 ${SLIDER}:theme::-moz-range-progress { background: none; }
 ${onGrip(GRIPS, `border: 0; background: var(--synth-rise) 0 calc(round(var(--slider-value, 1) * 11, 1) / 11 * 100%) / 100% 1200% no-repeat, #8a2fa0; ${rings(3, ROSE, 2)} transition: box-shadow ${t(220)} ${OUT};`)}
@@ -62,7 +65,7 @@ ${onGrip(`${RANGE} > input`, "background-position: 0 100%, 0 0;")}
 @media (hover: hover) { ${onGrip(`${GRIPS}:hover`, rings(3, CORAL, 2, second(7, 1.5)))} }
 ${onGrip(`${GRIPS}:active`, rings(4, CORAL, 2, second(9, 2)))}
 ${onGrip(`${GRIPS}:focus-visible:not([data-by-pointer] > *)`, rings(3, "var(--color-focus-primary)", 2.5))}
-${RANGE}:theme { --synth-low: var(--range-start); --synth-high: var(--range-end); transition: --synth-low ${t(520)} ${OUT}, --synth-high ${t(520)} ${OUT}; }
+${RANGE}:theme { --synth-low: var(--range-start); --synth-high: var(--range-end); transition: --synth-low ${chase(520)} ${OUT}, --synth-high ${chase(520)} ${OUT}; }
 ${RANGE}:theme::before { background: linear-gradient(90deg, var(--slider-track-rest) ${place("var(--synth-low)")}, #0000 0 ${place("var(--synth-high)")}, var(--slider-track-rest) 0), ${ACROSS_FILL}; }
 ${RANGE}:theme::after { opacity: 0; }
 ${onTrack(`${SLIDER}:disabled`, `background: linear-gradient(90deg, ${DULL} var(--synth-now), var(--color-bg-disabled) 0);`)}
