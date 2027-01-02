@@ -312,6 +312,8 @@ export const paper = defineTheme({
     "segmented-control-option": { base: { ":disabled": { backgroundColor: `color-mix(in srgb, var(--color-bg-surface) 55%, transparent)` } } },
 
     input: FIELD_VARIANTS,
+    // 칠판의 읽기 전용 바탕에서는 기본 색이 묻힌다.
+    "input-step-button": { base: { ":disabled": { color: OFF } } },
     select: FIELD_VARIANTS,
     textarea: FIELDS,
     autocomplete: FIELDS,

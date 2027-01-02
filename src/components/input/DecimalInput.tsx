@@ -26,7 +26,7 @@ export interface DecimalInputProps extends Omit<
   min?: number;
   /** 허용할 최댓값. */
   max?: number;
-  /** ↑·↓ 키와 위아래 버튼으로 더하고 빼는 단위. Shift와 함께 누르면 10배. `decimalPlaces` 자릿수로 나타낼 수 있는
+  /** ↑·↓ 키와 버튼으로 더하고 빼는 단위. Shift와 함께 누르면 10배. `decimalPlaces` 자릿수로 나타낼 수 있는
    * 양수로 지정한다. 더 작은 단위는 버려져 값이 바뀌지 않는다. 기본 1. */
   step?: number;
   /** 칸 안 오른쪽에 값을 한 칸(`step`)씩 바꾸는 위아래 버튼을 둔다. 누르고 있으면 이어서 바뀐다.
@@ -102,8 +102,9 @@ export const DecimalInput = forwardRef<HTMLInputElement, DecimalInputProps>(
 
     const getStepped = (count: number) =>
       stepDecimal(draft, step, count, { decimalPlaces, allowNegative, min, max });
-    /** 값을 바꿨으면 true. 범위 끝이면 false. */
+    /** 값을 바꿨으면 true. 범위 끝이거나 잠겼으면 false. 누르고 있는 동안 잠기면 거기서 멈춘다. */
     const stepBy = (count: number) => {
+      if (isLocked) return false;
       const next = getStepped(count);
       if (next === undefined) return false;
       accept(next);

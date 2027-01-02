@@ -1,4 +1,4 @@
-import { useEffect, useRef, type PointerEvent } from "react";
+import { useEffect, useRef, type MouseEvent, type PointerEvent } from "react";
 
 const HOLD_DELAY_MS = 400;
 const HOLD_INTERVAL_MS = 60;
@@ -37,8 +37,10 @@ export function useHoldRepeat({ stepBy, onSettled }: HoldRepeatOptions) {
   };
 
   return (count: number) => ({
-    onClick: () => {
-      if (hasRepeatedRef.current || stepBy(count)) onSettled?.(count);
+    onClick: (event: MouseEvent) => {
+      // 스크린리더나 음성으로 누른 click은 포인터가 없어 detail이 0이다. 앞에서 누르고 있던 것과 상관없다.
+      const isAfterHold = hasRepeatedRef.current && event.detail > 0;
+      if (isAfterHold || stepBy(count)) onSettled?.(count);
       hasRepeatedRef.current = false;
     },
     onPointerDown: (event: PointerEvent) => {

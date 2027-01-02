@@ -15,7 +15,6 @@ import { CommandPalette } from "@/components/command-palette";
 import { ContextMenu } from "@/components/context-menu";
 import { Field, FieldMessage } from "@/components/field";
 import { FileInput } from "@/components/file-input";
-import { DecimalInput } from "@/components/input";
 import { Lightbox } from "@/components/lightbox";
 import { LocaleProvider, ko } from "@/components/locale-provider";
 import { Menu, type MenuEntry } from "@/components/menu";
@@ -135,7 +134,6 @@ function InputCase({ log }: { log: Log }) {
   const [range, setRange] = useState<[number, number]>([20, 60]);
   const [hasFileList, setHasFileList] = useState(true);
   const [quantity, setQuantity] = useState<number | null>(1);
-  const [volume, setVolume] = useState("-6");
   return (
     <form
       onSubmit={(event) => {
@@ -150,12 +148,6 @@ function InputCase({ log }: { log: Log }) {
       </Field>
       <TagInput aria-label="키워드" name="tag" maxTags={3} onReject={(rejected) => log("거절 " + rejected.join())} />
       <NumberInput aria-label="수량" min={0} max={3} value={quantity} onValueChange={setQuantity} />
-      <div style={{ width: 80 }}>
-        <DecimalInput showStepButtons size="small" aria-label="음량" allowNegative decimalPlaces={1} min={-30} max={6} step={0.5} value={volume} onValueChange={(next) => { setVolume(next); log("음량 " + JSON.stringify(next)); }} />
-        <DecimalInput size="small" aria-label="버튼 없는 음량" defaultValue="-6" allowNegative />
-      </div>
-      <DecimalInput showStepButtons label="세기" defaultValue="5" readOnly />
-      <DecimalInput showStepButtons label="굵기" defaultValue="5" disabled />
       <button type="button" onClick={() => setHasFileList(!hasFileList)}>파일 목록 접기</button>
       <FileInput hasFileList={hasFileList} aria-label="첨부" name="file" multiple accept="image/*" onReject={(rejections) => log("거절 " + rejections.map((item) => item.reason).join())} />
       <div style={{ width: 416 }}>

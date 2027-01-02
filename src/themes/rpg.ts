@@ -301,6 +301,8 @@ export const rpg = defineTheme({
     "switch-thumb": { base: { borderRadius: "0", backgroundColor: LINE, boxShadow: "none", ":checked": { backgroundColor: "var(--color-fg-on-primary)" }, ":disabled": { backgroundColor: DIM } } },
     // 라벨과 값이 모두 16px이라 가장 작은 칸에서는 겹친다. 라벨의 절반이 들어갈 만큼 키운다.
     input: { ...fieldVariants(OPEN_FIELD, { "--color-bg-surface": WINDOW, "--color-bg-subtle": READ_ONLY }), "size:mini floating": { height: "36px" } },
+    // 글자 폭이 넓어, 좁은 칸에서 숫자가 잘리지 않게 버튼의 여백을 없앤다.
+    "input-step-button": { base: { paddingInline: "0" } },
     // `big`과 `hero`는 컴포넌트가 바탕을 깔지 않으므로 여기서 깐다.
     select: { ...fieldVariants(FIELD_BOX, { backgroundColor: "var(--color-bg-surface)" }), "size:mini floating": { height: "36px" } },
     textarea: FIELD,

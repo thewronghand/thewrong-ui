@@ -94,8 +94,9 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
     };
     const getStepped = (count: number) =>
       stepDecimal(current === null ? "" : String(current), step, count, { decimalPlaces, allowNegative, min, max });
-    /** 값을 바꿨으면 true. 범위 끝이면 false. */
+    /** 값을 바꿨으면 true. 범위 끝이거나 잠겼으면 false. 누르고 있는 동안 잠기면 거기서 멈춘다. */
     const stepBy = (count: number) => {
+      if (disabled || readOnly) return false;
       const next = getStepped(count);
       if (next === undefined) return false;
       setValue(Number(next));

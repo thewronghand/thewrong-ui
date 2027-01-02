@@ -40,7 +40,7 @@ import { NumberInput } from "@thewrong/ui/number-input";
 | `trailingIcon` | `ReactNode` |  | 우측 트레일링 아이콘 (lucide-react 등). suffix 다음, clearable 앞에 위치. |
 | `max` | `number` |  | 허용할 최댓값. |
 | `min` | `number` |  | 허용할 최솟값. |
-| `step` | `number` | `1` | ↑·↓ 키와 위아래 버튼으로 더하고 빼는 단위. Shift와 함께 누르면 10배. `decimalPlaces` 자릿수로 나타낼 수 있는 양수로 지정한다. 더 작은 단위는 버려져 값이 바뀌지 않는다. 기본 1. |
+| `step` | `number` | `1` | ↑·↓ 키와 버튼으로 더하고 빼는 단위. Shift와 함께 누르면 10배. `decimalPlaces` 자릿수로 나타낼 수 있는 양수로 지정한다. 더 작은 단위는 버려져 값이 바뀌지 않는다. 기본 1. |
 | `hasError` | `boolean` | `false` | 텍스트 필드의 에러 여부 |
 | `badge` | `ReactNode` |  | 우측 가장 끝에 표시할 뱃지/라벨 ReactNode. 단위 표시나 상태 라벨용. |
 | `suffix` | `string` |  | 입력 필드 뒤에 표시될 텍스트 (예: "원", "%"). 우측 슬롯의 가장 좌측. |
