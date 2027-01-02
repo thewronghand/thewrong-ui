@@ -13,6 +13,7 @@ import { NumberInput } from "@thewrong/ui/number-input";
 ## 언제 어떻게 쓰나
 
 - 수량이나 인원처럼 조금씩 바꾸는 값에 쓴다. 금액처럼 크게 바뀌면 `DecimalInput`을 쓴다.
+- 양옆 버튼을 둘 폭이 없거나 음량처럼 직접 치는 일이 잦은 값은 `DecimalInput showStepButtons`로 칸 안에 위아래 버튼을 둔다.
 - 값은 `number | null`이다. 비우면 `null`이 온다.
 - 기본은 정수만 받는다. 소수는 `decimalPlaces`, 음수는 `allowNegative`로 켠다.
 
@@ -39,7 +40,7 @@ import { NumberInput } from "@thewrong/ui/number-input";
 | `trailingIcon` | `ReactNode` |  | 우측 트레일링 아이콘 (lucide-react 등). suffix 다음, clearable 앞에 위치. |
 | `max` | `number` |  | 허용할 최댓값. |
 | `min` | `number` |  | 허용할 최솟값. |
-| `step` | `number` | `1` | ↑·↓ 키로 더하고 빼는 단위. Shift와 함께 누르면 10배. `decimalPlaces` 자릿수로 나타낼 수 있는 양수로 지정한다. 더 작은 단위는 버려져 값이 바뀌지 않는다. 기본 1. |
+| `step` | `number` | `1` | ↑·↓ 키와 위아래 버튼으로 더하고 빼는 단위. Shift와 함께 누르면 10배. `decimalPlaces` 자릿수로 나타낼 수 있는 양수로 지정한다. 더 작은 단위는 버려져 값이 바뀌지 않는다. 기본 1. |
 | `hasError` | `boolean` | `false` | 텍스트 필드의 에러 여부 |
 | `badge` | `ReactNode` |  | 우측 가장 끝에 표시할 뱃지/라벨 ReactNode. 단위 표시나 상태 라벨용. |
 | `suffix` | `string` |  | 입력 필드 뒤에 표시될 텍스트 (예: "원", "%"). 우측 슬롯의 가장 좌측. |

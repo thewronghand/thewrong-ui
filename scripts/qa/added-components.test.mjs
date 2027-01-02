@@ -234,6 +234,53 @@ describe("입력", () => {
       await expect.poll(() => input.inputValue()).toBe("3");
     }));
 
+  it("DecimalInput의 위아래 버튼은 ↑·↓ 키와 똑같이 바꾸고, 누르고 있으면 이어서 바뀌다 범위에서 멈춘다", () =>
+    withPage("input", async (page, expectLog) => {
+      const input = page.getByRole("textbox", { name: "음량", exact: true });
+      const up = page.getByRole("button", { name: "음량 늘리기", exact: true });
+      const down = page.getByRole("button", { name: "음량 줄이기", exact: true });
+      await up.click();
+      await expectLog('음량 "-5.5"');
+      await down.click();
+      await down.click();
+      await expectLog('음량 "-5.5" | 음량 "-6" | 음량 "-6.5"');
+
+      await input.fill("5");
+      const box = await up.boundingBox();
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await expect.poll(() => up.isDisabled()).toBe(true);
+      await page.mouse.up();
+      expect(await input.inputValue()).toBe("6");
+      await down.click();
+      await expect.poll(() => input.inputValue()).toBe("5.5");
+      expect(await up.isEnabled()).toBe(true);
+      await input.fill("-30");
+      await expect.poll(() => down.isDisabled()).toBe(true);
+    }));
+
+  it("DecimalInput의 위아래 버튼은 포커스를 뺏지 않아 치던 값에서 이어 가고, Tab 순서와 칸의 높이를 바꾸지 않는다", () =>
+    withPage("input", async (page) => {
+      const input = page.getByRole("textbox", { name: "음량", exact: true });
+      await input.fill("");
+      await page.getByRole("button", { name: "음량 늘리기", exact: true }).click();
+      await expect.poll(() => input.inputValue()).toBe("0.5");
+      expect(await input.evaluate((node) => node === document.activeElement)).toBe(true);
+      const plain = page.getByRole("textbox", { name: "버튼 없는 음량" });
+      await press(page, "Tab");
+      expect(await plain.evaluate((node) => node === document.activeElement)).toBe(true);
+      const heights = await Promise.all([input, plain].map((field) => field.evaluate((node) => node.closest('[data-ui="input"]').offsetHeight)));
+      expect(heights[0]).toBe(heights[1]);
+      await input.fill("-10.5");
+      expect(await input.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+    }));
+
+  it("DecimalInput의 위아래 버튼은 읽기 전용과 비활성에서 꺼지고, 이름은 라벨을 따른다", () =>
+    withPage("input", async (page) => {
+      for (const name of ["세기 늘리기", "세기 줄이기", "굵기 늘리기", "굵기 줄이기"])
+        expect(await page.getByRole("button", { name }).isDisabled()).toBe(true);
+    }));
+
   it("FileInput은 끌어다 놓은 파일도 형식을 검사하고 폼에 담는다", () =>
     withPage("input", async (page, expectLog) => {
       await page.getByText("파일을 끌어다 놓거나").evaluate((node) => {

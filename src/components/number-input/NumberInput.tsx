@@ -1,16 +1,14 @@
 import { Minus, Plus } from "@/components/_shared/icons";
-import { forwardRef, useEffect, useRef, useState } from "react";
+import { forwardRef, useRef, useState } from "react";
 
 import { getReadOnlyFieldClass } from "@/components/_shared/field-classes";
 import { slot } from "@/components/_shared/slot";
 import { SLOT_ICON_SIZE_CLASS, type FormFieldSize } from "@/components/_shared/form-size-tokens";
+import { useHoldRepeat } from "@/components/_shared/use-hold-repeat";
 import { DecimalInput, type DecimalInputProps } from "@/components/input";
 import { stepDecimal } from "@/components/input/decimal-step";
 import { cn } from "@/lib/utils";
 import { useMessages } from "@/locale/context";
-
-const HOLD_DELAY_MS = 400;
-const HOLD_INTERVAL_MS = 60;
 
 const BUTTON_WIDTH_CLASS: Record<FormFieldSize, string> = {
   mini: "w-control-mini",
@@ -29,7 +27,7 @@ export interface NumberInputProps
   extends Omit<
     DecimalInputProps,
     | "size" | "value" | "defaultValue" | "onChange" | "onValueChange" | "variant" | "emitEmpty" | "label" | "labelMode" | "labelOption"
-    | "floatingLabelFilled" | "help" | "containerProps" | "containerRef" | "clearable" | "format"
+    | "floatingLabelFilled" | "help" | "containerProps" | "containerRef" | "clearable" | "format" | "showStepButtons"
   > {
   /** 숫자(제어). 빈 칸은 null. */
   value?: number | null;
@@ -79,7 +77,6 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
     const messages = useMessages();
     const [internal, setInternal] = useState<number | null>(defaultValue);
     const current = value === undefined ? internal : value;
-    const holdRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const rootRef = useRef<HTMLDivElement>(null);
     /** 숫자가 어느 쪽으로 바뀌었는지 테마에 알린다. 누르고 있는 동안에는 손을 뗄 때 한 번만 알린다. `jelly`만 쓰는 연출이라 공개 이름으로 적어 두지 않았다. */
@@ -90,9 +87,6 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
       root.dataset.stepped = root.dataset.stepped === "a" ? "b" : "a";
     };
     const arrowRef = useRef(0);
-
-    // 이어서 바뀐 뒤 손을 떼면 click이 한 번 더 오므로 그것은 세지 않는다.
-    const hasRepeatedRef = useRef(false);
 
     const setValue = (next: number | null) => {
       if (value === undefined) setInternal(next);
@@ -107,26 +101,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
       setValue(Number(next));
       return true;
     };
-    // 누르고 있는 동안의 타이머가 최신 값으로 계산하게 한다.
-    const stepByRef = useRef(stepBy);
-    useEffect(() => {
-      stepByRef.current = stepBy;
-    });
-
-    const stopHold = () => {
-      if (holdRef.current) clearTimeout(holdRef.current);
-      holdRef.current = null;
-    };
-    useEffect(() => stopHold, []);
-    const startHold = (count: number) => {
-      stopHold();
-      hasRepeatedRef.current = false;
-      const repeat = () => {
-        hasRepeatedRef.current = true;
-        holdRef.current = stepByRef.current(count) ? setTimeout(repeat, HOLD_INTERVAL_MS) : null;
-      };
-      holdRef.current = setTimeout(repeat, HOLD_DELAY_MS);
-    };
+    const getHoldProps = useHoldRepeat({ stepBy, onSettled: markStep });
 
     const name = props["aria-label"];
     const getStepLabel = (count: 1 | -1) => {
@@ -145,20 +120,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
           tabIndex={-1}
           aria-label={getStepLabel(count)}
           disabled={isBlocked}
-          onClick={() => {
-            if (hasRepeatedRef.current || stepBy(count)) markStep(count);
-            hasRepeatedRef.current = false;
-          }}
-          onPointerDown={(event) => {
-            if (event.button === 0) startHold(count);
-          }}
-          onPointerUp={stopHold}
-          onPointerLeave={() => {
-            stopHold();
-            if (hasRepeatedRef.current) markStep(count);
-            hasRepeatedRef.current = false;
-          }}
-          onPointerCancel={stopHold}
+          {...getHoldProps(count)}
           className={cn(
             "flex shrink-0 cursor-pointer touch-manipulation items-center justify-center self-stretch text-fg-muted select-none hover:bg-bg-subtle hover:text-fg-default disabled:cursor-not-allowed disabled:bg-transparent disabled:text-icon-disabled",
             BUTTON_WIDTH_CLASS[size],

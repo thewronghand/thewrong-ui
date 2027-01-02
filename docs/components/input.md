@@ -18,6 +18,7 @@ import { Input, PasswordInput, DecimalInput, useInputFormat } from "@thewrong/ui
 - 바깥 폭은 `containerProps={{ className: "w-40" }}`로 정한다.
 - 전화번호·사업자번호·금액 서식은 `format={inputFormats.phoneNumber}`처럼 프리셋을 넘긴다. `businessNumber`와 `price`도 있다.
 - 소수나 범위가 있는 숫자는 `DecimalInput`을 쓴다. 값은 문자열이며, 빈 값도 받으려면 `emitEmpty`를 켠다.
+- `DecimalInput`에 `showStepButtons`를 켜면 칸 안에 값을 `step`만큼 올리고 내리는 위아래 버튼이 생긴다. 음량이나 비율처럼 숫자를 직접 치기도 하고 조금씩 맞추기도 하는 값에 쓴다. 버튼은 Tab 순서에 들지 않으며, 키보드로는 ↑·↓를 쓴다.
 - `labelMode="floating"`은 box 모양에서만 쓴다. 떠오른 라벨이 필드 위로 약 7px 나오므로 `overflow-hidden` 부모 안에서는 위쪽 여백을 둔다.
 
 ## Input
@@ -39,9 +40,9 @@ Input 컴포넌트
 | `defaultValue` | `InputValue` |  | 기본값 |
 | `onValueChange` | `(value: string) => void` |  | 값이 바뀌면 새 값을 문자열로 전달한다. `format`을 쓰면 포맷을 벗긴 원본 값이다. 이벤트가 필요하면 `onChange`를 쓴다. |
 | `variant` | `"box" \| "line" \| "big" \| "hero"` | `"box"` | 텍스트 필드의 모양 |
-| `size` | `number \| "small" \| "mini" \| "medium" \| "large"` | `"medium"` | 사이즈 — box variant에서만 동작. 숫자를 주면 네이티브 `size`(글자 수 폭) 속성으로 전달하고 모양은 medium이다. |
+| `size` | `number \| "small" \| "mini" \| "medium" \| "large"` | `'medium'` | 사이즈 — box variant에서만 동작. 숫자를 주면 네이티브 `size`(글자 수 폭) 속성으로 전달하고 모양은 medium이다. |
 | `label` | `string` |  | 텍스트 필드의 상단의 라벨 |
-| `labelOption` | `"appear" \| "sustain"` | `"appear"` | label 표시 방식 'appear': value가 있을 때만 label이 보여요 'sustain': 항상 label이 보여요 |
+| `labelOption` | `"appear" \| "sustain"` | `'appear'` | label 표시 방식 'appear': value가 있을 때만 label이 보여요 'sustain': 항상 label이 보여요 |
 | `labelMode` | `"floating"` |  | 라벨 모드. `"floating"`이면 라벨이 입력 칸 안(placeholder 자리)에 있다가 값이 있거나 포커스되면 위 테두리의 노치(테두리가 끊긴 틈)로 작게 떠오른다. 필드 위 라벨 줄이 없어 세로 공간을 아낀다. - 이 모드에서는 `labelOption`을 보지 않는다. 라벨은 `<label for>`로 input에 연결된다(`id`가 없으면 자동 생성). - 라벨이 placeholder 자리를 대신하므로 placeholder는 포커스됐고 값이 없을 때만 보인다. - 쉬는 라벨은 입력 칸 안에 놓여 prefix 뒤에서 시작하고 suffix·trailingIcon·clearable·badge와 겹치지 않는다(넘치면 말줄임). - 노치는 테두리를 끊어 만들므로 필드 바깥 배경색과 무관하다. - **box variant 전용** — line/big/hero는 테두리 모양이 달라 무시하고 `labelOption`대로 그린다. - 떠오른 라벨은 노치가 위 테두리에 걸치므로 필드 위로 약 7px(라벨 줄 상자 기준) 나온다. `overflow-hidden` 부모 안에 두면 잘리므로 필드 위에 그만큼 여백(예: 부모 `pt-2`)을 둔다. - `readOnly`면 바탕만 옅게 바뀐다. 라벨은 일반 필드와 같은 규칙(포커스·값이면 떠오름, 같은 라벨 색)으로 그린다. |
 | `floatingLabelFilled` | `boolean` | `false` | 플로팅 라벨이 떠올랐을 때 비활성 필드라면 라벨 뒤를 필드색(`bg-bg-disabled`)으로 채워 탭처럼 보이게 한다. 비활성일 때만 채운다. `readOnly`일 때는 채우지 않는다. |
 | `help` | `ReactNode` |  | 텍스트 필드의 하단의 도움말 |
@@ -89,6 +90,7 @@ Input 컴포넌트
 포커스를 잃으면 마지막 유효 값으로 복원한다. 빈 값도 전달하려면 emitEmpty를 켠다.
 ↑·↓ 키는 값을 step만큼 바꾸고 min·max에서 멈춘다. 이 키의 커서 이동과
 Shift 선택은 하지 않으며, onKeyDown에서 preventDefault하면 값을 바꾸지 않는다.
+마우스로도 한 칸씩 바꾸게 하려면 showStepButtons를 켠다.
 decimalPlaces보다 긴 제어 값은 이때 그 자릿수로 잘린다.
 역할은 글자를 직접 치는 칸이라 textbox로 둔다. 단위나 범위를 보조기술에 알리려면 aria-describedby로 연결한다.
 소수점 자릿수와 범위는 호출부에서 지정한다.
@@ -103,7 +105,8 @@ decimalPlaces보다 긴 제어 값은 이때 그 자릿수로 잘린다.
 | `emitEmpty` | `boolean` | `false` | 빈 값을 onValueChange로 전달할지 여부. 기본 false. |
 | `min` | `number` |  | 허용할 최솟값. |
 | `max` | `number` |  | 허용할 최댓값. |
-| `step` | `number` | `1` | ↑·↓ 키로 더하고 빼는 단위. Shift와 함께 누르면 10배. `decimalPlaces` 자릿수로 나타낼 수 있는 양수로 지정한다. 더 작은 단위는 버려져 값이 바뀌지 않는다. 기본 1. |
+| `step` | `number` | `1` | ↑·↓ 키와 위아래 버튼으로 더하고 빼는 단위. Shift와 함께 누르면 10배. `decimalPlaces` 자릿수로 나타낼 수 있는 양수로 지정한다. 더 작은 단위는 버려져 값이 바뀌지 않는다. 기본 1. |
+| `showStepButtons` | `boolean` | `false` | 칸 안 오른쪽에 값을 한 칸(`step`)씩 바꾸는 위아래 버튼을 둔다. 누르고 있으면 이어서 바뀐다. 더 바꿀 수 없는 쪽과 `disabled`, `readOnly`에서는 꺼진다. 기본 false. |
 | `label` | `string` |  | 텍스트 필드의 상단의 라벨 |
 | `variant` | `"big" \| "line" \| "box" \| "hero"` | `"box"` | 텍스트 필드의 모양 |
 | `size` | `number \| "small" \| "mini" \| "medium" \| "large"` | `'medium'` | 사이즈 — box variant에서만 동작. 숫자를 주면 네이티브 `size`(글자 수 폭) 속성으로 전달하고 모양은 medium이다. |
@@ -129,6 +132,7 @@ decimalPlaces보다 긴 제어 값은 이때 그 자릿수로 잘린다.
 | `input` | `variant:box \| line \| big \| hero`, `size:mini \| small \| medium \| large`, `invalid`, `disabled`, `floating` |
 | `input-label` |  |
 | `input-help` |  |
+| `input-step-button` | `direction:up \| down` |
 
 ## 함수와 값
 

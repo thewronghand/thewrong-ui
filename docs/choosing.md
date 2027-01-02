@@ -39,6 +39,7 @@
 | 직접 치면서 제안도 받기 | `Autocomplete` |
 | 직접 친 글자로 여러 개 만들기 | `TagInput` |
 | 조금씩 바꾸는 수량, 크게 바뀌는 금액 | `NumberInput`, `DecimalInput` |
+| 좁은 칸에서 치기도 하고 조금씩 맞추기도 하는 숫자 | `DecimalInput showStepButtons` |
 | 끌어서 고르는 값 하나, 구간 | `Slider`, `RangeSlider` |
 | 파일 고르기 | `FileInput` |
 | 목록 화면 | `PaginatedTable` |

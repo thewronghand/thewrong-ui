@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useState, type KeyboardEvent } from "react";
 
-import { Input } from "./Input";
+import { InputField } from "./Input";
+import { StepButtons } from "./StepButtons";
 import { stepDecimal } from "./decimal-step";
 import { validateDecimalDraft } from "./decimal-validation";
 import type { InputProps } from "./types";
@@ -25,9 +26,12 @@ export interface DecimalInputProps extends Omit<
   min?: number;
   /** 허용할 최댓값. */
   max?: number;
-  /** ↑·↓ 키로 더하고 빼는 단위. Shift와 함께 누르면 10배. `decimalPlaces` 자릿수로 나타낼 수 있는
+  /** ↑·↓ 키와 위아래 버튼으로 더하고 빼는 단위. Shift와 함께 누르면 10배. `decimalPlaces` 자릿수로 나타낼 수 있는
    * 양수로 지정한다. 더 작은 단위는 버려져 값이 바뀌지 않는다. 기본 1. */
   step?: number;
+  /** 칸 안 오른쪽에 값을 한 칸(`step`)씩 바꾸는 위아래 버튼을 둔다. 누르고 있으면 이어서 바뀐다.
+   * 더 바꿀 수 없는 쪽과 `disabled`, `readOnly`에서는 꺼진다. 기본 false. */
+  showStepButtons?: boolean;
 }
 
 /** Shift+↑·↓가 한 번에 움직이는 단계 수. */
@@ -41,6 +45,7 @@ function asText(value: string | number | null | undefined): string {
  * 포커스를 잃으면 마지막 유효 값으로 복원한다. 빈 값도 전달하려면 emitEmpty를 켠다.
  * ↑·↓ 키는 값을 step만큼 바꾸고 min·max에서 멈춘다. 이 키의 커서 이동과
  * Shift 선택은 하지 않으며, onKeyDown에서 preventDefault하면 값을 바꾸지 않는다.
+ * 마우스로도 한 칸씩 바꾸게 하려면 showStepButtons를 켠다.
  * decimalPlaces보다 긴 제어 값은 이때 그 자릿수로 잘린다.
  * 역할은 글자를 직접 치는 칸이라 textbox로 둔다. 단위나 범위를 보조기술에 알리려면 aria-describedby로 연결한다.
  * 소수점 자릿수와 범위는 호출부에서 지정한다. */
@@ -56,12 +61,15 @@ export const DecimalInput = forwardRef<HTMLInputElement, DecimalInputProps>(
       min,
       max,
       step = 1,
+      showStepButtons = false,
       onBlur,
       onKeyDown,
       ...inputProps
     },
     ref,
   ) => {
+    const { size = "medium", variant = "box" } = inputProps;
+    const isLocked = Boolean(inputProps.disabled || inputProps.readOnly);
     const controlled = value !== undefined;
     const [draft, setDraft] = useState(() => asText(value ?? defaultValue));
     const [lastValid, setLastValid] = useState(() =>
@@ -92,6 +100,16 @@ export const DecimalInput = forwardRef<HTMLInputElement, DecimalInputProps>(
       }
     };
 
+    const getStepped = (count: number) =>
+      stepDecimal(draft, step, count, { decimalPlaces, allowNegative, min, max });
+    /** 값을 바꿨으면 true. 범위 끝이면 false. */
+    const stepBy = (count: number) => {
+      const next = getStepped(count);
+      if (next === undefined) return false;
+      accept(next);
+      return true;
+    };
+
     const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
       onKeyDown?.(event);
       if (event.defaultPrevented || inputProps.readOnly) return;
@@ -100,17 +118,11 @@ export const DecimalInput = forwardRef<HTMLInputElement, DecimalInputProps>(
       if (event.nativeEvent.isComposing) return;
       event.preventDefault();
       const count = event.shiftKey ? LARGE_STEP_COUNT : 1;
-      const next = stepDecimal(
-        draft,
-        step,
-        event.key === "ArrowUp" ? count : -count,
-        { decimalPlaces, allowNegative, min, max },
-      );
-      if (next !== undefined) accept(next);
+      stepBy(event.key === "ArrowUp" ? count : -count);
     };
 
     return (
-      <Input
+      <InputField
         {...inputProps}
         ref={ref}
         type="text"
@@ -122,6 +134,17 @@ export const DecimalInput = forwardRef<HTMLInputElement, DecimalInputProps>(
           onBlur?.(event);
         }}
         onKeyDown={handleKeyDown}
+        controls={
+          showStepButtons && (
+            <StepButtons
+              size={typeof size === "string" ? size : "medium"}
+              variant={variant}
+              name={inputProps["aria-label"] ?? inputProps.label}
+              stepBy={stepBy}
+              canStep={(count) => !isLocked && getStepped(count) !== undefined}
+            />
+          )
+        }
       />
     );
   },
