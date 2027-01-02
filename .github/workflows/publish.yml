@@ -1,0 +1,75 @@
+name: Publish
+
+# main에 있는 버전을 npm에 올리고 그 커밋에 태그를 단다. 버전을 올린 PR을 병합한 뒤 손으로 실행한다.
+# 로그인 정보는 두지 않는다. npm이 저장소 이름과 이 파일의 이름(publish.yml)을 보고 올리게 해 준다.
+# 파일 이름을 바꾸면 npm의 Trusted Publisher도 함께 바꿔야 한다.
+# 전체 테스트는 병합하기 전에 PR에서 돌므로 되풀이하지 않는다. 버전 PR의 검사가 끝난 뒤 main에 다른 것이 병합됐으면,
+# 합쳐진 결과로는 돌지 않은 것이므로 브랜치를 main에 맞추고 검사를 다시 돌린 다음 병합한다.
+# 태그만 실패했으면 실패한 작업만 다시 돌린다. 처음부터 돌리면 이미 올라간 버전이라 publish에서 멈춘다.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      # npm에 올린 버전은 되돌려 쓸 수 없다. 태그를 달 수 없으면 올리기 전에 멈춘다.
+      - run: |
+          tag="v$(jq -r .version package.json)"
+          found=$(git ls-remote origin "refs/tags/$tag")
+          if [ -n "$found" ]; then echo "::error::$tag 태그가 이미 있습니다."; exit 1; fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run check:static
+      - run: npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  # npm에 올릴 수 있는 권한은 이 작업에만 있다. 설치한 패키지의 코드가 그 권한을 쓰지 못하게 npm ci와 빌드는 위에서 끝낸다.
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+      # 검사와 빌드를 다시 하는 prepublishOnly는 건너뛴다.
+      - run: npm publish --ignore-scripts
+
+  tag:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/v$(jq -r .version package.json)" -f sha="$GITHUB_SHA" --silent
