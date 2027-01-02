@@ -122,13 +122,13 @@ it("모든 테마에서 80px 칸의 -10.5가 잘리지 않고, 칸이 높아지�
         return 0.2126 * r + 0.7152 * g + 0.0722 * b;
       };
       const contrast = (one, other) => (Math.max(one, other) + 0.05) / (Math.min(one, other) + 0.05);
-      const surfaceOf = (button) => getComputedStyle(button.closest('[data-ui="input"]')).backgroundColor;
+      const surfaceOf = (button) => getComputedStyle(button.closest('[data-ui="input"], [data-ui="number-input"]')).backgroundColor;
       const locked = {};
       for (const mode of ["light", "dark"]) {
         root.classList.toggle("dark", mode === "dark");
         const [off, rest] = [...document.querySelectorAll('[data-case="끝"] button')].map((button) => luminance("white", surfaceOf(button), getComputedStyle(button).color));
         if (contrast(off, rest) < 1.4) found.push(`${name} ${mode} 꺼진 쪽이 안 갈림 ${contrast(off, rest).toFixed(2)}`);
-        for (const label of ["세기", "굵기"]) {
+        for (const label of ["세기", "굵기", "양옆 세기", "양옆 굵기"]) {
           const button = document.querySelector(`button[aria-label="${label} 늘리기"]`);
           const page = getComputedStyle(root).getPropertyValue("--color-bg-page");
           locked[`${mode} ${label}`] = contrast(luminance("white", page, surfaceOf(button)), luminance("white", page, surfaceOf(button), getComputedStyle(button).color));

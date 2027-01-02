@@ -47,6 +47,8 @@ function Page() {
       <output aria-label="바깥">{outside}</output>
       <DecimalInput showStepButtons label="세기" defaultValue="5" readOnly />
       <DecimalInput showStepButtons label="굵기" defaultValue="5" disabled />
+      <NumberInput aria-label="양옆 세기" defaultValue={5} readOnly />
+      <NumberInput aria-label="양옆 굵기" defaultValue={5} disabled />
       <NumberInput aria-label="수량" defaultValue={0} max={6} />
       {(["위아래", "양옆"] as const).flatMap((kind) => (["readOnly", "disabled"] as const).map((lock) => <LockedAtThree key={kind + lock} kind={kind} lock={lock} />))}
       <div data-case="끝">
