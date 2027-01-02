@@ -141,6 +141,9 @@ export const ko: Messages = {
   showHiddenLevels: "숨긴 경로 보기",
   steps: "진행 단계",
   stepName: (position, label) => `${position}단계: ${label}`,
+  stepOf: (step, count) => `${count}단계 중 ${step}단계`,
+  guide: "안내",
+  closeGuide: "안내 닫기",
   skipped: "건너뜀",
   willBeSkipped: "건너뜀 예정",
 

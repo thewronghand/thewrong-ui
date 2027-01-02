@@ -16,6 +16,8 @@ export interface UseFocusTrapOptions {
    * 들어오기 직전 요소를 기억했다가, 포커스가 안에 있는 채로 닫힐 때만 돌려준다.
    */
   initialFocus?: RefObject<HTMLElement | null> | false;
+  /** 닫힐 때 열기 직전 요소가 없거나 포커스를 받지 못하면 대신 포커스할 요소를 준다. */
+  fallbackFocus?: () => HTMLElement | null;
 }
 
 /** 지정한 처음 요소가 컨테이너 안에 보이고 포커스를 받을 수 있는지. */
@@ -83,7 +85,7 @@ function focusFirst(container: HTMLElement) {
  */
 export function useFocusTrap(
   container: HTMLElement | null,
-  { enabled, canTrap, trapFocus = true, cover, initialFocus }: UseFocusTrapOptions,
+  { enabled, canTrap, trapFocus = true, cover, initialFocus, fallbackFocus }: UseFocusTrapOptions,
 ) {
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const containerRef = useRef<HTMLElement | null>(null);
@@ -97,6 +99,8 @@ export function useFocusTrap(
   canTrapRef.current = canTrap;
   const initialFocusRef = useRef(initialFocus);
   initialFocusRef.current = initialFocus;
+  const fallbackFocusRef = useRef(fallbackFocus);
+  fallbackFocusRef.current = fallbackFocus;
   const canTrapNow = () => !canTrapRef.current || canTrapRef.current();
   /** 포커스를 옮기지 않기로 했고 사용자도 안으로 들어오지 않았으면, 열고 닫아도 포커스를 건드리지 않는다. */
   const isLeftAlone = () => initialFocusRef.current === false && !isInsideRef.current;
@@ -133,6 +137,7 @@ export function useFocusTrap(
       container: containerRef.current,
       parentDialog: parentDialogRef.current,
       opener: previousFocusRef.current,
+      fallback: fallbackFocusRef.current,
     });
   };
 

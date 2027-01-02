@@ -90,6 +90,7 @@ export * from "./components/checkbox-group";
 export * from "./components/transfer-list";
 export * from "./components/carousel";
 export * from "./components/lightbox";
+export * from "./components/coach-mark";
 export * from "./components/code-block";
 export * from "./components/code-diff";
 export * from "./components/chart";

@@ -70,6 +70,7 @@ import { Modal } from "@thewrong/ui/modal";
 
 - [ActionToast](docs/components/action-toast.md): 사용자의 결정을 받는 토스트. 함수로 호출. `@thewrong/ui/action-toast`
 - [BottomSheet](docs/components/bottom-sheet.md): 화면 아래에서 올라오는 시트. 끌어내려 닫을 수 있다. `@thewrong/ui/bottom-sheet`
+- [CoachMark](docs/components/coach-mark.md): 화면에 있는 요소를 강조하고 그 옆에 띄우는 안내. `@thewrong/ui/coach-mark`
 - [CommandPalette](docs/components/command-palette.md): 검색해서 이동하거나 동작을 실행하는 창. `@thewrong/ui/command-palette`
 - [ConfirmDialog](docs/components/confirm-dialog.md): 지우거나 버리기 전에 한 줄로 묻는 대화상자. `@thewrong/ui/confirm-dialog`
 - [ContextMenu](docs/components/context-menu.md): 오른쪽 클릭, 길게 누르기, Shift+F10으로 여는 메뉴. `@thewrong/ui/context-menu`

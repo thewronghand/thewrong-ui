@@ -141,7 +141,7 @@ Tab 이동으로 범위·편입 레이어·토스트 밖(배경, 서브뷰에 �
 닫히기를 기다리지 않고 바로 돌려줘야 하면 `restoreFocus`를 부른다.
 
 ```ts
-useFocusTrap(container: HTMLElement | null, { enabled, canTrap, trapFocus, cover, initialFocus }: UseFocusTrapOptions): { focusInside: () => void; restoreFocus: () => void; }
+useFocusTrap(container: HTMLElement | null, { enabled, canTrap, trapFocus, cover, initialFocus, fallbackFocus }: UseFocusTrapOptions): { focusInside: () => void; restoreFocus: () => void; }
 ```
 
 ```tsx
@@ -227,6 +227,7 @@ useStepper({ stepCount, initialStep, allowNonLinear, }: UseStepperOptions): Step
 | `trapFocus` | `boolean` |  |  |
 | `cover` | `HTMLElement \| null` |  |  |
 | `initialFocus` | `RefObject<HTMLElement \| null> \| false` |  | 열 때 지정한 컨테이너 내부 요소에 우선 포커스한다. `false`면 포커스를 옮기지 않는다. 사용자가 안으로 들어오면 들어오기 직전 요소를 기억했다가, 포커스가 안에 있는 채로 닫힐 때만 돌려준다. |
+| `fallbackFocus` | `() => HTMLElement \| null` |  | 닫힐 때 열기 직전 요소가 없거나 포커스를 받지 못하면 대신 포커스할 요소를 준다. |
 
 ### UseInfiniteScrollOptions
 

@@ -273,6 +273,20 @@
       ]
     },
     {
+      "name": "coach-mark",
+      "title": "CoachMark",
+      "category": "오버레이",
+      "summary": "화면에 있는 요소를 강조하고 그 옆에 띄우는 안내",
+      "specifier": "@thewrong/ui/coach-mark",
+      "file": "docs/components/coach-mark.md",
+      "peers": [
+        "@floating-ui/react"
+      ],
+      "exports": [
+        "CoachMark"
+      ]
+    },
+    {
       "name": "code-block",
       "title": "CodeBlock",
       "category": "표시",

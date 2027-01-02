@@ -399,6 +399,13 @@
     outline-offset: -2px !important;
   }
 
+  /* ── 안내 말풍선: 강조 테두리의 번짐은 그림자라 사라지고, 꼬리는 그림이라 스스로 바뀌지 않는다. ── */
+  [data-ui="coach-mark-ring"] { border-color: Highlight !important; }
+  [data-ui="coach-mark"] > svg[data-ui="coach-mark-arrow"] {
+    color: CanvasText !important;
+    fill: Canvas !important;
+  }
+
   /* ── 차트. 계열을 색으로 구분하므로 시스템 색 대신, 검정과 흰 바탕 모두에서 3:1을 넘는 색으로 그린다. ── */
   :is([data-ui="chart-bar"], [data-ui="chart-slice"], [data-ui="chart-swatch"], [data-ui="chart-area"], [data-ui="chart-point"]) {
     forced-color-adjust: none !important;

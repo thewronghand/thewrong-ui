@@ -49,10 +49,12 @@ interface ReturnFocusOptions {
   parentDialog: HTMLElement | null;
   /** 열기 직전 요소. */
   opener: HTMLElement | null;
+  /** 그 요소로 돌아가지 못했을 때 포커스할 요소. */
+  fallback?: () => HTMLElement | null;
 }
 
 /** 닫히는 컨테이너의 포커스를 열기 직전 요소로 돌려준다. 그 요소가 부모 dialog 밖이면 부모의 첫 정지점으로 간다. */
-export function returnFocus({ container, parentDialog, opener }: ReturnFocusOptions) {
+export function returnFocus({ container, parentDialog, opener, fallback }: ReturnFocusOptions) {
   if (isFocusElsewhere(container)) return;
   const target = resolveReturnTarget(opener);
   if (parentDialog?.isConnected && (!target?.isConnected || !parentDialog.contains(target))) {
@@ -61,4 +63,8 @@ export function returnFocus({ container, parentDialog, opener }: ReturnFocusOpti
   } else if (target?.isConnected) {
     focusOrHold(target);
   }
+  const focused = getFocusedElement();
+  if (focused && !container?.contains(focused)) return;
+  const spare = fallback?.();
+  if (spare) moveFocus(spare);
 }

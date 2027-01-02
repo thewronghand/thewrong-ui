@@ -1,6 +1,7 @@
 import { showActionToast } from "@thewrong/ui/action-toast";
 import { BottomSheet } from "@thewrong/ui/bottom-sheet";
 import { Button } from "@thewrong/ui/button";
+import { CoachMark } from "@thewrong/ui/coach-mark";
 import { CommandPalette } from "@thewrong/ui/command-palette";
 import { ConfirmDialog } from "@thewrong/ui/confirm-dialog";
 import { ContextMenu } from "@thewrong/ui/context-menu";
@@ -16,7 +17,7 @@ import { SpeedDial } from "@thewrong/ui/speed-dial";
 import { Text } from "@thewrong/ui/text";
 import type { ToastProvider } from "@thewrong/ui/toast";
 import { Tooltip } from "@thewrong/ui/tooltip";
-import type { ComponentProps } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import toast from "react-hot-toast";
 
 import { OFF_ON, ON_OFF, sheet, type Sheet } from "./define";
@@ -55,6 +56,12 @@ const TOASTS = {
   loading: () => toast.loading("Saving", { duration: LASTING }),
   blank: () => toast("A new version is out", { duration: LASTING }),
 };
+/** 여는 버튼을 강조한다. */
+function Guided({ children }: { children: (overlay: { open: boolean; onOpenChange: (open: boolean) => void; target: HTMLElement | null }) => ReactNode }) {
+  const [target, setTarget] = useState<HTMLElement | null>(null);
+  const [open, onOpenChange] = useState(false);
+  return <><Button ref={setTarget} size="small" variant="tertiary" onClick={() => onOpenChange(true)}>Open</Button>{children({ open, onOpenChange, target })}</>;
+}
 type ToastProps = ComponentProps<typeof ToastProvider> & { type?: keyof typeof TOASTS };
 type ActionToastProps = Partial<Parameters<typeof showActionToast>[0]>;
 
@@ -195,6 +202,14 @@ export const overlays: Sheet[] = [
     skipped: { open: REASON.open, defaultOpen: REASON.open },
     opens: { by: "click" },
     draw: (props) => <Popover trigger={trigger} content={<div style={{ padding: 12 }}>{body}</div>} {...props} />,
+  }),
+  sheet<ComponentProps<typeof CoachMark>>({
+    name: "CoachMark",
+    looks: { placement: SIDES.bottom },
+    alone: { "~content": { full: {}, "text only": { title: undefined, step: undefined, actions: undefined } } },
+    skipped: { open: REASON.open, step: "stepCount와 함께 늘 보인다", stepCount: "step과 함께 늘 보인다" },
+    opens: { by: "click" },
+    draw: (props) => <Guided>{(overlay) => <CoachMark title="Ship order" step={1} stepCount={3} actions={<Button size="small" onClick={() => overlay.onOpenChange(false)}>Next</Button>} {...props} {...overlay}>{body}</CoachMark>}</Guided>,
   }),
   sheet<ComponentProps<typeof Tooltip>>({
     name: "Tooltip",

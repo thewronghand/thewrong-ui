@@ -193,6 +193,9 @@ ko: Messages
 | `showHiddenLevels` (필수) | `string` |  |  |
 | `steps` (필수) | `string` |  |  |
 | `stepName` (필수) | `(position: number, label: string) => string` |  |  |
+| `stepOf` (필수) | `(step: number, count: number) => string` |  |  |
+| `guide` (필수) | `string` |  |  |
+| `closeGuide` (필수) | `string` |  |  |
 | `skipped` (필수) | `string` |  |  |
 | `willBeSkipped` (필수) | `string` |  |  |
 | `moreAvatars` (필수) | `(count: number) => string` |  |  |

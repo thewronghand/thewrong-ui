@@ -91,13 +91,13 @@ describe("All states", () => {
   const waitForParts = (page, before, isSame, timeout) =>
     page.waitForFunction(([parts, wanted]) => (window.readParts() === parts) === wanted, [before, isSame], { timeout }).then(() => true, () => false);
 
-  /** ESC로 닫고, 그것을 막은 창이면 안의 버튼으로 닫는다. */
+  /** ESC로 닫고, 그것을 막은 창이나 포커스가 밖에 있으면 ESC를 받지 않는 안내는 안의 버튼으로 닫는다. */
   async function closeCell(page, name, before) {
     await page.mouse.move(0, 0);
     await page.keyboard.press("Escape");
     await page.evaluate(() => document.activeElement?.blur());
     if (isKept(name) || (await waitForParts(page, before, true, isTimed(name) ? 15000 : 1500))) return [];
-    const done = page.getByRole("button", { name: /^(Done|Cancel|Keep)$/ }).last();
+    const done = page.getByRole("button", { name: /^(Done|Cancel|Keep|Close guide)$/ }).last();
     if ((await done.count()) > 0) await done.click();
     return (await waitForParts(page, before, true, 5000)) ? [] : [`${name}: 닫히지 않습니다`];
   }
