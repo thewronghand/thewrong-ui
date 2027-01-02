@@ -1,0 +1,171 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createRoot } from "react-dom/client";
+
+import { Button } from "@/components/button";
+import { Checkbox } from "@/components/checkbox";
+import { CoachMark, type CoachMarkProps } from "@/components/coach-mark";
+import { LocaleProvider, ko } from "@/components/locale-provider";
+import { Menu } from "@/components/menu";
+import { Modal, StandardModal } from "@/components/modal";
+import { Popover } from "@/components/popover";
+import { Progress } from "@/components/progress";
+import { Select } from "@/components/select";
+import { Textarea } from "@/components/textarea";
+import { buildThemeCss } from "@/theme";
+import * as themes from "@/themes";
+import "@/styles/index.css";
+import "@/themes/fonts/akira.css";
+import "@/themes/fonts/dither.css";
+import "@/themes/fonts/gum.css";
+import "@/themes/fonts/jelly.css";
+import "@/themes/fonts/paper.css";
+import "@/themes/fonts/riso.css";
+import "@/themes/fonts/rpg.css";
+import "@/themes/fonts/synth.css";
+import "@/themes/fonts/terminal.css";
+
+const style = document.createElement("style");
+style.textContent = Object.values(themes).map((theme) => buildThemeCss(theme).css).join("\n");
+document.head.append(style);
+
+const query = new URLSearchParams(location.search);
+const nothing = () => {};
+const LANGUAGES = [{ value: "ko", label: "한국어" }, { value: "ja", label: "일본어" }];
+const LONG = "길게 적은 안내입니다. ".repeat(60);
+
+/** `onOpenChange`가 부른 값을 화면에 남긴다. */
+function useCalls() {
+  const [calls, setCalls] = useState<boolean[]>([]);
+  return { record: (open: boolean) => setCalls((list) => [...list, open]), output: <output aria-label="불린 값">{calls.join()}</output> };
+}
+
+/** 모달 안의 여러 단계. 마지막 단계의 대상은 모달 아래쪽 버튼이라 말풍선이 모달 밖으로 나간다. */
+function ModalTour() {
+  const [open, setOpen] = useState(query.has("open"));
+  const [step, setStep] = useState(Number(query.get("step") ?? 1));
+  const [percent, setPercent] = useState(20);
+  const [format, setFormat] = useState<HTMLElement | null>(null);
+  const [language, setLanguage] = useState<HTMLElement | null>(null);
+  const [lyrics, setLyrics] = useState<HTMLElement | null>(null);
+  const save = useRef<HTMLButtonElement>(null);
+  const [value, setValue] = useState("ko");
+  const [isAsking, setIsAsking] = useState(false);
+  const { record, output } = useCalls();
+  const close = (next: boolean) => {
+    record(next);
+    setStep(0);
+  };
+  const steps: Record<number, Partial<CoachMarkProps> & { target: CoachMarkProps["target"] }> = {
+    1: { target: format, title: "파일 형식", children: <>그림은 금방 나와요.<br />영상은 10분 넘게 걸리기도 해요.</>, actions: <Button size="small" onClick={() => setStep(2)}>다음</Button> },
+    2: { target: language, children: "먼저 언어를 골라 주세요", actions: <><Button size="small" appearance="outlined" variant="secondary" onClick={() => setStep(1)}>이전</Button><Button key="go" size="small" onClick={() => setStep(3)}>계속</Button></> },
+    3: { target: lyrics, title: "파일을 만드는 중", placement: "top", children: <><p>{percent}%</p><Progress value={percent} aria-label="만들기" /></> },
+    4: { target: save, title: "저장하기", children: "누르면 파일로 받아요.", actions: <Button size="small" onClick={() => setIsAsking(true)}>물어보기</Button> },
+  };
+  return (
+    <>
+      <Button onClick={() => { setOpen(true); setStep(1); }}>모달 열기</Button>
+      <Button onClick={() => setPercent((now) => now + 10)} style={{ position: "fixed", right: 0, top: 0, zIndex: 999 }}>진행</Button>
+      {output}
+      <StandardModal open={open} onOpenChange={setOpen} size="large" title="내보내기" primaryAction={{ label: "저장", onClick: nothing, ref: save }} secondaryAction={{ label: "취소", onClick: () => setOpen(false) }}>
+        <div style={{ display: "grid", gap: 20 }}>
+          <div ref={setFormat} data-target="1" style={{ display: "flex", gap: 24 }}><Checkbox.Line label="영상" /><Checkbox.Line label="그림" defaultChecked /></div>
+          <div ref={setLanguage} data-target="2" style={{ width: 240 }}><Select aria-label="언어" value={value} onValueChange={setValue} options={LANGUAGES} /></div>
+          <div ref={setLyrics} data-target="3"><Textarea aria-label="가사" rows={4} placeholder="가사" /></div>
+          {query.has("tall") && <div style={{ height: 1200 }}>긴 내용</div>}
+        </div>
+        <CoachMark open={step > 0} onOpenChange={close} step={step} stepCount={7} {...(steps[step] ?? { target: null })} />
+      </StandardModal>
+      <Modal open={isAsking} onOpenChange={setIsAsking} title="위에 뜬 모달"><div style={{ padding: 16 }}><Button onClick={() => setIsAsking(false)}>알겠어요</Button></div></Modal>
+    </>
+  );
+}
+
+/** 페이지의 스크롤 영역 안에 있는 대상. 가리고, 감추고, 지우고, 옮긴다. */
+function PageTour() {
+  const [target, setTarget] = useState<HTMLElement | null>(null);
+  const [state, setState] = useState<"shown" | "hidden" | "gone">("shown");
+  const [open, setOpen] = useState(!query.has("closed"));
+  const [width, setWidth] = useState(120);
+  const [isCovered, setIsCovered] = useState(false);
+  const { record, output } = useCalls();
+  return (
+    <div style={{ padding: 24, display: "grid", gap: 12, justifyItems: "start" }}>
+      <input aria-label="앞 칸" />
+      <Button onClick={() => setOpen(true)}>안내 열기</Button>
+      <Button onClick={() => setState("hidden")}>감추기</Button>
+      <Button onClick={() => setState("gone")}>지우기</Button>
+      <Button onClick={() => setState("shown")}>되돌리기</Button>
+      <Button onClick={() => setWidth(300)}>넓히기</Button>
+      <Button onClick={() => setIsCovered(true)}>덮기</Button>
+      {output}
+      <div data-scroller style={{ width: 500, height: 200, overflow: "auto", border: "1px solid", scrollBehavior: "auto" }}>
+        <div style={{ height: query.has("below") ? 900 : 60 }} />
+        {state !== "gone" && <button ref={setTarget} data-target="page" style={{ display: state === "hidden" ? "none" : "block", width, height: 32, marginLeft: 60 }} onClick={() => record(true)}>대상</button>}
+        <div style={{ height: 1200 }} />
+      </div>
+      <input aria-label="뒤 칸" />
+      <CoachMark open={open} onOpenChange={(next) => { record(next); setOpen(next); }} target={target} title="여기예요" actions={<Button size="small" onClick={() => setOpen(false)}>끝내기</Button>}>눌러 보세요.</CoachMark>
+      <Modal open={isCovered} onOpenChange={setIsCovered} title="덮은 모달"><div style={{ padding: 16 }}>내용</div></Modal>
+    </div>
+  );
+}
+
+/** 어느 쪽에도 자리가 없는 크기의 대상. */
+function Sized() {
+  const target = useRef<HTMLDivElement>(null);
+  const [left, top, width, height] = (query.get("box") ?? "0,0,100,100").split(",");
+  const text = query.has("long") ? LONG : "여기에 붙여 넣으세요.";
+  return (
+    <>
+      <div ref={target} data-target="sized" style={{ position: "fixed", left, top, width, height, background: "var(--color-bg-subtle)" }} />
+      <CoachMark open onOpenChange={nothing} target={target} placement={(query.get("side") ?? "bottom") as CoachMarkProps["placement"]} title="본문" step={1} stepCount={2} actions={<Button size="small">다음</Button>}>{text}</CoachMark>
+    </>
+  );
+}
+
+/** 대상이 여는 것들. 팝오버의 포털은 말풍선보다 먼저 만들어진다. */
+function Openers() {
+  const [target, setTarget] = useState<HTMLElement | null>(null);
+  const [inner, setInner] = useState<HTMLElement | null>(null);
+  const openers: Record<string, ReactNode> = {
+    select: <Select aria-label="언어" value="ko" onValueChange={nothing} options={LANGUAGES} />,
+    menu: <Menu trigger={<Button>더보기</Button>} items={LANGUAGES.map(({ label }) => ({ label, onSelect: nothing }))} />,
+    popover: <Popover trigger={<Button>설정</Button>} content={<Button ref={setInner}>안쪽 버튼</Button>} />,
+  };
+  return (
+    <div style={{ padding: 200 }}>
+      <div ref={setTarget} style={{ width: 200 }}>{openers[query.get("opener") ?? "select"]}</div>
+      <CoachMark open onOpenChange={nothing} target={query.has("inner") ? inner : target} title="고르기">눌러서 여세요.</CoachMark>
+    </div>
+  );
+}
+
+/** ref 객체, 안에 든 Select, `onOpenChange`가 없는 것. */
+function Small() {
+  const late = useRef<HTMLButtonElement>(null);
+  const [step, setStep] = useState(1);
+  const { record, output } = useCalls();
+  const isForced = query.has("forced");
+  return (
+    <div style={{ padding: 120 }}>
+      <CoachMark open={step > 0} onOpenChange={isForced ? undefined : record} target={late} title="고르기" actions={<Button size="small" onClick={() => setStep(2)}>끝</Button>}>
+        {query.has("bare") ? "글" : <Select aria-label="안쪽 언어" value="ko" onValueChange={nothing} options={LANGUAGES} />}
+      </CoachMark>
+      <button ref={late} type="button">대상</button>
+      {output}
+    </div>
+  );
+}
+
+const SCENES: Record<string, () => ReactNode> = { modal: () => <ModalTour />, page: () => <PageTour />, sized: () => <Sized />, openers: () => <Openers />, small: () => <Small /> };
+
+function Page() {
+  useEffect(() => { document.documentElement.dataset.ready = ""; }, []);
+  return SCENES[query.get("scene") ?? "modal"]();
+}
+
+const theme = query.get("theme");
+if (theme) document.documentElement.dataset.theme = theme;
+document.documentElement.classList.toggle("dark", query.has("dark"));
+const root = document.getElementById("root");
+if (root) createRoot(root).render(<LocaleProvider messages={ko}><Page /></LocaleProvider>);

@@ -12,7 +12,7 @@ const onLoad = ({ target }: Event) => {
 };
 
 /** 페이지의 테마가 바뀌거나 스타일시트가 더해질 때를 알린다. 컴포넌트가 많아도 지켜보는 것은 하나다. */
-function subscribe(listener: () => void) {
+export function watchTheme(listener: () => void) {
   if (listeners.size === 0 && typeof MutationObserver !== "undefined") {
     watcher = new MutationObserver(notifyAll);
     watcher.observe(document.documentElement, { attributeFilter: ["data-theme", "class", "style"] });
@@ -33,5 +33,5 @@ export function useMotionTrack(): boolean {
   const scope = useContext(ThemeScopeContext);
   // 함수가 매번 바뀌면 React가 그릴 때마다 한 번 더 읽어, 긴 목록을 열 때 스타일을 다시 계산한다.
   const read = useCallback(() => parseFloat(getComputedStyle(scope?.element.current ?? document.documentElement).getPropertyValue("--motion-track")) > 0, [scope]);
-  return useSyncExternalStore(subscribe, read, () => false);
+  return useSyncExternalStore(watchTheme, read, () => false);
 }

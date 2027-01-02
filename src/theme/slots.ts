@@ -156,6 +156,14 @@ export const SLOTS = {
   collapsible: { of: "collapsible", states: ["expanded"] },
   "collapsible-content": { of: "collapsible" },
 
+  "coach-mark": { of: "coach-mark", values: { side: SIDES } },
+  "coach-mark-ring": { of: "coach-mark", states: ["closing"], direct: ["closing"] },
+  "coach-mark-arrow": { of: "coach-mark", states: ["closing"], direct: ["closing"] },
+  "coach-mark-title": { of: "coach-mark" },
+  "coach-mark-body": { of: "coach-mark" },
+  "coach-mark-step": { of: "coach-mark" },
+  "coach-mark-actions": { of: "coach-mark" },
+
   "code-block": { of: "code-block" },
   "code-block-title": { of: "code-block" },
   "code-block-line": { of: "code-block", states: ["highlighted"] },

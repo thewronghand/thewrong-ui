@@ -151,6 +151,9 @@ const text = {
   showHiddenLevels: "Show hidden levels",
   steps: "Steps",
   stepName: (position: number, label: string) => `Step ${position}: ${label}`,
+  stepOf: (step: number, count: number) => `Step ${step} of ${count}`,
+  guide: "Guide",
+  closeGuide: "Close guide",
   skipped: "Skipped",
   willBeSkipped: "Will be skipped",
 
