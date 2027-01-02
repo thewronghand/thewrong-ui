@@ -47,6 +47,29 @@ async function watchChase(page, part, late) {
   return () => page.waitForFunction((part) => window.chased.has(part), part);
 }
 
+/** 누르거나 키를 누를 때까지 이어지는 재생. `isEndless`면 누른 뒤에도 이어진다. 누르는 순간 재생 중으로 보고 있었는지를 `window.wasStreaming`에 적는다. */
+async function keepPlaying(page, part, isEndless = false) {
+  await page.evaluate(([part, isEndless]) => {
+    let isPlaying = true;
+    let position = 20;
+    const note = () => {
+      window.wasStreaming = document.querySelector(`[data-ui="${part}"]`).hasAttribute("data-streaming");
+      isPlaying = isEndless;
+    };
+    window.addEventListener("pointerdown", note, true);
+    window.addEventListener("keydown", note, true);
+    const step = () => {
+      if (!isPlaying) return;
+      position += 0.01;
+      window.setPosition(position);
+      document.body.getBoundingClientRect();
+      requestAnimationFrame(() => setTimeout(step));
+    };
+    step();
+  }, [part, isEndless]);
+  await page.waitForSelector(`[data-ui="${part}"][data-streaming]`);
+}
+
 describe.each(Object.entries(LATE))("%s", (theme, parts) => {
   it("값이 재생처럼 이어서 바뀌면 채움이 바로 따라가고, 멈춘 뒤 한 번 바뀌면 다시 늦게 따라온다", () => withPage(theme, async (page) => {
     for (const at of await play(page, parts)) expect(at).toBeCloseTo(0.4, 2);
@@ -68,4 +91,28 @@ describe.each(Object.entries(LATE))("%s", (theme, parts) => {
     await chased();
     await page.mouse.up();
   }));
+
+  it.each(Object.entries(parts))("재생 중에 멀리 누르거나 End를 눌러도 늦게 따라온다 (%s)", (part, late) => withPage(theme, async (page) => {
+    const bar = page.locator(`[data-ui="${part}"]`);
+    const { x, y, width, height } = await bar.boundingBox();
+    for (const act of [() => page.mouse.click(x + width * 0.85, y + height / 2), () => page.keyboard.press("End")]) {
+      await bar.evaluate((node) => (node.matches("input") ? node : node.querySelector("input:last-of-type")).focus());
+      await keepPlaying(page, part);
+      const chased = await watchChase(page, part, late);
+      await act();
+      await chased();
+      expect(await page.evaluate(() => window.wasStreaming)).toBe(true);
+    }
+  }));
 });
+
+it.each([["jelly", "scale"], ["riso", "--riso-shift"]])("재생이 이어지는 중에 눌러도 손잡이의 움직임은 그대로다 (%s)", (theme, motion) => withPage(theme, async (page) => {
+  const { x, y, height } = await page.locator('[data-ui="slider"]').boundingBox();
+  await keepPlaying(page, "slider", true);
+  const moved = await watchChase(page, "slider", motion);
+  await page.mouse.move(x + 4, y + height / 2);
+  await page.mouse.down();
+  await moved();
+  expect(await page.evaluate(() => window.wasStreaming)).toBe(true);
+  await page.mouse.up();
+}));

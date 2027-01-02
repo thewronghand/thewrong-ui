@@ -138,6 +138,8 @@ const SLOW_FILL = "cubic-bezier(0.3, 0.2, 0.3, 1)";
 const SWITCH_FILL = "cubic-bezier(0.5, 0.1, 0.6, 1)";
 const GLIDE = ["cubic-bezier(0.3, 0, 0.3, 1)", "cubic-bezier(0.4, 0, 0.2, 1)"];
 const moves = (lead: string, fill: string, ...rest: string[]) => `transition: ${[`--dither-lead ${lead}`, `--dither-fill ${fill}`, ...rest].join(", ")};`;
+/** 늦게 따라오는 채움. 앱이 값을 이어서 바꾸는 동안에는 바로 간다(`use-streaming`). */
+const FOLLOW = `calc(520ms * var(--slider-chase, 1)) ${SLOW_FILL}`;
 const COLORS = ["border-color 160ms", "color 160ms"];
 
 export const PICK_MOTION = `
@@ -149,5 +151,5 @@ ${TRACKS}:theme { ${moves(`230ms ${SWITCH_FILL}`, "120ms linear", "background-co
 :checked ~ ${TRACKS}:theme { ${moves("120ms linear", `250ms ${SWITCH_FILL}`, "background-color 120ms")} }
 ${GLIDERS}[data-gliding]:theme { transition: --dither-lead-start 190ms ${GLIDE[0]}, --dither-lead-end 190ms ${GLIDE[0]}, --dither-fill-start 440ms ${GLIDE[1]}, --dither-fill-end 440ms ${GLIDE[1]}; }
 ${ui("rating")}:theme { transition: --dither-fill 380ms linear; }
-${ui("slider")}:theme { transition: --dither-fill 520ms ${SLOW_FILL}; }
-${RANGE}:theme { ${moves(`520ms ${SLOW_FILL}`, `520ms ${SLOW_FILL}`)} }`;
+${ui("slider")}:theme { transition: --dither-fill ${FOLLOW}; }
+${RANGE}:theme { ${moves(FOLLOW, FOLLOW)} }`;

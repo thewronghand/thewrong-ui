@@ -27,7 +27,8 @@ const TRACK = `background: ${ink("pink")} 0 0 / ${filled("var(--slider-value)")}
 const half = (name: string, sign: string) => `${ink(name)} calc(7px ${sign} var(--riso-shift)) 0 / 8px 100% no-repeat`;
 const GRIP = `border: 0; background: ${half("pink", "+")}, ${half("blue", "-")}; background-blend-mode: var(--riso-blend), normal;`;
 const SPRING = "cubic-bezier(.3,1.5,.5,1)";
-const LATE = `${t(520)} cubic-bezier(.3,.2,.3,1)`;
+/** 늦게 쫓아오는 파랑. 앱이 값을 이어서 바꾸는 동안에는 바로 간다(`use-streaming`). */
+const LATE = `calc(${t(520)} * var(--slider-chase, 1)) cubic-bezier(.3,.2,.3,1)`;
 
 export const PICK_RULES = `
 /* ── 체크박스 ── 파랑 칸 위에 분홍 동그라미가 찍힌다. */
